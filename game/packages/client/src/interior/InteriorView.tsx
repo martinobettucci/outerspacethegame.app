@@ -48,6 +48,7 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   seam: Pickaxe, well: Waypoints, winder: Gauge, flow: Gauge,
   control: Gauge, line: UtensilsCrossed, add: Plus,
   column: Waypoints, bench: Wrench,
+  banks: Waypoints,
   furnace: Waypoints, burner: Flame,
   spires: Gem, beams: Gauge };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
@@ -177,7 +178,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const inPlate = plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential'
     || plan.key === 'mine' || plan.key === 'farm'
     || plan.key === 'refinery' || plan.key === 'smelter'
-    || plan.key === 'crystal_extractor';
+    || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;

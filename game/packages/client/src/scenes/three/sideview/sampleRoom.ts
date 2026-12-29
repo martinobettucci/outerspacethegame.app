@@ -43,6 +43,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'smelter') return sampleSmelter(level, fill, { id, active, workforce });
   if (key === 'crystal_extractor') return sampleExtractor(level, fill, { id, active, workforce });
   if (key === 'farm') return sampleFarm(level, fill, { id, active, workforce });
+  if (key === 'fuelcell_plant') return sampleFuelcell(level, fill, { id, active, workforce });
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
@@ -110,6 +111,10 @@ export function sampleRefinery(level: number, pace: number, { id = 'a', active =
     } as unknown as RoomState['planet'],
   });
 }
+
+/** A fuel cell plant at a pace: the goods of a refinery, in the building of its own. */
+export const sampleFuelcell = (level: number, pace: number, { patch = {}, ...options }: Parameters<typeof sampleRefinery>[2] = {}): RoomPlan =>
+  sampleRefinery(level, pace, { ...options, patch: { key: 'fuelcell_plant', ...patch } });
 
 /** A mine at a pace, its known deposit down to `left`. No `left`: the world lists none. */
 export function sampleMine(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'extract:ore', left = 0.7, stock = 300, patch = {}, planet = {} }: {

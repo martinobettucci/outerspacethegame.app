@@ -917,6 +917,14 @@ fitted and with nobody. `refinery.test.ts` ties each sound to the part that move
 Recordings of its own that the refinery would gain: a bath that bubbles, liquor
 that rises in glass, a cell being filled and a lid being sealed.
 
+`fuelcellRoom.play.ts` films each visit of the four fuel cell plants of its worlds
+with their sound: at work, with an article on the bench, paused, being fitted,
+without silicon and with nobody. `fuelcell.test.ts` ties each sound to the part
+that moves. Recordings of its own that the plant would gain: a diamond saw in
+crystal, thin plates laid on a stack, a high-voltage contact that closes, a bank
+that rises in pitch as it charges, a bell set down on a seat and the soft release
+of a coil.
+
 Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
 colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.
 

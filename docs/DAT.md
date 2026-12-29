@@ -2191,10 +2191,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires and arms, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5285,3 +5285,65 @@ the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
 stay with the owner. `proof/extractorRoom.play.ts` the visit on its own seeded
 worlds (`extractorRoom.sql`).
 See DESIGN_SYSTEM_APP §14.207 and MANUAL_PLAN §10.185.
+
+## 14.202 — Inside the fuel cell plant (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/MANUAL_PLAN.md §10.188 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `fuelcellFacts()` in `interior/fuelcell.ts` is pure and gives
+`plan.cells`. It has the shape of the facts of a refinery (§14.200), read by the
+same rules from the recipe, the stock, the site and the gear orders of this
+building. Only the daily batches differ: they are those of `fuelcell_plant`, so
+the same stock fills less of its rack here. The state is read in the same order.
+
+**Live and rebuilt.** Level, recipe, works, damage, crew, service and the article
+on the bench build the room again. Pace, amounts, a stop, a missing good and a
+full store go through `read()`: `contentSignature` leaves them out.
+
+**One batch, one lap.** `batchAt()` in `fuelcellPlan.ts` gives the whole line from
+one clock: the crystal that enters the saw, the plates laid on the stack, the ram,
+the step of the lane, the three banks in turn, the isolator, the coil, the lap of
+the turret, its bells and its heads. One lap is one batch: one crystal sliced, one
+stack charged by each bank, two or four cells set on the turret. A stack takes a
+third of its charge at each bank. The clock runs at the pace of the reading
+(`glide`), and `TEMPO` sets its speed at the full pace. The bench has its own
+clock, since its order does not depend on the line.
+
+**Pieces that move together.** Plates, carriers and cells are drawn many at a time
+and carry `userData.each`: the check of the volumes follows each one. They begin
+and end inside something closed: the saw, the packer, or a bell that covers its
+seat.
+
+**Standing by.** `paceOf()` reads `plan.cells.pace`. People keep apart
+(`Shift.apart`, §14.197) and each has a way to a lamp of their floor:
+`Scene.service.also` holds the lamps. Whoever works at the bench stays while an
+article is made.
+
+**Places in metres.** `fuelcellPlan.ts`: everything up to `JOIN` stands at the
+same place at every level. A wing comes in there: transformers at level 2, the
+discharge coil at level 3. The rack, the bench, the control house and the gate are
+always at the right end. The bench and the rack of cells are those of the
+refinery: the same trade and the same product have the same furniture
+(`refineryLines.ts`).
+
+**Under the floor.** `underside()` in `fuelcellShell.ts` closes the service void
+of the cut behind its pipes: no sky shows through it.
+
+**Files.** `interior/fuelcell.ts` the facts. In `scenes/three/sideview/`:
+`fuelcellPlan.ts` the places and the pure motions, `fuelcellLooks.ts` the plates,
+the crystals and the three articles, `fuelcellLines.ts` the machines that stand,
+`fuelcellMoves.ts` those that move, `fuelcellWorks.ts` the lamps and the props of
+each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` what is seen outside
+and under the floor, `fuelcell.ts` the room and its marks.
+
+**Checks.** `interior/fuelcell.test.tsx` the facts, the words and the way to each
+control. `fuelcellPlan.test.ts` the places, the motions and the ways of the crew.
+`roomCheck.fuelcell.test.ts` the volumes: each level with the four crystals, the
+bench, stops and starts, each state. `fuelcell.test.ts` the marks, the picture
+against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the sky and the
+ground of the widest screen, also under the floor, and no daylight in the joints
+of a closed plant. `codex/fuelcellInside.test.ts` the passage of the manual.
+`rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with the
+owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
+(`fuelcellRoom.sql`).
+See DESIGN_SYSTEM_APP §14.210 and MANUAL_PLAN §10.188.

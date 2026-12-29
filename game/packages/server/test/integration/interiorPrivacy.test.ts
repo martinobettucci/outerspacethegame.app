@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 */
@@ -25,7 +26,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a smelter and a crystal extractor to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter and a crystal extractor to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -56,6 +57,11 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     await pool.query("UPDATE buildings SET recipe='cells_from_temperate',run_pct=0,workforce=0 WHERE id=$1", [refinery]);
     await pool.query("INSERT INTO events(due_at,kind,payload) VALUES (now() + interval '900 days','item_fabricated',$1)",
       [JSON.stringify({ bodyId: world, itemKey: 'ram_scoop', hostId: refinery, foundry: false })]);
+    // A fuel cell plant that waits for its crew, on another crystal, with an accessory of its own.
+    const cells = await s.building(world, 'fuelcell_plant', 3);
+    await pool.query("UPDATE buildings SET recipe='cells_from_nox',run_pct=0,workforce=0 WHERE id=$1", [cells]);
+    await pool.query("INSERT INTO events(due_at,kind,payload) VALUES (now() + interval '900 days','item_fabricated',$1)",
+      [JSON.stringify({ bodyId: world, itemKey: 'solar_sails', hostId: cells, foundry: false })]);
     // A smelter that waits for its crew. Nothing is added to the store: its totals stay exact below.
     const smelter = await s.building(world, 'smelter', 2);
     await pool.query("UPDATE buildings SET recipe='steel_h',run_pct=0,workforce=0 WHERE id=$1", [smelter]);
@@ -88,6 +94,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       extractor, 'crystal_extractor', 'extract:crystal_temperate', '640.5', '137.25',
       farm, 'lines', 'effBatchesPerDay', 'food_2',
       refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop',
+      cells, 'fuelcell_plant', 'cells_from_nox', 'solar_sails',
       smelter, 'steel_h',
       'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
@@ -117,7 +124,10 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     ] });
     // What a refinery is drawn from: its recipe and why it stands. The article on its bench comes with the items.
     expect(detail.buildings.find((b: { id: string }) => b.id === refinery)).toMatchObject({ key: 'refinery', level: 1, recipe: 'cells_from_temperate', runPct: 0, limiting: expect.any(String) });
-    expect(own[1]!.json().fabricating).toEqual([expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery })]);
+    // The same for a fuel cell plant, which has its own bench.
+    expect(detail.buildings.find((b: { id: string }) => b.id === cells)).toMatchObject({ key: 'fuelcell_plant', level: 3, recipe: 'cells_from_nox', runPct: 0, limiting: expect.any(String) });
+    expect(own[1]!.json().fabricating).toHaveLength(2);
+    expect(own[1]!.json().fabricating).toEqual(expect.arrayContaining([expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells })]));
     // What the homes are drawn from: residents by people and by age, what they eat, their births and their work.
     for (const people of ['human', 'forged', 'vess'] as const) expect(detail.peoples.counts[people]).toEqual({ children: expect.any(Number), actives: expect.any(Number), seniors: expect.any(Number) });
     expect(detail.peoples).toMatchObject({ needs: { water: expect.any(Number), meals: expect.any(Object) }, table: { served: expect.any(Object) } });
@@ -135,6 +145,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       expect(seen, word).toContain(word);
 
     for (const word of [refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop']) expect(seen, word).toContain(word);
+    for (const word of [cells, 'fuelcell_plant', 'cells_from_nox', 'solar_sails']) expect(seen, word).toContain(word);
     for (const word of [mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75', smelter, 'steel_h']) expect(seen, word).toContain(word);
     for (const word of [extractor, 'crystal_extractor', 'extract:crystal_temperate', '640.5', '137.25']) expect(seen, word).toContain(word);
 
