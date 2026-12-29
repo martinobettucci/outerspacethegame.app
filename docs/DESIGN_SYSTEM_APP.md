@@ -3614,6 +3614,46 @@ The sheet speaks plainly: « What it does », « Government » (« Any » when n
 « Requires », « Leads to », and the key « Unlock ». « Highest level here » is shown for a
 building only, since nothing else has levels.
 
+### 14.196 One building panel (O1.110)
+
+> @spec docs/BACKLOG.md#O1-110 | docs/MANUAL_PLAN.md §10.174
+
+Every building panel is built the same way, for the 32 buildings, at work,
+stopped, retooling and under construction.
+
+**The head** never folds: picture, name, level, state, and the reason of a stop.
+Nothing below repeats it.
+
+**The order of the blocks**, the same everywhere. An absent block leaves no gap.
+
+1. The works under way, with their crew.
+2. What it makes: product, workforce, pace, forecast. For a service, its service
+   shift. This is the block that the player comes for: it is open.
+3. Its own orders: Forged, land, yard, port, gate, market, warehouse, probe pad.
+4. Gear fabrication.
+5. Storage.
+6. Its character and its garrison.
+7. What it changes, integrity.
+8. The keys: level up or the limit of the world, retool, demolish.
+
+**One block, one component**, on the model of the service shift. Closed, one line:
+icon, name, the one key figure at the right, the sign « + ». Open, the same line
+with « − » and the content. All are closed by default except block 2 and works
+under way. A closed line turns amber when the block needs the captain, and only
+then. The player's choice is kept while the panel is open, never stored.
+
+**One vocabulary.** A block name is a noun of one to three words. The words
+« u = », « E = », « the tilted bell » go: a gauge says « Crew 44 % of the best »
+and « Output 76 % ». A key is a verb. One height of field and key, 44 px. One
+colour for an order, one for a destruction, one for a warning.
+
+**Once only.** A figure on a closed line is not written again inside it. The head,
+a line and a neighbour block never give the same fact.
+
+**Guard.** A test reads the whole catalogue in both languages and in the four
+states. It refuses a block made otherwise, another order, a fact written twice and
+a word of the forbidden list.
+
 ### 14.197 A building at the limit of its world (O1.111)
 
 > @spec docs/BACKLOG.md#O1-111 | docs/MANUAL_PLAN.md §10.175
