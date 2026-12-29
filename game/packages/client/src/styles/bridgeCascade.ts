@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-117 | docs/DESIGN_SYSTEM_APP.md §14.208 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 */
@@ -159,6 +160,7 @@ import '../scenes/weatherBulletin.css';
 import '../components/generatorReadings.css';
 import '../components/shiftForecast.css';
 import '../components/buildingPost.css';
+import '../components/confirmCheck.css';
 import '../components/crewSlider.css';
 import '../components/panel/panelBlock.css';
 import '../components/foldingConsole.css';
