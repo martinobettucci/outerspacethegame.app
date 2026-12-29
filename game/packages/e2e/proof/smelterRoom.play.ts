@@ -43,7 +43,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await wheelTo(enter);
         await press(enter);
         await expect(button(room, say('Back to the colony', 'Retour à la colonie'))).toBeFocused();
-        await expect(room.getByRole('heading').first()).toHaveText(new RegExp(`^${marker(level)} · `));
+        await expect(line).toHaveText(new RegExp(`^${marker(level)} · `));
         await expect(signs).toHaveCount(objects, { timeout: 60_000 });
         await expect(page.getByTestId('planet-canvas')).toBeHidden();
         await fits(room);
