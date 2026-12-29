@@ -65,7 +65,7 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   test.skip(!eligible, 'No governor-grade officer in these actual paid pods');
   await home.click();
   const room = page.getByRole('region', { name: 'Governance' });
-  const chooser = room.getByRole('combobox', { name: 'Install governor (PERMANENT)' });
+  const chooser = room.getByRole('combobox', { name: 'Install governor' });
   await expect(chooser).toBeVisible();
   await chooser.click();
   await key('Home');

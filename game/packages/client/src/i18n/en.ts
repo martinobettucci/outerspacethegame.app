@@ -560,7 +560,7 @@ export const t = {
     governanceShipParked: 'Personal ship docked · all required posts covered without it',
     governanceShipActing: 'Personal ship parked — acting governor',
     governanceUnderstaffed: (rate: string) => `Under-governed — world produces at ${rate}`,
-    governanceInstallLabel: 'Install governor (PERMANENT)',
+    governanceInstallLabel: 'Install governor',
     governancePreview: 'Preview mask',
     governanceInstall: 'Install forever',
     governanceLost: 'lost',

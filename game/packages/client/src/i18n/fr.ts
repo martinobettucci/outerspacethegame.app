@@ -555,7 +555,7 @@ export const fr = {
     governanceShipParked: 'Vaisseau personnel à quai · tous les postes requis sont couverts sans lui',
     governanceShipActing: 'Vaisseau personnel à quai. Gouvernance par intérim.',
     governanceUnderstaffed: (rate: string) => `Gouvernance insuffisante. Le monde produit à ${rate}.`,
-    governanceInstallLabel: 'Nommer un gouverneur à vie',
+    governanceInstallLabel: 'Nommer un gouverneur',
     governancePreview: 'Aperçu des autorisations',
     governanceInstall: 'Nommer à vie',
     governanceLost: 'perdus',

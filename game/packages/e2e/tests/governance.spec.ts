@@ -93,7 +93,7 @@ test('gouvernance : vaisseau-gouverneur, perte d’un quart, préview et install
 
   // 5. Préview OBLIGATOIRE : masque résultant, nœuds perdus, G ×1.06.
   await gov
-    .getByLabel('Install governor (PERMANENT)')
+    .getByLabel('Install governor')
     .selectOption({ label: 'merchant · rare · human' });
   await gov.getByRole('button', { name: 'Preview mask' }).click();
   const preview = gov.getByTestId('governance-preview');
