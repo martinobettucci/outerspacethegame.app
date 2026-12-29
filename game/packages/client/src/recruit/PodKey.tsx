@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 */
 /**
@@ -13,12 +14,14 @@ import { useText } from '../i18n/language';
 import { ofGood, tonnes } from './figures';
 import { listNow, type PodList } from './usePodList';
 
-export function PodKey({ lang, list, good, heldT, hasWorld, busy, describedBy, onOpen }: {
+export function PodKey({ lang, list, good, heldT, hasWorld, sealed, busy, describedBy, onOpen }: {
   lang: 'en' | 'fr';
   list: PodList;
   good: ResourceId;
   heldT: number;
   hasWorld: boolean;
+  /** Every world that could pay is sealed. */
+  sealed?: boolean;
   busy: boolean;
   describedBy?: string;
   onOpen: () => void;
@@ -47,7 +50,7 @@ export function PodKey({ lang, list, good, heldT, hasWorld, busy, describedBy, o
     cure = left == null ? null : t.market.recruitKeyDayNext(span(left, lang));
   } else if (!hasWorld) {
     Glyph = PackageX;
-    text = t.market.recruitNoWorld;
+    text = sealed ? t.market.recruitSealed : t.market.recruitNoWorld;
   } else if (missing > 0) {
     Glyph = PackageX;
     text = t.market.recruitKeyMissing(tonnes(lang, missing), ofGood(lang, good));

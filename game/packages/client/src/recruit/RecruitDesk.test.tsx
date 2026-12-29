@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/DAT.md §14.195 */
 /** The recruitment desk on the screen, with a server that answers. */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { refusals, refusalDetail } from '@atg/shared';
 import { DurationProvider } from '../hooks/durations';
@@ -11,7 +12,8 @@ import { podList, type PodChanges } from '../testkit/pods';
 import { RecruitDesk } from './RecruitDesk';
 
 const bridge = vi.hoisted(() => ({ view: { kind: 'market', tab: 'recruit' } as unknown }));
-const me = vi.hoisted(() => ({ timeScale: 60, planets: [{ id: 'home', name: 'Aube' }, { id: 'far', name: 'Sel' }] }));
+const me = vi.hoisted(() => ({ timeScale: 60,
+  planets: [{ id: 'home', name: 'Aube' }, { id: 'far', name: 'Sel' }] as { id: string; name: string; sealed?: boolean }[] }));
 vi.mock('../state.tsx', () => ({
   useAppState: () => ({ me, view: bridge.view as View, setView: () => {}, refreshMe: async () => {} }),
 }));
@@ -201,4 +203,56 @@ it('says the same in French', async () => {
   expect(words(key())).toBe('Ouvrir une capsule · 5 T de soufre');
   expect(words(screen.all('.pod-tile')[2]!)).toContain('Il manque 7 T');
   expect(words(screen.all('.pod-count')[0]!)).toBe('Les prix changent dans 3 min 20 s');
+});
+
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
+describe.each(['en', 'fr'] as const)('a world that cannot recruit, %s', (lang) => {
+  const reason = lang === 'fr' ? 'Sous scellés' : 'Sealed';
+  const options = () => screen.all('option');
+  afterEach(() => { for (const planet of me.planets) delete planet.sealed; });
+
+  it('is shown unavailable with its reason, and the desk opens on another', async () => {
+    me.planets[0]!.sealed = true;
+    await open(lang);
+    expect(options()[0]!.getAttribute('disabled')).not.toBeNull();
+    expect(words(options()[0]!)).toContain('Aube');
+    expect(words(options()[0]!)).toContain(reason);
+    expect(options()[1]!.getAttribute('disabled')).toBeNull();
+    expect(screen.requests.some((r) => r.path === '/planets/far')).toBe(true);
+    expect(screen.requests.some((r) => r.path === '/planets/home')).toBe(false);
+  });
+
+  it('gives the reason on the key when no world can recruit', async () => {
+    for (const planet of me.planets) planet.sealed = true;
+    await open(lang);
+    expect(key().disabled).toBe(true);
+    expect(words(key())).toContain(reason);
+  });
+});
+
+describe.each(['en', 'fr'] as const)('the character just recruited, %s', (lang) => {
+  const pilot = { ...npc, statRolls: { settler_risk_reduction: 0.12 }, boundHostType: null, boundHostId: null, post: null };
+
+  it('has its effect on the revealed card only, until the card leaves', async () => {
+    let roster: unknown[] = [];
+    screen = await mountScreen(<DurationProvider value={me.timeScale}><RecruitDesk /></DurationProvider>, (r) => {
+      if (r.method !== 'GET') { roster = [pilot]; return { body: { npc: pilot, paid: { resource: 'sulfur', tons: 5 } } }; }
+      if (r.path === '/pods/prices') return { body: podList(served) };
+      if (r.path === '/npcs') return { body: { npcs: roster } };
+      const id = /^\/planets\/(\w+)$/.exec(r.path)?.[1];
+      return id ? { body: world({ planet: { id, serverNowMs: Date.now(), stock: { sulfur: { amount: 90, ratePerDay: 0 } } } }) } : undefined;
+    }, lang);
+    await screen.wait(0);
+    await screen.press(key());
+    await screen.wait(0);
+    const effects = (inside: string) => screen.all(inside + ' .speciality b').length;
+    expect(screen.all('.roster-card')).toHaveLength(1);
+    expect(effects('.pod-reveal')).toBe(1);
+    expect(effects('.roster-card')).toBe(0);
+    // Another world turns the page: the card leaves and the list says the effect again.
+    await screen.type(screen.all('select')[0]!, 'far');
+    await screen.wait(0);
+    expect(screen.all('.pod-reveal')).toHaveLength(0);
+    expect(effects('.roster-card')).toBe(1);
+  });
 });

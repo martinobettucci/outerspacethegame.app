@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
@@ -96,6 +97,7 @@ export const exchangeFr = {
     closed: 'Quand une capsule ne peut pas être ouverte, la touche dit pourquoi.',
     short: 'Pas assez de la marchandise : la touche indique la quantité qui manque. Choisissez-en une autre, apportez-en sur ce monde, ou prenez un autre monde.',
     spent: 'Toutes les capsules du jour sont ouvertes : attendez le temps indiqué sur la touche.',
+    sealed: 'Aucun recrutement sous scellés\u00a0: un monde scellé reste grisé dans le choix du monde. Prenez-en un autre.',
     young: (days: number) => `Nouveau compte : la première capsule s’ouvre après ${days} jours de jeu. La touche montre le temps restant.`,
   },
   specialities: {

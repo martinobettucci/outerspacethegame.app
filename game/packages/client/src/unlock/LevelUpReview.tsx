@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
@@ -13,7 +14,6 @@ import {
 import type { PlanetDetail } from '../api';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { governmentRefuses } from '../components/orderRules';
-import { crewWords } from '../i18n/construction';
 import { levelMark, term } from '../i18n/catalogue';
 import { useLanguage } from '../i18n/session';
 import type { Language } from '../i18n/terms';
@@ -113,7 +113,6 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
           {key === ARTIFICIAL_LAND ? copy.level.landWorks : def.batchesPerDayByLevel ? copy.level.stopIndustry : copy.level.stopOther}
           {key === 'depot' ? copy.level.stopDepot : ''}
         </p>
-        {key !== ARTIFICIAL_LAND && <p>{crewWords[lang].level}</p>}
       </ReviewBlock>
       <FirstMineNotice world={world} instalments oreT={worksPrice(key, to).ore ?? 0} />
     </ConstructionReview>

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.195 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 */
@@ -250,6 +251,43 @@ describe('pods de recrutement (DG §11.4)', () => {
       expect(await send({ maxT: 'ten' })).toMatchObject({ status: 400 });
       expect(await send({ maxT: price, minT: 1 })).toMatchObject({ status: 400 });
       expect(await send({ maxT: price })).toMatchObject({ status: 200, body: { paid: { tons: price } } });
+    } finally {
+      await app.close();
+    }
+  });
+
+  /** @verifies docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 */
+  it('un monde scellé est signalé au compte, et l’ouverture y reste refusée', async () => {
+    const app: FastifyInstance = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: UNIVERSE } });
+    try {
+      const email = `pods-sealed-${run}@test.local`;
+      const joined = await app.inject({ method: 'POST', url: '/auth/register',
+        payload: { displayName: 'Scellé', email, password: 'testing-new-account-321', politics: 'civic' } });
+      expect(joined.statusCode, joined.body).toBe(201);
+      const header = joined.headers['set-cookie'];
+      const cookie = (Array.isArray(header) ? header[0] : header)!.split(';')[0]!;
+      const { rows: [player] } = await pool.query(`SELECT id FROM players WHERE email = $1`, [email]);
+      await ageAccount(player.id, 46);
+      const { rows: [asleep] } = await pool.query(
+        `INSERT INTO bodies (body_type,name,x,y,seed,owner_id,size,climate,quality,tiles,population,pop_as_of,colonized_at)
+         VALUES ('planet','Beryl',613,455,$1,$2,'m','temperate','C',24,201,now(),now()) RETURNING id`,
+        [randomUUID(), player.id]);
+      const worlds = async () => (await app.inject({ method: 'GET', url: '/me', headers: { cookie } }))
+        .json().planets as { id: string; sealed?: boolean }[];
+      expect((await worlds()).every((planet) => planet.sealed === undefined)).toBe(true);
+      await pool.query(
+        `INSERT INTO custody_receipts
+           (universe,owner_id,request_id,kind,subject_id,host_id,label,phase,revision,ordered_ms,due_ms,sealed_ms,unlock_ms)
+         SELECT universe,$1,$2,'world',$3,$3,'Beryl','sealed',1,0,1,1,5184000001
+           FROM observation_origin WHERE singleton`,
+        [player.id, randomUUID(), asleep.id]);
+      const listed = await worlds();
+      expect(listed.find((planet) => planet.id === asleep.id)?.sealed).toBe(true);
+      expect(listed.filter((planet) => planet.sealed)).toHaveLength(1);
+      const refused = await app.inject({ method: 'POST', url: '/pods/open', headers: { cookie },
+        payload: { planetId: asleep.id, resource: 'ore', expected: { maxT: (await podPricing(pool)).prices.ore } } });
+      expect(refused.statusCode, refused.body).toBe(409);
+      expect(refused.json()).toMatchObject({ error: 'not_available' });
     } finally {
       await app.close();
     }

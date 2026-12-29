@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -42,11 +43,14 @@ export function FleetOperations({
   ships,
   bodies,
   selectedShipId,
+  shownShipId,
   onSelect,
 }: {
   ships: readonly ShipView[];
   bodies: readonly GalaxyBody[];
   selectedShipId?: string | null;
+  /** The ship whose panel is on screen: it reads its own countdown there. */
+  shownShipId?: string | null;
   onSelect: (ship: ShipView) => void;
 }) {
   const lang = usePanelLanguage();
@@ -93,6 +97,8 @@ export function FleetOperations({
             ? legProgress(start, end, now, mission?.payment?.bends)
             : null;
           const deadline = dueAt(ship)!;
+          const waits = !!held && held.until <= now;
+          const timed = !waits && ship.id !== shownShipId;
 
           return (
             <button
@@ -100,6 +106,7 @@ export function FleetOperations({
               type="button"
               className="fleet-operation"
               data-selected={selectedShipId === ship.id || undefined}
+              data-timeless={!waits && !timed || undefined}
               onClick={() => onSelect(ship)}
               aria-label={`${legends.track} ${ship.name}, ${state}, destination ${destination}`}
             >
@@ -128,7 +135,8 @@ export function FleetOperations({
                   </span>
                 )}
               </span>
-              {held && held.until <= now ? <strong>{lineWords[lang].orders}</strong> : <OperationTimer
+              {waits && <strong>{lineWords[lang].orders}</strong>}
+              {timed && <OperationTimer
                 completesAt={deadline}
                 label={held ? lineWords[lang].until : mission ? legends.arrivalMark : legends.colonyLink}
                 tone={mission ? 'violet' : 'warning'}

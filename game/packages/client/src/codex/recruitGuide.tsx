@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** The recruitment passage: what a pod is, how to read its price, why it may be closed. */
 import { useEffect, useState } from 'react';
@@ -78,6 +79,7 @@ export function RecruitGuide() {
       <ul>
         <li>{text.short}</li>
         <li>{text.spent}</li>
+        <li>{text.sealed}</li>
         <li>{text.young(f.podAgeDays)}</li>
       </ul>
       <details className="ls-codex-exact">

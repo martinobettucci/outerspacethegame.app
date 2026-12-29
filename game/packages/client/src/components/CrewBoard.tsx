@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
@@ -212,7 +213,10 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
   </div>,document.body);
 }
 
-export function CrewBoard(props:Team) {
+export function CrewBoard({counted=true,...props}:Team&{
+  /** False where the screen already reads the crew beside this key. */
+  counted?:boolean;
+}) {
   const legends = fleetLabels[usePanelLanguage()];
   const [open,setOpen]=useState(false);
   const required=duty(props.ship);
@@ -220,7 +224,7 @@ export function CrewBoard(props:Team) {
   return <>
     <button type="button" className="crew-trigger" aria-haspopup="dialog" data-short={readyCrew(props.ship)<required}
       onClick={()=>setOpen(true)}>
-      <Users size={17}/> {legends.crewManifest} <span>{props.ship.crewCount}/{required}</span>
+      <Users size={17}/> {legends.crewManifest}{counted && <> <span>{props.ship.crewCount}/{required}</span></>}
     </button>
     {open && <Roster {...props} close={()=>setOpen(false)}/>}
   </>;

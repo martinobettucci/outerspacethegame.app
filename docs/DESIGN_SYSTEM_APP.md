@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
@@ -1979,7 +1980,7 @@ A screen shows the reserves that the people aboard live on, and no other. A Forg
 
 `watch/crewReserves.ts` is the only place that chooses the rows, names them and writes the loss. The ship panel, the fleet, the course review, the recovery board and the alarms read it, so they cannot disagree. Masses use grams and kilograms (`formatMass`).
 
-Under the rows, one line per fact. Red, with the words Crew in danger: a living member has no ration. Amber: the Forged are on standby. Plain: the first loss to come, its cause and its date. Colour never carries the fact alone.
+Under the rows, one line per fact. Red, with the words Crew in danger: a living member has no ration. Amber: the Forged are on standby. Plain: the first loss to come, its cause and its date; the days follow only when the row of that reserve does not read them (§14.204). Colour never carries the fact alone.
 
 The course review marks a reserve that ends before arrival. It blocks Launch with the sentence of the server when a member has no ration or too few hands are awake. Forged who stop during the trip give a warning and leave the order open. The crew manifest writes On standby after the name of each sleeping Forged.
 
@@ -2770,9 +2771,9 @@ portraits of all three peoples and genders.
 - **Review.** Use the spending glass (§14.142) with the store of §14.149.
   Keep the world name, a plain warning of permanence, the work time in both
   clocks, and the fact that the mine stops. Compare the material, actual
-  tonnes per game day, crew and deposit left with what the new mine will
+  tonnes per game day and deposit left with what the new mine will
   give with the people present at this setting. Show the recommended
-  level 3 team here, the ceiling and the twelve names. With nobody at work
+  level 3 team here as a figure, the ceiling and the twelve names. With nobody at work
   make the zero and the remedy explicit before the permanent choice. A full or
   empty store never prevents the order. The shortage and time of a stop
   are warnings. Enter the displayed world name for the permanent choice.
@@ -3998,7 +3999,7 @@ The introduction paragraph of the screen goes away: the board says it.
 
 - *Order and choice.* The share of the store a pod would take sorts the payable goods, then the goods held but too few; equal shares keep the order of the catalogue. A store below a tenth of a tonne counts as not in store; those goods are sorted by price under the fold, which opens by itself when nothing else is held. The order is taken when the screen opens, when the world changes and after an opening. After an opening the good chosen stays chosen, even when the world can no longer pay it: a second press never pays with a good the player did not pick. A good asked for from « Can be spent » is chosen as it is.
 - *Gauge.* The fill is the store, the mark is the price, both on the scale of the larger of the two; the figures stand beside it.
-- *Closed key.* One reason, the one that lasts longest first: young account, pods of the day used up, no world, amount missing. The count of pods left stands under the key.
+- *Closed key.* One reason, the one that lasts longest first: young account, pods of the day used up, no world that can recruit, amount missing. The count of pods left stands under the key.
 - *Count.* The bar and the line show the real wait, or that the clock is stopped. At zero the screen reads again; if the new count is late it says « New prices on the way » and asks again. A failed reading is retried after ten seconds.
 - *Answers.* A refusal shows as a line above the key. A success is announced to a screen reader only, since the recruit card shows it. Choosing a tile, changing the world or pressing the key clears the card, the line and the arrows.
 - *Keyboard and reading.* The tiles are one radio group, moved with the arrows. A tile is read with its name, price, store, missing amount and the direction of its last change.
@@ -4046,3 +4047,29 @@ compressed clock, takes its place under it, on the right.
 
 **Guards.** `buildingPanel.test.tsx` (one mark per block over the whole
 catalogue), `FoldingConsole.test.tsx`, `codex/help.test.tsx` (the links).
+
+### 14.204 · Each fact once: ships, orders and meetings (O1.115)
+
+> @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/MANUAL_PLAN.md §10.182
+
+§14.190 holds on the ship, order and meeting screens. A warning, a refusal, a
+cost and an accessible name are never removed.
+
+| Fact | Its place |
+|---|---|
+| Arrival of a flight, end of a settlement, earliest departure of a held ship | The panel of the ship on screen. The strip at the top gives the countdown of every other ship, and keeps the name, route, bar and accessible name of all of them |
+| People aboard | On the chart, the « n / m » key of the crew; in Fleet, the crew tile. The life-support block names the peoples. Without a required post there is no key and the block counts |
+| Days before the first loss | The row of that reserve. The line under the rows names the loss and its cause |
+| Food to pack for a course | Course review, beside the crew endurance |
+| Normal refill target | Ship panel. A course does not change it |
+| What the engine does to speed | Course review, under Speed. « Engine effect » gives the rest |
+| State of an order (waiting, suspended, stopped, short, working) | The account of the works. The head keeps the name, progress and timer |
+| A meeting waiting for supplies | The status says it waits; the line below says what comes next |
+| Rule of the team of a generic mine | The panel. The review gives « Recommended crew » as a figure |
+| A building closed while it levels up | The line that says its industry stops |
+| A ship held while an item is fitted | The line that says it stays held, suspension included |
+| Specialities of the character just opened | The reveal card. The roster gives them once the card leaves |
+| A world that cannot recruit | The world choice: listed, disabled, with its reason. The desk opens on another one |
+
+A review keeps what changes and what is paid, the savings sentence of a crew
+(§14.158, §14.198) included: the panel it comes from does not show it.

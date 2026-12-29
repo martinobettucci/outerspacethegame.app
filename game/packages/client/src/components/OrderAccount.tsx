@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
@@ -58,17 +59,18 @@ function Details({ title, where, close, children }: {
     </div>, document.body);
 }
 
-function OrderProgress({ work, label }: { work: WorkReading; label: string }) {
+/** The name of an order and how far it is. `bare` leaves its state to the account below. */
+function OrderProgress({ work, label, bare }: { work: WorkReading; label: string; bare?: boolean }) {
   const lang = useLanguage(), now = useGameClock(), scale = useTimeBasis();
-  if (work.state !== 'running') return <StillWorks works={work} label={label} lang={lang} />;
+  if (work.state !== 'running') return <StillWorks works={work} label={label} lang={lang} bare={bare} />;
   if (!work.stop && work.endsAt) return <OperationTimer label={label} completesAt={work.endsAt} compact tone="violet" />;
   const amount = workPercent(builtMs(work, now) / work.totalMs, lang);
   const words = accountLabels[lang];
   return <span className="works-still" data-state={work.stop ? 'short' : 'running'}>
     <Hammer size={15} aria-hidden /><span>
       <span className="works-still__label">{label}</span>
-      <strong>{work.stop ? words.runsShort(work.stop.goods.map(key => resourceName(lang, key)).join(', '),
-        remainingPair(Math.max(0, Date.parse(work.stop.at) - now), scale, lang)) : words.running}</strong>
+      {!bare && <strong>{work.stop ? words.runsShort(work.stop.goods.map(key => resourceName(lang, key)).join(', '),
+        remainingPair(Math.max(0, Date.parse(work.stop.at) - now), scale, lang)) : words.running}</strong>}
       <small>{words.built(amount)}</small>
     </span>
   </span>;
@@ -148,7 +150,7 @@ export function OrderAccount({ work, owner, refresh, compact, onReturn, world }:
     <BurnAccount work={work} world={world} name={name} busy={busy} onStop={() => setWithdraw(true)} />
     {refusal}
   </> : (<section className="order-account" aria-label={name} data-order={work.kind}>
-    <OrderProgress label={name} work={work} />
+    <OrderProgress label={name} work={work} bare />
     <WorksAccount works={work} lang={lang} crewBeside={!!editor} />
     {editor}
     <WorkActions {...keys} />

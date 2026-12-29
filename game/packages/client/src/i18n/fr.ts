@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
@@ -106,6 +107,7 @@ export const fr = {
     recruitKeyAge: 'Compte trop récent',
     recruitKeyAgeWait: (wait: string) => `Les capsules ouvrent dans ${wait}`,
     recruitNoWorld: 'Aucun monde pour payer',
+    recruitSealed: 'Sous scellés\u00a0: aucun recrutement',
     recruitChances: 'Ce qui peut sortir',
     recruitTrades: (count: number) => `Un métier sur ${count}, à chances égales`,
     recruitPodsLeft: (left: number, cap: number) => `${left} capsules sur ${cap} restent aujourd’hui`,

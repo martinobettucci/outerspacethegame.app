@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
@@ -13682,3 +13683,31 @@ the game's own database.
 **Seen, not changed.** In a phone held sideways the « ? » of an open block sits
 lower than its name. At 915 × 412 the hull panel of the chart keeps almost no
 room for its body, with or without the camera keys.
+
+## 2026-12-29 — Each fact once on ships, orders and meetings (O1.115)
+
+**Problem.** The rule of §14.190 had not been applied to the ship, order and
+meeting screens: an arrival read twice, a waiting order said twice, three lines
+about food in a course review, a sealed world refused only by the server.
+
+**Decisions.**
+- *Flight strip.* It drops the countdown only for the ship whose panel is on
+  screen. The strip stays the list of flights: names, routes, bars and « Stop
+  orders » remain.
+- *Orders.* The account of the works says the state, because it also gives the
+  reason and what comes next; the head of the panel keeps name and progress.
+- *Reviews.* The crew text that a review repeated from its panel is the rule of
+  a generic mine; the review keeps the recommended team as a figure (§14.157).
+  The savings sentence stays: the panel does not show it and §14.158 and
+  §14.198 ask for it.
+- *Course review.* The food to pack stands beside the endurance; the normal
+  refill stays in the ship panel, a course does not change it. The departure
+  check of a standing watch is left as it is: food aboard and food needed are
+  two facts.
+- *Sealed world.* Listed and disabled with its reason, like the other
+  unavailable choices; removing it would leave the player looking for it.
+  `GET /me` carries the mark, the server keeps the refusal. The Codex names
+  the case in the passage on closed pods.
+
+**Checked.** Component tests, red first, then green. No database, server or
+browser: the integration test, the played journeys and the pictures are not run.

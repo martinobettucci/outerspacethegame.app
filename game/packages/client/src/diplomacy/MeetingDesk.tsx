@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -146,7 +147,7 @@ function MeetingWindow({ data, error, retry, close, sit, channel, path, partner,
               {card.home && <p>{t.returnTo} · {card.home}</p>}
               {card.passage === 'away' && <p>{t.atHome}</p>}
               {card.reviewAgain && <p className="meet-warning" role="alert">{t.reviewAgain}</p>}
-              {card.passage === 'waiting' && <p className="meet-warning">{t.needs}</p>}
+              {card.passage === 'waiting' && <p className="meet-warning">{t.startsAlone}</p>}
             </>}
             <div className="meet-actions">
               {together && <button className="hw-key meet-main" type="button" onClick={sit}>{tableWords[lang].open}</button>}

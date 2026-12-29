@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
@@ -164,7 +165,7 @@ export interface Me {
   timeScale: number;
   player: { id: string; displayName: string; politics: Archetype };
   localRegistry?:boolean;
-  planets: { id: string; name: string; awaitingFounders?:boolean; orbital?:boolean; uncrewedIndustries?: StoppedIndustry[] }[];
+  planets: { id: string; name: string; awaitingFounders?:boolean; orbital?:boolean; uncrewedIndustries?: StoppedIndustry[]; sealed?: boolean }[];
 }
 
 export interface StargateView {

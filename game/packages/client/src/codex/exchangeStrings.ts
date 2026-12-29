@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/MANUAL_PLAN.md §10.178 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
@@ -71,6 +72,7 @@ export const exchangeEn = {
     closed: 'When a pod cannot be opened, the key says why.',
     short: 'Too little of the good: the key shows the amount missing. Choose another good, bring some to this world, or pick another world.',
     spent: 'All pods of the day used: wait for the time shown on the key.',
+    sealed: 'No recruiting under seal: a world under seal stands greyed in the world choice. Pick another world.',
     young: (days: number) => `New account: the first pod opens after ${days} days in game. The key shows the time left.`,
   },
   specialities: {

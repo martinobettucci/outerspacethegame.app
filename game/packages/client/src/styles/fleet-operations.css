@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 .fleet-operations {
   position: absolute;
@@ -179,4 +180,10 @@
   .fleet-operation__progress i {
     box-shadow: none;
   }
+}
+
+/* @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204
+   The row of the ship shown in the panel has no countdown: its route takes the width. */
+.galaxy-scene .fleet-operation[data-timeless] {
+  grid-template-columns: minmax(0, 1fr);
 }

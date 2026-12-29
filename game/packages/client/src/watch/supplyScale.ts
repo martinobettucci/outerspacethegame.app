@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -118,6 +119,17 @@ export function assessSupplies(stores: Stores, crew: Watch, saving = 1): SupplyA
     outlook: manned ? crewOutlook(stores, watch) : null,
     unrecorded: readings.filter(({ grams }) => grams === null).map(({ key }) => key),
   };
+}
+
+/** The days of the first loss, for a line that names it. Null when the reserve
+ * that causes it already reads the same days beside that line. */
+export function lossDaysApart(
+  next: CrewOutlook['next'], readings: readonly SupplyReading[], lang: SupplyLang,
+): string | null {
+  if (!next) return null;
+  const said = formatDays(next.days, lang);
+  const row = readings.find(({ key }) => key === next.key);
+  return row?.days != null && formatDays(row.days, lang) === said ? null : said;
 }
 
 /** The single short mark shown beside a stock. Facts about the stock win. */

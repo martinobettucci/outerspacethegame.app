@@ -15,6 +15,7 @@
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+/** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, GEAR, constructionPace, disassemblyRefund, efficiency, purposeOf } from '@atg/shared';
 import { durationPair } from '../hooks/durations';
@@ -80,7 +81,11 @@ describe('PlanetSpends', () => {
     expect(quote()).toContain('Durée normale');
     expect(dial.getAttribute('aria-valuetext')).toBe('10k');
     expect(words('.unlock-bill')).toContain('par jour');
-    if (kind === 'levelUp') expect(words('.unlock-review')).toContain('reste fermé');
+    // What stops meanwhile is said once: not again as « the building stays closed ».
+    if (kind === 'levelUp') {
+      expect(words('.unlock-review')).toContain('rien n’est produit ni consommé');
+      expect(words('.unlock-review')).not.toContain('reste fermé');
+    }
     await screen.press(confirm());
     expect(screen.orders()).toMatchObject([{ method: 'POST', path: kind === 'build'
       ? '/planets/home/build' : '/planets/home/buildings/b/levelup', body: { workers: 10 } }]);

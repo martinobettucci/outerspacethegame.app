@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -1584,3 +1585,11 @@ says where the camera controls stand, both languages: on a low screen, such as a
 phone held sideways, they fold into a bar with the magnification while a panel is
 open, inside a building and on the chart too; « + » brings them back until the
 panel closes, « − » folds them; the finger and the keyboard still move the view.
+
+## 10.182 — Each fact once: ships, orders and recruitment (O1.115)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.204. The Codex names a figure where the screen
+now shows it. In the recruitment passage, both languages, the reasons of a
+closed pod include a world under seal: it stands greyed in the world choice,
+with what to do, pick another world. The other chapters already describe the
+places that keep each fact.
