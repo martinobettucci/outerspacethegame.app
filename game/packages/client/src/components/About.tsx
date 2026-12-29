@@ -215,16 +215,17 @@ export function ListAbout(thing: Thing) {
 }
 
 /** A freight article: what it is, and for a printed plan what it builds. */
-export function GearAbout({ itemKey, world, worldId, printed }: {
+export function GearAbout({ itemKey, world, worldId, printed, said }: {
   itemKey: string;
   /** The world that would read a plan, or the id of one of the player's worlds. */
   world?: PlanetDetail; worldId?: string | null;
   /** Shown beside the press: the plan does not exist yet. */
   printed?: boolean;
+  said?: Said;
 }) {
   const design = GEAR[itemKey]?.design;
   return <>
-    <About kind="gear" itemKey={itemKey} />
+    <About kind="gear" itemKey={itemKey} said={said} />
     {design && <About kind="building" itemKey={design} world={world} said={planSaid(design)} />}
     {design && <SchemaNote itemKey={itemKey} world={world} worldId={worldId} printed={printed} />}
   </>;

@@ -8,7 +8,7 @@ import { BUILDINGS, GEAR, gearEffect, hullFigures, purposeOf, unitFigures } from
 import { resourceName } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
 import { mountScreen } from '../testkit/liveScreen';
-import { About, ListAbout, PurposeLine } from './About';
+import { About, GearAbout, ListAbout, PurposeLine } from './About';
 
 let screen: Awaited<ReturnType<typeof mountScreen>> | null = null;
 afterEach(async () => {
@@ -35,6 +35,14 @@ describe('About a thing (§14.139)', () => {
     expect(shown).toContain('Standard grade: ' + plain(gearEffect('bilge_purifier', 'en')));
     expect(shown).toContain('every hull');
     expect(shown).toContain('warehouse');
+  });
+
+  // @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209
+  it.each(['en', 'fr'] as const)('leaves the fitting line out where the ship is known (%s)', async (lang) => {
+    screen = await mountScreen(<GearAbout itemKey="cargo_netting" said={{ fitted: true }} />, undefined, lang);
+    const read = screen.all('.about-line').map((line) => plain(line.textContent ?? '')).join(' ');
+    expect(read).toContain(lang === 'en' ? 'Fits:' : 'Se monte sur :');
+    expect(read).not.toContain(lang === 'en' ? 'Each copy is fitted' : 'Chaque exemplaire se monte');
   });
 
   // @verifies docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209

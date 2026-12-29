@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -85,7 +86,7 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
           <X size={15} aria-hidden />{copy.remove}
         </button>}
       </div>
-      <ListAbout kind="gear" itemKey={key} />
+      <ListAbout kind="gear" itemKey={key} said={{ fitted: true }} />
     </div>)}
     {large && <>
       <h3 className="def-kicker"><Wrench size={17} aria-hidden />{copy.refit}{ship.refit && ' · ' + ship.refit.name}</h3>
@@ -107,7 +108,7 @@ export function Refit({ ship, controls, siege, scale=1 }: { ship:CombatShip; con
                 <Plus size={16} aria-hidden />{copy.install}
               </button>
             </div>
-            <ListAbout kind="gear" itemKey={key} />
+            <ListAbout kind="gear" itemKey={key} said={{ fitted: true }} />
             <div className="def-inline"><b>{format.orderTime(def.installHours,scale)}</b><ResourceCost cost={def.installCost} /></div>
             <Inactive reason={reason} />
           </div>;

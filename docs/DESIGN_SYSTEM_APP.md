@@ -4348,6 +4348,9 @@ tables above.
   §18). The knowledge does not travel: only a schema carries a building.
 - In the review of a fitting the ship is chosen and the price has its own block.
   The fitting line is left out there, so nothing is said twice (§14.190).
+- The same holds on the ship deck, in a refit and in the review that switches an
+  accessory on: the ship is known and any price stands beside its key. A list of
+  things to make keeps the line, its only mention there.
 
 ### 14.205 · Inside the smelter (O1.59)
 
