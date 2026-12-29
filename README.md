@@ -615,6 +615,16 @@ film with its sound is in `extractor-room/`. Look at the pictures against the
 tables of DESIGN_SYSTEM_APP §14.207. A full store is not in this visit:
 `extractor.test.ts` proves it.
 
+For the inside of the fuel cell plant (O1.59), use `proof/fuelcellRoom.sql` and
+`proof/fuelcellRoom.play.ts` with `TIME_SCALE=1`, one title per database. Three
+plants stand on the home world, one per level, the second with a damaged
+structure, and a fourth on Sarn, which has no silicon. Each title orders a ship
+accessory at the first one, pauses it and gives it another crystal, then visits
+the plant that lacks silicon and sends its crew away. The film with its sound is
+in `fuelcell-room/`. Look at the pictures against the tables of
+DESIGN_SYSTEM_APP §14.210. A full rack and a missing crystal are not in this
+visit: `fuelcell.test.ts` proves them.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

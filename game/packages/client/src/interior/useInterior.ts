@@ -95,6 +95,7 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   line: '[data-use-target^="line:"]',
   add: '[data-use-target="line-add"]',
   column: '[data-room-desk=recipe]',
+  banks: '[data-room-desk=recipe]',
   bench: '[data-use-target^="make:"]',
 };
 /** Unfolds the block that holds these controls, brings it under the eyes and
