@@ -50,6 +50,7 @@
 
 ## [Non publié]
 
+- Dans la fenêtre d’un stock, la touche « Peut être dépensé » montre en images ce que ce monde peut commander avec cette marchandise. Un appui mène à l’endroit voulu, sans rien commander.
 - L’équipe d’une construction, d’une amélioration ou d’un chantier en cours se règle avec le même curseur que celle des bâtiments, avec le repère de l’équipe complète.
 - Un bâtiment que l’ADN de son monde empêche de monter plus haut le dit dans son panneau. Une ferme ajoute qu’un niveau supérieur ferait plus de nourritures.
 - À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.

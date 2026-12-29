@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -53,7 +54,7 @@ export function MineOrder({ world, site, lang, ask }: {
   const id = useId(), words = mineWords[lang];
   const reason = mineReason(world, site, lang);
   return (
-    <section className="ls-section mine-order" aria-label={words.name}>
+    <section className="ls-section mine-order" aria-label={words.name} data-use-target="generic">
       <strong>{words.name}</strong>
       <p>{minePurpose(lang)}</p>
       <p>{words.rule(formatPeople(lang, levelThreeMineCrew(world.population)))}</p>
@@ -68,7 +69,7 @@ export function MineOrder({ world, site, lang, ask }: {
       </ul>
       {reason && <p className="mine-refusal" id={id}>{reason}</p>}
       <button type="button" className="ls-button ls-button--violet" aria-haspopup="dialog"
-        data-testid="generic-mine-review" disabled={!!reason} aria-describedby={reason ? id : undefined} onClick={ask}>
+        data-testid="generic-mine-review" data-use-key disabled={!!reason} aria-describedby={reason ? id : undefined} onClick={ask}>
         <Pickaxe size={16} aria-hidden /> {words.review}
       </button>
     </section>

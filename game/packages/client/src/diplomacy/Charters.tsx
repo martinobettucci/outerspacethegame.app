@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -128,7 +129,7 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
     need > 0 ? legends.waitingSignatures(need) :
     !tender.reason ? null : `${legends.deliverCells(count(CHARTER_CELLS - seat.cells, lang), seat.name)} ${tender.reason}`;
   return (
-    <section className="dip-founding dip-stack">
+    <section className="dip-founding dip-stack" data-use-target="charter">
       <div className="dip-receipt">
         <span className="dip-line"><Users aria-hidden size={16} /> {signed}/{CHARTER_FOUNDERS} signatures</span>
         {owner && <span className="dip-line"><ResourceIcon resource="fuel_cells" size={23} />
@@ -142,7 +143,7 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
         <FuelTender tender={tender} />
         <p role="status">{reason ?? legends.readyToRatifyThePayment}</p>
         <div className="dip-actions">
-          <button type="button" className="dip-button" data-tone="gold" disabled={busy || !!reason}
+          <button type="button" className="dip-button" data-tone="gold" data-use-key disabled={busy || !!reason}
             onClick={() => void issue({ kind: 'faction', id: group.id, action: 'ratify', ...(signature && { fuel: signature }) },
               tellCouncil('factionFounded', group.name), {
                 ask: askCouncil('ratify', group.seatName, signed, paidWith({ resource: 'fuel_cells', tons: tender.goodT }, signature)), type: group.name,

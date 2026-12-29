@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/AUDIO_PLAN.md §11 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -8,7 +9,7 @@ import { localFleet } from '../i18n/issuedNames';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, FileSignature, Boxes, ChartNoAxesCombined, ClipboardList, Landmark, NotebookTabs,
   RefreshCw, Truck, Warehouse } from 'lucide-react';
-import { BOURSE_ORDER_HOURS, type BourseDesk, type BoursePlaceRow, type BoursePosition } from '@atg/shared';
+import { BOURSE_ORDER_HOURS, type BourseDesk, type BoursePlaceRow, type BoursePosition, type ResourceId } from '@atg/shared';
 import { ChoiceBar } from '../exchange/controls';
 import { bourseApi, type BourseApi, Refusal } from './api';
 import { copy } from './copy';
@@ -31,10 +32,13 @@ interface Props {
   lang: Language;
   viewer: string;
   guide: () => void;
+  /** The good and the port a stock led here for. */
+  give?: ResourceId;
+  world?: string;
 }
 
 /** The Exchange station of the bridge, mounted in the main view. */
-export function BourseStation({ lang, viewer, guide }: Props) {
+export function BourseStation({ lang, viewer, guide, give, world }: Props) {
   const api = useMemo(() => bourseApi(viewer), [viewer]);
   const { awake, revision, refresh } = useReception();
   const reading = useReading(awake ? api.desk : null, revision);
@@ -68,11 +72,12 @@ export function BourseStation({ lang, viewer, guide }: Props) {
       <Signal error={reading.state === 'error' ? reading.error : new Refusal('unavailable')} lang={lang} retry={refresh} /> :
       reading.state === 'loading' ? <Signal lang={lang} text={t.loading} /> :
         <Desk key={viewer} lang={lang} api={api} desk={reading.data} received={reading.received}
-          revision={revision} refresh={refresh} />}
+          revision={revision} refresh={refresh} give={give} world={world} />}
   </section>;
 }
 
-function Desk({ desk: stated, api, lang, refresh, revision, received }: {
+function Desk({ desk: stated, api, lang, refresh, revision, received, give, world }: {
+  give?: ResourceId; world?: string;
   desk: BourseDesk; api: BourseApi; lang: Language; refresh: () => void; revision: number; received: number;
 }) {
   const t = copy[lang];
@@ -81,8 +86,9 @@ function Desk({ desk: stated, api, lang, refresh, revision, received }: {
   const [page, turn] = useState<Page>('book');
   const [item, review] = useState<Review | null>(null);
   const [selection, set] = useState<Selection>(() => ({
-    bodyId: (desk.places.find(tradable) ?? desk.places[0])?.bodyId ?? '',
-    query: '', give: 'water', get: 'ore', quantity: '1', limit: '', hours: BOURSE_ORDER_HOURS[0],
+    bodyId: (desk.places.find(p => p.bodyId === world) ?? desk.places.find(tradable) ?? desk.places[0])?.bodyId ?? '',
+    // The good asked for from a stock is the one given; the other side differs from it.
+    query: '', give: give ?? 'water', get: give === 'ore' ? 'water' : 'ore', quantity: '1', limit: '', hours: BOURSE_ORDER_HOURS[0],
     depot: '', shipId: desk.ships[0]?.id ?? '',
   }));
   const counts = {
@@ -109,7 +115,7 @@ function Desk({ desk: stated, api, lang, refresh, revision, received }: {
   };
   return <DeskContext.Provider value={{ desk, api, lang, f, t, revision, refresh, review }}>
     <StationClock received={received}>
-      <div className="b4-desk" ref={holder} data-page={page}>
+      <div className="b4-desk" ref={holder} data-page={page} data-use-target="bourse">
         <ChoiceBar<Page> label={t.sections} value={page} onChange={turn}
           options={(Object.keys(pages) as Page[]).map(id => ({ id, icon: pages[id], title: t[id], count: counts[id] }))}>
           {(page === 'book' || page === 'compare') &&

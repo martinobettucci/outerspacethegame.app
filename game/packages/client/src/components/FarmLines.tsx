@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /**
@@ -67,7 +68,7 @@ export function FarmLines({ building, levelCap, lang, orders }: {
             </span>
           ));
           return (
-            <li key={line.recipe} className="farm-line" data-food={line.recipe} data-line={i} data-tone={state.tone}>
+            <li key={line.recipe} className="farm-line" data-food={line.recipe} data-use-target={'line:' + line.recipe} data-line={i} data-tone={state.tone}>
               <strong className="farm-line__name">{words.line(i + 1, food)}</strong>
               <p className="farm-line__state"><i className="farm-line__lamp" aria-hidden /> {state.text}</p>
               {state.note && <p className="farm-line__note">{state.note}</p>}
@@ -78,13 +79,13 @@ export function FarmLines({ building, levelCap, lang, orders }: {
               </dl>
               <FoodValue food={line.recipe} lang={lang} />
               {open && !line.readyAt && (
-                <div className="farm-line__keys">
-                  <button type="button" className="ls-button" aria-label={line.on ? words.stopName(food) : words.startName(food)}
+                <div className="farm-line__keys" data-use-target="line-change">
+                  <button type="button" className="ls-button" data-use-key aria-label={line.on ? words.stopName(food) : words.startName(food)}
                     onClick={() => orders.switchLine(i, !line.on)}>
                     {line.on ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />} {line.on ? words.stop : words.start}
                   </button>
                   {spare && (
-                    <button type="button" className="ls-button" aria-label={words.changeName(food)} onClick={() => orders.choose(i, true)}>
+                    <button type="button" className="ls-button" data-use-key aria-label={words.changeName(food)} onClick={() => orders.choose(i, true)}>
                       <Repeat2 size={14} aria-hidden /> {words.change}
                     </button>
                   )}
@@ -95,8 +96,8 @@ export function FarmLines({ building, levelCap, lang, orders }: {
         })}
       </ol>
       {open && lines.length < limit && (
-        <div className="farm-line__add">
-          <button type="button" className="ls-button ls-button--accent ls-button--block" onClick={() => orders.choose(lines.length, false)}>
+        <div className="farm-line__add" data-use-target="line-add">
+          <button type="button" className="ls-button ls-button--accent ls-button--block" data-use-key onClick={() => orders.choose(lines.length, false)}>
             <Plus size={14} aria-hidden /> {words.add}
           </button>
           <small>{words.addNote}</small>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -62,7 +63,9 @@ export default function SpaceportPress({
   printing,
   siteId,
   order,
+  initial,
 }: {
+  initial?: string;
   planet: PlanetDetail;
   lang: PlanLanguage;
   printing: boolean;
@@ -74,6 +77,7 @@ export default function SpaceportPress({
   const factor = governancePrivileges(planet.tech.governingArchetypes ?? []).industrialDuration;
   return (
     <DesignPress
+      initial={initial}
       designs={printingDesk(planet, lang).map(d => ({ ...d, hours: d.hours * factor / speed }))}
       about={(key) => <GearAbout itemKey={printedKey(planet, GEAR[key]!.design!)} printed />}
       locale={lang}

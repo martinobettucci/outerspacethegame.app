@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -80,8 +81,10 @@ export function Empty({ title, message, icon: Glyph, children, art }: {
   </div>;
 }
 
-export function Form({ children, onSubmit, reason, label, footnote, primary = true }: {
+export function Form({ children, onSubmit, reason, label, footnote, primary = true, useKey }: {
   children: ReactNode; onSubmit: () => void; reason?: string; label: string; footnote?: ReactNode; primary?: boolean;
+  /** The order key that a use of a stock puts under the keyboard (O1.112). */
+  useKey?: boolean;
 }) {
   const message = useId();
   const submit = (event: FormEvent) => { event.preventDefault(); if (!reason) onSubmit(); };
@@ -93,7 +96,7 @@ export function Form({ children, onSubmit, reason, label, footnote, primary = tr
         {reason && <><CircleAlert aria-hidden size={16} /><span>{reason}</span></>}
       </div>
       <button type="submit" className={primary ? 'ex-action ex-primary' : 'ex-action'}
-        aria-describedby={reason ? message : undefined} disabled={!!reason}>
+        aria-describedby={reason ? message : undefined} disabled={!!reason} data-use-key={useKey || undefined}>
         {label}<ChevronRight aria-hidden size={17} />
       </button>
     </div>

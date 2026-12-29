@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
@@ -45,19 +46,22 @@ export const PANEL_TOPICS = {
 interface Props {
   page: MarketPage;
   onPage: (page: MarketPage) => void;
+  /** The port and the sales panel a stock led here for. */
+  initialPort?: string;
+  initialSale?: SalePanel;
 }
 
 /** Each operation uses an immutable quote while its dialog is open.
  * A late poll or a previous port response can never replace the active selection. */
-export function ExchangeDeck({ page, onPage }: Props) {
+export function ExchangeDeck({ page, onPage, initialPort, initialSale }: Props) {
   const {exchangeText: t}=usePortText();
   const { me, setView, refreshMe } = useAppState();
   const [receipt, setBoard] = useState<ExchangeBoard>();
   const board = useMemo(() => localSites(receipt, t), [receipt, t]);
-  const [portId, setPortId] = useState<string>();
+  const [portId, setPortId] = useState<string | undefined>(initialPort);
   const [shipId, setShipId] = useState<string>();
   const [tradePanel, setTradePanel] = useState<TradePanel>('pairs');
-  const [salePanel, setSalePanel] = useState<SalePanel>('live');
+  const [salePanel, setSalePanel] = useState<SalePanel>(initialSale ?? 'live');
   const [claimPanel, setClaimPanel] = useState<ClaimPanel>('collect');
   const topic = page === 'trading' ? PANEL_TOPICS.trading[tradePanel]
     : page === 'auctions' ? PANEL_TOPICS.auctions[salePanel] : PANEL_TOPICS.claims[claimPanel];

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -125,6 +126,7 @@ function ReserveButton({ unit, selected, choose }: {
   const dry = installed && unit.ammo?.power === 0;
   const warning = (installed && !unit.powered) || dry || unit.status === 'impounded';
   return <button type="button" className="def-choice" aria-pressed={selected}
+    data-use-target={selected ? 'garrison' : undefined} data-use-key={selected || undefined}
     onClick={() => choose(unit)} data-risk={warning || undefined}>
     <UnitArt kind={unit.key} level={unit.level} size={65} />
     <span className="def-ident">
@@ -181,12 +183,15 @@ function GroundStationView({ world, ships, controls, latest }: {
   const carriers = ships.filter((s) => s.bodyId === world.id && s.status === 'docked'
     && s.containers > 0 && s.category !== 'probe' && s.category !== 'personal');
   const freight = carriers.flatMap((s) => s.freight);
-  const [area, change] = useState<GroundStation>(world.units.length ? 'reserves' : world.own ? 'production'
-    : freight.length ? 'carried' : 'reserves');
   const {view}=useAppState();
-  const [picked, setPicked] = useState<string|undefined>(view.kind==='combat'&&view.bodyId===world.id?view.unitId:undefined);
+  // What the chart or a stock asked to see on this world.
+  const asked=view.kind==='combat'&&view.bodyId===world.id?view:undefined;
+  const [area, change] = useState<GroundStation>(asked?.make&&world.own ? 'production'
+    : world.units.length ? 'reserves' : world.own ? 'production'
+    : freight.length ? 'carried' : 'reserves');
+  const [picked, setPicked] = useState<string|undefined>(asked?.unitId);
   const [lineId, selectLine] = useState('');
-  const [variant, setVariant] = useState<Variant>({
+  const [variant, setVariant] = useState<Variant>(asked?.make ?? {
     key: world.cards.find((c) => c.unlocked)?.key ?? world.cards.find((c) => c.available)?.key ?? 'turret_light', level: 1,
   });
   useEffect(()=>{

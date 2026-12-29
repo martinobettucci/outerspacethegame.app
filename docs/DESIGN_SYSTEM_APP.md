@@ -1746,6 +1746,7 @@ None since 2026-12-26.
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
 | Inside the spaceport, warehouse, depot and water plant, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
+| Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
 | Unlock review | Any unlock key | unlock/UnlockReview.tsx |
@@ -3624,3 +3625,60 @@ key. One line with the DNA icon takes its place: « The DNA of this world limits
 this building to level 1. » On a farm it adds « A farm of a higher level would
 make more foods. » At level 3 the key keeps « Max level ». The artificial land
 takes its limit from the size and climate of its world, and keeps its own words.
+
+### 14.199 Where a stock can be spent (O1.112)
+
+> @spec docs/BACKLOG.md#O1-112 | docs/MANUAL_PLAN.md §10.177
+
+Owner request: in the stock inspection window a player with a high stock finds
+easily how and where to spend it. This exists in that window only, for the
+resources of a world, and nowhere else.
+
+**The block.** The bench has one block with one key, « Can be spent » / « Peut
+être dépensé », and the number of uses. The key opens a second window over the
+first; Escape or the cross comes back to the bench with the focus on the key.
+With no use the block reads « Nothing here takes it. » / « Rien ici ne
+l’utilise. » and has no key.
+
+**The second window** is a board of icons, grouped by what the player does, in
+this order: Build, Level up, Make, Unlock, Use in production, Feed or train,
+Sell. An empty group is absent. An icon is the picture of the thing (the one of
+the cards, the technology chart and the lists), its name and the amount of this
+good it takes. The picture of the good stands once, at the head of the window.
+There is no sentence. The uses that take the most stand first in their group;
+those whose amount the player chooses (a sale, a lesson, a load of supplies)
+stand last and show none.
+
+**Amounts** are the price of one order, read from the same rules as the order
+itself. A production building shows what a day takes at the full pace of its
+level, with « /day »; a gun of the garrison what one shot takes, with « /shot ».
+When the store holds less than the amount, the figure is amber, with a warning
+mark and the words « Not enough in store » for a screen reader. A short stock
+never removes a use: an order is warned, never refused.
+
+**Only what this world can order now**: what the DNA carries, the requirements
+met, the government that allows it, a free plot, the building present and at
+work. What is not open is absent, so nothing hidden is revealed. Each use reads
+the same predicate as the key that gives the order.
+
+**Where the uses belong.** Repairs, gates and the travelling habitat are works
+and stand under Build. The fee of a faction charter stands under Unlock. A
+recruit pod paid with goods and the deposit of an auction stand under Sell, the
+group of the market.
+
+**A press** closes both windows and goes to the place itself: the building
+panel, the card in the hand, the file in the technology window, the market, the
+berth or the chart. The block unfolds and its order key takes the focus; when
+the key is disabled, its block takes it. A press orders nothing. From inside a
+building the press leaves the visit and arrives the same way. The market post,
+the trading pool and the merchants' form open with the good that led there; a
+posted offer stays on screen as it is.
+
+**Clarity of the bench.** The class of the good is written once, over its name.
+The note about the model and the line about the arrows are gone from the sight;
+the arrows stay described for a screen reader.
+
+**Deviation from the global rule** (`DESIGN_SYSTEM.md` §6.27, one window at a
+time, opened to gather input): the second window is a choice of destination that
+the owner asks for. The bench stays behind it, so Escape returns to the good
+being read.

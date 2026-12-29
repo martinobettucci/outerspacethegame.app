@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
@@ -50,12 +51,13 @@
 import { formatDeadline } from '../i18n/devClock';
 import { gameNow } from '../hooks/devClock';
 import { useWorkplace } from '../hooks/useOreOutlook';
+import { canProvision, canRefuel, serviceable as canServe, storedHull } from '../components/orderRules';
 import { OrderAccount } from '../components/OrderAccount';
 import { destinations, grounded } from '../components/courseReach';
 import { formatPeople } from '../i18n/displayUnits';
 import { BoostLeft } from '../components/PrimerBoost';
 import { SignalState } from '../components/SignalState';
-import type { HullSize } from '@atg/shared';
+import type { HullSize, ProbeLevel } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 import { ChartSpends, type ProcessInput, type ShipAsk, type ShipDone } from './ChartSpends';
 import { AlliedVault } from '../diplomacy/AlliedVault';
@@ -377,6 +379,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     { itemKey: string; count: number }[]
   >([]);
   const [installSel, setInstallSel] = useState('');
+  /** The probe mark a stock led here for. */
+  const [probeAsked, setProbeAsked] = useState<ProbeLevel>();
   /** Order under review. A first press only asks; see ChartSpends. */
   const [shipAsk, setShipAsk] = useState<ShipAsk | null>(null);
   const fittings=installGearList.filter(({itemKey})=>GEAR[itemKey]&&!GEAR[itemKey].freightOnly)
@@ -517,8 +521,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // is a wild world, without a port, a trading partner or a warehouse.
   const dockedAt = selectedShip?.status === 'docked' && bodies?.some(b=>b.id===selectedShip.dockedBodyId && b.ownerId)
     ? selectedShip.dockedBodyId : null;
-  const serviceable = (s: ShipView) => !s.followShipId ||
-    ships.some(host=>host.id===s.followShipId && host.crusader && ['hovering','idle'].includes(host.status));
+  const serviceable = (s: ShipView) => canServe(s, ships);
+  const ownWorld = (id: string) => !!bodies?.some(b => b.id === id && b.owned);
   const surveyId = dockedAt ?? (selectedShip?.status === 'hovering' ? selectedShip.hoverBodyId : null);
   const onSiteAt = bodies?.some(b => b.id === surveyId && b.ownerId && !b.owned) ? surveyId : null;
   const [innate, setInnate] = useState<
@@ -958,8 +962,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     const subject=ship||body;
     const camera=sceneRef.current;
     if(!(camera&&subject))return;
-    if(ship){setSelected(null);setSelectedShip(ship);if(view.bank)chooseBank(view.bank);}
-    else if(body){setSelectedShip(null);setSelected(body);}
+    if(ship){setSelected(null);setSelectedShip(ship);if(view.bank)chooseBank(view.bank);if(view.fit)setInstallSel(view.fit);}
+    else if(body){setSelectedShip(null);setSelected(body);setProbeAsked(view.probe);}
     camera.focus(subject);
     setView({kind:'galaxy'});
   },[view,ships,bodies,setView]);
@@ -1572,64 +1576,46 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     .then(() => { setNotice(tellChart('line','warehouseDone')); void refreshShips(); })
                     .catch((err: ApiError) => setNotice(tellChart('refused','warehouseRefused',err))) })} />
             )}
-          {serviceable(selectedShip) && selectedShip.tankU > 0 && selectedShip.hullCategory!=='probe' &&
-            ['docked', 'hovering', 'stranded'].includes(selectedShip.status) &&
-            (() => {
-              const siteId =
-                selectedShip.dockedBodyId ?? selectedShip.hoverBodyId;
-              const ownSite =
-                !!siteId && bodies.some((b) => b.id === siteId && b.owned);
-              if (!ownSite) return null;
-              return (
-                <button
-                  type="button"
-                  onClick={() =>
-                    api
-                      .refuel(selectedShip.id)
-                      .then(() => {
-                        setNotice(tellChart('line','refueled'));
-                        void refreshShips();
-                      })
-                      .catch((err: ApiError) =>
-                        setNotice(tellChart('refused','refuelRefused',err)),
-                      )
-                  }
-                  className="chart-key"
+          {canRefuel(selectedShip, ships, ownWorld) && (
+            <button
+              type="button"
+              onClick={() =>
+                api
+                  .refuel(selectedShip.id)
+                  .then(() => {
+                    setNotice(tellChart('line','refueled'));
+                    void refreshShips();
+                  })
+                  .catch((err: ApiError) =>
+                    setNotice(tellChart('refused','refuelRefused',err)),
+                  )
+              }
+              className="chart-key"
+              data-use-target="refuel" data-use-key
 >
-                  <Fuel size={14} aria-hidden /> {t.galaxy.refuel}
-                </button>
-              );
-            })()}
-          {selectedShip.crewCount > 0 &&
-            !['personal', 'probe'].includes(selectedShip.hullCategory) &&
-            ['docked', 'hovering', 'stranded'].includes(selectedShip.status) &&
-            (() => {
-              const siteId =
-                selectedShip.dockedBodyId ?? selectedShip.hoverBodyId;
-              const ownSite =
-                !!siteId && bodies.some((b) => b.id === siteId && b.owned);
-              const host=ships.find(s=>s.id===selectedShip.followShipId);
-              if(!ownSite&&!(host&&['idle','hovering'].includes(host.status)))return null;
-              return (
-                <button
-                  type="button"
-                  onClick={() =>
-                    api
-                      .provision(selectedShip.id)
-                      .then(({ loaded }) => {
-                        setNotice(tellChart('provisioned', loaded));
-                        void refreshShips();
-                      })
-                      .catch((err: ApiError) =>
-                        setNotice(tellChart('refused','provisionRefused',err)),
-                      )
-                  }
-                  className="chart-key"
+              <Fuel size={14} aria-hidden /> {t.galaxy.refuel}
+            </button>
+          )}
+          {canProvision(selectedShip, ships, ownWorld) && (
+            <button
+              type="button"
+              onClick={() =>
+                api
+                  .provision(selectedShip.id)
+                  .then(({ loaded }) => {
+                    setNotice(tellChart('provisioned', loaded));
+                    void refreshShips();
+                  })
+                  .catch((err: ApiError) =>
+                    setNotice(tellChart('refused','provisionRefused',err)),
+                  )
+              }
+              className="chart-key"
+              data-use-target="provision" data-use-key
 >
-                  <Soup size={14} aria-hidden /> {host?legends.provisionFromCarrier:t.galaxy.provision}
-                </button>
-              );
-            })()}
+              <Soup size={14} aria-hidden /> {ships.some(s=>s.id===selectedShip.followShipId)?legends.provisionFromCarrier:t.galaxy.provision}
+            </button>
+          )}
 
           {serviceable(selectedShip) && selectedShip.tankU > 0 && selectedShip.hullCategory!=='probe' &&
             ['docked', 'hovering', 'idle', 'stranded'].includes(
@@ -1917,7 +1903,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             </section>
           )}
           {/* W6 : installation d'items sur la coque entreposée. */}
-          {selectedShip.status === 'warehoused' && !selectedShip.custody && !selectedShip.retrievesAt && (
+          {storedHull(selectedShip) && (
               selectedShip.installingItem ? (fittingAccount ||
                 <span
                   className="gx-note gx-warm"
@@ -1926,7 +1912,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   {term(lang, selectedShip.installingItem.replace(/^uninstall:/, ''))}
                 </span>
               ) : fittings.length > 0 ? (
-                <div className="gx-stack">
+                <div className="gx-stack" data-use-target="fit">
                   <label className="gx-label">
                     <span>{t.galaxy.gearInstall}</span>
                     <select
@@ -1949,6 +1935,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     disabled={!!fitWarning || !selectedFitting}
                     onClick={() => setShipAsk({ kind: 'install', shipId: selectedShip.id, itemKey: installSel })}
                     className="chart-key gx-start"
+                    data-use-key
 >
                     {t.galaxy.gearInstall}
                   </button>
@@ -2880,7 +2867,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
           {selected.bodyType === 'planet' && !!selected.ownerId && !selected.annihilated &&
             <PortKey key={'port-' + selected.id} bodyId={selected.id} />}
-          {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={'probes-' + selected.id} bodyId={selected.id} ships={ships}
+          {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={'probes-' + selected.id} bodyId={selected.id} ships={ships} initialLevel={probeAsked}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{
               setTargeting({kind:'probe',shipId});
               setNotice(tellChart('line','probeHint'));

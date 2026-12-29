@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -156,7 +157,8 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
 
 /** The hand and the readout share the same political and DNA checks.
  * Only material deficits cross over to the readout. */
-function legalSurface(planet: PlanetDetail, key: BuildingKey) {
+/** Whether this design has a place on this world at all. */
+export function legalSurface(planet: PlanetDetail, key: BuildingKey) {
   // Learned as a step towards another design: it has no place here.
   if (foreignCap(planet, key) !== undefined && !foreignPlot(key)) return false;
   return acceptsSurface(planet,key)
@@ -268,6 +270,7 @@ export function CardHand({
             tabIndex={0}
             aria-label={term(lang,card.key)+' · '+term(lang,card.status)}
             data-plan={card.key}
+            data-use-target={'card:'+card.key}
             data-spread={unfolded===card.key || isSelected || undefined}
             onFocus={()=>{if(!pressing.current)spread(card.key)}}
             onClickCapture={()=>spread(card.key)}
@@ -365,6 +368,7 @@ export function CardHand({
                   className={`ls-button ls-button--block ${
                     isSelected ? 'ls-button--accent' : ''
                   }`}
+                  data-use-key
                   onClick={() =>
                     onAction({ kind: 'select-place', building: card.key })
                   }

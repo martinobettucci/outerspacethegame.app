@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -142,6 +143,10 @@ import {readWorksite} from './three/worksite/site';
 import { siteName } from '../i18n/genericMine';
 import { BuildingPanel, handledResources, routeResources } from '../components/BuildingPanel.tsx';
 import { useInterior } from '../interior/useInterior';
+import { StockUsesContext } from '../stockUses/context';
+import { arriveAt } from '../stockUses/arrive';
+import { markOf, screenOf } from '../stockUses/go';
+import type { UsePlace } from '../stockUses/stockUses';
 import { hasInterior } from '../interior/roomPlan';
 import { InteriorView } from '../interior/InteriorView';
 import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
@@ -248,6 +253,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [workBusy, setWorkBusy] = useState(false);
   const changingWork = useRef(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199. The place a stock led to: the screen that opens there reads it once. */
+  const [led, setLed] = useState<UsePlace | null>(null);
   const [project, setProject] = useState<Programme | null>(null);
   const [techOpen, setTechOpen] = useState(false);
   /** Unlock under review. Only the confirmed review sends the order. */
@@ -589,6 +596,29 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   }
 
   if(held)return <WinterSurface world={planet} lang={lang} craft={craft}/>;
+  /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199. A use leads to the place that orders it.
+   * Nothing is ordered on the way. */
+  const goToUse = (place: UsePlace) => {
+    room.quit();
+    setNotice(null);
+    setSelectedCard(null);
+    setLed(place);
+    // The merchants' form offers the good that led there.
+    if (place.at === 'inspector' && place.good) setHospSell(place.good);
+    const away = screenOf(place, planet.id);
+    if (away) setView(away);
+    else if (place.at === 'panel') {
+      setSelectedBuildingId(place.buildingId);
+      locate({ id: place.buildingId });
+    } else {
+      chooseSite(null);
+      if (place.at === 'tech') setTechOpen(true);
+      if (place.at === 'stats') setStatsOpen(true);
+    }
+    arriveAt(markOf(place));
+  };
+  const uses = { go: goToUse, reading: { planet, gear: gearInventory, ships: fleet ? localFleet(fleet, lang) : [], gates,
+    ownWorlds: myPlanets, foreignWorlds: foreignPlanets, proposals: gateProposals, offers: manualInbox } };
   /** The settlement dome leads to the windows that already serve its people. */
   const openAffairs = (desk: Desk) => {
     if (desk === 'statistics') {
@@ -647,6 +677,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const activeWorkCount = activeBuildingWorks.length + production.length + orders.length;
 
   return (
+    <StockUsesContext.Provider value={uses}>
     <div ref={scene} className="planet-scene" data-climate={planet.climate}>
       {!inside && planet.isStarter &&
         freeTiles > 0 &&
@@ -705,6 +736,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <button
               type="button"
               className="orbit-trigger"
+              data-use-target="course" data-use-key
               onClick={() => setPilot({ world: planet.id })}
               data-active={!!planet.orbital.course}
             >
@@ -880,8 +912,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 climate={planet.climate}
                 probes={planet.probes}
                 colony={planet.colony}
+                hullAsked={led?.at==='panel'&&led.buildingId===b.id?led.hull:undefined}
+                goodAsked={led?.at==='panel'&&led.buildingId===b.id?led.good:undefined}
                 printDesk={b.key==='spaceport'&&<Suspense fallback={<p role="status">…</p>}>
                   <SpaceportPress planet={planet} lang={lang} siteId={b.id}
+                    key={led?.at==='panel'?led.item??'':''} initial={led?.at==='panel'?led.item:undefined}
                     printing={!!gearInventory?.fabricating.some(ticket=>ticket.hostId===b.id&&ticket.itemKey.startsWith('plan_'))}
                     order={async key=>{
                       await api.fabricateItem(planetId,key,b.id)
@@ -1294,6 +1329,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 <div
                   key={prop.id}
                   className="insp-slip"
+                  data-use-target={'proposal:' + prop.id}
                 >
                   <span className="insp-note">
                     {prop.proposerName} {t.planet.stargateProposalLine}{' '}
@@ -1303,6 +1339,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   <button
                     type="button"
                     data-tone="go"
+                    data-use-key
                     onClick={() => setAsked({ kind: 'gateAccept', proposalId: prop.id, from: prop.fromBodyName, hours: prop.buildHours })}
                   >
                     {t.planet.stargateAccept}
@@ -1341,6 +1378,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 <div
                   key={o.id}
                   className="insp-slip"
+                  data-use-target={'offer:' + o.id}
                 >
                   <span className="insp-line">
                     {o.buyerName ?? '?'} · {routeValue(o.getTons, lang)} T {term(lang, o.getResource)} ← {routeValue(o.giveTons, lang)} T{' '}
@@ -1356,6 +1394,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       type="button"
                       aria-describedby={o.id + '-first-mine'}
                       data-tone="go"
+                      data-use-key
                       aria-label={`${t.planet.manualOfferAccept} ${term(lang, o.getResource)}`}
                       onClick={() => setAsked({ kind: 'offer', offerId: o.id, buyer: o.buyerName ?? '?',
                         pay: o.getResource as ResourceId, payT: o.getTons,
@@ -1388,7 +1427,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               mercantile — l'UI est une aide, le serveur re-vérifie. */}
           {planet.tech.governingArchetypes.length > 0 &&
             planet.tech.governingArchetypes.every((a) => a === 'mercantile') && (
-              <section className="hw-block" aria-label={t.planet.hospitality}>
+              <section className="hw-block" aria-label={t.planet.hospitality} data-use-target="hospitality">
                 <span className="hw-block__title">
                   <Store size={14} aria-hidden />
                   {t.planet.hospitality}
@@ -1460,6 +1499,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 <button
                   type="button"
                   data-tone="go"
+                  data-use-key
                   onClick={async () => {
                     try {
                       await api.setInnateOffers(planetId, [
@@ -1552,7 +1592,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} lang={lang} onWorkshop={onWorkshop} onClose={() => setStatsOpen(false)} onOrdered={refresh}
+      {statsOpen && <PlanetStats planet={planet} lang={lang} onWorkshop={onWorkshop} onClose={() => { setStatsOpen(false); setLed(null); }} onOrdered={refresh}
+        initialTab={led?.at === 'stats' ? 'population' : undefined}
         onBuilding={(id) => { setSelectedCard(null); setSelectedBuildingId(id); locate({ id }); }} />}
       {techOpen && (
         <TechTree
@@ -1564,7 +1605,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             refreshGear()
             await refresh()
           }}
-          onClose={() => setTechOpen(false)}
+          onClose={() => { setTechOpen(false); setLed(null); }}
+          focusNode={led?.at === 'tech' ? led.node : undefined}
           onUnlock={async (node) => {
             if (isProgramme(node)) {
               setProject(node);
@@ -1628,5 +1670,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         />
       )}
     </div>
+    </StockUsesContext.Provider>
   );
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -50,6 +51,7 @@ import { DarkPlot, LandDesk } from './LandDesk';
 import { landLabels } from '../i18n/landLabels';
 import { OrderAccount } from './OrderAccount';
 import { yardExitOf } from '@atg/shared';
+import { canLevelUp, canRetool, freeMarketSlot, gateChoices, gearLimit, studyOf } from './orderRules';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { BuildingCondition } from './BuildingCondition';
@@ -98,7 +100,6 @@ import {
 import {
   ARTIFICIAL_LAND,
   runsAlone,
-  accessoryNode,
   percentSign,
   technologySubject,
   type TechNodeKey,
@@ -194,7 +195,7 @@ export function BuildingPanel({
   world,
   building,climate='temperate',launchWorld,civilTools,
   colony,
-  printDesk,
+  printDesk,hullAsked,goodAsked,
   probes,
   openDefense,
   openChart,
@@ -242,6 +243,10 @@ export function BuildingPanel({
   launchWorld?:LaunchWorld;
   colony?: PlanetDetail['colony'];
   printDesk?: import('react').ReactNode;
+  /** The hull a stock led here for. */
+  hullAsked?: { category: import('@atg/shared').HullCategory; size: import('@atg/shared').HullSize };
+  /** The good of the stock window that sent the captain to this panel. */
+  goodAsked?: string;
   probes?: PlanetDetail['probes'];
   openDefense?: ()=>void;
   openChart?: ()=>void;
@@ -405,6 +410,19 @@ export function BuildingPanel({
   >('cargo');
   const [yardSize, setYardSize] = useState<'s' | 'm' | 'l'>('s');
   const [yardName, setYardName] = useState('');
+  useEffect(()=>{
+    if(!hullAsked)return;
+    setYardCategory(hullAsked.category as 'combat'|'cargo'|'civil');
+    setYardSize(hullAsked.size);
+  },[hullAsked]);
+  /* The market forms open on the good that led here; a posted offer stays on screen. */
+  useEffect(()=>{
+    if(!goodAsked)return;
+    const other=goodAsked==='ore'?'water':'ore';
+    if(!slot0){setSlotGive(goodAsked);setSlotGet(get=>get===goodAsked?other:get);}
+    setAmmX(goodAsked);
+    setAmmY(y=>y===goodAsked?other:y);
+  },[goodAsked]);
   // W2 : outillage moteur du chantier (recipe engine_<type>, NULL = natal).
   const yardEngine = recipeEngine(building.recipe) ?? launchWorld?.natalEngine;
   const [yardEngineSel, setYardEngineSel] = useState<'cold' | 'hot' | 'gas'>(
@@ -412,21 +430,12 @@ export function BuildingPanel({
   );
   const [endpoint,setEndpoint]=useState('');
   const [partner,setPartner]=useState('');
-  const freeGateLines=building.level-(stargateContext?.gates.filter(g=>g.status==='building').length??0);
-  const links=new Set(stargateContext?.gates.flatMap(g=>[g.aBodyId,g.bBodyId]));
-  const gateTargets=stargateContext?.myPlanets.filter(p=>p.id!==stargateContext.bodyId&&!links.has(p.id))??[];
-  const guestTargets=stargateContext?.foreignPlanets.filter(p=>!links.has(p.id))??[];
+  const {free:freeGateLines,own:gateTargets,guests:guestTargets}=gateChoices(building.level,stargateContext?.bodyId??'',
+    stargateContext?.gates??[],stargateContext?.myPlanets??[],stargateContext?.foreignPlanets??[]);
   const def = BUILDINGS[building.key];
-  /** The study this world still owes for an item, or its absence from the DNA.
-   * An item without a study, or a panel without a world, is ready to order. */
-  const studyOf = (itemKey: string): { node: TechNodeKey; learnable: boolean } | null => {
-    const node = accessoryNode(itemKey);
-    if (!node || !world || world.tech.unlocked.includes(node)) return null;
-    return { node, learnable: world.tech.available.includes(node) };
-  };
   const recipes = Object.values(GEAR)
     .filter((d) => d.fabricator === building.key && !d.design)
-    .map((d) => ({ d, study: studyOf(d.key) }))
+    .map((d) => ({ d, study: studyOf(world, d.key) }))
     // What this world will never learn closes the catalogue.
     .sort((a, b) => Number(a.study?.learnable === false) - Number(b.study?.learnable === false));
   const localOrders = gearInventory?.fabricating.filter(item => item.hostId === building.id && (!item.order || !world?.orders)) ?? [];
@@ -442,8 +451,7 @@ export function BuildingPanel({
   const levelCap = Math.min(3, maxLevelBySeed);
   // The land draws its limit from the size and climate of the world, never from its DNA.
   const worldLimit = levelCap < 3 && building.level >= levelCap && building.key !== ARTIFICIAL_LAND;
-  const canLevelUp =
-    building.status === 'active' && !building.condition?.repairDueAt && building.level < levelCap;
+  const mayLevelUp = canLevelUp(building, levelCap);
   const levelUpCost =
     building.level < 3
       ? resolveCost(def.levelUpCost[(building.level - 1) as 0 | 1]!,climate)
@@ -844,7 +852,7 @@ export function BuildingPanel({
             <>
               {gateTargets.length===0?
                 <p className="ls-section-subtitle">{stargateContext.myPlanets.length<2?legends.settleAnotherWorldOrInvite:legends.allYourCurrentDestinationsHave}</p>:
-                <form className="yard-network" onSubmit={(event)=>{
+                <form className="yard-network" data-use-target="gate" onSubmit={(event)=>{
                   event.preventDefault();
                   if(gateTargets.some(p=>p.id===endpoint))stargateContext.onBuild(endpoint);
                 }}>
@@ -857,11 +865,11 @@ export function BuildingPanel({
                     </select>
                   </label>
                   <ResourceCost cost={resolveCost(STARGATE_COST,climate)} size={19}/>
-                  <button type="submit" className="ls-button" disabled={!gateTargets.some(p=>p.id===endpoint)}>
+                  <button type="submit" className="ls-button" data-use-key disabled={!gateTargets.some(p=>p.id===endpoint)}>
                     {t.planet.stargateBuild}
                   </button>
                 </form>}
-              {guestTargets.length>0&&<form className="yard-network" onSubmit={event=>{
+              {guestTargets.length>0&&<form className="yard-network" data-use-target="gate-guest" onSubmit={event=>{
                 event.preventDefault();
                 if(guestTargets.some(p=>p.id===partner))stargateContext.onPropose(partner);
               }}>
@@ -874,7 +882,7 @@ export function BuildingPanel({
                 </label>
                 <span>{legends.eachSidePaysItsLocal}</span>
                 <ResourceCost cost={resolveCost(STARGATE_SPLIT_COST,climate)} size={19}/>
-                <button type="submit" className="ls-button" disabled={!guestTargets.some(p=>p.id===partner)}>{t.planet.stargatePropose}</button>
+                <button type="submit" className="ls-button" data-use-key disabled={!guestTargets.some(p=>p.id===partner)}>{t.planet.stargatePropose}</button>
               </form>}
             </>}
             </>}
@@ -884,7 +892,7 @@ export function BuildingPanel({
       {building.key === 'shipyard' &&
         building.status === 'active' &&
         onBuildShip && (
-          <section aria-label={t.planet.yardTitle} className="ls-section">
+          <section aria-label={t.planet.yardTitle} className="ls-section" data-use-target="hull">
             <div className="ls-section-heading">
               <Anchor size={14} aria-hidden /> {t.planet.yardTitle}
               <HelpMark topic="hull" />
@@ -1040,6 +1048,7 @@ export function BuildingPanel({
             <button
               type="button"
               className="ls-button ls-button--block"
+              data-use-key
               aria-describedby="yard-first-mine yard-exit"
               disabled={!!launchWorld?.yardExits && yardExitOf(yardCategory, yardSize, launchWorld.yardExits) === 'none'}
               onClick={() =>
@@ -1112,21 +1121,21 @@ export function BuildingPanel({
                 </div>
               </div>
             )}
-            {printDesk&&<div data-room-desk="press">{printDesk}</div>}
+            {printDesk&&<div data-room-desk="press" data-use-target="press">{printDesk}</div>}
             <div className="cmd-fabrication-catalog">
               {recipes.map(({ d, study }) => {
                 const colonizer = d.key === 'colonizer';
                 const required = d.fabricatorMinLevel ?? 1;
-                const reason = study && !study.learnable
+                const limit = gearLimit(d, building.level, study, !!colony?.researched);
+                const reason = limit === 'noDna'
                   ? t.planet.gearNoDna
-                  : study ? null
-                  : building.level < required
+                  : limit === 'level'
                   ? t.planet.gearRequired(term(lang, building.key), required)
                     + (maxLevelBySeed < required ? '. ' + beyondWorld[lang] : '')
-                  : colonizer && !colony?.researched ? legends.colonyProgramRequired : null;
+                  : limit === 'colony' ? legends.colonyProgramRequired : null;
                 const label = term(lang, d.key);
                 return (
-                  <article key={d.key} className="cmd-fabrication-recipe">
+                  <article key={d.key} className="cmd-fabrication-recipe" data-use-target={'make:' + d.key}>
                     <img
                       className="cmd-fabrication-portrait"
                       alt=""
@@ -1164,6 +1173,7 @@ export function BuildingPanel({
                     <button
                       type="button"
                       className="ls-button"
+                      data-use-key
                       disabled={!!reason || gearInventory?.privateFree === 0}
                       aria-describedby={d.key + (reason ? '-limit' : '-first-mine')}
                       aria-label={t.planet.gearFabricate + ' ' + label}
@@ -1184,7 +1194,7 @@ export function BuildingPanel({
         building.marketSlots &&
         onSeedAmm &&
         onAmmLiquidity && (
-          <section aria-label={t.planet.ammTitle} className="ls-section">
+          <section aria-label={t.planet.ammTitle} className="ls-section" data-use-target="pool">
             <div className="ls-section-heading">
               <Store size={14} aria-hidden /> {t.planet.ammTitle}
               <HelpMark topic="pairs" />
@@ -1284,14 +1294,7 @@ export function BuildingPanel({
                 </div>
               ))}
             {(() => {
-              const slots = building.marketSlots ?? [];
-              let free: number | null = null;
-              for (let i = 0; i < Math.min(3, building.level); i++) {
-                if (!slots[i]) {
-                  free = i;
-                  break;
-                }
-              }
+              const free = freeMarketSlot(building);
               if (free === null) return null;
               const impliedSpot =
                 Number(ammDepX) > 0
@@ -1368,6 +1371,7 @@ export function BuildingPanel({
                   <button
                     type="button"
                     className="ls-button ls-button--accent ls-button--block"
+                    data-use-key
                     aria-describedby="seed-first-mine"
                     onClick={() =>
                       onSeedAmm({
@@ -1390,7 +1394,7 @@ export function BuildingPanel({
       {building.key === 'market' &&
         building.marketSlots &&
         onSaveMarketSlot && (
-          <section aria-label={t.planet.marketSlot} className="ls-section">
+          <section aria-label={t.planet.marketSlot} className="ls-section" data-use-target="market">
             <div className="ls-section-heading">
               <Store size={14} aria-hidden /> {t.planet.marketSlot}
               <HelpMark topic="pairs" />
@@ -1465,6 +1469,7 @@ export function BuildingPanel({
             <button
               type="button"
               className="ls-button ls-button--accent ls-button--block"
+              data-use-key
               onClick={() =>
                 onSaveMarketSlot({
                   slotIndex: 0,
@@ -1481,7 +1486,7 @@ export function BuildingPanel({
         )}
 
       {isIndustry && (
-        <section className="ls-section production-tuning">
+        <section className="ls-section production-tuning" data-use-target="pace">
           <div className="ls-section-heading">
             <Gauge size={14} aria-hidden /> {legends.productionTuning}
             {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
@@ -1518,17 +1523,19 @@ export function BuildingPanel({
             ref={applyKey}
             type="button"
             className="ls-button ls-button--block"
+            data-use-key
             data-preview={workforce !== building.workforce || runPct !== building.runPct}
             disabled={illegalShift} onClick={() => onApply(shiftCommand(building, {workforce,runPct}))}
           >
             {t.planet.apply}
           </button>
-          {building.status === 'active' && onRetool && !generic && !building.lines && !building.condition?.repairDueAt && (
-            <div className="ls-help-row">
+          {canRetool(building) && onRetool && !generic && !building.lines && (
+            <div className="ls-help-row" data-use-target="recipe">
               <button
                 type="button"
                 className="ls-button ls-button--violet ls-button--block"
                 data-room-desk="recipe"
+                data-use-key
                 onClick={onRetool}
               >
                 <Gauge size={13} aria-hidden /> {t.planet.retool}
@@ -1539,7 +1546,7 @@ export function BuildingPanel({
         </section>
       )}
 
-      {canLevelUp && levelUpCost && (
+      {mayLevelUp && levelUpCost && (
         <div className="cmd-level-cost">
           <span>{legends.levelUpMatter}</span>
           <ResourceCost cost={levelUpCost} size={22} />
@@ -1550,16 +1557,17 @@ export function BuildingPanel({
       {!building.works && worldLimit && <p className="ls-limiting-line" data-tone="success" data-world-limit>
         <Dna size={15} aria-hidden /> <span>{worldLimitText(lang, levelCap, building.key === 'farm')}</span>
       </p>}
-      {!building.works && <div className="ls-building-actions">
+      {!building.works && <div className="ls-building-actions" data-use-target="level">
         {!generic && !worldLimit && <button
           type="button"
           className="ls-button ls-button--violet"
           data-room-desk="level"
+          data-use-key
           aria-describedby="level-first-mine"
           onClick={onLevelUp}
-          disabled={!canLevelUp}
+          disabled={!mayLevelUp}
           title={
-            !canLevelUp
+            !mayLevelUp
               ? building.level >= levelCap
                 ? `${t.planet.maxLevelReached} (${levelMark(lang, levelCap)})`
                 : t.planet.constructing

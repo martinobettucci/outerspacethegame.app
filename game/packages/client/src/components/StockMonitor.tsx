@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,6 +12,7 @@ import { ObjectStage } from '../scenes/three/VesselStage';
 import { useDialogFocus } from './useDialogFocus';
 import { ResourceBreakdown, ResourceFigures, type LedgerWorld } from './ResourceLedger';
 import { readResource } from './resourceReading';
+import { StockUsesBlock } from '../stockUses/StockUsesBlock';
 
 type Props = { world: LedgerWorld; selected: ResourceId; select: (id: ResourceId) => void; close: () => void };
 
@@ -26,8 +28,6 @@ const copy = {
     sample: 'Échantillon',
     previous: 'Échantillon précédent',
     next: 'Échantillon suivant',
-    note: 'Le modèle montre le conditionnement. Seuls les relevés indiquent les quantités disponibles.',
-    family: 'Famille',
     help: 'Flèches pour changer de produit. Sur le modèle, elles orientent la caméra.',
     detail: 'Voir les autres produits de cette famille',
   },
@@ -37,8 +37,6 @@ const copy = {
     sample: 'Specimen',
     previous: 'Previous specimen',
     next: 'Next specimen',
-    note: 'The model shows the packaging. Read the instruments for the quantities available.',
-    family: 'Family',
     help: 'Arrow keys change product. On the model they turn the camera.',
     detail: 'Other products in this family',
   },
@@ -61,7 +59,7 @@ export function StockReadings({ world, selected, lang }: { world: LedgerWorld; s
 export function StockMonitor({ world, selected, select, close }: Props) {
   const lang = useLanguage(),
     t = copy[lang];
-  const heading = useId();
+  const heading = useId(), help = useId();
   const dialog = useDialogFocus(close);
   const next = useRef<HTMLButtonElement>(null);
   const tier = RESOURCES[selected].tier;
@@ -79,6 +77,7 @@ export function StockMonitor({ world, selected, select, close }: Props) {
       aria-modal="true"
       ref={dialog}
       aria-labelledby={heading}
+      aria-describedby={help}
       tabIndex={-1}
       className="sample-screen"
       onKeyDown={(e) => {
@@ -98,6 +97,8 @@ export function StockMonitor({ world, selected, select, close }: Props) {
         }
       }}
     >
+      {/* Said to a screen reader as the window opens; it takes no room on screen. */}
+      <p id={help} hidden>{t.help}</p>
       <div className="sample-housing">
         <header className="sample-head">
           <ScanLine aria-hidden size={24} />
@@ -147,10 +148,7 @@ export function StockMonitor({ world, selected, select, close }: Props) {
               </button>
             </div>
             <StockReadings world={world} selected={selected} lang={lang} />
-            <p>{t.note}</p>
-            <div className="sample-family">
-              <strong>{t.family}</strong> · {term(lang, tier)}
-            </div>
+            <StockUsesBlock good={selected} leave={close} />
             <div className="sample-index" role="group" aria-label={t.detail}>
               {family.map((k) => (
                 <button
@@ -166,7 +164,6 @@ export function StockMonitor({ world, selected, select, close }: Props) {
                 </button>
               ))}
             </div>
-            <p className="sample-guidance">{t.help}</p>
           </div>
         </div>
       </div>

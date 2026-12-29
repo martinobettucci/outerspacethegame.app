@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -179,7 +180,7 @@ export function YardDesk({
           : null;
   const help = hint ? readProject(lang, hint) : cabinIssue(world, lang);
   return (
-    <section className="orbital-works" aria-label={legends.orbitalYard}>
+    <section className="orbital-works" aria-label={legends.orbitalYard} data-use-target="habitat">
       <div className="orbital-stamp">
         <span data-lit={!!hull.id} />
         {legends.hullAssembly} <b>{wait === null ? legends.funding : wait > 0 ? remainingTime(wait, lang) : legends.ready}</b>
@@ -221,6 +222,7 @@ export function YardDesk({
           <button
             type="button"
             className="project-btn"
+            data-use-key
             disabled={!live || !permit || blocked}
             onClick={deliver}
           >
@@ -231,6 +233,7 @@ export function YardDesk({
         <button
           type="button"
           className="project-btn"
+          data-use-key
           disabled={!live || !permit || wait > 0}
           onClick={open}
         >

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
@@ -245,7 +246,7 @@ export function TradeMap({ planet, busy, send }: Props) {
   });
 
   return (
-    <article className="hw-block trade-school" data-testid="trade-school">
+    <article className="hw-block trade-school" data-testid="trade-school" data-use-target="training">
       <h4 className="hw-block__title"><GraduationCap size={14} aria-hidden /> {words.title}</h4>
       <p className="ls-window-note">{words.facts(durationPair(SCHOOL.days * GAME_DAY_SECONDS * 1000, scale, lang))}</p>
       {!housed && <p className="ls-window-note trade-school__idle" role="status">{losing ? words.lastSchool : words.unhoused}</p>}
@@ -308,7 +309,7 @@ export function TradeMap({ planet, busy, send }: Props) {
           {rows.length > 0 && <ul className="trade-map__rows">{rows}</ul>}
           {draft && <SchoolReview planet={planet} plan={draft} housed={housed} draft />}
           <p className="trade-map__status" role="status">{blocked ? words.raiseFirst : changed ? words.unsent : ''}</p>
-          <button type="button" className="hw-key trade-map__send" data-testid="trade-send" aria-disabled={!changed || busy}
+          <button type="button" className="hw-key trade-map__send" data-testid="trade-send" data-use-key aria-disabled={!changed || busy}
             onClick={() => { if (changed && !busy) send(() => api.orderTrades(planet.id, wanted)); }}>
             <strong>{words.send}</strong><span>{planText}</span>
           </button>

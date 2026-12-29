@@ -13293,3 +13293,30 @@ not lead to its building.
 service level is compared with `computeRates`. The pictures of the four tabs
 showed a level mark cut in two lines and crowded goods on a phone, corrected.
 
+<!-- @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 -->
+## 2026-12-29 — Where a stock can be spent (O1.112)
+
+**Request.** From the stock window, find how and where to spend a high stock.
+
+**Decided.** One block and one key; a second window of icons; seven groups; a
+press goes to the place and orders nothing (§14.199).
+
+- *One pure function* of the readings the client holds, fed by the shared
+  catalogues. A list written by hand would miss the next price added to a
+  catalogue; a test reads every catalogue and fails when a price in a good has
+  no use for it.
+- *One way to arrive* for all destinations: the window names a place, the planet
+  screen opens it and then puts the focus on the key marked for that use. A
+  callback per destination would be fourteen ways to fail differently.
+- *Same predicates as the keys.* Where a condition sat inside a component, it is
+  extracted and both read it.
+- *A day of production* is the recipe at the full pace of the level: what a
+  stopped or starved building would take stays readable.
+- *Left out*, because the order does not leave the store of the world by an act
+  of the player: loading and transfers (the good is moved, not spent), the fuel
+  loaded at departure, upkeep, meals and fire (automatic), orders paid from the
+  hold of a ship.
+- *The forms of a sale* open on the good. A form that offered another good would
+  send the captain to choose it a second time. A posted offer is not replaced on
+  screen, so it can still be read.
+
