@@ -266,7 +266,8 @@ describe('pods de recrutement (DG §11.4)', () => {
   }
   const forgetCounts = () => pool.query(`DELETE FROM census_snapshots`);
   const scarce = { ore: 100, sulfur: 100 };
-  const middle = { ore: 250, sulfur: 100 };
+  // The mean of the catalogue follows the ore too: far above 150 T the price falls again.
+  const middle = { ore: 150, sulfur: 100 };
   const plenty = { ore: 400, sulfur: 100 };
   const graceS = POD_COUNT_GRACE_MS / 1000;
 
@@ -296,8 +297,9 @@ describe('pods de recrutement (DG §11.4)', () => {
     await forgetCounts();
     const older = await count(scarce, 7200);
     const before = await count(middle, 3600);
-    await count(plenty, 5);
+    const now = await count(plenty, 5);
     expect(older).toBeLessThan(before);
+    expect(before).toBeLessThan(now);
     await expect(order(older)).rejects.toMatchObject({ code: 'not_available' });
     expect((await order(before)).paid.tons).toBe(before);
   });
