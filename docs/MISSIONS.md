@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/fuelcell-room-u/MISSION.md` | `fuelcell-room` (O1.59, dixième salle : l’usine de piles) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | livrée à 23 h 47, en cours d'intégration |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/workshop-room-u/MISSION.md` | `workshop-room` (O1.59, douzième salle : l’atelier, ses Forgés et ses établis) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en cours, départ le 30/12 à 0 h 05 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en attente du renouvellement de 22 h 20 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/training-words-u/MISSION.md` | `training-words` (O2.56, le panneau de formation montre une classe d’un jour) ; écran : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 15 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

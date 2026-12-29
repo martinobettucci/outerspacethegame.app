@@ -1677,3 +1677,9 @@ dark extractor means and which object opens which control.
 The number of arms comes from the highest level of `@atg/shared`. The passage
 names no crystal and does not say how many there are: a reader may have met one.
 It gives no tonnage and never says that another world holds something else.
+
+### 10.191 Training: a class every day (O2.56)
+
+<!-- @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 -->
+
+In the passage on trades, both languages, read from `@atg/shared`: a class lasts one game day and its pupils keep their trade for good; the next day opens another one; only the last shares set count; once they are reached, a class goes on for the children who become adults, and a share of civilians makes it smaller. Correct the sentences that say it another way, never add a second telling.
