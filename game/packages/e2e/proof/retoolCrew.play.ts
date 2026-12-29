@@ -36,7 +36,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     const timer = panel.getByRole('timer');
     /** The end written on the countdown of the site. */
     const end = async () => Date.parse((await timer.locator('time').getAttribute('datetime'))!);
-    const onSite = say(FULL + 'k adults on site.', FULL + 'k adultes sur place.');
+    const onSite = (crew: number) => say(crew + 'k adults on site.', crew + 'k adultes sur place.');
     const open = async (site: RegExp) => {
       const plot = page.locator('.planet-tile-keyboard-target').and(button(page, site));
       await tabTo(plot);
@@ -64,7 +64,10 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
     const man = async (label: string) => {
       const slider = review.getByTestId('work-crew'), result = review.locator('.crew-dial__result strong');
       await expect(slider).toHaveValue('0');
-      await expect(slider).toHaveAttribute('max', String(FULL));
+      // The site takes its full crew, or every free adult when there are fewer.
+      await expect.poll(async () => Number(await slider.getAttribute('max'))).toBeGreaterThan(FULL / 2);
+      const crew = Number(await slider.getAttribute('max'));
+      expect(crew).toBeLessThanOrEqual(FULL);
       await expect(glass).toContainText(say('Normal duration', 'Durée normale'));
       // The duration is written once, by the crew block.
       await expect(review.locator('.crew-dial__result')).toHaveCount(1);
@@ -79,9 +82,21 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await shot(label + '-review');
       await tabTo(slider);
       await page.keyboard.press('End');
-      await expect(slider).toHaveValue(String(FULL));
+      await expect(slider).toHaveValue(String(crew));
       await wheelIn(glass, result);
       await shot(label + '-full-crew');
+      return crew;
+    };
+    /** Sends the people of the open building back among the free adults. */
+    const lend = async () => {
+      const desk = panel.locator('.production-tuning'), hands = desk.getByRole('slider').first();
+      await wheelTo(hands);
+      await tabTo(hands);
+      await page.keyboard.press('Home');
+      const free = desk.locator('button[data-preview]');
+      await wheelTo(free);
+      await press(free);
+      await expect(free).toHaveAttribute('data-preview', 'false');
     };
     const line = panel.getByTestId('farm-lines').locator('.farm-line[data-line="0"]');
     /** Changes the food of the first line, up to the review. */
@@ -121,14 +136,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // Every adult is at work: the water plant lends its people first.
       await open(/waterworks L1|station de pompage N1/i);
-      const desk = panel.locator('.production-tuning'), hands = desk.getByRole('slider');
-      await wheelTo(hands);
-      await tabTo(hands);
-      await page.keyboard.press('Home');
-      const free = desk.locator('button[data-preview]');
-      await wheelTo(free);
-      await press(free);
-      await expect(free).toHaveAttribute('data-preview', 'false');
+      await lend();
       await close();
 
       // A shipyard changes its engines with a crew.
@@ -141,11 +149,11 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await wheelTo(retool);
       await press(retool);
       await expect(review).toBeVisible();
-      await man('02-yard');
+      const yard = await man('02-yard');
       await sign();
       await expect(account).toHaveAttribute('data-state', 'running');
-      await expect(dial).toHaveValue(String(FULL));
-      await expect(account).toContainText(onSite);
+      await expect(dial).toHaveValue(String(yard));
+      await expect(account).toContainText(onSite(yard));
       // One countdown for one work.
       await expect(timer).toHaveCount(1);
       const manned = await end();
@@ -160,7 +168,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       const recall = button(panel, say('Call the workers back', 'Rappeler les ouvriers'));
       await wheelTo(recall);
       await press(recall);
-      await expect(account).not.toContainText(onSite);
+      await expect(account).not.toContainText(onSite(yard));
       await expect.poll(end).toBeGreaterThan(manned);
       const alone = await end();
       await wheelTo(dial);
@@ -169,7 +177,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       const apply = button(panel, say('Change the crew', 'Changer l’équipe'));
       await wheelTo(apply);
       await press(apply);
-      await expect(account).toContainText(onSite);
+      await expect(account).toContainText(onSite(yard));
       await expect.poll(end).toBeLessThan(alone);
       await wheelTo(account);
       await shot('04-yard-crew-again');
@@ -180,8 +188,8 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(row).toHaveCount(1);
       await press(row);
       const card = page.getByTestId('order-detail');
-      await expect(card.getByTestId('work-crew')).toHaveValue(String(FULL));
-      await expect(card.getByTestId('works-account')).toContainText(onSite);
+      await expect(card.getByTestId('work-crew')).toHaveValue(String(yard));
+      await expect(card.getByTestId('works-account')).toContainText(onSite(yard));
       await expect(card.getByRole('timer')).toHaveCount(1);
       await fits(card.locator('.unlock-body'));
       await shot('05-strip');
@@ -190,13 +198,14 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // A second crew, on a line of the farm, beside the one of the shipyard.
       await open(/farm L1|ferme N1/i);
+      await lend();
       await refit();
-      await man('06-farm');
+      const farm = await man('06-farm');
       await sign();
       await expect(line.locator('.farm-line__state')).toContainText(say('Retooling', 'Réoutillage'));
       await expect(account).toHaveAttribute('data-state', 'running');
-      await expect(dial).toHaveValue(String(FULL));
-      await expect(account).toContainText(onSite);
+      await expect(dial).toHaveValue(String(farm));
+      await expect(account).toContainText(onSite(farm));
       await expect(timer).toHaveCount(1);
       await expect(line.getByRole('timer')).toHaveCount(0);
       await fits(panel);
