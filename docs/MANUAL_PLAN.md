@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
@@ -895,7 +896,7 @@ instrument gives the share or the reserve. It names no particular star, no
 figure of a star and no coming event. The star panel reads « UNSTABLE — the star
 is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacuez. ».
 
-## 10.94 — Inside the spaceport, warehouse, depot and water plant (O1.58, O1.59, O1.76, O1.78)
+## 10.94 — Inside the spaceport, warehouse, depot, water plant and homes (O1.58, O1.59, O1.76, O1.78)
 
 The buildings chapter says, in both languages, how to go inside, what appears while the room opens and that one can go back meanwhile, that the building is seen from the side, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. It names the rooms that open and the line shown while an interior is missing. In the depot it explains the shared stock, the sight glasses, free room and market pools, how to inspect a product and where the scale, crew and level controls lead. Its last sentences say what the ear learns: the building hums while it is served, softer when it is damaged and not at all without a crew, and a hull or a crane is heard from its own place. Steps sound different on concrete and steel. Carts, loads, keys and murmurs follow the work in the room and use the Machines setting.
 
@@ -1446,6 +1447,19 @@ shared rules (`i18n/tableGuide.ts`). The help key of the window opens this
 passage. The search finds the chapter by the name of the table. The passage
 on the fleet of a meeting says that passengers may come and a ground party
 may not. Name no attack.
+
+## 10.166 — Inside the homes (O1.59)
+
+In both languages extend the page of the interiors. Say that the house is seen
+cut open, and where to find the kitchen, the circle, the homes, the children's
+floor and the seniors' corner. Say that the people drawn are a sample by age
+and by people while the heading gives the real count, and give the number drawn
+at each level from the shared rules. Tell residents from the crew that serves
+them. Explain that the picture follows the hour of the world, that shelves and
+tank show the days of food and water, and what a shortage looks like. Explain
+that with nobody on duty the house lives on with its shared places dim. Say
+which object opens the population, the stock, the crew and the level, and that a
+click on the picture changes nothing by itself. Give no undiscovered name.
 
 ## 10.167 — Attack at the meeting (O3.17)
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_GUIDE.md §3.3b */
@@ -18,7 +19,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots and a water plant to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant and the homes to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -33,6 +34,7 @@ it('sends the inside of a port, a private warehouse, two depots and a water plan
     const port = await s.building(world, 'spaceport', 3), store = await s.building(world, 'warehouse', 2);
     const small = await s.building(world, 'depot', 1), large = await s.building(world, 'depot', 2);
     const plant = await s.building(world, 'waterworks', 1);
+    const homes = await s.building(world, 'residential', 1);
     await pool.query("UPDATE buildings SET recipe='water',run_pct=0,workforce=0 WHERE id=$1", [plant]);
     // Gold has no flow. The clock cannot change either reading while the captain visits.
     await s.stock(world, 'gold', 123.5);
@@ -53,7 +55,7 @@ it('sends the inside of a port, a private warehouse, two depots and a water plan
 
     // Everything that a room is built from.
     const readings = ['', '/items', '/vehicles'].map((part) => '/planets/' + world + part);
-    const secrets = [small, large, plant, 'runPct', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
+    const secrets = [small, large, plant, homes, 'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
     expect(own.map((r) => r.statusCode)).toEqual([200, 200, 200]);
@@ -62,7 +64,14 @@ it('sends the inside of a port, a private warehouse, two depots and a water plan
       expect.objectContaining({ id: small, key: 'depot', level: 1 }),
       expect.objectContaining({ id: large, key: 'depot', level: 2 }),
       expect.objectContaining({ id: plant, key: 'waterworks', level: 1, recipe: 'water', runPct: 0 }),
+      expect.objectContaining({ id: homes, key: 'residential', level: 1 }),
     ]));
+    // What the homes are drawn from: residents by people and by age, what they eat, their births and their work.
+    for (const people of ['human', 'forged', 'vess'] as const) expect(detail.peoples.counts[people]).toEqual({ children: expect.any(Number), actives: expect.any(Number), seniors: expect.any(Number) });
+    expect(detail.peoples).toMatchObject({ needs: { water: expect.any(Number), meals: expect.any(Object) }, table: { served: expect.any(Object) } });
+    expect(detail.demographics).toMatchObject({ birthsPerDay: expect.any(Number), employmentRate: expect.any(Number) });
+    expect(detail.popCap).toBeGreaterThan(0);
+    expect(detail.survivalForecasts).toHaveProperty('food');
     expect(detail.stock.gold.amount).toBe(123.5);
     expect(detail.storagePooledT).toBe(100);
     expect(detail.storageUsedT).toBe(223.5);
@@ -70,7 +79,7 @@ it('sends the inside of a port, a private warehouse, two depots and a water plan
     expect(crew.present).toBeGreaterThan(0);
     expect(detail.storageCapT).toBeCloseTo(BASE_STORAGE_ALLOWANCE_T.m + (depotStorageT(1) + depotStorageT(2)) * crew.rate);
     const seen = own.map((r) => r.body).join();
-    for (const word of [kept, unit, port, store, 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'])
+    for (const word of [kept, unit, port, store, 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree', homes, 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines'])
       expect(seen, word).toContain(word);
 
     // The guest at the dock has no more rights on the inside than a stranger.

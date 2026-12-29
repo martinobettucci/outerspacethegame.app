@@ -568,6 +568,14 @@ control from the hall, pauses, changes the recipe, sends the crew away and
 keeps its film with sound in `water-room/`. Look at the pictures against the
 states of DESIGN_SYSTEM_APP §14.181.
 
+For the inside of the homes (O1.59), use `proof/homesRoom.sql` and
+`proof/homesRoom.play.ts` with `TIME_SCALE=1` and `ATG_DEV_CLOCK=1`, one
+title per database. Three homes stand on the seeded world, one per level, the
+second with a damaged structure. Each title turns the shared dial to reach
+evening, night, morning and the work hours, opens every reading from the house,
+repairs it, sends the crew away, then lets the food run out. The film with its
+sound is in `homes-room/`. Look at the pictures against DESIGN_SYSTEM_APP §14.187.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

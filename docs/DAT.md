@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
@@ -2189,11 +2190,11 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks and rooms, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats and beds, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts` | Models of each room and the marks of its objects |
-| `tools.ts` | Tools that stay at their post and are worked with both hands: valve wheel, rake, lance |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts` | Models of each room and the marks of its objects |
+| `tools.ts`, `homeTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
 | `chorus.ts`, `microphone.ts` | What sounds and where; what the camera hears of it |
@@ -4533,6 +4534,92 @@ with the ships or the lines.
 the check at the second agreement protects both sides. People from several
 worlds go to the hulls by a fixed order, largest group first: a rare mix of
 three origins on nearly full hulls can be refused though another order exists.
+
+## 14.187 — Inside the homes (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+Client only. No route, table or field is added. The room uses the owner's
+planet reading, the sky that the world view already follows and the frame of
+§14.96.
+
+**Facts.** `interior/homes.ts` is pure. `homesFacts()` gives `plan.homes`:
+
+- `residents`: the sample that is drawn. At most 9, 13 and 17 people at levels
+  1, 2 and 3 [TUNE]. Every age with at least one person has one place first,
+  the rest goes by the largest remainder. Inside an age the peoples share its
+  places the same way (`apportionPeoples`). Fewer residents than places gives
+  each of them a place. The signs and the heading always carry the true
+  counts.
+- `out`: adults of the sample at work, `employmentRate` × two thirds, because
+  one shift in three is at home [TUNE]. Only during the work hours, and one adult
+  always stays.
+- `staff`: the crew that serves the building, apart from the residents. Three,
+  five and seven people at most, by sixths of the best crew, one at least as
+  soon as somebody serves.
+- `part`: morning, work, evening or night, by `partOfDay()` from the local
+  hour (5.5, 8, 17 and 22 h [TUNE]). A world without a sky reading takes its day.
+- `daylight`, `food`, `water`: from 0 to 1. The light follows the sun. Food and water are full at
+  `FEED_DAYS` of what the world eats and drinks.
+- `short`: food, water or both, when the survival clock of the good is dated or
+  the last table served less than its needs.
+- `cradles`: from the births of the day, three at most [TUNE].
+
+The people in the sample are drawn from the counts, never from a list of
+persons: no person of the game has a name or a file here.
+
+**Live and rebuilt.** Level, works, damage, crew, sample, cradles, part of the
+day and dusk build the room again. Daylight, stores, shortages and the counts
+of the signs go through `read()`: they move the jars, the plates on the table,
+the tank glass, the lamps and the windows in place, and `contentSignature`
+leaves them out. The view follows the sky through `skyStep()`, a tenth of an
+hour and a fiftieth of the height of the sun, so a poll that changes nothing
+seen draws nothing.
+
+**A home never stands by.** `standsBy()` is about a pace, and a home has none.
+With nobody on duty the residents stay, so the loop of the stage goes on as long
+as somebody lives there (`peopled()`). Its shared lamps keep a third of their
+light. Abandoned or closed homes are dark and empty.
+
+**Engine, shared by the next places to live.**
+
+- `rounds.ts` and `people.ts`: the deeds `sit` and `sleep`. Whoever sits keeps
+  both feet on the floor in front of the seat, the hips go down to it and the
+  knees are solved from the feet. A seat is a `Seat` on a stop, with its height;
+  `stays` keeps somebody there for good. Eating is to sit with a cup, playing
+  to sit with blocks, cooking is `work` at the ladle, watering is `hose` with
+  the can (`homeTools.ts`, the same contract as `tools.ts`).
+- `Role` names who a body is: people, age and dress. Children are smaller, with a
+  larger head. Seniors have grey hair and bend a little. These bodies carry no
+  pack.
+- `Shift.apart`: each one has ways of their own, drawn clear of everybody
+  else's, so nobody gives way. `Shift.floors` are the heights of the floors: a
+  step rings on stairs only. `Walker.lift` takes the feet with the cabin, which
+  follows its rider.
+- Sleepers have no round. They lie on their bed and breathe.
+- `standby.ts`: `byDay()` gives the lights of the room to the height of the sun,
+  and keeps enough of them at night. `Scene.lamps` are lamps under low ceilings,
+  each with its own strength.
+- `cutFrame(…, open)` leaves out the ground and the neighbours above a house.
+- `PlanetStats` takes the tab that it opens on (`first`), so the places of the
+  house open the window of the world on its people.
+
+**Files.** `interior/homes.ts` the facts. In `scenes/three/sideview/`:
+`homesPlan.ts` the places in metres, `homesCrew.ts` who does what at each part of
+the day, `homes.ts` the builder, its lamps, the lift and the marks,
+`homesShell.ts` the house itself, `homesRooms.ts` its furniture, `homesWorks.ts`
+its states and boards, `homeTools.ts` what hands hold.
+
+**Checks.** `interior/homes.test.ts` the sample, the hours and the shortages.
+`homesPlan.test.ts` the places, everybody of the sample in one place of their own
+for each mix, level and part of the day, and the ways over ten minutes.
+`roomCheck.homes.test.ts` the volumes at each level and part of the day, in each
+state, with only children, only Forged and one person. `sideview/homes.test.ts`
+the marks on nine screens, the picture against the facts, the still picture, the light, the lift and
+the sounds. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
+stay with the owner. `proof/homesRoom.play.ts` the visit on its own seeded world
+(`homesRoom.sql`), with the development dial for the hours.
+See DESIGN_SYSTEM_APP §14.187 and MANUAL_PLAN §10.166.
 
 ## 14.188 — Factory and water tool sounds
 

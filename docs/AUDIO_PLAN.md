@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -813,6 +813,8 @@ it into what the player hears. All of it is machine sound: it follows the
 | Depot rollers and scale | Travel with the lot and strike at the top of the lift | `room/rollers`, `room/scale` |
 | Water plant (§14.181 of DAT) | The beams rock, water falls on the bed, the fans turn, the bridge travels, the return bend runs | `pump`, `channel`, `fan`, `sampler`, `return` |
 | Water plant | The probe enters the water, the arm comes down, seats, draws and lets go | `dip`, `slide`, `coupling`, `draw`, `release` |
+| Homes (§14.187 of DAT) | The ladle turns in the pot, water leaves the can, the fire glows in the circle | `tap`, `irrigation`, `vent` |
+| Homes | A block is set down, two residents talk: a murmur with no words | `room/case`, `room/talk` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
@@ -843,6 +845,7 @@ the room takes the sound, as it does over the colony.
 ### 13.3. Silence
 
 - A building without staff or out of service has no tone, and nobody moves in it.
+  Residents are not staff: with nobody on duty their steps and their talk are heard.
 - A line that stops fades with its machines, in about three seconds, and so does the
   tone of its building. The last steps and tools are heard until the crew waits. Then
   the hall is silent. Under reduced motion it is silent at once.

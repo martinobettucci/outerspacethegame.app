@@ -1,15 +1,25 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 
 /** What somebody does. `hold` waits on the way with both hands full. */
-export type Deed = 'walk' | 'stand' | 'carry' | 'hold' | 'work' | 'talk' | 'listen' | 'read' | 'weld' | 'drive' | 'signal' | 'lift' | 'drop' | 'rake' | 'hose' | 'valve';
+export type Deed = 'walk' | 'stand' | 'carry' | 'hold' | 'work' | 'talk' | 'listen' | 'read' | 'weld' | 'drive' | 'signal' | 'lift' | 'drop' | 'rake' | 'hose' | 'valve' | 'sit' | 'sleep';
 export const WALK = 1.15;
 
 /** What both hands touch at a post, in the frame of the person: a table when `flat`, a post otherwise. */
+/** What somebody sits on, in metres over the floor under their feet. `stays`: they are there for good. */
+export interface Seat { y: number; stays?: boolean }
+/** Hips of somebody who sits, behind the place where they stood, for a body of one unit. */
+export const SEAT_BACK = 0.4;
+/** Seconds to sit down, and to get up. */
+const DOWN = 1.5;
+const soft = (k: number) => { const u = Math.min(1, Math.max(0, k)); return u * u * u * (u * (u * 6 - 15) + 10); };
+/** From 0, on both feet, to 1, on the seat. */
+export const seated = ({ seat, rest = 0 }: Stop, since: number) => (!seat ? 0 : seat.stays ? 1 : soft((since - 0.25) / DOWN) * (1 - soft((since - rest + DOWN + 0.35) / DOWN)));
 export interface Touch { y: number; z: number; wide: number; flat?: boolean }
 /** One place of a round, in metres. `carry` and `pace` belong to the way that leaves it.
  * A gesture on a thing is `exact`: its place never changes. `load` is where a case lies. */
-export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; pace?: number; exact?: boolean; touch?: Touch; load?: readonly [number, number, number]; /** Name of the fixed tool under both hands (`tools.ts`). */ uses?: string; /** Whoever leaves does not turn first: they step back. */ keep?: boolean }
+export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; pace?: number; exact?: boolean; touch?: Touch; load?: readonly [number, number, number]; /** Name of the fixed tool under both hands (`tools.ts`). */ uses?: string; /** Whoever leaves does not turn first: they step back. */ keep?: boolean; seat?: Seat }
 export interface Beat { x: number; y: number; z: number; yaw: number; deed: Deed; since: number; stop: number; moving: boolean; /** Metres left to a place that must be reached exactly. */ left: number; /** Metres left to the next place where somebody stands still, 0 when they do. */ ends: number; /** Between two such places nobody steps aside. */ strict?: boolean }
 
 /** Somebody comes to a thing from the front, does what they have to do, then steps back before

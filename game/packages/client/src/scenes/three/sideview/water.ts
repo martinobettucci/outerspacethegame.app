@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
@@ -52,7 +53,7 @@ function yard(stage: Stage, root: T.Group, x: number, length: number, depth: num
 
 /** Short lines of light that run with the water. One draw for all of them: they
  * are the water itself, not a body, so nothing can touch them. */
-class Streaks {
+export class Streaks {
   readonly mesh: T.InstancedMesh;
   private m = new T.Matrix4(); private q = new T.Quaternion(); private p = new T.Vector3(); private s = new T.Vector3();
   constructor(private count: number, color: number, size: V3) {
@@ -71,7 +72,7 @@ class Streaks {
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 }
-const chance = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+export const chance = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 /** One beam, both its rods, balanced on the bearing of its pump. */
 function beamOf(m: Matter, root: T.Group, x: number) {

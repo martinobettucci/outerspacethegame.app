@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -47,6 +49,16 @@ describe.each(['en', 'fr'] as const)('Planet stats says each fact once (%s)', (l
       census.vess.actives, census.forged.actives, world.demographics.onShift!, world.worksStore.freeWorkers!])
       expect([count, shown(count)]).toEqual([count, 1]);
     for (const who of PEOPLES) expect(screen!.all(`[data-testid="residents"] [data-people="${who}"]`)).toHaveLength(1);
+  });
+
+  it('opens on the tab that is asked for, and on the resources otherwise', async () => {
+    for (const first of [undefined, 'population'] as const) {
+      screen = await mountScreen(<PlanetStats planet={statsWorld()} lang={lang} first={first} onClose={() => undefined} />, undefined, lang);
+      const shown = screen.all('[role="tabpanel"]').filter((panel) => !panel.hasAttribute('hidden'));
+      expect(shown.map((panel) => panel.getAttribute('data-panel'))).toEqual([first ?? 'resources']);
+      await screen.close();
+      screen = undefined;
+    }
   });
 
   it('gives each building one row, in Industry', async () => {

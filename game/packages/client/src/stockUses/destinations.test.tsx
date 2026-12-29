@@ -169,7 +169,7 @@ describe('the other screens of the colony', () => {
   });
 
   it('the training of Planet stats', async () => {
-    screen = await mountScreen(<PlanetStats planet={statsWorld()} lang="en" onClose={idle} initialTab="population" />);
+    screen = await mountScreen(<PlanetStats planet={statsWorld()} lang="en" onClose={idle} first="population" />);
     await onKey('training');
   });
 });

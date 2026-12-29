@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/GAME_BIBLE.md §4 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
@@ -5,14 +6,15 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { ankleOf, Gait, STAND, type Body, type Feet, type Stairs } from './gait';
 import { CARRY, frameOf, Limb, type Hands, type P3 } from './limbs';
 import type { Matter } from './matter';
-import { angle, type Deed } from './rounds';
+import { angle, SEAT_BACK, type Deed } from './rounds';
 
 /** One unit is one metre. A person stands 1.78 m tall and looks along +z. */
 export const PERSON = 1.78;
 export type People = 'human' | 'forged' | 'vess';
 
 const B = { hips: 0, spine: 1, chest: 2, head: 3, armL: 4, foreL: 5, handL: 6, armR: 7, foreR: 8, handR: 9, thighL: 10, shinL: 11, footL: 12, thighR: 13, shinR: 14, footR: 15 } as const;
-const HIP = 0.93, THIGH = 0.43, SHIN = 0.41, ANKLE = 0.09;
+export const HIP = 0.93;
+const THIGH = 0.43, SHIN = 0.41, ANKLE = 0.09;
 const joints: [number, number, number, number][] = [
   // parent, x, y, z in the standing pose
   [-1, 0, HIP, 0], [0, 0, 1.06, 0], [1, 0, 1.26, 0], [2, 0, 1.53, 0.005],
@@ -178,13 +180,26 @@ function face(o: Outfit, f: Features) {
 }
 
 /** Trades wear their own clothes, as in the portraits of each people. */
-export interface Outfit { people: People; suit: number; vest: number; trousers: number; hat: number | null; skin: number; hair: number; /** Which of the four painted faces. */ look: number }
+export interface Outfit { people: People; suit: number; vest: number; trousers: number; hat: number | null; skin: number; hair: number; /** Which of the four painted faces. */ look: number; dress?: Dress; age?: Age }
+/** Clothes of a trade with its harness, clothes of the home, or those with an apron and a cap over them. */
+export type Dress = 'trade' | 'home' | 'apron';
+export type Age = 'children' | 'actives' | 'seniors';
+/** Who somebody is, when the room says so itself. */
+export interface Role { people: People; age: Age; dress: Dress; /** Picks the face and the clothes. */ seed: number }
 const boot = 0x1b1a1a, strap = 0x24262a, band = 0xd9dccf;
 function body(o: Outfit) {
   const parts: T.BufferGeometry[] = [];
-  const slim = o.people === 'vess' ? 0.88 : o.people === 'forged' ? 1.06 : 1;
-  const glove = o.people === 'forged' ? 0x3a3f45 : 0x4b3a2a;
+  const slim = o.people === 'vess' ? 0.88 : o.people === 'forged' ? 1.06 : 1, home = !!o.dress && o.dress !== 'trade';
+  const glove = o.people === 'forged' ? 0x3a3f45 : home ? o.skin : 0x4b3a2a;
+  /** At home: a shirt under an open jacket, or an apron over it. No belt, no harness. */
+  const dressed: Tint = (x, y, z) => {
+    const across = Math.abs(x);
+    if (o.dress === 'apron') return z > 0.03 && across < 0.135 && y < 1.4 ? o.vest : y < 0.97 ? o.trousers : o.suit;
+    if (y < 0.93) return o.trousers;
+    return z > 0.05 && across < 0.02 + 0.075 * Math.max(0, y - 0.95) ? o.suit : y > 1.5 ? o.suit : o.vest;
+  };
   const torso: Tint = (x, y, z) => {
+    if (home) return dressed(x, y, z, 0);
     if (y < 1.02 && y > 0.965) return strap;
     if (y < 0.97) return o.trousers;
     const across = Math.abs(x);
@@ -213,7 +228,7 @@ function body(o: Outfit) {
       { c: [x * 0.238, 1.05, 0.002], r: [0.05, 0.053], w: [fa, fa, 0] }, { c: [x * 0.232, 1.13, 0], r: [0.053, 0.056], w: [fa, ua, 0.2] }, { c: [x * 0.228, 1.17, 0], r: [0.052, 0.057], w: [fa, ua, 0.5] },
       { c: [x * 0.224, 1.21, 0], r: [0.055, 0.059], w: [fa, ua, 0.85] }, { c: [x * 0.219, 1.285, 0], r: [0.06, 0.064], w: [ua, ua, 0] }, { c: [x * 0.2185, 1.29, 0], r: [0.062, 0.066], w: [ua, ua, 0] }, { c: [x * 0.216, 1.318, 0], r: [0.063, 0.068], w: [ua, ua, 0] }, { c: [x * 0.2155, 1.323, 0], r: [0.061, 0.066], w: [ua, ua, 0] }, { c: [x * 0.2, 1.42, 0], r: [0.067, 0.074], w: [ua, 2, 0.15] },
       { c: [x * 0.178, 1.48, -0.004], r: [0.058, 0.066], w: [ua, 2, 0.45] }, { c: [x * 0.15, 1.505, -0.006], r: [0.02, 0.03], w: [2, 2, 0] },
-    ], (_x, y) => (y < 0.95 ? glove : y > 1.288 && y < 1.32 && o.people !== 'vess' ? band : o.suit), 12, 2.2));
+    ], (_x, y) => (y < 0.95 ? glove : home ? (o.dress === 'apron' ? o.suit : o.vest) : y > 1.288 && y < 1.32 && o.people !== 'vess' ? band : o.suit), 12, 2.2));
     parts.push(...hand(x, ha, glove));
     const calf = o.people === 'forged' ? 0.074 : 0.068;
     parts.push(loft([
@@ -221,20 +236,29 @@ function body(o: Outfit) {
       { c: [x * 0.1, 0.38, -0.012], r: [calf + 0.002, 0.079], w: [sh, sh, 0] }, { c: [x * 0.1, 0.455, 0], r: [0.067, 0.074], w: [sh, th, 0.2] }, { c: [x * 0.1, 0.5, 0.006], r: [0.068, 0.077], w: [sh, th, 0.5] },
       { c: [x * 0.1, 0.55, 0.004], r: [0.073, 0.08], w: [sh, th, 0.85] }, { c: [x * 0.097, 0.7, 0], r: [0.082, 0.093], w: [th, th, 0] }, { c: [x * 0.092, 0.83, -0.004], r: [0.088, 0.104], w: [th, th, 0] },
       { c: [x * 0.086, 0.91, -0.006], r: [0.083, 0.11], w: [th, 0, 0.45] }, { c: [x * 0.07, 0.97, -0.006], r: [0.05, 0.08], w: [0, 0, 0] },
-    ], (_x, y, z) => (y < 0.275 ? boot : y > 0.44 && y < 0.56 && z > 0.03 ? strap : o.trousers), 14, 2.2));
+    ], (_x, y, z) => (y < (home ? 0.2 : 0.275) ? (home ? shoe : boot) : !home && y > 0.44 && y < 0.56 && z > 0.03 ? strap : o.trousers), 14, 2.2));
     parts.push(loft([
       { c: [x * 0.102, 0.05, -0.085], r: [0.02, 0.03], w: [ft, ft, 0], flat: true }, { c: [x * 0.102, 0.062, -0.075], r: [0.042, 0.06], w: [ft, ft, 0], flat: true },
       { c: [x * 0.102, 0.066, 0.01], r: [0.048, 0.066], w: [ft, ft, 0], flat: true }, { c: [x * 0.106, 0.05, 0.1], r: [0.053, 0.05], w: [ft, ft, 0], flat: true },
       { c: [x * 0.106, 0.036, 0.165], r: [0.046, 0.036], w: [ft, ft, 0], flat: true }, { c: [x * 0.104, 0.028, 0.188], r: [0.018, 0.016], w: [ft, ft, 0], flat: true },
-    ], () => boot, 12, 3));
+    ], () => (home ? shoe : boot), 12, 3));
     // Pouches on the belt and the thigh.
-    parts.push(solid(new T.BoxGeometry(0.05, 0.1, 0.1), 0, strap, [x * 0.19 * s, 0.945, 0.015]));
+    if (!home) parts.push(solid(new T.BoxGeometry(0.05, 0.1, 0.1), 0, strap, [x * 0.19 * s, 0.945, 0.015]));
   }
   // Radio pack and the harness lamp.
-  parts.push(solid(new T.BoxGeometry(0.2, 0.26, 0.09), 2, o.people === 'forged' ? 0x4c4a44 : 0x2e3230, [0, 1.32, -0.165]));
-  parts.push(solid(new T.BoxGeometry(0.15, 0.05, 0.1), 2, strap, [0, 1.44, -0.155]));
-  parts.push(solid(new T.CylinderGeometry(0.005, 0.005, 0.24, 5), 2, 0x111111, [0.08, 1.56, -0.16]));
-  parts.push(solid(new T.BoxGeometry(0.045, 0.045, 0.025), 2, 0xffe2a0, [0.1, 1.37, 0.135]));
+  if (!home) {
+    parts.push(solid(new T.BoxGeometry(0.2, 0.26, 0.09), 2, o.people === 'forged' ? 0x4c4a44 : 0x2e3230, [0, 1.32, -0.165]));
+    parts.push(solid(new T.BoxGeometry(0.15, 0.05, 0.1), 2, strap, [0, 1.44, -0.155]));
+    parts.push(solid(new T.CylinderGeometry(0.005, 0.005, 0.24, 5), 2, 0x111111, [0.08, 1.56, -0.16]));
+    parts.push(solid(new T.BoxGeometry(0.045, 0.045, 0.025), 2, 0xffe2a0, [0.1, 1.37, 0.135]));
+  } else if (o.dress === 'apron') {
+    // The knot of the apron, and its pocket.
+    parts.push(solid(new T.BoxGeometry(0.09, 0.05, 0.02), 1, o.vest, [0, 1.06, -0.122]));
+    parts.push(solid(new T.BoxGeometry(0.17, 0.1, 0.012), 1, shadeOf(o.vest, 0.86), [0, 1.08, 0.122]));
+  } else if (o.age === 'seniors') {
+    // A shawl over the shoulders.
+    parts.push(solid(new T.TorusGeometry(0.115, 0.032, 7, 20).scale(1.25, 0.95, 1).rotateX(Math.PI / 2 - 0.18), 2, o.suit, [0, 1.485, 0]));
+  }
   const skin: Tint = () => o.skin;
   if (o.people === 'human') {
     parts.push(loft([{ c: [0, 1.5, -0.004], r: [0.056, 0.058], w: [2, 3, 0.5] }, { c: [0, 1.6, 0], r: [0.052, 0.056], w: [3, 3, 0] }], skin, 14, 2));
@@ -261,7 +285,17 @@ function body(o: Outfit) {
     for (const e of [-1, 1]) for (const [y, l] of [[1.72, 0.17], [1.67, 0.12]] as const)
       parts.push(solid(new T.ConeGeometry(0.035, l, 4).scale(0.35, 1, 1), 3, o.hair, [e * 0.088, y, -0.07], [-1.75, 0, e * -0.35]));
   }
-  if (o.hat !== null) {
+  if (home && o.dress === 'apron') {
+    parts.push(solid(new T.CylinderGeometry(0.098, 0.088, 0.055, 18).scale(1, 1, 1.2), 3, 0xf1ece0, [0, 1.772, -0.004]));
+    parts.push(solid(new T.SphereGeometry(1, 16, 8).scale(0.108, 0.034, 0.128), 3, 0xf1ece0, [0, 1.803, -0.006]));
+  } else if (home) {
+    // Hair, cut in three ways, low on the neck.
+    if (o.people === 'human') {
+      parts.push(solid(new T.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(0.084, 0.098, 0.106), 3, o.hair, [0, 1.712, -0.012], [-0.32, 0, 0]));
+      if (o.look % 2) parts.push(solid(new T.SphereGeometry(0.036, 10, 8), 3, o.hair, [0, 1.735, -0.118]));
+      else parts.push(solid(new T.SphereGeometry(1, 12, 8).scale(0.068, 0.07, 0.045), 3, o.hair, [0, 1.635, -0.068]));
+    }
+  } else if (o.hat !== null) {
     parts.push(solid(new T.SphereGeometry(1, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.103, 0.1, 0.126), 3, o.hat, [0, 1.712, 0]));
     parts.push(solid(new T.CylinderGeometry(0.108, 0.114, 0.014, 18).scale(1, 1, 1.24), 3, o.hat, [0, 1.71, 0.008]));
     parts.push(solid(new T.BoxGeometry(0.03, 0.012, 0.2), 3, o.hat, [0, 1.812, 0]));
@@ -274,14 +308,27 @@ function body(o: Outfit) {
   return g;
 }
 
+const shoe = 0x4a3427;
+/** Clothes of the home: shirt, jacket, trousers. Warm, and never those of a trade. */
+const wear: Record<People, [number, number, number][]> = {
+  human: [[0xe6d9bd, 0xa8482e, 0x3f4656], [0xd8c9a4, 0x40706a, 0x5b4a3c], [0xead9c8, 0xc2852d, 0x38424d], [0xcfd6cf, 0x6d4668, 0x4a4238]],
+  forged: [[0xb79a6b, 0x4f6372, 0x46423c], [0xa9a294, 0x7c4a2e, 0x3b3f44]],
+  vess: [[0xd5dccf, 0x2f7f86, 0x3d4a5c], [0xe0d2dc, 0x7a5aa0, 0x3f3c52], [0xdcd6b4, 0x4c8a5a, 0x46505a]],
+};
+/** Grey hair of the seniors, and the two youngest faces of the four. */
+const GREY = [0xc9c6c0, 0xa9a49c], YOUNG = [0, 3], OLD = [1, 2];
 /** Each people has four painted faces: skin and hair follow them, in the same order. */
 const people: Record<People, { skins: number[]; hairs: number[]; suits: [number, number, number][]; hats: (number | null)[] }> = {
   human: { skins: [0x985f43, 0xaf725a, 0xb67b5d, 0xb67b5a], hairs: [0x1a1513, 0x6b655d, 0x5a544e, 0x17120f], suits: [[0x4d4b36, 0xc8621f, 0x3b3c33], [0xb9822a, 0xb9822a, 0x8a6424], [0x3d4a55, 0xc8621f, 0x2c343c]], hats: [0xd9a62c, 0xd8d4c6, null, 0xc4511f] },
   forged: { skins: [0xbdb5a9, 0x858383, 0x83301b, 0x4c4b4b], hairs: [0xc1b8a4, 0x6d7072, 0x7a2c19, 0x3d3e40], suits: [[0xb9822a, 0xc26a22, 0x5a5448], [0x5d5a50, 0xb65a22, 0x3f3f3b]], hats: [null, 0xd9a62c] },
   vess: { skins: [0x80a4aa, 0x808d77, 0xa39bbb, 0x917795], hairs: [0x5b8d95, 0x5f7a5c, 0x8a80b0, 0x7a5f86], suits: [[0xa9551f, 0xa9551f, 0x33363c], [0x6f7378, 0xb9622a, 0x3a3d44]], hats: [null] },
 };
-export const outfit = (who: People, i: number): Outfit => {
+export const outfit = (who: People, i: number, role?: Role): Outfit => {
   const p = people[who], pick = <X>(a: X[], k: number) => a[k % a.length]!;
+  if (role && role.dress !== 'trade') {
+    const look = pick(role.age === 'seniors' ? OLD : YOUNG, i), [suit, vest, trousers] = pick(wear[who], i + (i >> 2)), old = role.age === 'seniors' && who === 'human';
+    return { people: who, suit: role.dress === 'apron' ? 0x5c7480 : suit, vest: role.dress === 'apron' ? 0xeee6d2 : vest, trousers, hat: null, skin: pick(p.skins, look), hair: old ? pick(GREY, i) : pick(p.hairs, look), look, dress: role.dress, age: role.age };
+  }
   const [suit, vest, trousers] = pick(p.suits, i);
   return { people: who, suit, vest, trousers, hat: pick(p.hats, i), skin: pick(p.skins, i), hair: pick(p.hairs, i), look: i % 4 };
 };
@@ -377,6 +424,15 @@ function strike(deed: Deed, t: number, seed: number, { swing: sw, pace, low, sid
   } else if (deed === 'valve') {
     // Weight goes into the wheel, then comes back with the hands.
     set(P.y, HIP - 0.03, 0, 0.06); set(P.sx, 0.2 + 0.04 * k + breath, 0.13 * k); set(P.hx, 0.3, -0.08 * k);
+  } else if (deed === 'sit') {
+    // One hand speaks, the other one stays on the knee.
+    const g = s(t * 1.7 + w) * 0.5 + s(t * 2.9 + w * 2) * 0.3;
+    set(P.x, 0, HIP - 0.016, 0, -0.02, 0, 0); set(P.sx, 0.07 + breath, s(t * 0.23 + w) * 0.05, 0); set(P.hx, 0.05 + s(t * 0.31 + w) * 0.05, s(t * 0.37 + w * 2) * 0.36);
+    set(P.la, 0.5, 0.1, 0.95, 0); set(P.ra, 0.55 + g * 0.15, 0.12, 1.3 - g * 0.3, -0.1);
+  } else if (deed === 'sleep') {
+    // On their back, straight: the bed carries them.
+    set(P.x, 0, HIP - 0.016, 0, 0, 0, 0); set(P.sx, s(t * 1.05 + w) * 0.018, 0, 0); set(P.hx, 0.1, s(seed * 2.3) * 0.3);
+    set(P.la, 0.04, 0.17, 0.3, 0); set(P.ra, 0.04, 0.17, 0.3, 0);
   } else if (deed === 'signal') {
     const k = s(t * 2.4);
     set(P.la, 2.1 + k * 0.25, -0.35 + k * 0.1, 0.35 + k * 0.2, 0); set(P.ra, 2.1 + k * 0.25, -0.35 + k * 0.1, 0.35 + k * 0.2, 0); set(P.hx, -0.18, 0);
@@ -391,7 +447,9 @@ const armOf = arms.map(([, , f, h]) => new Limb(rest[f]!, rest[h]!, BACK)), legO
 const handRest = [1, -1].map((s) => frameOf(new T.Vector3(0, -1, 0), new T.Vector3(-s, 0, 0)).invert());
 /** Where somebody sits: hips and ankles in the frame of the machine, and the wheel under the hands. */
 export interface Cab { hips: P3; feet: readonly [P3, P3]; hands: Hands; /** Turn of the head, over the shoulder when the machine backs. */ look?: number }
-export interface Doing { hands?: Hands; feet?: Feet; stairs?: Stairs; cab?: Cab; /** Way left to an exact place, in metres. */ room?: number }
+export interface Doing { hands?: Hands; feet?: Feet; stairs?: Stairs; cab?: Cab; /** Way left to an exact place, in metres. */ room?: number; /** Height of a seat in metres, and how far they are down on it, from 0 to 1. */ seat?: { y: number; share: number } }
+/** Hips over what they rest on, for a body of one unit: its volume in `FLESH`. */
+export const LAP = 0.112;
 
 export class Person {
   readonly root = new T.Group();
@@ -404,7 +462,7 @@ export class Person {
   readonly mesh: T.SkinnedMesh;
   /** Both feet on the ground of the room. The sounds listen to it. */
   readonly gait: Gait;
-  constructor(geometry: T.BufferGeometry, matter: T.Material, private seed: number, readonly tall = 1) {
+  constructor(geometry: T.BufferGeometry, matter: T.Material, private seed: number, readonly tall = 1, head = 1) {
     this.root.name = 'Person';
     joints.forEach(([parent], i) => {
       const b = new T.Bone();
@@ -412,6 +470,7 @@ export class Person {
       if (parent >= 0) this.bones[parent]!.add(b);
       this.bones[i] = b;
     });
+    this.bones[B.head]!.scale.setScalar(head);
     this.mesh = new T.SkinnedMesh(geometry, matter);
     this.mesh.add(this.bones[0]!);
     this.mesh.bind(new T.Skeleton(this.bones));
@@ -434,7 +493,7 @@ export class Person {
   wake(at: Body, feet: Feet = STAND) { this.now = undefined; this.gait.reset(at, feet); }
   /** The body follows its feet, and the hands the thing they hold. `at` is the place in the
    * room, or the frame of the machine for somebody who drives. */
-  pose(deed: Deed, t: number, dt: number, at: Body, { hands, feet = STAND, stairs, cab, room }: Doing = {}) {
+  pose(deed: Deed, t: number, dt: number, at: Body, { hands, feet = STAND, stairs, cab, room, seat }: Doing = {}) {
     const size = this.tall, fresh = !this.now, g = this.gait;
     this.root.position.set(at.x, at.y, at.z);
     this.root.rotation.y = at.yaw;
@@ -442,6 +501,11 @@ export class Person {
     // Two feet and two knees never cross: the body leans to the foot that is down.
     const down = g.feet[0].from ? -1 : g.feet[1].from ? 1 : 0, low = hands?.left && (deed === 'lift' || deed === 'drop' || deed === 'carry' || deed === 'hold') ? Math.max(0, CARRY[1] - hands.left.at[1] - 0.04) * hands.hold : 0;
     const aim = strike(deed, t, this.seed, { swing: g.swing, pace: cab ? 0 : g.speed, low, side: cab ? cab.look ?? 0 : down, push: hands?.push ?? 0 });
+    if (seat) {
+      // Down and back at once, the chest forward on the way.
+      const k = seat.share;
+      aim[P.y] = T.MathUtils.lerp(HIP - 0.016, seat.y / size + LAP, k); aim[P.z] = -SEAT_BACK * k; aim[P.sx]! += 0.55 * Math.sin(Math.PI * k);
+    }
     const p = (this.now ??= aim.slice()), v0 = this.going;
     // One pose grows into the next: a limb starts and stops with its own weight.
     if (fresh || dt > 0.5) { p.set(aim); v0.fill(0); }
@@ -505,16 +569,26 @@ export class Person {
   }
 }
 
+/** Size of somebody whom the room names: children come to the waist of the adults, seniors stoop a little. */
+export const tallOf = ({ people: who, age, seed: i }: Pick<Role, 'people' | 'age' | 'seed'>) =>
+  (who === 'vess' ? 1.04 : who === 'forged' ? 1.03 : 0.95 + ((i * 7) % 5) * 0.022) * (age === 'children' ? 0.6 + (i % 3) * 0.05 : age === 'seniors' ? 0.965 : 1);
+
 /** The clothes of the crew are cut once for each people and trade. Pictures belong to the room. */
 export class Wardrobe {
   private cut = new Map<string, T.BufferGeometry>();
   private finish = new Map<People, T.Material>();
   constructor(private matter: Matter) {}
   owns(m: T.Material) { return [...this.finish.values()].includes(m); }
-  person(who: People, i: number) {
-    const key = who + (i % 4);
+  person(who: People, i: number, role?: Role) {
+    const key = who + (role ? [i % 12, role.dress, role.age].join('-') : i % 4);
     let g = this.cut.get(key);
-    if (!g) this.cut.set(key, (g = body(outfit(who, i))));
+    if (!g) this.cut.set(key, (g = body(outfit(who, i, role))));
+    if (role) {
+      const p = new Person(g, this.cloth(who), i, tallOf(role), role.age === 'children' ? 1.24 : 1);
+      // Nobody carries a pack at home: the check of the volumes leaves it out.
+      p.root.userData.bare = true;
+      return p;
+    }
     return new Person(g, this.cloth(who), i, who === 'vess' ? 1.04 : who === 'forged' ? 1.03 : 0.95 + ((i * 7) % 5) * 0.022);
   }
   /** A body without a shape, for the card to prepare the drawing of the crew. */

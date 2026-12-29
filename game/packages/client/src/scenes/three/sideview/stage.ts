@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { motionSignal } from '../../../access/motionSignal';
+import { DARK } from '../../../interior/homes';
 import type { RoomPlan } from '../../../interior/roomPlan';
 import { Atelier, coat, halo, paint } from '../atelier';
 import { SurfaceLibrary } from '../surfaces';
@@ -15,7 +17,7 @@ import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
-import { glide, glowOf, lightOf, sourcesOf, standsBy } from './standby';
+import { byDay, glide, glowOf, lightOf, peopled, sourcesOf, standsBy, type Source } from './standby';
 import { FOV, SideView, type Shot } from './view';
 import { createRenderer } from '../renderer';
 
@@ -67,6 +69,8 @@ export interface Place { room: Room; start: number; narrow?: number }
 export interface Scene {
   marks: Map<string, Mark>;
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
+  /** Lamps under low ceilings: each has its own strength, and is lit whatever the hour of the machines. */
+  lamps?: { pools: Source[]; glows: Source[] };
   /** The one lamp that burns while the line stands and its crew waits: standby.ts. */
   service?: { at: T.Vector3; color: number; power: number };
   /** What sounds in the room, renewed by each `tick`. */
@@ -101,8 +105,12 @@ export interface StageEvents {
 
 /** Only facts that change a model. The sight glasses and scale update in place. */
 export const contentSignature = (plan: RoomPlan) =>
-  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water], (key, value) =>
-    key === 'action' || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+  JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes], (key, value) =>
+    key === 'action'
+    // Homes: the stores, the light and the counts of the signs move in place.
+    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    // Lamps are lit at dusk, once.
+    : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.
     : plan.water && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
     : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
@@ -141,7 +149,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   let made: Scene = { marks: new Map(), shafts: [], pools: [], glows: [], openings: [], tick: () => undefined };
   const view = new SideView(room, start, narrow);
   // From work (1) to rest (0): the lamps, the haze and the reflections follow one number.
-  let work = standsBy(first) ? 0 : 1, glare = lightOf(mood, on, work), mirrored = false;
+  let work = standsBy(first) ? 0 : 1, glare = byDay(lightOf(mood, on, work), mood.keyColor, first.homes?.daylight), mirrored = false;
   lens.set({ back: room.depth, haze: mood.haze, exposure: mood.exposure * lamps });
 
   const key = new T.DirectionalLight(mood.keyColor);
@@ -154,7 +162,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   scene.add(key, key.target, rim, rim.target, fill);
   /** Everything that a stop of the line dims, without building anything. */
   function dim(level: number) {
-    work = level; glare = lightOf(mood, on, level);
+    work = level; glare = byDay(lightOf(mood, on, level), mood.keyColor, plan.homes?.daylight);
+    key.color.setHex(glare.tint ?? mood.keyColor);
     key.intensity = glare.key; rim.intensity = glare.rim; fill.intensity = glare.fill; matter.rim.value = glare.side;
     lens.set({ dust: glare.dust, hazeLow: glare.low, hazeHigh: glare.high });
     if (on) matter.shine(glowOf(glare));
@@ -370,7 +379,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     raf = requestAnimationFrame(loop);
     if (fixed || document.hidden) { last = now; return; }
     const still = movement.matches, moves = Math.abs(view.x - eye.x) > 0.005 || Math.abs(view.lift - eye.lift) > 0.002 || Math.abs(view.zoom - eye.zoom) > 0.002;
-    if (!dirty && !moves && lamps >= 1 && (still || !plan.crew)) { last = now; return; }
+    if (!dirty && !moves && lamps >= 1 && (still || !peopled(plan))) { last = now; return; }
     if (now - last < q.pace - 2) return;
     const since = now - last, dt = Math.min(0.1, since / 1000);
     last = now;
@@ -573,7 +582,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const state = contentSignature(plan);
     if (drawn !== 'room') return;
     if (state === signature) {
-      if (made.read?.(plan, movement.matches)) repaint();
+      if (made.read?.(plan, movement.matches)) { if (plan.homes) dim(work); repaint(); }
       settled();
       return;
     }
