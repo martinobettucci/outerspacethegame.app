@@ -2,8 +2,8 @@
 -- @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187
 -- Comparison only. Plots 0, 1 and 2 show the three levels of the homes at once.
 -- In ordinary play a world has at most one. The second has a damaged structure.
--- All three peoples live here, at every age they have. The food lasts about
--- six days: longer than the visit, shorter than its last wait.
+-- All three peoples live here, at every age they have. The food lasts
+-- between three and four days: every other food of the demo world is taken away.
 DO $$
 DECLARE
   home uuid;
@@ -21,9 +21,10 @@ BEGIN
     chassis_order = 0, chassis_recycle = 0, illness = 0, unemp_over_days = 0 WHERE id = home;
   INSERT INTO tech_unlocks(body_id, node_key) VALUES (home, 'residential') ON CONFLICT DO NOTHING;
   INSERT INTO planet_stock(body_id, resource, amount_t, rate_t_per_day, as_of)
-    VALUES (home, 'food_1', 0.3, 0, now()), (home, 'water', 40, 0, now()), (home, 'oxygen', 40, 0, now()),
+    VALUES (home, 'food_1', 1.1, 0, now()), (home, 'water', 40, 0, now()), (home, 'oxygen', 40, 0, now()),
            (home, 'fuel_cells', 30, 0, now()), (home, 'ore', 120, 0, now())
     ON CONFLICT (body_id, resource) DO UPDATE SET amount_t = EXCLUDED.amount_t, rate_t_per_day = 0, as_of = now();
+  UPDATE planet_stock SET amount_t = 0, rate_t_per_day = 0, as_of = now() WHERE body_id = home AND resource IN ('food_2', 'food_3');
   INSERT INTO buildings(body_id, key, level, tile_index, status, workforce, run_pct, staffed_at)
     VALUES (home, 'residential', 1, 0, 'active', 15, 100, now() - interval '400 days'),
            (home, 'residential', 2, 1, 'active', 36, 100, now() - interval '400 days'),
