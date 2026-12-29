@@ -24,12 +24,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-plain-effects-u/MISSION.md` | `oc-plain-effects` (O1.106, « Ce que cela change » en phrases claires, 36 bâtiments, deux langues) | arrêtée sur quota, texte trop long et figures en double : reprise par oc-building-notes |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/oc-building-notes-u/MISSION.md` | `oc-building-notes` (O1.106, la seule limite utile de chaque bâtiment, sans chiffre répété) | livrée le 28/12 à 23 h 02, à intégrer avec la table des bâtiments (O1.106) |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-uses-u/MISSION.md` | `stock-uses` (O1.112, où dépenser un stock) ; pas de gratuit : chemins vers tous les panneaux, base 4cdf1a82 | livrée le 29/12 à 03:28, en intégration : plans à part, images manquantes |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/building-table-u/MISSION.md` | `building-table` (O1.106, ce qu’un bâtiment donne, en chiffres) ; pas de gratuit : plusieurs écrans et rendus à regarder, base 1c3c535a | livrée le 29/12 à 03:48, en intégration (réunie dans repo2) |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/homes-room-u/MISSION.md` | `homes-room` (O1.59, entrer dans les logements) ; 3D, base 1c3c535a | lancée le 29/12 à 03:13 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/one-panel-u/MISSION.md` | `one-panel` (O1.110, un seul panneau de bâtiment, cohérent) ; pas de gratuit : refonte des 32 panneaux, base ba6d8c7b | lancée le 29/12 à 04:03 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/stock-burn-u/MISSION.md` | `stock-burn` (O5.45, brûler un surplus à la fonderie) ; pas de gratuit : serveur, migration et écrans ensemble, base bdea8b3a | lancée le 29/12 à 04:07 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -327,6 +326,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `debris-rules` (O4.26) | Opus 5.6 | forfait | 60 min | forfait | retouchée |
 | 29/12 | `oc-double-facts` (O1.107, relevé des doublons) | Gemini 3.5 Flash Lite | OpenCode, gratuit | 6 min | 0 $ | refaite : constats inventés, relevé rejeté |
 | 29/12 | `retool-crew` (O5.46) | Sonnet 5.6 | forfait Claude | 44 min | 0 $ | retouchée : moteur d’origine nommé, parcours refaits avec assez d’adultes libres |
+| 29/12 | `stock-uses` (O1.112) | Sonnet 5.6 | forfait Claude | 70 min | 0 $ | retouchée : plans rangés à part, deux images absentes, choix de la langue au clavier |
+| 28/12 | `oc-plain-effects` (O1.106) | Gemini 3.5 Flash Lite | OpenCode gratuit | arrêtée au quota | 0 $ | refaite : phrases trop longues, chiffres en double |
 
 ## Preuves du coordinateur
 
