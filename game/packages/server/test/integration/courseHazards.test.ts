@@ -1,10 +1,14 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/SCHEMA.md §118 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/9/20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { ENGINE_TRAVEL, HULLS, starIsFlaring } from '@atg/shared';
+import {
+  debrisLossDays, driveAfter, ENGINE_TRAVEL, HULLS, JUNK_DECAY_KEEP_PER_DAY as keep, JUNK_LAST_POINT_SHARE, junkHitHp,
+  junkHitLeaves, junkWearDrive, junkWearHpPerDay, junkWearMost, starIsFlaring,
+} from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
@@ -25,15 +29,19 @@ const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const hp = HULLS.cargo_s.armorHp;
 /** These freighters fly on a cold engine, which wears more in the field of a star. */
 const cold = ENGINE_TRAVEL.cold.wear;
-/** HP taken by a field that starts at this daily rate and loses a tenth of its mass per day. */
-const ground = (rate: number, days: number) => rate * (1 - 0.9 ** days) / -Math.log(0.9);
-/** Days for that field to take this many HP. */
-const grind = (rate: number, loss: number) => Math.log(1 - loss * -Math.log(0.9) / rate) / Math.log(0.9);
+const plates = ['ballast_shielding'];
+const most = junkWearMost();
+/** Above the ceiling of a hit, so also above the ceiling of the daily wear. */
+const DENSE = 200;
+/** HP taken in orbit by a field below the ceiling of the wear, while it thins. */
+const ground = (tonnes: number, days: number) => junkWearHpPerDay(tonnes) * (1 - keep ** days) / -Math.log(keep);
+/** Days for the densest field alone to finish a hull. */
+const finish = (left: number, drive = junkWearDrive(DENSE)) => debrisLossDays(left, -most, drive, most)!;
 const hull = async (id: string) => (await pool.query('SELECT * FROM ships WHERE id=$1', [id])).rows[0];
 const rebase = (id: string, at: number) => combatTransaction(pool, async c =>
   rebaseShipHull(c, (await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [id])).rows[0], at));
 const deposit = (s: CombatSite, dx: number, amount: number, at = s.now) =>
-  combatTransaction(pool, c => depositJunkAt(c, s.x + dx, s.y, amount, at, null));
+  combatTransaction(pool, c => depositJunkAt(c, s.x + dx, s.y, amount, at));
 
 async function site(dx = -12, initial = hp) {
   const s = new CombatSite(pool);
@@ -71,7 +79,7 @@ it('processes the real queue one event at a time through impact, ignition and ar
   expect(drained.failed).toBe(0);
   expect(drained.processed).toBeGreaterThanOrEqual(3);
   const first = day/2 + (starIsFlaring(5,100,UNDRAWN_FLARE_FRACTION)?0:1);
-  const expected = hp - 8 * 0.9**0.25 - 4 * (17/24 - first/day);
+  const expected = hp - junkHitHp(16 * keep**0.25) - 4 * (17/24 - first/day);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected,7);
   expect(evalShipHull(await hull(rest),arrivesAt.getTime()).hp).toBeCloseTo(hp-4*(1-first/day),7);
   expect(await processDueEvents(pool,handlers,horizon)).toEqual({processed:0, failed:0});
@@ -89,7 +97,8 @@ it('prices every overlapping zone, a real climate chord and two plated impacts o
   expect(arrivesAt.getTime()).toBe(s.now + day);
   // A late worker or a turn can reach the same interval before its pending watches.
   const arrival = await s.edge('ship_arrival', { shipId: id });
-  const expected = hp - 4 * (20 * cold + 10 + 10) / 24 * 0.5 - 7.5 * 0.9 ** 0.25 - 3.75 * 0.9 ** 0.75;
+  const expected = hp - 4 * (20 * cold + 10 + 10) / 24 * 0.5
+    - junkHitHp(30 * keep ** 0.25, plates) - junkHitHp(15 * keep ** 0.75, plates);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected, 7);
   await s.apply(arrival);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected, 7);
@@ -106,12 +115,12 @@ it('does not debit an origin or destination cell as a crossing, and starts the s
   await s.edge('ship_arrival', { shipId: id });
   const ship = await hull(id);
   expect(ship.hull_hp).toBe(hp);
-  const stopped = 10 * 0.9 ** ((arrivesAt.getTime() - s.now) / day);
-  expect(ship.hull_wear_hp_per_day).toBeCloseTo(-stopped);
-  expect(evalShipHull(ship, arrivesAt.getTime() + day/2).hp).toBeCloseTo(hp - ground(stopped, 0.5), 6);
+  const left = 20 * keep ** ((arrivesAt.getTime() - s.now) / day);
+  expect(ship.hull_wear_hp_per_day).toBeCloseTo(-junkWearHpPerDay(left), 9);
+  expect(evalShipHull(ship, arrivesAt.getTime() + day/2).hp).toBeCloseTo(hp - ground(left, 0.5), 9);
 });
 
-it('keeps the mass at entry across dumps before and after passage, duplicate plans and redelivery', async () => {
+it('keeps the mass at entry across losses before and after passage, duplicate plans and redelivery', async () => {
   const { s, id, fly } = await site();
   await fly();
   await deposit(s, 0, 10, s.now + day / 4);
@@ -120,7 +129,7 @@ it('keeps the mass at entry across dumps before and after passage, duplicate pla
   await deposit(s, 0, 80, s.now + day * 0.75);
   const event = await s.edge('combat_crossing', { ship: id });
   expect(event.dueAt.getTime()).toBe(s.now + day / 2);
-  const expected = hp - 10 * 0.9 ** 0.25;
+  const expected = hp - junkHitHp(20 * keep ** 0.25);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected, 8);
   await s.apply(event);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected, 8);
@@ -139,7 +148,7 @@ it('a scoop before passage prevents the hit, a scoop after it cannot undo the hi
     const result = await collectJunk(pool, owner, tug, { nowMs: s.now + day * (late ? 0.75 : 0.25) });
     expect(result.fieldLeftT).toBe(0);
     await s.edge('ship_arrival', { shipId: id });
-    expect((await hull(id)).hull_hp).toBeCloseTo(hp - (late ? Math.sqrt(0.9) : 0), 8);
+    expect((await hull(id)).hull_hp).toBeCloseTo(hp - (late ? junkHitHp(2 * Math.sqrt(keep)) : 0), 8);
   }
 });
 
@@ -154,27 +163,26 @@ it('settles only the flown interval at a turn, including an overdue impact and n
     const row = (await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [id])).rows[0];
     return chargeLeg(c, row, s.now + from * day, s.now + to * day);
   });
-  const half = hp - 4 * (10 * cold + 5) / 24 - 5 * 0.9 ** 0.25;
+  const half = hp - 4 * (10 * cold + 5) / 24 - junkHitHp(10 * keep ** 0.25);
   expect(await charge(0, 0.5)).toBeCloseTo(half, 8);
   expect(await charge(0, 0.5)).toBeCloseTo(half, 8);
   await s.edge('combat_crossing', { ship: id });
   expect((await hull(id)).hull_hp).toBeCloseTo(half, 8);
-  expect(await charge(0.5, 1)).toBeCloseTo(half - 4 * (10 * cold + 5) / 24 - 5 * 0.9 ** 0.75, 8);
+  expect(await charge(0.5, 1)).toBeCloseTo(half - 4 * (10 * cold + 5) / 24 - junkHitHp(10 * keep ** 0.75), 8);
 });
 
-it('applies the field toll before the lethal collision and spills the hull at the crossing', async () => {
+it('never finishes a hull in flight: the toll of a star, then the densest field, leave the last point', async () => {
   const { s, id, star, fly } = await site(-12, 2);
   await star();
-  await deposit(s, 0, 3);
+  await deposit(s, 0, DENSE);
   await fly();
-  const arrival = await s.edge('ship_arrival', { shipId: id }, false);
   await s.edge('combat_crossing', { ship: id });
-  expect(await hull(id)).toBeUndefined();
-  await s.apply(arrival);
-  expect(await s.count('SELECT 1 FROM npcs WHERE bound_host_id=$1', [id])).toBe(0);
-  const spill = await s.row('SELECT amount_t,as_of FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [2*s.x,2*s.y]);
-  expect(spill!.amount_t).toBeGreaterThan(3);
-  expect(spill!.as_of.getTime()).toBe(s.now + day/2);
+  expect((await hull(id)).hull_hp).toBe(1);
+  await s.edge('ship_arrival', { shipId: id });
+  expect(await hull(id)).toMatchObject({ status: 'idle', hull_hp: 1 });
+  expect(await s.count('SELECT 1 FROM npcs WHERE bound_host_id=$1', [id])).toBe(1);
+  const field = await s.row('SELECT amount_t,as_of FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [2*s.x,2*s.y]);
+  expect(field).toEqual({ amount_t: DENSE, as_of: new Date(s.now) });
 });
 
 it('applies the stopped rule to every source and preserves independent rig, plating and damper rates', async () => {
@@ -185,24 +193,28 @@ it('applies the stopped rule to every source and preserves independent rig, plat
   await pool.query(`UPDATE ships SET harvest_rig=true,accessories='["ballast_shielding","flare_dampers"]'
                      WHERE id=$1`, [id]);
   await startHarvest(pool, owner, id, sun.id, { nowMs: s.now });
-  // 20 heat + 3 separately damped radiative sources + 7.5 kinetic.
-  expect((await hull(id)).hull_wear_hp_per_day).toBeCloseTo(-33.5, 8);
-  expect((await fleet(pool, owner, s.now))[0]!.hull).toMatchObject({ kineticPerDay: 7.5 });
+  // 20 heat + 3 separately damped radiative sources + the debris behind plating.
+  const debris = junkWearHpPerDay(30, plates);
+  expect((await hull(id)).hull_wear_hp_per_day).toBeCloseTo(-26 - debris, 8);
+  expect((await fleet(pool, owner, s.now))[0]!.hull.kineticPerDay).toBeCloseTo(debris, 9);
   await stopHarvest(pool, owner, id, { nowMs: s.now });
-  expect((await hull(id)).hull_wear_hp_per_day).toBeCloseTo(-13.5, 8);
+  expect((await hull(id)).hull_wear_hp_per_day).toBeCloseTo(-6 - debris, 8);
 });
 
-it('starts lethal loitering damage for neighbours, cancels it on departure and leaves no free floor', async () => {
+it('wears an unwatched neighbour for two months before it is lost, and spares the ship that leaves', async () => {
   const { s, id, owner, fly, hole } = await site(0, 1);
   const other = await s.ship(owner, 'Wake', { category: 'cargo', size: 's', hp: 1 });
   await hole();
-  await deposit(s, 0, 4);
-  expect((await hull(id)).hull_wear_hp_per_day).toBe(-2);
+  await deposit(s, 0, DENSE);
+  expect((await hull(id)).hull_wear_hp_per_day).toBeCloseTo(-most, 12);
   await fly();
   expect(await s.count("SELECT 1 FROM events WHERE kind='debris_loss' AND payload->>'shipId'=$1", [id])).toBe(0);
   const loss = await s.edge('debris_loss', { shipId: other });
-  expect(loss.dueAt.getTime()).toBe(Math.ceil(s.now + day * grind(2, 1)));
+  expect(Math.abs(loss.dueAt.getTime() - (s.now + day * finish(1)))).toBeLessThanOrEqual(1);
+  expect(loss.dueAt.getTime()).toBeGreaterThanOrEqual(s.now + day * 60 - 1);
   expect(await hull(other)).toBeUndefined();
+  // A hull worn away is no battle: the field gains nothing.
+  expect((await s.row('SELECT amount_t FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [2*s.x,2*s.y]))!.amount_t).toBe(DENSE);
   await s.apply(loss);
   await s.edge('ship_arrival', { shipId: id });
   expect((await hull(id)).hull_hp).toBe(1);
@@ -292,10 +304,10 @@ it('freezes the departure rate and materialises exactly the stopped portion, eve
   await rebase(id, s.now);
   await moveShip(pool, owner, id, { x:s.x + 24, y:s.y },
     { nowMs:s.now + day/4, timeScale:config.TIME_SCALE });
-  expect((await hull(id)).hull_hp).toBeCloseTo(hp - ground(10, 0.25), 6);
+  expect((await hull(id)).hull_hp).toBeCloseTo(hp - ground(20, 0.25), 6);
   expect((await hull(id)).hull_wear_hp_per_day).toBe(0);
   await s.edge('ship_arrival', { shipId:id });
-  expect((await hull(id)).hull_hp).toBeCloseTo(hp - ground(10, 0.25), 6);
+  expect((await hull(id)).hull_hp).toBeCloseTo(hp - ground(20, 0.25), 6);
 });
 
 it('preserves the first half of a flight after a nova removes the star behind it', async () => {
@@ -320,14 +332,14 @@ it('charges exterior escorts with their own plating and radio shields, leaving b
   await pool.query(`UPDATE ships SET follow_ship_id=$1,created_at=$2,shield_radio=true,accessories='["ballast_shielding"]',
     status=CASE WHEN id=$3 THEN 'hovering' ELSE 'docked' END WHERE id IN ($3,$4)`, [id,new Date(s.now),escort,passenger]);
   await s.edge('combat_crossing',{ship:id});
-  expect((await hull(escort)).hull_hp).toBeCloseTo(hp - 7.5 * Math.sqrt(0.9),7);
+  expect((await hull(escort)).hull_hp).toBeCloseTo(hp - junkHitHp(30 * Math.sqrt(keep), plates),7);
   await s.edge('ship_arrival',{shipId:id});
-  expect((await hull(escort)).hull_hp).toBeCloseTo(hp - 7.5 * Math.sqrt(0.9),7);
+  expect((await hull(escort)).hull_hp).toBeCloseTo(hp - junkHitHp(30 * Math.sqrt(keep), plates),7);
   expect((await hull(passenger)).hull_hp).toBe(hp);
-  expect((await hull(id)).hull_hp).toBeCloseTo(hp - 4 * 10 / 24 - 15 * Math.sqrt(0.9),7);
+  expect((await hull(id)).hull_hp).toBeCloseTo(hp - 4 * 10 / 24 - junkHitHp(30 * Math.sqrt(keep)),7);
 });
 
-it('releases surviving escorts at the carrier impact without charging the unflown part', async () => {
+it('keeps a worn carrier and its escort together through every field of the way', async () => {
   const { s, owner, id, fly, hole } = await site(-12, 2);
   await hole();
   await deposit(s, 0, 30);
@@ -337,14 +349,14 @@ it('releases surviving escorts at the carrier impact without charging the unflow
   await pool.query("UPDATE ships SET crusader_infra='{}'::jsonb WHERE id=$1", [id]);
   await pool.query(`UPDATE ships SET follow_ship_id=$1,created_at=$2,status='hovering' WHERE id=$3`,
     [id,new Date(s.now),escort]);
-  const impact = await s.edge('combat_crossing',{ship:id});
-  expect(await hull(id)).toBeUndefined();
-  const survivor = await hull(escort);
-  expect(survivor).toMatchObject({status:'idle', follow_ship_id:null, x:s.x, y:s.y});
-  expect(survivor.hull_hp).toBeCloseTo(hp - 4 * 5 / 24 - 15 * Math.sqrt(0.9),7);
-  expect(survivor.hazard_as_of).toEqual(impact.dueAt);
-  expect(survivor.hull_kinetic_hp_per_day).toBeGreaterThan(0);
-  expect(await s.count("SELECT 1 FROM events WHERE kind='ship_arrival' AND payload->>'shipId'=$1",[id])).toBe(0);
+  await s.edge('combat_crossing',{ship:id});
+  expect(await hull(id)).toMatchObject({status:'transit', hull_hp:1});
+  await s.edge('ship_arrival',{shipId:id});
+  expect(await hull(id)).toMatchObject({status:'idle', hull_hp:1});
+  const beside = await hull(escort);
+  expect(beside).toMatchObject({status:'hovering', follow_ship_id:id});
+  expect(beside.hull_hp).toBeCloseTo(
+    hp - 4 * 10 / 24 - junkHitHp(30 * Math.sqrt(keep)) - junkHitHp(60 * keep ** 0.75),7);
 });
 
 it('keeps the production flight and chart queries indexable on the actual PostgreSQL schema', async () => {
@@ -394,9 +406,9 @@ it('keeps the production flight and chart queries indexable on the actual Postgr
   } finally { await c.query('ROLLBACK'); c.release(); }
 });
 
-it('does not let a late command fly a ship through its overdue lethal debris edge', async () => {
-  const { s, owner, id } = await site(0, 1);
-  await deposit(s,0,4);
+it('does not let a late command fly a ship that the debris has already worn away', async () => {
+  const { s, owner, id } = await site(0, 0.01);
+  await deposit(s,0,DENSE);
   await expect(moveShip(pool, owner, id, {x:s.x+12, y:s.y},
     {nowMs:s.now + day * 0.75,timeScale:config.TIME_SCALE})).rejects.toMatchObject({code:'not_available'});
   await s.edge('debris_loss',{shipId:id});
@@ -440,9 +452,9 @@ it('upgrades a populated save with an active draw and a hull holding in debris',
   const { readFile } = await import('node:fs/promises');
   const { baseHandlers } = await import('../../src/sim/handlers.js');
   const migration = await readFile(new URL('../../migrations/101_flight_hazards.sql',import.meta.url),'utf8');
-  const { s, id, star } = await site(0, 5);
+  const { s, id, star } = await site(0, 0.01);
   const sun = await star(4,6,0);
-  await deposit(s,0,4);
+  await deposit(s,0,DENSE);
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
@@ -480,17 +492,17 @@ it('upgrades a populated save with an active draw and a hull holding in debris',
 });
 
 
-it('reports only ongoing kinetic damage once the stopped radiative toll reaches the floor', async () => {
+it('reports only the slow wear of the debris once the other tolls have reached the last point', async () => {
   const { s, id, hole, owner } = await site(0,2);
   await hole();
-  await deposit(s,0,2);
+  await deposit(s,0,DENSE);
   await rebase(id,s.now);
-  expect((await fleet(pool,owner,s.now))[0]!.hull.wearPerDay).toBe(5);
+  expect((await fleet(pool,owner,s.now))[0]!.hull.wearPerDay).toBeCloseTo(4 + most, 9);
   const below = (await fleet(pool,owner,s.now + day*0.4))[0]!.hull;
-  // Both sources take the first point, then only the thinning field goes on.
-  expect(below.hp).toBe(0.8);
-  expect(below.kineticPerDay).toBeCloseTo(0.9 ** 0.4, 9);
-  expect(below.wearPerDay).toBeCloseTo(0.9 ** 0.4, 9);
+  // Both sources take the first point, then only the field goes on, more slowly.
+  expect(below.hp).toBe(1);
+  expect(below.kineticPerDay).toBeCloseTo(junkWearDrive(DENSE) * keep ** 0.4, 9);
+  expect(below.wearPerDay).toBeCloseTo(most * JUNK_LAST_POINT_SHARE, 9);
   await s.edge('debris_loss',{shipId:id});
   expect(await hull(id)).toBeUndefined();
 });
@@ -535,7 +547,7 @@ it('settles a real player turn once for the ship and its escort, impact included
   const second = await moveShip(pool, owner, id, { x: s.x, y: s.y + 12, legId: view.mission!.payment!.id },
     { nowMs: turn, timeScale: config.TIME_SCALE });
   // Five parsecs in the zone, one half day in all, plus one impact at entry.
-  const kinetic = 10 * 0.9 ** 0.25, zone = 4 * 5 / 24;
+  const kinetic = junkHitHp(20 * keep ** 0.25), zone = 4 * 5 / 24;
   expect((await hull(id)).hull_hp).toBeCloseTo(hp - zone - kinetic, 7);
   expect((await hull(escort)).hull_hp).toBeCloseTo(hp - zone - kinetic / 2, 7);
   expect((await hull(id)).hazard_as_of.getTime()).toBe(turn);
@@ -551,19 +563,20 @@ it('settles a real player turn once for the ship and its escort, impact included
   expect(await s.count("SELECT 1 FROM combat_reports WHERE incident_id=$1 AND kind='hazard'", [escort])).toBe(1);
 });
 
-it('refuses a turn over an impact that is due and leaves the leg, hull and plans as they were', async () => {
+it('turns over an impact that is due and pays it once', async () => {
   const { s, owner, id, fly } = await site(-12, 4);
   await deposit(s, 0, 30);
   await fly();
-  const before = await hull(id);
-  await expect(moveShip(pool, owner, id, { x: s.x, y: s.y + 12 }, { nowMs: s.now + day * 0.75, timeScale: config.TIME_SCALE }))
-    .rejects.toMatchObject({ code: 'not_available' });
-  expect(await hull(id)).toEqual(before);
-  await s.edge('combat_crossing', { ship: id });
-  expect(await hull(id)).toBeUndefined();
+  const stale = await s.edge('combat_crossing', { ship: id }, false);
+  await moveShip(pool, owner, id, { x: s.x, y: s.y + 12 }, { nowMs: s.now + day * 0.75, timeScale: config.TIME_SCALE });
+  const paid = 4 - junkHitHp(30 * Math.sqrt(keep));
+  expect((await hull(id)).hull_hp).toBeCloseTo(paid, 8);
+  await s.apply(stale);
+  expect((await hull(id)).hull_hp).toBeCloseTo(paid, 8);
+  expect(await s.count("SELECT 1 FROM combat_reports WHERE incident_id=$1 AND kind='hazard'", [id])).toBe(1);
 });
 
-it('moves the lethal debris edge when the Nox winch starts and stops above the same cell', async () => {
+it('moves the end of an unwatched hull when the Nox winch starts and stops above the same cell', async () => {
   const { startWinch, stopWinch } = await import('../../src/services/nox.js');
   const { NOX_MATERIAL, noxWearPerDay } = await import('@atg/shared');
   const { s, owner, id } = await site(0, 2);
@@ -573,43 +586,41 @@ it('moves the lethal debris edge when the Nox winch starts and stops above the s
     [world, NOX_MATERIAL]);
   await pool.query(`UPDATE ships SET status='hovering',hover_body_id=$2,harvest_rig=true,
     accessories='["harvest_rig"]'::jsonb WHERE id=$1`, [id, world]);
-  await deposit(s, 0, 20);
+  await deposit(s, 0, DENSE);
   const deadline = async () => (await s.row(`SELECT due_at FROM events WHERE kind='debris_loss'
     AND processed_at IS NULL AND payload->>'shipId'=$1`, [id]))!.due_at.getTime();
-  expect(await deadline()).toBe(Math.ceil(s.now + day * grind(10, 2)));
+  const near = async (days: number) =>
+    expect(Math.abs(await deadline() - (s.now + day * days))).toBeLessThanOrEqual(2);
+  await near(finish(2));
   const { work } = await startWinch(pool, owner, id, world, 1, s.now);
-  const toxic = noxWearPerDay(hp, false);
+  const toxic = noxWearPerDay(hp, false), drive = junkWearDrive(DENSE);
   // Both sources take the first point. Only the debris takes the last one.
-  let floor = 0;
-  for (let n = 0; n < 40; n++) floor -= (toxic * floor + ground(10, floor) - 1) / (toxic + 10 * 0.9 ** floor);
-  expect(Math.abs(await deadline() - (s.now + day * grind(10, 1 + ground(10, floor))))).toBeLessThanOrEqual(1);
+  await near(debrisLossDays(2, -most, drive, most, { days: (work.due - work.started) / day, wearPerDay: toxic })!);
   await stopWinch(pool, owner, id, work.id, s.now + day / 20);
-  const basis = 2 - toxic / 20 - ground(10, 1/20);
+  const basis = 2 - (toxic + most) / 20;
   expect((await hull(id)).hull_hp).toBeCloseTo(basis, 8);
-  expect(Math.abs(await deadline() - (s.now + day * (1/20 + grind(10 * 0.9 ** (1/20), basis))))).toBeLessThanOrEqual(1);
+  await near(1/20 + finish(basis, driveAfter(drive, 1/20)));
   expect(await s.count("SELECT 1 FROM events WHERE kind='debris_loss' AND payload->>'shipId'=$1", [id])).toBe(1);
 });
 
 it('lets a thinning field wear a hull only by what is left of it, long after it has dissipated', async () => {
   const { s, id } = await site(0);
   await deposit(s, 0, 10);
-  // Five HP on the first day, one tenth less every day. The whole field
-  // is worth under 48 HP and can never destroy this 80 HP hull.
-  const total = 5 / -Math.log(0.9);
+  // The whole field is worth under two HP and can never finish this hull.
+  const total = junkWearHpPerDay(10) / -Math.log(keep);
+  expect(total).toBeLessThan(2);
   expect(await s.count("SELECT 1 FROM events WHERE kind='debris_loss' AND payload->>'shipId'=$1", [id])).toBe(0);
-  expect(evalShipHull(await hull(id), s.now + day * 10).hp).toBeCloseTo(hp - total * (1 - 0.9 ** 10), 6);
-  expect(evalShipHull(await hull(id), s.now + day * 400).hp).toBeCloseTo(hp - total, 6);
+  expect(evalShipHull(await hull(id), s.now + day * 10).hp).toBeCloseTo(hp - total * (1 - keep ** 10), 9);
+  expect(evalShipHull(await hull(id), s.now + day * 4000).hp).toBeCloseTo(hp - total, 6);
   // Settling in the middle gives the same hull as one long reading.
   await rebase(id, s.now + day * 3);
-  expect(evalShipHull(await hull(id), s.now + day * 10).hp).toBeCloseTo(hp - total * (1 - 0.9 ** 10), 6);
+  expect(evalShipHull(await hull(id), s.now + day * 10).hp).toBeCloseTo(hp - total * (1 - keep ** 10), 9);
 });
 
-it('two captains dumping in one cell at once both succeed, and each hull ends at the full rate', async () => {
-  const { dumpCargo } = await import('../../src/services/junk.js');
-  const { s, owner, id } = await site(0);
+it('two losses in one cell at once both leave their debris, and each hull ends at the full rate', async () => {
+  const { s, id } = await site(0);
   const rival = await s.player();
   const other = await s.ship(rival, 'Rival', { category: 'cargo', size: 's', crew: 1 });
-  await pool.query(`UPDATE ships SET cargo='{"iron":20}'::jsonb WHERE id IN ($1,$2)`, [id, other]);
   await deposit(s, 0, 10);
   const gate = await pool.connect();
   const cell = [Math.floor(s.x * 2), Math.floor(s.y * 2)];
@@ -617,10 +628,11 @@ it('two captains dumping in one cell at once both succeed, and each hull ends at
   try {
     await gate.query('BEGIN');
     await gate.query('SELECT 1 FROM junk_fields WHERE cell_x=$1 AND cell_y=$2 FOR UPDATE', cell);
-    const dumps = [dumpCargo(pool, owner, id, { resource: 'iron', tons: 10 }, { nowMs: s.now }),
-      dumpCargo(pool, rival, other, { resource: 'iron', tons: 10 }, { nowMs: s.now })];
-    const settled = Promise.allSettled(dumps);
-    // Both orders now hold their own hull and queue for the same field.
+    const settled = Promise.allSettled([id, other].map(ship => combatTransaction(pool, async c => {
+      await c.query('SELECT 1 FROM ships WHERE id=$1 FOR UPDATE', [ship]);
+      await depositJunkAt(c, s.x, s.y, 10, s.now);
+    })));
+    // Both fights now hold their own hull and queue for the same field.
     for (;;) {
       const waiting = await pool.query("SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'");
       if (waiting.rowCount! >= 2) break;
@@ -635,7 +647,7 @@ it('two captains dumping in one cell at once both succeed, and each hull ends at
     if (!due) break;
     await s.edge('hazard_rebase', { x: s.x });
   }
-  for (const ship of [id, other]) expect((await hull(ship)).hull_kinetic_hp_per_day).toBeCloseTo(15, 6);
+  for (const ship of [id, other]) expect((await hull(ship)).hull_kinetic_hp_per_day).toBeCloseTo(junkWearDrive(30), 9);
 });
 
 it('keeps a workshop repair in progress on a hull docked before the upgrade', async () => {
@@ -664,11 +676,11 @@ it('a hit in combat does not refill the debris that has already thinned out', as
   const struck = s.now + day * 10, later = s.now + day * 20;
   const at = evalShipHull(await hull(id), struck).hp;
   await combatTransaction(pool, c => damageHull(c, id, at - 5, struck));
-  expect((await hull(id)).hull_kinetic_hp_per_day).toBeCloseTo(5 * 0.9 ** 10, 8);
-  expect(evalShipHull(await hull(id), later).hp).toBeCloseTo(hp - 5 - ground(5, 20), 6);
+  expect((await hull(id)).hull_kinetic_hp_per_day).toBeCloseTo(junkWearDrive(10) * keep ** 10, 9);
+  expect(evalShipHull(await hull(id), later).hp).toBeCloseTo(hp - 5 - ground(10, 20), 6);
 });
 
-it('serves the whole workshop repair after a patch kit completes inside a debris field', async () => {
+it('serves the whole workshop repair after a patch kit completes on the ground, under a debris field', async () => {
   const { settleConversion } = await import('../../src/services/conversions.js');
   const { s, owner, id } = await site(0, 20);
   const world = await s.planet(owner);
@@ -677,24 +689,21 @@ it('serves the whole workshop repair after a patch kit completes inside a debris
     [id, world, { hull_patch_kit: { runPct: 100, startedAtMs: s.now, processEndsAtMs: s.now } }]);
   await deposit(s, 0, 10);
   await combatTransaction(pool, async c => rebaseShipHull(c, await hull(id), s.now, { repairHpPerDay: 12 }));
-  expect(await hull(id)).toMatchObject({ hull_wear_hp_per_day: 7, hull_kinetic_hp_per_day: 5, hull_repair_hp_per_day: 12 });
+  expect(await hull(id)).toMatchObject({ hull_wear_hp_per_day: 12, hull_kinetic_hp_per_day: 0, hull_repair_hp_per_day: 12 });
   await combatTransaction(pool, async c =>
     settleConversion(c, (await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [id])).rows[0], 'hull_patch_kit', s.now, config.TIME_SCALE));
-  expect(await hull(id)).toMatchObject({ hull_hp: 40, hull_wear_hp_per_day: 7, hull_repair_hp_per_day: 12 });
+  expect(await hull(id)).toMatchObject({ hull_hp: 40, hull_wear_hp_per_day: 12, hull_repair_hp_per_day: 12 });
 });
 
-it('loses the packed hull with its carrier when debris on the way breaks it, and never wears it apart', async () => {
+it('brings a packed hull through a field intact, even aboard a carrier on its last points', async () => {
   for (const initial of [hp, 2]) {
     const { s, id, fly } = await site(-12, initial);
     const packed = await s.ship((await hull(id)).owner_id, 'Crated', { category: 'civil', size: 's', hp: 9 });
     await pool.query(`UPDATE ships SET status='cargo',freight_ship_id=$2,owner_id=NULL,cargo='{}' WHERE id=$1`, [packed, id]);
-    await deposit(s, 0, 10);
+    await deposit(s, 0, DENSE);
     await fly();
     await s.edge('combat_crossing', { ship: id });
-    if (initial === hp) expect(await hull(packed)).toMatchObject({ status: 'cargo', hull_hp: 9, hull_kinetic_hp_per_day: 0 });
-    else {
-      expect(await hull(id)).toBeUndefined();
-      expect(await hull(packed)).toBeUndefined();
-    }
+    expect((await hull(id)).hull_hp).toBeCloseTo(junkHitLeaves(initial, junkHitHp(DENSE)), 9);
+    expect(await hull(packed)).toMatchObject({ status: 'cargo', hull_hp: 9, hull_kinetic_hp_per_day: 0 });
   }
 });

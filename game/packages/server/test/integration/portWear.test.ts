@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/DAT.md §14.193 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/DESIGN_GUIDE.md §§8.7, 10.4 | docs/GAME_BOOK.md §27 | docs/DAT.md §6 | CLAUDE.md §§15, 18 */
 /** A hull stays at a port whose surroundings wear it. The workshop holds it
  * at full without waking the worker again and again, and a freight order
@@ -102,13 +103,12 @@ describe('a repaired hull at a port that wears it', () => {
   });
 });
 
-it('stops billing the wear of a debris field once the field is gone', async () => {
-  // Shielded from the climate, the hull only meets the debris: 20 T, 10 HP a day.
+it('neither wears nor bills a hull on the ground under a debris field', async () => {
+  // Shielded from the climate, the hull could only meet the debris.
   await pool.query('UPDATE ships SET shield_hot=true WHERE id=$1', [hull]);
   await pool.query("UPDATE planet_stock SET amount_t=50,rate_t_per_day=0,as_of=now() WHERE body_id=$1 AND resource='steel_l'", [port]);
   const { x, y } = await hullRow();
-  const cell = [junkCellOf(Number(x)), junkCellOf(Number(y))];
-  const change = async (work: (c: pg.PoolClient) => Promise<unknown>) => {
+  const field = async (work: (c: pg.PoolClient) => Promise<unknown>) => {
     const c = await pool.connect();
     try {
       await c.query('BEGIN');
@@ -118,25 +118,18 @@ it('stops billing the wear of a debris field once the field is gone', async () =
       c.release();
     }
   };
-  await change((c) => depositJunkAt(c, Number(x), Number(y), 20, Date.now(), null));
   await setShipHullForTest(pool, owner, hull, 80);
+  await field((c) => depositJunkAt(c, Number(x), Number(y), 200, Date.now()));
   await settle();
-  expect(Number((await hullRow()).hull_repair_hp_per_day)).toBeCloseTo(10, 1);
-  expect(await steelPerDay()).toBeCloseTo(-1, 1);
-  // The field thins before the port settles again. A full hull gains nothing.
-  const later = Date.now() + gameDaysToRealMs(0.2, config.TIME_SCALE);
-  const shown = (await fleet(pool, owner, later)).find((s) => s.id === hull)!.hull;
-  expect(shown).toMatchObject({ hp: 80, maxHp: 80, wearPerDay: 0 });
-  expect(shown.kineticPerDay).toBeLessThan(9.9);
-  // Another captain clears the field. No order touches the port.
-  await change(async (c) => {
-    await c.query('DELETE FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', cell);
-    await refreshCell(c, Number(x), Number(y), Date.now());
-  });
-  const { processed } = await processDueEvents(pool, baseHandlers(), { nowMs: Date.now(), batchSize: 48 });
-  expect(processed).toBeLessThan(10);
   expect(Number((await hullRow()).hull_repair_hp_per_day)).toBe(0);
   expect(await steelPerDay()).toBeCloseTo(0, 6);
+  const later = Date.now() + gameDaysToRealMs(30, config.TIME_SCALE);
+  expect((await fleet(pool, owner, later)).find((s) => s.id === hull)!.hull)
+    .toMatchObject({ hp: 80, maxHp: 80, wearPerDay: 0, kineticPerDay: 0 });
+  await field(async (c) => {
+    await c.query('DELETE FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [junkCellOf(Number(x)), junkCellOf(Number(y))]);
+    await refreshCell(c, Number(x), Number(y), Date.now());
+  });
 });
 
 it('holds the hull again at once when a star flares above the port', async () => {

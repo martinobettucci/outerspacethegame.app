@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/DESIGN_GUIDE.md §10.4 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 */
@@ -9,7 +10,7 @@ import { ALL_GEAR_KEYS, GEAR, canFitGear, installedUpgradeKeys, UNINSTALL_HOURS,
 import { ALL_HULL_KEYS, HULLS, MAX_ANCHORED_PROBES, SURVIVAL_ALARM_FRACTION,
   containersUsed, hoverIdleFuelUPerDay, type HullDef } from '../ships.js';
 import { conversionOf, ENHANCED_RATE_MULT, ENHANCED_SUFFIX, RAM_SCOOP, isValidRunPct } from '../conversions.js';
-import { CLAIM_HOURS, JUNK_SCOOP_COOLDOWN_HOURS, JUNK_SCOOP_T, junkHazardHpPerDay } from '../junk.js';
+import { CLAIM_HOURS, JUNK_SCOOP_COOLDOWN_HOURS, JUNK_SCOOP_T, junkHitHp } from '../junk.js';
 import { DOCK_DWELL_HOURS_DEFAULT, SHIP_RETRIEVE_HOURS } from '../docks.js';
 import { harvestYieldPerDay, HARVEST_D_SAFE_PC } from '../stars.js';
 import { REPAIR_STEEL_T_PER_HP, hullWearPerDay, SHIELD_MORPH_HOURS } from '../wear.js';
@@ -136,7 +137,7 @@ function effect(key: string): string {
     case 'beacon_transponder': return d(keys.includes('beacon_transponder_enhanced') ? 2 : keys.includes(key) ? 1 : 0,
       'audiences that see the ship');
     case 'survey_suite': return 'intel cap L' + p.surveyIntelCap(keys);
-    case 'ballast_shielding': return d(junkHazardHpPerDay(30) * p.junkDamageMult(keys), 'HP/d at 30 T');
+    case 'ballast_shielding': return d(junkHitHp(30, keys), 'HP a hit at 30 T');
     case 'flare_dampers': return d(hullWearPerDay(h.armorHp, {
       starFieldsUnshielded: 1, radiativeWearMult: p.starFieldWearMult(keys),
     }), 'HP/d in field');

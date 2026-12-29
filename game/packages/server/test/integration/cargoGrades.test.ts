@@ -295,7 +295,7 @@ describe('Local fabrication and hold extensions at TIME_SCALE=' + timeScale, () 
     );
     const client = await pool.connect();
     try {
-      await depositJunkAt(client, Number(position.x), Number(position.y), 100, nowMs, owner);
+      await depositJunkAt(client, Number(position.x), Number(position.y), 100, nowMs);
     } finally { client.release(); }
     const result = await collectJunk(pool, owner, collector, clock());
     expect(result).toEqual({ collected: 48, fieldLeftT: 52 });

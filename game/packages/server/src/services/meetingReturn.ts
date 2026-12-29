@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -151,7 +152,7 @@ async function turnWave(c: Conn, ships: ShipRow[], port: Haven, now: number) {
     const leg = hazardLeg(s);
     const begin = Math.max(leg.startMs, s.hazard_as_of ? +new Date(s.hazard_as_of) : leg.startMs);
     const toll = assessHazards(leg, hazardHull(s, hp, maxHp), bodies, fields, begin, now);
-    if (toll.destroyedAtMs !== undefined || toll.sources.some(t => t.kind === 'debris' && t.damageHp)) return [];
+    if (toll.sources.some(t => t.kind === 'debris' && t.damageHp)) return [];
     return [{
       ...s, ...fix, status: 'idle', hull_hp: toll.hp, hull_as_of: new Date(now), hazard_as_of: new Date(now),
       fuel: evaluatedSlots(s, now), fuel_as_of: new Date(now), flight_leg: null, line_course: null,

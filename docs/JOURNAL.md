@@ -13100,3 +13100,44 @@ Settled here:
   vertical drag scroll the panel when the finger starts off the grip.
 
 The backlog had no unit O5.43: this change adds it.
+
+## 2026-12-29 — Debris that lasts, and annoys whoever passes (O4.26)
+
+**Problem.** A field wears every ship in its cell, landed ones included,
+at 0.5 HP per tonne and per day. A landing costs nothing. Cargo thrown out
+makes a minefield, held back by a daily limit and a protected zone. The
+owner decided the seven rules recorded in OWNER_DIRECTIVES (2026-12-28).
+
+**Points settled here, with the reason.**
+
+1. A hit (landing, take-off, crossing) always leaves the last hull point.
+   Only the wear in orbit can finish a hull. Why: "it annoys, it never
+   punishes", and one rule for the three hits. A crossing that kills was
+   the other option. It would lose a ship on a trip of a few minutes.
+2. The last hull point wears more slowly under debris, so it holds at
+   least 60 days. Why: a hostile climate brings a hull to its last point
+   in 20 days, and debris alone may go below. Without this, the two
+   together would take a ship well before the 60 days the owner asked for.
+3. "From battles only" is applied to the letter. A supernova, a hull that
+   wear has finished and cargo thrown out leave no debris. Stores that a
+   breach spills during a battle still do.
+4. The names of those who dumped leave with the dumps. The names of those
+   who harvest and claim stay.
+5. The hit has a ceiling, then plating reduces it. In the other order
+   plating would be worth nothing in a dense field.
+6. The daily wear is a fixed share of the hit in the same field. One
+   formula gives both, and one ceiling holds both.
+7. A personal ship takes no hit, as before. A probe pays for a crossing and
+   for its days in orbit like any hull. It never lands.
+8. A gate exit is always in open space, so it is no landing.
+
+**Consequence for data.** Migration 169 brings every field to its mass at
+the instant of the upgrade with the old rate, then the new rate applies.
+Figures and tables: BALANCE_LOG Round 86.
+
+**Screens.** One cost has one place. The card of a field gives what a passage
+and a day there cost a hull without plating. The course review gives the cost
+for this ship: a take-off counts in the trip, a landing and a day in orbit
+come after it and stand apart. The line under Land or Undock gives the cost of
+that key alone. The Systems slip keeps the tonnage and the hull gauge keeps
+the daily wear. Layout: DESIGN_SYSTEM_APP §14.195.

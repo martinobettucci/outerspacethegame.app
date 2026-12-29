@@ -1,17 +1,15 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/DAT.md §14.193 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {config} from "../../src/config.js";
-import { evalJunkAmount } from '@atg/shared';
+import { evalJunkAmount, JUNK_DECAY_KEEP_PER_DAY, junkWearHpPerDay } from '@atg/shared';
 import {gameDaysToRealMs} from "../../src/sim/lazy.js";
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
- * Intégration champs de junk (GB §22, DG §10.4) sur vraie base : largage
- * (zone starter 50 pc interdite, quota 5/jour, trou noir = puits propre,
- * fusion par cellule de 0,5 pc avec décroissance 10 %/j matérialisée),
- * dégâts de présence via l'usure de coque, collecte au collector (atelier
- * L2, scoop 30 T/24 h-jeu, conteneurs libres), junk d'épave de supernova
- * (carcasse + fret), visibilité sous scope. Refus §10 directs.
+ * Debris fields on a real database (GB §22, DG §10.4). Cargo thrown out is
+ * lost and leaves nothing. A battle leaves a field, which thins by 1.5 % a day
+ * and wears a hull in orbit. A junk collector gathers it. Refusals are direct.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
@@ -19,8 +17,8 @@ import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import {
   collectJunk,
+  depositJunkAt,
   dumpCargo,
-  
   visibleJunkFields,
 } from '../../src/services/junk.js';
 import { setShipFuelForTest } from '../../src/services/ships.js';
@@ -64,6 +62,17 @@ async function fieldAtCell(x: number, y: number) {
   return rows[0];
 }
 
+async function deposit(x: number, y: number, tonnes: number, nowMs = Date.now()) {
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    await depositJunkAt(c, x, y, tonnes, nowMs);
+    await c.query('COMMIT');
+  } finally {
+    c.release();
+  }
+}
+
 async function idleAt(shipId: string, x: number, y: number, cargoObj: object) {
   await pool.query(
     `UPDATE ships SET status = 'idle', x = $2, y = $3, cargo = $4,
@@ -93,12 +102,10 @@ beforeAll(async () => {
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
   other = b.playerId;
-  // One awakening in a hundred brings a twin founding world, which lifts the ban.
-  await pool.query('UPDATE bodies SET owner_id=NULL WHERE owner_id=$1 AND id<>$2', [owner, ownerStarter]);
   const { rows } = await pool.query(`SELECT x, y FROM bodies WHERE id = $1`, [
     ownerStarter,
   ]);
-  // Point de largage : à 60 pc du starter (hors zone interdite de 50 pc).
+  // An empty cell, far from every world of these two captains.
   farX = Number(rows[0].x) + 60;
   farY = Number(rows[0].y);
   await pool.query(
@@ -124,84 +131,59 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe('largage : zone starter, quota, fusion, décroissance', () => {
-  it('inside the ban around a sole founding planet', async () => {
+describe('cargo thrown out', () => {
+  const drop = (tons: number, resource = 'ore', who = owner) => dumpCargo(pool, who, cargo, { resource, tons });
+
+  it('is lost over a founding world, as often as its captain wants, and leaves no debris', async () => {
     await pool.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = docked_body_id,
          docked_body_id = NULL, cargo = '{"ore": 20}' WHERE id = $1`,
       [cargo],
     );
-    await expect(
-      dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 2 }),
-    ).rejects.toThrow(/Protected area/);
+    const { x, y } = await ship(cargo);
+    for (let i = 0; i < 7; i++) expect(await drop(2)).toEqual({ dumped: 2 });
+    expect(Number((await ship(cargo)).cargo.ore)).toBeCloseTo(6, 6);
+    expect(await fieldAtCell(Number(x), Number(y))).toBeUndefined();
   });
 
-  it('dans le vide : le champ naît dans la cellule, la soute descend', async () => {
+  it('adds nothing to a field already there', async () => {
+    await deposit(farX, farY, 3);
     await idleAt(cargo, farX, farY, { ore: 20 });
-    const res = await dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 3 });
-    expect(res.sunk).toBe(false);
-    const f = await fieldAtCell(farX, farY);
-    expect(Number(f.amount_t)).toBeCloseTo(3, 6);
-    expect(Number((await ship(cargo)).cargo.ore)).toBeCloseTo(17, 6);
+    const before = await fieldAtCell(farX, farY);
+    await drop(20);
+    expect((await ship(cargo)).cargo).toEqual({});
+    expect(await fieldAtCell(farX, farY)).toEqual(before);
   });
 
-  it('fusion par cellule + décroissance MATÉRIALISÉE (0,9^j) à l\'apport', async () => {
-    const nowMs=Date.now();
-    const before=new Date(nowMs - Math.round(gameDaysToRealMs(1,config.TIME_SCALE)));
-    await pool.query(
-      `UPDATE junk_fields SET as_of = $3
-       WHERE cell_x = $1 AND cell_y = $2`,
-      [Math.floor(farX / 0.5), Math.floor(farY / 0.5),before],
-    );
-    await dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 2 }, {nowMs});
-    const f = await fieldAtCell(farX, farY);
-    // 3 × 0,9 + 2 = 4,7 T.
-    expect(Number(f.amount_t)).toBeCloseTo(4.7, 3);
-  });
-
-  it('quota : 5 largages/jour réel, le 6e est refusé', async () => {
-    for (let i = 0; i < 3; i++) {
-      await dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 1 });
-    }
-    await expect(
-      dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 1 }),
-    ).rejects.toThrow(/Daily jettison limit reached/);
-  });
-
-  it('§10 : autrui ne largue pas depuis MA coque ; soute insuffisante refusée', async () => {
-    await expect(
-      dumpCargo(pool, other, cargo, { resource: 'ore', tons: 1 }),
-    ).rejects.toThrow(/do not command this ship/);
-    await pool.query(`UPDATE ships SET dump_count = 0 WHERE id = $1`, [cargo]);
-    await expect(
-      dumpCargo(pool, owner, cargo, { resource: 'gold', tons: 1 }),
-    ).rejects.toThrow(/Not enough of this resource in the hold/);
-  });
-
-  it('trou noir ≤ 5 pc : le fret disparaît, aucun champ (puits canon)', async () => {
-    const bx = farX + 5000;
-    await pool.query(
-      `INSERT INTO bodies (body_type, name, x, y, seed)
-       VALUES ('black_hole', $1, $2, $3, $1)`,
-      [`jk-bh-${run}`, bx, farY],
-    );
-    await idleAt(cargo, bx + 3, farY, { ore: 10 });
-    const res = await dumpCargo(pool, owner, cargo, { resource: 'ore', tons: 4 });
-    expect(res.sunk).toBe(true);
-    expect(await fieldAtCell(bx + 3, farY)).toBeUndefined();
+  it('refuses another captain, a missing load and an empty order', async () => {
+    await idleAt(cargo, farX, farY, { ore: 5 });
+    await expect(drop(1, 'ore', other)).rejects.toThrow(/do not command this ship/);
+    await expect(drop(1, 'gold')).rejects.toThrow(/Not enough of this resource in the hold/);
+    await expect(drop(6)).rejects.toThrow(/Not enough of this resource in the hold/);
+    await expect(drop(0)).rejects.toMatchObject({ code: 'not_available' });
+    expect((await ship(cargo)).cargo).toEqual({ ore: 5 });
   });
 });
 
-describe('dégâts de présence (usure) et collecte', () => {
-  it('s\'attarder dans la cellule use : −(tonnage × 0,5) HP/j', async () => {
+describe('a field of debris', () => {
+  it('keeps 98.5 % of its mass after a day, and new debris joins what is left', async () => {
+    const nowMs = Date.now();
+    await pool.query('UPDATE junk_fields SET amount_t = 3, as_of = $3 WHERE cell_x = $1 AND cell_y = $2',
+      [Math.floor(farX / 0.5), Math.floor(farY / 0.5), new Date(nowMs - Math.round(gameDaysToRealMs(1, config.TIME_SCALE)))]);
+    await deposit(farX, farY, 2, nowMs);
+    expect(Number((await fieldAtCell(farX, farY)).amount_t)).toBeCloseTo(3 * JUNK_DECAY_KEEP_PER_DAY + 2, 3);
+  });
+
+  it('wears a hull that stays in its cell', async () => {
     await idleAt(cargo, farX, farY, {});
     await setShipFuelForTest(pool, owner, cargo, { units: 10 });
     const f = await fieldAtCell(farX, farY);
     const s = await ship(cargo);
-    // About 4.7 t, decayed to the date when the hull measured the field.
+    // The mass at the date when the hull measured the field.
     const tons = evalJunkAmount(Number(f.amount_t), new Date(f.as_of).getTime(),
       new Date(s.hull_as_of).getTime(), config.TIME_SCALE);
-    expect(Number(s.hull_wear_hp_per_day)).toBeCloseTo(-tons * 0.5, 2);
+    expect(Number(s.hull_wear_hp_per_day)).toBeCloseTo(-junkWearHpPerDay(tons), 6);
+    expect(Number(s.hull_wear_hp_per_day)).toBeLessThan(0);
   });
 
   it('collector : accessoire monté (fixture pipeline — erratum 2026-07-22)', async () => {
@@ -223,7 +205,7 @@ describe('dégâts de présence (usure) et collecte', () => {
     await idleAt(cargo, farX, farY, {});
     const before = await fieldAtCell(farX, farY);
     const res = await collectJunk(pool, owner, cargo, { timeScale: 1 });
-    // Cargo S : 3 conteneurs libres ⇒ scoop = min(30, champ≈4,7, 3) = 3.
+    // Cargo S : 3 conteneurs libres ⇒ scoop = min(30, champ≈5, 3) = 3.
     expect(res.collected).toBeCloseTo(3, 2);
     const s = await ship(cargo);
     expect(Number(s.cargo.junk)).toBeCloseTo(3, 2);
@@ -247,8 +229,8 @@ describe('dégâts de présence (usure) et collecte', () => {
   });
 });
 
-describe('épaves de supernova → junk (GB §22)', () => {
-  it('la coque annihilée devient carcasse + fret dans sa cellule', async () => {
+describe('a hull lost in a supernova', () => {
+  it('leaves no debris, since only a battle does', async () => {
     const sx = farX + 9000;
     const { rows: st } = await pool.query<{ id: string }>(
       `INSERT INTO bodies (body_type, name, x, y, seed, star_class,
@@ -274,9 +256,7 @@ describe('épaves de supernova → junk (GB §22)', () => {
     const { processed } = await processDueEvents(pool, handlers);
     expect(processed).toBeGreaterThan(0);
     expect(await ship(victim[0]!.id)).toBeUndefined();
-    const f = await fieldAtCell(sx + 1, farY);
-    // Carcasse S (10 T [TUNE-v1]) + 5 T de fret répandu.
-    expect(Number(f.amount_t)).toBeCloseTo(15, 3);
+    expect(await fieldAtCell(sx + 1, farY)).toBeUndefined();
   });
 });
 

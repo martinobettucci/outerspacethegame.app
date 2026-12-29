@@ -38,7 +38,6 @@
   font: 500 13px/1.45 var(--font-mono);
   color: var(--light-warm);
 }
-.course-hazards[data-danger] { border-color: var(--light-warm); }
 .course-hazards ul { margin: 0; padding: 0; list-style: none; }
 .course-hazards li { border-top: 1px solid #bddded25; padding: 4px 0 4px 23px; }
 .course-hazards small {

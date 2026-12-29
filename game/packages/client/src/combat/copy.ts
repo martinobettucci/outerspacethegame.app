@@ -234,7 +234,6 @@ function messages(french: boolean) {
     noHeading: french ? 'À l’arrêt' : 'At rest',
     manifest: french ? 'Manifeste' : 'Manifest',
     harvesting: french ? 'Collecte de lumière stellaire' : 'Harvesting starlight',
-    dump: french ? 'Origine des débris' : 'Debris attribution',
     harvest: french ? 'Collectes stellaires' : 'Harvest attribution',
     cargo: french ? 'Cargaison' : 'Cargo',
     emptyHold: french ? 'Soute vide' : 'Empty hold',

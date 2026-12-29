@@ -237,7 +237,6 @@ export interface CombatBoard {
   groundAlert?: CombatReport;
   battles?: CombatWatch[];
   latestSalvo?: CombatReport;
-  dumping: Array<Vec2 & { ownerName: string }>;
   harvesting: Array<Vec2 & StarHarvester & { starName: string }>;
 }
 

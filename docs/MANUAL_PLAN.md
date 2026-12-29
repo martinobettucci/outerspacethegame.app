@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -297,9 +298,7 @@ occupied accessory slot. Describe positioning, delays and flight after
 recovery. Explain the difference between the normal resupply target,
 the actual stores on board, and the threshold used by emergency return.
 
-State the founding-world distance and the daily dump limit from shared
-values. Explain that a level-3 telescope names everyone who dumped into a
-field, and that the record goes with the field.
+Say that jettisoned cargo is lost for good (§10.173).
 
 ### 10.8. Flight programmes and first watch
 
@@ -685,7 +684,7 @@ In both languages, "Cargo & the hold" explains container costs from the shared t
 
 ## 10.67 — Known hazards
 
-Flight & settlement explains the hazards panel of Review course in English and French. Match a debris code to the chart, compare the expected loss with the hull, adjust the course at no cost. Rates and distances come from `@atg/shared`. Ship gear keeps the rule that each shield answers one source. No undiscovered place or coming flare is named.
+Flight & settlement explains the hazards panel of Review course in English and French. Match a debris code to the chart, compare the expected loss with the hull, adjust the course at no cost. Say that the take-off is included and that the landing and the days in orbit have their own rows (§10.173). Rates and distances come from `@atg/shared`. Ship gear keeps the rule that each shield answers one source. No undiscovered place or coming flare is named.
 
 ## 10.68 — Larger holds and output aboard
 
@@ -815,7 +814,7 @@ The population chapter says, in both languages, that the people of an inhabited 
 
 ## 10.82 — Debris fields (O1.67)
 
-The flight chapter says, in both languages, what marks a debris field, the five kinds of wreckage, the arc near a world, the cloud in deep space, and that only the fields within sensor range appear. It then explains the card, the Send a ship list, what a hull that cannot leave shows, and where the collector is made. The workshop level is read live from `ITEMS.junk_collector`. No kind of wreckage is tied to a reward, because none exists.
+The flight chapter says, in both languages, what marks a debris field, the five kinds of wreckage, the arc near a world, the cloud in deep space, and that only the fields within sensor range appear. It then explains the card and its two costs (§10.173), the Send a ship list, what a hull that cannot leave shows, and where the collector is made. The workshop level is read live from `ITEMS.junk_collector`. No kind of wreckage is tied to a reward, because none exists.
 
 ## 10.83 — The share opened to the Exchange
 
@@ -1391,3 +1390,18 @@ Explain in the inspection chapter how to follow the smelter, the refinery, the c
 ## 10.169 — One slider for the workforce (O5.43)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.191. Chapter on output, both languages, opened by the help key of a staff setting. Say what the slider runs from and to, that the number beside it can be typed, what the mark is, that Best crew (or Fit when too few are free) only moves the slider and that Apply gives the order. A service and a military line have the same control; a house that does not follow its crew has no mark. No figure: the track and the key give the numbers live.
+
+## 10.173 — What debris does (O4.26)
+
+Both languages. The flight chapter holds the whole rule in one paragraph:
+battles leave debris, one hit on landing, on take-off and per field crossed,
+the hit per tonne and its ceiling, the last hull point always left, nothing on
+the ground, the small wear of a ship that stays, what plating does, how long
+the last point holds, how fast a field thins and when it is gone. Every figure
+comes from `CODEX_FACTS.flight.hazards.debris`, read from `@atg/shared`.
+
+The paragraph on the course review says where the later costs stand. The one
+on the field card names its two costs. The cargo chapter says that jettisoned
+cargo scatters and is lost, and that a review comes first. The combat chapter
+says that a wreck costs a few hull points to whoever passes. Nowhere does the
+book suggest laying debris.

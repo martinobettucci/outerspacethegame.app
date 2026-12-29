@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -19,8 +20,10 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+import { surfaceStrike } from '../sim/debrisHit.js';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import { evalLazy } from '../sim/lazy.js';
+import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { mayInstallAlly } from './diplomacyAccess.js';
@@ -313,11 +316,15 @@ export async function abandonGround(
      UNION SELECT defender_id FROM combat_engagements WHERE body_id=$1`, [bodyId],
   );
   if (!annihilated) {
-    await c.query(
-      `UPDATE ships SET status='hovering',docked_body_id=NULL,hover_body_id=$1
+    const { rows: leaving } = await c.query(
+      `UPDATE ships SET status='hovering',docked_body_id=NULL,docked_at=NULL,hover_body_id=$1
          WHERE id IN (SELECT actor_id FROM combat_operations WHERE body_id=$1)
-           AND status='docked' AND docked_body_id=$1`, [bodyId],
+           AND status='docked' AND docked_body_id=$1 RETURNING *`, [bodyId],
     );
+    for (const ship of leaving) {
+      await surfaceStrike(c, ship, 'takeoff', nowMs);
+      await rebaseShipDrain(c, ship, nowMs, 'tank');
+    }
   }
   await c.query('DELETE FROM combat_operations WHERE body_id=$1', [bodyId]);
   await c.query('DELETE FROM combat_engagements WHERE body_id=$1', [bodyId]);

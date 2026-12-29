@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
-import { ChevronRight, ShieldAlert } from 'lucide-react';
+import { Fragment } from 'react';
+import { ChevronRight } from 'lucide-react';
 import {
   assessHazards, engineTravel, GAME_DAY_SECONDS, HULL_WEAR_FLOOR_HP, planTrip, scoopAlong,
   type CourseHazard, type HazardLeg, type TripPace,
@@ -57,7 +59,7 @@ export function CourseHazards({ lang: shown, leg, flown, ship, escorts, bodies, 
   const hp = (value: number) =>
     (value > 0 && value < 0.005 ? '<' + routeValue(0.01, lang, 2) : routeValue(value, lang, 2)) + ' ' + copy.hp;
   const sourceName = (source: CourseHazard) => {
-    if (source.kind !== 'debris' && source.kind !== 'arrival' && source.kind !== 'departure') return source.name;
+    if (source.kind !== 'debris' && source.kind !== 'arrival' && source.kind !== 'takeoff') return source.name;
     const code = codes.get(source.id);
     return code ? copy.debris + ' ' + code : copy.debris;
   };
@@ -79,22 +81,24 @@ export function CourseHazards({ lang: shown, leg, flown, ship, escorts, bodies, 
   const room = Math.max(0, ship.hull.hp - owed - HULL_WEAR_FLOOR_HP);
   const sling = Math.min(room, slingWear);
   const ram = Math.min(room - sling, scoop.wear);
-  const forecast = (s: ShipView, prepaid: number, horizon = leg.endMs) => assessHazards(leg, { ...fit(s), hp: s.hull.hp - prepaid }, bodies, fields, leg.startMs, horizon);
-  const result = forecast(ship, owed + sling + ram);
+  // An escort is in orbit already. Only this ship may still stand on the ground.
+  const fromGround = !flown && ship.status === 'docked' && !!ship.dockedBodyId;
+  const forecast = (s: ShipView, prepaid: number, route = leg) =>
+    assessHazards(route, { ...fit(s), hp: s.hull.hp - prepaid }, bodies, fields);
+  const result = forecast(ship, owed + sling + ram, { ...leg, fromGround });
   const lost = ship.hull.hp - result.hp;
-  const lethal = result.destroyedAtMs !== undefined;
-  const others = escorts.map(s => ({ ship: s, result: forecast(s, toll(s), result.destroyedAtMs) }));
-  const danger = lethal || others.some(e => e.result.destroyedAtMs !== undefined);
-  const sources = result.sources.filter(s => s.atMs <= (result.destroyedAtMs ?? leg.endMs));
+  const others = escorts.map(s => ({ ship: s, hp: forecast(s, toll(s)).hp }));
+  const { sources } = result;
+  const world = bodies.find(b => b.bodyType === 'planet' && b.x === leg.end.x && b.y === leg.end.y);
+  const lands = !!world && world.climate !== 'poison' && ship.hullCategory !== 'probe' && !ship.crusader;
 
   return (
-    <section aria-label={copy.title} className="course-hazards" data-danger={danger || undefined}>
+    <section aria-label={copy.title} className="course-hazards">
       <details open>
         <summary>
           <ChevronRight size={15} aria-hidden />
           <strong>{copy.title}</strong>
           <span aria-live="polite">
-            {danger && <><ShieldAlert size={15} aria-hidden /> {copy.lossLikely} · </>}
             {copy.expectedLoss} · {hp(lost)}
           </span>
         </summary>
@@ -102,23 +106,28 @@ export function CourseHazards({ lang: shown, leg, flown, ship, escorts, bodies, 
           {owed > 0 && <li><span>{copy.flown}</span><b>{hp(owed)}</b></li>}
           {sling > 0 && <li><span>{copy.sling}</span><b>{hp(sling)}</b></li>}
           {ram > 0 && <li><span>{copy.ram}</span><b>{hp(ram)}</b></li>}
-          {sources.map(s => (
+          {sources.map(s => s.kind !== 'arrival' ? (
             <li key={s.id + s.kind}>
               <span>{sourceName(s)} · {copy.kinds[s.kind]}</span>
-              <b>{s.shielded ? copy.shielded : s.stoppedHpPerDay !== undefined
-                ? hp(s.stoppedHpPerDay) + copy.perDay : hp(s.damageHp)}</b>
+              <b>{s.shielded ? copy.shielded : hp(s.damageHp)}</b>
             </li>
+          ) : (
+            <Fragment key={s.id + s.kind}>
+              {lands && <li><span>{sourceName(s)} · {copy.kinds.landing}</span><b>{hp(s.landingHp ?? 0)}</b></li>}
+              <li>
+                <span>{sourceName(s)} · {world ? copy.kinds.orbit : copy.kinds.stopped}</span>
+                <b>{hp(s.stoppedHpPerDay ?? 0) + copy.perDay}</b>
+              </li>
+            </Fragment>
           ))}
           {!sources.length && <li>{copy.none}</li>}
           {others.map(e => <li key={e.ship.id}>
             <span>{copy.escort} · {e.ship.name}</span>
-            <b>{e.result.destroyedAtMs !== undefined ? copy.hullLoss + ' · ' : ''}{hp(e.ship.hull.hp - e.result.hp)}</b>
+            <b>{hp(e.ship.hull.hp - e.hp)}</b>
           </li>)}
         </ul>
-        <small>{immune ? copy.immune : lethal ? copy.lethal
-          : copy.projected + ' · ' + hp(result.hp) + copy.onArrival}
-          {lethal && others.length > 0 && ' ' + copy.separation}
-          {sources.some(s => s.stoppedHpPerDay !== undefined) && ' ' + copy.dailyRates}
+        <small>{immune ? copy.immune : copy.projected + ' · ' + hp(result.hp) + copy.onArrival}
+          {!immune && sources.some(s => s.kind === 'arrival') && ' ' + copy.after}
         </small>
       </details>
     </section>

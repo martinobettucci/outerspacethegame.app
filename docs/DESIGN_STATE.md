@@ -228,8 +228,9 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Stars | Finite fuel, hidden stock. Below a secret threshold of its own, a star flares and a telescope reports it | 2026-12-25 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served | O2.49 |
 | Supernova | No protection for owned or purchased worlds | 2026-12-24 | [FLIGHT §16](FLIGHT.md#16-the-warehouse-in-a-supernova) | served | – |
-| Black holes | A pure sink | 2026-12-24 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served | – |
-| Authors of dumps and harvests | Named by a telescope of level 3 | 2026-12-24 | [FLIGHT §22](FLIGHT.md#22-who-dumped-who-harvests-who-claims) | served, proof open | O2.27 |
+| Black holes | No fuel, no harvest, a toll on hulls nearby | 2026-12-28 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served | – |
+| Authors of harvests | Named by a telescope of level 3 | 2026-12-24 | [FLIGHT §22](FLIGHT.md#22-who-harvests-who-claims) | served, proof open | O2.27 |
+| Debris rule | From battles only. 1.5 % less each day. One capped hit per landing, take-off or crossing, a very low wear in orbit, nothing on the ground | 2026-12-28 | [DESIGN_GUIDE §10.4](DESIGN_GUIDE.md#104-junk-fields) | in code, played proof open | O4.26 |
 | Space debris | Visible, selectable, with three to five models | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | served, campaign open | O1.67, O1.75 |
 | Debris surfaces | Five painted maps: cells, slag and nozzle in their own colours, steel and plating under worn tints | 2026-12-26 | [DESIGN_SYSTEM_APP §14.130](DESIGN_SYSTEM_APP.md#14130--painted-debris-o175) | served | O1.75 |
 

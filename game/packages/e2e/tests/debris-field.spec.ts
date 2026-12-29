@@ -1,9 +1,10 @@
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §§4, 22 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §§4, 22 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/MANUAL_PLAN.md §10.82 */
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** Debris on the chart: five families, every zoom, mouse, finger and index, and silence beyond the radar. */
 import { randomUUID } from 'node:crypto';
 import { devices, expect, test } from '@playwright/test';
-import { ITEMS, JUNK_CELL_PC } from '@atg/shared';
+import { ITEMS, JUNK_CELL_PC, JUNK_HIT_MAX_HP, junkWearMost } from '@atg/shared';
 import { createPool } from '../../server/src/db/pool.js';
 import { debrisFamilies, debrisFamily } from '../../client/src/scenes/debrisField.js';
 import { debrisLabels } from '../../client/src/i18n/debrisLabels.js';
@@ -76,7 +77,9 @@ for (const [name, use] of [
       for (const { id, family } of fields) {
         await index.selectOption('junk:' + id);
         await expect(card.locator('.watch-ident')).toContainText(words.families[family]);
-        await expect(card).toContainText(/HP\/d/);
+        // The densest field stays under both ceilings.
+        for (const [cost, most] of [[words.pass, words.hit(JUNK_HIT_MAX_HP)], [words.stay, words.wear(junkWearMost())]] as const)
+          await expect(card.locator('dt').filter({ hasText: cost }).locator('+ dd')).toHaveText(most);
         await expect(card).toContainText(words.noCollector);
         await expect(card).toContainText(words.where(ITEMS.junk_collector.producerMinLevel));
         await page.waitForTimeout(700);

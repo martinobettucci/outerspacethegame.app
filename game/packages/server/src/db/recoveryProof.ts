@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
@@ -16,7 +17,8 @@ import {
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { fabricateGear, installGear, uninstallGear } from '../services/gear.js';
-import { dumpCargo, visibleDerelicts, visibleJunkFields } from '../services/junk.js';
+import { combatTransaction } from '../services/combatRules.js';
+import { depositJunkAt, dumpCargo, visibleDerelicts, visibleJunkFields } from '../services/junk.js';
 import { registerPlayer } from '../services/players.js';
 import { placeBuilding } from '../services/planets.js';
 import {
@@ -34,6 +36,9 @@ import { LOCAL_CAREER_PASSWORD, Settlement, careers, beginLocalCareer } from './
 /** Light steel left in store, with some margin over the 90 T of the two
  * repair accessories (studies of 20 and 40 T, pieces of 10 and 20 T). */
 const ACCESSORY_STEEL_T = 100;
+
+/** Tonnes of debris around the lost hauler: one scoop takes them all. */
+const DEBRIS_T = 2;
 
 /** Prepare an accident at an observable midpoint between the two systems.
  * The crew spends its ordinary ration, without writing any reserve, damage,
@@ -129,7 +134,9 @@ export async function seedRecovery(pool: pg.Pool, collector = false, twins = fal
   const spill = twins
     ? null
     : await dumpCargo(pool, guest.playerId, cargo, { resource: 'ore', tons: 2 }, now());
-  if (spill?.sunk) throw Error('Nothing to recover after sink');
+  // Cargo thrown out scatters. A field needs a battle, which this career has not
+  // fought, so the ordinary entry point of a lost hull leaves one beside the hauler.
+  if (!twins) await combatTransaction(pool, db => depositJunkAt(db, point.x, point.y, DEBRIS_T, host.nowMs));
   const w = await host.detail();
   const rescuer = host.spawn.cargoShipId;
   console.info(

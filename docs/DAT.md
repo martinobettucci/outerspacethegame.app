@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -154,7 +155,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
 1. **Command flow:** client → API (authz) → row updates + event enqueue →
    tick worker materializes at due-time → client reads lazily-evaluated state.
 2. **Combat:** interception/arrival event → deterministic resolution at
-   arrival state → junk creation → salvage claims.
+   arrival state → junk from battles → salvage claims.
 3. **Economy:** physical co-location enforced at API level; AMM swaps mutate
    pool reserves on the planet; census job aggregates supply → pod pricing.
 4. **NFT extract/burn (specified, not served; local registry in §§14.19–14.25):** packing (48 h, cancellable by damage) → relayer mints
@@ -390,7 +391,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    hovering), ≤ 5 pc of a black hole or FLARING star (radio shield),
    plus harvest-rig proximity damage below d_safe (no shield mitigates
    [TUNE-v1]). Lazy hull ledger (migration 016; NULL = pristine),
-   rebased piggyback on every ship-state seam; floor 1 HP — a toll, never a kill. Debris alone can destroy a hull (§14.67). An installed metamorphic hull
+   rebased piggyback on every ship-state seam; floor 1 HP — a toll, never a kill. Only the daily wear of debris can finish a hull (§14.193). An installed metamorphic hull
    supports one heat, cold or radio chemistry at a time. Removing
    the accessory removes the adaptation. Temperate worlds and buildings
    never require shields. Warehoused, colonizing and derelict hulls are exempt from the local climate [TUNE-v1]. A hull in transit pays for each field along its course (§14.67).
@@ -402,24 +403,19 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    the `hull_repaired` edge stops billing at full; wear and repair NET
    on hostile worlds. The owner chooses which visitors may order paid work (DIPLOMACY §4, EXCHANGE §12).
 
-19. **Junk fields:** dumping cargo in the void
-   (hover/idle/stranded, 5/real-day/ship [TUNE], forbidden strictly
-   within 50 pc of a founding world while it is its Sovereign's only planet) deposits junk into a 0.5 pc CELL — one field per
-   cell, contributions merge, exponential 10%/day decay evaluated at
-   read (no linear rate, no edge event). Within 5 pc of a black hole
-   the cargo vanishes (clean sink, canon). Loitering in a junk cell
-   wears the hull (15 HP/day per 30 T left in the cell; no shield mitigates, kinetic plating does). Crossing the cell in flight costs 15 HP per 30 T once (§14.67). Supernova
-   wrecks drop carcass junk (10/20/40 T by size [TUNE-v1]) plus spilled
-   cargo. Collection: workshop-L2 junk collector, ONE 30 T scoop per
+19. **Junk fields:** a battle deposits debris into a 0.5 pc CELL — one field
+   per cell, contributions merge, exponential 1.5 %/day decay evaluated at
+   read (no linear rate, no edge event). The rule of a hit and of a day in the
+   cell is §14.193. Cargo thrown out from a stopped ship (hover, idle,
+   stranded) is consumed and leaves nothing, anywhere and without a limit.
+   Collection: workshop-L2 junk collector, ONE 30 T scoop per
    24 game-hours [TUNE-v1 discretization], bounded by free containers;
    junk is a RESOURCE (new `salvage` tier, 31st catalog entry) bound
    for the recycler economy. Fields are visible under the same vision
-   scopes as bodies. Migration 017 (dump_day stored as TEXT — a date
-   column re-read through local TZ drifts a day).
-   Attribution (O2.27, FLIGHT §22): `junk_contributors` stores one row per
-   field and deliberate dumper. `GET /galaxy` returns `dumpers` on a field and
-   `harvesters` on a star only where one level-3 telescope covers that point.
-   `GET /combat` returns the same facts as `dumping` and `harvesting`. An
+   scopes as bodies.
+   Attribution (O2.27, FLIGHT §22): `GET /galaxy` returns `harvesters` on a
+   star only where one level-3 telescope covers that point, and `GET /combat`
+   returns the same facts as `harvesting`. An
    unauthorized reading omits the property, an authorized empty one is `[]`.
    Harvest rows carry the hull and owner names at the star's position, never
    the hull's coordinates or the reserve.
@@ -1522,7 +1518,7 @@ A screen stores the key of a notice and its raw arguments, never the finished se
 
 ## 14.67 — Hazards on a course
 
-`courseHazards.ts` in `@atg/shared` holds the pure rules, used by the server charge and by the course review. `sim/legHazards.ts` charges a leg between two instants with climate, radio zones, debris crossings, scoop and hover wear in time order. `settleFlownLeg`, arrival, interception and nova settlement all call it, and `ships.hazard_as_of` prevents a second charge. `sim/stoppedHazards.ts` refreshes the net rate of a stopped hull when a star starts or stops flaring, when a debris cell changes, or when a fitting or a repair changes. Between two refreshes the debris part thins out with its field (`stoppedHull`, `debrisLossDays`, `repairedDays`). A dump and a scoop take the shared timeline lock, then their own hull, then the field. They skip a neighbour that is busy and queue `hazard_rebase` for the cell. `sim/hazardGrid.ts` queries the body grid, the ship grid, the debris cell key and the partial route index. No path scans every ship or body.
+`courseHazards.ts` in `@atg/shared` holds the pure rules, used by the server charge and by the course review. `sim/legHazards.ts` charges a leg between two instants with climate, radio zones, debris crossings, scoop and hover wear in time order. `settleFlownLeg`, arrival, interception and nova settlement all call it, and `ships.hazard_as_of` prevents a second charge. `sim/stoppedHazards.ts` refreshes the net rate of a stopped hull when a star starts or stops flaring, when a debris cell changes, or when a fitting or a repair changes. Between two refreshes the debris part thins out with its field (`stoppedHull`, `debrisLossDays`, `repairedDays`). A scoop takes the shared timeline lock, then its own hull, then the field. A deposit after a battle and a scoop skip a neighbour that is busy and queue `hazard_rebase` for the cell. `sim/hazardGrid.ts` queries the body grid, the ship grid, the debris cell key and the partial route index. No path scans every ship or body.
 
 The onset of a flare is a private due event. The public chart carries only the present warning. The review counts present contacts only. API and worker must be deployed together because both write the new rate columns.
 
@@ -1937,7 +1933,7 @@ The dome adds no field, table or request. `scenes/settlement.ts` derives the loo
 - `recoveryPlots` lays out wrecks, then arcs, then clouds, each clear of what came before. The 3D chart and the backup chart share it. The arc never moves for a live update alone. The search stops on an angle as soon as it can no longer win: five fields take about 4 ms on a busy machine.
 - `hitSignal` takes the share of a disc that counts, so that a field in front of a world and that world share the pointer.
 - **Authority.** No new rule and no migration. `visibleJunkFields` filters by radar range on the server. `debrisSight.test.ts` proves it by direct requests at ×1 and ×3600: a field out of range is absent, another captain does not receive it, and a request without a session is refused.
-- **Demo data.** `prepareCareer.ts debris` lays three fields for each of two captains through `depositJunkAt`, the service that lost cargo uses. One captain has a collector, the other does not.
+- **Demo data.** `prepareCareer.ts debris` lays four fields for each of two captains through `depositJunkAt`, the service that a lost hull uses. One lies over the port (15 T and 30 T), so that a landing and a take-off cross it. One captain has a collector, the other does not.
 - **Cost.** Old and new models were drawn in turn in one page (Radeon 680M, 1440×900, 60 pieces per field), on a machine busy with other work, so the best of eight rounds is kept. One field holds 13,572 to 17,026 triangles in 5 or 6 draw calls, against 23,520 in 4. Three fields take 1.8 ms per frame against 1.0. Twenty fields hold 305,320 triangles in 112 calls against 470,400 in 80, and take 8.1 to 10.8 ms against 4.0 to 5.0. The geometry is a third lighter and the drawing about twice as long, because every surface now reads colour, normal, bump and roughness maps. Script time per frame is unchanged, about 0.5 ms for twenty fields. The geometry of a family is built once: 8 to 10 ms for twenty fields when warm.
 
 ## 14.84 — The company of a Crusader (O2.43)
@@ -2369,7 +2365,7 @@ Survey checked against the code on 2026-12-26 by a recorder on the client of Pos
 
 What the first survey, read in the code, had wrong. It missed the departure, the review and the pursuit of a wing, the landing, the storage and the supplies of a hull, the probes, the first residents, the passengers of an escort, and the accounts of a world, which took hulls twice. It did not see that an event also holds its own row of `events`, which an order deletes when it writes a new date. `demolition_complete` was out of order only by the accounts of its world.
 
-**Grouped losses (O6.73).** A deposit of debris settles every stopped hull of its cell, and a lost hull recalculates the world below it. A group of losses, a supernova or a volley, owes each cell and each world once: `groupedLosses` in `sim/lossSettlement.ts` notes them and settles them after the last loss, cells first, then worlds. Outside a group both are settled at once, as before. Two cases settle earlier, so that wear and accounts stay exact to the instant: a deposit dated at another instant (a hull in flight broken before the blast) first settles what is owed at the previous one, while the field still stands as it was, and a world which the nova burns is recalculated after the evacuation of its port, while it still exists. The supernova closes its group before the star changes. The survivors of a cell are locked at that settlement, by identifier and without waiting, as before. Each event of the worker stays its own group: several hulls broken by debris at the same instant are several events. `test/integration/groupedLosses.test.ts` counts the statements for 10 and 40 hulls, and compares debris, wear and dates of loss with the losses settled one by one.
+**Grouped losses (O6.73).** A deposit of debris settles every stopped hull of its cell, and a lost hull recalculates the world below it. A group of losses, a supernova or a volley, owes each cell and each world once (only a battle leaves debris, §14.193): `groupedLosses` in `sim/lossSettlement.ts` notes them and settles them after the last loss, cells first, then worlds. Outside a group both are settled at once, as before. Two cases settle earlier, so that wear and accounts stay exact to the instant: a deposit dated at another instant first settles what is owed at the previous one, while the field still stands as it was, and a world which the nova burns is recalculated after the evacuation of its port, while it still exists. The supernova closes its group before the star changes. The survivors of a cell are locked at that settlement, by identifier and without waiting, as before. Each event of the worker stays its own group: several hulls broken by debris at the same instant are several events. `test/integration/groupedLosses.test.ts` counts the statements for 10 and 40 hulls, and compares debris, wear and dates of loss with the losses settled one by one.
 
 **Dates in refusals.** `formatWatch` lives in `shared/src/instants.ts`; the client and the sentence of a refusal call the same function.
 
@@ -2393,7 +2389,6 @@ What the first survey, read in the code, had wrong. It missed the departure, the
 | Hails and pings | 20 per 24 h |
 | Banner grace | 24 h |
 | Life of a gate proposal | 48 h |
-| Junk dumps per hull | 5 per UTC day |
 | Repricing interval, charter quote, fleet review, session | 60 s; 15 min; 5 min; 30 days |
 
 Counted in game time, and therefore four times shorter in real time than at speed 1:
@@ -3952,7 +3947,7 @@ segments for past readings. Keep the following uses of real time (§14.101).
   Recruitment eligibility counts game days from the registration instant.
   Packing and work held under seal count game time.
 - Hails, pings, messages, channels, memberships and banner grace, gate
-  proposals, announcement and manual offer life and quota, UTC dumps, repricing, charter
+  proposals, announcement and manual offer life and quota, repricing, charter
   quotes and the lifetime of a fleet signature. A signed flight itself,
   auction, stock movement or Exchange order uses the game calendar.
 - Log timestamps, request latency, retry and shutdown, worker wake-ups,
@@ -4482,3 +4477,66 @@ stays, so a short or repeated resume loses nothing and the ordinary line
 about fewer workers names the gap. A change of title clears the number
 on the suspended works of the world (SCHEMA §164): the new owner posts
 only the crews that they order.
+
+## 14.193 — Debris that lasts, and annoys whoever passes (O4.26)
+
+**One rule.** `shared/src/junk.ts` holds every figure: `junkHitHp` (a
+landing, a take-off, a crossing), `junkHitLeaves` (what stays of the hull,
+never less than its last point), `junkWearHpPerDay` (a day in the cell) and
+`evalJunkAmount` (what is left of a field). The server, the course review,
+the ship panel, the field card and the Codex call them. No second formula.
+
+**Landing and take-off.** `surfaceStrike` in `sim/debrisHit.ts` reads the
+field of the cell at the instant of the change of state, takes the hit and
+sends the ordinary hazard report, `Debris landing · X` or `Debris take-off · X`.
+It runs in the transaction that changes the status, after the check of the
+former status under lock. A retry or a late worker finds the new status and
+stops there, so each passage pays once. A hit under 0.05 HP sends no report.
+
+| Landing | Function |
+|---|---|
+| Order, arrival with a landing order, flight programme, sale at a port | `completeLanding`, `services/diplomacyPorts.ts` |
+| Forced landing at the end of an assault | `services/combatOperations.ts` |
+| Founding of a colony | `services/colonization.ts` |
+
+| Take-off | Function |
+|---|---|
+| Undock order | `undockShip`, `services/ships.ts` |
+| Course ordered from the dock, wings and programmes included | `services/ships.ts` |
+| Joint flight to a meeting | `flyTogether`, `services/meetingFlight.ts` |
+| Jump through a gate from the dock | `services/stargates.ts` |
+| End of an occupation | `services/combatOperations.ts` |
+| Corridor after a ground operation | `releaseCorridor`, `services/groundSettlement.ts` |
+| Withdrawal from a ground fight | `abandonGround`, `services/combatGround.ts` |
+| Failed colony | `sim/handlers.ts` |
+| End of a paid stay (`dock_eviction`) | `sim/handlers.ts` |
+| Ship taken out of storage straight to orbit | `finishRetrieval`, `sim/handlers.ts` |
+
+No hit: an arrival that stays in orbit, a gate exit (open space), a change
+between dock and storage, a hull aboard another one, a new hull, a personal
+ship. `test/unit/debrisHit.test.ts` lists every write of a status that leaves
+or reaches the ground: a new one without a hit or a written reason fails it.
+
+**In the cell.** `sim/stoppedHazards.ts` gives a ship in orbit or stopped its
+daily wear and gives a docked ship none. `ships.hull_kinetic_hp_per_day` keeps
+the wear before its ceiling, so that the served rate can stay at the ceiling
+while the field thins. `stoppedHull` and `debrisLossDays` close it without a
+planned edge. Under the last hull point the wear is nine times slower.
+
+**What leaves debris.** `combatDamage.ts` deposits for a loss in combat only.
+A supernova, a hull finished by wear and cargo thrown out deposit nothing.
+`dumpCargo` consumes the cargo and answers `{ dumped }`.
+
+**Course review.** `assessHazards` takes `fromGround`. The take-off counts in
+the trip. The arrival gives `landingHp` and `stoppedHpPerDay`, outside the
+total. The client shows them and computes nothing.
+
+**Upgrade.** Migration 169 (SCHEMA §169) closes the former rates at one
+instant of the game clock (`db/lastingDebris.ts`). Server and client go
+together: the wear has another ceiling and the public answers lose the names
+of those who dumped.
+
+**Proofs.** Units: `junk`, `courseHazards`, `debrisRound` (Round 86),
+`debrisHit`, `lastingDebris`. Database at ×1 and ×3600: `debrisSurface`,
+`junk`, `courseHazards`, `lastingDebrisMigration`. Played: `debrisField`,
+`jettison`, `wreck`, `recovery`, `attribution`.

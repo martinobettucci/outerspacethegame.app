@@ -69,16 +69,16 @@ describe('the last reading uses the visible grade at the boundary', () => {
     expect(picture).toMatchObject({ kind: 'gate', name: 'East', admitted: false, tollAmount: 2 });
     expect(JSON.stringify(picture)).not.toContain('secret');
   });
-  it('shows a wreck without its old cargo, evaluates debris at exit and protects the dumpers', () => {
+  it('shows a wreck without its old cargo, evaluates debris at exit and names nobody, even through a strategic scope', () => {
     const wreck = track('hull', { ...ship.facts, status: 'derelict' });
     expect(probePicture(probe(1), wreck, now, [])).toEqual({
       id: 'hull', kind: 'wreck', x: 0, y: 0, name: 'Visitor', category: 'probe', size: null,
     });
-    const debris = track('junk', { amount: 100, asOfMs: now - 86_400_000 / config.TIME_SCALE, dumpers: ['Someone'] });
+    const debris = track('junk', { amount: 100, asOfMs: now - 86_400_000 / config.TIME_SCALE });
     expect(probePicture(probe(1), debris, now, [])).toEqual({
       id: 'junk', x: 0, y: 0, kind: 'debris', name: null, amountT: 100 * JUNK_DECAY_KEEP_PER_DAY,
     });
-    expect(probePicture(probe(1), debris, now, [scope])).toHaveProperty('dumpers', ['Someone']);
+    expect(probePicture(probe(1), debris, now, [scope])).toEqual(probePicture(probe(1), debris, now, []));
   });
 });
 

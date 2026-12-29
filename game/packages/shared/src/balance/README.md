@@ -279,7 +279,7 @@ B/R/P counts show bare slot fits, fits retaining the birth part and a structural
 | `docking_clamps` | accessory | 35 steel_l + 10 aluminium | 60 steel_l + 20 aluminium | 36 / 60 | 9/3/9 | 48 h stay | 72 h stay |
 | `signal_mirror` | obs | 25 silicon + 5 gold + 10 steel_l | 50 silicon + 10 gold + 10 steel_l | 36 / 60 | 2/2/2 | 60 pc scan | 100 pc scan |
 | `survey_suite` | obs | 30 silicon + 10 gold + 10 steel_l | 60 silicon + 20 gold + 10 steel_l | 36 / 60 | 2/2/2 | intel cap L2 | intel cap L3 |
-| `ballast_shielding` | armor | 40 steel_l | 70 steel_l | 36 / 60 | 9/9/9 | 7.5 HP/d at 30 T | 3.75 HP/d at 30 T |
+| `ballast_shielding` | armor | 40 steel_l | 70 steel_l | 36 / 60 | 9/9/9 | 0.75 HP a hit at 30 T | 0.375 HP a hit at 30 T |
 | `flare_dampers` | armor | 30 steel_l + 15 silicon | 50 steel_l + 30 silicon | 36 / 60 | 9/9/9 | 2 HP/d in field | 1 HP/d in field |
 | `trim_vanes` | engine | 35 steel_l + 10 aluminium | 60 steel_l + 20 aluminium | 36 / 60 | 9/9/9 | 0.3125 u/pc full | 0.28125 u/pc full |
 | `berth_module` | cargo | 40 steel_l + 10 aluminium | 70 steel_l + 20 aluminium | 36 / 60 | 7/7/3 | 1000 seats (Civil M) | 1200 seats (Civil M) |

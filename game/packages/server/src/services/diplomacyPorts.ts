@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -30,6 +31,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+import { surfaceStrike } from '../sim/debrisHit.js';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import { evalShipHull, evalShipSurvival, readCrews, rebaseShipDrain, rebaseShipHull } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
@@ -286,6 +288,7 @@ export async function completeLanding(
   const base = ports.length ? Math.max(...ports.map(p => p.dwellHours)) : DOCK_DWELL_HOURS_DEFAULT;
   const paidDays = await collectVisit(client, ship, bodyId, visitor, 'landing', nowMs, order,
     base * dwellMult(ship.accessories ?? []));
+  await surfaceStrike(client, ship, 'landing', nowMs);
   const { hp, maxHp } = evalShipHull(ship, nowMs);
   const after = maxHp > 0 && ship.hull_category !== 'personal'
     ? Math.max(Math.min(1, hp), hp - maxHp * perks.landingWear

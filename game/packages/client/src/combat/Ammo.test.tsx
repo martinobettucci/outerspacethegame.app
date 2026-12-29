@@ -84,7 +84,7 @@ describe.each(['en', 'fr'] as const)('the opening watch · %s', (lang) => {
     const board: CombatBoard = {
       nowMs, timeScale, shieldUntil: 0, shieldVoided: false, primary: null,
       receivedToday: 0, militaryAuthority: false, ships: [], contacts: [], worlds: [],
-      targets: [], operations: [], dumping: [], harvesting: [],
+      targets: [], operations: [], harvesting: [],
       battles: [{
         id: 'fire', mode: 'screen', side: 'attack', round: 1, nextAt: nowMs + 60000,
         world: { id: 'bank', name: 'Velix', altitude: 'hover' }, ready: 'a',

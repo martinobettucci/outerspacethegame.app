@@ -275,7 +275,7 @@ it('opens the requested visitor in Defense and returns to a dated point without 
   const contacts = [{ ...foreign, name: 'Aster', id: 'first' }, foreign];
   const board = { nowMs: crossing + 200, timeScale: 1, shieldUntil: 0, shieldVoided: false, primary: null,
     receivedToday: 0, militaryAuthority: false, ships: [], contacts, worlds: [], targets: [], operations: [],
-    dumping: [], harvesting: [] };
+    harvesting: [] };
   bridge.view = { kind: 'combat', tab: 'contacts', contactId: foreign.id };
   bridge.setView = (next?: View) => { bridge.view = next; };
   const create = chart.open, focus = vi.fn();

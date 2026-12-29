@@ -1,19 +1,19 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import { useId, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Send, TriangleAlert } from 'lucide-react';
-import { ITEMS, JUNK_CELL_PC, JUNK_HAZARD_HP_PER_T_PER_DAY } from '@atg/shared';
+import { ITEMS, JUNK_CELL_PC, junkHitHp, junkWearHpPerDay } from '@atg/shared';
 import type { JunkFieldView, ShipView } from '../api';
 import { debrisFamily } from '../scenes/debrisField';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { useLanguage } from '../i18n/session';
 import { debrisLabels } from '../i18n/debrisLabels';
-import { Dumpers } from './Attribution';
 import { identity } from './Rendezvous';
 import { debrisCraft } from './recovery';
 import { routeValue } from '../i18n/issuedNames';
 
-/** Mass, danger and equipment of one debris field, and one order. */
+/** Mass, cost for a hull without plating and equipment of one debris field, and one order. */
 export function DebrisWatch({
   field,
   fleet,
@@ -46,12 +46,13 @@ export function DebrisWatch({
         </dd>
         <dt>{words.mass}</dt>
         <dd>{words.tonnes(field.amountT)}</dd>
-        <dt>{words.danger}</dt>
-        <dd className="watch-danger">{words.wear(field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY)}</dd>
+        <dt>{words.pass}</dt>
+        <dd className="watch-danger">{words.hit(junkHitHp(field.amountT))}</dd>
+        <dt>{words.stay}</dt>
+        <dd className="watch-danger">{words.wear(junkWearHpPerDay(field.amountT))}</dd>
         <dt>{words.equipment}</dt>
         <dd>{words.collector}</dd>
       </dl>
-      <Dumpers names={field.dumpers} />
       {equipped ? (
         <p>{words.howTo(JUNK_CELL_PC)}</p>
       ) : (

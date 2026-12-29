@@ -41,9 +41,9 @@ async function captain(name: string) {
   return { cookie, sky };
 }
 
-/** Writes a field the way a lost cargo does. It stands at the centre of its cell. */
+/** Writes a field the way a battle does. It stands at the centre of its cell. */
 async function field(x: number, y: number, tonnes = 40) {
-  await combatTransaction(pool, (db) => depositJunkAt(db, x, y, tonnes, Date.now(), null));
+  await combatTransaction(pool, (db) => depositJunkAt(db, x, y, tonnes, Date.now()));
   const { rows } = await pool.query('SELECT id,x,y FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [
     junkCellOf(x), junkCellOf(y),
   ]);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §§5, 10.158 */
@@ -745,7 +746,7 @@ function FlightBody() {
       <h3>{copy.hazards}</h3>
       <p>{copy.readCourse}</p>
       <p>{copy.fields(f.hazards.radius, f.hazards.percent, f.hazards.floor)}</p>
-      <p>{copy.impacts(f.hazards.cell, f.hazards.impact, f.hazards.stopped)}</p>
+      <p>{copy.impacts(f.hazards.cell, f.hazards.debris)}</p>
       <p>{copy.escorts}</p>
       <h3>{copy.programmes}</h3>
       <p>{copy.programmeIntro}</p>
@@ -880,7 +881,7 @@ function CargoBody({lang='en'}: CodexBodyContext) {
         : 'The animated packaging is an example. Check the monitor for colony stock and daily balance, and the manifest for actual mass aboard. Inspection never moves cargo.'}</p>
       <p>{c.cargo.items}</p>
       <p>{radarGuide[lang].cargo}</p>
-      <p>{c.cargo.dump(f.attribution.radius, f.attribution.dumps, f.attribution.level)}</p>
+      <p>{c.cargo.dump}</p>
       <VehicleFreight />
       <p>{c.cargo.capacity}</p>
       <p>{c.cargo.netting}</p>

@@ -172,11 +172,10 @@ fuel. Where the greatest stars fall, spacetime keeps
 the wound open: a **black hole**.
 
 ### Black holes
-The only polite place in the universe to throw something away. Junk dumped
-into open space becomes a drifting hazard field, shredding hulls that cross
-it (pirates weaponize this; navies grieve it). Junk fed to a black hole is
-simply *gone*. Salvagers hate black holes. Everyone else calls them civic
-infrastructure.
+A place that takes and never gives back. No fuel to draw, no light to steer
+by, only a slow toll on the hulls that pass close. What enters is simply
+*gone*, and salvagers hate them for it: everywhere else a battle leaves
+wreckage that scrapes hulls for months, and feeds those who collect it.
 
 ### Artificial planets
 The endgame of civilization: if the sky won't give you the world you need,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -38,7 +39,7 @@ import {formation,arriveInFormation} from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10.2–§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
   ARTIFICIAL_LAND,
-  BUILDINGS, COMBAT, GEAR, HULLS, PROBE, JUNK_CARCASS_T, unitBuildCost, type BuildingKey, type CostBundle, type Vec2,
+  BUILDINGS, COMBAT, GEAR, HULLS, PROBE, unitBuildCost, type BuildingKey, type CostBundle, type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
 import { evalShipHull, rebaseShipDrain, type ShipRow } from '../sim/shipDrain.js';
@@ -138,7 +139,7 @@ export async function damageHull(c: pg.PoolClient, shipId: string, remaining: nu
   if (kinetic) await scheduleLoss(c, ship, remaining, net, kinetic, nowMs);
 }
 
-export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'='combat',aggressor?:{ship:string,owner:string}) {
+export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'|'wear'='combat',aggressor?:{ship:string,owner:string}) {
   if (ship.hull_category === 'personal') return 0;
   await lockFleets(c, () => [ship.id]);
   const { rows: stillHere } = await c.query(
@@ -151,12 +152,11 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   const { rows: packed } = await c.query<ShipRow>(
     'SELECT * FROM ships WHERE freight_ship_id=$1 ORDER BY id FOR UPDATE', [ship.id],
   );
-  let debris = cause === 'nova' ? (JUNK_CARCASS_T[ship.hull_size] ?? 10) + physicalMass(ship.cargo)
-    : (await hullMass(c, ship)) * COMBAT.salvageFraction;
+  // Only a battle leaves debris (GAME_BOOK §22).
+  let debris = cause === 'combat' ? (await hullMass(c, ship)) * COMBAT.salvageFraction : 0;
   for (const hull of packed) {
     const frame = HULLS[`${hull.hull_category}_${hull.hull_size}` as keyof typeof HULLS];
-    debris += cause === 'nova' ? (JUNK_CARCASS_T[hull.hull_size] ?? 10)
-      : physicalMass(frame.buildCost) * COMBAT.salvageFraction;
+    if (cause === 'combat') debris += physicalMass(frame.buildCost) * COMBAT.salvageFraction;
     await hullLoss(c, hull, nowMs, cause);
   }
   const { rows: holds } = await c.query(
@@ -193,7 +193,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   if (ship.status === 'derelict') await releaseWreck(c, ship.id);
   await c.query('DELETE FROM ships WHERE id=$1', [ship.id]);
   await refreshTracking(c,ship.owner_id,nowMs);
-  await depositJunkAt(c, point.x, point.y, debris, nowMs, null, aggressor);
+  await depositJunkAt(c, point.x, point.y, debris, nowMs, aggressor);
   const supportWorld = ship.docked_body_id ?? ship.hover_body_id;
   if (supportWorld) await settleWorld(c, supportWorld, nowMs);
   return 1 + packed.length;
@@ -204,7 +204,7 @@ export async function destroyUnit(c: pg.PoolClient, id: string, point: Vec2, now
   const unit = rows[0];
   if (!unit) return;
   const mass = physicalMass(unitBuildCost(unit.unit_key, unit.level));
-  await depositJunkAt(c, point.x, point.y, mass * COMBAT.salvageFraction, nowMs, null);
+  await depositJunkAt(c, point.x, point.y, mass * COMBAT.salvageFraction, nowMs);
 }
 
 export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2, nowMs: number) {
@@ -240,6 +240,6 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   // @spec docs/BACKLOG.md#O5-28. The unfinished works leave what they had used.
   if(work)mass+=physicalMass(takenBy(work));
   if(building.status==='demolishing')mass*=1-DEMOLISH_REFUND_RATIO;
-  if(mass>0)await depositJunkAt(c,point.x,point.y,mass*COMBAT.salvageFraction,nowMs,null);
+  if(mass>0)await depositJunkAt(c,point.x,point.y,mass*COMBAT.salvageFraction,nowMs);
   await settleWorld(c, building.body_id, nowMs);
 }

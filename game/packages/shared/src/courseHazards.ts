@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/BALANCE_LOG.md Round 86 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/9/20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
@@ -5,11 +6,12 @@ import { fieldFraction } from './combat.js';
 import { RAM_SCOOP } from './conversions.js';
 import { GAME_DAY_SECONDS } from './constants.js';
 import {
-  evalJunkAmount, JUNK_CELL_PC, JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, JUNK_IMPACT_HP_PER_T, junkCellOf, junkHazardHpPerDay,
+  evalJunkAmount, isLiveJunk, JUNK_CELL_PC, JUNK_DECAY_KEEP_PER_DAY, JUNK_LAST_POINT_SHARE, junkCellOf, junkHitHp,
+  junkHitLeaves, junkWearHpPerDay,
 } from './junk.js';
 import { scoopArc, type ScoopArc } from './courseLeg.js';
 import { legInstant, type LegBend } from './trip.js';
-import { junkDamageMult, starFieldWearMult } from './passives.js';
+import { starFieldWearMult } from './passives.js';
 import {
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
   segmentCircleSpan, shieldForStarField, type ShieldKind,
@@ -24,6 +26,10 @@ export interface HazardLeg {
   timeScale: number;
   /** Changes of speed on the way, on the same clock as startMs. */
   bends?: readonly LegBend[];
+  /** The ship still stands on the ground. A review then adds the hit of the
+   * take-off. The server charges that hit when the ship leaves the ground,
+   * so a leg in flight never carries this mark. */
+  fromGround?: boolean;
 }
 export interface HazardHull {
   hp: number;
@@ -52,16 +58,18 @@ export interface HazardField extends Point {
 export interface CourseHazard {
   id: string;
   name: string;
-  kind: ShieldKind | 'flare' | 'black_hole' | 'debris' | 'departure' | 'arrival';
+  kind: ShieldKind | 'flare' | 'black_hole' | 'debris' | 'takeoff' | 'arrival';
   atMs: number;
   damageHp: number;
   shielded?: boolean;
+  /** Arrival only: a day in orbit there, and the hit of a landing there.
+   * Neither is part of the cost of the trip. */
   stoppedHpPerDay?: number;
+  landingHp?: number;
 }
 export interface HazardAssessment {
   hp: number;
   sources: CourseHazard[];
-  destroyedAtMs?: number;
 }
 
 const inside = (a: Point, b: Point) =>
@@ -82,19 +90,44 @@ export function debrisPassage(leg: HazardLeg, field: Point): number | null {
   return f === null ? null : Math.max(leg.startMs + 1, Math.ceil(leg.startMs + legClock(leg)(f)));
 }
 
-/** Signed instantaneous HP/day, including any served repair. */
-export function stoppedRate(hp: number, net: number, kinetic: number) {
-  return hp <= HULL_WEAR_FLOOR_HP && net < 0 ? Math.max(net, -Math.max(0, kinetic)) || 0 : net;
+const served = (drive: number, most: number) => Math.min(Math.max(0, drive), most);
+
+/** Signed HP/day to store with a hull. At the floor only debris still wears.
+ * `drive` is the debris wear before its ceiling `most` (junk.ts). */
+export function stoppedRate(hp: number, net: number, drive: number, most: number) {
+  return hp <= HULL_WEAR_FLOOR_HP && net < 0 ? Math.max(net, -served(drive, most)) || 0 : net;
 }
 
-// A field thins by the same fraction every day, so its wear is an
-// exponential with a finite total. The other sources stay linear.
-const THINNING = -Math.log(JUNK_DECAY_KEEP_PER_DAY);
-const ground = (kinetic: number, days: number) => kinetic * -Math.expm1(-THINNING * days) / THINNING;
+/** Signed HP/day to show: the last hull point wears more slowly. */
+export function shownRate(hp: number, net: number, drive: number, most: number) {
+  const rate = stoppedRate(hp, net, drive, most);
+  return hp <= HULL_WEAR_FLOOR_HP && rate < 0 ? rate * JUNK_LAST_POINT_SHARE : rate;
+}
 
-/** Debris HP/day left after some days in an untouched field. */
-export function kineticAfter(kinetic: number, days: number) {
-  return Math.max(0, kinetic) * Math.exp(-THINNING * Math.max(0, days));
+// A field thins by the same fraction every day. Its wear stays at the ceiling
+// until the field is thin enough, then follows an exponential with a finite
+// total. The other sources stay linear.
+const THINNING = -Math.log(JUNK_DECAY_KEEP_PER_DAY);
+const levelDays = (drive: number, most: number) => drive > most ? Math.log(drive / most) / THINNING : 0;
+
+/** Debris wear before its ceiling, left after some days in an untouched field. */
+export function driveAfter(drive: number, days: number) {
+  return Math.max(0, drive) * Math.exp(-THINNING * Math.max(0, days));
+}
+
+/** HP that debris takes over some days. */
+function ground(drive: number, most: number, days: number) {
+  const level = Math.min(days, levelDays(drive, most));
+  return level * most + served(drive, most) * -Math.expm1(-THINNING * (days - level)) / THINNING;
+}
+
+/** Days for debris to take some HP. Null when the field thins out before. */
+function grindDays(drive: number, most: number, hp: number): number | null {
+  if (hp <= 0) return 0;
+  const level = levelDays(drive, most);
+  if (hp <= level * most) return hp / most;
+  const share = (hp - level * most) * THINNING / served(drive, most);
+  return share < 1 ? level - Math.log1p(-share) / THINNING : null;
 }
 
 /** Bisect a monotone crossing. low is before it and high at or after it. */
@@ -108,69 +141,59 @@ function crossing(low: number, high: number, passed: (days: number) => boolean) 
   return high;
 }
 
-/** Days until a losing toll meets the floor, debris included. */
-function floorDays(hp: number, others: number, kinetic: number) {
+/** Days until a hull under debris is on its last point. */
+function floorDays(hp: number, others: number, drive: number, most: number): number | null {
   const room = hp - Math.min(hp, HULL_WEAR_FLOOR_HP);
   if (!(room > 0)) return 0;
-  const alone = room / -others;
-  return kinetic > 0 ? crossing(0, alone, t => ground(kinetic, t) - others * t >= room) : alone;
+  if (!(others < 0)) return grindDays(drive, most, room);
+  return crossing(0, room / -others, t => ground(drive, most, t) - others * t >= room);
 }
 
-/** Net and kinetic are the rates when the interval starts. The net rate is
- * signed and already includes the kinetic part and any workshop repair.
- * Only debris can continue below the toll floor, and only with the mass
- * that is left in the field. */
-export function stoppedHull(hp: number, net: number, kinetic: number, days: number) {
+/** The net rate includes the debris at the start of the interval. No repair
+ * meets debris: a workshop serves ships on the ground, which take none. */
+const beside = (net: number, drive: number, most: number) => Math.min(0, net + served(drive, most));
+
+/** `net` and `drive` are the rates when the interval starts. The net rate is
+ * signed and already includes the debris wear or any workshop repair. Only
+ * debris can go below the floor of the tolls, and there it slows down. */
+export function stoppedHull(hp: number, net: number, drive: number, most: number, days: number) {
   if (days <= 0) return hp;
-  const k = Math.max(0, kinetic), others = net + k;
-  const lost = debrisLossDays(hp, net, k);
+  if (!(drive > 0 && most > 0)) {
+    return net < 0 ? Math.max(Math.min(hp, HULL_WEAR_FLOOR_HP), hp + net * days) : hp + net * days;
+  }
+  const lost = debrisLossDays(hp, net, drive, most);
   if (lost !== null && days >= lost) return 0;
-  if (others >= 0) return hp + others * days - ground(k, days);
-  const atFloor = floorDays(hp, others, k);
-  if (days < atFloor) return hp + others * days - ground(k, days);
-  return Math.max(0, Math.min(hp, HULL_WEAR_FLOOR_HP) - (ground(k, days) - ground(k, atFloor)));
+  const others = beside(net, drive, most);
+  const atFloor = floorDays(hp, others, drive, most);
+  if (atFloor === null || days < atFloor) return hp + others * days - ground(drive, most, days);
+  return Math.max(0, Math.min(hp, HULL_WEAR_FLOOR_HP)
+    - (ground(drive, most, days) - ground(drive, most, atFloor)) * JUNK_LAST_POINT_SHARE);
 }
 
 /** Null when the field thins out before it can take the last hull point.
  * Match stoppedHull on both sides of the end of a temporary pull. */
 export function debrisLossDays(
-  hp: number, net: number, kinetic: number, work?: { days: number; wearPerDay: number },
+  hp: number, net: number, drive: number, most: number, work?: { days: number; wearPerDay: number },
 ): number | null {
+  if (!(net < 0 && drive > 0 && most > 0)) return null;
   if (work && work.days > 0 && work.wearPerDay > 0) {
     const active = net - work.wearPerDay;
-    const during = debrisLossDays(hp, active, kinetic);
+    const during = debrisLossDays(hp, active, drive, most);
     if (during !== null && during <= work.days) return during;
-    const left = kineticAfter(kinetic, work.days);
-    const later = debrisLossDays(stoppedHull(hp, active, kinetic, work.days), net + kinetic - left, left);
+    const left = driveAfter(drive, work.days);
+    const later = debrisLossDays(stoppedHull(hp, active, drive, most, work.days),
+      net + served(drive, most) - served(left, most), left, most);
     return later === null ? null : work.days + later;
   }
-  if (!(net < 0 && kinetic > 0)) return null;
-  const others = net + kinetic;
-  if (others > 0) {
-    // A repair that outlasts the field. The hull is lowest when both match.
-    const lowest = Math.log(kinetic / others) / THINNING;
-    const spent = (t: number) => hp + others * t - ground(kinetic, t) <= 0;
-    return spent(lowest) ? crossing(0, lowest, spent) : null;
-  }
-  const atFloor = others < 0 ? floorDays(hp, others, kinetic) : 0;
-  const due = others < 0 ? Math.min(hp, HULL_WEAR_FLOOR_HP) + ground(kinetic, atFloor) : hp;
-  const share = due * THINNING / kinetic;
-  return share < 1 ? -Math.log1p(-share) / THINNING : null;
-}
-
-/** Days until a repair has filled the hull, while the debris thins out. */
-export function repairedDays(hp: number, maxHp: number, net: number, kinetic: number): number | null {
-  const k = Math.max(0, kinetic), others = net + k;
-  if (!(others > 0) || debrisLossDays(hp, net, k) !== null) return null;
-  if (!k) return Math.max(0, maxHp - hp) / others;
-  const lowest = Math.max(0, Math.log(k / others) / THINNING);
-  return crossing(lowest, Math.max(lowest, (maxHp - hp + k / THINNING) / others),
-    t => hp + others * t - ground(k, t) >= maxHp);
+  const atFloor = floorDays(hp, beside(net, drive, most), drive, most);
+  if (atFloor === null) return null;
+  const last = Math.max(0, Math.min(hp, HULL_WEAR_FLOOR_HP));
+  return grindDays(drive, most, ground(drive, most, atFloor) + last / JUNK_LAST_POINT_SHARE);
 }
 
 /** Price (fromMs, untilMs] on the actual clock. Settle overlapping tolls
- * together up to each impact, so that the floor can never absorb a hit
- * or restore a fraction of hull. Times in the sweep are offsets to retain
+ * together up to each impact, so that the order of the hits is the order
+ * of the flight and no floor restores a fraction of hull. Times in the sweep are offsets to retain
  * precision for small chords far from the epoch. */
 export function assessHazards(
   leg: HazardLeg, hull: HazardHull, bodies: readonly HazardBody[], fields: readonly HazardField[],
@@ -185,7 +208,6 @@ export function assessHazards(
   const immune = hull.maxHp <= 0;
   const dayMs = GAME_DAY_SECONDS * 1000 / timeScale;
   const daily = hull.maxHp * HULL_WEAR_FRACTION_PER_DAY * starFieldWearMult(hull.accessories);
-  const plating = junkDamageMult(hull.accessories);
   const fieldWear = hull.fieldWear ?? 1;
   const weight = (source: CourseHazard) => source.kind === 'flare' || source.kind === 'black_hole' ? 1 : fieldWear;
   type Edge = { offset: number; source: CourseHazard; action: 'start' | 'stop' | 'hit'; impact?: number };
@@ -214,21 +236,29 @@ export function assessHazards(
     if (body.flaring) disc(body, 'flare', HAZARD_RADIUS_PC, body.flareAtMs);
   }
   for (const field of fields) {
-    const departure = inside(start, field);
-    const arrival = inside(end, field);
-    const atMs = arrival ? endMs : departure ? startMs : debrisPassage(leg, field);
-    if (atMs == null || atMs < (field.asOfMs ?? startMs) || atMs - startMs > hi ||
-        (departure ? lo > 0 : atMs - startMs <= lo)) continue;
-    const tons = evalJunkAmount(field.amountT, field.asOfMs ?? startMs, atMs, timeScale);
-    if (tons <= JUNK_FIELD_EPSILON_T) continue;
-    const source: CourseHazard = {
-      id: field.id, name: 'Debris', kind: arrival ? 'arrival' : departure ? 'departure' : 'debris',
-      atMs, damageHp: 0,
+    const massAt = (ms: number) => evalJunkAmount(field.amountT, field.asOfMs ?? startMs, ms, timeScale);
+    const add = (kind: 'takeoff' | 'debris' | 'arrival', ms: number) => {
+      const source: CourseHazard = { id: field.id, name: 'Debris', kind, atMs: ms, damageHp: 0 };
+      result.sources.push(source);
+      return source;
     };
-    result.sources.push(source);
+    const departure = inside(start, field), arrival = inside(end, field);
+    if (departure && leg.fromGround && lo === 0 && isLiveJunk(massAt(startMs))) {
+      const source = add('takeoff', startMs);
+      if (!immune) edges.push({ offset: 0, source, action: 'hit', impact: junkHitHp(massAt(startMs), hull.accessories) });
+    }
+    if (departure && !arrival) continue;
+    const atMs = arrival ? endMs : debrisPassage(leg, field);
+    if (atMs == null || atMs < (field.asOfMs ?? startMs) || atMs - startMs > hi || atMs - startMs <= lo) continue;
+    const tons = massAt(atMs);
+    if (!isLiveJunk(tons)) continue;
+    const source = add(arrival ? 'arrival' : 'debris', atMs);
     if (immune) continue;
-    if (arrival || departure) source.stoppedHpPerDay = junkHazardHpPerDay(tons) * plating;
-    else edges.push({ offset: atMs - startMs, source, action: 'hit', impact: tons * JUNK_IMPACT_HP_PER_T * plating });
+    const hit = junkHitHp(tons, hull.accessories);
+    if (arrival) {
+      source.stoppedHpPerDay = junkWearHpPerDay(tons, hull.accessories);
+      source.landingHp = hit;
+    } else edges.push({ offset: atMs - startMs, source, action: 'hit', impact: hit });
   }
 
   result.sources.sort((a, b) => a.atMs - b.atMs);
@@ -247,12 +277,9 @@ export function assessHazards(
     if (edge.action === 'start') active.add(edge.source);
     else if (edge.action === 'stop') active.delete(edge.source);
     else {
-      edge.source.damageHp = Math.min(result.hp, edge.impact!);
-      result.hp -= edge.source.damageHp;
-      if (result.hp <= 0) {
-        result.destroyedAtMs = edge.source.atMs;
-        break;
-      }
+      const left = junkHitLeaves(result.hp, edge.impact!);
+      edge.source.damageHp = result.hp - left;
+      result.hp = left;
     }
   }
   return result;

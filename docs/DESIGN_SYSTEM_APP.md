@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §6.9 bis | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -284,18 +285,15 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   market."
 - **Junk fields** — ships in space with cargo
   get a Jettison row in the hold section (resource select scoped to the
-  hold + tons + neutral `Dump` button); standing in a junk cell shows an
-  amber field card `Junk field here — X T · hazard −Y HP/day` with a
+  hold + tons + neutral `Dump` button), followed by its review; standing in a
+  junk cell shows an amber line `Junk field here — X T` in Systems with a
   success-green `Collect junk` button when the collector is fitted.
   `Fit junk collector` (Package icon) joins the fitting buttons at dock.
-  Notices distinguish the black-hole sink ("fed to the black hole") from
-  a spreading field. A permanent line under the Jettison row states the
-  founding-world distance. With level-3 coverage the field card and the
-  recovery watch list `Dumped by` with one name per line, or `No recorded
-  dumps`. Without that coverage nothing is shown.
+  The notice after a jettison is `Cargo jettisoned.` Costs to the hull:
+  §14.195.
 - **Harvest attribution (O2.27)** — a star's card lists `Harvesters` as
   `hull · owner` under level-3 coverage, or `No active harvesters`. Defense
-  repeats them in a `Harvest attribution` fold beside `Debris attribution`.
+  repeats them in a `Harvest attribution` fold.
   Neither list is a target control. Neither shows a reserve or a hull
   position. Text wraps anywhere. Labels follow the bridge language.
 - **Workshop repair** — while a docked hull is
@@ -1661,7 +1659,7 @@ One cell per physical vehicle: portrait, name, size, container cost and serial. 
 
 ## 14.87 — Known hazards in a course review
 
-One panel under the flight figures, native disclosure, open by default. The summary gives the total expected loss, each row names one source and its own loss. A turn adds a separate row for the course already flown. Warm border and explicit words when debris could destroy the hull, never color alone. The actions stay visible at the bottom when the sheet scrolls. An empty reading says that nothing is in sight, and a failed debris survey says so instead of showing zero.
+One panel under the flight figures, native disclosure, open by default. The summary gives the total expected loss, each row names one source and its own loss. A turn adds a separate row for the course already flown. Debris rows follow §14.195. The actions stay visible at the bottom when the sheet scrolls. An empty reading says that nothing is in sight, and a failed debris survey says so instead of showing zero.
 
 ## 14.88 — Hold extensions and announced output
 
@@ -1937,7 +1935,7 @@ Every inhabited world shows a small dome where its people live (GAME_BOOK §10).
 - **Selection.** At rest an arc has two faint dashed edges. Selected, the edges are solid amber. A cloud uses the four amber brackets of the other contacts. Any part of an arc answers the pointer. The target radius is never under 22 px.
 - **Crowded view.** At the largest zoom a cloud can stand in front of a world. The pointer then takes whichever centre is nearer, in proportion to its size.
 - **The frame never scrolls.** `.galaxy-scene` uses `overflow: clip`. A mark beyond the edge cannot slide the bridge.
-- **Card.** Family and code, position, fragments, danger, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
+- **Card.** Family and code, position, fragments, the two costs of §14.195, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
 - **Out of range.** No field, no mark, no line in the index.
 
 ## 14.101 — Who follows and who stays (O2.43)
@@ -3488,3 +3486,29 @@ Owner request, 2026-12-28 23:15: search and filter the tree by kind.
   and the chart keeps at least half of the height.
 - The sentence that describes the window (« a deterministic map… ») and the
   tier note of the toolbar leave: they take the room and explain nothing.
+
+## 14.195 — What debris costs a hull (O4.26)
+
+Each screen answers one question and gives one figure for it, in hull points,
+to a hundredth. Below a tenth it keeps two useful digits, so a real cost never
+reads as zero. French writes a decimal comma.
+
+| Place | Question | What it shows |
+|---|---|---|
+| Card of a field | How bad is this field? | `Each passage −1.13 HP`, `Each day there −0.056 HP`, for a hull without plating |
+| Course review, block of the known hazards | What does this trip cost my ship? | One row per crossing and one for the take-off, counted in the total. Then `Landing` and `In orbit`, or `Stopped there` in free space, outside the total |
+| Berth, under Land or Undock | What does this key cost? | `Debris overhead · Landing −1.1 HP`. Only under the key that the ship can press |
+| Systems | What can I collect here? | The tonnage, beside Collect junk. No cost |
+| Hull gauge | How fast does it wear? | The daily rate, all sources together |
+
+- **No danger colour in the review.** A trip cannot lose a hull to debris any
+  more, so the block has no warm border and no warning sentence. One short line
+  says that the costs after the arrival come on top.
+- **Rows that cannot happen are absent.** No landing row toward free space, a
+  poison world, or for a probe. No take-off row for an escort, which is in
+  orbit already. No line under a clear sky.
+- **The lamp asks for a decision.** The amber lamp of a tab and the words
+  `Debris would destroy this hull in 41 days` appear only when the field can
+  outlast the hull. In every other case the gauge alone gives the wear.
+- **Jettison.** The review says that the cargo is lost for good. No distance,
+  no daily limit, no word about a field.

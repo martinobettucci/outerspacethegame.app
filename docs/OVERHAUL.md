@@ -412,8 +412,7 @@ Record actual play separately from test fixtures.
 
 ### O6.16 Recovery drill
 
-Play the approach to a real derelict and to debris from an ordinary cargo
-dump. Track both by name without the test endpoints. Confirm arrival,
+Play the approach to a real derelict and to a debris field. Track both by name without the test endpoints. Confirm arrival,
 the need to remain on station, the fate of the equipment, ownership and
 the cargo after reconnection. Repeat through the backup chart where
 possible. Verify the starting hauler's unmodified supplies, alarm and
@@ -784,7 +783,7 @@ Check the five paths submitted for O6.32 against the integrated game, using the 
 1. Compare starting roles by keyboard, exercise registration and login errors, keep the same sovereign, government, home, picture choice and market channel after a return. A Scientist cannot open a trading place.
 2. Follow the first watch with the keyboard. Cancel placement and then build a telescope. A lens alone does not confer an observation. Verify the lesson, placement and guidance on return.
 3. Examine both supply alarms and a rejected workforce. Change the water assignment without hiding a continuing food drain. Compare the saved shift, reserve policy and balance after login.
-4. Load ore, encounter the cargo, protection and flight limits, travel and jettison part of the hold. Confirm remaining cargo and a surviving declining debris field after another login.
+4. Load ore, encounter the cargo and flight limits, jettison part of the hold above the port and the rest in deep space. Confirm the remaining cargo, and that no debris appears, after another login.
 5. Attempt to programme an unstaffed ship, staff the seat and keep the ship at home. Confirm the saved evasion policy through storage, restoration and a second login.
 
 ## O6.41 · Reproducible player input

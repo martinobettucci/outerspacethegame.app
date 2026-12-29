@@ -46,6 +46,8 @@
 
 ## [Non publié]
 
+- **Des débris qui durent, et qui gênent sans punir (O4.26).** Seuls les combats laissent des débris, et un champ dure des mois. Il coûte quelques points de coque au plus à chaque atterrissage, décollage ou traversée, et presque rien à un vaisseau en orbite ; au sol, rien. La revue du vol annonce ces coûts avant l’ordre. Le fret largué est perdu, sans limite par jour ni zone interdite.
+
 - **Un seul curseur pour les équipes.** Dans chaque bâtiment, glissez ou saisissez le nombre de personnes ; une marque montre la meilleure équipe et un bouton y place le curseur, sans donner l’ordre.
 
 - Les ouvriers ne retardent plus le démarrage d’un chantier, et la reprise après une suspension les ramène (O5.42).

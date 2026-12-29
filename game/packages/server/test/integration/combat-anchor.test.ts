@@ -6,7 +6,7 @@ import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   COMBAT, CREW_OXYGEN_PER_DAY, GEAR, HULLS, MIN_CREW, PROBE, PEOPLE_NEEDS,
-  GAME_DAY_SECONDS, hoverIdleFuelUPerDay, JUNK_DECAY_KEEP_PER_DAY, junkCellOf, junkHazardHpPerDay, probeBuildCost, probeHoverUPerDay,
+  GAME_DAY_SECONDS, hoverIdleFuelUPerDay, JUNK_DECAY_KEEP_PER_DAY, junkCellOf, junkWearDrive, probeBuildCost, probeHoverUPerDay,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { combatBoard } from '../../src/services/combatIntel.js';
@@ -230,7 +230,7 @@ describe('O4 · exposed tanker lines', () => {
     // The destroyed tanker and the stationary receiver share one debris
     // cell. Charge only the time between salvos, with no crossing hit.
     const mass = Object.values(probeBuildCost(3)).reduce((sum, tons) => sum + tons, 0);
-    const rate = junkHazardHpPerDay(mass * COMBAT.salvageFraction);
+    const rate = junkWearDrive(mass * COMBAT.salvageFraction);
     const reply = await s.nextRound(receiver);
     expect(await stores(s, gunner)).toBeUndefined();
     const afterReturnFire = await stores(s, receiver);

@@ -33,7 +33,7 @@ const flying = { ...hull, contacts,bodyId:enemy,manifest,descent:descentPlan(0,f
 const approach = { ...port, status:'hovering',bodyId:enemy };
 const board: CombatBoard = { ...clock, ships:[port,guard],targets:[{...clock,x:4,y:3,id:enemy,
   name:'Rysh',ownerName:'Other',raidLock:null,occupyLock:null}], operations:[],contacts:[],worlds:[],
-  militaryAuthority:true,shieldUntil:0,shieldVoided:false,receivedToday:0,primary:null,dumping:[],harvesting:[] };
+  militaryAuthority:true,shieldUntil:0,shieldVoided:false,receivedToday:0,primary:null,harvesting:[] };
 const desk: GroundDesk = { ...clock,carriers:[hull],worlds:[local],operations:[] };
 const front: GroundReading = { id:'assault-id',bodyId:enemy,name:'Rysh',version:7,phase:'fighting',
   side:'attack',hour:3,nextAt:2000,roll:party,lost:emptyParty(),priority:[],actorId:actor,

@@ -27,7 +27,7 @@ export type ProbePicture = Plot & { id: string; name: string | null } & (
   | { kind: 'wreck'; category: string; size: string | null }
   | { kind: 'gate'; status: string; restricted: boolean; admitted: boolean;
       tollResource: string | null; tollAmount: number; completesAt: string | null }
-  | { kind: 'debris'; amountT: number; dumpers?: string[] }
+  | { kind: 'debris'; amountT: number }
 );
 
 export type ProbeEntry = ProbePicture & {

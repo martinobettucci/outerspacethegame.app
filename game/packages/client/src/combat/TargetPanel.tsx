@@ -291,9 +291,5 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
         </Readout>
       ))}
     </details>}
-    {board.dumping.length > 0 && <details className="def-fold" onToggle={revealAttribution}>
-      <summary>{copy.dump} · {board.dumping.length}</summary>
-      {board.dumping.map((field,i) => <Readout key={i} label={field.ownerName}>{format.position(field)}</Readout>)}
-    </details>}
   </section>;
 }

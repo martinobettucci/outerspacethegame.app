@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 */
@@ -37,7 +38,7 @@ import {
   harvestHullDamagePerDay,
   stoppedRate,
   HULLS,
-  hullWearPerDay, kineticAfter, repairedDays, stoppedHull,
+  hullWearPerDay, driveAfter, junkWearMost, stoppedHull,
   shieldForClimate,
   SURVIVAL_ALARM_FRACTION,
   hoverIdleFuelUPerDay,
@@ -488,8 +489,9 @@ export function shipMaxHp(ship: ShipRow): number {
   );
 }
 
-/** A kinetic component can keep damaging a hull below the wear floor. The
- * net and kinetic rates are those of nowMs, after the field has thinned. */
+/** Debris can keep wearing a hull below the wear floor. `kinetic` is that wear
+ * before its ceiling (junk.ts). `net` includes the wear under the ceiling. Both
+ * are the rates of nowMs, after the field has thinned. */
 export function evalShipHull(
   ship: ShipRow,
   nowMs: number,
@@ -501,10 +503,11 @@ export function evalShipHull(
   let hp = Math.min(maxHp, Math.max(0, Number(ship.hull_hp ?? maxHp)));
   let net = Number(ship.hull_wear_hp_per_day ?? 0);
   let kinetic = Number(ship.hull_kinetic_hp_per_day ?? 0);
+  const most = junkWearMost(ship.accessories ?? []);
   const pass = (days: number, extra = 0) => {
-    hp = stoppedHull(hp, net - extra, kinetic, days);
-    const left = kineticAfter(kinetic, days);
-    net += kinetic - left;
+    hp = stoppedHull(hp, net - extra, kinetic, most, days);
+    const left = driveAfter(kinetic, days);
+    net += Math.min(kinetic, most) - Math.min(left, most);
     kinetic = left;
   };
   // Stop the gross component even when a read or a departure overtakes
@@ -602,9 +605,10 @@ export async function rebaseShipHull(
   const previous = until != null ? Number(ship.hull_repair_hp_per_day ?? 0) : 0;
   const served = ship.status === 'docked' && (until == null || until > nowMs)
     ? Math.max(0, opts.repairHpPerDay ?? previous) : 0;
-  const repair = full ? Math.min(served, wearPerDay + kinetic) : served;
-  const net = repair - wearPerDay - kinetic;
-  const rate = stoppedRate(hp, net, kinetic);
+  const repair = full ? Math.min(served, wearPerDay) : served;
+  const most = junkWearMost(ship.accessories ?? []);
+  const net = repair - wearPerDay - Math.min(kinetic, most);
+  const rate = stoppedRate(hp, net, kinetic, most);
   await client.query(
     `UPDATE ships SET hull_hp = $2, hull_wear_hp_per_day = $3,
         hull_as_of = to_timestamp($4 / 1000.0), hull_kinetic_hp_per_day = $5, hull_repair_hp_per_day = $6,
@@ -621,10 +625,8 @@ export async function rebaseShipHull(
     [ship.id],
   );
   if (repair > 0 && !full) {
-    // A workshop can also win later, when enough of the field is gone.
-    const days = repairedDays(hp, maxHp, rate, kinetic);
     const at = Math.min(until ?? Infinity,
-      days === null ? Infinity : nowMs + gameDaysToRealMs(days, config.TIME_SCALE) + 2);
+      rate > 0 ? nowMs + gameDaysToRealMs((maxHp - hp) / rate, config.TIME_SCALE) + 2 : Infinity);
     if (at < 8_640_000_000_000_000) {
       await enqueue(client, 'hull_repaired', crossingTime(at, nowMs), {
         shipId: ship.id,

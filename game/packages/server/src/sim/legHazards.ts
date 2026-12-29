@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -6,8 +7,7 @@
 import type pg from 'pg';
 import { assessHazards, engineTravel, HAZARD_RADIUS_PC, starFieldRadiusPc, type HazardField, type HazardLeg } from '@atg/shared';
 import { config } from '../config.js';
-import { reportCombat } from '../services/combatReports.js';
-import { destroyShip } from '../services/combatDamage.js';
+import { reportHit } from './debrisHit.js';
 import { shipPosition } from '../services/ships.js';
 import { formation, onStationHp } from './convoy.js';
 import { evalShipHull, type ShipRow } from './shipDrain.js';
@@ -31,7 +31,7 @@ export function hazardHull(ship: ShipRow, hp: number, maxHp: number) {
   };
 }
 
-/** A dump or a scoop may overtake a pending impact. Keep the last reading
+/** A battle or a harvest may overtake a pending impact. Keep the last reading
  * from BEFORE passage on that event, even if the field is later removed.
  * No global history is needed and later changes cannot rewrite it. */
 export async function preservePassages(c: pg.PoolClient, row: pg.QueryResultRow, nowMs: number) {
@@ -44,7 +44,7 @@ export async function preservePassages(c: pg.PoolClient, row: pg.QueryResultRow,
 /** Settle (fromMs,toMs] before changing the locked route. The paid-through
  * cursor survives a combat HP write, retries and late watches. A turn must
  * pass the original leg, not a shortened destination. Returns remaining HP
- * and persists it in this transaction. Zero means loss for a mortal hull. */
+ * and persists it in this transaction. No crossing finishes a hull. */
 export async function chargeLeg(
   c: pg.PoolClient, ship: ShipRow, fromMs: number, toMs: number,
 ): Promise<number> {
@@ -79,24 +79,15 @@ export async function chargeLeg(
   for (const { id, paid } of rows) if (paid) fields.delete(id);
 
   const result = assessHazards(leg, hazardHull(ship, hp, maxHp), bodies, [...fields.values()], from, to);
-  const at = result.destroyedAtMs ?? to;
   if (ship.crusader_infra && !ship.follow_ship_id) {
     for (const guest of await formation(c, ship)) {
-      if (guest.status === 'hovering') await onStationHp(c, guest, ship, at, position(at), from);
+      if (guest.status === 'hovering') await onStationHp(c, guest, ship, to, position(to), from);
     }
   }
   for (const source of result.sources) {
-    if (source.kind !== 'debris' || !source.damageHp) continue;
-    await reportCombat(c, [ship.owner_id], {
-      incident: ship.id, when: source.atMs, kind: 'hazard', title: `Debris crossing · ${ship.name}`,
-      detail: `${source.damageHp.toFixed(1)} HP lost.${source.atMs === result.destroyedAtMs ? ' The hull broke apart.' : ''}`,
-    });
+    if (source.kind === 'debris') await reportHit(c, ship, 'crossing', source.damageHp, source.atMs);
   }
-  if (result.destroyedAtMs !== undefined) {
-    await destroyShip(c, ship, position(at), at);
-    return 0;
-  }
-  const instant = new Date(at);
+  const instant = new Date(to);
   await c.query('UPDATE ships SET hull_hp=$2,hull_as_of=$3,hazard_as_of=$3 WHERE id=$1',
     [ship.id, result.hp, instant]);
   Object.assign(ship, { hull_hp: result.hp, hull_as_of: instant, hazard_as_of: instant });
