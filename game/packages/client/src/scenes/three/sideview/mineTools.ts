@@ -14,19 +14,19 @@ export function drilling(since: number, rest: number) {
   return { on, yaw: 0.07 * Math.sin(t * 0.52) * on, pitch: 0.05 * Math.sin(t * 0.83) * on, push: 0.05 * on * (0.5 - 0.5 * Math.cos(t * 1.4)) };
 }
 /** A long drill on a stand. It stays there when its worker leaves. */
-export function drill(m: Matter, root: T.Group, heard: Chorus, id: string, post: Post): Tool {
+export function drill(m: Matter, root: T.Group, heard: Chorus, id: string, post: Post, name = 'Drill', color: number = hue.hazard): Tool {
   const { face } = post, { ahead, height, back, tip } = DRILL, k = new Kit(), bit = new Kit();
   k.part('handle', () => { k.rod('steel', 0x9aa3a6, [0, 0, -back], [0, 0, -0.16], 0.019, 0.019, 9); });
   k.part('drill body', () => {
     k.rod('machine', 0x4b5458, [0, 0, -0.17], [0, 0, 0.34], 0.055, 0.06, 14);
-    k.rod('paint', hue.hazard, [0, 0, 0.1], [0, 0, 0.26], 0.064, 0.064, 14);
+    k.rod('paint', color, [0, 0, 0.1], [0, 0, 0.26], 0.064, 0.064, 14);
     k.box('steel', hue.dark, [0, -0.03, 0], [0.13, 0.06, 0.1]);
   });
   bit.part('drill bit', () => {
     bit.rod('steel', 0xb9c1c3, [0, 0, 0.35], [0, 0, tip - 0.12], 0.024, 0.024, 6);
     bit.rod('steel', 0x6c7478, [0, 0, tip - 0.12], [0, 0, tip], 0.05, 0.034, 6);
   });
-  const tool = shadeless(m.mesh(k, 'Drill')), turn = shadeless(m.mesh(bit, 'Drill bit')), at = placeOf(post, ASIDE, height, ahead);
+  const tool = shadeless(m.mesh(k, name)), turn = shadeless(m.mesh(bit, name + ' bit')), at = placeOf(post, ASIDE, height, ahead);
   tool.add(turn);
   tool.rotation.order = 'YXZ';
   tool.position.set(...at);

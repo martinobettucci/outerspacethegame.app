@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
@@ -267,6 +268,12 @@ export class Traffic {
     });
     if (clear) { p.clock += dt; p.waited = 0; this.show(p, next, next.x, next.z, dt); } else { p.waited += dt; this.show(p, now, p.x, p.z, dt); }
   }
+  /** A machine that was on its way stands at the end of it. */
+  private park(on: boolean) {
+    let moved = false;
+    for (const m of this.machines) if (on && m.moving) { while (m.way.at(m.clock).moving) m.clock += 0.25; Object.assign(m, m.way.at(m.clock)); moved = true; }
+    return moved;
+  }
   /** Everybody where the rest or the work has them, without a step. */
   private put(on: boolean) {
     let moved = false;
@@ -282,7 +289,7 @@ export class Traffic {
         const b = p.beat = p.round.at(p.clock);
         Object.assign(p, b, { turns: false, settle: 0 });
       }
-      return moved;
+      return this.park(on) || moved;
     }
     const at = (p: Mind) => { Object.assign(p, p.beat, { ox: 0, oz: 0, deed: p.beat.moving ? 'walk' : p.beat.deed }); moved = true; };
     for (const p of this.people) {
@@ -291,7 +298,7 @@ export class Traffic {
       if (on && !(p.away && Math.hypot(p.x - x, p.z - z) < 1e-6 && !p.beat.moving)) { this.follow(p, [{ x, z, y: home.y, face, rest: AGES }], true); p.goes = !up; at(p); }
       else if (!on && p.away) { this.follow(p, null, false); at(p); }
     }
-    for (const m of this.machines) if (on && m.moving) { while (m.way.at(m.clock).moving) m.clock += 0.25; Object.assign(m, m.way.at(m.clock)); moved = true; }
+    moved = this.park(on) || moved;
     // Whoever comes back next to somebody steps aside before they are seen.
     if (!on && moved) for (let i = 0; i < 5 / STEP; i++) this.step(STEP);
     return moved;

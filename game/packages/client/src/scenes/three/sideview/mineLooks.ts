@@ -107,6 +107,14 @@ export function container(k: Kit, r: ResourceId, on: number) {
   });
 }
 
+/** A wall with a thick yellow window, between people and what must not come near them. */
+export function shield(k: Kit, x: number, z: number) {
+  k.box('machine', 0x6a7168, [x, 0.5, z], [2.5, 0.84, 0.12]); k.box('machine', 0x6a7168, [x, 2.42, z], [2.5, 0.36, 0.12]);
+  for (const s of [-1, 1]) { k.box('machine', 0x6a7168, [x + s * 1.02, 1.8, z], [0.46, 0.9, 0.12]); k.box('steel', 0x4b524c, [x + s * 1.3, 1.3, z], [0.12, 2.6, 0.16]); }
+  k.box('glass', 0xdfe59a, [x, 1.8, z], [1.6, 0.9, 0.08], { bevel: 0 });
+  for (let i = 0; i < 8; i++) k.box('paint', i % 2 ? hue.dark : hue.hazard, [x - 1.05 + i * 0.3, 0.86, z + 0.065], [0.3, 0.1, 0.012], { bevel: 0 });
+}
+
 /** What handles this resource safely, along the faces of one gallery whose floor is at 0. */
 export function care(k: Kit, r: ResourceId, on: number) {
   const { vein } = lookOf(r), [a, , b] = FACES, between = [PROPS[1], PROPS[2]];
@@ -133,12 +141,7 @@ export function care(k: Kit, r: ResourceId, on: number) {
         k.box('machine', 0xc79a3a, [at, 1.5, -5.86], [0.1, 0.24, 0.12]); lamp(k, hue.warm, 3 * on, [at, 1.54, -5.79], [0.04, 0.04, 0.01]);
       }
     } else if (r === 'uranium') {
-      for (const x of FACES) {
-        k.box('machine', 0x6a7168, [x, 0.5, -5.62], [2.5, 0.84, 0.12]); k.box('machine', 0x6a7168, [x, 2.42, -5.62], [2.5, 0.36, 0.12]);
-        for (const s of [-1, 1]) { k.box('machine', 0x6a7168, [x + s * 1.02, 1.8, -5.62], [0.46, 0.9, 0.12]); k.box('steel', 0x4b524c, [x + s * 1.3, 1.3, -5.62], [0.12, 2.6, 0.16]); }
-        k.box('glass', 0xdfe59a, [x, 1.8, -5.62], [1.6, 0.9, 0.08], { bevel: 0 });
-        for (let i = 0; i < 8; i++) k.box('paint', i % 2 ? hue.dark : hue.hazard, [x - 1.05 + i * 0.3, 0.86, -5.555], [0.3, 0.1, 0.012], { bevel: 0 });
-      }
+      for (const x of FACES) shield(k, x, -5.62);
     } else if (r === 'aluminium') {
       k.girder('paint', hue.hazard, [a - 1.8, 2.96, -5.5], [b + 1.8, 2.96, -5.5], 0.2, 0.14);
       for (const x of between) {

@@ -13880,3 +13880,39 @@ way. The places, the marks, the sky, the facts, the words, types, build and the
 three unit suites pass. The database test, the played visit, the true pictures and
 the sound stay to be run.
 
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
+
+## 2026-12-29 — Inside the smelter: the choices (O1.59)
+
+**Question.** One building has two jobs. It casts one of two steels, or it burns a
+stock and casts nothing. How does one room show both, and stay the building that
+one sees on the colony?
+
+**Decisions.**
+
+- *The furnace is the middle of the first picture.* It is what the colony shows.
+  The hall is a cut hall like the farm, and not a headframe over a pit: nothing of
+  a smelter is under the ground.
+- *One line for each level*, with its own ladle on a car. One ladle that serves
+  three lines in turn would leave each of them idle most of the time. A ladle that
+  hangs from a crane would pass a load over people.
+- *The metal runs along the back in a raised channel.* It goes down all the way, so
+  it needs no pump, and people stay in front of it.
+- *The burner is always there*, shut when idle. A machine that appears with an
+  order would break the rule that nothing appears. It is a key only while it
+  burns: the panel has nothing to open for it otherwise.
+- *What burns travels in sealed drums*, of the colour of the good. A gas, a food or
+  a steel may burn: loose lumps would be false for most of them.
+- *The first vessel keeps its place in the three jobs*, so the eye learns one spot
+  for what goes in.
+- *The steel leaves by a tug that comes back empty.* A cart that shuttles with the
+  same load tells nothing.
+- *The check of the volumes follows each mould, cast, drum and bundle.* They are
+  drawn many at a time, and the check used to pass over them: a hood lowered into
+  the moulds on purpose stayed unseen. Followed one by one, they showed moulds in
+  the walls of their box, a slab in the floor of its mould, drums through their
+  feeding head and casts of two lines on the same place of the rollers. All are
+  corrected. The same pieces of the mine and of the other rooms are not followed.
+- *No accessory in the room.* The mission asks for those that are mounted. Gear is
+  mounted on hulls only, so there is nothing true to show.

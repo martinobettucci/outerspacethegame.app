@@ -8,7 +8,7 @@ import { hue, lamp } from './machines';
 import type { Matter } from './matter';
 
 /** Enamel of the shell and the lit colour behind the gauge. */
-function colours(id: ResourceId): [number, number] {
+export function colours(id: ResourceId): [number, number] {
   if (id === 'water' || id === 'heavy_water') return [0x217087, 0x54defa];
   if (id === 'hydrogen' || id === 'oxygen' || id === 'deuterium') return [0x90a7ad, 0x83cfff];
   if (id.startsWith('fuel_')) return [0x924022, 0xff9a32];

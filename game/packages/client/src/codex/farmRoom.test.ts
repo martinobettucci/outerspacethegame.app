@@ -8,7 +8,7 @@ import { codexEn } from './strings';
 import { codexFr } from './stringsFr';
 
 describe.each([['en', codexEn, /farm/i], ['fr', codexFr, /ferme/i]] as const)('the farm on the page of the interiors in %s', (lang, book, farm) => {
-  const page = (days: number) => book.buildings.interior(MAX_ROOM_CREW, days, HOME_RESIDENTS, HOME_CREW, 3).split('\n\n');
+  const page = (days: number) => book.buildings.interior(MAX_ROOM_CREW, days, HOME_RESIDENTS, HOME_CREW, 3, 3).split('\n\n');
   const about = (days = FEED_DAYS) => { const all = page(days), at = all.findIndex((p, i) => i > 0 && farm.test(p)); return all.slice(at, at + 2).join(' '); };
   it('is named among the buildings with a way in', () => { expect(page(FEED_DAYS)[0]).toMatch(farm); });
   it('names each food as the panel does', () => {
