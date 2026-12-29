@@ -4207,7 +4207,7 @@ sideways, in both languages, against the tables above.
 
 ### 14.204 · Each fact once: ships, orders and meetings (O1.115)
 
-> @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/MANUAL_PLAN.md §10.182
+> @spec docs/BACKLOG.md#O1-115 | docs/BACKLOG.md#O1-116 | docs/DAT.md §14.196 | docs/MANUAL_PLAN.md §10.182
 
 §14.190 holds on the ship, order and meeting screens. A warning, a refusal, a
 cost and an accessible name are never removed.
@@ -4227,6 +4227,9 @@ cost and an accessible name are never removed.
 | A ship held while an item is fitted | The line that says it stays held, suspension included |
 | Specialities of the character just opened | The reveal card. The roster gives them once the card leaves |
 | A world that cannot recruit | The world choice: listed, disabled, with its reason. The desk opens on another one |
+| Radar range of the ship, probe or world on screen (O1.116) | Beside the key that frames it. The watch below keeps its switch, and « Watch paused ». The Radar desk gives the range of each instrument |
+| A date of a rendezvous (O1.116) | One line while the game and the real clock read the same, two named lines when they differ |
+| A mine that becomes generic (O1.116) | The title says it is permanent. One sentence says that the mine can be dismantled but not changed back, and that the deposits stay. The table compares today and after, and the list names the twelve materials. What a generic mine does stays in the panel before the review |
 
 A review keeps what changes and what is paid, the savings sentence of a crew
 (§14.158, §14.198) included: the panel it comes from does not show it.

@@ -243,7 +243,9 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(button('Confirm establishment')).toHaveCount(0);
   await button('Colonize', settlers).click();
   await confirmSpend(page);
-  await expect(settlers).toContainText('Establishing colony');
+  // The head of the panel counts the days, and nothing repeats them below.
+  await expect(ship.getByRole('timer')).toHaveCount(1);
+  await expect(ship.getByRole('timer', { name: /^Colony establishment/ })).toBeVisible();
   await shot('15-establishing');
   const colony = button(new RegExp(planet, 'i'), nav);
   await expect(colony).toBeVisible({ timeout: 140000 });

@@ -1620,4 +1620,5 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.204. The Codex names a figure where the screen
 now shows it. In the recruitment passage, both languages, the reasons of a
 closed pod include a world under seal: it stands greyed in the world choice,
 with what to do, pick another world. The other chapters already describe the
-places that keep each fact.
+places that keep each fact. The second pass (O1.116) removes repetitions only:
+no passage of the Codex describes them, so none changes.
