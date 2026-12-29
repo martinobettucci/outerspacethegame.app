@@ -143,7 +143,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       // A shipyard changes its engines with a crew.
       await open(/shipyard L1|chantier naval N1/i);
       await openBlock(panel, 'change', press);
-      const engines = panel.getByLabel(say('Engine fitted here', 'Moteur monté ici'), { exact: true });
+      const engines = panel.getByLabel(say('Engine fitted here', 'Moteur monté ici'));
       await wheelTo(engines);
       const fitted = await engines.inputValue();
       await pickOption(engines, fitted === 'gas' ? 'hot' : 'gas');

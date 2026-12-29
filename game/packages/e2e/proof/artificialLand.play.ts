@@ -12,7 +12,7 @@ import { plan } from './phoneReadings';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
 import { tabTo } from './tabTo';
 import { wheelTo } from './wheelTo';
-import { openBlock } from '../tests/panelBlocks';
+import { blockOf, openBlock } from '../tests/panelBlocks';
 
 const expect = assertion.configure({ timeout: 25_000 });
 const FOREIGN = 'obs_station';
@@ -169,7 +169,7 @@ for (const [view, options] of VIEWS) for (const lang of LANGUAGES) {
       await photo('10-dark-station', panel);
       await press(button(panel, say('Show the artificial land', 'Montrer la terre artificielle')));
       await openBlock(panel, 'land', press);
-      await press(desk.locator('[data-help="land"]'));
+      await press(blockOf(panel, 'land').locator('[data-help="land"]'));
       await expect(page.locator('[data-passage="land"]')).toBeVisible();
       await photo('11-guide');
       expect(errors).toEqual([]);
