@@ -38,10 +38,6 @@
 > It covers the icon-first command deck (§5.1), the surfaces of §5 and the 3D
 > client (§14). A change follows the same loop: specify, build, observe, amend.
 
-The sheet speaks plainly: « What it does », « Government » (« Any » when none is asked),
-« Requires », « Leads to », and the key « Unlock ». « Highest level here » is shown for a
-building only, since nothing else has levels.
-
 ## 1. Art direction
 
 **A live-action space opera seen on a 1990s tube set (§14.1).** Its dark base is
@@ -3610,3 +3606,7 @@ Owner request, 2026-12-28: search and filter the tree by kind.
 - In the file, the state is written once: the key at its foot carries the word,
   and the line above, beside the glyph of the state, only says why. The climate
   limit of a programme follows the same rule.
+
+The sheet speaks plainly: « What it does », « Government » (« Any » when none is asked),
+« Requires », « Leads to », and the key « Unlock ». « Highest level here » is shown for a
+building only, since nothing else has levels.
