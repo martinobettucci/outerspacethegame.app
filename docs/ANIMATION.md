@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -229,6 +230,8 @@ O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.1
 **In the mine (O1.59).** The bit of the drill stays on the rock and the body leans on it. The cage moves only with its rider behind closed gates. On a stop each floor waits under its own lamp. People finish the round that they are in without resting, then take a way of their own that crosses nobody, and come back along it.
 
 **In the smelter (O1.59).** Metal always falls on something: a spout runs only over a ladle that stands under it, a ladle tilts only over its tundish, and the moulds move only between two pours. The skip tips over the throat before the bell opens, and goes down empty. The tug takes a bundle that is there, goes out by the gate and comes back empty. Nobody walks under the skip or a ladle. On a stop the pour under way ends, then the metal cools where it is and each one goes to the lamp of their own place. During a burn sealed drums ride the belt into the burner and all the rest stands still.
+
+**In the crystal extractor (O1.59).** The hands stay on the grips of a sight and turn with it, and the visor on its stand is between the face and the beam. A beam opens once in a stroke, only on its line, and is closed before the arm leaves. A stop closes the beams first, then the arms stand aside. A piece in the air lands as fast as anything falls, whatever the pace, so nothing hangs.
 
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 

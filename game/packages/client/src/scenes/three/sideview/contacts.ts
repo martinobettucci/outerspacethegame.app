@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
@@ -46,6 +47,11 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['gas line', 'seam', 12, 'the pipe of a well goes into the rock'],
   ['gallery lamp', 'set', 4, 'the lamps hang from the sets'],
   ['burning lens', 'desk', 8, 'a lit lens closes round its lamp'],
+  ['burning lens', 'lamp column', 8, 'a lit lens closes round its lamp'],
+  ['*link turret', '*link upper', 11, 'an arm turns on the pin of its shoulder'],
+  ['*link upper', '*link fore', 7, 'an arm turns on the pin of its elbow'],
+  ['*link fore', '*link head', 7, 'an arm turns on the pin of its wrist'],
+  ['*coolant', 'coolant tank', 80, 'the coolant fills its tank'],
   // Somebody lies or sits there: soft under them.
   ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
   ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],

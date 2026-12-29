@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
@@ -275,6 +276,8 @@ export const CODEX_FACTS = {
   mineGalleries: BUILDINGS.mine.batchesPerDayByLevel!.length,
   /** One casting line for each level (O1.59). */
   castingLines: BUILDINGS.smelter.batchesPerDayByLevel!.length,
+  /** One arm for each level (O1.59). */
+  extractorArms: BUILDINGS.crystal_extractor.batchesPerDayByLevel!.length,
   workedSeam: BUILDINGS.mine.batchesPerDayByLevel![GENERIC_MINE.level - 1]!,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,
