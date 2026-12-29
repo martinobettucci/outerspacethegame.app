@@ -30,7 +30,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/refinery-room-u/MISSION.md` | `refinery-room` (O1.59, huitième salle : la raffinerie, ses quatre cristaux et son établi) ; 3D et composition, donc Opus ; base e4526a8b (ferme et mine comprises) | en cours |
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-once-u/MISSION.md` | `gm-once` (O1.116, points 7 à 10 : informations écrites deux fois) ; retouches dictées ; base 3e1eb39a de repo2 | livrée, retouchée, visites en cours avant publication |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/extractor-room-u/MISSION.md` | `extractor-room` (O1.59, neuvième salle : l’extracteur de cristaux) ; 3D et composition, donc Opus ; base 5f7542b4 | en cours |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-sky-facts-u/MISSION.md` | `gm-sky-facts` (O1.59, faits de la station d’observation, du télescope, du champ de sondes et du chantier naval) ; lecture seule | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -348,6 +347,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 29/12 | `farm-room` (O1.59) | Opus 5.6 | forfait Claude | 150 min, coupures comprises | 0 $ | acceptée : aucune retouche d’image, un essai joué à corriger |
 | 29/12 | `gm-crew-words` (O1.116, points 5 et 6) | Gemini Flash Lite | OpenCode, gratuit | 12 min (dont pauses de quota) | 0 $ | retouchée : un mot français dans le texte anglais, trois contrôles d’un essai retirés puis remis |
 | 29/12 | `one-fact-ships` (O1.115) | Sonnet | forfait Claude | — | 0 $ | acceptée ; trois parcours périmés remis à jour à l’intégration |
+| 29/12 | `gm-sky-facts` (O1.59, station d’observation, télescope, plateforme de sondes, chantier naval) | Gemini Flash Lite | gratuit | 13 min | 0 $ | acceptée comme point de départ ; couleurs des modèles et effets de niveau sans source, à vérifier dans chaque mission de salle |
 
 ## Preuves du coordinateur
 
