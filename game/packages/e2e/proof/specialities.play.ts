@@ -69,7 +69,11 @@ test('Read the cards, open a pod, seat an engineer and find the figure in the bu
   await b.shot('3-codex');
   await page.keyboard.press('Escape');
   await expect(book).toHaveCount(0);
-  // The newcomer joins the list with the words of the reveal.
+  // Back on the desk the reveal is gone: the card now bears its words.
+  await b.press(b.button(t('Trading', 'Échanges')));
+  await expect(recruit).toHaveCount(0);
+  await b.press(b.button(t('Recruitment', 'Recrutement')));
+  await expect(roster.first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.roster-card').filter({ hasText: promised }).last()).toBeAttached();
   await roll(page.locator('.roster-card').nth(5));
   await b.shot('4-roster');
