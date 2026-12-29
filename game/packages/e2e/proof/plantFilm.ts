@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
@@ -161,7 +163,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
 /** One isolated stereo capture, one time reference and one synchronised
  * movie per title. Keep all measurements alongside the original take. */
 export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'factories'
-  | 'mine-room' | 'farm-room' | 'refinery-room', size: string, lang: Lang,
+  | 'mine-room' | 'farm-room' | 'refinery-room' | 'smelter-room', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {
   const folder = info.outputPath(name);
   await studio(folder, async (page, capture) => {

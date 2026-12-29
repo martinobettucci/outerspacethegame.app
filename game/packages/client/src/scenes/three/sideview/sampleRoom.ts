@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
@@ -38,6 +39,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   }
   if (key === 'waterworks') return sampleWater(level, fill, { id, active, workforce });
   if (key === 'mine') return sampleMine(level, fill, { id, active, workforce });
+  if (key === 'smelter') return sampleSmelter(level, fill, { id, active, workforce });
   if (key === 'farm') return sampleFarm(level, fill, { id, active, workforce });
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
@@ -121,6 +123,26 @@ export function sampleMine(level: number, pace: number, { id = 'a', active = tru
     planet: {
       buildings: [building], stock: Object.fromEntries(goods.map((r, i) => [r, { amount: goods.length > 1 ? 20 + i * 12 : stock, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 500, storagePooledT: 0,
       deposits: goods.length > 1 ? [] : [{ resource: goods[0], remainingT: 5000 * left, initialT: 5000, ratePerDay: 10, dryAt: null }],
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A smelter at a pace, its stores half full. `job` is a steel, or the stock that burns in its place: `burns` says that a steel burns too. */
+export function sampleSmelter(level: number, pace: number, { id = 'a', active = true, workforce = 100, job = 'steel_l', burns = job !== 'steel_l' && job !== 'steel_h', fuel = 'fuel_cold', stock = {}, patch = {}, planet = {}, order = {} }: {
+  id?: string; active?: boolean; workforce?: number; job?: ResourceId; burns?: boolean; fuel?: ResourceId; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object; order?: object;
+} = {}): RoomPlan {
+  const building = {
+    id, key: 'smelter', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe: burns ? 'steel_l' : job, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...(burns ? { burn: { pace } } : {}), ...patch,
+  } as RoomState['building'];
+  const held = { ore: 90 * level, carbon: 45 * level, uranium: 40 * level, steel_l: 180, steel_h: 120, [fuel]: 30 * level, ...(burns ? { [job]: 160 * level } : {}), ...stock };
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      orders: burns ? [{ id: 'burn-1', kind: 'burn', state: 'running', subject: { hostId: id, name: job }, price: { [job]: 100, [fuel]: 10 }, waitingFor: [], ...order }] : [],
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
     } as unknown as RoomState['planet'],
   });

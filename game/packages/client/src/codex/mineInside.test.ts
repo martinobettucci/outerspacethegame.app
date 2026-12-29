@@ -8,7 +8,7 @@ import { codexEn } from './strings';
 import { codexFr } from './stringsFr';
 
 describe.each([['en', codexEn], ['fr', codexFr]] as const)('the passage on the inside of a mine in %s', (lang, book) => {
-  const page = (galleries: number) => book.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, HOME_RESIDENTS, HOME_CREW, galleries).split('\n\n');
+  const page = (galleries: number) => book.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, HOME_RESIDENTS, HOME_CREW, galleries, 3).split('\n\n');
   const start = lang === 'fr' ? 'La mine montre' : 'The mine shows', from = (galleries: number) => { const all = page(galleries), i = all.findIndex((p) => p.startsWith(start)); return all.slice(i, i + 2).join(' '); };
 
   it('takes the number of galleries from the levels of the building', () => {

@@ -27,7 +27,7 @@ export interface Vessel {
 }
 const tanks: ReadonlySet<ResourceId> = new Set(['water', 'heavy_water', 'hydrogen', 'oxygen', 'deuterium', 'fuel_cold', 'fuel_hot', 'fuel_gas']);
 const silos: ReadonlySet<ResourceId> = new Set(['ore', 'carbon', 'silicon', 'sulfur', 'phosphor', 'food_1']);
-const shape = (resource: ResourceId) => tanks.has(resource) ? 'tank' : silos.has(resource) ? 'silo' : 'bin';
+export const shape = (resource: ResourceId) => tanks.has(resource) ? 'tank' : silos.has(resource) ? 'silo' : 'bin';
 const main: ResourceId[] = ['ore', 'water', 'food_1', 'steel_l', 'fuel_cells', 'hydrogen', 'oxygen'];
 // Low transfer bins, insulated stores in the middle, light and volatile materials above.
 const cells: ResourceId[][] = [

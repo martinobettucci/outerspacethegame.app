@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
@@ -23,7 +24,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm and a refinery to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery and a smelter to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -54,6 +55,9 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     await pool.query("UPDATE buildings SET recipe='cells_from_temperate',run_pct=0,workforce=0 WHERE id=$1", [refinery]);
     await pool.query("INSERT INTO events(due_at,kind,payload) VALUES (now() + interval '900 days','item_fabricated',$1)",
       [JSON.stringify({ bodyId: world, itemKey: 'ram_scoop', hostId: refinery, foundry: false })]);
+    // A smelter that waits for its crew. Nothing is added to the store: its totals stay exact below.
+    const smelter = await s.building(world, 'smelter', 2);
+    await pool.query("UPDATE buildings SET recipe='steel_h',run_pct=0,workforce=0 WHERE id=$1", [smelter]);
     // Gold has no flow. The clock cannot change either reading while the captain visits.
     await s.stock(world, 'gold', 123.5);
     const market = await s.building(world, 'market', 2);
@@ -77,6 +81,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75',
       farm, 'lines', 'effBatchesPerDay', 'food_2',
       refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop',
+      smelter, 'steel_h',
       'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
@@ -91,6 +96,10 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // What the faces of a mine are drawn from.
     expect(detail.buildings.find((b: { id: string }) => b.id === mine)).toMatchObject({ key: 'mine', level: 2, recipe: 'extract:aluminium', limiting: expect.any(String) });
     expect(detail.deposits.find((d: { resource: string }) => d.resource === 'aluminium')).toMatchObject({ initialT: 800.25, remainingT: 321.75 });
+    // What the furnace, its vessels and its moulds are drawn from. Without an order, nothing says that it burns.
+    const furnace = detail.buildings.find((b: { id: string }) => b.id === smelter);
+    expect(furnace).toMatchObject({ key: 'smelter', level: 2, recipe: 'steel_h', runPct: 0, limiting: expect.any(String) });
+    expect(furnace.burn).toBeFalsy();
     // What the lines of a farm are drawn from, in the order of the rows of its panel.
     expect(detail.buildings.find((b: { id: string }) => b.id === farm)).toMatchObject({ key: 'farm', level: 2, lines: [
       { recipe: 'food_1', on: true, readyAt: null, effBatchesPerDay: 0, limiting: expect.any(String) },
@@ -116,7 +125,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       expect(seen, word).toContain(word);
 
     for (const word of [refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop']) expect(seen, word).toContain(word);
-    for (const word of [mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75']) expect(seen, word).toContain(word);
+    for (const word of [mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75', smelter, 'steel_h']) expect(seen, word).toContain(word);
 
     // The guest at the dock has no more rights on the inside than a stranger.
     for (const [who, headers] of [['guest', guest.headers], ['stranger', stranger.headers], ['nobody', {}]] as const) {

@@ -7,7 +7,7 @@ import { codexEn } from './strings';
 import { codexFr } from './stringsFr';
 
 describe.each([['en', codexEn, 'In the refinery'], ['fr', codexFr, 'Dans la raffinerie']] as const)('the passage on the inside of a refinery in %s', (lang, book, start) => {
-  const page = (days: number) => book.buildings.interior(MAX_ROOM_CREW, days, HOME_RESIDENTS, HOME_CREW, 3).split('\n\n');
+  const page = (days: number) => book.buildings.interior(MAX_ROOM_CREW, days, HOME_RESIDENTS, HOME_CREW, 3, 3).split('\n\n');
   const about = (days = FEED_DAYS) => { const all = page(days), i = all.findIndex((p) => p.startsWith(start)); expect(i).toBeGreaterThan(0); return all.slice(i, i + 2).join(' '); };
 
   it('is named among the buildings with a way in, and in the passage on sounds', () => {
