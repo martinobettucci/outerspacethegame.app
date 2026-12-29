@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -160,4 +161,5 @@ import '../components/shiftForecast.css';
 import '../components/buildingPost.css';
 import '../components/crewSlider.css';
 import '../components/panel/panelBlock.css';
+import '../components/foldingConsole.css';
 import './phoneFit.css';

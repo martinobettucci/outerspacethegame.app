@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** The one block of a building panel. Closed, it is one line with one figure.
  * Open, the same line with its help and the content. */
 import { createContext, useContext, useRef, useState, type FocusEvent, type ReactNode, type SyntheticEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { HelpMark, type HelpTopic } from '../../codex/help';
+import { BlockHasHelp, HelpMark, type HelpTopic } from '../../codex/help';
 import { panelWords, type PanelBlockId } from '../../i18n/panelBlocks';
 import { useLanguage } from '../../i18n/session';
 import './panelBlock.css';
@@ -58,7 +59,7 @@ export function PanelBlock({ id, icon: Icon, figure, warn = false, open: unfolde
       </summary>
       <div className="panel-block__body">
         {help && <HelpMark topic={help} />}
-        {children}
+        <BlockHasHelp.Provider value={!!help}>{children}</BlockHasHelp.Provider>
       </div>
     </details>
   );

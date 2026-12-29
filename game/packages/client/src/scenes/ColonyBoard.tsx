@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -52,6 +53,7 @@ import { formatPeople } from '../i18n/displayUnits';
 import { useGameClock } from '../hooks/useGameClock';
 import { ParcelStatus, readSite, SightPlate } from '../components/SiteSight';
 import { BearingControls } from '../components/BearingControls';
+import { FoldingConsole } from '../components/FoldingConsole';
 import { Analog } from '../components/Hardware';
 import { StillWorks } from '../components/WorksAccount';
 import { OperationTimer } from '../components/OperationTimer';
@@ -511,7 +513,10 @@ export function ColonyBoard(props: BoardProps) {
           {craft&&craft.roster.length>0&&<div className="surface-craft"><CraftRoster groups={craft.roster} lang={lang} onSelect={props.command}/></div>}
         </section>
       )}
-      <div className="surface-console">
+      {/* A building panel shares this column: on a low screen the console folds. */}
+      <FoldingConsole className="surface-console" title={legends.surfaceOptics} heading={!error}
+        magnification={routeValue(pose.zoom, lang, 2) + '×'}
+        panel={!error && !props.covered && planet.buildings.some((b) => b.id === selected) ? selected : null}>
         {error ? (
           <>
             <span className="surface-code">{legends.auxiliaryReceiver}</span>
@@ -526,7 +531,6 @@ export function ColonyBoard(props: BoardProps) {
           </>
         ) : (
           <>
-            <span className="surface-code">{legends.surfaceOptics}</span>
             <div className="surface-zoom" role="group" aria-label={legends.surfaceMagnification}>
               <button type="button" aria-label={legends.zoomOut} onClick={() => zoom(pose.zoom / 1.25)}>
                 <Minus size={16} aria-hidden />
@@ -556,7 +560,7 @@ export function ColonyBoard(props: BoardProps) {
             </div>
           </>
         )}
-      </div>
+      </FoldingConsole>
       {!error && target >= 0 && tip && incident && (
         <SightPlate lang={lang} sight={incident} site={targetName} name={siteName(lang, tip)} level={tip.level} />
       )}

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -17,6 +18,7 @@ import { gauge, places, type Gauge } from './earGauge';
 import { studio, type Recording } from './studio';
 import type { Lang } from './views';
 import { wheelTo } from './wheelTo';
+import { cameraKeys } from './cameraKeys';
 
 const expect = assertion.configure({ timeout: 20_000 });
 type Ready = (page: Page) => Promise<void>;
@@ -24,6 +26,8 @@ type Ready = (page: Page) => Promise<void>;
 /** Keep the same source under the lens as the player comes closer. On a
  * short screen the glass between the header and the cards is quite narrow. */
 export async function approach(page: Page, id: string, press: (key: Locator) => Promise<void>) {
+  // A panel may stand open: the zoom keys are then one bar on a low screen.
+  await cameraKeys(page.locator('.surface-console:not(.room-console)'), press);
   const view = page.getByTestId('planet-canvas').locator('canvas').first();
   const centre = async () => {
     for (let n = 0; n < 4; n++) {

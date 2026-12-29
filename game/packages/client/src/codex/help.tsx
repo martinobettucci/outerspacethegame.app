@@ -18,6 +18,7 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /**
  * Help at the station. A topic names one titled part of one Codex chapter.
  * The same table gives the `?` buttons their label and the parts their
@@ -134,6 +135,30 @@ export function HelpMark({ topic }: { topic: HelpTopic }) {
     >
       <CircleHelp size={17} aria-hidden />
     </button>
+  );
+}
+
+/** True inside a block that carries its own `?`: a block keeps one. */
+export const BlockHasHelp = createContext(false);
+
+/** The `?` of a title inside a block. The mark of the block speaks for it. */
+export function InnerHelpMark({ topic }: { topic: HelpTopic }) {
+  return useContext(BlockHasHelp) ? null : <HelpMark topic={topic} />;
+}
+
+/** The book opens another of its parts. Given by the Codex to its chapters. */
+export const PassageJump = createContext<(topic: HelpTopic) => void>(() => {});
+
+/** A part names the other part that a screen with one `?` leaves out. */
+export function PassageLink({ topic }: { topic: HelpTopic }) {
+  const jump = useContext(PassageJump);
+  const lang = useLanguage();
+  return (
+    <p className="ls-codex-also">
+      <button type="button" className="ls-codex-link" data-passage-link={topic} onClick={() => jump(topic)}>
+        {lang === 'fr' ? 'Voir aussi : ' : 'See also: '}{HELP_TOPICS[topic][lang]}
+      </button>
+    </p>
   );
 }
 

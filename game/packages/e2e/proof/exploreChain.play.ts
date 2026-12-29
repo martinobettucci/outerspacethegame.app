@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 */
 /** Each bridge starts at the login page on the same fresh exploreChain.sql sky.
@@ -7,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { COMBAT, JOURNAL_OPACITY, PROBE_SCAN_PC, SHIP_SCAN_PC } from '@atg/shared';
 import { VIEWS } from './views';
+import { cameraKeys } from './cameraKeys';
 
 const phone = process.env.ATG_PHONE_VIEW === '1', fr = process.env.ATG_PROOF_LANG === 'fr';
 const screen = VIEWS[phone ? 2 : 0][1];
@@ -94,6 +96,7 @@ async function coordinates(label: Locator): Promise<Point> {
 // Frame range sets the zoom to a whole hundredth. Keep the requested
 // point near the middle of the glass, clear of the controls at its foot.
 async function widen(page: Page, pc: number) {
+  await cameraKeys(page, press);
   const zoom = page.locator('.galaxy-zoom .hw-zoom-value');
   let scale = parseFloat((await zoom.innerText()).replace(',', '.'));
   expect(scale).toBeGreaterThan(0);

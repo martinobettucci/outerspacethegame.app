@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** One coherent panel for the whole catalogue. A block made otherwise, another
- * order, a fact written twice or a forbidden word stops here. */
+ * order, a fact written twice, a second help mark in a block or a forbidden word
+ * stops here. */
 import { BUILDINGS, type BuildingKey } from '@atg/shared';
 import { Hammer } from 'lucide-react';
 import { useState } from 'react';
@@ -11,6 +14,7 @@ import { Sample } from '../../studies/panel/Sample';
 import { KEYS, NOW, STATES } from '../../studies/panel/states';
 import { PANEL_BLOCKS, panelWords, type PanelBlockId } from '../i18n/panelBlocks';
 import type { Language } from '../i18n/terms';
+import { HelpContext } from '../codex/help';
 import { showDesk } from '../interior/useInterior';
 import { arriveAt } from '../stockUses/arrive';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
@@ -36,6 +40,9 @@ const FORBIDDEN: Record<Language, RegExp> = {
 const SHAPES = new Set(['button.ls-button', 'button.ls-button.ls-button--danger', 'button.ls-button.crew-slider__best',
   'button.work-loupe', 'input.ls-input', 'input[range]', 'select.ls-select', 'select.ls-select.design-press__select', 'summary']);
 
+/** The bridge that opens the Codex: without it no help mark is drawn. */
+const desk = { open: () => {}, station: { current: null } };
+
 const cases = (['en', 'fr'] as const).flatMap((lang) => KEYS.map((key) => [lang, key] as const));
 
 describe('the panel of every building', () => {
@@ -49,7 +56,9 @@ describe('the panel of every building', () => {
     for (const state of STATES) {
       const at = `${lang} ${key} ${state}`;
       vi.useFakeTimers({ now: NOW });
-      screen = await mountScreen(<Sample of={key as BuildingKey} state={state} />, undefined, lang);
+      screen = await mountScreen(
+        <HelpContext.Provider value={desk}><Sample of={key as BuildingKey} state={state} /></HelpContext.Provider>,
+        undefined, lang);
       const panel = screen.all('.ls-building-panel')[0]!;
       const read = panel as unknown as Parameters<typeof doubles>[0];
 
@@ -73,6 +82,12 @@ describe('the panel of every building', () => {
         expect(line!.querySelectorAll('.panel-block__figure').length, at).toBeLessThan(2);
         expect(body!.textContent!.trim(), `${at} · ${id}`).not.toBe('');
       }
+
+      // One help mark a block at most, the one that explains the most.
+      expect(blocks.flatMap((block) => {
+        const marks = block.querySelectorAll('.ls-help-mark').map((mark) => mark.getAttribute('data-help'));
+        return marks.length > 1 ? [`${block.getAttribute('data-block')}: ${marks.join(' + ')}`] : [];
+      }), at).toEqual([]);
 
       // Closed, except the works and what the building makes. A site under works makes nothing.
       const under = state === 'building' || state === 'retool';

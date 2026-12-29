@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
@@ -16,6 +17,7 @@ import { CrewSlider, shiftBudget } from './CrewSlider';
 import { useRefusedKey } from './refusal';
 import { textFor } from '../i18n/language';
 import { PanelBlock } from './panel/PanelBlock';
+import type { HelpTopic } from '../codex/help';
 import type { ReactNode } from 'react';
 
 /** How a building without a recipe answers to hands above the recommended staff. */
@@ -36,6 +38,7 @@ export function ServiceShift({
   rule = 'capped',
   pooled = false,
   reading,
+  help = 'shift',
 }: {
   current: number;
   optimal: number;
@@ -54,6 +57,8 @@ export function ServiceShift({
   pooled?: boolean;
   /** What the service gives with its crew, above the slider. */
   reading?: ReactNode;
+  /** The one `?` of the block: the part that explains this crew the most. */
+  help?: HelpTopic;
 }) {
   const lang = usePanelLanguage();
   const words = crewSliderWords[lang];
@@ -64,7 +69,7 @@ export function ServiceShift({
   const possible = Number.isSafeInteger(value) && value >= 0 && value <= limit;
   const applyKey = useRefusedKey(!possible, value);
   return (
-    <PanelBlock id="shift" icon={UsersRound} open help="shift" warn={!!warning || free < 0} figure={formatPeople(lang, current)}>
+    <PanelBlock id="shift" icon={UsersRound} open help={help} warn={!!warning || free < 0} figure={formatPeople(lang, current)}>
       {reading}
       <CrewSlider current={current} assigned={assigned} adults={adults} value={value} edit={edit}
         room="shift" fieldClass="production-workforce" best={nothing ? 0 : fit}>

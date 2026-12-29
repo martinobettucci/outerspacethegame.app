@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -198,17 +199,27 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await key(page, 'Escape');
   await expect(station).toHaveCount(0);
   const others: [string, string, HelpTopic[]][] = [
-    ['8 — ', 'workshop', ['shift', 'service', 'gear']],
-    ['7 — ', 'warehouse', ['interior', 'shift', 'service', 'warehouse', 'gear']],
-    ['6 — ', 'spaceport', ['interior', 'shift', 'service', 'gear', 'press']],
-    ['12 — ', 'market', ['shift', 'service', 'pairs', 'pairs']],
+    ['8 — ', 'workshop', ['service', 'gear']],
+    ['7 — ', 'warehouse', ['interior', 'service', 'warehouse', 'gear']],
+    ['6 — ', 'spaceport', ['interior', 'service', 'gear']],
+    ['12 — ', 'market', ['service', 'pairs', 'pairs']],
   ];
   for (const [tile, name, topics] of others) {
     await choose(page, tile, station);
-    if (name === 'spaceport') await expect(mark(station, 'press')).toBeAttached({ timeout: 20_000 });
     await consultAll(page, station, topics);
     expect(await station.evaluate(collectClipping)).toEqual([]);
     await shot('26-' + name);
+    // A block keeps one mark: its part of the book leads to the other one.
+    if (name === 'spaceport') {
+      await mark(station, 'gear').click();
+      await reads(page, 'gear');
+      const also = codex(page).locator('[data-passage-link="press"]');
+      await wheelTo(also);
+      await also.click();
+      await reads(page, 'press');
+      await shot('26-' + name + '-press');
+      await key(page, 'Escape');
+    }
     await key(page, 'Escape');
     await expect(station).toHaveCount(0);
   }

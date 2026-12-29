@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -8,7 +9,7 @@ import { JOURNAL_OPACITY } from '@atg/shared';
 import { Telescope } from 'lucide-react';
 import type { CodexSection } from './sections.tsx';
 import { useBook } from './language';
-import { Passage } from './help';
+import { Passage, PassageLink } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { discoveryCopy } from './discoveryCopy.ts';
@@ -35,6 +36,7 @@ export function DiscoveryBody() {
       <p>{text.lead}</p>
       <Passage topic="telescope" />
       <p>{text.telescope(f.colony, f.perLevel)}</p>
+      <PassageLink topic="service" />
       <Passage topic="levels" />
       <p>{text.levelsLead}</p>
       <ul className="ls-codex-facts">

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** Everything under way in this building, each work with its goods and its crew. */
 import { Hammer } from 'lucide-react';
@@ -51,7 +52,7 @@ export function WorksBlock({ building, site, world, lang, scale, refresh, onWork
   // The slider beside it already gives the crew of a site.
   const editable = !!world && !!onWork && !!own && own.state !== 'held' && own.state !== 'suspended';
   return (
-    <PanelBlock id="works" icon={Hammer} open warn={all.some(calls)} help={building.status === 'retooling' ? 'retool' : undefined}
+    <PanelBlock id="works" icon={Hammer} open warn={all.some(calls)} help={building.status === 'retooling' ? 'retool' : all.length ? 'works' : undefined}
       figure={<WorksFigure works={all} endsAt={building.completesAt} lang={lang} />}>
       {staged && <SiteStage site={site} lang={lang} />}
       {timed && <OperationTimer completesAt={building.completesAt!} label={next} tone={building.status === 'demolishing' ? 'danger' : 'warning'} />}

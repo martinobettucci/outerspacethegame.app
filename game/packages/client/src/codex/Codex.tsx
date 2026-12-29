@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -25,7 +26,7 @@ import { createReading, stepReading, type ReadingEvent } from './readingHistory'
 import { readerPages, searchTopics } from './topics';
 import { localizedPlate } from './handbookPlates';
 import { ChapterWheel } from './ChapterWheel';
-import type { HelpTopic } from './help';
+import { HELP_TOPICS, PassageJump, type HelpTopic } from './help';
 import './reader.css';
 
 export function Codex({
@@ -97,6 +98,12 @@ export function Codex({
     }
   };
   const open = (id: string) => visit({ type: 'open', id });
+  // @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202
+  const [asked, ask] = useState<{ topic: HelpTopic } | null>(null);
+  const jump = (next: HelpTopic) => {
+    open(HELP_TOPICS[next].section);
+    ask({ topic: next });
+  };
   useLayoutEffect(() => {
     if (visible !== trail) remember(visible);
     if (!show.current || !article.current) return;
@@ -104,14 +111,15 @@ export function Codex({
     article.current.scrollTop = visible.current?.top ?? 0;
     article.current.focus({ preventScroll: true });
   }, [visible, trail]);
-  // Runs after the dialog has placed its own focus, once per opening.
+  // Runs after the dialog has placed its own focus, once per opening and at each link.
   useEffect(() => {
     const page = article.current;
-    const part = topic && page?.querySelector<HTMLElement>(`[data-passage="${topic}"]`);
+    const aim = asked?.topic ?? topic;
+    const part = aim && page?.querySelector<HTMLElement>(`[data-passage="${aim}"]`);
     if (!page || !part) return;
     page.scrollTop += part.getBoundingClientRect().top - page.getBoundingClientRect().top - 12;
     part.focus({ preventScroll: true });
-  }, [topic]);
+  }, [topic, asked]);
   const name = fr ? localizedPlate(section.id, lang).title : section.title;
   const plate = localizedPlate(section.id, lang);
   return createPortal(
@@ -270,7 +278,9 @@ export function Codex({
             </div>
             <h3 className="ls-codex-content__title">{name}</h3>
             <BookLanguage lang={lang}>
-              <section.Body planetId={planetId} lang={lang} />
+              <PassageJump.Provider value={jump}>
+                <section.Body planetId={planetId} lang={lang} />
+              </PassageJump.Provider>
             </BookLanguage>
           </article>
         </div>

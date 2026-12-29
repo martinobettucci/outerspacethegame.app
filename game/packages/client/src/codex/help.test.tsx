@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
@@ -39,6 +40,7 @@ import { mountScreen, type LiveScreen, type Service } from '../testkit/liveScree
 import { podList } from '../testkit/pods';
 import { world } from '../stockUses/world.fixture';
 import { CODEX_FACTS } from './facts';
+import { Codex } from './Codex';
 import { HELP_TOPICS, HelpContext, HelpMark, type CodexTarget, type HelpTopic } from './help';
 import { BookLanguage, bookFor } from './language';
 import { CODEX_SECTIONS } from './sections';
@@ -155,6 +157,34 @@ describe('each topic leads to one titled part of its chapter', () => {
   });
 });
 
+/** A block keeps one `?`: its part of the book names the part it leaves out. */
+const ALSO = [
+  ['service', 'shift'], ['telescope', 'service'], ['farm', 'shift'], ['retool', 'works'], ['gear', 'press'],
+] as const;
+
+describe('the part behind the one ? of a block names the other one', () => {
+  for (const lang of LANGS)
+    it.each(ALSO)('%s → %s · ' + lang, (from, to) => {
+      const html = chapter(HELP_TOPICS[from].section, lang);
+      const part = html.split(`data-passage="${from}"`)[1]!.split('data-passage="')[0]!;
+      expect(part).toContain(`data-passage-link="${to}"`);
+      expect(plain(part)).toContain(HELP_TOPICS[to][lang]);
+    });
+
+  let screen: LiveScreen;
+  afterEach(() => screen?.close());
+  it('opens the other chapter at that part, and another part of the same chapter', async () => {
+    screen = await mountScreen(<Codex initialSection="buildings" topic="farm" onClose={() => {}} />, () => undefined);
+    const part = () => (document.activeElement as HTMLElement | null)?.getAttribute('data-passage');
+    expect(part()).toBe('farm');
+    await screen.press(screen.all('[data-passage-link="shift"]')[0]!);
+    expect(part()).toBe('shift');
+    // The part of the services, on the same page, names the slider too.
+    await screen.press(screen.all('[data-passage-link="shift"]')[0]!);
+    expect(part()).toBe('shift');
+  });
+});
+
 describe('changing the recipe of a running building', () => {
   it.each(LANGS)('explains the stop before the long building list · %s', (lang) => {
     const { c } = bookFor(lang);
@@ -247,7 +277,7 @@ describe('the ? button', () => {
     expect(panel({ status: 'retooling', completesAt: '2030-01-01T00:00:00Z' })).toEqual(['retool', 'shift']);
   });
   it('stands beside the display of a warehouse', () => {
-    expect(panel({ key: 'warehouse', recipe: null, workforceU: null, visibility: 'private' })).toEqual(['shift', 'warehouse']);
+    expect(panel({ key: 'warehouse', recipe: null, workforceU: null, visibility: 'private' })).toEqual(['service', 'warehouse']);
   });
   it('stands beside the probe orders', () => {
     const rack = <ProbeRack bodyId="home" ships={[]} send={nothing} refresh={async () => {}} feedback={nothing} />;
@@ -255,16 +285,15 @@ describe('the ? button', () => {
   });
   it('stands beside the reach of a telescope', () => {
     const marked = panel({ key: 'telescope', recipe: null, workforceU: null });
-    expect(marked).toContain('telescope');
-    expect(marked.filter((topic) => topic === 'telescope')).toHaveLength(1);
+    expect(marked).toEqual(['telescope']);
   });
   it('stands beside the shift of a service', () => {
-    expect(panel({ key: 'clinic', recipe: null, workforceU: null })).toEqual(['shift']);
+    expect(panel({ key: 'clinic', recipe: null, workforceU: null })).toEqual(['service']);
   });
   it('stands beside hull orders, engine tooling and gear', () => {
     expect(
       panel({ key: 'shipyard', recipe: null, workforceU: null }, { onBuildShip: nothing, onRetoolRecipe: nothing, onFabricate: nothing }),
-    ).toEqual(['shift', 'hull', 'gear', 'retool']);
+    ).toEqual(['service', 'hull', 'gear', 'retool']);
   });
   it('stands beside the pairs of a market', () => {
     const slots = [null, null];

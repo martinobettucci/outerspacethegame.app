@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
@@ -144,7 +145,7 @@ import { PREFABRICATION, PREFABRICATION_SAVING, SCHOOL, WORK_CREWS, WORK_CREW_SA
 import { constructionGuide } from '../i18n/construction';
 import { visibleStudies } from '../unlock/worksForecast';
 import { useBook } from './language';
-import { HELP_TOPICS, Passage } from './help';
+import { HELP_TOPICS, Passage, PassageLink } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
 import { generatorTools } from '../i18n/generatorTools';
@@ -393,6 +394,7 @@ function EfficiencyBody() {
       <p>{c.efficiency.services}</p>
       <p>{c.efficiency.servicesEffect}</p>
       <p>{c.efficiency.servicesPort}</p>
+      <PassageLink topic="shift" />
       <ExactRule>
         <p>{c.efficiency.exactIntro}</p>
         <ul className="ls-codex-facts">
@@ -595,12 +597,14 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p className="ls-codex-warn">{c.buildings.retoolBefore}</p>
       <p>{c.buildings.retoolYard}</p>
       <p>{c.buildings.retoolGovernment(CODEX_FACTS.instantRetoolHours)}</p>
+      <PassageLink topic="works" />
       <PowerGuide />
       <Passage topic="farm" />
       {mealsCopy[lang].farm.map((text) => <p key={text}>{text}</p>)}
       <ul className="ls-codex-facts">
         <Fact label={mealsCopy[lang].foodsByLevel} value={CODEX_FACTS.meals.foodsByLevel.join(' / ')} />
       </ul>
+      <PassageLink topic="shift" />
       <Passage topic="press" />
       <p>{c.buildings.press(PLAN_PRINT_HOURS)}</p>
       <p>{c.buildings.reader}</p>
@@ -941,6 +945,7 @@ function GearBody() {
       <p className="ls-codex-warn">{c.gear.warnBatch}</p>
       <p>{c.gear.freight}</p>
       <p>{c.gear.removal}</p>
+      <PassageLink topic="press" />
       <Passage topic="conversions" />
       <p>{c.gear.output}</p>
       <ExactRule>

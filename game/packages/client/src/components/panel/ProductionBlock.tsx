@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/BACKLOG.md#O5-27 | docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §§14.150, 14.157, 14.191 */
 /** What an industry makes: the product, the people, the pace and the forecast of the order. */
@@ -73,7 +74,7 @@ export function ProductionBlock({ building, world, lang, levelCap, assigned, adu
   // A site under works makes nothing: its crew waits in a closed block.
   const working = !['constructing', 'demolishing', 'retooling'].includes(building.status);
   return (
-    <PanelBlock id="make" icon={Factory} open={working} help="shift" target="pace" warn={!!stop || free < 0}
+    <PanelBlock id="make" icon={Factory} open={working} help={building.lines ? 'farm' : 'shift'} target="pace" warn={!!stop || free < 0}
       figure={output === null ? building.workforce > 0 && formatPeople(lang, building.workforce)
         : panelWords[lang].perDay(formatMetric(lang, output, 'T', 2))}>
       {building.lines ? <FarmLines building={building} levelCap={levelCap} lang={lang} orders={farmOrders} known={stop}

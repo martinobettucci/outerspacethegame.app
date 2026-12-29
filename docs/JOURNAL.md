@@ -13649,3 +13649,36 @@ alone), journey types and `test:config` (100). Not run, for want of a database
 and a browser: the integration tests of the pods and the played journeys. No
 picture of the screen was looked at.
 
+
+## 2026-12-29 — Room to read a panel on a phone (O1.114)
+
+**Problem.** Under an open building panel the camera console keeps its keys and
+dial. In a window of 915 × 412 the panel shows 75 px.
+
+**Decisions.**
+- *Low screen.* Under 640 px of height, the media query that the instruments of
+  the bridge already use. A phone held sideways has 534 to 577 px of layout, the
+  desks have 720 px or more. A phone held upright is tall: nothing changes.
+- *Where.* The colony, the rooms while their panel is unfolded, the chart under
+  a hull panel. The sheet of a body or a signal is on the right of the chart,
+  over the contact index: the camera keys do not share its column.
+- *Closing by hand.* The open line shows « − ». On the chart a line stacked over
+  the keys would leave the hull panel less room than before, and at 915 × 412 it
+  clips « Send ship »: open, it is a single key beside the camera keys.
+- *One « ? ».* The block keeps the mark of the part that explains the most, and
+  that part links to the other one. A link in the Codex costs less than a second
+  mark in a narrow panel, and nothing is lost.
+- *Readings.* With a compressed clock the value holds the game and the real
+  time and left too little width for the name, which broke before its last
+  letter. Neither is cut now; a long value passes under its name.
+
+**Checked.** Component tests, red first, then green. Pictures of the real client
+on fixed answers, in both languages, at 915 × 412 as a window and as a phone,
+390 × 844, 1152 × 720 and 1440 × 900. Readable height before and after: colony
+and room 75 to 225 px in the window, 237 to 387 px of layout on the phone; chart
+under a hull from under 20 px to 38 px in the window, 166 to 200 px on the phone. Not played on
+the game's own database.
+
+**Seen, not changed.** In a phone held sideways the « ? » of an open block sits
+lower than its name. At 915 × 412 the hull panel of the chart keeps almost no
+room for its body, with or without the camera keys.

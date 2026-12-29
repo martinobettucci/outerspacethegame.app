@@ -51,6 +51,8 @@
 
 ## [Non publié]
 
+- Sur un téléphone tenu à l’horizontale, les commandes de caméra se replient en une barre quand un panneau est ouvert : on lit bien plus du panneau, et « + » les rouvre. Chaque bloc d’un bâtiment n’a plus qu’un « ? » (O1.114).
+
 - Recrutement : chaque marchandise montre son prix et votre réserve, la touche dit ce que vous allez payer ou pourquoi elle est fermée, et le prix ne bouge plus avant le recensement suivant (O1.113).
 
 - Tous les bâtiments ont maintenant le même panneau : une ligne par sujet, avec son chiffre, qui s’ouvre d’un appui et passe à l’ambre quand elle a besoin de vous. L’équipe et la production restent ouvertes, le reste est replié, fabrication d’équipement comprise. Chaque information n’y figure qu’une fois (O1.110).
