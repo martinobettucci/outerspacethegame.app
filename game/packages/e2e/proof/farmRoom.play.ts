@@ -32,7 +32,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const enter = button(panel, say('Go inside', 'Entrer'));
       const heading = room.locator('.room-plate > div:first-of-type > p'), notes = room.locator('.room-notes');
       const farm = (level: number) => openPlot(level - 1, new RegExp(' — (ferme|farm) ' + marker(level), 'i'));
-      const atWork = (n: number) => say(new RegExp(`^${n} lines? at work · \\d+% of full pace`), new RegExp(`^${n} lignes? en service · \\d+\\s?% du plein rythme`, 'u'));
+      const atWork = (n: number) => say(new RegExp(`^L\\d · ${n} lines? at work · \\d+% of full pace`), new RegExp(`^N\\d · ${n} lignes? en service · \\d+\\s?% du plein rythme`, 'u'));
       const goIn = async (objects: number) => {
         await wheelTo(enter);
         await press(enter);
