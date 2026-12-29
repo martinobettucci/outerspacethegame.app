@@ -212,8 +212,8 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
                 <span className="ledger-name">
                   <ResourceIcon resource={resource} size={24} decorative />
                   <span>{resourceName(lang, resource)}
-                    {once > 0 && <>{' '}<small>{words.once(weight(lang, once))}</small></>}
-                    {!!reading.returned && <>{' '}<small>{words.back(weight(lang, reading.returned))}</small></>}</span>
+                    {!shown && once > 0 && <>{' '}<small>{words.once(weight(lang, once))}</small></>}
+                    {!shown && !!reading.returned && <>{' '}<small>{words.back(weight(lang, reading.returned))}</small></>}</span>
                 </span>
                 {figure(words.stock, weight(lang, amount))}
                 {figure(words.made, world.ledger ? printGrains(lang, reading.madeGrains, reading.scale) : '—')}

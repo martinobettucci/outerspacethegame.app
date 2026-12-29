@@ -40,13 +40,11 @@ export function ShortSoon({ works: { stop, short }, lang }: { works: WorksForeca
   );
 }
 
-/** The same daily draw in the review and when trying a new crew on site. */
-export function takeAtPace(perDay: number, totalMs: number, dayMs: number, lang: Language, daily = true) {
+/** The draw in the review and when trying a new crew on site: one pace, by
+ * the hour for a work under a day (DESIGN_SYSTEM_APP §14.190). */
+export function takeAtPace(perDay: number, totalMs: number, dayMs: number, lang: Language) {
   const { unit, amount } = paceOf(perDay, totalMs, dayMs);
-  const { pace } = accountLabels[lang];
-  const format = (value: number) => workMass(value, lang);
-  const rate = pace[unit](format(amount));
-  return daily && unit === 'hour' ? pace.day(format(perDay)) + ' · ' + rate : rate;
+  return accountLabels[lang].pace[unit](workMass(amount, lang));
 }
 
 /** The price of a construction or a level: whole, by day or hour, and against

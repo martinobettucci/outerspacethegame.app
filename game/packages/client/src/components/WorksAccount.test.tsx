@@ -165,6 +165,8 @@ describe.each(['en', 'fr'] as const)('short readings in %s', lang => {
   it('separates zero, a trace and exactly a kilo in the quote and the rate', () => {
     const pace = (n: number) => takeAtPace(n, HOUR, HOUR, lang).replace(/\s/gu, ' ');
     expect(pace(0)).toMatch(/^0 T /);
+    // One pace on the bill, never the day and the hour side by side (§14.190).
+    expect(pace(24)).not.toContain('·');
     for (const trace of [0.0000001, 0.000001, 0.000999]) expect(pace(trace)).toContain(kg);
     expect(pace(0.001)).toContain(lang === 'fr' ? '0,001 T' : '0.001 T');
     expect(pace(0.329947)).toContain(rounded);

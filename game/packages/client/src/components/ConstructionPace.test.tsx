@@ -45,14 +45,14 @@ describe('the crew of an open work', () => {
     expect(screen.all('.crew-editor__rate')).toHaveLength(0);
     await screen.type(dial(), '10');
     const before = rate();
-    expect(before).toMatch(/a day.*an hour/);
+    expect(before).toMatch(/an hour/);
     expect(screen.all('.crew-editor')[0]!.textContent).toMatch(/ore/i);
     await screen.type(dial(), '19');
     expect(rate()).not.toBe(before);
     expect(dial().getAttribute('aria-valuetext')).toBe('19k');
     expect(order).not.toHaveBeenCalled();
     await screen.speak('fr');
-    expect(rate()).toMatch(/par jour.*par heure/);
+    expect(rate()).toMatch(/par heure/);
     await screen.type(dial(), '0');
     await screen.press(screen.find('button', /Rappeler les ouvriers/));
     expect(order.mock.calls).toEqual([['a', 0]]);
