@@ -49,7 +49,7 @@ Warehoused ships stay in their balances until physically deployed.
 The server projects exactly the visible ship contacts. A local scan can
 identify a hull, its position and owner. Telescope L1 adds heading, L2
 the destination estimate and L3 the manifested fit and cargo. L3 also
-attributes active star harvesting and junk dumping in scope. Omitted
+attributes active star harvesting in scope. Omitted
 fields never travel over the wire. Personal ships, derelicts and stored
 vehicles are excluded from hostile contacts. A hail uses the same
 visibility rule. Planet L3 reports count powered, installed defenses.
@@ -133,8 +133,8 @@ to independent flight. Building death kills its own occupants. Preserve
 the independent recruitment receipt when its NPC dies. A kill contributes
 15% of build mass and 15% of cargo mass to the existing junk cell at the
 actual site. One cell, decay, shielding, scoop limits and the recycling
-recipes remain common to dumped and combat debris. A path crossing a live
-field takes its hazard once per intersection, reduced by ballast shielding.
+recipes are the same for every field. A path crossing a live field takes one
+hit per intersection, reduced by ballast shielding (DESIGN_GUIDE §10.4).
 Exposure to ordinary climate wear retains the existing nonlethal floor.
 
 ## 4. Ground operations

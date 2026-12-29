@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.118 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -76,8 +77,11 @@ describe('Lamps on the tabs of a ship', () => {
   });
 
   it('follows debris to the tab where the captain can act', () => {
-    const hull = { hp: 90, maxHp: 100, wearPerDay: 2, kineticPerDay: 2 };
+    const hull = { hp: 30, maxHp: 100, wearPerDay: 0.15, kineticPerDay: 40 };
     expect(lamps({ hull, status: 'idle' })).toEqual({ Systems: 'urgent' });
     expect(lamps({ hull, status: 'transit' })).toEqual({ Flight: 'urgent' });
+    // Most fields thin out first: they ask for no decision.
+    expect(lamps({ hull: { ...hull, hp: 90 }, status: 'idle' })).toEqual({});
+    expect(lamps({ hull: { ...hull, wearPerDay: 0.05, kineticPerDay: 0.05 }, status: 'idle' })).toEqual({});
   });
 });

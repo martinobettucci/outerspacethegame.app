@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
@@ -49,7 +50,7 @@ import {
   GAME_DAY_SECONDS,
   WORKS_SHARES,
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
-  JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
+  JUNK_HIT_HP_PER_T, JUNK_HIT_MAX_HP, JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, JUNK_LAST_POINT_DAYS, junkWearMost,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
   FUEL_TRANSFER_RADIUS_PC,
@@ -111,12 +112,20 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(CODEX_FACTS.worksShares).toEqual({ structure: 100 * WORKS_SHARES.structure, semi: 100 * WORKS_SHARES.semi });
   });
 
+  it('the wear and the thinning of debris come from the rule itself', () => {
+    const { wearMost, thinning } = CODEX_FACTS.flight.hazards.debris;
+    expect(wearMost).toBeCloseTo(junkWearMost(), 12);
+    expect(thinning).toBeCloseTo(100 * (1 - JUNK_DECAY_KEEP_PER_DAY), 12);
+  });
+
   it('crew, exploration and settlement', () => {
     expect(CODEX_FACTS.flight).toEqual({
       minimum: MIN_FLIGHT_PC,
       hazards: {
         radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
-        cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
+        cell: JUNK_CELL_PC,
+        debris: { perTonne: JUNK_HIT_HP_PER_T, most: JUNK_HIT_MAX_HP, wearMost: 0.15,
+          thinning: 1.5, gone: JUNK_FIELD_EPSILON_T, lastPointDays: JUNK_LAST_POINT_DAYS },
       },
       engines: ENGINE_TRAVEL,
       primer: { ...(CONVERSIONS.jump_primer as BatchDef).charge, enhancedDurationMult: 4.5 },

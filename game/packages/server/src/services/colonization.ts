@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -48,6 +49,7 @@ import {
   type SettlerManifest,
 } from '@atg/shared';
 import type pg from 'pg';
+import { surfaceStrike } from '../sim/debrisHit.js';
 import { enqueue } from '../sim/events.js';
 import { extinguishPlanet } from '../sim/extinction.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
@@ -398,6 +400,7 @@ export async function colonizeShip(
     const completesAt = new Date(
       nowMs + (COLONY_ESTABLISH_HOURS * 3600 * 1000) / timeScale,
     );
+    await surfaceStrike(client, ship, 'landing', nowMs);
     // Le colonisateur autorise l'atterrissage sur un monde libre.
     // Le drain de survol se désarme (statut colonizing exempt, GB §7).
     await client.query(

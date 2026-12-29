@@ -20,7 +20,7 @@ export const journalLabels = {
     lost: 'Destroyed', artificial: 'Artificial', admitted: 'Passage allowed', refused: 'Passage barred',
     restricted: 'By permit', toll: 'Toll', construction: 'Under construction', active: 'Active',
     safe: 'Protected', exposed: 'Unprotected', heading: 'Heading', destination: 'Destination',
-    loads: 'Cargo', gear: 'Equipment', hp: 'Hull points', harvesting: 'Harvesting', dumpers: 'Dumped by',
+    loads: 'Cargo', gear: 'Equipment', hp: 'Hull points', harvesting: 'Harvesting',
     noOwner: 'Unclaimed', starter: 'Home world', live: 'In sight now', level: 'Reading',
   },
   fr: {
@@ -33,7 +33,7 @@ export const journalLabels = {
     lost: 'Détruite', artificial: 'Artificielle', admitted: 'Passage autorisé', refused: 'Passage interdit',
     restricted: 'Sur autorisation', toll: 'Péage', construction: 'En chantier', active: 'En service',
     safe: 'Sous protection', exposed: 'Sans protection', heading: 'Cap', destination: 'Destination',
-    loads: 'Cargaison', gear: 'Équipement', hp: 'Points de coque', harvesting: 'Récolte', dumpers: 'Rejets de',
+    loads: 'Cargaison', gear: 'Équipement', hp: 'Points de coque', harvesting: 'Récolte',
     noOwner: 'Libre', starter: 'Monde de départ', live: 'En vue maintenant', level: 'Relevé',
   },
 };
@@ -61,7 +61,7 @@ export function journalStats(e: ProbeEntry, lang: Language): string[] {
   const kind = t[e.kind];
   switch (e.kind) {
     case 'black_hole': return [kind];
-    case 'debris': return [number(e.amountT, 1) + ' T', group(t.dumpers, e.dumpers ?? [])].filter(Boolean);
+    case 'debris': return [number(e.amountT, 1) + ' T'];
     case 'star': return [
       line(kind, e.starClass?.toUpperCase(), e.fuelType && resource('fuel_' + e.fuelType)),
       line(t.field + ' ' + number(e.fieldPc, 2) + ' pc', e.flaring ? t.flare : t.steady),

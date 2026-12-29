@@ -1,30 +1,33 @@
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §§4, 22 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §§4, 22 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/MANUAL_PLAN.md §10.82 */
 /** Played from the home page: read the rule, find the field on the orbit and the one in deep space, then collect it.
+ * A last visit takes off and lands through the field above the port.
  * Prepare the database once with `prepareCareer.ts debris`, at the same TIME_SCALE. */
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 import { devices, expect, test, type Locator } from '@playwright/test';
 import { ITEMS } from '@atg/shared';
 import { debrisLabels } from '../../client/src/i18n/debrisLabels.js';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
+import { hullPoints, overhead } from './debrisOverhead';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
   en: {
     codex: 'Codex', flight: /Flight & settlement/, field: /marks a debris field/, salvage: /^Select a debris field/,
     index: 'Galaxy contact index', watch: 'Recovery watch', close: 'Close recovery watch', signal: 'Debris ', debris: /^Debris/,
-    nearer: 'Zoom in', farther: 'Zoom out', review: 'Review course', launch: 'Launch', plotted: 'Course plotted.',
+    hazards: 'Known hazards', takeoff: /Debris [^\n]*Take-off/, nearer: 'Zoom in', farther: 'Zoom out', review: 'Review course', launch: 'Launch', plotted: 'Course plotted.',
   },
   fr: {
     codex: 'Codex', flight: /Tour de contrôle/, field: /signale un champ de débris/, salvage: /^Sélectionnez un champ de débris/,
     index: 'Contacts galactiques', watch: 'Veille de récupération', close: 'Fermer la veille de récupération', signal: 'Débris ', debris: /^Débris/,
-    nearer: 'Zoomer', farther: 'Dézoomer', review: 'Vérifier la route', launch: 'Lancer', plotted: 'Route tracée.',
+    hazards: 'Dangers connus', takeoff: /Débris [^\n]*Décollage/, nearer: 'Zoomer', farther: 'Dézoomer', review: 'Vérifier la route', launch: 'Lancer', plotted: 'Route tracée.',
   },
 };
 const zemi = 'exchange-176@atg.local',
   tove = 'debris-67@atg.local';
 /** Tonnage laid by the prepared career. It only thins out with time, and no
- * two fields are closer than a factor of two. */
+ * two fields are closer than a factor of two. A last one lies over each port. */
 const cargo = { [zemi]: { orbit: 120, deep: 60 }, [tove]: { orbit: 240, deep: 480 } };
 
 for (const [name, lang, email, use] of [
@@ -85,6 +88,8 @@ for (const [name, lang, email, use] of [
       await shot('1-codex-order');
       await page.keyboard.press('Escape');
 
+      const home = (await page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ })
+        .getByRole('group', { name: /^(Planets|Planètes)$/ }).getByRole('button').first().getAttribute('aria-label'))!;
       const index = page.getByRole('combobox', { name: w.index });
       const card = page.getByRole('complementary', { name: w.watch });
       const zoom = page.locator('.hw-zoom-value');
@@ -122,7 +127,9 @@ for (const [name, lang, email, use] of [
       for (const place of ['orbit', 'deep'] as const) {
         const code = await find(laid[place]);
         await expect(card).toContainText(say.collector);
-        await expect(card).toContainText(lang === 'fr' ? /−[\d,]+ PV\/j/ : /−[\d.]+ HP\/d/);
+        // What one passage costs a hull without plating, then one day there.
+        for (const cost of [say.pass, say.stay])
+          await expect(card.locator('dt').filter({ hasText: cost }).locator('+ dd')).toHaveText(lang === 'fr' ? /^−[\d,]+ PV$/ : /^−[\d.]+ HP$/);
         if (equipped) await expect(card).not.toContainText(say.noCollector);
         else {
           await expect(card).toContainText(say.noCollector);
@@ -156,6 +163,8 @@ for (const [name, lang, email, use] of [
       await press(first);
       const review = page.getByRole('dialog', { name: w.review });
       await expect(review).toBeVisible();
+      // The hull stands under the field of its port: the review counts the take-off.
+      await expect(review.getByRole('region', { name: w.hazards })).toContainText(w.takeoff);
       await shot('6-course');
       if (lang === 'fr') {
         await page.keyboard.press('Escape');
@@ -176,6 +185,81 @@ for (const [name, lang, email, use] of [
       await press(scoop);
       await expect(page.locator('.galaxy-notice')).toContainText('Scoop complete');
       await shot('9-collected');
+      // The way home ends under the field of the port. The review gives both later costs.
+      await openTab(page, 'Flight', { press: finger ? 'tap' : 'click' });
+      await press(button('Send ship'));
+      const goals = page.getByRole('combobox', { name: 'Choose destination' });
+      await press(goals);
+      await page.keyboard.type(home);
+      await page.keyboard.press('Enter');
+      const later = review.getByRole('region', { name: w.hazards });
+      await expect(later).toContainText(/Landing\s*[\d.]+ HP/, { timeout: 20_000 });
+      await expect(later).toContainText(/In orbit\s*[\d.]+ HP\/day/);
+      await expect(later).toContainText('Costs after the arrival come on top.');
+      await later.hover();
+      await shot('10-way-home');
       expect(errors).toEqual([]);
     });
   });
+
+/** Tove's hauler stands under 30 T of debris. The last test, so that the visits above find it on the ground. */
+test.describe('passage', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test('take off and land through the field above the port, each for the announced cost', async ({ page }, info) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const button = (label: string) => page.getByRole('button', { name: label, exact: true });
+    const shot = async (label: string) => {
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: info.outputPath(label + '.jpeg'), type: 'jpeg', quality: 92 });
+    };
+    await page.goto('/');
+    await page.getByLabel('E-mail', { exact: true }).click();
+    await page.keyboard.type(tove);
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('OrbitStage-47');
+    await page.keyboard.press('Enter');
+    const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+    await expect(nav).toBeVisible({ timeout: 60_000 });
+    await button('Fleet').click();
+    await page.getByRole('complementary', { name: 'Fleet roster' }).getByRole('button', { name: /First hauler/ }).first().click();
+    await button('Command ship').click();
+    const helm = page.getByRole('complementary', { name: 'First hauler', exact: true });
+    const notice = page.locator('.galaxy-notice');
+    const read = async () => {
+      await openTab(helm, 'Flight');
+      return hullPoints(helm);
+    };
+    const parked = await read();
+    // On the ground, the same field costs nothing.
+    await expect(helm).not.toContainText('HP/day');
+    await openTab(helm, 'Berth');
+    const up = await overhead(helm, 'Take-off');
+    await shot('1-before-take-off');
+    await button('Undock').click();
+    await expect(notice).toContainText('Airborne');
+    await expect.poll(async () => parked - (await read()), { timeout: 30_000 }).toBeGreaterThan(up - 0.1);
+    const aloft = await read();
+    await expect(helm).toContainText('HP/day');
+    await shot('2-in-orbit');
+    await openTab(helm, 'Berth');
+    const down = await overhead(helm, 'Landing');
+    await shot('3-before-landing');
+    await button('Land').click();
+    await expect(notice).toContainText('Touchdown');
+    await expect.poll(async () => aloft - (await read()), { timeout: 30_000 }).toBeGreaterThan(down - 0.1);
+    const landed = await read();
+    // One hit each way. The minutes in orbit add a slow wear, far below a second hit.
+    expect(parked - landed).toBeLessThan(up + down + 0.8);
+    await page.waitForTimeout(3000);
+    expect(await read()).toBeGreaterThanOrEqual(landed);
+    await shot('4-landed');
+    await nav.getByRole('button', { name: 'Defense', exact: true }).click();
+    await page.getByRole('button', { name: /^Reports/ }).first().click();
+    for (const title of ['Debris landing · First hauler', 'Debris take-off · First hauler'])
+      await expect(page.getByText(title).first()).toBeVisible({ timeout: 25_000 });
+    await shot('5-reports');
+    expect(errors).toEqual([]);
+  });
+});

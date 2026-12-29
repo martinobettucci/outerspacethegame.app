@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -5,10 +6,10 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
-import { term, localeFor } from '../i18n/catalogue';
+import { term } from '../i18n/catalogue';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
-import { Dumpers } from './Attribution';
+import { debrisLabels } from '../i18n/debrisLabels';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -19,7 +20,7 @@ import {
   CLAIM_HOURS,
   CLAIM_RADIUS_PC,
   claimTimeMult,
-  JUNK_HAZARD_HP_PER_T_PER_DAY,
+  junkHitHp,
 } from '@atg/shared';
 import type { ShipView } from '../api';
 import { DebrisWatch } from './DebrisWatch';
@@ -190,10 +191,7 @@ export function RecoveryWatch({
             {amount > 0 && (
               <>
                 <dt>Fragments</dt>
-                <dd>
-                  {amount.toLocaleString(localeFor(lang), { maximumFractionDigits: 2 })} T · −
-                  {routeValue(+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3), lang)} {legends.hpD}
-                </dd>
+                <dd>{debrisLabels[lang].wreckage(amount, junkHitHp(amount))}</dd>
               </>
             )}
             <dt>{legends.equipment}</dt>
@@ -205,7 +203,6 @@ export function RecoveryWatch({
               </>
             )}
           </dl>
-          <Dumpers names={field?.dumpers} />
           <p>
             {`${legends.holdWithin} ` + CLAIM_RADIUS_PC + ` ${legends.pcFor} ` + hours + ` ${legends.gameHoursARecoveredHull}`}
           </p>

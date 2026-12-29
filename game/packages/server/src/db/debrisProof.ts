@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/OVERHAUL.md §O6.1 */
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -24,9 +25,9 @@ export async function seedDebris(pool: pg.Pool) {
   const { rows } = await pool.query<{ id: string }>('SELECT id FROM players WHERE email=$1', [careers.commerce.email]);
   const placed: unknown[] = [];
   // Each mass is unique. The captains can see each other's fields.
-  for (const [playerId, orbit, deep, crowd] of [
-    [rows[0]!.id, 120, 60, 960],
-    [newcomer.playerId, 240, 480, 1920],
+  for (const [playerId, over, orbit, deep, crowd] of [
+    [rows[0]!.id, 15, 120, 60, 960],
+    [newcomer.playerId, 30, 240, 480, 1920],
   ] as const) {
     const sky = await visibleBodies(pool, playerId);
     const home = sky.find((b) => b.owned && b.isStarter);
@@ -35,14 +36,15 @@ export async function seedDebris(pool: pg.Pool) {
       .filter((b) => b.bodyType === 'planet' && b.id !== home.id)
       .sort((a, b) => Math.hypot(a.x - home.x, a.y - home.y) - Math.hypot(b.x - home.x, b.y - home.y))[0];
     if (!near) throw Error('No neighbouring world in sight.');
-    // One cell away from the hulls that circle the world, so none is worn.
+    // The first one lies over the port: a landing and a take-off cross it.
     const spots = [
+      { place: 'over home', x: home.x, y: home.y, tonnes: over },
       { place: 'home orbit', x: home.x + 0.6, y: home.y, tonnes: orbit },
       { place: 'neighbour orbit', x: near.x, y: near.y + 0.6, tonnes: crowd },
       { place: 'deep space', x: home.x + 14, y: home.y - 12, tonnes: deep },
     ];
     for (const spot of spots)
-      await combatTransaction(pool, (db) => depositJunkAt(db, spot.x, spot.y, spot.tonnes, Date.now(), null));
+      await combatTransaction(pool, (db) => depositJunkAt(db, spot.x, spot.y, spot.tonnes, Date.now()));
     placed.push({ home: home.name, near: near.name, spots });
   }
   console.info(JSON.stringify({ phase: 'debris fields', placed }));

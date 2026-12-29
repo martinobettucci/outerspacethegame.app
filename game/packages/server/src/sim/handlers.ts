@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -159,6 +160,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+import { surfaceStrike } from './debrisHit.js';
 import { enqueue, type EventHandler, type GameEvent } from './events.js';
 import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
@@ -1160,6 +1162,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
       !(await canSettleStarter(client, bodyId, ship.owner_id, nowMs))) {
     // Course perdue (défensif — la réservation transactionnelle l'empêche
     // normalement) : la coque repasse en survol, rien n'est consommé.
+    await surfaceStrike(client, ship, 'takeoff', nowMs);
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = $2,
          docked_body_id = NULL, docked_at = NULL WHERE id = $1`,
@@ -1521,13 +1524,14 @@ export const dockEviction: EventHandler = async (client, event) => {
   const ship = ships[0];
   if (!ship || bodies[0].owner_id === ship.owner_id) return;
   if (await deferPortMovement(client, event, ship)) return;
+  const nowMs = event.dueAt.getTime();
+  await surfaceStrike(client, ship, 'takeoff', nowMs);
   await client.query(
     `UPDATE ships SET status = 'hovering', hover_body_id = $2,
        docked_body_id = NULL, docked_at = NULL
      WHERE id = $1`,
     [shipId, bodyId],
   );
-  const nowMs = event.dueAt.getTime();
   await rebaseShipDrain(
     client,
     { ...ship, status: 'hovering', hover_body_id: bodyId, docked_body_id: null },
@@ -1707,6 +1711,7 @@ async function finishRetrieval(client: pg.PoolClient, event: GameEvent, timeScal
       `UPDATE ships SET status='hovering',hover_body_id=docked_body_id,docked_body_id=NULL,
        docked_at=NULL,port_collection=false WHERE id=$1 RETURNING *`, [shipId]);
     await transition(client, 'storage', shipId, nowMs, { active: false });
+    await surfaceStrike(client, launched!, 'takeoff', nowMs);
     await rebaseShipDrain(client, launched!, nowMs, 'tank');
     if (bodies[0].owner_id) await recomputePlanetRates(client, String(bodyId), nowMs);
     await armAutoTradeOnHover(client, shipId, nowMs);

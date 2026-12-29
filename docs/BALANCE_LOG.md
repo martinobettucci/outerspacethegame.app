@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
+<!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 86 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166 | docs/BALANCE_LOG.md Rounds 80–82 -->
@@ -3673,3 +3674,91 @@ price. The sum is small beside a single building level and is kept.
 
 `src/chassisRecycle.test.ts` in `shared` holds the bound over 200 seeded
 cases: what comes back never exceeds half of what a build takes.
+
+## Round 86. Debris that lasts, and annoys whoever passes (O4.26) [TUNE]
+
+**A hit costs 0.05 HP per tonne and 3 HP at most. A day in orbit costs a
+twentieth of a hit, so 0.15 HP at most. Plating halves or quarters both.**
+A field keeps 98.5 % of its mass each day. The old 0.5 HP per tonne would
+take 11 HP per landing over one lost medium ship, and a whole small hull
+over one lost large one.
+
+The study is `shared/src/balance/debrisRound.ts` with its test. It uses the
+battle model of Round 16 and the pure rule of `shared/src/junk.ts`, without
+a server or a random draw. Both sides hold until one is gone.
+
+**What battles leave.** 15 % of the mass of what is destroyed.
+
+| Battle | Debris, T |
+|---|---|
+| One small ship: combat, cargo, civil | 6, 7.5, 6.75 |
+| One medium ship | 22.5, 22.5, 21 |
+| One large ship | 90, 67.5, 63 |
+| Duel of two small, medium, large warships | 12, 45, 180 |
+| Fleet battle, 24 crew a side, all size pairs | 222 to 540 |
+| Fleet battle, 2,400 of materials a side | 396 to 720 |
+| An assault of 24 small ships broken each day | 152.4 a day |
+| The same after 60 days | 6,119. With one collector 4,914 |
+| The largest fleet battle each day, after 60 days | 28,908 |
+
+The median lost ship leaves 22.5 T. This is the common field.
+
+**One passage.** One hit, whatever the hull.
+
+| Field, T | Hit, HP | With plating | Enhanced | Orbit, HP a day | Gone after, days |
+|---:|---:|---:|---:|---:|---:|
+| 6 | 0.30 | 0.15 | 0.08 | 0.015 | 271 |
+| 22.5 | 1.13 | 0.56 | 0.28 | 0.056 | 358 |
+| 60 and more | 3 | 1.50 | 0.75 | 0.150 | 423 and more |
+
+A landing and a take-off are two passages: 2.25 HP in the common field and
+6 HP in the densest. A crossing is one.
+
+**Orbit.** The first column is the common field, left alone. The others are
+the densest field, kept dense by new battles.
+
+| Hull, HP | Plating | HP lost in 30 days, common | 10 % lost, days | 50 % lost, days | Hull lost, days |
+|---:|---|---:|---:|---:|---:|
+| 60 | none | 1.36 | 40 | 200 | 453 |
+| 60 | plated | 0.68 | 80 | 400 | 907 |
+| 60 | enhanced | 0.34 | 160 | 800 | 1,813 |
+| 70 | none | 1.36 | 47 | 233 | 520 |
+| 70 | plated | 0.68 | 93 | 467 | 1,040 |
+| 70 | enhanced | 0.34 | 187 | 933 | 2,080 |
+| 150 | none | 1.36 | 100 | 500 | 1,053 |
+| 150 | plated | 0.68 | 200 | 1,000 | 2,107 |
+| 150 | enhanced | 0.34 | 400 | 2,000 | 4,213 |
+| 380 | none | 1.36 | 253 | 1,267 | 2,587 |
+| 380 | plated | 0.68 | 507 | 2,533 | 5,173 |
+| 380 | enhanced | 0.34 | 1,013 | 5,067 | 10,347 |
+
+The common field never takes 10 % of any of these hulls. The field of the
+largest single battle takes 4.5 HP in 30 days, 7.5 % of the weakest hull.
+
+**The weakest hull has 60 HP, not 70.** It is the small warship. Every limit
+is checked against it. A probe has 50 HP: 30 days in the densest field take
+4.5 HP, 9 % of it.
+
+**With other wear.** One unshielded climate, star or flare takes 5 % of a
+hull a day and stops at one point after about 19 days. Debris alone may go
+on. At its ordinary pace it would take that last point in 7 days, so the
+two together would lose a hull in 26. The last point therefore wears nine
+times more slowly and holds 60 days in the densest field. With one such
+toll a hull is lost after 79 days, with two after 70, with four after 65.
+A nox pull is a toll of the same kind and stops at the same point.
+
+**The collector.** It costs 20 T to build and gathers 30 T a day, worth 15 T
+of light steel in an arc furnace. Two full scoops pay it back. One scoop
+clears the common field and three clear a large wreck. A fleet battle takes
+20 before a hit falls under 1 HP. A daily assault leaves 152 T a day, so one
+collector does not keep up. The ceiling is what protects a hull there.
+
+**Who needed the 10 %.** It held minefields back, and cargo thrown out no
+longer leaves debris. It also limited how long a field stays on the chart.
+A field of 22.5 T now stays 358 days instead of 51, so about seven times
+more fields exist at once. Each keeps one row and one planned crossing per
+ship that crosses it. Watch that count on a live sector.
+
+**Targets.** All met: 3 HP at most per passage, about 1 HP in a common
+field, under 10 % of the weakest hull in 30 days after one battle, no hull
+lost before 60 days in any case tested.

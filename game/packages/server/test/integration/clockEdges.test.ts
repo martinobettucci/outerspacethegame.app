@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { CRUSADER, CREW_OXYGEN_PER_DAY, HULLS, harvestYieldPerDay, hoverIdleFuelUPerDay } from '@atg/shared';
+import { CRUSADER, CREW_OXYGEN_PER_DAY, HULLS, harvestYieldPerDay, hoverIdleFuelUPerDay, JUNK_DECAY_KEEP_PER_DAY } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { startHarvest, stopHarvest } from '../../src/services/harvest.js';
@@ -137,13 +137,13 @@ it('catches a crossing with both endpoints outside, attached craft included, and
 
 it('uses the game day, not the wall day, for a second deposit into a junk field', async () => {
   await tx(async (c) => {
-    await depositJunkAt(c, 8600, 4800, 100, now - day, owner);
-    await depositJunkAt(c, 8600, 4800, 10, now, owner);
+    await depositJunkAt(c, 8600, 4800, 100, now - day);
+    await depositJunkAt(c, 8600, 4800, 10, now);
   });
   const result = await one(
     'SELECT amount_t FROM junk_fields WHERE x>=8600 AND x<8601 AND y>=4800 AND y<4801',
   );
-  expect(Number(result.amount_t)).toBeCloseTo(100, 8);
+  expect(Number(result.amount_t)).toBeCloseTo(100 * JUNK_DECAY_KEEP_PER_DAY + 10, 8);
 });
 
 it('does not let a late command or rescheduled planetary service erase an oxygen death', async () => {

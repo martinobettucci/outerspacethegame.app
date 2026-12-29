@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -117,8 +118,6 @@ const en = {
   rigHeat: 'Rig heat',
   hpD: 'HP/d',
   flare: 'FLARE',
-  dumpedBy: 'Dumped by',
-  noRecordedDumps: 'No recorded dumps',
   harvesters: 'Harvesters',
   noActiveHarvesters: 'No active harvesters',
   activeClaim: 'Active claim',
@@ -127,7 +126,6 @@ const en = {
   claimEnded: 'Claim ended',
   claimCancelled: 'Claim cancelled.',
   wreckSignal: 'Wreck',
-  foundingBan: (pc: number) => `Stay at least ${pc} pc from a founding world while it is its Sovereign’s only world.`,
   leaveTheBlastRadiusTo: 'Leave the blast radius to survive.',
   transmitting: 'Transmitting…',
   uDay: 'u/day)',
@@ -375,7 +373,7 @@ const en = {
   fleetTelemetry: 'Fleet telemetry',
   integrity: 'Integrity',
   hpPlateDetail: 'HP',
-  debrisCanDestroy: 'Debris can destroy this hull',
+  debrisCanDestroy: (left: string) => `Debris would destroy this hull in ${left}`,
   debrisWearing: 'Debris is wearing this hull',
   protected: 'Protected',
   noPlating: 'No plating',
@@ -525,8 +523,6 @@ const fr: typeof en = {
   rigHeat: 'Température du module',
   hpD: 'PV/j',
   flare: 'ÉRUPTION',
-  dumpedBy: 'Largué par',
-  noRecordedDumps: 'Aucun largage enregistré',
   harvesters: 'Collecteurs',
   noActiveHarvesters: 'Aucun collecteur en activité',
   activeClaim: 'Récupération en cours',
@@ -535,7 +531,6 @@ const fr: typeof en = {
   claimEnded: 'Récupération interrompue',
   claimCancelled: 'Récupération annulée.',
   wreckSignal: 'Épave',
-  foundingBan: (pc: number) => `Restez à ${routeValue(pc, 'fr')} pc au moins d’un monde fondateur tant qu’il est le seul monde de son Souverain.`,
   leaveTheBlastRadiusTo: 'Quittez le rayon de l’explosion pour survivre.',
   transmitting: 'Transmission…',
   uDay: 'u/jour)',
@@ -788,7 +783,7 @@ const fr: typeof en = {
   fleetTelemetry: 'Télémétrie de flotte',
   integrity: 'Intégrité',
   hpPlateDetail: 'PV',
-  debrisCanDestroy: 'Les débris peuvent détruire cette coque',
+  debrisCanDestroy: (left: string) => `Les débris détruiraient cette coque dans ${left}`,
   debrisWearing: 'Les débris usent cette coque',
   protected: 'Protégé',
   noPlating: 'Sans blindage',

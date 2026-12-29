@@ -1,10 +1,13 @@
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §3 | docs/FLIGHT.md §13 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/GEAR_CATALOG.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/COMBAT.md §3 | docs/FLIGHT.md §13 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/GEAR_CATALOG.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** Career `conquest raider`, TIME_SCALE=120, on a database of its own: the
- * visitor's hull is destroyed, its metal collected, then turned into steel. */
+ * visitor's hull is destroyed, its metal collected, then turned into steel. The
+ * wreck costs the next take-off a few hull points, until it is collected. */
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 import { expect, test, type Locator } from '@playwright/test';
 import { board, command, hauler, order, reach, screen, sight, t } from './conquestBridge';
 import { openTab } from './shipTabs';
+import { hullPoints, overhead } from './debrisOverhead';
 
 test.use(screen);
 
@@ -57,9 +60,18 @@ test('Destroy a hull, collect its wreck and recycle it into steel', async ({ pag
   await b.pick(index, t('Debris ·', 'Débris ·'));
   await b.shot('04-field');
   const helm = await command(b, hauler);
+  await openTab(helm, 'Flight');
+  const parked = await hullPoints(helm);
   await openTab(helm, 'Berth');
+  const quoted = await overhead(helm, t('Take-off', 'Décollage'));
+  await b.shot('04a-overhead');
   await reach(b, b.button(t('Undock', 'Décoller'), helm));
   await expect(notice).toContainText(t('Airborne', 'Décollage'));
+  // The next landing would cross the same field.
+  expect(await overhead(helm, t('Landing', 'Atterrissage'))).toBeCloseTo(quoted, 0);
+  await openTab(helm, 'Flight');
+  // Before the scoop, the hull loses the quoted hit once, plus minutes of slow wear.
+  await expect.poll(async () => Math.abs(parked - (await hullPoints(helm)) - quoted)).toBeLessThan(0.25);
   await openTab(helm, 'Systems');
   const scoop = b.button(t('Collect junk', 'Collecter les débris'), helm);
   await expect(scoop).toBeVisible({ timeout: 20_000 });
@@ -68,6 +80,8 @@ test('Destroy a hull, collect its wreck and recycle it into steel', async ({ pag
   await expect(notice).toContainText(t('Scoop complete', 'Collecte terminée'));
   await b.shot('06-collected');
   await openTab(helm, 'Berth');
+  // Collected debris costs nothing any more.
+  await expect(helm.getByText(t(/^Debris overhead/, /^Débris au-dessus du port/))).toHaveCount(0, { timeout: 20_000 });
   await reach(b, b.button(t('Land', 'Atterrir'), helm));
   await expect(notice).toContainText(t('Touchdown', 'Atterrissage'));
 
@@ -89,7 +103,7 @@ test('Destroy a hull, collect its wreck and recycle it into steel', async ({ pag
   const boxes = (within: Locator, good: string) =>
     within.getByRole('region', { name: t('Cargo containers', 'Conteneurs de fret') }).getByRole('button', { name: new RegExp(good, 'i') });
   await expect(boxes(hull, junk)).toHaveCount(0, { timeout: 60_000 });
-  // Debris still wears this port. The workshop holds the full hull, which gains nothing.
+  // Nothing wears a hull on the ground. The workshop holds the full hull, which gains nothing.
   await expect(hull).toContainText(t(/Hull flow\s*0\.00/i, /Variation de coque\s*0[.,]00/i));
   await b.shot('12-melted');
 

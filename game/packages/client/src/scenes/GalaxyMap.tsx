@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
@@ -63,7 +64,8 @@ import { PortKey, usePortDesk } from '../port/PortServices';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
-import { ClaimLine, Dumpers, Harvesters } from '../components/Attribution';
+import { ClaimLine, Harvesters } from '../components/Attribution';
+import { DebrisToll } from '../components/DebrisToll';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import {useVisitorStock} from '../watch/useVisitorStock';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -88,7 +90,7 @@ import {CassetteTape as TapeIcon} from 'lucide-react';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import {RecoveryWatch} from '../components/RecoveryWatch'
-import { hullRadar, percentSign, radarRunning, junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
+import { hullRadar, percentSign, radarRunning, claimTimeMult,CLAIM_HOURS } from '@atg/shared'
 import {observeClaims,signClaim,withdrawClaim,type ClaimWatch,recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -167,7 +169,6 @@ import {
 } from 'lucide-react';
 import {
   canHoldClaim,
-  JUNK_NO_DUMP_STARTER_PC,
   conversionOf,
   ALL_RESOURCE_IDS,
   containersUsedTotal,
@@ -635,7 +636,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         setNotice(result.line === 'controlled' ? tellChart('controlled',result.itemKey) : tellChart('line','convApplied'));
         break;
       case 'dump':
-        setNotice(tellChart('line', result.sunk ? 'dumpedSunk' : 'dumped'));
+        setNotice(tellChart('line', 'dumped'));
         setDumpRes('');
         reloadPositions((n) => n + 1);
         break;
@@ -1497,6 +1498,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             ))}
           {selectedShip.status === 'hovering' && !selectedShip.noxWork && !selectedShip.crusader && selectedShip.hullCategory!=='probe' &&
            hoveringAt?.ownerId && hoveringAt.climate!=='poison' && (
+            <>
             <button
               type="button"
               onClick={() => {
@@ -1512,8 +1514,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
               <ArrowDownToLine size={14} aria-hidden /> {t.galaxy.land}
             </button>
+            <DebrisToll ship={selectedShip} fields={junkFields} order="landing"/>
+            </>
           )}
           {selectedShip.status === 'docked' && selectedShip.dockedBodyId && (
+            <>
             <button
               type="button"
               onClick={() =>
@@ -1531,6 +1536,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
               <ArrowUpFromLine size={14} aria-hidden /> {t.galaxy.undock}
             </button>
+            <DebrisToll ship={selectedShip} fields={junkFields} order="takeoff"/>
+            </>
           )}
           {selectedShip.status === 'docked' &&
             !['personal', 'probe'].includes(selectedShip.hullCategory) &&
@@ -1840,9 +1847,6 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
                       {t.galaxy.dump}
                     </button>
-                    <small className="gx-whole">
-                      {recovery.foundingBan(JUNK_NO_DUMP_STARTER_PC)}
-                    </small>
                   </div>
                 )}
               <QuayWait at={selectedShip.quayOpensAt} />
@@ -2311,10 +2315,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 className="gx-slip"
 >
                 <span className="gx-note gx-warm">
-                  {t.galaxy.junkFieldHere} — {routeValue(field.amountT, lang, 2)} T ·{' '}
-                  {t.galaxy.junkHazard} −{routeValue(selectedShip.hull.kineticPerDay ?? field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY * junkDamageMult(selectedShip.accessories), lang, 2)} {legends.hpDay}
+                  {t.galaxy.junkFieldHere} — {routeValue(field.amountT, lang, 2)} T
                 </span>
-                {!error && <Dumpers names={field.dumpers} />}
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
                 {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
                   <p id="junk-intake" data-full={intake.full || undefined}>{intake.text}</p>

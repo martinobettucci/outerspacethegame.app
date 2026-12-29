@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -140,20 +141,6 @@ async function scopedContacts(
   }
   await paintHostiles(c,playerId,nowMs,contacts,scopes);
   return contacts;
-}
-
-async function visibleDumps(c: CombatReader, scopes: Scope[], nowMs: number): Promise<CombatBoard['dumping']> {
-  const strategic = scopes.filter((s) => s.level === INTEL_TIER_STRATEGIC);
-  if (!strategic.length) return [];
-  const { rows } = await c.query(
-    `SELECT j.x,j.y,j.amount_t,j.as_of,p.display_name FROM junk_fields j
-      JOIN junk_contributors jc ON jc.field_id=j.id JOIN players p ON p.id=jc.player_id
-      WHERE EXISTS (SELECT 1 FROM unnest($1::float8[],$2::float8[],$3::float8[]) AS v(x,y,r)
-        WHERE (j.x-v.x)^2+(j.y-v.y)^2 <= v.r^2) ORDER BY j.id,p.display_name,p.id`,
-    [strategic.map((s) => s.x), strategic.map((s) => s.y), strategic.map((s) => s.radius)],
-  );
-  return rows.filter(j => isLiveJunk(evalJunkAmount(j.amount_t, combatMs(j.as_of), nowMs, config.TIME_SCALE)))
-    .map((j) => ({ x: j.x, y: j.y, ownerName: j.display_name }));
 }
 
 async function visibleHarvests(c: CombatReader, playerId: string, scopes: Scope[], nowMs: number): Promise<CombatBoard['harvesting']> {
@@ -329,7 +316,7 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = gam
     ships,wings,...(wingSupport.length&&{wingSupport}),contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts,wings,targets),
     worlds: await managedWorlds(c, playerId), targets,
     groundAlert: await recentGround(c, playerId, nowMs),
-    operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
+    operations: await operations(c, playerId),
     harvesting: await visibleHarvests(c, playerId, scopes, nowMs),
     latestSalvo: await recentSalvo(c, playerId, nowMs),
   };

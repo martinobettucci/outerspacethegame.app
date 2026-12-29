@@ -159,11 +159,6 @@ export const details = {
       `This tank takes ${word(tank)} fuel. The star supplies ${word(star)} fuel.`,
       `Ce réservoir accepte le carburant ${label(tank)}. L’étoile fournit du carburant ${label(star)}.`,
     ),
-  dailyDumpLimit: (limit: Argument) =>
-    pair(
-      `Daily jettison limit reached (${limit} per ship). Try again after midnight UTC.`,
-      `Plafond quotidien de largages atteint (${decimal(limit)} par vaisseau). Réessayez après minuit UTC.`,
-    ),
   claimRange: (radius: Argument) =>
     pair(
       `Move within ${radius} pc of the wreck to claim it.`,

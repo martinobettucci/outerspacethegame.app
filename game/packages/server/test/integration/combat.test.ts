@@ -6,7 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { HULLS, type CombatBoard } from '@atg/shared';
+import { HULLS, JUNK_DECAY_KEEP_PER_DAY, junkHitHp, type CombatBoard } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { depositJunkAt } from '../../src/services/junk.js';
@@ -167,11 +167,9 @@ describe('O4 · targeting, sensors and movement', () => {
     expect(mid?.destination).toEqual({ x: s.x + 12, y: s.y });
     expect(mid).not.toHaveProperty('manifest');
     await pool.query('UPDATE buildings SET level=3 WHERE id=$1', [station]);
-    await combatTransaction(pool, (c) => depositJunkAt(c, s.x, s.y, 3, s.now, b));
     const high = await inspect();
     expect(high?.manifest?.cargo).toEqual({ ore: 3 });
     expect(high).not.toHaveProperty('owner_id');
-    expect((await combatBoard(pool, a, s.now)).dumping).toHaveLength(1);
   });
 
   it('checks operator, shield, range, and held assets on the same live rows', async () => {
@@ -227,7 +225,7 @@ describe('O4 · targeting, sensors and movement', () => {
     const s = new CombatSite(pool);
     const a = await s.player();
     const ship = await s.ship(a, 'Glider', { category: 'cargo', dx: -2 });
-    await combatTransaction(pool, (c) => depositJunkAt(c, s.x, s.y, 20, s.now, null));
+    await combatTransaction(pool, (c) => depositJunkAt(c, s.x, s.y, 20, s.now));
     await pool.query(
       `UPDATE ships SET status='transit',origin_x=x,origin_y=y,dest_x=x+4,dest_y=y,
           departed_at=$2,arrives_at=$3,accessories='["ballast_shielding"]' WHERE id=$1`,
@@ -236,11 +234,11 @@ describe('O4 · targeting, sensors and movement', () => {
     await combatTransaction(pool, (c) => planCombatPath(c, ship, s.now));
     const crossing = await s.edge('combat_crossing', { ship });
     const hp = (await s.row('SELECT hull_hp FROM ships WHERE id=$1', [ship]))?.hull_hp;
-    // At 20 T the unshielded hit would be 10 HP at launch. A field
-    // retains 90% per game day, including the fraction flown to its centre.
+    // The field thins during the fraction of a day flown to its centre.
     const ageDays = (crossing.dueAt.getTime() - s.now) * config.TIME_SCALE / 86_400_000;
     expect(ageDays).toBeGreaterThan(0);
-    expect(hp).toBeCloseTo(HULLS.cargo_m.armorHp - 5 * .9 ** ageDays, 7);
+    expect(hp).toBeCloseTo(
+      HULLS.cargo_m.armorHp - junkHitHp(20 * JUNK_DECAY_KEEP_PER_DAY ** ageDays, ['ballast_shielding']), 7);
     expect(await s.count("SELECT 1 FROM events WHERE kind='combat_crossing' AND payload->>'ship'=$1", [ship])).toBe(1);
   });
 

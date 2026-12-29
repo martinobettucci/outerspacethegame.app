@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  COLONIZER_ITEM_KEY, COMBAT, flightDrive, HULLS, JUNK_CARCASS_T, unitBuildCost, WAREHOUSE_L1_CAPACITY, type FreightOrder, type HullSize,
+  COLONIZER_ITEM_KEY, COMBAT, flightDrive, HULLS, unitBuildCost, WAREHOUSE_L1_CAPACITY, type FreightOrder, type HullSize,
 } from '@atg/shared';
 import { lockFleets } from '../../src/services/hullLocks.js';
 import { config } from '../../src/config.js';
@@ -413,10 +413,10 @@ describe('vehicle freight · one physical manifest', () => {
     expect(await s.row('SELECT id FROM ground_units WHERE id=$1', [unit])).toBeUndefined();
     const debris = await s.row('SELECT amount_t FROM junk_fields WHERE cell_x=$1 AND cell_y=$2',
       [location.x * 2, location.y * 2]);
-    const expected = cause === 'nova' ? JUNK_CARCASS_T.m! + JUNK_CARCASS_T.s!
-      : COMBAT.salvageFraction * (physicalMass(HULLS.cargo_m.buildCost) +
-        physicalMass(HULLS.civil_s.buildCost) + physicalMass(unitBuildCost('tank_ground', 2)));
-    expect(debris?.amount_t).toBeCloseTo(expected);
+    // Only a battle leaves debris.
+    if (cause === 'nova') expect(debris).toBeUndefined();
+    else expect(debris?.amount_t).toBeCloseTo(COMBAT.salvageFraction * (physicalMass(HULLS.cargo_m.buildCost) +
+      physicalMass(HULLS.civil_s.buildCost) + physicalMass(unitBuildCost('tank_ground', 2))));
   });
 });
 

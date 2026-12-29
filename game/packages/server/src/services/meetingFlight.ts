@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -8,6 +9,7 @@ import {
 import { merchantDeparted } from '../bourse/places.js';
 import { config } from '../config.js';
 import { observeAll } from '../observatory/journal.js';
+import { reportHit, skyOver, strikeHull } from '../sim/debrisHit.js';
 import { enqueueGroup, type ScheduledEdge } from '../sim/events.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { lineEta, type LineCourse } from '../sim/lineCourse.js';
@@ -34,6 +36,11 @@ export async function flyTogether(
   const start: LineEnd = back ? { x: from.x, y: from.y } : home;
   const end: LineEnd = back ? home : { x: to.x, y: to.y };
   const edges: ScheduledEdge[] = [];
+  const sky = back ? null : await skyOver(c, home, now);
+  for (const { ship } of sky ? members : []) {
+    if (ship.status !== 'docked' || !ship.docked_body_id) continue;
+    await reportHit(c, ship, 'takeoff', strikeHull(ship, sky, now), now);
+  }
   const flights = members.map(({ ship, leg, crew, aboard, drive }) => {
     const paid = planBurn(aboard.fuel, ship.engine_type, ship.fuel_order, pc * leg.burnPerPc);
     if (!paid) noFleet();

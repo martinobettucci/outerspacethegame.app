@@ -8,6 +8,7 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/OVERHAUL.md §O6.1/§O6.15 */
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
@@ -120,7 +121,9 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   await openTab(panel, 'Systems', { timeout: 340_000 });
   await expect(claim.or(scoop)).toBeVisible({ timeout: 340_000 });
   await expect(panel).toContainText(first === 'Debris' ? 'Collect junk' : 'Claim First hauler');
-  await expect(panel).toContainText('Junk field here');
+  // The Systems slip gives the tonnage. The hull gauge alone gives the wear.
+  await expect(panel).toContainText(/Junk field here — [\d.]+ T/);
+  await expect(panel).not.toContainText(/Junk field here[^.]*hazard/);
   await shot('06-site');
   const metal = await scoop.isVisible();
   if (metal) {

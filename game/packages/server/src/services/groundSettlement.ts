@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import { combineParties, emptyParty, emptyResidents, partySize, type GroundBattle, type GroundParty } from '@atg/shared';
 import type pg from 'pg';
+import { surfaceStrike } from '../sim/debrisHit.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { conquer } from './combatPlunder.js';
@@ -68,7 +70,9 @@ async function releaseCorridor(c: Client, front: Front, at: number, taken: boole
     `UPDATE ships SET status='hovering',docked_body_id=NULL,docked_at=NULL,hover_body_id=$3
        WHERE id=$1 AND owner_id=$2 AND status='docked' AND docked_body_id=$3 RETURNING *`,
     [front.actor_id,front.owner_id,front.body_id]);
-  if (ship) await rebaseShipDrain(c,ship,at,'tank');
+  if (!ship) return;
+  await surfaceStrike(c,ship,'takeoff',at);
+  await rebaseShipDrain(c,ship,at,'tank');
 }
 
 function failed(state: GroundBattle, outcome: 'repelled' | 'cancelled'): GroundBattle {

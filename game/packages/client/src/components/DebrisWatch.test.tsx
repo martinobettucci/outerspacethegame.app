@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ITEMS, JUNK_HAZARD_HP_PER_T_PER_DAY } from '@atg/shared';
+import { ITEMS, JUNK_HIT_MAX_HP, junkHitHp, junkWearHpPerDay } from '@atg/shared';
 import type { JunkFieldView, ShipView } from '../api';
 import { debrisFamilies, debrisFamily } from '../scenes/debrisField';
 import { debrisLabels } from '../i18n/debrisLabels';
@@ -32,7 +33,10 @@ describe('Debris card', () => {
     expect(text).toContain('ABC123');
     expect(text).not.toContain('private-field');
     expect(text).toContain(words.tonnes(1234.5));
-    expect(text).toContain(words.wear(1234.5 * JUNK_HAZARD_HP_PER_T_PER_DAY));
+    // The two costs of the shared rule, each once: one passage, one day.
+    expect(text.split(words.hit(junkHitHp(1234.5)))).toHaveLength(2);
+    expect(text.split(words.wear(junkWearHpPerDay(1234.5)))).toHaveLength(2);
+    expect(junkHitHp(1234.5)).toBe(JUNK_HIT_MAX_HP);
     expect(text).toContain(words.collector);
     expect(text).not.toContain(words.noCollector);
     expect(html.match(/<button/g)).toHaveLength(1);

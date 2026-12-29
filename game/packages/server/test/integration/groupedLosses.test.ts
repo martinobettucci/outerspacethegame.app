@@ -73,8 +73,9 @@ describe('a nova that takes many hulls of one cell', () => {
       + `40 hulls ${large.queries} queries, ${large.rebased.length} hull writes`);
     // With the square, each of the thirty added hulls costs more than the first ten.
     expect((large.queries - small.queries) / 30).toBeLessThanOrEqual(small.queries / 10);
+    // A supernova leaves no debris, so the hulls that it spares are not settled at all.
     for (const run of [small, large]) {
-      expect(run.rebased.filter((id) => run.survivors.includes(id)).sort()).toEqual([...run.survivors].sort());
+      expect(run.rebased.filter((id) => run.survivors.includes(id))).toEqual([]);
     }
   }, 60_000);
 });

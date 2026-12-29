@@ -1,13 +1,17 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
+import { JUNK_HIT_MAX_HP, junkHitHp } from '@atg/shared';
 import { CODEX_FACTS } from '../codex/facts';
 import { CODEX_SECTIONS } from '../codex/sections';
-import { hazardReport } from '../i18n/hazardLabels';
+import { hazardReport, reportsDebrisLoss } from '../i18n/hazardLabels';
 import { CourseHazards, flownLeg, plottedLeg } from './CourseHazards';
 import { Meters } from './ShipReadouts';
+import { DebrisToll } from './DebrisToll';
+import { LanguageScope } from '../i18n/session';
 import type { GalaxyBody, ShipView } from '../api';
 
 const ship = {
@@ -33,25 +37,53 @@ it('names only observed hazards and uses chart codes without leaking row ids or 
   expect(panel).toContain('Flare');
   expect(panel).toContain('ABC123');
   expect(panel).not.toContain('private-id');
-  expect(panel).toContain('21.83 HP');
+  expect(panel).toContain('Expected loss · 9.09 HP');
   expect(render({bodies:[], fields:[]})).toContain('None in sight');
   const stale = render({live:false});
   expect(stale).not.toMatch(/Sol|ABC123|HP/);
   expect(stale).toContain('Survey unavailable');
 });
 
-it('separates stationary damage, protection, lethal debris and the actual cost of launch fittings', () => {
+it('separates the costs after the arrival, protection and the actual cost of launch fittings', () => {
   const fitted = { ...ship, shields:{ ...ship.shields, radio:true }, accessories:['ram_scoop'],
     conversions:{ram_scoop:{runPct:25, direction:'forward',startedAtMs:0}} };
-  const safe = render({ship:fitted, fields:[{...debris,x:10.25}], slingWear:3});
-  expect(safe).toContain('13.50 HP/day');
+  const world = { id:'w', name:'Port', bodyType:'planet', x:10, y:0, climate:'temperate' } as unknown as GalaxyBody;
+  const at = [{ ...debris, x:10.25 }];
+  const safe = render({ ship:fitted, bodies:[sun, world], fields:at, slingWear:3 });
+  expect(safe).toContain('Debris ABC123 · Landing1.48 HP');
+  expect(safe).toContain('Debris ABC123 · In orbit0.07 HP/day');
   expect(safe).toContain('Shielded');
   expect(safe).toContain('Ram scoop');
-  expect(safe).toContain('12.10 HP');
-  const escort = {...ship, name:'Trail', id:'escort', hull:{...ship.hull, hp:2} };
-  const danger = render({escorts:[escort]});
-  expect(danger).toContain('Trail');
-  expect(danger).toMatch(/hull loss/i);
+  // Neither cost belongs to the trip.
+  expect(safe).toContain('Expected loss · 12.10 HP');
+  expect(safe).toContain('Costs after the arrival come on top.');
+  // Nothing lands on empty space or in poison.
+  for (const bodies of [[sun], [sun, { ...world, climate:'poison' } as GalaxyBody]]) {
+    const open = render({ ship:fitted, bodies, fields:at });
+    expect(open).not.toContain('Landing');
+    expect(open).toContain('0.07 HP/day');
+  }
+});
+
+it('adds the take-off of a ship on the ground, once, and never that of an escort in orbit', () => {
+  const world = { id:'w', name:'Port', bodyType:'planet', x:-10, y:0, climate:'temperate' } as unknown as GalaxyBody;
+  const at = { bodies:[world], fields:[{ ...debris, x:-9.75 }] };
+  const docked = { ...ship, status:'docked', dockedBodyId:'w' } as ShipView;
+  const hit = junkHitHp(30).toFixed(2) + ' HP';
+  const view = render({ ...at, ship:docked, escorts:[{ ...ship, name:'Trail', id:'escort' }] });
+  expect(view).toContain('Debris ABC123 · Take-off' + hit);
+  expect(view).toContain('Expected loss · ' + hit);
+  expect(view).toContain('Escort · Trail0.00 HP');
+  // In orbit, or berthed in a carrier, no ground is left.
+  for (const status of ['hovering', 'idle', 'docked'])
+    expect(render({ ...at, ship:{ ...ship, status, dockedBodyId:null } as ShipView })).not.toContain('Take-off');
+});
+
+it('caps one hit and leaves the last point, so no debris row ever announces a lost hull', () => {
+  const view = render({ bodies:[], fields:[{ ...debris, amountT:1e6 }], escorts:[{ ...ship, id:'escort', name:'Trail', hull:{ ...ship.hull, hp:2 } }] });
+  expect(view).toContain('Impact' + JUNK_HIT_MAX_HP.toFixed(2) + ' HP');
+  expect(view).toContain('Escort · Trail1.00 HP');
+  expect(view).not.toMatch(/hull loss|destroy/i);
 });
 
 it('shows live shared values in the flight chapter and gives the player a way back to the chart', () => {
@@ -59,9 +91,9 @@ it('shows live shared values in the flight chapter and gives the player a way ba
   const text = renderToStaticMarkup(<Flight planetId={null}/>).replace(/<[^>]+>/g,'');
   expect(text).toContain('Known hazards');
   expect(text).toContain('Adjust course');
-  const { radius, floor, percent, cell, impact, stopped } = CODEX_FACTS.flight.hazards;
+  const { radius, floor, percent, cell, debris: hit } = CODEX_FACTS.flight.hazards;
   for (const shown of [radius+' pc',percent+'%',floor+' HP',cell+' pc',
-    impact+' HP per tonne present at entry',stopped+' HP per tonne left in the field per game day'])
+    hit.perTonne+' HP per tonne',hit.most+' HP at most',hit.wearMost+' HP a day'])
     expect(text).toContain(shown);
 });
 
@@ -75,20 +107,12 @@ it('still lists visible contacts for an invulnerable personal craft without quot
   expect(display).not.toContain('Hull loss');
 });
 
-it('quotes escorts only up to the loss of their carrier', () => {
-  const carrier = { ...ship, hull:{...ship.hull, hp:2} };
-  const escort = { ...ship, name:'Trail', id:'escort' };
-  const danger = render({ ship:carrier, escorts:[escort] });
-  expect(danger).toContain('Escort · Trail');
-  expect(danger).toContain('18.03 HP');
-  expect(danger).toContain('separation');
-});
-
 it('shows the whole panel in French with a decimal comma', () => {
   const escort = { ...ship, name:'Trail', id:'escort', hull:{...ship.hull, hp:2} };
-  const panel = render({ lang:'fr', slingWear:3, escorts:[escort], fields:[debris, {...debris, id:'end', x:10.25}] });
+  const world = { id:'w', name:'Port', bodyType:'planet', x:10, y:0, climate:'temperate' } as unknown as GalaxyBody;
+  const panel = render({ lang:'fr', slingWear:3, bodies:[sun, world], escorts:[escort], fields:[debris, {...debris, id:'end', x:10.25}] });
   for (const shown of ['Dangers connus', 'Perte prévue', 'Champ froid', 'Débris ABC123 · Choc', 'Assistance gravitationnelle · Départ',
-    'À l’arrivée', 'PV/jour', 'Escorte · Trail', 'Perte du vaisseau', 'Les taux journaliers']) expect(panel).toContain(shown);
+    'Débris · Atterrissage', 'Débris · En orbite', 'PV/jour', 'Escorte · Trail', 'Les coûts après l’arrivée s’ajoutent.']) expect(panel).toContain(shown);
   expect(panel).toMatch(/\d,\d\d PV/);
   expect(panel).not.toMatch(/ HP|hazard|Impact|Shielded|\d\.\d/i);
   expect(render({ lang:'fr', live:false })).toBe('Dangers connus · Relevé indisponible. Vérifiez à nouveau avant de partir.');
@@ -136,18 +160,40 @@ it('reads debris reports in the pilot’s language and leaves every other report
   expect(hazardReport({ ...report, detail:'3.0 HP lost.' }, 'fr').detail).toBe('3,0 PV perdus.');
   expect(hazardReport({ kind:'hazard' as const, title:'Debris · Spar', detail:'The hull broke apart while holding position in a debris field.' }, 'fr'))
     .toMatchObject({ title:'Débris · Spar', detail:'La coque s’est disloquée à l’arrêt dans un champ de débris.' });
+  for (const [title, french] of [['Debris landing · Spar', 'Débris à l’atterrissage · Spar'], ['Debris take-off · Spar', 'Débris au décollage · Spar']]) {
+    const surface = { kind:'hazard' as const, title:title!, detail:'1.1 HP lost.' };
+    expect(hazardReport(surface, 'fr')).toMatchObject({ title:french, detail:'1,1 PV perdus.' });
+    expect(reportsDebrisLoss(surface)).toBe(false);
+  }
   const other = { kind:'hazard' as const, title:'Stellar wave', detail:'All clear.' };
   expect(hazardReport(other, 'fr')).toEqual(other);
 });
 
-it('announces a possible loss on the hull gauge only while the field can still take the whole hull', () => {
-  const gauge = (hp: number, rate: number) => renderToStaticMarkup(<Meters bodies={[]} ship={{
-    ...ship, fuel:{}, tankU:0, fuelRatePerDay:0, status:'idle', hullCategory:'cargo',
-    hull:{ hp, maxHp:80, wearPerDay:rate, kineticPerDay:rate },
-  } as unknown as ShipView}/>);
-  // Two tonnes start at 1 HP per day and thin out after less than 10 HP.
-  expect(gauge(80, 1)).toContain('Debris is wearing this hull');
-  expect(gauge(80, 1)).not.toContain('Debris can destroy this hull');
-  expect(gauge(9, 1)).toContain('Debris can destroy this hull');
-  expect(gauge(80, 15)).toContain('Debris can destroy this hull');
+it('gives the time left on the hull gauge only when the field can outlast the hull', () => {
+  const gauge = (hp: number, wearPerDay: number, kineticPerDay: number, lang: 'en' | 'fr' = 'en') => renderToStaticMarkup(
+    <LanguageScope lang={lang}><Meters bodies={[]} ship={{
+      ...ship, fuel:{}, tankU:0, fuelRatePerDay:0, status:'idle', hullCategory:'cargo',
+      hull:{ hp, maxHp:80, wearPerDay, kineticPerDay },
+    } as unknown as ShipView}/></LanguageScope>);
+  // A common field thins out long before the hull is in danger.
+  expect(gauge(80, 0.05, 0.05)).toContain('Debris is wearing this hull');
+  // Even the densest field loses its bite before it takes a sound hull.
+  expect(gauge(80, 0.15, 40)).toContain('Debris is wearing this hull');
+  expect(gauge(30, 0.15, 40)).toMatch(/Debris would destroy this hull in [^<]*\d/);
+  expect(gauge(30, 0.15, 40, 'fr')).toContain('Les débris détruiraient cette coque dans');
+});
+
+it('gives the cost of the next landing or take-off beside its key, and nothing under a clear sky', () => {
+  const at = { ...ship, x:0.1, y:0.1, status:'docked', dockedBodyId:'w' } as ShipView;
+  const toll = (over: Partial<ShipView>, order: 'landing' | 'takeoff', fields = [debris], lang: 'en' | 'fr' = 'en') =>
+    renderToStaticMarkup(<LanguageScope lang={lang}><DebrisToll ship={{ ...at, ...over } as ShipView} fields={fields} order={order}/></LanguageScope>)
+      .replace(/<[^>]+>/g, '');
+  expect(toll({}, 'takeoff')).toBe('Debris overhead · Take-off −1.5 HP');
+  expect(toll({}, 'landing', [debris], 'fr')).toBe('Débris au-dessus du port · Atterrissage −1,5 PV');
+  expect(toll({ accessories:['ballast_shielding'] }, 'landing')).not.toContain('−1.5 HP');
+  // The last point always stays, so the figure never exceeds the real loss.
+  expect(toll({ hull:{ hp:1.5, maxHp:100, wearPerDay:0 } }, 'landing')).toContain('−0.5 HP');
+  expect(toll({}, 'takeoff', [])).toBe('');
+  expect(toll({}, 'takeoff', [{ ...debris, x:5 }])).toBe('');
+  expect(toll({ hull:{ hp:0, maxHp:0, wearPerDay:0 } }, 'takeoff')).toBe('');
 });

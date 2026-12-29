@@ -1,21 +1,10 @@
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 import { describe, expect, it } from 'vitest';
 import {
-  CLAIM_RADIUS_PC, JUNK_FIELD_EPSILON_T, JUNK_NO_DUMP_STARTER_PC,
-  canHoldClaim, claimInReach, isLiveJunk, protectedFromDumping,
+  CLAIM_RADIUS_PC, JUNK_FIELD_EPSILON_T, canHoldClaim, claimInReach, isLiveJunk,
 } from './junk.js';
 
-describe('O2.27 · dumping and live fields', () => {
-  it('protects only a sole founding planet, strictly inside the exclusion zone', () => {
-    const radius = JUNK_NO_DUMP_STARTER_PC;
-    expect(protectedFromDumping(true, 1, radius - 0.001)).toBe(true);
-    expect(protectedFromDumping(true, 1, radius)).toBe(false);
-    expect(protectedFromDumping(true, 1, radius + 1)).toBe(false);
-    expect(protectedFromDumping(true, 2, 0)).toBe(false);
-    expect(protectedFromDumping(true, 0, 0)).toBe(false);
-    expect(protectedFromDumping(false, 1, 0)).toBe(false);
-  });
-
+describe('O2.27 · live fields', () => {
   it('uses the unrounded mass for disappearance', () => {
     expect(isLiveJunk(JUNK_FIELD_EPSILON_T)).toBe(false);
     expect(isLiveJunk(JUNK_FIELD_EPSILON_T + 0.001)).toBe(true);

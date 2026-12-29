@@ -1010,21 +1010,26 @@ item is consumed on establishment. No workshop is required.
   destruction radius** — it is guaranteed safe. Bought/discovered/conquered
   planets carry the risk.
 
-**Black holes — a special star, the clean junk sink.**
-- A black hole lets you **dump space junk with no consequences**.
-
 **Space junk.**
-- **Dumping junk in open space creates a small hazard radius** that inflicts
-  **hull damage** on anyone whose trajectory crosses it — junk is therefore also
-  a **weapon / area-denial tool**. Black holes are the only consequence-free
-  disposal. Elsewhere a field stays dangerous while it decays, 10 % a day
-  (DESIGN_GUIDE §10.4).
+- **Debris comes from battles only.** What a battle destroys litters its cell:
+  hulls, buildings, units and the stores of a broken hold. Cargo that a captain
+  throws out scatters and is lost: it leaves nothing. A supernova and a hull
+  worn out by neglect leave no debris either.
+- **It lasts.** A field loses 1.5 % of what remains each day and is gone at
+  0.1 T.
+- **It annoys, it never punishes.** A hull takes one hit on landing, one on
+  take-off and one for each field that its flight crosses. The hit follows the
+  tonnes, stays under a few hull points even in the densest field, and always
+  leaves the last hull point. A ship that stays in the cell, in orbit or
+  stopped, wears a little each day: only a hull left alone for a very long time
+  is in danger. A ship on the ground takes nothing. Plating reduces all of it
+  (DESIGN_GUIDE §10.4, BALANCE_LOG Round 86).
 - **Junk is recoverable** with the correct equipment (feeds the recycler/salvage
   economy, §6).
-- **Destroyed ships become space junk** — combat litters the battlefield and
-  reshapes navigation afterward.
+- Battlefields stay on the chart, and captains choose their ports and their
+  courses with them in mind.
 
-**A black hole is purely a sink.** It holds no fuel, offers no harvest and never
+**Black holes.** A black hole holds no fuel, offers no harvest and never
 explodes. Approaching one wears a hull (§14).
 
 **Owned and purchased worlds get no supernova mitigation.** The founding world

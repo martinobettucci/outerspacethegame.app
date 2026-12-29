@@ -1,11 +1,12 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
 import {
-  debrisLossDays, evalJunkAmount, HAZARD_RADIUS_PC, HULL_WEAR_FRACTION_PER_DAY, JUNK_CELL_PC, JUNK_FIELD_EPSILON_T,
-  junkCellOf, junkDamageMult, junkHazardHpPerDay, noxWearPerDay, shieldForStarField, starFieldWearMult,
+  debrisLossDays, evalJunkAmount, HAZARD_RADIUS_PC, HULL_WEAR_FRACTION_PER_DAY, JUNK_CELL_PC,
+  junkCellOf, junkWearDrive, junkWearMost, noxWearPerDay, shieldForStarField, starFieldWearMult,
   starFlareAtMs, starIsFlaring, type HazardBody,
 } from '@atg/shared';
 import { CommandError } from '../services/planets.js';
@@ -56,9 +57,18 @@ export async function checkDeparture(c: pg.PoolClient, ship: ShipRow, nowMs: num
     throw new CommandError('not_available', notices.hullLostInDebris);
 }
 
+/** Tonnes of debris in the cell of a point. A field dated later than nowMs
+ * has not been seen by this instant yet. */
+export async function debrisAt(c: pg.PoolClient, p: { x: number; y: number }, nowMs: number) {
+  const { rows: [field] } = await c.query(
+    'SELECT amount_t,as_of FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [junkCellOf(p.x), junkCellOf(p.y)]);
+  if (!field || field.as_of.getTime() > nowMs) return 0;
+  return evalJunkAmount(Number(field.amount_t), field.as_of.getTime(), nowMs, config.TIME_SCALE);
+}
+
 export async function stoppedRates(c: pg.PoolClient, ship: ShipRow, nowMs: number) {
   const p = { x: Number(ship.x), y: Number(ship.y) };
-  let zones = 0, climates = 0, kinetic = 0;
+  let zones = 0, climates = 0;
   const bodies = await bodiesAlong(c, p, p, nowMs);
   for (const body of bodies) {
     const d = Math.hypot(body.x - p.x, body.y - p.y);
@@ -68,12 +78,8 @@ export async function stoppedRates(c: pg.PoolClient, ship: ShipRow, nowMs: numbe
     const shield = shieldForStarField(body.starFuelType);
     if (shield && !ship['shield_' + shield]) climates++;
   }
-  const { rows: [field] } = await c.query(
-    'SELECT amount_t,as_of FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [junkCellOf(p.x), junkCellOf(p.y)]);
-  if (field && field.as_of.getTime() <= nowMs) {
-    const tons = evalJunkAmount(Number(field.amount_t), field.as_of.getTime(), nowMs, config.TIME_SCALE);
-    if (tons > JUNK_FIELD_EPSILON_T) kinetic = junkHazardHpPerDay(tons) * junkDamageMult(ship.accessories ?? []);
-  }
+  // The ground shelters a hull. It meets the field when it lands or takes off.
+  const kinetic = ship.status === 'docked' ? 0 : junkWearDrive(await debrisAt(c, p, nowMs), ship.accessories ?? []);
   const current = catchUpFlares(ship, bodies, nowMs);
   return { zones, climates, kinetic, hp: evalShipHull(current, nowMs).hp };
 }
@@ -122,7 +128,7 @@ export async function scheduleLoss(
   const { id: shipId, nox_work: pull } = ship;
   await c.query(`DELETE FROM events WHERE processed_at IS NULL AND kind='debris_loss'
     AND payload->>'shipId'=$1`, [shipId]);
-  const days = debrisLossDays(hp, rate, kinetic, pull && nowMs >= pull.started && nowMs < pull.due ? {
+  const days = debrisLossDays(hp, rate, kinetic, junkWearMost(ship.accessories ?? []), pull && nowMs >= pull.started && nowMs < pull.due ? {
     days: (pull.due - nowMs) / gameDaysToRealMs(1, config.TIME_SCALE),
     wearPerDay: noxWearPerDay(shipMaxHp(ship), !!ship.shield_radio),
   } : undefined);
@@ -136,14 +142,14 @@ export const debrisLoss: EventHandler = async (c, event) => {
   await lockFleets(c, () => [String(event.payload.shipId)]);
   const { rows: [ship] } = await c.query(
     `SELECT * FROM ships WHERE id=$1 AND hull_kinetic_hp_per_day > 0
-       AND status IN ('idle','stranded','hovering','docked') FOR UPDATE`, [event.payload.shipId]);
+       AND status IN ('idle','stranded','hovering') FOR UPDATE`, [event.payload.shipId]);
   const nowMs = event.dueAt.getTime();
   if (!ship || ship.hull_as_of > event.dueAt || evalShipHull(ship, nowMs).hp > 1e-9) return;
   await reportCombat(c, [ship.owner_id], {
     incident: ship.id, when: nowMs, kind: 'hazard', title: `Debris · ${ship.name}`,
     detail: 'The hull broke apart while holding position in a debris field.',
   });
-  await destroyShip(c, ship, { x: ship.x, y: ship.y }, nowMs);
+  await destroyShip(c, ship, { x: ship.x, y: ship.y }, nowMs, 'wear');
 };
 
 /** A projected onset is replaceable until the first flaring instant.

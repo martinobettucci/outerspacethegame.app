@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import type { ReactNode } from 'react';
 import { ArrowUpRight, Crosshair } from 'lucide-react';
-import { CRUSADER, GEAR, totalFuelUnits } from '@atg/shared';
+import { CRUSADER, GEAR, junkWearMost, totalFuelUnits } from '@atg/shared';
 import { combatText } from '../combat/copy';
 import type { ShipView } from '../api';
 import { GearAbout, About } from '../components/About';
@@ -204,7 +205,7 @@ export function Reading({ deck: d, entry: p, choose, defence, follow }: {
     {p.area === 'armor' && <>
       <Line name={t.hull} bad={d.damage > 0}>{condition(ship, lang)}</Line>
       <Line name={t.wear}>{routeValue(ship.hull.wearPerDay, lang, 2)}</Line>
-      {ship.hull.kineticPerDay != null && <Line name={t.kinetic}>{routeValue(ship.hull.kineticPerDay, lang, 2)}</Line>}
+      {ship.hull.kineticPerDay != null && <Line name={t.kinetic}>{routeValue(Math.min(ship.hull.kineticPerDay, junkWearMost(ship.accessories)), lang, 2)}</Line>}
       {shields.map((key) => <Line key={key} name={t[key]}>{ship.shields[key] ? t.yes : t.no}</Line>)}
       {changing && ship.morphCompletesAt &&
         <OperationTimer label={t.changing + ' · ' + t[changing]} completesAt={ship.morphCompletesAt} />}

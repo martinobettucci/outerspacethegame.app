@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -17,6 +18,7 @@ import {
   COMBAT, MIN_CREW, type DescentPlan, canBoardTarget, combatDistance, type CombatOrder, type HullSize,
 } from '@atg/shared';
 import type pg from 'pg';
+import { surfaceStrike } from '../sim/debrisHit.js';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import { rebaseShipDrain, survivalOverdue } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
@@ -122,7 +124,10 @@ async function terminate(c: pg.PoolClient, hold: Hold, nowMs: number, reason: st
           WHERE id=$1 AND owner_id=$2 AND status='docked' AND docked_body_id=$3 RETURNING *`,
       [hold.actor_id, hold.owner_id, hold.body_id],
     );
-    if (rows[0]) await rebaseShipDrain(c, rows[0], nowMs, 'tank');
+    if (rows[0]) {
+      await surfaceStrike(c, rows[0], 'takeoff', nowMs);
+      await rebaseShipDrain(c, rows[0], nowMs, 'tank');
+    }
     await recomputePlanetRates(c, hold.body_id, nowMs);
   }
   await reportCombat(c, [hold.owner_id, hold.defender_id], {
@@ -247,6 +252,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
       `UPDATE ships SET status='docked',docked_body_id=$2,docked_at=$3,hover_body_id=NULL,
           auto_trade='[]'::jsonb WHERE id=$1 RETURNING *`, [actor.id, bodyId, new Date(nowMs)],
     );
+    await surfaceStrike(c, rows[0], 'landing', nowMs);
     await rebaseShipDrain(c, rows[0], nowMs, 'none');
   }
   const due = nowMs + gameHoursMs(hours);

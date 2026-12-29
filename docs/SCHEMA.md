@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
+<!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
@@ -220,19 +221,16 @@ exact command time.
 ## 016_wear.sql
 
 - `ships.hull_hp / hull_wear_hp_per_day / hull_as_of` — LAZY hull HP
-  (NULL = new hull; wear stops at 1 HP, debris of §101 can destroy the
-  hull).
+  (NULL = new hull; wear stops at 1 HP, only the daily wear of debris, §169,
+  goes further).
 - `ships.shield_hot / shield_cold / shield_radio` — active climate shield.
 
 ## 017_junk.sql
 
 - `junk_fields` — one field per CELL of 0.5 pc (UNIQUE cell_x, cell_y),
-  mass decaying exponentially at 10 %/day (amount_t + as_of, evaluated on
-  read), created_by (author of the first dump). Attribution reads
-  `junk_contributors` (102).
+  mass decaying exponentially at 1.5 %/day (amount_t + as_of, evaluated on
+  read, §169).
 - `ships.junk_collector` — effect flag of the accessory.
-- `ships.dump_day (text) / dump_count` — quota of 5 dumps per real day
-  (UTC day as TEXT: a date column read back drifts with the time zone).
 - `ships.last_junk_scoop` — cooldown of the scoop (24 game hours).
 
 ## 018_claim.sql
@@ -745,8 +743,8 @@ Add ships.issued_name, a nullable discriminator for the personal anchor and firs
 O2.26, FLIGHT §21. `ships.hazard_as_of` is the end of the last paid
 interval. It remains distinct from the hull balance date, which combat
 can change. `hull_kinetic_hp_per_day` is the positive debris part of
-the existing net rate. It can take the last hull point. Both rates are
-those of `hull_as_of`. The kinetic part then loses a tenth per day like
+the net rate before its ceiling (§169). It can take the last hull point.
+Both rates are those of `hull_as_of`. The kinetic part then thins like
 its field, so a field never takes more hull than its remaining mass is
 worth. A write that moves `hull_as_of` writes both rates at that instant.
 Retain the served `hull_repair_hp_per_day` when a change in exposure
@@ -758,7 +756,7 @@ future onset and preserves a past one. The chart receives only the
 present warning. The migration queues one-time `hazard_rebase` work
 for active draws and occupied cells so the worker applies its own
 clock. `star_flare` and `debris_loss` recheck their subjects under lock.
-A dump or a scoop never waits for a neighbour's hull. It queues
+A deposit or a scoop never waits for a neighbour's hull. It queues
 `hazard_rebase` with the cell when one is busy.
 
 Use the body and ship grids, the debris cell key and the partial
@@ -771,19 +769,9 @@ reports and events from a single pre-migration snapshot.
 
 ### 102 — Debris contributors
 
-O2.27, FLIGHT §22. `102_junk_contributors.sql` stores a set of
-`(field_id, player_id)` pairs with a composite primary key. Both keys
-reference existing records. Deleting a field cascades to its contributors.
-A deposit into a dissipated field replaces it, so reuse of the cell cannot
-restore old names. Only deliberate dumps add a row. Collection and hull
-loss never add an identity. A fresh universe needs no contributor seed.
-
-The migration retains the sole recorded legacy origin, `junk_fields.created_by`,
-where available. Older merged authors cannot be reconstructed. Earlier
-Starfall debris could also record a hull owner in that column, without
-a source marker. New reads use the set exclusively. Reverting to the old
-column loses merged authors. Restore a consistent pre-migration backup
-to revert both the schema and the affected simulation history.
+`102_junk_contributors.sql` stored who had thrown cargo into a field.
+Migration 169 removes the table and `junk_fields.created_by`: cargo thrown
+out leaves no debris, so a field has no author.
 
 ### 103 — Vehicle freight
 
@@ -1420,4 +1408,33 @@ null, default 0, between 0 and 10000: the Forged still to take apart, to the
 inhabitant. `forget_colony_orders()` also sets it to zero when a world changes
 hands. No existing row changes. The return restores the former function and
 drops the column; a waiting order is then lost, and nothing was taken for it.
+
+### 169 — Debris that lasts (O4.26)
+
+`169_lasting_debris.sql` removes what no longer has a use:
+`junk_contributors` with its trigger, `junk_fields.created_by`,
+`ships.dump_day` and `ships.dump_count`. It rewrites `probe_junk` and
+`probe_change` without the authors and clears `dumpers` from the pictures of
+the probe journals. No new column.
+
+In the same transaction the game migrator runs `settleFormerDebris`
+(`db/lastingDebris.ts`) at one instant of the saved clock:
+
+- each field takes its mass at that instant under the former rate, 10 % a
+  day. The new rate, 1.5 %, starts there and never applies to a past day;
+- each hull that debris was wearing takes its hull points at that instant
+  under the former wear, and never less than its last point. No hull is lost
+  by the migration;
+- planned losses (`debris_loss`) leave, and every cell is settled again with
+  the new wear. A docked ship ends with none;
+- a crossing already due keeps the mass of its own instant.
+
+`ships.hull_kinetic_hp_per_day` is now the wear before its ceiling. Reads take
+the smaller of that rate and `junkWearMost`.
+
+Finish due events, stop writes and back up first. Use the universe time
+scale. Ship the simulation, API and client together. To go back, stop writes,
+set `atg.return_ms` and `atg.return_scale` in the transaction, run
+`migrations/return/169_lasting_debris.sql`, then start the former code. Fields
+keep their mass of that instant. The names of former authors do not come back.
 

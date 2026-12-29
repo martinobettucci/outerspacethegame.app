@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
@@ -191,7 +192,6 @@ export interface DerelictView {
 }
 
 export interface JunkFieldView {
-  dumpers?: string[];
   id: string;
   x: number;
   y: number;
@@ -574,7 +574,8 @@ export interface ShipView {
   harvestingStarId: string | null;
   noxWork?: import('@atg/shared').NoxWork|null;
   noxSource?: {id:string;name:string}|null;
-  /** The net rate includes debris. Only its kinetic component can destroy the hull. */
+  /** The net rate includes debris. `kineticPerDay` is the debris wear before its
+   * ceiling (`junkWearMost`); only debris can take the last hull point. */
   hull: { hp: number; maxHp: number; wearPerDay: number; kineticPerDay?: number; paidThrough?: number };
   shields: { hot: boolean; cold: boolean; radio: boolean };
   /** W5 : morphose d'adaptation en cours (coque immobilisée). */
@@ -1161,7 +1162,7 @@ export const api = {
     rules: import('@atg/shared').AutoTradeRule[],
   ) => call<{ ok: boolean }>('POST', `/ships/${shipId}/auto-trade`, { rules }),
   dump: (shipId: string, resource: string, tons: number) =>
-    call<{ dumped: number; sunk: boolean }>('POST', `/ships/${shipId}/dump`, {
+    call<{ dumped: number }>('POST', `/ships/${shipId}/dump`, {
       resource,
       tons,
     }),

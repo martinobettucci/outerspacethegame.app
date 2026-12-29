@@ -207,7 +207,7 @@ it('replaces patrol and debris plans even when two legs have exactly the same ge
   const { s, witness, id, fly, plot, hull, plans, snapshot } = await setup();
   const patrol = await s.ship(witness, 'Sentinel', { dx: 16 });
   await pool.query("UPDATE ships SET combat_posture='unknown' WHERE id=$1", [patrol]);
-  await combatTransaction(pool, c => depositJunkAt(c, s.x + 7, s.y, 3, s.now, null));
+  await combatTransaction(pool, c => depositJunkAt(c, s.x + 7, s.y, 3, s.now));
   await fly(plot(24));
   const contact = await s.edge('combat_contact', { watcher: patrol, target: id }, false);
   const debris = await s.edge('combat_crossing', { ship: id }, false);
@@ -321,7 +321,7 @@ it('rejects a second reviewed order once another order used that leg, even after
 
 it('does not erase an impact already due when the worker is late', async () => {
   const { s, id, fly, plot, snapshot, hull } = await setup();
-  await combatTransaction(pool, c => depositJunkAt(c, s.x + 5, s.y, 3, s.now, null));
+  await combatTransaction(pool, c => depositJunkAt(c, s.x + 5, s.y, 3, s.now));
   await fly(plot(24));
   const pending = await snapshot();
   const at = s.now + day / 2;

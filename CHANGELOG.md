@@ -52,6 +52,8 @@
 
 ## [Non publié]
 
+- **Des débris qui durent, et qui gênent sans punir (O4.26).** Seuls les combats laissent des débris, et un champ dure des mois. Il coûte quelques points de coque au plus à chaque atterrissage, décollage ou traversée, et presque rien à un vaisseau en orbite ; au sol, rien. La revue du vol annonce ces coûts avant l’ordre. Le fret largué est perdu, sans limite par jour ni zone interdite.
+
 - **L’atelier des Forgés peut les recycler.** Choisissez un nombre : la population baisse et une partie de l’acier léger et du silicium revient au magasin, avec une revue avant l’ordre, qui peut être arrêté (O5.44).
 
 - À la table d’échange, les deux offres et votre accord restent en vue pendant que vous choisissez vos biens, rangés par vaisseau sur toute la largeur.

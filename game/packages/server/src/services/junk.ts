@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §§21–22 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -7,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
-import { gameNow, wallAt } from '../sim/devClock.js';
+import { gameNow } from '../sim/devClock.js';
 import { settleStore } from './shipWorks.js';
 import { notices } from '../messages/catalogue.js';
 import { orderTransaction } from './orderTransaction.js';
@@ -22,15 +23,11 @@ import { assertShipFree, assertOffSiege } from './combatRules.js';
 import { assertShipUnlisted } from './exchange.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /**
- * Champs de junk (GB §22, DG §10.4) — larguer, fusionner, décroître,
- * collecter. Le junk est une ARME de déni de zone (dégâts de présence via
- * l'usure de coque) autant qu'une matière (tier salvage → recycleur §6).
- * Black holes absorb debris. See FLIGHT §22 for the protected radius.
- * Collecte : UN scoop de 30 T par 24 h-jeu [TUNE-v1, discrétisation
- * annoncée du « 30 T/day »] dans la limite des conteneurs libres.
+ * Debris fields (GB §22, DG §10.4): a battle leaves one, a collector clears
+ * it, time thins it. Cargo thrown out scatters and leaves none.
+ * One scoop of 30 T per 24 game hours, within the free containers.
  */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
-import { bodyGrid } from '../sim/hazardGrid.js';
 import { preservePassages } from '../sim/legHazards.js';
 import { refreshCell } from '../sim/stoppedHazards.js';
 /** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
@@ -44,12 +41,8 @@ import {
   CLAIM_RADIUS_PC,
   evalJunkAmount,
   JUNK_CELL_PC,
-  JUNK_DUMPS_PER_DAY,
   isLiveJunk,
-  protectedFromDumping,
-  JUNK_NO_DUMP_STARTER_PC,
   JUNK_SCOOP_COOLDOWN_HOURS,
-  JUNK_SINK_RADIUS_PC,
   junkCellOf,
   type ResourceId,
 } from '@atg/shared';
@@ -86,18 +79,14 @@ async function lockOwnedShip(
   return ship;
 }
 
-/**
- * Verse du junk dans la cellule de (x, y) — fusion avec le champ existant
- * (max un champ par cellule, canon), tonnage matérialisé avant l'apport.
- * S'exécute dans la transaction appelante.
- */
+/** Leaves the debris of a battle in the cell of (x, y). It joins the field
+ * that is there. Runs in the transaction of the caller. */
 export async function depositJunkAt(
   client: pg.PoolClient,
   x: number,
   y: number,
   tons: number,
   nowMs: number,
-  createdBy: string | null,
   source?:{ship:string,owner:string}|null,
 ): Promise<void> {
   if (tons <= 0) return;
@@ -105,9 +94,9 @@ export async function depositJunkAt(
   const cellX = junkCellOf(x);
   const cellY = junkCellOf(y);
   let fieldId: string | undefined;
-  // Only the row of the field is ever locked. A crossing already holds it
-  // when its hull breaks up here, so a second lock per cell would deadlock.
-  // Two first dumps meet on the unique cell. The later one tries again.
+  // Only the row of the field is ever locked. A second lock per cell would
+  // deadlock with a harvest, which holds that row first.
+  // Two first deposits meet on the unique cell. The later one tries again.
   while (!fieldId) {
     const { rows: [field] } = await client.query(
       `SELECT * FROM junk_fields WHERE cell_x = $1 AND cell_y = $2 FOR UPDATE`,
@@ -130,8 +119,8 @@ export async function depositJunkAt(
       await client.query('DELETE FROM junk_fields WHERE id=$1', [field.id]);
     }
     const { rows: [debris] } = await client.query(
-      `INSERT INTO junk_fields (cell_x, cell_y, x, y, amount_t, as_of, created_by)
-       VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0), $7)
+      `INSERT INTO junk_fields (cell_x, cell_y, x, y, amount_t, as_of)
+       VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0))
        ON CONFLICT (cell_x, cell_y) DO NOTHING RETURNING id,x,y`,
       [
         cellX,
@@ -140,7 +129,6 @@ export async function depositJunkAt(
         (cellY + 0.5) * JUNK_CELL_PC,
         tons,
         nowMs,
-        createdBy,
       ],
     );
     if (!debris) continue;
@@ -148,36 +136,24 @@ export async function depositJunkAt(
     if(source)await observe(client,'piracy','wreck:'+debris.id,nowMs,{kind:'wreck',field:debris.id,...source,wait:await waitingCost(client,source.ship,nowMs)})
     await registerDebris(client, { id: debris.id, x: Number(debris.x), y: Number(debris.y) }, nowMs);
   }
-  if (createdBy) {
-    await client.query(
-      'INSERT INTO junk_contributors (field_id,player_id) VALUES ($1,$2) ON CONFLICT DO NOTHING',
-      [fieldId, createdBy],
-    );
-  }
   await settleCell(client, x, y, nowMs);
 }
 
-/**
- * Largue du fret par-dessus bord (GB §22) : en survol/idle/échoué, hors
- * de la zone starter (50 pc), 5 fois par jour réel et par coque [TUNE].
- * À ≤ 5 pc d'un trou noir : le fret DISPARAÎT (puits canon) — sinon il
- * devient un champ de junk dans la cellule (1 T = 1 T [TUNE-v1]).
- */
+/** Throws cargo out of a ship that hovers, stands still or is stranded. The
+ * cargo scatters and is lost: no debris, no limit, no forbidden place. */
 export async function dumpCargo(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
   input: { resource: string; tons: number },
   opts: { nowMs?: number } = {},
-): Promise<{ dumped: number; sunk: boolean }> {
+): Promise<{ dumped: number }> {
   const tons = Number(input.tons);
   if (!Number.isFinite(tons) || tons <= 0) {
     throw new CommandError('not_available', notices.positiveCargoRequired);
   }
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? gameNow();
-    // The field also plans crossings and losses. Never race the worker.
-    await lockTimeline(client, 'order');
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!['hovering', 'idle', 'stranded'].includes(ship.status)) {
@@ -192,71 +168,12 @@ export async function dumpCargo(
     if (held < tons - 1e-9) {
       throw new CommandError('insufficient_resources', notices.notEnoughResourceHoldJettison);
     }
-    // Quota 5/jour RÉEL [TUNE] — compteur par coque, remis au changement
-    // de jour UTC.
-    // Jour UTC en TEXTE (une colonne date re-lue par pg dérive d'un jour
-    // selon la TZ locale du process — leçon de test, chunk AI).
-    const today = new Date(wallAt(nowMs)).toISOString().slice(0, 10);
-    const sameDay = ship.dump_day === today;
-    const count = sameDay ? Number(ship.dump_count ?? 0) : 0;
-    if (count >= JUNK_DUMPS_PER_DAY) {
-      throw new CommandError(
-        'not_available',
-        notices.dailyDumpLimit(JUNK_DUMPS_PER_DAY),
-      );
-    }
-    // Use current title, including colonies well outside the visible sky.
-    const { rows: starters } = await client.query(
-      `SELECT b.x,b.y,b.is_starter,
-          (SELECT count(*)::int FROM bodies p
-            WHERE p.body_type='planet' AND p.owner_id=b.owner_id) AS worlds
-       FROM bodies b WHERE b.is_starter AND b.body_type='planet' AND b.owner_id IS NOT NULL AND ${bodyGrid}
-         AND b.x BETWEEN $1 AND $2 AND b.y BETWEEN $3 AND $4`,
-      [
-        Number(ship.x) - JUNK_NO_DUMP_STARTER_PC,
-        Number(ship.x) + JUNK_NO_DUMP_STARTER_PC,
-        Number(ship.y) - JUNK_NO_DUMP_STARTER_PC,
-        Number(ship.y) + JUNK_NO_DUMP_STARTER_PC,
-      ],
-    );
-    if (starters.some(b => protectedFromDumping(b.is_starter, b.worlds, Math.hypot(b.x - ship.x, b.y - ship.y)))) {
-      throw new CommandError(
-        'forbidden',
-        notices.protectedFoundingArea,
-      );
-    }
-    // Puits d'un trou noir ≤ 5 pc : le fret disparaît proprement (canon).
-    const { rows: sinks } = await client.query(
-      `SELECT 1 FROM bodies
-       WHERE body_type = 'black_hole'
-         AND ${bodyGrid} AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4
-         AND sqrt(power(x - $5, 2) + power(y - $6, 2)) <= $7
-       LIMIT 1`,
-      [
-        Number(ship.x) - JUNK_SINK_RADIUS_PC,
-        Number(ship.x) + JUNK_SINK_RADIUS_PC,
-        Number(ship.y) - JUNK_SINK_RADIUS_PC,
-        Number(ship.y) + JUNK_SINK_RADIUS_PC,
-        ship.x,
-        ship.y,
-        JUNK_SINK_RADIUS_PC,
-      ],
-    );
-    const sunk = !!sinks[0];
     if (held - tons < 1e-9) delete cargo[input.resource];
     else cargo[input.resource] = held - tons;
-    await client.query(
-      `UPDATE ships SET cargo = $2, dump_day = $3, dump_count = $4
-       WHERE id = $1`,
-      [shipId, JSON.stringify(cargo), today, count + 1],
-    );
-    if (!sunk) {
-      await depositJunkAt(client, Number(ship.x), Number(ship.y), tons, nowMs, playerId);
-    }
-    // Le largueur s'attarde DANS sa propre cellule : l'usure s'arme.
+    await client.query('UPDATE ships SET cargo = $2 WHERE id = $1', [shipId, JSON.stringify(cargo)]);
     await settleStore(client, ship, nowMs);
     await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
-    return { dumped: tons, sunk };
+    return { dumped: tons };
   });
 }
 
@@ -422,7 +339,7 @@ export async function cancelClaim(
   });
 }
 
-import { liveSight, strategicAt, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC } from './world.js';
+import { liveSight, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC } from './world.js';
 
 /** Épaves SANS propriétaire visibles d'un joueur (mêmes scopes). */
 export async function visibleDerelicts(
@@ -468,15 +385,11 @@ export async function visibleJunkFields(
   playerId: string,
   scopes: { baseSkyPc: number; telescopePcPerLevel: number; probePc: number; shipPc: number },
   nowMs = gameNow(),
-): Promise<{ id: string; x: number; y: number; amountT: number; dumpers?: string[] }[]> {
+): Promise<{ id: string; x: number; y: number; amountT: number }[]> {
   const { rows } = await pool.query(
     `
     ${liveSight()}
-    SELECT j.*, CASE WHEN ${strategicAt('j')} THEN ARRAY(
-        SELECT p.display_name FROM junk_contributors jc JOIN players p ON p.id=jc.player_id
-        WHERE jc.field_id=j.id ORDER BY p.display_name,p.id
-      ) END AS dumpers
-    FROM (SELECT DISTINCT j.id, j.x, j.y, j.amount_t, j.as_of
+    SELECT DISTINCT j.id, j.x, j.y, j.amount_t, j.as_of
      -- Preserve the parameterised cell lookup even for overlapping scopes.
      FROM scopes s CROSS JOIN LATERAL (
       SELECT id,x,y,amount_t,as_of FROM junk_fields j
@@ -485,7 +398,6 @@ export async function visibleJunkFields(
       AND (j.x - s.x)^2 + (j.y - s.y)^2 <= s.radius^2
       OFFSET 0
      ) j
-    ) j
     `,
     [
       playerId,
@@ -501,7 +413,6 @@ export async function visibleJunkFields(
     if (!isLiveJunk(mass)) return [];
     return [{
       id: r.id, x: Number(r.x), y: Number(r.y), amountT: Math.round(mass * 10) / 10,
-      ...(r.dumpers != null && { dumpers: r.dumpers }),
     }];
   });
 }

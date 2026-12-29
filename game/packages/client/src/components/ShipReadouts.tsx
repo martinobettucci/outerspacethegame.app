@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -33,6 +34,7 @@ import {
   scaleWatch,
   survivalDrainMult,
   debrisLossDays,
+  junkWearMost,
   peopleNames,
   PEOPLES,
   SUPPLY_KEYS,
@@ -55,6 +57,8 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
   const tank = totalFuelUnits(tankNow(s, now)),
     fuelRate = trip?.burn === 0 ? 0 : s.fuelRatePerDay;
   const { hp, maxHp, wearPerDay } = s.hull;
+  const grit = s.hull.kineticPerDay ?? 0, most = junkWearMost(s.accessories);
+  const doomed = debrisLossDays(hp, -wearPerDay, grit, most);
   const fed = s.status === 'hovering' && bodies.some((b) => b.owned && b.id === s.hoverBodyId);
   const fuelName=tankLabel(lang,s.hullCategory==='probe'?'mixed':s.fuelType)
   const readout = (label: string, n: number, max: number, unit: string, rate: number, hint: string, detail?: ReactNode) => {
@@ -122,8 +126,8 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
           legends.hpPlateDetail,
           -wearPerDay,
           wearPerDay > 0
-            ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + (debrisLossDays(hp, -wearPerDay, s.hull.kineticPerDay ?? 0) !== null ? legends.debrisCanDestroy
-                : (s.hull.kineticPerDay ?? 0) > wearPerDay - 1e-9 ? legends.debrisWearing : t.galaxy.hullWearing)
+            ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + (doomed !== null ? legends.debrisCanDestroy(formatDays(doomed, lang))
+                : Math.min(grit, most) > wearPerDay - 1e-9 ? legends.debrisWearing : t.galaxy.hullWearing)
             : wearPerDay < 0
               ? (lang==='fr'?legends.hpD:'HP/day')+' · ' + t.galaxy.hullRepairing
               : '',

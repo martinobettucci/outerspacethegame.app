@@ -466,7 +466,7 @@ describe('receipt and position boundaries', () => {
     await expect(launch({ ...proposal, id: habitatId })).rejects.toThrow(/ready/);
     await expect(launch({ ...proposal, id: habitatId, x: s.x + 5 })).rejects.toThrow(/ready/);
   });
-  it('recomputes hull exposure when a dock crosses into a debris field and when leaving it', async () => {
+  it('shelters a docked hull while its world crosses a debris field', async () => {
     const { s, a, id, point, move, at, tick } = await floating();
     const docked = await s.ship(a, 'Warehouse tender', {
       dock: id,
@@ -484,11 +484,10 @@ describe('receipt and position boundaries', () => {
       [(point.x + 0.5) * 2, point.y * 2, point.x + 0.5, point.y, new Date(at)],
     );
     const plan = await move(end);
-    for (let n = 0; n < 10; n++) await tick();
-    expect((await hull())!.hull_wear_hp_per_day).toBeLessThan(0);
-    for (let n = 10; n < plan.steps; n++) await tick();
-    expect((await hull())!.hull_hp).toBeLessThan(80);
-    expect((await hull())!.hull_wear_hp_per_day).toBe(0);
+    for (let n = 0; n < plan.steps; n++) {
+      await tick();
+      expect(await hull()).toMatchObject({ hull_hp: 80, hull_wear_hp_per_day: 0 });
+    }
   });
   it('clears both the orbital yard and course when the nova leaves only an ash record', async () => {
     const { s, id, w, at, move, read } = await floating();

@@ -41,7 +41,7 @@ export type ShipAsk = { shipId: string } & (
 export type ShipDone =
   | { kind: 'install' | 'uninstall'; itemKey: string }
   | { kind: 'process'; itemKey: string; line: ProcessLine }
-  | { kind: 'dump'; sunk: boolean }
+  | { kind: 'dump' }
   | { kind: 'trade'; answer: Awaited<ReturnType<typeof api.trade>> }
   | { kind: 'pool'; answer: Awaited<ReturnType<typeof api.ammTrade>> }
   | { kind: 'route'; answer: Awaited<ReturnType<typeof api.ammRoute>> };
@@ -53,7 +53,7 @@ async function send(ask: ShipAsk): Promise<ShipDone> {
     case 'process':
       await api.setConversion(ask.shipId, ask.input);
       return { kind: ask.kind, itemKey: ask.input.itemKey, line: ask.line };
-    case 'dump': return { kind: ask.kind, sunk: (await api.dump(ask.shipId, ask.resource, ask.tons)).sunk };
+    case 'dump': await api.dump(ask.shipId, ask.resource, ask.tons); return { kind: ask.kind };
     case 'trade': return { kind: ask.kind, answer: await api.trade(ask.buildingId,
       { slotIndex: ask.slotIndex, shipId: ask.shipId, giveT: ask.giveT }) };
     case 'pool': return { kind: ask.kind, answer: await api.ammTrade(ask.buildingId,

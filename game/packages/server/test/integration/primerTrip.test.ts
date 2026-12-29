@@ -111,7 +111,7 @@ it('meets a patrol and debris at the instant the hull is really there', async ()
   const reach = engagementRadius({});
   const patrol = await s.ship(other, 'Sentinel', { dx: 15 + reach });
   await pool.query("UPDATE ships SET combat_posture='unknown' WHERE id=$1", [patrol]);
-  await combatTransaction(pool, (c) => depositJunkAt(c, s.x + 12, s.y, 3, s.now, null));
+  await combatTransaction(pool, (c) => depositJunkAt(c, s.x + 12, s.y, 3, s.now));
   await fly(plot(24));
   const contact = await s.edge('combat_contact', { watcher: patrol, target: id }, false);
   expect((Number(contact.payload.crossing) - s.now) / day).toBeCloseTo(0.5, 6);
@@ -119,8 +119,8 @@ it('meets a patrol and debris at the instant the hull is really there', async ()
   const debris = await s.edge('combat_crossing', { ship: id }, false);
   const [field] = (await pool.query('SELECT x FROM junk_fields WHERE id=$1', [debris.payload.field])).rows;
   expect(await at(debris.dueAt.getTime())).toBeCloseTo(field.x - JUNK_CELL_PC / 2 - s.x, 2);
-  // Debris dropped during the flight reads the same clock.
-  await combatTransaction(pool, (c) => depositJunkAt(c, s.x + 20, s.y, 3, s.now + day / 8, null));
+  // Debris left during the flight reads the same clock.
+  await combatTransaction(pool, (c) => depositJunkAt(c, s.x + 20, s.y, 3, s.now + day / 8));
   const events = await pool.query(
     `SELECT due_at,payload FROM events WHERE kind='combat_crossing' AND payload->>'ship'=$1 AND payload->>'field'<>$2`,
     [id, debris.payload.field],

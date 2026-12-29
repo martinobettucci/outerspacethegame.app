@@ -1526,7 +1526,7 @@ An unpaid toll leaves the way back free. See FLIGHT §29 and DIPLOMACY §4.
   last report. This short interval damps repeated turns at the rim without
   extending the silence on each turn. The warning orders no combat.
 - **Telescope intel** (canon): L1 heading; L2 + destination estimate; L3 +
-  full loadout manifest **and junk-dump / star-harvest attribution** in scope
+  full loadout manifest **and star-harvest attribution** in scope
   [TUNE].
 - **Attack radius:** attack-postured ship projects `r_engage = 3 pc × OBS
   range mult` [TUNE]. Tick worker solves segment-circle intersection per
@@ -1662,11 +1662,21 @@ buildings (HP §6) only (canon).
   affordable protection for production-less worlds (upkeep from own stock).
 
 ### 10.4 Junk fields
-Dump/kill drops junk at site: hazard **15 HP per 30 T** in a 0.5 pc cell,
-**max 1 field per cell**, **decay 10%/day** (1.5 % once O4.26 is built, owner, 2026-12-28), dump limit 5/day/ship [TUNE] (dumped cargo leaves no debris once O4.26 is built);
-attribution readable at telescope L3; **no-dump zone: 50 pc around any
-only-planet starter** [TUNE]. Black holes accept dumps with zero consequence
-(canon). Collectable (§8.8).
+A battle drops 15 % of what it destroys at the site, in a 0.5 pc cell with
+**one field per cell**. Cargo thrown out is lost and leaves none. A field keeps
+**98.5 % of its mass each day** and is gone at 0.1 T. Collectable (§8.8).
+
+- **One hit** on landing, on take-off and per field crossed in flight:
+  **0.05 HP per tonne, 3 HP at most**, then the plating (−50 %, −75 %
+  enhanced). It always leaves the last hull point.
+- **Wear while the ship stays in the cell**, in orbit or stopped: one twentieth
+  of that hit per day, so **0.15 HP a day at most**. It alone can finish a hull.
+  The last hull point then wears nine times more slowly and holds at least
+  60 days.
+- **Nothing on the ground.** A personal ship ignores debris.
+
+All values [TUNE], measured in BALANCE_LOG Round 86. `shared/src/junk.ts` holds
+the only formula.
 
 ---
 
@@ -1955,7 +1965,7 @@ quality) → build a spaceport → its **free first colonizer** (colony_program
 unlocked) → settler run (civil pilot!) → establish → the new world's DNA forces
 a *different* specialization → intra-empire logistics begin.
 
-**War (mid-late):** L3 intel (manifests, junk/harvest attribution) → toll
+**War (mid-late):** L3 intel (manifests, harvest attribution) → toll
 strangulation or siege → turret grind (heavy turrets now bite: 160 ATK) →
 forced landing → 24 h hold → occupied world (governors inherited, 25%
 plunder) → junk fields → salvage rush → faction politics react (the game only
@@ -1971,17 +1981,16 @@ left.
 ## 18. Anti-abuse & guardrails (consolidated)
 
 - Starter: account-bound 45 d; unconquerable while only-planet; never
-  mintable; 50 pc junk-free zone.
+  mintable.
 - New accounts: no pods/mint < 45 d; can't be engaged < 14 d unless they fire
   first (shield **limited to 100 pc of own starter, void on inter-account
   transfer**, COMBAT §1); receive-cap 100 T/day for 14 d [TUNE].
 - Burn-to-minter-only 60 d (bridge ≠ transfer channel).
 - No teleporting value (canon co-location) — escrow is the sole, system-held
   exception.
-- Rate limits: pings 20/day; fixed-price re-pricing 1/min; pods 10/day; junk
-  dumps 5/day/ship.
-- Toll gouging & area denial are legal politics; decay + scatter + no-dump
-  zones keep them tactics, not prisons.
+- Rate limits: pings 20/day; fixed-price re-pricing 1/min; pods 10/day.
+- Toll gouging is legal politics. Debris cannot be laid on purpose, and its
+  ceiling per hit keeps a battlefield a nuisance, never a prison.
 - Supernova play: flares below a secret share of the reserve + L3 harvest attribution = restraint is
   player-enforceable.
 

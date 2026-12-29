@@ -1,23 +1,20 @@
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { expect, it } from 'vitest';
-import { ClaimLine, Dumpers, Harvesters } from './Attribution';
+import { ClaimLine, Harvesters } from './Attribution';
 import { observeClaims, signClaim, withdrawClaim } from './recovery';
 import { LanguageScope } from '../i18n/session';
 
 it('distinguishes no permission from an authorized reading with no names', () => {
-  expect(render(<Dumpers />)).toBe('');
   expect(render(<Harvesters />)).toBe('');
-  expect(render(<Dumpers names={[]} />)).toContain('No recorded dumps');
   expect(render(<Harvesters names={[]} />)).toContain('No active harvesters');
 });
 
-it('names every contributor and active hull, with no new target controls or reserve', () => {
+it('names every active hull, with no new target controls or reserve', () => {
   const reading = render(<>
-    <Dumpers names={['North', 'South']} />
     <Harvesters names={[{ shipName: 'Light', ownerName: 'West' }, { shipName: 'Light', ownerName: 'East' }]} />
   </>);
-  for (const name of ['North', 'South', 'West', 'East']) expect(reading).toContain(name);
+  for (const name of ['West', 'East']) expect(reading).toContain(name);
   expect(reading.match(/Light/g)).toHaveLength(2);
   expect(reading).not.toMatch(/<button|fuel|stock|reserve|href=|%</i);
 });
@@ -51,8 +48,6 @@ it('identifies the claimed beacon, deadline and withdrawal operation', () => {
 
 it('translates the readings and the viewer’s issued hull name, never another captain’s choice', () => {
   const markup = render(<LanguageScope lang="fr">
-    <Dumpers names={['North']} />
-    <Dumpers names={[]} />
     <Harvesters names={[]} />
     <Harvesters names={[
       { shipName: 'First hauler', ownerName: 'Me', issuedName: 'hauler' },
@@ -60,9 +55,9 @@ it('translates the readings and the viewer’s issued hull name, never another c
     ]} />
     <ClaimLine signal="DRIFT" claimsAt="2026-03-25T02:03:04.000Z" cancel={async () => {}} />
   </LanguageScope>);
-  for (const text of ['Largué par', 'Aucun largage enregistré', 'Aucun collecteur en activité',
+  for (const text of ['Aucun collecteur en activité',
     'Premier cargo · Me', 'First hauler · East', 'Annuler la récupération']) expect(markup).toContain(text);
-  expect(markup).not.toMatch(/Dumped by|Harvesters|Cancel claim|Active claim/);
+  expect(markup).not.toMatch(/Harvesters|Cancel claim|Active claim/);
 });
 
 it('does not report a signed claim lost from a fleet reading that left before the signature', () => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/SCHEMA.md §162 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
@@ -127,6 +128,11 @@ export async function runMigrations(
           if (file === '163_generic_mine_shifts.sql') {
             await withSavedClock(pool, client, config.TIME_SCALE,
               at => settleIndustrialShifts(client, at, GENERIC_MINE.recipe));
+          }
+          // @spec docs/BACKLOG.md#O4-26 | docs/SCHEMA.md §169 | docs/DAT.md §14.193
+          if (file === '169_lasting_debris.sql') {
+            const { settleFormerDebris } = await import('./lastingDebris.js');
+            await withSavedClock(pool, client, config.TIME_SCALE, at => settleFormerDebris(client, at));
           }
           await client.query(
             'INSERT INTO schema_migrations (name) VALUES ($1)',

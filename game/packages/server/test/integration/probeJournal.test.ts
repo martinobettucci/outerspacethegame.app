@@ -214,7 +214,6 @@ describe('the simulation keeps the watch without a reader', () => {
     expect(book?.entries.find(e => e.kind === 'debris')).toMatchObject({
       amountT: Math.round(evalJunkAmount(10, start, start + day, timeScale) * 10) / 10,
     });
-    expect(book?.entries.find(e => e.kind === 'debris')).not.toHaveProperty('dumpers');
     expect(book?.entries.find(e => e.kind === 'gate')).not.toHaveProperty('ends');
   });
 });

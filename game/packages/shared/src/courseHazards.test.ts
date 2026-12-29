@@ -1,9 +1,15 @@
+/** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 86 */
 /** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 */
 import { describe, expect, it } from 'vitest';
-import { assessHazards, debrisLossDays, debrisPassage, kineticAfter, repairedDays, stoppedHull, type HazardLeg } from './courseHazards.js';
+import {
+  assessHazards, debrisLossDays, debrisPassage, driveAfter, shownRate, stoppedHull, stoppedRate, type HazardLeg,
+} from './courseHazards.js';
+import {
+  evalJunkAmount, JUNK_DECAY_KEEP_PER_DAY as KEEP, JUNK_LAST_POINT_SHARE, junkHitHp, junkWearDrive, junkWearHpPerDay, junkWearMost,
+} from './junk.js';
 import { hullWearPerDay } from './wear.js';
 
 const day = 86_400_000;
@@ -44,7 +50,7 @@ describe('the radio zone is independent of every climate field', () => {
   it('separates shielding, dampers and plating, even on a gas star', () => {
     const fitted = { ...hull, shields: { cold: true }, accessories: ['flare_dampers_enhanced'] };
     const quote = assessHazards(leg, fitted, [sun], [field]);
-    expect(quote.hp).toBeCloseTo(100 - 2.5 * 0.25 - 15 * Math.sqrt(0.9), 9);
+    expect(quote.hp).toBeCloseTo(100 - 2.5 * 0.25 - junkHitHp(30 * Math.sqrt(KEEP)), 9);
     expect(quote.sources.find(s => s.kind === 'cold')?.damageHp).toBe(0);
     const radio = { ...hull, shields: { radio: true } };
     expect(assessHazards(leg, radio, [sun, hole], []).hp).toBeCloseTo(95, 9);
@@ -111,101 +117,142 @@ describe('one kinetic impact on entry into a half-open cell', () => {
     const fitted = { ...hull, accessories: ['ballast_shielding'] };
     const before = { ...field, id: 'first', x: -4.75 };
     const after = { ...field, id: 'late', x: 5.25, asOfMs: leg.endMs };
-    const gone = { ...field, id: 'dust', x: 7.25, amountT: 0.05 };
+    const gone = { ...field, id: 'dust', x: 7.25, amountT: 0.1 };
     const quote = assessHazards(leg, fitted, [], [after, field, before, gone]);
     expect(quote.sources.map(s => s.id)).toEqual(['first', 'fragments']);
-    expect(quote.hp).toBeCloseTo(100 - 7.5 * (0.9 ** 0.25 + 0.9 ** 0.5), 9);
+    expect(quote.hp).toBeCloseTo(100 - junkHitHp(30 * KEEP ** 0.25) / 2 - junkHitHp(30 * KEEP ** 0.5) / 2, 9);
     const t = leg.startMs + day / 2;
     expect(assessHazards(leg, fitted, [], [field], t, leg.endMs).hp).toBe(100);
   });
 
-  it('settles radiative wear before an impact, allows a lethal hit, never heals a survivor', () => {
-    const weak = { ...hull, hp: 2 };
-    const lethal = assessHazards(leg, weak, [sun], [{ ...field, amountT: 3 }]);
-    expect(lethal.hp).toBe(0);
-    expect(lethal.destroyedAtMs).toBe(leg.startMs + day / 2);
-    const survivor = assessHazards(leg, weak, [sun], [{ ...field, amountT: 1 }]);
-    expect(survivor.hp).toBeCloseTo(1 - 0.5 * Math.sqrt(0.9), 9);
-    expect(assessHazards(leg, weak, [sun], []).hp).toBe(1);
+  it('settles radiative wear before an impact, never takes the last point, never heals', () => {
+    const weak = { ...hull, hp: 5 };
+    const quote = assessHazards(leg, weak, [sun], [{ ...field, amountT: 9000 }]);
+    expect(quote.hp).toBe(1);
+    const hit = quote.sources.find(s => s.kind === 'debris')!;
+    expect(hit.damageHp).toBeGreaterThan(0);
+    expect(quote.sources.reduce((sum, s) => sum + s.damageHp, 0)).toBeCloseTo(4, 9);
+    expect(assessHazards(leg, { ...hull, hp: 0.4 }, [], [{ ...field, amountT: 9000 }]).hp).toBe(0.4);
   });
 });
 
-const ground = (rate: number, days: number) => rate * (1 - 0.9 ** days) / -Math.log(0.9);
-const grind = (rate: number, loss: number) => Math.log(1 - loss * -Math.log(0.9) / rate) / Math.log(0.9);
-/** Independent small steps. Tolls stop at one HP, debris does not. */
-function simulate(hp: number, others: number, kinetic: number, days: number, work?: { days: number; wearPerDay: number }) {
-  const step = 1e-5;
-  for (let t = 0; t < days; t += step) {
+describe('landing, orbit and take-off in the review of a trip', () => {
+  const over = { ...field, x: 10.1, y: 0.1 };
+  const under = { ...field, x: -9.9, y: 0.1 };
+
+  it('counts one take-off hit from the ground, and none from orbit', () => {
+    const ground = assessHazards({ ...leg, fromGround: true }, hull, [], [under]);
+    expect(ground.sources).toMatchObject([{ kind: 'takeoff', atMs: leg.startMs, damageHp: junkHitHp(30) }]);
+    expect(ground.hp).toBeCloseTo(100 - junkHitHp(30), 12);
+    expect(assessHazards(leg, hull, [], [under])).toEqual({ hp: 100, sources: [] });
+  });
+
+  it('gives the wear in orbit and the landing hit of the destination, outside the cost of the trip', () => {
+    const quote = assessHazards(leg, hull, [], [over]);
+    const tons = evalJunkAmount(30, 0, day);
+    expect(quote.hp).toBe(100);
+    expect(quote.sources).toHaveLength(1);
+    expect(quote.sources[0]).toMatchObject({ kind: 'arrival', damageHp: 0 });
+    expect(quote.sources[0]!.landingHp).toBeCloseTo(junkHitHp(tons), 12);
+    expect(quote.sources[0]!.stoppedHpPerDay).toBeCloseTo(junkWearHpPerDay(tons), 12);
+  });
+
+  it('keeps both ends when the ship moves inside one cell, and spares a personal ship', () => {
+    const hop = { ...leg, start: { x: 0.1, y: 0.1 }, end: { x: 0.3, y: 0.3 }, fromGround: true };
+    expect(assessHazards(hop, hull, [], [field]).sources.map(s => s.kind)).toEqual(['takeoff', 'arrival']);
+    const personal = assessHazards(hop, { ...hull, hp: 0, maxHp: 0 }, [], [field]);
+    expect(personal.sources.every(s => !s.damageHp && !s.stoppedHpPerDay && !s.landingHp)).toBe(true);
+  });
+});
+
+/** Independent small steps. Tolls stop at one HP. Debris does not, and slows down there. */
+function simulate(hp: number, others: number, drive: number, most: number, days: number, work?: { days: number; wearPerDay: number }) {
+  const step = days / 400_000;
+  for (let n = 0; n < 400_000; n++) {
+    const t = (n + 0.5) * step;
     const toll = others - (work && t < work.days ? work.wearPerDay : 0);
-    hp -= kinetic * 0.9 ** t * step;
-    if (toll > 0 || hp > 1) hp = Math.max(toll < 0 ? Math.min(hp, 1) : -1, hp + toll * step);
+    const last = hp <= 1;
+    hp -= Math.min(most, drive * KEEP ** t) * step * (last ? JUNK_LAST_POINT_SHARE : 1);
+    if (!last) hp = Math.max(Math.min(hp, 1), hp + toll * step);
     if (hp <= 0) return { hp: 0, lost: t };
   }
   return { hp };
 }
 
 describe('station keeping', () => {
-  it('counts temporary work only until the pull ends when predicting a lethal edge', () => {
-    const work = { days: 0.25, wearPerDay: 4 };
-    for (const hp of [2, 8]) {
-      const edge = debrisLossDays(hp, -10, 10, work)!;
-      expect(edge).toBeCloseTo(simulate(hp, 0, 10, 10, work).lost!, 3);
-      // Without the pull the same hull lasts longer.
-      expect(edge).toBeLessThan(debrisLossDays(hp, -10, 10)!);
+  const dense = junkWearDrive(6000), most = junkWearMost();
+
+  it('stays at the ceiling until the field is thin enough, then follows its mass', () => {
+    for (const [hp, others, tons, days] of
+      [[70, 0, 6000, 40], [70, 0, 90, 200], [70, 0, 20, 100], [70, -3.5, 90, 15], [70, -3.5, 90, 40], [4, 0, 90, 60]] as const) {
+      const drive = junkWearDrive(tons);
+      expect(stoppedHull(hp, others - Math.min(drive, most), drive, most, days)).toBeCloseTo(simulate(hp, others, drive, most, days).hp, 3);
     }
-    expect(debrisLossDays(2, -2, 0, work)).toBeNull();
-    expect(debrisLossDays(0.3, -2, 2, work)).toBeCloseTo(grind(2, 0.3), 9);
-    expect(debrisLossDays(2, 2, 2, work)).toBeNull();
   });
 
-  it('leaves only the kinetic rate below the wear floor and keeps damage monotone', () => {
-    for (const days of [0.5, 1, 1.1, 1.25, 1.5])
-      expect(stoppedHull(11, -10, 2, days)).toBeCloseTo(simulate(11, -8, 2, days).hp, 3);
-    expect(stoppedHull(11, -10, 2, 1.7)).toBe(0);
-    expect(stoppedHull(11, -10, 0, 40)).toBe(1);
-    expect(stoppedHull(0.2, -10, 0, 40)).toBe(0.2);
-    expect(stoppedHull(0.2, -10, 2, 0.05)).toBeCloseTo(0.2 - ground(2, 0.05), 9);
-    expect(stoppedHull(1, -0.5, 2, 1)).toBeCloseTo(1 + 1.5 - ground(2, 1), 9);
-    expect(stoppedHull(1, 0.5, 2, 1)).toBeCloseTo(1 + 2.5 - ground(2, 1), 9);
-  });
-
-  it('cannot take more from a hull than the mass that is left in a thinning field', () => {
-    // 30 T start at 15 HP per day and are worth 142 HP in all.
-    const all = 15 / -Math.log(0.9);
-    expect(debrisLossDays(all + 0.01, -15, 15)).toBeNull();
-    expect(stoppedHull(all + 0.01, -15, 15, 5000)).toBeCloseTo(0.01, 6);
-    const edge = debrisLossDays(all - 1, -15, 15)!;
-    expect(edge).toBeGreaterThan(20);
-    expect(stoppedHull(all - 1, -15, 15, edge)).toBe(0);
-    expect(stoppedHull(all - 1, -15, 15, edge - 0.01)).toBeGreaterThan(0);
-    // A toll brings the hull to one point. The remaining dust cannot take it.
-    expect(debrisLossDays(100, -21, 1)).not.toBeNull();
-    expect(debrisLossDays(100, -2.1, 0.1)).toBeNull();
-    expect(stoppedHull(100, -2.1, 0.1, 5000)).toBeGreaterThan(0.9);
-  });
-
-  it('gives the same hull in one reading or in many, with or without a repair', () => {
-    for (const [hp, net, kinetic] of [[60, -15, 15], [60, -19, 15], [20, -5, 15], [60, 3, 4]] as const) {
-      let part = hp as number, rate = net as number, k = kinetic as number;
-      for (let n = 0; n < 40; n++) {
-        part = stoppedHull(part, rate, k, 0.05);
-        const left = kineticAfter(k, 0.05);
-        rate += k - left;
-        k = left;
+  it('takes no hull before sixty days, whatever its state and whatever else wears it', () => {
+    for (const hp of [1, 2, 10, 60, 70]) for (const others of [0, -3.5, -10.5, -200]) for (const tons of [5, 60, 9000, 1e6])
+      for (const fit of [[], ['ballast_shielding']]) {
+        const drive = junkWearDrive(tons, fit), top = junkWearMost(fit);
+        const days = debrisLossDays(hp, others - Math.min(drive, top), drive, top);
+        if (days !== null) expect(days).toBeGreaterThanOrEqual(60 - 1e-9);
       }
-      expect(part).toBeCloseTo(stoppedHull(hp, net, kinetic, 2), 9);
+    // It does end: a hull left alone for a very long time is lost.
+    expect(debrisLossDays(70, -most, 1e9, most)).toBeCloseTo(69 / most + 60, 6);
+  });
+
+  it('meets its own forecast on both sides of the loss', () => {
+    for (const [hp, others] of [[1, 0], [8, 0], [70, -3.5]] as const) {
+      const net = others - most;
+      const edge = debrisLossDays(hp, net, dense, most)!;
+      expect(stoppedHull(hp, net, dense, most, edge)).toBe(0);
+      expect(stoppedHull(hp, net, dense, most, edge - 0.01)).toBeGreaterThan(0);
+    }
+    // One battle does not leave enough to finish a sound hull.
+    expect(debrisLossDays(70, -junkWearDrive(20), junkWearDrive(20), most)).toBeNull();
+    expect(debrisLossDays(70, -5, 0, most)).toBeNull();
+    expect(debrisLossDays(0, -most, dense, most)).toBe(0);
+  });
+
+  it('counts temporary work only until the pull ends', () => {
+    const work = { days: 0.25, wearPerDay: 4 };
+    for (const hp of [1.5, 8]) {
+      const edge = debrisLossDays(hp, -most, dense, most, work)!;
+      const seen = simulate(hp, 0, dense, most, 200, work).lost!;
+      expect(Math.abs(edge - seen)).toBeLessThan(0.05);
+      expect(edge).toBeLessThan(debrisLossDays(hp, -most, dense, most)!);
+    }
+    expect(debrisLossDays(2, -2, 0, most, work)).toBeNull();
+  });
+
+  it('leaves the tolls at one point, and a repair without debris alone', () => {
+    expect(stoppedHull(11, -10, 0, most, 40)).toBe(1);
+    expect(stoppedHull(0.2, -10, 0, most, 40)).toBe(0.2);
+    expect(stoppedHull(1, 2, 0, most, 3)).toBe(7);
+    expect(stoppedHull(5, -10, dense, most, 0)).toBe(5);
+  });
+
+  it('gives the same hull in one reading or in many', () => {
+    for (const [hp, others, tons] of [[60, 0, 9000], [60, 0, 62], [60, -4, 62], [3, 0, 62], [1, 0, 30]] as const) {
+      let part: number = hp, drive = junkWearDrive(tons), net = others - Math.min(drive, most);
+      const [d0, n0] = [drive, net];
+      for (let n = 0; n < 40; n++) {
+        part = stoppedHull(part, net, drive, most, 1.5);
+        const left = driveAfter(drive, 1.5);
+        net += Math.min(drive, most) - Math.min(left, most);
+        drive = left;
+      }
+      expect(part).toBeCloseTo(stoppedHull(hp, n0, d0, most, 60), 9);
     }
   });
 
-  it('dates a repair that overtakes the debris, and none that comes too late', () => {
-    // The hull first loses, then the 10 HP per day of repair win.
-    const full = repairedDays(60, 80, -5, 15)!;
-    expect(stoppedHull(60, -5, 15, full)).toBeCloseTo(80, 6);
-    expect(stoppedHull(60, -5, 15, full / 2)).toBeLessThan(80);
-    expect(repairedDays(60, 80, 10, 0)).toBe(2);
-    expect(repairedDays(1, 80, -5, 15)).toBeNull();
-    expect(debrisLossDays(1, -5, 15)).toBeGreaterThan(0);
-    expect(repairedDays(60, 80, -15, 15)).toBeNull();
+  it('stores the rate of the debris at the floor and shows the slower one', () => {
+    expect(stoppedRate(0.8, -5, dense, most)).toBe(-most);
+    expect(shownRate(0.8, -5, dense, most)).toBeCloseTo(-1 / 60, 12);
+    expect(shownRate(30, -5, dense, most)).toBe(-5);
+    expect(stoppedRate(1, -5, 0, most)).toBe(0);
+    expect(shownRate(1, -5, 0, most)).toBe(0);
+    expect(stoppedRate(0.1, 2, 0, most)).toBe(2);
   });
 });
 
@@ -270,13 +317,8 @@ it('keeps the same answer across many cuts, overlapping exposure and different t
   }
 });
 
-it('retains the visible contacts in a zero-loss personal flight and clips stopped rates at the floor', async () => {
-  const { stoppedRate } = await import('./courseHazards.js');
+it('retains the visible contacts in a zero-loss personal flight', () => {
   const personal = assessHazards(leg,{...hull, hp:0, maxHp:0},[sun,hole],[field]);
   expect(personal.sources).toHaveLength(4);
   expect(personal.sources.every(s=>s.damageHp===0)).toBe(true);
-  expect(personal.destroyedAtMs).toBeUndefined();
-  expect(stoppedRate(0.8,-5,1)).toBe(-1);
-  expect(stoppedRate(1,-5,0)).toBe(0);
-  expect(stoppedRate(0.1,2,1)).toBe(2);
 });

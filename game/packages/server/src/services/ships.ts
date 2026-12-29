@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -82,6 +83,7 @@ import {visibleBodies} from './world.js'
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { surfaceStrike } from '../sim/debrisHit.js';
 import { checkDeparture } from '../sim/stoppedHazards.js';
 import { onStationHp, prepareConvoy, wakeCarrier } from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -121,7 +123,7 @@ import {
   ENGINE_TYPES,
   FUEL_ORDER_DEFAULT,
   GRAVITY_SLING,
-  scoopAlong, stoppedRate,
+  scoopAlong, junkWearMost, shownRate,
   recipeEngine,
   totalFuelUnits,
   buildableSizes,
@@ -595,7 +597,7 @@ export async function fleet(
         const h = evalShipHull(r, nowMs);
         const kineticPerDay = h.kinetic;
         const toxic = r.nox_work && nowMs < r.nox_work.due ? noxWearPerDay(h.maxHp, !!r.shield_radio) : 0;
-        const perDay = stoppedRate(h.hp, h.net - toxic, kineticPerDay);
+        const perDay = shownRate(h.hp, h.net - toxic, kineticPerDay, junkWearMost(r.accessories ?? []));
         return {
           hp: Math.round(h.hp * 10) / 10,
           maxHp: h.maxHp,
@@ -915,6 +917,7 @@ export async function dispatchFlight(
   }
 
   if(!turning)await checkDeparture(client,ship,nowMs);
+  if (ship.status === 'docked' && ship.docked_body_id && !wing?.checkOnly) await surfaceStrike(client, ship, 'takeoff', nowMs);
   /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.84 */
   const choice:CompanyChoice=wing?.company??{keepBehind:new Set(keepBehind)};
   if(carriesCompany(ship) && !wing?.checkOnly && !launch?.leaving) await musterCompany(client,ship,nowMs,{...choice,
@@ -2186,6 +2189,7 @@ export async function undockShip(
     const nowMs = gameNow();
     await requirePortMovement(client, ship, nowMs);
     await requireLaunchCrew(client, ship, nowMs);
+    await surfaceStrike(client, ship, 'takeoff', nowMs);
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = docked_body_id,
          docked_body_id = NULL, docked_at = NULL

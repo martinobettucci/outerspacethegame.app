@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
-import { FOOD_RESOURCES, totalFuelUnits } from '@atg/shared';
+import { debrisLossDays, FOOD_RESOURCES, junkWearMost, totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
 import type { Bank } from '../i18n/banks';
 import { pressure } from './recovery';
@@ -35,8 +36,9 @@ function carrierStarved({ crusader }: LampReading) {
 /** One lamp at most for each family of orders. Work that waits on a condition,
  * such as an armed standing order, is not in progress and stays dark. */
 export function shipLamps(ship: LampReading, programme?: { blocked?: unknown }): Partial<Record<Bank, Lamp>> {
-  // Debris wears a stopped hull until Systems clears it, and a flying one until it leaves the field.
-  const debris = (ship.hull.kineticPerDay ?? 0) > 0;
+  // Debris only asks for a decision when the field can outlast the hull.
+  const debris = debrisLossDays(ship.hull.hp, -ship.hull.wearPerDay, ship.hull.kineticPerDay ?? 0,
+    junkWearMost(ship.accessories)) !== null;
   const flying = ship.status === 'transit';
   const machines = Object.values(ship.conversions);
   const lamp = (urgent: boolean, active: boolean): Lamp | undefined =>

@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 import {
-  JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, legPoint, legProgress, type LegBend, type Plot,
+  isLiveJunk, JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, legPoint, legProgress, type LegBend, type Plot,
 } from '@atg/shared';
 
 export interface Track extends Plot {
@@ -21,7 +22,7 @@ export function trackPoint(track: Track, ms: number): Plot {
 
 /** The instant at which the chart stops drawing an unrefreshed field. */
 export function debrisEndMs(tonnes: number, asOfMs: number, scale: number) {
-  if (tonnes <= JUNK_FIELD_EPSILON_T) return asOfMs;
+  if (!isLiveJunk(tonnes)) return asOfMs;
   const days = Math.log(JUNK_FIELD_EPSILON_T / tonnes) / Math.log(JUNK_DECAY_KEEP_PER_DAY);
   return asOfMs + days * 86_400_000 / scale;
 }

@@ -1,5 +1,6 @@
 /** @verifies docs/BACKLOG.md#O3-16 | docs/SCHEMA.md §165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
+/** @verifies docs/BACKLOG.md#O4-26 | docs/DAT.md §14.193 */
 /** @verifies docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -16,6 +17,8 @@ import { createPool } from '../../src/db/pool.js';
 import { destroyShip } from '../../src/services/combatDamage.js';
 import { lockFleets } from '../../src/services/hullLocks.js';
 import { orderTransaction } from '../../src/services/orderTransaction.js';
+import { combatReports } from '../../src/services/combatReports.js';
+import { depositJunkAt } from '../../src/services/junk.js';
 import { chartContacts } from '../../src/services/combatIntel.js';
 import { instruments } from '../../src/services/fleetRadar.js';
 import { governanceOf } from '../../src/services/governance.js';
@@ -288,6 +291,21 @@ it('charges a real wing, cuts sight and governance, admits only the agreed berth
   expect((await instruments(pool, a.id, start + 2 * day)).some(s => s.vessel?.id === a.command)).toBe(true);
   expect(await site.count('SELECT FROM radar_tracks WHERE subject=$1 AND end_ms IS NULL', [a.command])).toBe(1);
   expect((await move(a)).statusCode).toBe(403);
+});
+
+it('costs each escort one hit when the fleet takes off through debris, and spares the commander', async () => {
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    await depositJunkAt(c, site.x, site.y, 200, start);
+    await c.query('COMMIT');
+  } finally { c.release(); }
+  const stamp = await agree();
+  await depart(a, stamp);
+  expect((await post(a, { ...stamp, kind: 'depart', review: 'again' })).statusCode).not.toBe(200);
+  await until(start + day / 2);
+  const mail = (await combatReports(pool, a.id)).filter((r) => r.kind === 'hazard');
+  expect(mail.map((r) => [r.title, r.detail])).toEqual([['Debris take-off · Aria cargo', '3.0 HP lost.']]);
 });
 
 it('withdraws from an agreement without launching and refuses stale departure keys', async () => {

@@ -115,7 +115,7 @@ export async function resolveShips(
       const lost = looseLoss(s.cargo ?? {});
       if (lost) {
         take(s, lost.key, lost.tons);
-        await depositJunkAt(c, ship.position.x, ship.position.y, lost.tons, when, null);
+        await depositJunkAt(c, ship.position.x, ship.position.y, lost.tons, when);
       }
     }
     if (plan?.patch || hit?.kind === 'breach') {

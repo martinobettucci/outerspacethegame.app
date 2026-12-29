@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import type { DebrisFamily } from '../scenes/debrisField';
@@ -7,15 +8,24 @@ const number = (locale: string, digits: number) => {
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });
   return (value: number) => format.format(value);
 };
-const en = { mass: number('en-US', 2), wear: number('en-US', 3), pc: number('en-US', 1) };
-const fr = { mass: number('fr-FR', 2), wear: number('fr-FR', 3), pc: number('fr-FR', 1) };
+/** Hull points to a hundredth, or two useful digits below a tenth. Never zero for a real loss. */
+const figure = (locale: string) => {
+  const plain = number(locale, 2);
+  const small = new Intl.NumberFormat(locale, { maximumSignificantDigits: 2 });
+  return (value: number) => (value < 0.1 ? small.format(value) : plain(value));
+};
+const en = { mass: number('en-US', 2), hit: figure('en-US'), pc: number('en-US', 1) };
+const fr = { mass: number('fr-FR', 2), hit: figure('fr-FR'), pc: number('fr-FR', 1) };
 
 interface DebrisWords {
   families: Record<DebrisFamily, string>;
   reasons: Record<HoldReason, string>;
   cell: string;
   mass: string;
-  danger: string;
+  /** One landing, one take-off or one crossing. */
+  pass: string;
+  /** One day in the cell without moving. */
+  stay: string;
   equipment: string;
   collector: string;
   noCollector: string;
@@ -25,7 +35,10 @@ interface DebrisWords {
   unfitted: string;
   here: string;
   tonnes: (t: number) => string;
+  hit: (hp: number) => string;
   wear: (hp: number) => string;
+  wreckage: (t: number, hp: number) => string;
+  overhead: Record<'landing' | 'takeoff', (hp: number) => string>;
   distance: (pc: number) => string;
   howTo: (cell: number) => string;
   where: (level: number) => string;
@@ -51,7 +64,8 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
     },
     cell: 'CELL',
     mass: 'Fragments',
-    danger: 'Danger',
+    pass: 'Each passage',
+    stay: 'Each day there',
     equipment: 'Equipment',
     collector: 'Junk collector',
     noCollector: 'None of your ships can collect this debris.',
@@ -61,7 +75,13 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
     unfitted: 'No collector',
     here: 'On site. Open its controls to collect.',
     tonnes: (t) => `${en.mass(t)} T`,
-    wear: (hp) => `−${en.wear(hp)} HP/d`,
+    hit: (hp) => `−${en.hit(hp)} HP`,
+    wear: (hp) => `−${en.hit(hp)} HP`,
+    wreckage: (t, hp) => `${en.mass(t)} T · −${en.hit(hp)} HP each passage`,
+    overhead: {
+      landing: (hp) => `Debris overhead · Landing −${en.hit(hp)} HP`,
+      takeoff: (hp) => `Debris overhead · Take-off −${en.hit(hp)} HP`,
+    },
     distance: (pc) => `${en.pc(pc)} pc`,
     howTo: (cell) => `Stop in the same ${en.mass(cell)} pc cell with room in the hold, then collect.`,
     where: (level) =>
@@ -86,7 +106,8 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
     },
     cell: 'CASE',
     mass: 'Fragments',
-    danger: 'Danger',
+    pass: 'Chaque passage',
+    stay: 'Chaque jour sur place',
     equipment: 'Équipement',
     collector: 'Collecteur de débris',
     noCollector: 'Aucun de vos vaisseaux ne peut collecter ces débris.',
@@ -96,7 +117,13 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
     unfitted: 'Sans collecteur',
     here: 'Sur place. Ouvrez ses commandes pour collecter.',
     tonnes: (t) => `${fr.mass(t)} T`,
-    wear: (hp) => `−${fr.wear(hp)} PV/j`,
+    hit: (hp) => `−${fr.hit(hp)} PV`,
+    wear: (hp) => `−${fr.hit(hp)} PV`,
+    wreckage: (t, hp) => `${fr.mass(t)} T · −${fr.hit(hp)} PV par passage`,
+    overhead: {
+      landing: (hp) => `Débris au-dessus du port · Atterrissage −${fr.hit(hp)} PV`,
+      takeoff: (hp) => `Débris au-dessus du port · Décollage −${fr.hit(hp)} PV`,
+    },
     distance: (pc) => `${fr.pc(pc)} pc`,
     howTo: (cell) =>
       `Arrêtez-vous dans la même case de ${fr.mass(cell)} pc avec de la place en soute, puis collectez.`,

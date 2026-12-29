@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -49,7 +50,7 @@ import { EXCHANGE_FACTS } from './exchangeFacts';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import {
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
-  JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
+  JUNK_HIT_HP_PER_T, JUNK_HIT_MAX_HP, JUNK_DECAY_KEEP_PER_DAY, JUNK_FIELD_EPSILON_T, JUNK_LAST_POINT_DAYS, junkWearMost,
 } from '@atg/shared';
 import { ESCORT_RANGE_PC } from '@atg/shared';
 import { diplomacyFacts } from './diplomacyFacts';
@@ -76,7 +77,7 @@ import {
   BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, telescopeRangePc, DEEP_SIGHT_BONUS_TIERS,
   GOVERNORS_REQUIRED, GOVERNANCE_UNDERSTAFFED_G, GOVERNANCE_RARITY_BONUS_PER_TIER,
   RARITY_TIER_INDEX, governanceMultiplier,
-  STAR_FLARE_MIN_FRACTION, STAR_FLARE_MAX_FRACTION, INTEL_TIER_STRATEGIC, JUNK_DUMPS_PER_DAY, JUNK_NO_DUMP_STARTER_PC,
+  STAR_FLARE_MIN_FRACTION, STAR_FLARE_MAX_FRACTION, INTEL_TIER_STRATEGIC,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
   PROBE_SCAN_PC,
@@ -169,6 +170,9 @@ function deepScan() {
   return { hours: pulse.processHours, step: pulse.scanSnapshotTier! };
 }
 
+/** Drops the dust of a computed figure, so that the page prints 0.15 and 1.5. */
+const tidy = (value: number) => Number(value.toPrecision(6));
+
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
   sky: SKY_DAY,
@@ -197,13 +201,16 @@ export const CODEX_FACTS = {
   daySeconds: GAME_DAY_SECONDS,
   attribution: {
     level: INTEL_TIER_STRATEGIC, flare: [STAR_FLARE_MIN_FRACTION, STAR_FLARE_MAX_FRACTION],
-    radius: JUNK_NO_DUMP_STARTER_PC, dumps: JUNK_DUMPS_PER_DAY,
   },
   flight: {
     minimum: MIN_FLIGHT_PC,
     hazards: {
       radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
-      cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
+      cell: JUNK_CELL_PC,
+      debris: {
+        perTonne: JUNK_HIT_HP_PER_T, most: JUNK_HIT_MAX_HP, wearMost: tidy(junkWearMost()),
+        thinning: tidy(100 * (1 - JUNK_DECAY_KEEP_PER_DAY)), gone: JUNK_FIELD_EPSILON_T, lastPointDays: JUNK_LAST_POINT_DAYS,
+      },
     },
     engines: ENGINE_TRAVEL,
     primer: primerCharge(),

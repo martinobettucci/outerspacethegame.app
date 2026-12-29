@@ -46,7 +46,7 @@ async function bridge(id: string) {
 }
 async function field(at: { x: number; y: number }, tonnes: number) {
   const client = await pool.connect();
-  try { await depositJunkAt(client, Number(at.x), Number(at.y), tonnes, nowMs, owner); }
+  try { await depositJunkAt(client, Number(at.x), Number(at.y), tonnes, nowMs); }
   finally { client.release(); }
 }
 

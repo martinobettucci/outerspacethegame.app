@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 */
 import { wallAt } from './devClock.js';
@@ -161,8 +162,7 @@ export function probePicture(
   if (target.family === 'hull') return hullPicture(target, point, grade.ship, ms, sources, before);
   if (target.family === 'junk') {
     const mass = evalJunkAmount(d.amount, d.asOfMs, ms, config.TIME_SCALE);
-    return { ...base, kind: 'debris', name: null, amountT: Math.round(mass * 10) / 10,
-      ...(strategic && { dumpers: d.dumpers }) };
+    return { ...base, kind: 'debris', name: null, amountT: Math.round(mass * 10) / 10 };
   }
   if (d.body_type === 'black_hole') return { ...base, kind: 'black_hole' };
   if (d.body_type === 'star') {

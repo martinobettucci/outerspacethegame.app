@@ -11,17 +11,6 @@ const reading = {
 } as const;
 
 /** A missing reading is private. An empty reading is a real observation. */
-export function Dumpers({ names }: { names?: string[] }) {
-  const legends = fleetLabels[useLanguage()];
-  if (!names) return null;
-  return (
-    <div style={reading}>
-      <strong>{legends.dumpedBy}</strong>
-      {names.length ? names.map((owner, i) => <span key={i}>{owner}</span>) : legends.noRecordedDumps}
-    </div>
-  );
-}
-
 export function Harvesters({ names }: { names?: StarHarvester[] }) {
   const lang = useLanguage();
   const legends = fleetLabels[lang];
