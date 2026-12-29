@@ -416,6 +416,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O6-95"></a>
 - [ ] O6.95 · The prepared worlds reach their end again. DAT (prepared careers). Played journeys start from a world that a scenario builds through the game's own services. Measured on 2026-12-29, version f66b95a20c: `civil` stops at day 1476 without uranium or silicon; `carrier` arrives at the last day of its window, or stops there, one run in four; `flight cargo` ends with 4 T of hydrogen where 50 T are asked. Decided: find what slowed each one, keep the decided rules, correct the scenario, never the window nor what a journey needs; every scenario ends with a margin of at least 10 % and prints it.
+
+<a id="O6-96"></a>
+- [ ] O6.96 · Delegated work survives a lack of memory. DAT §14.87, CLAUDE_PROJECT « Limites et lancement ». Measured on 2026-12-29: `systemd-oomd` killed the coordinator's whole group at 14:25 and 14:33 (pressure 86.77 % for more than 20 s), with four missions and three browser campaigns, while `/tmp`, which lives in memory here, held 13 GB. In force by hand since: each mission and each campaign starts in its own `systemd-run --user --scope`, one campaign at a time, set-aside campaign outputs go to `.tmp/claude/held` on disk. To build (tooling): `scripts/mission` opens that group itself; `scripts/ventilation.mjs` warns about the size of `/tmp` and about memory pressure before a launch. Proofs: unit tests of both scripts, one real mission seen in its own group.
 <a id="O6-94"></a>
 - [~] O6.94 · The Technology window in a narrow desktop window. DESIGN_SYSTEM_APP §§7, 14.172. At 390 px the header gives the title one letter per line and the dossier pushes the chart out of sight. Under 900 px the counts pass under the title and the dossier under the chart; the chart keeps scrolling in its frame. Proof: a style test, then the visit that opens this window at 390 px, pictures reviewed.
 
