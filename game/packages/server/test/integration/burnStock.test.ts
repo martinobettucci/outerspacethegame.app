@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { BURN_T_PER_DAY, jobsOptimal, refusals } from '@atg/shared';
+import { BURN_T_PER_DAY, EFFICIENCY_MU, jobsOptimal, refusals } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { orderBurn } from '../../src/services/burns.js';
@@ -41,7 +41,7 @@ async function foundry(timeScale: number) {
   const owner = p.playerId, home: string = p.spawn.starterPlanetId;
   await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
   const { rows: [{ population }] } = await pool.query('SELECT population FROM bodies WHERE id=$1', [home]);
-  const crew = Math.round(jobsOptimal('smelter', 1, population));
+  const crew = Math.round(EFFICIENCY_MU * jobsOptimal('smelter', 1, population));
   const t0 = Date.now(), day = 86_400_000 / timeScale;
   const building = async (key: string, tile: number, workforce: number, recipe: string | null) =>
     (await pool.query(`INSERT INTO buildings(body_id,key,level,status,workforce,tile_index,recipe)
@@ -187,6 +187,7 @@ describe.each([1, 3600])('a smelter burning surplus at a time scale of %i', (tim
     await expect(s.burn({ buildingId: randomUUID() })).rejects.toMatchObject({ refusal: refusals.notices.burnSmelterAtWork });
     await expect(s.burn({ resource: 'fuel_cold' })).rejects.toMatchObject({ refusal: refusals.notices.burnOtherFuel });
     await expect(s.burn({ tonnes: 201 })).rejects.toMatchObject({ code: 'insufficient_resources' });
+    await expect(s.burn({ resource: 'gold' })).rejects.toMatchObject({ code: 'insufficient_resources' });
     expect(await s.open()).toBeUndefined();
 
     const app = await buildServer({ pool, config });
@@ -200,7 +201,7 @@ describe.each([1, 3600])('a smelter burning surplus at a time scale of %i', (tim
         app.inject({ method: 'POST', url, payload, ...(cookie && { headers: { cookie } }) });
       expect((await post(body)).statusCode).toBe(401);
       expect((await post(body, theirs)).statusCode).toBe(403);
-      for (const bad of [{ tonnes: 0.5 }, { tonnes: -1 }, { resource: 'gold' }, { fuel: 'ore' }, { extra: 1 }])
+      for (const bad of [{ tonnes: 0.5 }, { tonnes: -1 }, { resource: 'nothing' }, { fuel: 'ore' }, { extra: 1 }])
         expect((await post({ ...body, ...bad }, ours)).statusCode).toBe(400);
       expect(await s.open()).toBeUndefined();
       expect((await post(body, ours)).statusCode).toBe(200);
