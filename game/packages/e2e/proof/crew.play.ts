@@ -46,6 +46,9 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   const deck = page.getByRole('complementary', { name: 'First hauler' });
   await openTab(deck, 'Berth');
   await deck.getByRole('button', { name: 'Warehouse', exact: true }).click();
+  // The stored ship stays on its berth, where it is retrieved; its crew is read under Flight.
+  await expect(deck.getByRole('button', { name: 'Retrieve', exact: true })).toBeVisible();
+  await openTab(deck, 'Flight');
   await expect(manifest).toContainText('0/1');
   await manifest.click();
   const dialog = page.getByRole('dialog', { name: /Crew manifest/ });
