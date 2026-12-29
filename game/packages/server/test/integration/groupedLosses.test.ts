@@ -118,7 +118,9 @@ async function settled(grouped: boolean, at: number) {
     .sort((a, b) => a.ship - b.ship);
   const edges = (await pool.query(
     `SELECT DISTINCT kind,due_at,payload->>'shipId' AS ship FROM events WHERE processed_at IS NULL
-       AND payload->>'shipId'=ANY($1::text[])`, [survivors])).rows.map((e) => `${name(e.ship)} ${e.kind} ${e.due_at.toISOString()}`)
+       AND payload->>'shipId'=ANY($1::text[])`, [survivors])).rows
+    // A port wakes once for all its full hulls, under the name of any of them.
+    .map((e) => `${e.kind === 'hull_repaired' ? 'port' : name(e.ship)} ${e.kind} ${e.due_at.toISOString()}`)
     .sort();
   const debris = (await pool.query('SELECT amount_t,as_of FROM junk_fields WHERE x BETWEEN $1 AND $1+1 AND y BETWEEN $2 AND $2+1',
     [s.x, s.y])).rows;
