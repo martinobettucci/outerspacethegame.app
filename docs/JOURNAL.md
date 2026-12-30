@@ -14152,4 +14152,3 @@ the far edge of the ground close the joints (DAT §14.206). The workshop
 and fuel cell plant use the shared cut without their own backing.
 The geometric check passes at both ends of all eight sizes. Played pictures
 and opening times still need a browser.
-
