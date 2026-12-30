@@ -274,7 +274,9 @@ test('flight sections follow the local team, berth, equipment order, works and a
       const save = await request.patch(path + '/buildings/' + b.id, { data: { workforce } });
       expect(save.ok(), key).toBe(true);
       const world = await read(), current = post(world,key);
-      expect(current.workforce).toBe(workforce);
+      // At 24 s a day, a member of the team may retire before the reading.
+      expect(current.workforce).toBeLessThanOrEqual(workforce);
+      expect(current.workforce).toBeGreaterThanOrEqual(workforce && workforce - (scale === 3600 ? 2 : 0));
       if (!workforce) {
         expect(current.service!.rate).toBeGreaterThan(0);
         expect(readWorksite(world,current,scale).flight!.stop).toBe('crew');
