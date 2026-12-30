@@ -29,7 +29,12 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     const say = <T>(en: T, fr: T) => (lang === 'fr' ? fr : en);
     await plantFilm(info, 'workshop-room', size, lang, options, async page => {
       // The arms of the workshop at work on the home world.
-      await expect.poll(async () => (await places(page)).some(p => p.clip === 'slide' && p.power > 0)).toBe(true);
+      // They reach the seam for a moment only, a few times in each cycle of sixteen seconds.
+      const heard = new Set<string>();
+      await expect.poll(async () => {
+        for (const p of await places(page)) if (p.power > 0) heard.add(p.clip);
+        return [...heard];
+      }, { timeout: 60_000, intervals: [150] }).toContain('slide');
     }, async ({ page, press, picture, hear, panel, marker, openPlot, closePanel, fits }) => {
       const errors: string[] = [];
       page.on('pageerror', e => errors.push(e.message));
