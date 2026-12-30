@@ -502,3 +502,11 @@ Answers of the owner to the two questions asked with choices, the same night:
   saved late has few children left. (O2.58)
 - Water of the Forged: « Keep a little coolant ». The rule of today stays:
   0.3 kg a head each day, and a Forged without it stops working.
+
+### 02 h 24 — Codex is available again
+
+Verbatim: « Codex is replenished for the week so use it »
+
+Decided: Codex on its plan develops again, at once, within its four places. It
+also takes the missing sounds of the rooms, which only its plan can make. The
+paid route of Codex through OpenCode stays closed.
