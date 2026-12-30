@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import * as T from 'three';
 
-type Batch = T.InstancedMesh<T.BufferGeometry, T.Material>;
+import { CivicBatch as Batch } from './civicBatch';
 type Pair = readonly [number, number];
 /** Endpoints a→b, section w×d, paint, growth start on the arm clock (-1 = already standing). */
 type Beam = readonly [
@@ -264,7 +265,7 @@ function gantryBeams(): Beam[] {
   return out;
 }
 
-export function reactorHoist(seed: number): {
+export function reactorHoist(seed: number, packed = false): {
   root: T.Group;
   tick(seconds: number, progress: number, still: boolean): void;
 } {
@@ -299,12 +300,10 @@ export function reactorHoist(seed: number): {
     count: number,
     paint = STEEL,
   ): Batch => {
-    const mesh: Batch = new T.InstancedMesh(geometry, material, count);
-    mesh.name = name;
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 0.29, 0), 1.03); // fixed: instances move every tick
+    const mesh = new Batch(name,geometry,material,count,new T.Sphere(new T.Vector3(0, .29, 0),1.03),
+      packed && name !== 'sheaves' && name !== 'line-eyes');
     for (let i = 0; i < count; i++) mesh.setColorAt(i, tint.setHex(paint));
-    root.add(mesh);
+    root.add(mesh.mesh);
     return mesh;
   };
   const put = (
@@ -322,7 +321,7 @@ export function reactorHoist(seed: number): {
     sz = sx,
   ): void => {
     quat.setFromEuler(euler.set(rx, ry, rz));
-    mesh.setMatrixAt(i, local.compose(pos.set(x, y, z), quat, size.set(sx, sy, sz)).premultiply(frame));
+    mesh.move(i, local.compose(pos.set(x, y, z), quat, size.set(sx, sy, sz)).premultiply(frame));
   };
   /** Stretches a unit-height part from a towards b; returns the full span. */
   const link = (
@@ -344,7 +343,7 @@ export function reactorHoist(seed: number): {
     const girth = Math.max(Math.min(1, grow * 4), 1e-4);
     quat.setFromUnitVectors(UP, axis.divideScalar(span));
     pos.set(ax, ay, az).addScaledVector(axis, run / 2);
-    mesh.setMatrixAt(i, local.compose(pos, quat, size.set(w * girth, run, d * girth)).premultiply(frame));
+    mesh.move(i, local.compose(pos, quat, size.set(w * girth, run, d * girth)).premultiply(frame));
     return span;
   };
 
@@ -406,7 +405,7 @@ export function reactorHoist(seed: number): {
   });
   const restY = Float32Array.from(
     { length: gantry.count },
-    (_, i) => gantry.instanceMatrix.array[i * 16 + 13] ?? 0,
+    (_, i) => gantry.height(i),
   );
   let built = -1; // progress for which truss matrices are current
 
@@ -439,6 +438,10 @@ export function reactorHoist(seed: number): {
 
       if (u !== built)
         trussList.forEach(([ax, ay, az, bx, by, bz, w, d, , birth], i) => {
+          if (packed && built >= 0) {
+            const last = T.MathUtils.clamp((built - .04 - .21 * order) / .5,0,1);
+            if ((last >= birth + .08 && q >= birth + .08) || (last <= birth && q <= birth)) return;
+          }
           link(
             truss,
             k * trussList.length + i,
@@ -455,7 +458,7 @@ export function reactorHoist(seed: number): {
           );
         });
       for (let i = k * gantryList.length; i < (k + 1) * gantryList.length; i++) {
-        gantry.instanceMatrix.array[i * 16 + 13] = (restY[i] ?? 0) + bob;
+        gantry.raise(i, (restY[i] ?? 0) + bob);
       }
       const seatGrow = ease(q, 0.46, 0.54),
         alarm = ease(q, 0, 0.03) * (1 - ease(q, 0.97, 1));
@@ -627,10 +630,9 @@ export function reactorHoist(seed: number): {
         );
       });
     }
-    if (u !== built) truss.instanceMatrix.needsUpdate = true;
+    if (u !== built) truss.flush();
     built = u;
-    for (const mesh of moving) mesh.instanceMatrix.needsUpdate = true;
-    for (const mesh of [rings, lamps]) if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    for (const mesh of moving) mesh.flush();
   }
   return { root, tick };
 }

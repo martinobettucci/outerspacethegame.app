@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
@@ -72,6 +73,8 @@ import { crewWords } from '../i18n/construction';
 import { routeValue } from '../i18n/issuedNames';
 import type { MachinePart } from '../i18n/productionTools';
 import { isYard, yardAt } from '../scenes/three/architecture/yardOrders';
+import { civicAt, civicLevel, isCivic, keptDeck } from '../scenes/three/architecture/civicWork';
+import { civicPart, civicParts, civicReason } from '../i18n/civicTools';
 import { yardReason } from '../i18n/yardTools';
 import { MachineTools } from './WaterTools';
 interface Feed {
@@ -91,6 +94,10 @@ function status({ lang, site, reason }: Feed, now: number, duty: number) {
   if (b.condition?.abandoned) return fr ? 'Abandonné' : 'Abandoned';
   if (b.condition?.hp === 0) return fr ? 'Hors service' : 'Out of service';
   if (b.status === 'retooling' || b.status === 'occupied' || b.status === 'unpowered') return term(lang, b.status);
+  if (site.civic && keptDeck(b)) {
+    const deck = civicAt(site.civic, now);
+    if (deck.stop) return civicReason(lang, deck);
+  }
   if (b.status !== 'active') {
     const crew = crewWords[lang];
     const state = b.works?.state === 'suspended' ? crew.suspended
@@ -101,6 +108,7 @@ function status({ lang, site, reason }: Feed, now: number, duty: number) {
   if (stop) return powerLabels[lang].reasons[stop];
   if (duty > 0 && site.flight?.waiting)
     return flightTools[lang].waiting[site.flight.grade === 1 ? 'optics' : 'fuel'][site.flight.waiting];
+  if (site.civic) return civicReason(lang, civicAt(site.civic, now));
   if (site.yard && site.staffed) return yardReason(lang, yardAt(site.yard, now));
   if (duty > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
@@ -174,20 +182,24 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
   const word = (en: string, frText: string) => (fr ? frText : en);
   const label = siteName(lang, b);
   const detail = mechanismLabels[mechanismFor(b)][fr ? 1 : 0];
-  const time = useGameClock(), now = site.yard ? gameNow() : time;
+  const time = useGameClock(), now = site.yard || site.civic ? gameNow() : time;
   const yard = site.yard && yardAt(site.yard, now);
+  const civic = site.civic && civicAt(site.civic, now);
+  const outdated = part && civicPart(part) && !civicParts(b.key, civicLevel(b), civic)?.includes(part);
+  useEffect(() => { if (outdated) selectPart(undefined); }, [outdated]);
   const [, wake] = useState(0);
   // A checkpoint can fall between countdown ticks, including on a still.
-  const due = yard?.next;
+  const due = civic?.next ?? yard?.next;
   useEffect(() => due === undefined ? undefined : scheduleCalendar(due, () => wake(n => n + 1)), [due]);
   const current = angle !== 'machine' ? label : equipped(site, now) ? detail : worksLabels[lang].stores;
   // A staffed store can wait a long time for the next real movement.
-  const duty = site.works ?? (yard ? yard.load : isStore(b.key) ? site.drives?.get(b.id)?.activity ?? 0 : site.load);
+  const duty = keptDeck(b) && civic ? civic.load : site.works ?? civic?.load ??
+    (yard ? yard.load : isStore(b.key) ? site.drives?.get(b.id)?.activity ?? 0 : site.load);
   const state = status(props, now, duty);
-  const interlocked = isFlight(b.key) || isYard(b.key);
+  const interlocked = isCivic(b.key) || isFlight(b.key) || isYard(b.key);
   const headcount = !interlocked || b.workforce > 0 || b.works?.workers != null || b.condition?.repairOre || site.power;
   // A photograph shows a building that stands. A bare site has none.
-  const works = progressOf(site, now), bare = works.stage !== 'finished' && !works.goal;
+  const works = progressOf(site, now), bare = works.stage !== 'finished' && !works.goal && !keptDeck(b);
   const paused = still || reduced;
   useEffect(() => {
     const surface = canvas.current;
@@ -358,6 +370,10 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
               )}
             </div>
           )}
+          {((online && angle === 'machine') || (fallback && isCivic(b.key))) && equipped(site, now) && (
+            <MachineTools key={signature} lang={lang} building={b} fit={site.yard?.fit}
+              civic={civic} selected={part} choose={selectPart} />
+          )}
           {online && (
             <>
               <div className="work-cut" aria-hidden="true">
@@ -370,10 +386,6 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
                 <i />
                 {paused ? word('Still', 'Fixe') : word('Live', 'Direct')}
               </div>
-              {angle === 'machine' && equipped(site, now) && (
-                <MachineTools key={signature} lang={lang} building={b} fit={site.yard?.fit}
-                  selected={part} choose={selectPart} />
-              )}
               {(!interlocked || angle === 'machine') && (
                 <div className="work-index" aria-live="polite">{current}</div>
               )}

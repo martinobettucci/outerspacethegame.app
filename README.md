@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
@@ -810,6 +811,22 @@ after the first file on each fresh pair of worlds at ×120. Check both
 views, touch and list, the rolls after the upgrade, and the still,
 dark foundry when the crew leaves. Listen at each tool and on return.
 `yardCost.test.ts` measures one opened machine and forty plots offline.
+
+For the diplomatic district, casino, faction HQ, terraformer, artificial
+planet yard and artificial land (O1.91 and O1.94), migrate and seed a fresh
+local `atg_dev_proof_*` database for each speed. Apply
+`game/packages/e2e/proof/civicMoves.sql` once. Leave test endpoints off.
+From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.civic.ts`
+with `TIME_SCALE=1`, then with `TIME_SCALE=3600` on both sides. Save
+`civic-readings.json` for each run. The service test commissions its own
+projects. For the six separate visits from login, run
+`node game/scripts/browserCampaign.mjs run --only civicMoves --keep`
+from the repository root. Only these visits add `proof/civicRunning.sql`
+on each fresh set of four worlds at ×120. Compare the plot, the equipment
+and the part chosen by hand or by name. Check the raised district and the
+stopped casino beside the working quay. Listen while the tool is in view.
+`civicCost.test.ts` measures one opened machine and forty plots offline.
 
 For the homes, depot and warehouse (O1.91 and O1.94), use the same local
 proof setup. Seed a fresh migrated `atg_dev_proof_*` database and apply

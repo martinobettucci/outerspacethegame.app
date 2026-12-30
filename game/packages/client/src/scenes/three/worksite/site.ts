@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
@@ -14,8 +15,9 @@
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import { ARTIFICIAL_LAND, GENERIC_MINE, landPlots, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { ARTIFICIAL_LAND, GENERIC_MINE, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
 import { flightTools } from '../../../i18n/flightTools';
+import { civicMachines } from '../../../i18n/civicTools';
 import { yardMachines } from '../../../i18n/yardTools';
 import { tradeMachines } from '../../../i18n/tradeTools';
 import { tradeMechanisms } from '../../../tradeSites';
@@ -31,6 +33,7 @@ import { quayPlots } from '../quay';
 import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
 import type { ColonyCraft } from '../../colonyCraft';
+import { civicLevel, keptDeck, type CivicReading } from '../architecture/civicWork';
 import type { YardReading } from '../architecture/yardOrders';
 import type { FlightReading } from '../architecture/flightService';
 import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
@@ -47,23 +50,19 @@ export const mechanismLabels = {
   coreHall: [factoryTools.en.cells, factoryTools.fr.cells],
   repairBay: [factoryTools.en.workshop, factoryTools.fr.workshop],
   glassOrchard: [productionTools.en.farm, productionTools.fr.farm],
-  coolingIntake: ['Air intake', 'Prise d’air'],
   groundHandler: [flightTools.en.terminal, flightTools.fr.terminal],
   sweepArray: [flightTools.en.receiver, flightTools.fr.receiver],
   supplySilo: [serviceTools.en.bulk, serviceTools.fr.bulk],
   homeStation: [serviceTools.en.homes, serviceTools.fr.homes],
   itemStation: [serviceTools.en.store, serviceTools.fr.store],
   waterStation: [waterPlant.en.machine, waterPlant.fr.machine],
-  sunRack: ['Solar collectors', 'Capteurs solaires'],
   ...powerMachines,
   ...tradeMachines,
   ...yardMachines,
-  civicLift: ['Passenger lift', 'Ascenseur'],
+  ...civicMachines,
   probeDispatch: [flightTools.en.bench, flightTools.fr.bench],
   aimTable: [flightTools.en.bearing, flightTools.fr.bearing],
   ionWell: [productionTools.en.well, productionTools.fr.well],
-  microwaveField: ['Radio link', 'Liaison radio'],
-  landStation: ['Jacks and ballast pumps', 'Vérins et pompes de ballast'],
 } as const;
 export type Mechanism = keyof typeof mechanismLabels;
 export const mechanisms = {
@@ -80,20 +79,20 @@ export const mechanisms = {
   stargate_yard: 'arcLine',
   military_district: 'provingLine',
   weapon_foundry: 'gaugeLine',
-  diplomatic_district: 'microwaveField',
+  diplomatic_district: 'hailDesk',
   mine: 'pitHoist',
   crystal_extractor: 'gemBench',
   warehouse: 'itemStation',
   probe_pad: 'probeDispatch',
-  terraformer: 'coolingIntake',
+  terraformer: 'airChamber',
   workshop: 'repairBay',
   fuelcell_plant: 'coreHall',
-  faction_hq: 'microwaveField',
-  casino: 'civicLift',
+  faction_hq: 'charterTable',
+  casino: 'feeEngine',
   telescope: 'sweepArray',
   solar_field: 'sunTracker',
   wind_turbine: 'windRotor',
-  artificial_planet_yard: 'sunRack',
+  artificial_planet_yard: 'habitatBerth',
   artificial_land: 'landStation',
 } as const satisfies Record<BuildingKey, Mechanism>;
 
@@ -116,6 +115,7 @@ export interface SiteReading {
   load: number;
   flight?: FlightReading;
   yard?: YardReading;
+  civic?: CivicReading;
   craft?: ColonyCraft;
   works?: number;
   /** Why a workshop holds nothing. */
@@ -138,8 +138,6 @@ export function productionMotion(b: PlanetBuilding, level: number) {
   return Math.min(Math.max(level, 0), 1);
 }
 
-/** The open plots of artificial land keep their power through its works. */
-const landLoad = (b: PlanetBuilding, world: PlanetDetail) => landPlots(b) > 0 && world.land?.powered ? 1 : 0;
 function plotOf(world: PlanetDetail, index: number | null) {
   if (index === null) return undefined;
   const grid = colonyGrid(world.tiles);
@@ -149,12 +147,14 @@ function plotOf(world: PlanetDetail, index: number | null) {
 export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: number, drives?: BuildingDrives, craft?: ColonyCraft | null): SiteReading {
   const lock = world.hibernation;
   const activity = siteActivity(b, world, craft?.plan);
+  const { civic } = activity;
   const frozenAt = lock?.mode === 'sealed' ? (lock.sealedMs ?? lock.dueMs) : null;
   return {
     name: world.name,
     worldId: world.id,
     plot: plotOf(world, b.tileIndex),
     drives,
+    civic,
     flight: activity.flight,
     yard: activity.yard,
     craft: b.key === 'spaceport' ? craft ?? undefined : undefined,
@@ -162,7 +162,7 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     orbital: !!world.civil?.artificial,
     building: b,
     power: world.power?.sites.find(site => site.buildingId === b.id),
-    load: b.key === ARTIFICIAL_LAND ? landLoad(b, world) : productionMotion(b, activity.load),
+    load: civic?.load ?? productionMotion(b, activity.load),
     ...(b.key === 'workshop' ? { idle: shopStop(b.id, world) } : {}),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
     ...(unattended(b, world.shift) ? { unattended: true } : {}),
@@ -183,13 +183,13 @@ export function progressOf({ building, frozenAt }: SiteReading, nowMs: number) {
 // not replace its geometry or recenter the pilot's camera. Works that turn a
 // page, end or begin change the building on its plot and nothing around it.
 export function siteSignature({ building: b, climate, orbital }: SiteReading) {
-  return JSON.stringify([b.id, b.key, isGenerator(b.key) || hasDrive(b.key) || b.key === ARTIFICIAL_LAND ? b.level : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
+  return JSON.stringify([b.id, b.key, isGenerator(b.key) || hasDrive(b.key) || b.key === ARTIFICIAL_LAND ? civicLevel(b) : null, plantRecipe(b), climate, orbital, cropsOf(b)?.map((crop) => crop.food)]);
 }
 /** The machine of the yard is large equipment: it comes at the semi-finished
  * stage of the first works and leaves with the same stage of a demolition. */
 export function equipped(site: SiteReading, nowMs: number) {
   const { stage, goal } = progressOf(site, nowMs);
-  return goal !== null || stage === 'semi' || stage === 'finished';
+  return keptDeck(site.building) || goal !== null || stage === 'semi' || stage === 'finished';
 }
 /** What the building itself shows. */
 export function houseSignature(site: SiteReading, nowMs: number) {

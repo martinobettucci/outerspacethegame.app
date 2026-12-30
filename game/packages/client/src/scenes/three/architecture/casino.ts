@@ -1,7 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { cycle } from './civicMotion';
+import { up } from './motionPlan';
+import { ProductionLine } from './stroke';
+
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
   const { pearl, steel, slate, carbon, black, glass, cobalt, terra, mint, amber, plasma, red, brass } =
     paint;
   const Q = Math.PI / 4,
@@ -68,19 +74,17 @@ export function build(level: number, a: Kit): void {
     P(r * Math.cos(t), 0.325 + h * cs + r * Math.sin(t) * sn, 0.2 + h * sn - r * Math.sin(t) * cs);
   a.drum(brass, W(0, 0, 0), 0.105, 0.024, 0.102, 48, face);
   a.drum(pearl, W(0, 0, 0.012), 0.09, 0.008, 0.09, 48, face);
-  a.drum(brass, W(0, 0, 0.027), 0.042, 0.026, 0.012, 24, face);
-  a.ball(brass, W(0, 0, 0.045), [0.012, 0.012, 0.012]);
-  for (let k = 0; k < 16; k++) {
-    const t = (k * Math.PI) / 8;
-    a.beam(
-      k === 0 ? mint : k % 2 === 1 ? terra : black,
-      W(0.047, t, 0.016),
-      W(0.084, t, 0.016),
-      0.005,
-      0.009,
-    );
-    if (k % 2 === 0) a.lamp(amber, W(0.097, t, 0.013), [0.009, 0.006, 0.009], face);
-  }
+  for (let k = 0; k < 8; k++) a.lamp(amber, W(.097, k * Q, .013), [.009,.006,.009], face);
+  // Only the inset turns. Its normal follows the incline of the sign.
+  line.turn('roundel', W(0,0,0), P(0,cs,sn), -Math.PI, Math.PI, q => cycle(q.time,15), () => {
+    a.drum(brass, W(0,0,.03), .042,.026,.012,24,face);
+    a.ball(brass, W(0,0,.046), [.012,.012,.012]);
+    a.drum(carbon, W(0,0,.019), .087,.004,.087,32,face);
+    for (let k = 0; k < 16; k++) {
+      const t = k * Math.PI / 8;
+      a.beam(k === 0 ? mint : k % 2 ? terra : black, W(.047,t,.027), W(.084,t,.027), .005,.009);
+    }
+  });
   for (const s of [-1, 1]) a.beam(steel, P(s * 0.06, 0.215, 0.09), W(s * 0.06, 0, -0.01), 0.007, 0.005);
 
   // Carpeted arrival steps and boulevard lanterns
@@ -90,7 +94,7 @@ export function build(level: number, a: Kit): void {
     a.box(pearl, P(0, (top + 0.08) / 2, z), [0.16, top - 0.08, 0.03], [0, Q, 0]);
     a.box(terra, P(0, top + 0.001, z), [0.05, 0.003, 0.031], [0, Q, 0]);
   }
-  a.box(terra, P(0, 0.082, 0.495), [0.05, 0.004, 0.14], [0, Q, 0]);
+  a.box(terra, P(0, 0.086, 0.495), [0.05, 0.004, 0.14], [0, Q, 0]);
   for (const x of [-0.07, 0.07])
     for (const z of [0.46, 0.54]) {
       a.beam(brass, P(x, 0.08, z), P(x, 0.128, z), 0.005, 0.003);
@@ -178,7 +182,12 @@ export function build(level: number, a: Kit): void {
     a.lamp(red, P(0, 0.905, -0.128), [0.008, 0.008, 0.008], [0, Q, 0]);
     for (const s of [-1, 1]) {
       a.drum(steel, fan(s * 3 * STEP, 0.34, 0.338), 0.024, 0.026, 0.018, 20);
-      a.beam(brass, fan(s * 3 * STEP, 0.34, 0.35), fan(s * 3 * STEP, 0.34, 0.43), 0.004, 0.0015);
+      const c = fan(s * 3 * STEP, .34, .357);
+      line.turn('roofFan/' + s, c, up, -Math.PI, Math.PI, q => s * cycle(q.time, 10 / 9), () => {
+        a.beam(brass, [c[0],.351,c[2]], [c[0],.43,c[2]], .004,.0015);
+        for (const t of [0,Q*2]) a.box(pearl, c, [.042,.006,.009], [0,t,0]);
+      });
     }
   }
+  return line;
 }

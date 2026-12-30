@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import * as T from 'three';
+import { CivicBatch } from './civicBatch';
 
 type Vec = readonly [number, number, number];
 interface Part {
@@ -39,7 +41,7 @@ const ease = (x: number): number => {
   return k * k * (3 - 2 * k);
 };
 
-export function lattice(seed: number): {
+export function lattice(seed: number, packed = false): {
   root: T.Group;
   tick(seconds: number, progress: number, still: boolean): void;
 } {
@@ -109,13 +111,7 @@ export function lattice(seed: number): {
       slot: kit.length,
     });
   };
-  const hue = (mesh: T.InstancedMesh, i: number, r: number, g: number, b: number): void => {
-    mesh.instanceColor?.setXYZ(i, r, g, b);
-  };
-  const flush = (mesh: T.InstancedMesh): void => {
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  };
+  const hue = (mesh: CivicBatch, i: number, r: number, g: number, b: number) => mesh.tint(i,r,g,b);
   const bake = (
     name: string,
     parent: T.Group,
@@ -123,29 +119,29 @@ export function lattice(seed: number): {
     mat: T.Material,
     kit: Part[],
     extra = 0,
-  ): T.InstancedMesh => {
-    const n = kit.length + extra,
-      mesh = new T.InstancedMesh(geo, mat, n);
-    mesh.name = name;
-    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
-    mesh.boundingSphere = new T.Sphere(new T.Vector3(), 1.35); // fixed: animated matrices never stale the culling
+  ): CivicBatch => {
+    const mesh = new CivicBatch(name, geo, mat, kit.length + extra,
+      new T.Sphere(new T.Vector3(), 1.35), packed && name !== 'truss');
     kit.forEach((k) => hue(mesh, k.slot, ...k.tint));
     const lay = (k: Part): void => {
+      // The last frame already laid every settled beam. A seek can
+      // run either way, including the first frame after a long hold.
+      if (packed && last >= 0 && ((p <= k.birth && last <= k.birth) ||
+          (p >= k.birth + k.settle && last >= k.birth + k.settle))) return;
       const e = ease((p - k.birth) / k.settle);
       P.copy(k.p).addScaledVector(k.slide, 1 - e);
       S.copy(k.s);
       if (e > 0) S.y *= e;
       else S.setScalar(0);
-      mesh.setMatrixAt(k.slot, M.compose(P, k.q, S));
+      mesh.move(k.slot, M.compose(P, k.q, S));
     };
     const job = (): void => {
       kit.forEach(lay);
-      mesh.instanceMatrix.needsUpdate = true;
+      mesh.flush();
     };
     if (parent === root) jobs.push(job);
     else job();
-    parent.add(mesh);
+    parent.add(mesh.mesh);
     return mesh;
   };
 
@@ -316,7 +312,7 @@ export function lattice(seed: number): {
 
   const rise = (y: number): number => -0.045 + (y + 0.045) * lift; // gantry folds flat onto its rails
   const strut = (
-    mesh: T.InstancedMesh,
+    mesh: CivicBatch,
     q: T.Quaternion,
     ax: number,
     ay: number,
@@ -327,7 +323,7 @@ export function lattice(seed: number): {
     w: number,
   ): void => {
     pose(q, ax, ay, az, bx, by, bz, w);
-    mesh.setMatrixAt(slot++, M.compose(P, Q, S));
+    mesh.move(slot++, M.compose(P, Q, S));
   };
   const ram = (
     q: T.Quaternion,
@@ -447,15 +443,15 @@ export function lattice(seed: number): {
     if (p !== last) jobs.forEach(run);
     last = p;
     dock.visible = !rest;
-    truss.count = Math.round(girder.length * Math.min(ease(p / 0.01), 1 - sat((p - 0.955) / 0.045)));
+    truss.show(Math.round(girder.length * Math.min(ease(p / 0.01), 1 - sat((p - 0.955) / 0.045))));
     lift = ease(p / 0.01) * (1 - ease((p - 0.975) / 0.01));
     arms.forEach(drive);
     flakes.forEach(fly);
     seam.forEach(glow);
-    flush(crane);
-    flush(brass);
-    flush(spark);
-    flush(seams);
+    crane.flush();
+    brass.flush();
+    spark.flush();
+    seams.flush();
   };
   tick(0, 0, true);
   return { root, tick };

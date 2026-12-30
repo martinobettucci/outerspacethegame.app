@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { FlagLine, cycle, slide } from './civicMotion';
+import { up } from './motionPlan';
+
+export function build(level: number, a: Kit) {
+  const line = new FlagLine(a, level);
   const C = paint;
   const lv = Math.max(1, Math.min(3, Math.floor(level)));
   const pivot = -0.26,
@@ -68,12 +73,15 @@ export function build(level: number, a: Kit): void {
         v = 0.3 - k * 0.036,
         h = 0.3 - k * 0.014;
       a.beam(C.frost, axis(d, s * v, floorY), axis(d, s * v, floorY + h), 0.0035, 0.002);
-      a.box(
-        cloth[k % 3] ?? C.cobalt,
-        axis(d, s * (v + 0.015), floorY + h - 0.085),
-        [0.026, 0.15, 0.003],
-        turn(s * 0.15),
-      );
+      // Leave the halyard on the mast. The free edge sweeps a sector.
+      const pin = axis(d, s * v, floorY + h - .085);
+      const yaw = diag + s * .15;
+      const centre: V = [pin[0] + s * .018 * Math.cos(yaw), pin[1], pin[2] - s * .018 * Math.sin(yaw)];
+      line.turn('pennant/' + s + '/' + k, pin, up, -.105, .105,
+        q => .105 * line.breeze * Math.sin(cycle(q.time, 4, .11 * k + .05 * s)), () => {
+          a.box(cloth[k % 3]!, centre, [.027, .15, .003], turn(s * .15));
+          a.box(C.brass, [centre[0], centre[1] - .058, centre[2]], [.026, .007, .004], turn(s * .15));
+        });
     }
 
   // One senate tier per level, each cantilevered 0.10 beyond the last
@@ -154,6 +162,11 @@ export function build(level: number, a: Kit): void {
     for (const s of sides) {
       a.drum(C.pearl, axis(0.3, s * 0.45, 0.11), 0.055, 0.06, 0.05, 28);
       a.ball(C.glass, axis(0.3, s * 0.45, 0.14), [0.047, 0.05, 0.047]);
+      const lid = axis(.358, s * .45, .116);
+      slide(line, 'consulate/' + s, [0,.012,0], 4, () => {
+        a.box(C.cobalt, lid, [.055,.028,.008], turn(0));
+        a.lamp(C.ice, axis(.364, s * .45, .112), [.034,.005,.003], turn(0));
+      }, s * .25);
       a.beam(C.brass, axis(0.3, s * 0.45, 0.185), axis(0.3, s * 0.45, 0.26), 0.005, 0.002);
     }
 
@@ -163,7 +176,11 @@ export function build(level: number, a: Kit): void {
       a.drum(C.pearl, axis(0.15, s * 0.35, 0.34), 0.042, 0.52, 0.027, 28);
       a.drum(C.glass, axis(0.15, s * 0.35, 0.625), 0.029, 0.05, 0.034, 28);
       a.drum(C.brass, axis(0.15, s * 0.35, 0.658), 0.036, 0.016, 0.042, 28);
-      a.lamp(C.ice, axis(0.15, s * 0.35, 0.676), [0.024, 0.02, 0.024], turn(0));
+      const lens = axis(.15, s * .35, .68);
+      line.turn('beacon/' + s, lens, up, -Math.PI, Math.PI, q => s * cycle(q.time, 6), () => {
+        a.drum(C.steel, lens, .024,.028,.024,12);
+        a.lamp(C.ice, axis(.175, s * .35, .68), [.025,.02,.006], turn(0));
+      });
     }
     a.ball(C.glass, at(0, 0, 0.845), [0.028, 0.028, 0.028]);
     a.beam(C.brass, at(0, 0, 0.8), at(0, 0, 0.904), 0.006, 0.002);
@@ -171,4 +188,5 @@ export function build(level: number, a: Kit): void {
       axis(0, 0.055 * Math.cos((i * Math.PI) / 4), 0.845 + 0.055 * Math.sin((i * Math.PI) / 4));
     for (let i = 0; i < 8; i++) a.beam(C.brass, halo(i), halo(i + 1), 0.004);
   }
+  return line;
 }

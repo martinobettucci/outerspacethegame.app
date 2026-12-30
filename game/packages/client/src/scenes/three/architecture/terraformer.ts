@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { cycle, fitted } from './civicMotion';
+import { ProductionLine } from './stroke';
+
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
   const C = paint;
   const lv = Math.max(1, Math.min(3, Math.floor(level)));
   const TAU = Math.PI * 2,
@@ -60,8 +65,7 @@ export function build(level: number, a: Kit): void {
     a.lamp(C.blue, at((i * TAU) / 6, 0.096, 0.205), [0.008, 0.012, 0.04], [0, (-i * TAU) / 6, 0]);
 
   // Raw plasma: interlocked emissive cubes sharing one circumscribed sphere (radius about .085)
-  for (let i = 0; i < 6; i++)
-    a.lamp(i % 3 === 0 ? C.ice : C.plasma, heart, [0.098, 0.098, 0.098], [i * 0.7, i * 1.1, i * 0.4]);
+  const arcs: (() => void)[] = [];
 
   // Three twisting pincers; each upgrade closes them by one more hinged segment
   const segs = 4 + lv;
@@ -84,10 +88,17 @@ export function build(level: number, a: Kit): void {
     }
     const tip = path(segs / 7),
       claw = mix(tip, heart, 0.35),
-      arc = frame(claw, heart, at(angle(segs / 7) + Math.PI / 2, 1, 0));
+      arc = frame(mix(claw,heart,.04), heart, at(angle(segs / 7) + Math.PI / 2, 1, 0));
     a.beam(C.brass, tip, claw, 0.012, 0.004);
-    a.lamp(C.ice, arc.mid, [0.005, arc.len, 0.005], arc.rot);
+    // The conductive trace meets the plasma. Keep it on the same
+    // circuit as the field and clear of the mechanical injector.
+    arcs.push(() => a.lamp(C.ice, arc.mid, [.005,arc.len,.005], arc.rot));
   }
+  fitted(line, 'plasma', heart, q => q.civic?.piece === 'field', () => {
+    for (let i = 0; i < 6; i++)
+      a.lamp(i % 3 === 0 ? C.ice : C.plasma, heart, [.098,.098,.098], [i*.7,i*1.1,i*.4]);
+    for (const arc of arcs) arc();
+  });
 
   // Four radial heat-extraction fins, with ducted fans from level 2
   for (let i = 0; i < 4; i++) {
@@ -102,22 +113,24 @@ export function build(level: number, a: Kit): void {
     }
     plate(C.pearl, at(g, 0.245, 0.405), at(g, 0.435, 0.325), [0, 1, 0], 0.014, 0.075);
     a.box(C.pearl, at(g, 0.438, 0.2), [0.02, 0.22, 0.085], yaw);
+    // The four fin roofs carry the wind rail. A narrow bearing gap
+    // separates the bronze pads from the moving ring above them.
+    const shoe = at(g,.25,.619);
+    a.beam(C.steel,at(g,.266,.396),shoe,.007,.005);
+    a.beam(C.cobalt,at(g,.342,.364),shoe,.006,.004);
+    line.fixed('vaneSeat', () => a.drum(C.brass,at(g,.25,.6235),.013,.01,.011,10));
     a.lamp(C.ochre, at(g, 0.335, 0.15), [0.15, 0.014, 0.056], yaw);
     for (const t of [-0.04, 0.04]) a.beam(C.brass, at(g, 0.15, 0.165, t), at(g, 0.43, 0.165, t), 0.007);
     if (lv < 2) continue;
     const fan = (t: number, dr = 0, dy = 0): V => at(g, 0.345 + dr, 0.235 + dy, side * t);
     a.beam(C.pearl, fan(0.045), fan(0.066), 0.058);
     a.beam(C.black, fan(0.06), fan(0.068), 0.048);
-    for (const s of [-1, 1])
-      plate(
-        C.frost,
-        fan(0.07, -0.03 * s, -0.03),
-        fan(0.07, 0.03 * s, 0.03),
-        at(g, 0, 0, side),
-        0.004,
-        0.016,
-      );
-    a.beam(C.brass, fan(0.066), fan(0.078), 0.012);
+    const axle = at(g,0,0,side);
+    line.turn('duct/' + i, fan(.074), axle, -Math.PI, Math.PI, q => cycle(q.time, 5 / 6), () => {
+      for (const s of [-1,1])
+        plate(s > 0 ? C.frost : C.steel, fan(.074,-.03*s,-.03), fan(.074,.03*s,.03), axle,.004,.016);
+      a.beam(C.brass, fan(.068), fan(.08), .012);
+    });
     // Armoured power cable from fin to reactor
     const c0 = at(g, 0.3, 0.135, 0.066),
       c1 = at(g + 0.42, 0.262, 0.11),
@@ -128,6 +141,7 @@ export function build(level: number, a: Kit): void {
   }
 
   // Air compressors: pressure vessel, motor, bronze flange, intake and delivery line
+  let pumpIndex = 0;
   const compressor = (g: number): void => {
     a.box(C.carbon, at(g, 0.36, 0.095), [0.15, 0.03, 0.17], [0, -g, 0]);
     a.drum(C.pearl, at(g, 0.385, 0.17, -0.04), 0.04, 0.12, 0.04, 24);
@@ -136,6 +150,12 @@ export function build(level: number, a: Kit): void {
     a.beam(C.cobalt, at(g, 0.31, 0.145, 0.045), at(g, 0.42, 0.145, 0.045), 0.034);
     a.beam(C.brass, at(g, 0.355, 0.145, 0.045), at(g, 0.368, 0.145, 0.045), 0.039);
     a.beam(C.black, at(g, 0.418, 0.145, 0.045), at(g, 0.428, 0.145, 0.045), 0.027);
+    const tip = at(g,.434,.145,.045);
+    line.turn('compressor/' + pumpIndex++, tip, at(g,1,0), -Math.PI, Math.PI, q => cycle(q.time,2.5), () => {
+      a.beam(C.brass, at(g,.428,.145,.045), at(g,.441,.145,.045), .009);
+      a.box(C.frost, tip,[.006,.049,.008],[0,-g,0]);
+      a.box(C.ochre, tip,[.006,.008,.049],[0,-g,0]);
+    });
     a.beam(C.steel, at(g, 0.385, 0.24, -0.04), at(g, 0.295, 0.22, -0.02), 0.009);
     a.beam(C.steel, at(g, 0.295, 0.22, -0.02), at(g, 0.155, 0.175), 0.009);
     a.lamp(C.lime, at(g, 0.395, 0.18, 0.045), [0.028, 0.006, 0.01], [0, -g, 0]);
@@ -161,7 +181,7 @@ export function build(level: number, a: Kit): void {
   a.lamp(C.red, at(f, 0.37, 0.235, -0.04), [0.012, 0.012, 0.012], turn);
 
   // Level 3: containment ring, upper injector and transmission mast
-  if (lv < 3) return;
+  if (lv < 3) return line;
   for (let i = 0; i < 10; i++)
     a.beam(
       i % 2 ? C.brass : C.steel,
@@ -178,4 +198,5 @@ export function build(level: number, a: Kit): void {
     a.beam(C.cobalt, at(g, 0.045, 0.78), at(g, 0.075, 0.86), 0.006, 0.003);
   }
   a.lamp(C.plasma, [0, 0.898, 0], [0.016, 0.02, 0.016], [0, Math.PI / 4, 0]);
+  return line;
 }

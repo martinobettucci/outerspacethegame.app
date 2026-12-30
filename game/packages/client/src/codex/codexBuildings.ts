@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/MANUAL_PLAN.md §10.203 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -148,12 +149,12 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'One centre per world.',
   },
   diplomatic_district: {
-    role: 'Hosts envoys and multi-party channels; the road to sanctuary.',
+    role: 'Allows more hails per day and more shares at the same time.',
     instances: 'single',
     note: 'One district per world.',
   },
   casino: {
-    role: 'A wager-house: attracts traffic and taxes fortune.',
+    role: 'Increases the house share of the fee on pool exchanges.',
     instances: 'single',
     note: 'One casino per world.',
   },
@@ -163,7 +164,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'One district per world.',
   },
   faction_hq: {
-    role: 'Seat of a faction charter — banners, membership, faction ping.',
+    role: 'An active headquarters lets you found a faction and ratify its charter.',
     instances: 'single',
     note: 'One HQ per world.',
   },
@@ -175,10 +176,10 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
   terraformer: {
     role: 'Raises the world’s quality — once, permanently.',
     instances: 'single',
-    note: `Open Review funding on a Civic world. Adjust each delivery, check the balance, then confirm. Include ${TERRAFORM_CORES} completed colonizers stored on that planet. The first payment fixes the research price. Keep the active terraformer under your control for ${TERRAFORM_HOURS} game hours after Begin cycle. An upgrade or demolition stops the cycle. Your population limit permanently rises by one grade, up to A, with no change to deposits. A world can benefit once.`,
+    note: `Open Review funding on a Civic world. Adjust each delivery, check the balance, then confirm. Include ${TERRAFORM_CORES} completed colonizers stored on that planet. The first payment fixes the research price. Keep control of the active terraformer throughout the cycle. At full service the cycle takes ${TERRAFORM_HOURS} game hours. Service at the start sets the duration. An upgrade or demolition stops the cycle. Your population limit permanently rises by one grade, up to A, with no change to deposits. A world can benefit once.`,
   },
   artificial_planet_yard: {
-    role: 'Endgame: constructs artificial worlds.',
+    role: 'Assembles the hull of an orbital habitat.',
     instances: 'single',
     note: 'One yard per world. An Industrialist government can fund research over several deliveries. The first fixes the discounted bill. Confirmed payments are spent, stay on the planet if it changes hands and never cover construction.',
   },

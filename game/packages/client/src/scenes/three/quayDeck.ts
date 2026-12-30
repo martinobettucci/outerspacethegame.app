@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/MOVEMENTS.md §32 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 import * as T from 'three';
 import type { WorksStage } from '@atg/shared';
@@ -15,7 +16,7 @@ interface Link { x: number; z0: number; z1: number }
 const PRIMER = 0x8c4a3a, HALF = 0.5 + QUAY.rim, SEA = -0.51;
 const SERVICE = HALF + QUAY.service / 2;
 /** Height of the pump wheels, shared by the fixed casing and the moving part. */
-export const PUMP = { x: -0.2, y: 0.118, z: SERVICE + 0.01, radius: 0.058 } as const;
+export const PUMP = { x: -0.2, y: 0.118, z: SERVICE + 0.01, radius: .048 } as const;
 
 function tools({ kit, scale: k, at: o }: Frame) {
   const at = (q: XYZ): XYZ => [o[0] + q[0] * k, o[1] + q[1] * k, o[2] + q[2] * k];
@@ -90,12 +91,12 @@ function edges(f: Frame, first: number, last: number) {
 function plant(f: Frame, x: number) {
   const t = tools(f), z = SERVICE + 0.01, u = x + PUMP.x;
   t.box(p.steel, [u, 0.022, z], [0.24, 0.052, 0.15]);
-  t.box(p.cobalt, [u - 0.082, 0.082, z], [0.072, 0.076, 0.1]);
-  for (const s of [-1, 1]) t.box(p.slate, [u, 0.075, z + s * 0.044], [0.024, 0.09, 0.016]);
+  t.box(p.cobalt, [u - .09, 0.082, z], [.054, .076, .1]);
+  for (const s of [-1, 1]) t.box(p.slate, [u,.075,z + s * .044], [.024,.086,.016]);
   t.drum(p.pearl, [u + 0.092, 0.095, z], 0.034, 0.1, 0.034, 12);
   t.beam(p.brass, [u + 0.092, 0.13, z], [u + 0.092, 0.13, HALF - 0.02], 0.014);
   t.beam(p.frost, [u + 0.092, 0.05, z + 0.03], [u + 0.092, -0.3, z + 0.06], 0.02);
-  t.lamp(p.lime, [u - 0.082, 0.1, z + 0.053], [0.04, 0.012, 0.005]);
+  t.lamp(p.lime, [u - .09, 0.1, z + 0.053], [0.04, 0.012, 0.005]);
   t.box(p.pearl, [x + 0.24, 0.085, z], [0.27, 0.17, 0.12]);
   t.box(p.slate, [x + 0.24, 0.176, z], [0.29, 0.014, 0.14]);
   for (const dx of [-0.085, 0, 0.085]) {
@@ -217,18 +218,29 @@ export interface QuayPlan {
   plots: number;
   works: DeckWorks | null;
   climate: string;
+  /** In an inspection the piles end on the rear pad. */
+  foot?: number;
   /** Bridge, from the centre of the first plot. */
   link: Link;
 }
-type Hold = { still: boolean; night: number; /** 1 with power, 0 in a cut. */ power: number; sea?: SeaSurface };
+type Hold = { still: boolean; shaft?: number; night: number; /** 1 with power, 0 in a cut. */ power: number; sea?: SeaSurface };
+
+/** The same rim, hub and spokes on the shore and at the back of the open site. */
+export function pumpWheel(w: Atelier, [x,y,z]: XYZ, k: number) {
+  w.hoop(p.ochre, [x,y,z], PUMP.radius*k, .008*k, [0,0,0]);
+  for (let i = 0; i < 3; i++)
+    w.box(p.steel, [x,y,z], [PUMP.radius*2*k,.012*k,.008*k], [0,0,i*Math.PI/3]);
+  w.beam(p.brass, [x,y,z-.036*k], [x,y,z+.036*k], .011*k);
+  w.box(p.terra, [x+PUMP.radius*.72*k,y,z+.012*k], [.018*k,.018*k,.012*k]);
+}
 
 /** The structure on the shore, with its own moving parts: pump wheels, two
  * navigation lights and the buoys that mark the water of the deck. */
-export function quayDeck({ plots, works, climate, link }: QuayPlan) {
+export function quayDeck({ plots, works, climate, link, foot = -1.5 }: QuayPlan) {
   const group = new T.Group();
   group.name = 'artificial-land';
   const kit = new Atelier(12, 3.55, climate);
-  const f: Frame = { kit, scale: 1, at: [0, 0, 0], foot: -1.5, climate };
+  const f: Frame = { kit, scale: 1, at: [0, 0, 0], foot, climate };
   if (plots) layDeck(f, plots, link);
   const machines = works ? layWorks(f, works, link) : null;
   const deck = kit.finish('deck');
@@ -239,10 +251,7 @@ export function quayDeck({ plots, works, climate, link }: QuayPlan) {
   const wheels: T.Object3D[] = [];
   if (plots) {
     const w = new Atelier(12, 3.55, climate);
-    w.hoop(p.ochre, [0, 0, 0], PUMP.radius, 0.008, [0, 0, 0]);
-    for (let i = 0; i < 3; i++) w.box(p.steel, [0, 0, 0], [PUMP.radius * 2, 0.012, 0.008], [0, 0, (i * Math.PI) / 3]);
-    w.beam(p.brass, [0, 0, -0.05], [0, 0, 0.05], 0.011);
-    w.box(p.terra, [PUMP.radius * 0.72, 0, 0.012], [0.018, 0.018, 0.012]);
+    pumpWheel(w,[0,0,0],1);
     const wheel = w.finish('pump-wheel');
     for (let i = 0; i < plots; i++) {
       const part = i ? wheel.clone() : wheel;
@@ -282,10 +291,11 @@ export function quayDeck({ plots, works, climate, link }: QuayPlan) {
     group,
     deck,
     buoys: buoys.map(({ root }) => root),
-    tick(seconds: number, { still, night, power, sea }: Hold) {
+    tick(seconds: number, { still, night, power, shaft, sea }: Hold) {
       const dt = last === undefined ? 0 : Math.min(0.2, Math.max(0, seconds - last));
       last = seconds;
-      if (!still) turned += dt * power * 2.1;
+      if (shaft !== undefined) turned = 2.1 * shaft;
+      else if (!still) turned += dt * power * 2.1;
       for (const [i, wheel] of wheels.entries()) wheel.rotation.z = -(turned + i * 0.9);
       lamps(night, power);
       for (const { material, colour, phase } of bulbs) {

@@ -2,6 +2,8 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
@@ -177,7 +179,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
 
 /** One isolated stereo capture, one time reference and one synchronised
  * movie per title. Keep all measurements alongside the original take. */
-export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'flight' | 'factories' | 'trade' | 'yards'
+export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'flight' | 'factories' | 'trade' | 'yards' | 'civic'
   | 'mine-room' | 'farm-room' | 'refinery-room' | 'fuelcell-room' | 'smelter-room' | 'extractor-room' | 'workshop-room' | 'clinic-room'
   | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {

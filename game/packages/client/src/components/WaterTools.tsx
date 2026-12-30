@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
@@ -12,6 +13,8 @@ import type { PlanetBuilding } from '../api';
 import { cropsOf } from '../scenes/three/crops';
 import { plantRecipe } from '../scenes/three/siteActivity';
 import { flightParts, flightTools, type FlightPart } from '../i18n/flightTools';
+import { civicParts, civicTools, type CivicPart } from '../i18n/civicTools';
+import { civicLevel, type CivicState } from '../scenes/three/architecture/civicWork';
 import { yardParts, yardWords, type YardPart } from '../i18n/yardTools';
 import { tradeParts, tradeTools, type TradePart } from '../i18n/tradeTools';
 import { factoryParts, factoryTools, type FactoryPart } from '../i18n/factoryTools';
@@ -27,7 +30,8 @@ interface Choice<P extends MachinePart = MachinePart> {
   choose(part?: P): void;
 }
 
-export function MachineTools({ building, lang, choose, selected, fit }: Choice & {
+export function MachineTools({ building, lang, choose, selected, fit, civic }: Choice & {
+  civic?: CivicState;
   building: PlanetBuilding; fit?: import('../scenes/three/architecture/yardOrders').YardFit;
 }) {
   const { key, level } = building;
@@ -40,6 +44,9 @@ export function MachineTools({ building, lang, choose, selected, fit }: Choice &
   const flight = flightParts(key, level);
   if (flight) return <PartList<FlightPart> lang={lang} selected={selected} choose={choose}
     words={flightTools[lang]} parts={flight} />;
+  const civil = civicParts(key, civicLevel(building), civic);
+  if (civil) return <PartList<CivicPart> lang={lang} selected={selected} choose={choose}
+    words={civicTools[lang]} parts={civil} />;
   const yard = yardParts(key, level, recipe, fit);
   if (yard) return <PartList<YardPart> lang={lang} selected={selected} choose={choose}
     words={yardWords(lang, fit)} parts={yard} />;

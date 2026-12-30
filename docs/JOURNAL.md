@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
@@ -14743,3 +14744,56 @@ The integration checks at ×1 and ×3600 and the six visits at ×120
 have not run.
 Inspect the in-game pictures and stereo and time the render on a phone.
 Six keys and five sets of higher stages remain in O1.94.
+
+## 2026-12-30 — O1.91 and O1.94 · Civic desks and projects
+
+The district offers calls and shares. The casino changes the house fee in
+a market pool. A faction needs headquarters for the charter. Show the
+three equipped desks without asserting that anyone called, traded or
+signed. The climate rig and the habitat seat follow their own local work.
+One order stop wins over a projected finish. The deck is automatic and
+keeps the existing ballast machinery. Contracts in DAT §14.215,
+DESIGN_SYSTEM_APP §14.226, ANIMATION §31, AUDIO_PLAN §20 and MANUAL_PLAN
+§10.204. Count building levels separately from recipe comparisons.
+
+The first register run names all six missing keys in both languages.
+The table now supplies the sums for all 32 rows, 96 fitted levels and
+199 map and machine pairs. There are 34 named mechanisms including the
+gas well and the separator. The shape check refuses a copied building, a
+borrowed machine and a repeated level in each new case. The part names in
+the manual and both controls come from the same words.
+
+The service line, deck, parts and both listeners use the same drive.
+Test the instant of a cut at both clock speeds, the return of a stalled
+hull, fitted modules, empty berths and the retained pumps under works.
+Bounds use the joint paths and actual vertices. Deliberate obstructions
+exercise the checks. The weather vane runs on four bearings. The orbital
+truss and sparks clear the roof and the next plot. Packing the moving
+steel brings the headland step from 1,258 placement writes to 56.
+
+The first whole client run exposed the missing fixed bases of the two
+generators and too many draws on the standing plots under works. Restore
+the common selector and omit service lighting on the retained base.
+The 181 cases for the preceding 26 buildings match the starting revision
+across 1,933 meshes. The level two upgrade uses 181 draws for the frame
+against 183 for the finished colony. The level three frame uses 179
+against 186. The revised inspection and plot measures are in MOVEMENTS,
+Assembly and cost.
+
+Projecting the orbital rig through the opening lens catches the far edge
+above the frame. The revised reserve holds its top below 0.93 on the
+normalised vertical axis. The close lens keeps its scale and all seven
+visit targets. A separate comparison with the starting revision checks
+eight instants of the 181 earlier cases in both views. All 2,896 sets of
+transforms and vertex buffers match, as do the 2,896 sound readings. The drawings
+for review include 45 selection points checked against the real faces.
+
+The complete client run passes 15,740 tests in 740 files. This includes
+355 checks of the civic machines and the register. The campaign
+configuration passes 119 checks, the shared register seven. Both packages
+type-check and the client builds. Four minified bundles exceed the size
+warning. The six machines load separately.
+
+The off-screen drawings, timing and source checks do not prove a played
+journey. Leave O1.91 and O1.94 open for the two service speeds, the six
+visits from login, the pictures and stereo in play and timing on a phone.

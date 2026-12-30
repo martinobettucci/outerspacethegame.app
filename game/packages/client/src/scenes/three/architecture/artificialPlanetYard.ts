@@ -1,5 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+
+import { slide } from './civicMotion';
+import { up } from './motionPlan';
+import { ProductionLine } from './stroke';
 
 const PF = paint;
 const PF_Y = 0.53; // planet and cradle centre height
@@ -18,8 +23,9 @@ const pfFace = (lon: number, lat: number): V => [
 ];
 
 /** Fixed structure: pedestal, geodesic cradle, armillary rings, gantries, conduits. */
-export function build(level: number, a: Kit): void {
-  const R = 0.335,
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
+  const R = .349,
     ringR = R * 0.894427,
     ringY = R * 0.447214;
   const top: V = [0, PF_Y + R, 0],
@@ -101,8 +107,13 @@ export function build(level: number, a: Kit): void {
     a.beam(PF.brass, p(0.52, 0.6), p(0.358, 0.6), 0.014, 0.01);
     a.beam(PF.steel, p(0.54, 0.42), p(0.4, 0.595), 0.008);
     a.box(PF.joint, p(0.358, 0.6), [0.04, 0.05, 0.04], yaw);
-    a.beam(PF.frost, p(0.345, 0.6), p(0.287, 0.6), 0.008, 0.004);
-    a.lamp(PF.blue, p(0.287, 0.6), [0.01, 0.01, 0.01], yaw);
+    // Move the sleeve above the fixed meridian, never through it.
+    const tip = p(.39,.64);
+    a.beam(PF.steel, p(.412,.6), p(.412,.64), .012);
+    slide(line, 'spotter/' + (az > 0 ? 1 : 2), pfAt(-.01,az,0), 6, () => {
+      a.beam(PF.frost, p(.4,.64), tip, .008,.006);
+      a.lamp(PF.blue, tip, [.01,.01,.01], yaw);
+    });
   };
   gantry(135 * PF_DEG);
   if (level >= 2) gantry(-45 * PF_DEG);
@@ -112,21 +123,27 @@ export function build(level: number, a: Kit): void {
   a.box(PF.pearl, [0.37, 0.115, 0.37], [0.12, 0.07, 0.09], front);
   a.box(PF.glass, [0.37, 0.165, 0.37], [0.09, 0.03, 0.065], front);
   a.lamp(PF.amber, [0.402, 0.12, 0.402], [0.09, 0.016, 0.004], front);
+  const pivot: V = [0,PF_Y,0];
+  line.move('shell', { kind: 'turn', pivot, axis: up, low: -Math.PI, high: Math.PI }, (joint,q) => {
+    if (q.civic?.piece) joint.seat(pivot, up, q.time * .26);
+    else joint.unseat(pivot);
+  }, () => a.as('detail', () => buildRotor(level, a)));
+  return line;
 }
 
 /** Rotating planet: spin about Y at x=z=0. Swept radius stays below 0.27. */
-export function buildRotor(level: number, a: Kit): void {
+function buildRotor(level: number, a: Kit): void {
   const sector = 30 * PF_DEG;
   a.ball(PF.black, [0, PF_Y, 0], [0.2, 0.2, 0.2]);
 
   // Full-depth bulkhead discs form the ribs and stay visible in open bays
   for (let k = 0; k < 6; k++)
-    a.drum(k % 2 ? PF.slate : PF.steel, [0, PF_Y, 0], 0.24, 0.006, 0.24, 48, [
+    a.drum(k % 2 ? PF.slate : PF.steel, [0, PF_Y, 0], 0.24, 0.006, 0.24, 24, [
       0,
       (k + 0.5) * sector,
       Math.PI / 2,
     ]);
-  a.drum(PF.brass, [0, PF_Y, 0], 0.246, 0.014, 0.246, 48);
+  a.drum(PF.brass, [0, PF_Y, 0], 0.246, 0.014, 0.246, 32);
   for (const s of [-1, 1]) {
     a.drum(PF.slate, [0, PF_Y + s * 0.119, 0], 0.2084, 0.006, 0.2084, 48);
     a.drum(PF.slate, [0, PF_Y + s * 0.206, 0], 0.123, 0.006, 0.123, 40);
@@ -148,7 +165,7 @@ export function buildRotor(level: number, a: Kit): void {
         continue;
       }
       const tone = (i * 5 + b * 3) % 7;
-      const skin = tone === 0 ? PF.glass : tone === 3 ? PF.carbon : tone === 5 ? PF.frost : PF.pearl;
+      const skin = tone === 0 ? PF.cobalt : tone === 3 ? PF.carbon : tone === 5 ? PF.frost : PF.pearl;
       a.box(skin, pfShell(0.22, lon, lat), [width, 0.1, 0.014], turn);
       if ((i + b) % 3 !== 0) continue;
       if (i % 2 === 0) a.lamp(PF.amber, pfShell(0.228, lon, lat), [0.042, 0.006, 0.004], turn);
@@ -164,6 +181,6 @@ export function buildRotor(level: number, a: Kit): void {
       const lon = (45 + 90 * k) * PF_DEG;
       a.box(PF.pearl, pfShell(0.248, lon, 0), [0.04, 0.03, 0.02], [0, lon, 0]);
     }
-    a.beam(PF.frost, [0, PF_Y + 0.245, 0], [0, PF_Y + 0.3, 0], 0.007, 0.003);
+    a.beam(PF.frost, [0, PF_Y + 0.245, 0], [0, PF_Y + .255, 0], 0.007, 0.003);
   }
 }

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/MANUAL_PLAN.md §10.203 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -137,12 +138,12 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Un centre par monde.',
   },
   diplomatic_district: {
-    role: 'Accueille les émissaires et les discussions collectives. Il ouvre la voie au sanctuaire.',
+    role: 'Donne droit à plus d’appels par jour et de partages simultanés.',
     instances: 'single',
     note: 'Un district par monde.',
   },
   casino: {
-    role: 'Attire le trafic et prélève une part des mises.',
+    role: 'Augmente la part des frais qui revient au casino dans les réserves d’échange.',
     instances: 'single',
     note: 'Un casino par monde.',
   },
@@ -152,7 +153,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Un district par monde.',
   },
   faction_hq: {
-    role: 'Abrite la charte d’une faction, son emblème, ses adhésions et ses appels.',
+    role: 'Le quartier général actif permet de fonder une faction et de ratifier sa charte.',
     instances: 'single',
     note: 'Un quartier général par monde.',
   },
@@ -164,10 +165,10 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
   terraformer: {
     role: 'Améliore définitivement la qualité du monde une seule fois.',
     instances: 'single',
-    note: `Sur un monde civique, ouvrez Vérifier le financement. Réglez chaque livraison, contrôlez le solde puis confirmez. Prévoyez ${TERRAFORM_CORES} colonisateurs terminés et entreposés sur la planète. Le premier paiement fixe le prix de recherche. Après le début du cycle, conservez le contrôle du terraformeur actif pendant ${TERRAFORM_HOURS} heures de jeu. Une amélioration ou une démolition arrête le cycle. La limite de population progresse définitivement d’un rang, jusqu’à A, sans changement des gisements. Chaque monde peut en bénéficier une fois.`,
+    note: `Sur un monde civique, ouvrez Vérifier le financement. Réglez chaque livraison, contrôlez le solde puis confirmez. Prévoyez ${TERRAFORM_CORES} colonisateurs terminés et entreposés sur la planète. Le premier paiement fixe le prix de recherche. Gardez le contrôle du terraformeur actif pendant tout le cycle. À plein service, le cycle dure ${TERRAFORM_HOURS} heures de jeu. Le service au démarrage fixe la durée. Une amélioration ou une démolition arrête le cycle. La limite de population progresse définitivement d’un rang, jusqu’à A, sans changement des gisements. Chaque monde peut en bénéficier une fois.`,
   },
   artificial_planet_yard: {
-    role: 'Permet de construire des mondes artificiels en fin de partie.',
+    role: 'Assemble la coque d’un habitat orbital.',
     instances: 'single',
     note: 'Un chantier par monde. Un gouvernement industriel peut financer les recherches en plusieurs livraisons. La première fixe le prix réduit. Les paiements confirmés sont dépensés, restent attachés à la planète si elle change de propriétaire et ne financent jamais la construction.',
   },

@@ -1,4 +1,8 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
+
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
+
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 
@@ -78,12 +82,15 @@
 
 ## [Non publié]
 
+- Dans Machines, ouvrez chacun des 32 bâtiments et choisissez une pièce sur le modèle ou dans la liste pour voir à quoi elle sert (O1.91, O1.94).
+
 - La station OBS se visite : sa lunette sous le dôme, la table de guidage qui montre vos garnisons et les vaisseaux que vous voyez, l’établi de ses accessoires, et la salle en alerte pendant un combat au-dessus de votre monde (O1.59).
 
 - Le bilan montre les postes des Forgés en veille. Le bâtiment indique ce qui leur manque pour reprendre le travail (O2.60).
 
 - Un service dont l’équipe dépasse le nombre conseillé garde tous ses effets, sans rien gagner de plus. Son panneau ne montre plus « Aucune » à la place d’une attente ou d’une limite : ces lignes ne paraissent que si l’équipe est incomplète (O5.48).
 - La ferme montre pour chaque aliment ce que son équipe prend vraiment, économie comprise. Une prévision retenue se lit « Retenu · Il manque : … » (O5.27, O5.47).
+
 
 - Dans les deux chantiers, l’arsenal et le district militaire, ouvrez Machines pour voir la commande en cours. Touchez une pièce ou choisissez-la dans la liste pour connaître son rôle. Les outils s’arrêtent quand l’équipe part (O1.91, O1.94).
 
