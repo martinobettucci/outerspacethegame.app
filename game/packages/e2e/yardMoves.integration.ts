@@ -138,9 +138,11 @@ test('four local orders drive the right tools in both views, with and without th
     await expect.poll(async () => site(await get<PlanetDetail>(path), 'shipyard').status, { timeout: 90_000 }).toBe('active');
     const raised = await read();
     expect(site(raised, 'shipyard')).toMatchObject({ level: 2, recipe: 'engine_cold' });
-    // The short accessory order can finish during construction.
-    const accessory = raised.orders?.some(w => w.subject?.hostId === b.id && w.subject.name === 'cargo_l1');
-    keep(raised, 'shipyard', accessory ? both : fitted.shipyard);
+    // The hull and the short accessory can both finish during construction.
+    const ours = raised.orders?.filter(w => w.subject?.hostId === b.id) ?? [];
+    const hull = ours.some(w => w.kind === 'ship'), accessory = ours.some(w => w.subject!.name === 'cargo_l1');
+    keep(raised, 'shipyard', { ...(hull ? fitted.shipyard : { engine: 'cold' as const }),
+      ...(accessory && { article: 'cargo_l1' }) }, hull || accessory ? undefined : 'order');
   }
 
   const results = [];
