@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.190 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
@@ -893,8 +894,8 @@ function CargoBody({lang='en', planetId}: CodexBodyContext) {
   const f = CODEX_FACTS;
   const spendLabels = stockUseLabels[lang];
   // The groups under the names the second window shows.
-  const spend = { block: spendLabels.block, groups: new Intl.ListFormat(lang, { type: 'conjunction' })
-    .format(Object.values(spendLabels.groups)) };
+  const list = new Intl.ListFormat(lang, { type: 'conjunction' });
+  const spend = { block: spendLabels.block, groups: list.format(Object.values(spendLabels.groups)) };
   return (
     <>
       <p>{c.cargo.lead}</p>
@@ -905,6 +906,7 @@ function CargoBody({lang='en', planetId}: CodexBodyContext) {
         ? 'Sur la planète, ouvrez une case des stocks, même vide. Les flèches changent d’échantillon. Placez le focus sur le modèle pour le faire pivoter avec les flèches, puis appuyez sur 0 pour rétablir la vue. Échap ferme le moniteur. Sans 3D, une illustration prend le relais.'
         : 'On the planet, open a stock cell, even an empty one. Arrows change specimens. Focus the model to rotate it with the arrow keys and press 0 to reset the view. Escape closes the monitor. A still illustration takes over if 3D is unavailable.'}</p>
       <BurnStockNote key={planetId} planetId={planetId} lang={lang} />
+      <p>{spendLabels.guide(spendLabels.sources, list.format(Object.values(spendLabels.sourceGroups)))}</p>
       {/* @spec docs/BACKLOG.md#O1-112 | docs/MANUAL_PLAN.md §10.177 */}
       <p>{lang === 'fr'
         ? `Dans la même fenêtre, « ${spend.block} » ouvre une seconde fenêtre d’images : ce que ce monde peut commander maintenant avec cette marchandise, rangé sous ${spend.groups}. Un groupe vide est absent. Chaque image donne la quantité prise : pour un bâtiment de production, ce que prend une journée ; pour une arme de la garnison, un tir. Un chiffre ambre avec un signe d’alerte dit que le stock n’y suffit pas. Un appui vous mène à l’endroit voulu et ne commande rien. Échap revient à la fenêtre du stock.`

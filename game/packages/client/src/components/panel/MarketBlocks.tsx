@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** The two orders of a market: the offer that it posts and the pool that it holds. */
 import { useEffect, useState } from 'react';
@@ -17,26 +18,26 @@ import type { PanelProps } from './panelProps';
 /** The other good of a pair that starts from the one asked. */
 const beside = (good: string) => (good === 'ore' ? 'water' : 'ore');
 
-export function OfferBlock({ building, goodAsked, lang, onSaveMarketSlot }: {
-  building: PlanetBuilding; goodAsked?: string; lang: Language; onSaveMarketSlot: NonNullable<PanelProps['onSaveMarketSlot']>;
+export function OfferBlock({ building, goodAsked, slotAsked = 0, lang, onSaveMarketSlot }: {
+  building: PlanetBuilding; goodAsked?: string; slotAsked?: number; lang: Language; onSaveMarketSlot: NonNullable<PanelProps['onSaveMarketSlot']>;
 }) {
   const words = textFor(lang).planet;
-  const first = building.marketSlots?.[0];
-  const slot0 = first && !('mode' in first) ? first : undefined;
-  const [slotGive, setSlotGive] = useState(slot0?.give ?? 'ore');
-  const [slotGet, setSlotGet] = useState(slot0?.get ?? 'water');
-  const [slotRate, setSlotRate] = useState(String(slot0?.rate ?? '0.5'));
-  const [slotDaily, setSlotDaily] = useState(String(slot0?.dailyLimitT ?? '0'));
+  const slot = building.marketSlots?.[slotAsked];
+  const posted = slot && !('mode' in slot) ? slot : undefined;
+  const [slotGive, setSlotGive] = useState(posted?.give ?? 'ore');
+  const [slotGet, setSlotGet] = useState(posted?.get ?? 'water');
+  const [slotRate, setSlotRate] = useState(String(posted?.rate ?? '0.5'));
+  const [slotDaily, setSlotDaily] = useState(String(posted?.dailyLimitT ?? '0'));
   /* The form opens on the good that led here; a posted offer stays on screen. */
   useEffect(() => {
-    if (!goodAsked || slot0) return;
+    if (!goodAsked || posted) return;
     setSlotGive(goodAsked);
     setSlotGet((get) => (get === goodAsked ? beside(goodAsked) : get));
   }, [goodAsked]);
   return (
     <PanelBlock id="market" icon={Store} help="pairs" target="market"
-      figure={slot0 && resourceName(lang, slot0.give) + ' → ' + resourceName(lang, slot0.get)}>
-      {!slot0 && (
+      figure={posted && resourceName(lang, posted.give) + ' → ' + resourceName(lang, posted.get)}>
+      {!posted && (
         <span className="ls-muted-copy">{words.marketNoSlot}</span>
       )}
 
@@ -105,11 +106,14 @@ export function OfferBlock({ building, goodAsked, lang, onSaveMarketSlot }: {
         data-use-key
         onClick={() =>
           onSaveMarketSlot({
-            slotIndex: 0,
+            slotIndex: slotAsked,
             give: slotGive,
             get: slotGet,
             rate: Number(slotRate),
             dailyLimitT: Number(slotDaily),
+            // These terms belong to the chosen post, even though this form
+            // only edits its pair, rate and daily limit.
+            ...(posted && { absoluteLimitT: posted.absoluteLimitT, whitelist: posted.whitelist }),
           })
         }
       >

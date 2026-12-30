@@ -1,8 +1,10 @@
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
 
 <!-- @spec docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
@@ -64,6 +66,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 
 - Sur un petit monde, le bloc Gouvernance dit qu’il n’a pas besoin de gouverneur, sans compter de sièges ; le vaisseau personnel posé y apporte la voix de son capitaine (O1.120).
 - Un appel en attente de réponse prend la place de son bouton, sur un vaisseau, une faction, une planète ou une annonce : « Un appel attend déjà sa réponse. » Le bouton revient dès que l’autre capitaine a répondu ou écarté l’appel (O1.119).

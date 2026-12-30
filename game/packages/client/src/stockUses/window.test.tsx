@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /** The block of the stock inspection and the board it opens. */
@@ -39,17 +41,103 @@ async function open(lang: 'en' | 'fr' = 'en', source: Partial<StockUsesSource> =
   return { went, closed };
 }
 
-const key = () => screen.all('.uses-key')[0]!;
+const key = () => screen.all('[data-stock="uses"]')[0]!;
+const sourceKey = () => screen.all('[data-stock="sources"]')[0]!;
 const windows = () => screen.all('[role="dialog"]').length;
-const keydown = async (name: string) => {
+const keydown = async (name: string, shiftKey = false) => {
   const target = screen.focused();
   await act(async () => {
-    target.dispatchEvent({ type: 'keydown', key: name, bubbles: true, target } as never);
+    target.dispatchEvent({ type: 'keydown', key: name, shiftKey, bubbles: true, target } as never);
   });
   await screen.wait(0);
 };
 const escape = () => keydown('Escape');
 const tiles = () => screen.all('.uses-tile');
+
+describe.each(['en', 'fr'] as const)('both keys of the stock window (%s)', (lang) => {
+  it('opens the two boards in turn and returns to the right key on Escape and close', async () => {
+    const planet = world({ buildings: [building('mine', { recipe: 'extract:ore' })], tech: unlocked('mine'),
+      planet: { deposits: [{ resource: 'ore', remainingT: 200 }] } });
+    const { closed } = await open(lang, { reading: reading(planet) });
+    expect(screen.all('.uses-key').map((el) => el.getAttribute('data-stock'))).toEqual(['sources', 'uses']);
+    // A long breakdown can scroll on a short screen. Both keys stay just
+    // under the product selector, before any variable-height readings.
+    expect(screen.all('.sample-panel > .uses-block,.sample-panel > .sample-readings')
+      .map((el) => el.getAttribute('class'))).toEqual(['uses-block', 'sample-readings']);
+    const name = lang === 'fr' ? 'Où en trouver' : 'Where to get it';
+    expect(sourceKey().textContent).toContain(name);
+    await screen.press(sourceKey());
+    expect(windows()).toBe(2);
+    expect(sourceKey().getAttribute('aria-expanded')).toBe('true');
+    expect(key().getAttribute('aria-expanded')).toBe('false');
+    expect(tiles()).toHaveLength(Number(sourceKey().textContent.match(/\d+/)![0]));
+    const cross = screen.find('.uses-window .hw-key');
+    expect(screen.focused()).toBe(cross);
+    await keydown('Tab', true);
+    expect(screen.focused()).toBe(tiles().at(-1));
+    await keydown('Tab');
+    expect(screen.focused()).toBe(cross);
+    expect(screen.all('.uses-window [data-resource-picture]')).toHaveLength(1);
+    expect(screen.all('.uses-window h2')[0]!.textContent).toContain(name);
+    expect(screen.all('.uses-group h3')[0]!.textContent).toBe(lang === 'fr' ? 'Produire ici' : 'Produce here');
+    // The day is a maximum, in the figures of the window behind.
+    expect(tiles()[0]!.textContent).toContain(lang === 'fr' ? 'jusqu’à 10,0\u00a0T/jour' : 'up to 10.0\u00a0T/day');
+    const before = screen.all('.sample-name h3')[0]!.textContent;
+    await keydown('ArrowRight');
+    expect(screen.all('.sample-name h3')[0]!.textContent).toBe(before);
+    await escape();
+    expect(screen.focused()).toBe(sourceKey());
+    await screen.press(key());
+    await screen.press(screen.all('.uses-window .hw-key')[0]!);
+    expect(screen.focused()).toBe(key());
+    expect(closed).not.toHaveBeenCalled();
+    await escape();
+    expect(screen.focused().textContent).toBe('cell');
+    expect(screen.orders()).toEqual([]);
+  });
+
+  it('writes what recycling returns in kilograms, and keeps a price exact', async () => {
+    const none = { actives: 0, seniors: 0, children: 0 };
+    const forged = { actives: 40, seniors: 8, children: 0 };
+    const planet = world({ buildings: [building('workshop')], planet: {
+      population: 48, peoples: { counts: { human: none, vess: none, forged }, forged: { awakeShare: 1, maintained: 1 }, workshop: { capacity: 4 } },
+    } });
+    await open(lang, { reading: reading(planet) });
+    vi.stubGlobal('HTMLCanvasElement', class {});
+    for (let i = 0; i < 40 && !screen.all('.sample-name h3')[0]!.textContent.match(/^(Light steel|Acier léger)$/); i++) {
+      await keydown('ArrowRight');
+    }
+    await screen.press(sourceKey());
+    const back = screen.all('.uses-tile[data-use="recycle"] .uses-amount')[0]!.textContent;
+    expect(back).toMatch(/^\d+([.,]\d)?\u00a0(kg|T)$/);
+    await escape();
+    await screen.press(key());
+    for (const el of screen.all('.uses-amount')) expect(el.textContent).not.toMatch(/up to|jusqu’à/);
+  });
+
+  it('gives a locked file the keyboard without submitting an order', async () => {
+    const { went, closed } = await open(lang, { reading: reading(world({ planet: {
+      deposits: [{ resource: 'ore', remainingT: 200 }],
+    } })) });
+    await screen.press(sourceKey());
+    const tile = screen.all('.uses-tile[data-locked]')[0]!;
+    expect(tile.querySelectorAll('svg')).toHaveLength(1);
+    expect(tile.textContent).toContain(lang === 'fr' ? 'À débloquer' : 'Unlock first');
+    await screen.press(tile);
+    expect(went).toEqual([{ at: 'tech', node: 'mine' }]);
+    expect(windows()).toBe(0);
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(screen.orders()).toEqual([]);
+  });
+
+  it('only replaces the missing key by its own message', async () => {
+    const planet = world({ tech: unlocked('mine') });
+    await open(lang, { reading: reading(planet) });
+    expect(screen.all('[data-stock="sources"]')).toHaveLength(0);
+    expect(screen.all('.uses-none')[0]!.textContent).toBe(lang === 'fr' ? 'Aucune source connue.' : 'No known source.');
+    expect(key()).toBeDefined();
+  });
+});
 
 describe.each([
   ['en', 'Can be spent', 'Build', 'Level up'],
@@ -127,8 +215,8 @@ describe('the board', () => {
     const planet = world({ tech: { available: [], maskAllowed: [] } });
     await open('en', { reading: reading(planet) });
     await screen.wait(0);
-    expect(screen.all('.uses-key')).toHaveLength(0);
-    expect(screen.all('.uses-none')[0]!.textContent).toBe('Nothing here takes it.');
+    expect(screen.all('[data-stock="uses"]')).toHaveLength(0);
+    expect(screen.all('.uses-none').map((el) => el.textContent)).toContain('Nothing here takes it.');
   });
 });
 

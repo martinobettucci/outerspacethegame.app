@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -36,8 +37,8 @@ export function selectPlace(place: BoursePlaceRow, old: Selection): Selection {
   };
 }
 
-export function PairStrip({ selection: s, set, comparing, compare }: Editor & {
-  comparing: boolean; compare: () => void;
+export function PairStrip({ selection: s, set, comparing, compare, receiving }: Editor & {
+  receiving?: boolean; comparing: boolean; compare: () => void;
 }) {
   const { desk, f, t } = useMarket();
   const { base, quote } = pair(s.give, s.get);
@@ -49,11 +50,11 @@ export function PairStrip({ selection: s, set, comparing, compare }: Editor & {
     set({ ...s, give, get, limit: '', depot: '', selectedMaturity: undefined });
   };
   return <div className="b4-pair">
-    <ResourceField label={t.give} value={s.give} change={id => legs(id, id === s.get ? s.give : s.get)} />
+    <ResourceField stockKey={!receiving} label={t.give} value={s.give} change={id => legs(id, id === s.get ? s.give : s.get)} />
     <button className="b4-icon" type="button" onClick={() => legs(s.get, s.give)} title={t.swap} aria-label={t.swap}>
       <ArrowLeftRight aria-hidden />
     </button>
-    <ResourceField label={t.get} value={s.get} change={id => legs(id === s.give ? s.get : s.give, id)} />
+    <ResourceField stockKey={receiving} label={t.get} value={s.get} change={id => legs(id === s.give ? s.get : s.give, id)} />
     <NumberField label={t.quantity + ' · ' + f.resource(base) + ' (T)'} value={s.quantity}
       change={quantity => set({ ...s, quantity })} externalError={error ? help : undefined} />
     {comparing ? <ShipField compact value={s.shipId} label={t.compareShip} ships={desk.ships}

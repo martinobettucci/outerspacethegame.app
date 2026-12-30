@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
@@ -14256,6 +14257,31 @@ their berth.
   that open the same crew number would say it twice.
 - An idle bench is dark while the bay works, so each place has its own clock and
   its own lamp.
+
+## 2026-12-30 — Where a good comes from (O1.121)
+
+A captain looking for a good needs the next step, including a step that is
+still closed. Both keys live in stock inspection alone. They share the board,
+the tiles and the handover of the keyboard. Escape returns to the key used.
+
+- A building already making the good comes before a change of recipe, then
+  its card, then its technology file. The day is the capacity of the level.
+  The bench already gives the stock and the actual flows. A spent seam gives
+  nothing. With a live seam, the first route to cells names the crystal
+  extractor before the refinery, even on a world with no plot free.
+- A fitted accessory here comes before fitting a stored copy or making one.
+  Converters have their controls under Systems. Reverse electrolysis makes
+  water. A rig can bring Nox into a hold over a poison seam. At a star it
+  fills the tank. The collector gathers debris. The hopper only increases
+  what the collector can take.
+- Recovery shows what can return from cargo, a stored article or the Forged.
+  The workshop keeps the last inhabitant. The figure on the tile includes
+  wear each day until the opening order ends, as in the workshop review.
+  Although dismantling a building returns half its cost, the owner rules it
+  out here. A captain short of ore must never be led to demolish the mine.
+- The world receives what a visitor gives at the market or in an open offer,
+  what its merchants ask for and what it buys on the exchange. Neither an
+  auction deposit nor the price of a pod supplies the good.
 
 ## 2026-12-30 — The moving parts of seven rooms (O1.59, O1.90)
 

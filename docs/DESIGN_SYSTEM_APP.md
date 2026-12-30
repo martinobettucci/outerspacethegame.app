@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
@@ -1734,7 +1735,7 @@ None since 2026-12-26.
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
 | Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop and clinic, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
-| Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
+| Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
 | Unlock review | Any unlock key | unlock/UnlockReview.tsx |
@@ -3772,7 +3773,7 @@ phone held sideways, in both languages.
 
 ### 14.194 — Burning surplus stock (O5.45)
 
-**One key in the stock window.** Under « Can be spent » (§14.199), a quieter
+**One key in the stock window.** Under the sources and uses (§§14.199, 14.217), a quieter
 key « Burn » with a flame. It is absent when the world has no smelter or when
 nothing of the good stands above the reserve of the people. It is disabled,
 with the words « No smelter free », when none can take an order. It is not on
@@ -3930,11 +3931,11 @@ Owner request: in the stock inspection window a player with a high stock finds
 easily how and where to spend it. This exists in that window only, for the
 resources of a world, and nowhere else.
 
-**The block.** The bench has one block with one key, « Can be spent » / « Peut
-être dépensé », and the number of uses. The key opens a second window over the
-first; Escape or the cross comes back to the bench with the focus on the key.
-With no use the block reads « Nothing here takes it. » / « Rien ici ne
-l’utilise. » and has no key.
+**The block.** Beside the sources (§14.217), « Can be spent » / « Peut être
+dépensé » gives the number of uses. The key opens a second window over the
+first. Escape or the cross comes back to the bench with the focus on that key.
+With no use, « Nothing here takes it. » / « Rien ici ne l’utilise. » takes the
+place of this key alone.
 
 **The second window** is a board of icons, grouped by what the player does, in
 this order: Build, Level up, Make, Print a plan, Unlock, Use in production, Feed
@@ -4670,7 +4671,7 @@ The rule is the one of the server, run on the same world with the missing good a
 
 Owner request: starting from the good they need, the player finds with ease what gives it. The key exists in the stock inspection window only, like « Can be spent » (§14.199), and shares its board, its tiles, its keyboard and its way of arriving.
 
-**Two keys on one row**: « Where to get it » / « Où en trouver », then « Can be spent ». Each bears its count. The row wraps on a phone.
+**Two keys on one row.** Just below the name of the good, « Where to get it » / « Où en trouver » comes first, then « Can be spent ». Each bears its count. The row wraps if it needs to. On a phone held sideways, both keys are in view when the window opens. Long readings scroll inside the right panel.
 
 **The board**, in this order; an empty group is absent:
 
@@ -4682,6 +4683,12 @@ Owner request: starting from the good they need, the player finds with ease what
 6. **Not open yet**: the buildings and accessories that would make it, whose technology, level, plan or government is missing. The tile is dimmed, with a lock, and says in two or three words what is missing. A press opens the technology file, or the panel of the building whose level is too low.
 
 A source stands once, in the first group that fits. The tile of a source that lacks a good to start stays listed: an order is warned, never refused. A press orders nothing.
+
+The day on a tile is the capacity at full pace, written « up to 10.0 T/day »: the stock window already gives the actual flows. A source writes its weight as the rest of that window does, in kilograms under one tonne. A spent seam yields nothing. A working mine on traces and a generic mine use their own yield. When the local crystal can be mined and neither building stands, the entry for fuel cells names the crystal extractor before the refinery, even when every plot is taken.
+
+For a fitted converter the destination is its control under Systems. For cargo it is Unload under Hold, with the good chosen. A merchant or exchange form opens on the side the world receives. An offer already on screen keeps its terms.
+
+Recycling shows the return for the opening quantity of the workshop, with the wear over the days of that order. A winch or collector already fitted here leads to its actual control when it is in position. It never sends the crew to make another copy.
 
 **Why locked sources are listed**, when a locked use is not: the uses answer « what can I do with this now », the sources answer « how do I get there ». The technology chart already shows each of these names, so nothing hidden is revealed.
 

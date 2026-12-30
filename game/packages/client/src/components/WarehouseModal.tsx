@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
@@ -29,6 +30,7 @@ import { createPortal } from 'react-dom';
 import { GEAR, type ItemSlot } from '@atg/shared';
 import { ObjectStage } from '../scenes/three/VesselStage';
 import { COLONIZER_ITEM_KEY } from '@atg/shared';
+import { canDisassemble } from './orderRules';
 import type { PlanetDetail,PlanetDocks } from '../api.js';
 import { EmptyGridCell, ItemTile, ResourceCost } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
@@ -288,10 +290,11 @@ export function WarehouseModal({
                   {selectedItem===COLONIZER_ITEM_KEY&&!colony?<p>{legends.consultTheSpaceportOnThe}</p>:
                   <ResourceCost cost={selectedItem===COLONIZER_ITEM_KEY&&colony?colony.cost:selected.fabricationCost} size={21}/>}
                 </div>
-                {onDisassemble && !selected.design && selectedItem!==COLONIZER_ITEM_KEY && (
+                {onDisassemble && canDisassemble(selected) && (
                   <button
                     type="button"
                     className="ls-button ls-button--danger ls-button--block"
+                    data-use-target={'disassemble:' + selectedItem} data-use-key
                     onClick={() => void onDisassemble(selectedItem)}
                   >
                     <Trash2 size={14} aria-hidden />

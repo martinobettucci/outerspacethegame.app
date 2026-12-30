@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
@@ -112,6 +113,9 @@ export function BuildingPanel(props: PanelProps) {
   const [warehouseOpen, setWarehouseOpen] = useState(false);
   const order = interior?.request;
   useEffect(() => {
+    if (props.storedAsked) setWarehouseOpen(true);
+  }, [props.storedAsked]);
+  useEffect(() => {
     if (!order) return;
     if (order.desk === 'store') setWarehouseOpen(true);
     else showDesk(panel.current, order.desk, order.item);
@@ -173,7 +177,8 @@ export function BuildingPanel(props: PanelProps) {
           <ProbesBlock building={building} probes={props.probes} lang={lang} openChart={props.openChart} />}
         {props.civilTools}
         {key === 'market' && building.marketSlots && props.onSaveMarketSlot &&
-          <OfferBlock building={building} goodAsked={props.goodAsked} lang={lang} onSaveMarketSlot={props.onSaveMarketSlot} />}
+          <OfferBlock key={props.slotAsked ?? 0} building={building} goodAsked={props.goodAsked}
+            slotAsked={props.slotAsked} lang={lang} onSaveMarketSlot={props.onSaveMarketSlot} />}
         {key === 'market' && building.marketSlots && level >= 2 && props.onSeedAmm && props.onAmmLiquidity &&
           <PoolBlock building={building} world={world} goodAsked={props.goodAsked} triadNudge={props.triadNudge} lang={lang}
             onSeedAmm={props.onSeedAmm} onAmmLiquidity={props.onAmmLiquidity} />}
@@ -197,7 +202,8 @@ export function BuildingPanel(props: PanelProps) {
         <WarehouseModal lang={lang} bodyId={props.bodyId} refresh={refresh} warehouseLevel={level} colony={props.colony}
           items={gearInventory?.items ?? []} capacity={gearInventory?.capacity ?? 0} privateFree={gearInventory?.privateFree}
           fabricating={gearInventory?.fabricating ?? []} vehicles={props.vehicles} docks={props.docks} onDisassemble={props.onDisassemble}
-          first={order?.desk === 'store' ? order : undefined} onClose={() => setWarehouseOpen(false)} />}
+          first={props.storedAsked ? { item: props.storedAsked } : order?.desk === 'store' ? order : undefined}
+          onClose={() => { setWarehouseOpen(false); props.onStoredClose?.(); }} />}
     </BlockChoices.Provider>
   );
 }
