@@ -474,4 +474,25 @@ with no living beings there should be no more birth and death rates and stats
 and retraining the forged one is instant as they are simply reprogrammed. »
 (« if there are living beings » is read as « if there are no living beings ».)
 
-Status: rules being compared with the code; the decisions follow here.
+Findings (code read on 2026-12-30):
+
+- Oxygen: as the owner remembers. Unbreathable world and empty store: every
+  human and Vess dies at once, the Forged stay and keep the world.
+- Water: 3 days, food: 10 days, a steady loss each day once the reserve is empty
+  and arrivals do not cover the ration. Different from the owner's memory: all
+  ages die in proportion (`bury`), children and seniors do not go first.
+- Forged: they never die of a shortage, but they use 0.3 kg of water (coolant)
+  and 0.25 kg of fuel cells a head each day. Without either they stop working.
+  Different from « forged can work without water ».
+- A world of Forged only is allowed. Births and age deaths are already zero
+  there and no death clock starts, but the block of births and health stays on
+  screen, and a class still takes one day.
+
+Decided by the coordinator from this message (O2.57): on a world without humans
+or Vess, no warning on oxygen, food or drinking water, no block of births,
+deaths and health, and new shares of trades apply at once and free of charge.
+A mixed world keeps the class of one day: its roll of trades does not say which
+people holds a post. What the Forged really lack is still announced.
+
+Open, asked to the owner with choices: who dies first, and whether the Forged
+keep their need of coolant water.
