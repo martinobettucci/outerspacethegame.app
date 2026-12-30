@@ -480,6 +480,8 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    whenReaches of the nearest threshold (immediate when already below),
    armed on real hover entries (arrival, undock, §15 relocate).
 
+`adultParts` adds the exact census of each people. The pyramid is rounded to whole workers, so 6.8 k sleeping Forged beside a pyramid of 7 k left 0.2 k spare hands that do not exist.
+
 ### Population v2 — demographics, jobs and observability
 
 Rules: DG §3.2.

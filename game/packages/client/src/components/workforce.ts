@@ -22,12 +22,14 @@ export function roundedParts<K extends string>(parts: Record<K, number>, unit?: 
 }
 
 /** Every adult of the world and every Forged in service, once. */
-export function adultParts(planet: Pick<PlanetDetail, 'demographics' | 'pyramid' | 'worksStore' | 'peoples' | 'ageForecast'>) {
-  const { demographics: d, pyramid, peoples } = planet;
+export function adultParts(planet: Pick<PlanetDetail, 'demographics' | 'worksStore' | 'peoples' | 'ageForecast'>) {
+  const { demographics: d, peoples } = planet, census = censusOf(planet);
+  // The pyramid counts whole workers. The census is exact, or a small world shows spare hands it lacks.
+  const adults = PEOPLES.reduce((sum, who) => sum + census[who].actives, 0);
   const works = d.onWorks ?? 0, running = Math.max(0, works - (d.waitingOnWorks ?? 0));
   const posts = Math.max(0, d.onShift ?? d.employedActives - running);
-  const rest = Math.max(0, pyramid.actives - posts - works);
-  const { awakeShare, standby: asleep } = peoples.forged, forged = censusOf(planet).forged.actives;
+  const rest = Math.max(0, adults - posts - works);
+  const { awakeShare, standby: asleep } = peoples.forged, forged = census.forged.actives;
   const standby = Math.min(rest, awakeShare == null ? asleep : forged * (1 - awakeShare));
   // The free hands are counted in whole workers: less than one is only that rounding.
   const left = rest - standby, away = left - Math.min(left, planet.worksStore?.freeWorkers ?? left);
