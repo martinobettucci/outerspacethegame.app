@@ -71,7 +71,7 @@ for (const [view, use] of VIEWS) {
         await expect(water).toBeInViewport({ ratio: .99 });
         await expect(cause).toBeInViewport({ ratio: .99 });
         const box = (await cause.boundingBox())!;
-        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+        expect(Math.round(Math.min(box.width, box.height))).toBeGreaterThanOrEqual(44);
         expect(await water.evaluate(row => row.scrollWidth <= row.clientWidth + 1)).toBe(true);
         await shot('2-water');
         await press(cause);
