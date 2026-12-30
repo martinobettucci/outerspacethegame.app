@@ -128,7 +128,7 @@ for (const [view, options] of VIEWS) {
         await press(button(fr ? /^Décharger 3 T/ : /^Unload 3 T/, meter));
         await expect(meter.getByRole('status')).toContainText(fr ? 'Déchargé' : 'Unloaded', { timeout: 25_000 });
         await shot('delivery');
-        await page.keyboard.press('Escape');
+        await press(button(fr ? 'Fermer la coque' : 'Close hull', hull));
         await expect(hull).toBeHidden();
         await visit();
       }
