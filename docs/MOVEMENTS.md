@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/MOVEMENTS.md §32 | docs/DAT.md §14.183 -->
@@ -22,7 +23,7 @@ O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves
 - Shared sources start in `game/packages/shared/src/`. Crew figures give optimal posts at population factor one, in level order. Multiply by `popScale` (1 to 2). The level factors are 1, 2.4 and 5 (`popv2.ts:297–352`). Draw only the staff actually present. Daily recipe figures are nominal before efficiency (`buildings.ts:80–86`). A cycle on screen shows the sequence of work. It never counts out a day's goods.
 - Each sheet includes the common parts below, its placed table, and the named inspection rows in **The front machines**. The ground plan also appears behind the front machine. The three changes in **Inspection proposal** are cumulative, in L1, L2, L3 order. An inspection shows the hidden process on its own supports. Each additional tool takes its stroke from the appropriate bearing. A repeated tool works only on a live line. A new lane represents capacity, never an extra order.
 - In the placed frame X crosses the plot, Y rises from the slab and Z runs toward the front edge. Dimensions are local units. A point given by a part name is the centre of that part at the cited call, including each loop's offset. A shaft passes through the centre of its hub along the named axis. For a hinge use the named edge or pin. For travel use the authored centre as zero unless two stops are named. Transform children with the carrier. A rail never follows its car.
-- The six short entries at the foot of a sheet refine the common stop rules. Every part follows its listed drive and stops. Sheets 01–07 and 23 give close sounds by bearing. A fixed part makes no separate sound.
+- The six short entries at the foot of a sheet refine the common stop rules. Every part follows its listed drive and stops. Sheets 01–08, 13–15, 22 and 23 give close sounds by bearing. A fixed part makes no separate sound.
 
 ## One drive for both views
 
@@ -356,29 +357,24 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 ### 08 · `lab`
 
-One water plus lithium, sulfur or phosphor gives one field, clinical or advanced medicine respectively (`recipes.ts:100–117`, `buildings.ts:306–315`).<br>
-Crew targets 40/96/200 (`popv2.ts:313`). 10/20/40 batches a day. Feed the cultures, take a sample and seal the dose.
+**Today · O1.91 and O1.94.** One batch takes water and lithium, sulfur or phosphor for field, clinical or advanced medicine respectively. The three levels have 40/96/200 posts and capacity for 10/20/40 batches a day. The settled output sets the pace, including a partial feed. A bare seat has no recipe and the drive stays off.
 
-**Today · `lab.ts` · `build` at 4.** Numbers in this table refer to this file.
-
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Placed group in `lab.ts` | L1 | L2 | L3 | Anchor and motion at full duty |
 |---|---|---|---|---|
-| 26–68 at, plate, utility shaft, armour, slots and spiral main | yes | yes | yes | Fixed core. Trace water up the spiral and light successive slots. |
-| 69–115 p, three vivaria, struts, hoods, glazing and terraces | yes | yes | yes | Fixed pressure decks. Light each growing tray after feeding. Flow down the new tube to the dose stop. |
-| 116–123 bridges and returns | yes | yes | yes | Fixed handrails. Trace the return toward the core on sampling. |
-| 124–128 roof extractors and overhead feeds | · | yes | yes | Turn new blades about Y at each drum centre at 72 rpm. Flow toward the chamber during extraction. |
-| 131–147 cradle, lattice and live sample | · | yes | yes | Lift sample ±0.008 Y about (0,0.712,0) in 5 s for reading. Cage keeps it isolated. |
-| 149–162 crown, rear facets and emitters | · | · | yes | Fixed seal. Chase the field around the sample then light the top on release. |
+| Utility shaft, mineral inlet, slots and spiral | yes | yes | yes | The shaft holds the water line. A low hatch, two bins or a tall sleeve feed lithium, sulfur or phosphor into the service deck. The lights follow duty. |
+| Three growing decks, glass, metering shoes and seats | yes | yes | yes | Each shoe descends on Y by 0.047, 0.041 or 0.037 to meet a flat pack, two small bottles or one cartridge. The shoes arrive at second 2, stay until 4 and lift clear by 5. |
+| Bridges and returns | yes | yes | yes | Braced between the core and the decks. |
+| Roof extractors and overhead lines | · | yes | yes | Four blades turn once a second on each vertical shaft. The lines stay clear of the tips. |
+| Sample in a lattice | · | yes | yes | The sample rises 0.018 on Y in seconds 2–5, holds until 9.5 and returns by 13. The field holds it clear of the frame. |
+| Crown and emitters | · | · | yes | Three points of light circle the specimen in 4 s. The facets shield the frame. |
 
-**Smallest change.** Add a clear dose tube beside each return and blades inside each roof drum. Detach the live sample. Change the sample carrier and dose end by medicine.
+**Inspection.** In `doseBench.ts` a shallow bin, twin chutes or high sleeve feeds the mixing vessel. The paddles turn once in 4 s. The head descends 0.073, 0.056 or 0.045 to the chosen pack. Only after it rises does the tray advance 0.283 in seconds 6.25–9.25. It returns between 11.25 and 14.25. The next level raises a sample 0.296 in step with the plot. The final level ventilates the exit at one turn in 2 s and raises the guard 0.14 in seconds 5–6. It closes in seconds 14.5–15.5 after the tray clears.
 
-**Inspection today** · vacuumBench (`worksite/site.ts:63,79–84`, all levels). **Inspection proposal** · Sterile dosing bench with the selected vial → second extraction head and sample lift → sealed field hood with an output lock.
-
-**People and traffic.** A lab worker crosses the service bridge to inspect a tray. A clean cart collects sealed doses outside the lock. **Existing loop** · `ambience/lab` (-26.1 LUFS, -11.9 dBFS peak, `audio.ts:222`).
+**Sound.** The mixer, slide, dose, tray, sample lift, hood and guard have their own positions. Packs ride the tray. On the plot hear each shoe and extractor. The light sweep and suspended sample have no mechanical contact. Listen over `ambience/lab`.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Sample seated | Bridge clear | Stop dosing | Isolate one chamber | Empty planting steps | Held sample and steady line lamps |
+| Hold the tray and head | Dark bench | Stop at zero output | Apply actual output once | Stop and isolate | Hold all joints |
 
 ### 09 · `depot`
 
@@ -483,82 +479,67 @@ The lift in `roomSection.ts` has the same stops on the same clock. Its travel is
 
 ### 13 · `clinic`
 
-Care reduces the illness index by 0.10/0.20/0.35 down to zero. Optional medicine belongs to population use (`buildings.ts:316–330`).<br>
-Crew targets 30/72/150 (`popv2.ts:326`). Track staffed care and admitted transfers. There is no medicine production line.
+**Today · O1.91 and O1.94.** The 30/72/150 posts support care. At full service the illness index falls by 0.10/0.20/0.35 down to zero. Population use of medicine is separate. Neither an arriving patient nor a rescue call is available to this view.
 
-**Today · `clinic.ts` · `build` at 4.** Numbers in this table refer to this file.
-
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Placed group in `clinic.ts` | L1 | L2 | L3 | Anchor and motion at full duty |
 |---|---|---|---|---|
-| 12–63 at, yaw and crescent, main tiers, windows and air handlers | yes | yes | yes | Fixed wards. Light staffed windows. Turn impellers about Y at each roof box centre at 60 rpm during ventilation. |
-| 65–84 sterile entrance and insignia | yes | yes | yes | Door along the tangent at the glass centre as the stretcher arrives. Fixed canopy and medallion. Light the jambs in order. |
-| 85–113 garden, approach, canisters and manifold | yes | yes | yes | Fixed steps and cylinders. Chase approach lights, then flow from manifold to ward on use. |
-| 114–139 rescue pad, link and craft | yes | yes | yes | Keep deck rigid. Lift craft +Y 0.055 from its feet over 6 s on a visible transfer, settle before unlocking. No invented dispatch. |
-| 141–152 third tier, vents, ward and recovery dome | · | yes | yes | Fixed link and dome. Turn vent inserts on Y at 60 rpm with ward use. Light the receiving bed. |
-| 155–172 tower, mast, disc and windows | · | · | yes | Fixed ward and mast. Swing the disc on Y at (−0.31,0.83,−0.31) on watch. Light staffed glazing. |
-| 173–191 ambulance bay, rover and lights | · | · | yes | Raise door +Y 0.075 over 3 s. Drive rover +Z 0.055 over 5 s after release, turn wheels about X at speed / 0.014. Hold a steady roof lamp. |
+| Crescent, main wards and air handlers | yes | yes | yes | Two fans turn on Y once in 2 s above the ward. The panes light on duty. |
+| Entrance and emblem | yes | yes | yes | The canopy shelters the glass doors. They stay shut. |
+| Garden, approach, canisters and manifold | yes | yes | yes | Steps, vessels and feed stay anchored to the ward. |
+| Rescue deck and craft | yes | yes | yes | The landing feet stay down. The pad lights follow service. |
+| Upper ward and recovery dome | · | yes | yes | Two more fans turn on their vertical spindles once in 2 s. The link stays fixed. |
+| Tower, mast and watch aerial | · | · | yes | The aerial turns on Y about the mast once in 16 s. |
+| Road bay and rover | · | · | yes | The roof fan turns once a second on Y. The rover stays parked. |
 
-**Smallest change.** Split entrance glass and rover wheels. Put a small impeller under each air handler grille and open a real pocket behind the bay door.
+**Inspection.** In `careBay.ts` a fresh air fan turns once in 2 s. The arch travels 0.188 along the two rails over a padded couch in seconds 0.5–6.5 and returns in 8.5–14.5. A separate recovery bed rises 0.048 in seconds 2.5–6.5 and lowers in 10.5–14.5. At the top level air passes through a high filter with a fan turning once a second. Only the clothed operator is visible.
 
-**Inspection today** · medTransfer (`worksite/site.ts:51,79–84`, all levels). **Inspection proposal** · Ambulance pad and sealed transfer lock → recovery corridor with a bed lift → road bay with a second stretcher path.
-
-**People and traffic.** A medic waits on the terrace until the rescue craft locks. A porter escorts a stretcher to the sterile entrance. The rover yields to it. **Existing loop** · `ambience/clinic` (-23.2 LUFS, -10.3 dBFS peak, `audio.ts:214`).
+**Sound.** The ward, recovery and bay fans, aerial, air inlet, sliding arch, bed lift and high filter have separate positions. The parked vehicles stay silent. Hear these bearings over `ambience/clinic`.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Pad secure | No transfers | Keep care watch without medicine | Close one ward | Empty pad | Craft seated, guide lamps steady |
+| Hold the arch | Lights out | Keep care without medicine | Use effective service once | Empty equipment, no duty | Hold arch, bed and rotors |
 
 ### 14 · `market`
 
-One, two or three trading slots serve fixed prices, then pools and auctions. The top tier lowers the liquidity fee (`buildings.ts:273–288`).<br>
-Crew targets 30/72/150 (`popv2.ts:311`). Follow staffed stalls and visible trades. No production recipe.
+**Today · O1.91 and O1.94.** The 30/72/150 posts serve one, two or three trading slots. The second level allows pools and sealed bidding. The third lowers the pool fee. A staffed comparison can run without a sale.
 
-**Today · `market.ts` · `build` at 4.** Numbers in this table refer to this file.
-
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Placed group in `market.ts` | L1 | L2 | L3 | Anchor and motion at full duty |
 |---|---|---|---|---|
-| 11–52 q, g, arc, stage and canopy, 58–80 arcades, counters and stock | yes | yes | yes | Fixed posts and shelves. Swing outer awning edge about its top rail along the wing ±4° in 8 s under wind. Lower loaded scale 0.006 on Y in 1 s. Light open stalls. |
-| 81–89 exchange portal | yes | yes | yes | Door along g's lateral axis on entry. Arch stays fixed. Light the open desk. |
-| 90–102 lectern, globe, patches and hoop | yes | yes | yes | Turn globe with patches at 2 rpm about Y through (C,0.265,C) during quoting. Hoop is a fixed reference. |
-| 53–56 shopper, 103–107 three customers and cases | yes | yes | yes | Walk toward a free counter up to 0.05 along its approach in 4 s per leg. Keep cases down until collected. |
-| 109–127 upper arcades, awnings, cornices and hall | · | yes | yes | Hold upper structure. Repeat the awning hinge on the new level and chase its cornice on a trade. |
-| 128–150 penthouses, horns, crown and spire | · | · | yes | Fixed landmark. Light upper panes by staff and trace crown on settlement. |
+| Arcades, awnings, counters and stock | yes | yes | yes | The posts hold the roof. Each fitted slot has one mark at X −0.029 for a fixed price, +0.029 for a pool or centre when neither is reported. |
+| Exchange portal | yes | yes | yes | Fixed entry and glazing. The jambs light with service. |
+| Lectern, globe, patches and hoop | yes | yes | yes | The globe and patches turn once in 16 s on Y about the lectern. The hoop frames the reading. |
+| Clerk and square | yes | yes | yes | One clerk stands at the first desk while it works. No dispatch follows a price reading. |
+| Upper stalls and hall | · | yes | yes | Fixed canopy and service lights above the second counter. |
+| Penthouses, crown and spire | · | · | yes | A fixed landmark with occupied windows on duty. |
 
-**Smallest change.** Free the lectern globe and shopper bodies. Split the glass and hinge the canopy rims. Put a scale under the called goods.
+**Inspection.** In `priceHall.ts` the beam tilts 0.16 radian each way on a horizontal pin. The pans hang level on arms 0.209 long. Each desk repeats its slot mark at offsets of ±0.044. Centre is inconclusive because a listing can use the slot. The second desk adds two reserve vessels and a bid box. Its cover slides back 0.048 in seconds 6–7.5 and returns in 8.5–10. Contents stay hidden. The third desk adds a fixed dial set by the ratio of the two pool fees.
 
-**Inspection today** · customsArch (`worksite/site.ts:56,79–84`, all levels). **Inspection proposal** · Stall scale at the customs stop → second auction counter with a shutter → third counter with a weighing arm.
-
-**People and traffic.** A broker moves between lectern and portal. Shoppers queue at open stalls. A van stops at customs before a handcart receives the box. **Existing loop** · `ambience/market` (-24.0 LUFS, -7.4 dBFS peak, `audio.ts:223`).
+**Sound.** The pivot carries both pans. Hear it, the cover and the globe at their bearings. The slot marks are light only. The dial has no stroke. Listen over `ambience/market`.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Scale level | Empty arcade | No dispatch, staffed quotes stay | Shut affected stall | Bare counters | Hold shoppers and quote lights |
+| Hold the beam | Dark counters | Quotes need no sale | Use effective service once | Counters closed | Hold the mechanism |
 
 ### 15 · `commerce_district`
 
-The district raises daily market limits by 50% per level. Goods still trade at the market (`buildings.ts:403–411`).<br>
-Crew targets 50/120/250 (`popv2.ts:321`). Follow office use and confirmed consignments, independent of the value of the limit.
+**Today · O1.91 and O1.94.** At full service each level adds 50% to the daily limit on market trades. The 50/120/250 posts check those limits. The market keeps the offers. An office train carries no claim about goods in transit.
 
-**Today · `commerceDistrict.ts` · `build` at 4.** Numbers in this table refer to this file.
-
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Placed group in `commerceDistrict.ts` | L1 | L2 | L3 | Anchor and motion at full duty |
 |---|---|---|---|---|
-| 38–72 podium, arcades, terrace, square and globe | yes | yes | yes | Fixed public space. Turn globe about Y at its centre at 1 rpm while dispatch runs. Keep its ring fixed. Light the arcades. |
-| 73–103 trade house, steps, columns and vault | yes | yes | yes | Fixed security shell. Chase admission lights toward the vault on clearance. |
-| 104–120 guideway, pylons, three cars, end caps and lamps | yes | yes | yes | Fixed beam. Slide the whole train along X by −0.33 and back in 18 s at Z 0.01. Dwell 2 s at each end. Light leading nose. |
-| 10–37 tower, 122–131,145–149 honeycomb offices and exchange spire | 4 | 7 | 8 | Fixed fins. Light occupied floors by hour and the spire when the exchange works. |
-| 132–141 skybridge, platform, lift glass and cap | · | yes | yes | Fixed bridge and shaft. Lift car at X 0.295, Z 0.07 from Y 0.17 to 0.30 in 9 s after train stops. Light platform. |
-| 150–154 courier deck and shuttle | · | · | yes | Hold hull on deck. Light the rim during an actual transfer. |
+| Podium, square and globe | yes | yes | yes | The globe turns once in 16 s on Y at (0.2,0.198,0.17) inside its ring. |
+| Trade house and vault | yes | yes | yes | Steps and columns stay fixed. Lit openings follow duty. |
+| Guideway, train, noses and couplings | yes | yes | yes | Three cars share a single stroke. Move −0.33 on X in seconds 0–6, wait until 8, return by 14 and wait until 16. The windows travel with the cars. |
+| Offices, arcades and exchange spire | yes | yes | yes | Fixed fins around the occupied windows. |
+| Platform, skybridge and lift | · | yes | yes | The car rises 0.129 on Y at X 0.295, Z 0.07 in seconds 2–6. It returns between 10 and 14. |
+| Courier deck and shuttle | · | · | yes | Keep the shuttle down. Only the lights follow duty. |
 
-**Smallest change.** Join the train and both noses to one carrier. Add a visible car inside the glass shaft. Keep the courier tied down.
+**Inspection.** In `limitOffice.ts` a head crosses the daily register by 0.442 on X during the train stroke. Three drums make three, two and one turns per cycle. Level two adds a second reader moving the other way on its own register, 1.5 s later. At the third level the totaliser takes a half turn in seconds 6.25–7.75 and again in 14.25–15.75. Its marks illustrate the check without labelling an amount.
 
-**Inspection today** · customsArch (`worksite/site.ts:74,79–84`, all levels). **Inspection proposal** · Bonded rail scanner with a parcel car → transfer lift and second scan head → a roof dispatch lock for courier cases.
-
-**People and traffic.** A customs clerk meets the train at the square. A bonded van takes cleared cases from the trade house. **Existing loop** · `ambience/commerce_district` (-28.9 LUFS, -13.4 dBFS peak, `audio.ts:215`).
+**Sound.** Hear the globe, train, lift, individual readers, drums and totaliser. The train uses one voice for its coupled cars. The parked shuttle stays silent. The bearings play over `ambience/commerce_district`.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Train berthed | Station empty | Offices stay on, no cargo scan | Stop short of platform | Bare pylons | Train held, platform lit |
+| Hold train and lift | Dark offices | Check limits even with no stock | Use effective service once | Empty offices | Hold train, drums and readers |
 
 ### 16 · `casino`
 
@@ -723,28 +704,23 @@ Crew targets 15/36/75 (`popv2.ts:299`). 5/10/15 starts per rolling day at full c
 
 ### 22 · `research_center`
 
-Research reduces unlock costs by 10% per level before the combined discount cap. It produces no stock (`buildings.ts:374–383`).<br>
-Crew targets 50/120/250 (`popv2.ts:318`). Follow researchers and visible study activity. No sample represents an undiscovered technology.
+**Today · O1.91 and O1.94.** The 50/120/250 posts support a 10% reduction per level in local study costs at full service before the combined cap. The reference samples stand for repeated measurements. They reveal no study in progress and create no stock.
 
-**Today · `researchCenter.ts` · `build` at 4.** Numbers in this table refer to this file.
-
-| Lines and parts | L1 | L2 | L3 | Proposed action and cause |
+| Placed group in `researchCenter.ts` | L1 | L2 | L3 | Anchor and motion at full duty |
 |---|---|---|---|---|
-| 11–49 at, yaw, wallH, crescent, cloister and pylons | yes | yes | yes | Fixed campus shell. Light occupied bays by hour. |
-| 50–60 podium, emitter, beam and tip | yes | yes | yes | Fixed alignment. Trace the beam up Y from 0.20 to 0.285 when the bench is active. |
-| 61–113 half, pane and put, pyramid, windows and stairs | yes | yes | yes | Hold the mass steady for measurement. Lift a light band along Y from 0.32 to 0.70 over 8 s, clipped to panes. |
-| 114–143 archive, walkway and cryo rotundas | · | yes | yes | Fixed access. Slide drawer outward along the local radius 0.02 in 3 s on a sample request. Steam at the cold return during transfer. |
-| 144–165 monoliths, lantern, mast and braced arc | · | · | yes | Fixed reference points. Chase along arc from one end to the other, then light the lantern on completion. |
+| Cloister, crescent and pylons | yes | yes | yes | Fixed walls. Occupied bays light with service. |
+| Podium and central beam | yes | yes | yes | The fixed stem aligns the field with the tip. |
+| Pyramid, panes and stairs | yes | yes | yes | Two bands rise 0.275 on Y along the slopes, moving 0.11 on X or Z in seconds 0–7. They return between 8 and 16. |
+| Archive, walkway and cold stores | · | yes | yes | The file travels 0.051 towards the centre in seconds 1–4, holds until 9 and returns by 12. The passage and cold stores stay fixed. |
+| Monoliths, mast, lantern and arc | · | · | yes | A spot covers 3.8 radians along the braced arc as the bands rise and retraces its path on their descent. |
 
-**Smallest change.** Separate the field light from the supporting stem. Add a moving scan band behind the panes and a sample drawer in the archive.
+**Inspection.** In `studyTable.ts` the carousel takes a quarter turn in seconds 0.15–1.65 of each 4 s interval. The lens descends 0.076 between 1.8 and 2.45 while the sample rests, then rises in seconds 3.15–3.85. Level two adds an archive drawer with a travel of 0.128 in step with the archive on the plot. A third level carries three comparison heads round the table once in 16 s.
 
-**Inspection today** · vacuumBench (`worksite/site.ts:62,79–84`, all levels). **Inspection proposal** · Cryostat and sample carousel beneath a field frame → archive drawer and second sample port → a three-point field scanner above the bench.
-
-**People and traffic.** A researcher walks from the cloister to the archive. A cart waits below the stair with a sealed case. **Existing loop** · `ambience/research_center` (-24.0 LUFS, -8.3 dBFS peak, `audio.ts:229`).
+**Sound.** Hear the carousel, lens, drawer and three heads in section. Only the file has moving contact on the plot. The scan bands and spot are light. These sounds play over `ambience/research_center`.
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
-| Field dark | No sample run | Staffed watch without a sample | One reader dark | Supported shell, no live sample | Fixed read head and steady field |
+| Hold the lens | Dark campus | Studies need no stock here | Use effective service once | Reader isolated | Hold the sample and scan |
 
 ### 23 · `workshop`
 
@@ -1010,13 +986,27 @@ The cells of the world hold the deck at its height and keep its plots lit. Crew 
 
 ## The front machines
 
-**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 08, 11, 13–22 and 24–29 keep the same front machine across levels. Sheets 01–07, 09, 10, 12, 23 and 30–32 have separate equipment by level. The recipe fits a water bend, a mineral cut, a gas neck, a separator, the installed crops, a mould or a crystal. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Each served process lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
+**Today.** The key on each sheet selects the equipment. The factory takes the seed, crops, level, climate and recipe (`worksite/site.ts`, `worksite/equipment.ts`). Sheets 11, 16–21 and 24–29 keep the same front machine across levels. Sheets 01–10, 12–15, 22, 23 and 30–32 have separate equipment by level. The recipe fits a water bend, a mineral cut, a gas neck, a separator, the installed crops, a mould, a crystal or a medicine pack. The house stands at (−0.48,0.061,0). The front tools use **Z up**. Keep the local pivots below. After each tool's own transform, `dockMachine` maps (x,y,z) to (0.56 + 0.88x, 0.078 + 0.88z, −0.88y) once. Preserve the metal masks and the original joints (`worksite/mount.ts:13–83`, `worksite/workStage.ts:239–276,303–318,350–370`). The pads, rubber isolators, rails, posts, crossings, power bus and coolant runs in `worksite/serviceYard.ts:9–96` stay fixed to support and connect the machine. Each served process lights the berth with its motor. A two-second chase along the bus and an indication on the common coolant pipe await the work on the shared yard.
 
 **Proposal for all levels.** Keep the following full-load paths and speeds where the process fits. Apply the sheet's cause and six stops. Launch and brake the whole linkage together on its retained clock. A crane carrying a load locks in place within 1.2 s. A light mechanism brakes within 0.8 s. Quench spray and process light with the motor. Never let a whole cycle run on after loss of power. Check these transitions explicitly. For example, the current yard can finish at half speed (`yardTrolley.ts:3–16`). Reduce holds every joint in the proposal.
 
 In a section, a level adds real working parts and keeps the lower stages. Use the same joint at the matching bearing for a repeated mechanism. For a new tool without a counterpart use these limits at full demand. A feed shoe, probe or press travels down its guide from the tip seat by at most 0.04 in 2 s and returns in 2 s. A diverter swings 30° on Z at its pin in 1 s. A new watch head uses Z at its foot and a local Y tilt at the trunnions. A new carriage crosses between its rail stops at 0.05 units/s. Use the common flow, needle, fan, gate and hook rules with up mapped to Z. Outer tanks, guards, docks and empty supports stay fixed. Cut the stroke to fit verified clearance. If a level has no safe mounting point, redesign the support before accepting the variant.
 
 In these tables the file in the first column covers both cells. Numbers next to a function name give its first line. The ranges cover settings, assembly and pose. The last column describes existing motion at full demand. Keep a stationary casing around each moving insert.
+
+### Medicine, study, care and trade
+
+**Medicine, study, care and trade.** The five supports use the same local Y-up frame as the plot at fifteen metres to the unit. The mount turns them once into the yard's Z-up frame before docking. One clothed operator and one raised floor give the scale of each section. The operator stays at the desk while the site is staffed. The floor, desk and supports have no stroke or separate sound.
+
+The five plot and section pairs use the same sixteen seconds of process time at full duty. The lab follows the square root of the share of nominal output. Services follow the effective rate. A team actually at the post is required in both cases. Loss of duty brakes the whole assembly together in at most 0.8 s. The last pose holds, the operator leaves, the lights and sound die. Reduce holds the pose with the live duty available to the lights and the ear. An upgrade or change of medicine keeps the clock and refits the equipment.
+
+| Machine and fixed support today | Working parts today |
+|---|---|
+| `doseBench.ts` · [Lab](#08--lab). Vessel, guides and outlet. | Paddles, head, sliding pack, lift, filter fan and guard. |
+| `studyTable.ts` · [Research center](#22--research_center). Reference table and bridge. | Carousel, lens, file and three comparison heads. |
+| `careBay.ts` · [Clinic](#13--clinic). Couch, rails and air ducts. | Intake, arch, bed lift and exhaust. |
+| `priceHall.ts` · [Market](#14--market). Desks, pool vessels and fee dial. | Globe on the plot, beam, suspended pans, slot lights and cover in section. |
+| `limitOffice.ts` · [Commerce district](#15--commerce_district). Registers and drum bearings. | Travelling readers, counting drums and totaliser. |
 
 ### Sun and wind
 
@@ -1056,8 +1046,6 @@ In these tables the file in the first column covers both cells. Numbers next to 
 | `pickAisle.ts` · [Warehouse](#10--warehouse). Sorting table, aisle and open racks. | A case moves through the gate and packing station to a stacker. The last shelf has an insulated shutter and cooler. |
 | `groundHandler.ts` · Port. buildTrack 290, buildEnclosure 304, buildTiers 375, buildUtilities 418. Fixed guides, gallery and shelves protect the return. | buildTrolley 433, buildTruck 451, buildInnerMast 492, buildForks 502, buildCargo 512, buildRamp 534, buildShutter 543, buildWheel 549, buildRoller 562, createGroundHandler 578, lines 77–139, 700–763. In 31.6 s the heel moves on X between −0.104 and 0.096, the trolley on Y between −0.27 and 0.25, forks on Z between 0.164 and 0.55 with half travel at the inner mast. Ramp turns 90° about Y at X 0.272. Shutter lifts 0.19 on Z. Wheels and rollers follow distance. One pallet returns behind the closed gallery. |
 | `civicLift.ts` · Casino. buildStructure 385. Fixed floors and shaft carry the sheaves. | buildCar 655, buildCounterweight 688, buildFan 706, buildSheave 721, createCivicLift 755, lines 47–91, 853–956. Car at (−0.2,−0.245) stops at Z 0.05, 0.305, 0.56 or 0.815. A leg takes 2 s plus 9 s per unit of rise or fall after departure. Weight travels opposite. Ropes turn Y sheaves at Z 0.985, radius 0.022. Paired leaves slide apart on Y in 1.4 s at the served floor only. Roof fans turn on Z at 2.4 rad/s. |
-| `medTransfer.ts` · buildPad 477, buildSpine 551, buildGuideLights 626. Fixed deck and guides mark touchdown. | buildCraft 386, buildUmbilical 636, buildFan 645, buildJaw 654, buildFoot 662, createMedTransfer 668, lines 53–84, 781–840. In 20 s four clamps tip 1.05 rad on X at the feet and the line swings 1.5 rad on Z at its socket. Craft rises 0.27 plus 0.006 heave from XY (0.06,−0.07), shifts by (+0.045,−0.08) and yaws −0.34 rad. Roll and pitch bank into the turn. Feet shorten by 35% in flight and settle against the pad. Fan turns 14 times around Z. Heat and guides precede lift. |
-| `customsArch.ts` · buildDepot 312, buildCheckpoint 354, buildServices 429. Fixed walls, lane and arch frame the scan. | buildVan 523, buildWheel 562, buildArm 588, buildShutter 596, buildCarriage 603, buildLamps 621, createCustomsArch 674, lines 50–88, 775–850. In 20 s a van on +X at Y −0.14 stops for a 4.4 s X scan out and back over 0.112. Wheels turn on Y at road speed divided by 0.022. Green releases the two links through 86° on X from (0.165,−0.285,0.095) in 1.6 s. Entry shutter rises 0.23 on Z for the next arrival. |
 | `repairSection.ts` · [Workshop](#23--workshop). Fixture, tool rack, press frame and beam. | The turning part, two or three welders, the press, the hoist and the wire reel. |
 | `yardTrolley.ts` · buildSupport 326, buildGround 351. Fixed stand and cradle take the load. | buildBridge 416, buildTrolley 468, buildSpreader 482, buildSection 495, buildRoller 540, createYardTrolley 562, lines 71–115, 728–817. Two 40 s legs. Bridge travels X −0.25 to 0.25 and trolley Y −0.04 to 0.04. Take tension, lift along Z to hook height 0.578, traverse in 8 s, slew 90° on Z at the spreader and lower from clearance to seat the section. Wheels, drums, sheaves and four slings follow travel, slack and sway. |
 
@@ -1065,7 +1053,6 @@ In these tables the file in the first column covers both cells. Numbers next to 
 
 | Machine and fixed support today | Working parts today |
 |---|---|
-| `vacuumBench.ts` · castShell 401, castGraphite 460, castSteel 492, castQuartz 734, castDischarge 761. Fixed cryostat and cell keep samples isolated. | castCarousel 637, castSample 662, castUpperArm 697, castForearm 709, createVacuumBench 779, lines 56–96, 176, 900–979. In 28 s the lower eight-pocket wheel takes the shorter step around Z at (−0.25,0.14). Shoulder on Z at (0.02,−0.13) and elbow on Z reach with 0.17 and 0.15 links. Jaws close from ±0.014 to ±0.008 across the wrist. Lift one sample to the lock at (0.27,0.02,0.4) and back. Coolant rotors counter-turn on Z at (−0.345,−0.3) and (−0.215,−0.3) at 2.4 rad/s. Cell glows on discharge. |
 | `microwaveField.ts` · waveguide 287, mast 334, gallery 373, horn 392, hornPair 429, downlead 453, emitter 477, pedestal 553, exchange 633. Horns and towers keep the link aligned. | rotor 601, createMicrowaveField 709, lines 2–11, 48–57, 800–915. Each fixture turns about its own Z shaft at 0.06 turns/s times its gear ratio. Light beads follow each guide for three runs per shaft turn. Drive settles on a detent. |
 | `sweepArray.ts` · addMotor 364, addPedestal 384, addServices 476. Plinth and supplies support both axes. | petal 286, addYoke 590, addDishFrame 675, createSweepArray 844, lines 75–96, 991–1022. Yoke turns on Z at the centre, dish tips about Y at Z 0.58. Slew between stations in 7 s, dwell 18 s, drift 0.006 rad/s. Pinions counter-turn five times as far. Petals correct sag by ±0.0022 on local Z at 0.8 rad/s phase. Fans turn on local Z at 9 rad/s. |
 | `probeDispatch.ts` · buildServiceRing 328, buildCornerEquipment 399, buildPedestal 561. Fixed access and base surround the lift. | createRig 295, buildProbe 682, createProbeDispatch 870, lines 54–77, 902–945. In 45.5 s lift rises 0.1 from Z 0.31. Table turns 0.45 rad on Z, cradle 0.14 on X, boom −π to −0.489 on X. Six petals swing from −1.396 to −0.384 on local Y. Wing roots unfold from −90° and tips from 180° about Y. Sensor rises 0.11, then head scans ±1.4 rad about Z in 10.6 s. Fan turns on Z at 2.4 rad/s. |
@@ -1186,15 +1173,28 @@ The three-family scene requests 14.8% fewer bytes at the comparison step with un
 
 **Five factories.** `factoryCost.test.ts` places forty of them, eight of each, at the three levels in turn. Its counts, compared with the same yard before their joints, stand in [DAT §14.184](DAT.md#14184-five-factories-opened-o191-o194).
 
+**Laboratory, research center, clinic, market and commerce district [TUNE].** `tradeCost.test.ts` uses forty level-three plots, eight of each kind with all three medicines represented. The separate inspection opens one fitted station at a time across 21 cases, including the rear building and the yard. Compare with `8fd248f3` on the same fixtures, 80 warm-up steps then 360 timed updates at 35 steps per second. Each column gives its own maximum for the open cases. Times cover the processor work of the update and exclude drawing.
+
+| View | Colour triangles | Shadow triangles | Colour calls | Shadow calls | Median, ms | 95th percentile, ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Forty plots | 448,096 → 459,128 | 416,640 → 429,120 | 283 → 240 | 162 → 160 | 0.0243 → 0.2676 | 0.0384 → 0.4481 |
+| Lab | 35,438 → 25,202 | 34,006 → 24,244 | 22 → 16 | 16 → 12 | 0.0088 → 0.0191 | 0.0212 → 0.0253 |
+| Research center | 36,602 → 22,602 | 34,534 → 20,804 | 22 → 16 | 16 → 12 | 0.0049 → 0.0127 | 0.0062 → 0.0222 |
+| Clinic | 34,732 → 27,562 | 31,952 → 26,132 | 21 → 16 | 14 → 12 | 0.0072 → 0.0129 | 0.0130 → 0.0237 |
+| Market | 34,400 → 20,886 | 32,672 → 19,752 | 22 → 16 | 17 → 12 | 0.0103 → 0.0183 | 0.0166 → 0.0337 |
+| Commerce district | 34,116 → 21,278 | 32,064 → 19,980 | 22 → 16 | 17 → 12 | 0.0041 → 0.0126 | 0.0057 → 0.0321 |
+
+The fronts alone use at most 6,972 triangles and five colour calls. The plot step requests at most 628,848 bytes across 202 ranges, with no placement writes. The held and stopped plots request zero bytes. Confirm timing and image quality on a phone in the game.
+
 ## Order for review and animation
 
 **Order.** Water is first at the owner’s request. The mine and farm open the second group. The remaining order estimates repeated early needs and visible traffic. No visit counts are available in this study. Compare against actual use before fixing the later groups. Review each remaining sheet against its finished O1.81 model and take the inspection changes with O1.94. For each group review the three levels side by side from front, back, both sides, above and underneath, in motion and held.
 
 1. **01 · served** · Water establishes flow, two real fan axes, the travelling sample, draw-off, crew, lights and the same stop in both views.
 2. **02 and 03 · served and played, full campaign pending** · The mine and farm show the material reaching its receiver. **12, 09 and 10 · served and played, full campaign pending** · Homes follow occupancy, stores follow confirmed movements. **11 · waiting** · Port.
-3. **04–07 and 23 · served, played review pending** · Smelting, crystal, both cell lines and repairs reuse those transfers with heat, pressure and an order in hand. **08, 13, 14 · waiting** · Medicine, care and trade with treatment and measured doses.
-4. **19–22, 24–26** · Watch, probes, research, hulls and military work add nested joints and the longer orders.
-5. **15–18, 27–29** · Special districts and great projects finish the watch and the large moving envelopes.
+3. **04–07 and 23 · served, played review pending** · Smelting, crystal, both cell lines and repairs reuse those transfers with heat, pressure and an order in hand. **08, 13–15 and 22 · served, played review pending** · Medicine, care, markets, daily allowances and study.
+4. **19–21, 24–26** · Watch, probes, hulls and military work add nested joints and the longer orders.
+5. **16–18, 27–29** · Special districts and great projects finish the watch and the large moving envelopes.
 
 ### Acceptance evidence to collect
 
@@ -1253,4 +1253,4 @@ Count one row for each named part or group in a placed table, once per level whe
 
 **599 populated part-by-level cells.** The 32 keys give 96 building levels. Including the gas alternative gives 33 placed tables and 99 plan readings. The sheets contain 32 crew triples, 32 loop references, 32 inspection descriptions and 192 state entries.
 
-**Today.** Six placed plans have separate pivots. Water, pits, wells, farms, the five factories, homes and stores carry joints inside their finish batches. The 29 front mechanisms include the gas rig and the generic separator. Four shared choices cover nine buildings at L1. Sheets 08, 11, 13–22 and 24–29 still need 36 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-32-types-three-levels-96-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. The homes and stores await picture and sound review. The separate sounds of sheets 01–07 and 23 are served (AUDIO_PLAN §15, DAT §14.184).
+**Today.** Six placed plans have separate pivots. Water, pits, wells, farms, the five factories, homes, stores, medicine, study, care and trade carry joints inside their finish batches. The 31 front mechanisms include the gas rig and the generic separator. Two shared choices cover five buildings at L1. Sheets 11, 16–21 and 24–29 still need 26 upper-level front variants ([VARIANTS](VARIANTS.md#buildings-32-types-three-levels-96-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. Sheets 08, 13–15 and 22 await picture and sound review. The separate sounds of sheets 01–07 and 23 are served (AUDIO_PLAN §15, DAT §14.184).

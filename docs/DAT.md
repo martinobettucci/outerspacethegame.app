@@ -5420,3 +5420,19 @@ the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/workshopRoom.play.ts` the visit on its
 own seeded worlds (`workshopRoom.sql`).
 See DESIGN_SYSTEM_APP §14.211 and MANUAL_PLAN §10.189.
+
+## 14.209 — Drives for medicine, research, care and trade (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+The machine and the plot take the same building drive. For a known medicine the laboratory reads the square root of the effective batch rate divided by nominal capacity, with the ratio bounded between zero and one. A partial supply can give a partial rate. A full store or a missing input with zero output stops the line. The four services use the effective service reading, falling back to the reported rate and finally to staffing when the reading is absent. Full duty is the upper bound. Staff assigned to this building and present on the shift are required in all five cases, including when a service has a minimum game effect. Standby, works, repairs, ruin and a closed site leave no running equipment. Partial damage uses the existing condition dressing and the actual reading. It imposes no second loss. An accessory order has a separate clock. It cannot run these lines.
+
+One stop reason goes to the live status. Lights and sound follow duty even with movement held. A stopped clock retains the whole pose. Only a rebuild for a new level or recipe changes the set of selectable solids. The section, part names and actual picking use the same identifiers. The first segment of a solid's name is its part, the rest identifies the moving group for the clearance check.
+
+The clock in `buildingDrive.ts` advances once for a visible instant shared by two views. The speed ramps up in 0.45 s and down in 0.8 s. The sixteen-second movements in `stationCycles.ts` feed both poses and the microphones in `tradeVoices.ts`. On the market drive two bits per slot distinguish a fixed term, a pool and no reported terms. A change to that reading invalidates the pose even at the same time. Neither a sale nor a private bid is inferred. The three observed positions are the only readings on the front and plot.
+
+The floor has its own identifier on these five sections. The shared picker keeps the correspondence with the metal faces after mounting. The list comes from `tradeParts`. It includes the chosen feed and pack only on the equipped lab. `TradeStations` reads the whole vocabulary, with the shared rule values, on the building models page.
+
+**Checks.** `tradeShapes` compares the actual plot and front at all levels and recipes. It rejects repeated levels, a borrowed front and a disguised copy. `tradeClearance` checks the swept solids with deliberate faults. `tradeEnvelope` encloses each turn between readings with an arc bound and subdivides ambiguous intervals. Any unresolved pair fails. `tradeScale` measures physical contacts and proportions. `tradeDrive`, `tradeVoices`, `TradeTools` and `tradePick` cover stops, sound, both languages, parts and finger targets. `tradeCost` counts faces and submissions and times updates of one open station and forty plots after warm-up. These CPU figures leave the phone measurement open.
+
+The local service comparison `tradeMoves.integration.ts` uses each saved response at ×1 and ×3600. The visit `proof/tradeMoves.play.ts` uses a fresh `proof/tradeMoves.sql` at ×120 for each screen size and language. The two checks have separate worlds. See the run instructions in README.

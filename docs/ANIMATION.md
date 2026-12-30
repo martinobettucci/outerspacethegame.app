@@ -418,3 +418,19 @@ The smelter, refinery, crystal extractor, fuel cell plant and workshop use the s
 **Contacts.** Every tool rests before it changes direction or hands over a load. Light and sparks appear only while the tool is seated. A gate opens before its product passes and closes after it. No solid enters another during the whole cycle. Two parts of one crystal may touch until the cut parts them. The check reads the posed triangles of both views, bounds the travel between two readings, and refuses faults put there on purpose.
 
 **Sound.** The operator, gauges and indicator lights share their machine’s sound. The flame, the stream, the cutting and welding sparks and the flash of the coil mark the audible part of each stroke. See AUDIO_PLAN §16 and DAT §14.188.
+
+## 29. Medicine, study, care and trade (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+The five sections use the clock of their own plot. They show how the staff use the equipment. A turn of a wheel is neither a day of production nor a sale. The movements repeat in sixteen seconds at full duty. The display can hold a stroke anywhere, including in the middle of a lift. On release the clock continues at the same position. Run the tests on the joints in the model, with the hard stops and the operator in place.
+
+| Sheet | At street level | Behind the walls | Added at the second level | Added at the third |
+|---|---|---|---|---|
+| 08 | Show the mineral intake as a low hatch, two bins or a tall sleeve. Meter the feed on the growing decks, drive the roof fans and lift the specimen where fitted. | Mix water and the chosen mineral. Keep the pack under the dosing head until the head clears it. | Lift a sample for inspection. | Filter the air over the outlet and open the guard before the tray passes. |
+| 22 | Read along the sloping panes and draw a file from the archive where fitted. | Turn reference samples below an optical head. | Draw out an archive file. | Compare the reading under three heads. |
+| 13 | Ventilate the wards and turn the watch aerial where fitted. | Pass the reader over a padded couch. | Raise a recovery bed in its own bay. | Draw air through a high filter. |
+| 14 | Turn the globe at the lectern inside its fixed ring. | Balance the pans at a price counter. | Add a counter, a pair of reserves and a closed bid box. | Add a counter and a fee dial. |
+| 15 | Turn the globe, run the office train and lift the car where fitted. | Pass a reader along the daily register beside a bank of drums. | Cross-check a second register. | Turn a high totaliser. |
+
+A dressed operator gives the scale. The clinic shows no patient, wound, blood or needle. Its rescue vehicles stay docked. A study sample carries no discovery. Price comparisons, checking the lid of a sealed box and reading a daily allowance disclose no offer, bid, balance or shipment. No people or vehicles arrive on an invented event. The motions, bearings, stops and sounds are on sheets 08, 13–15 and 22 of MOVEMENTS. Only the marker on each market desk changes position with the terms of a slot. The service clock turns the globe on the plot and drives the balance in section. A change of terms keeps both at the same instant.

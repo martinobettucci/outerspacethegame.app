@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
@@ -21,7 +22,7 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, five factories, homes and stores await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, five factories, homes, stores, laboratory, research center, clinic, market and commerce district await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 32 types, three levels, 96 variants
 
@@ -31,7 +32,9 @@ The map keeps the solar leaves and the wind blades. Inside the solar field the t
 
 The smelter opens its furnace over a casting line. A rolling stand joins the table, then a filter tower. The refinery dips a crystal into a stirred vessel between two cut columns. A condenser with its receiver joins them, then a third receiver and a flare. The crystal extractor holds one crystal on its shaking bed and cuts it with a disc, then with a second one, then with a bridge saw over a sorting comb. The fuel cell plant opens three cores over a turntable, then adds a transformer bridge and a high coil. The workshop turns the part of its order between two welders. A press and a rail hoist join them, then a third welder with its wire reel. The recipe changes the charge, the mould, the crystal and the number of cells.
 
-Inside the homes the plant room serves the kitchen by lift, stair and risers. The sleeping floor adds a laundry and the common room adds heat recovery. The bulk section exposes a screw, vat and gas receiver, then a screen and a high circulation plant. The warehouse aisle feeds a stacker from the sorting belt, then fits a press and a cold room. Their exteriors on the other pad keep their own silhouettes and fittings. Remaining machines keep one shape at all three levels and several buildings share one. Their speed follows the output.
+Inside the homes the plant room serves the kitchen by lift, stair and risers. The sleeping floor adds a laundry and the common room adds heat recovery. The bulk section exposes a screw, vat and gas receiver, then a screen and a high circulation plant. The warehouse aisle feeds a stacker from the sorting belt, then fits a press and a cold room. Their exteriors on the other pad keep their own silhouettes and fittings.
+
+The laboratory changes both the mineral inlet and the pack at the dosing head, with a sample lift and then a filtered outlet. The research center opens a carousel, then its drawers and high scanner. The clinic opens the scanning bay, recovery bed and exhaust. The market adds a desk for each slot, the reserves and bid box at level two and a fee dial at level three. The commerce district checks daily limits on a register, a second register and a totaliser. The buildings with two stages still to do keep one machine at all three levels. Several share one.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
 |---|---|---|---|---|---|---|---|
@@ -48,18 +51,18 @@ Inside the homes the plant room serves the kitchen by lift, stair and risers. Th
 | fuel cell plant | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Three open cores, turntable, transformer bridge and high coil | — | own | own | own |
 | spaceport | — | own | Freight apron | — | own | to do | to do |
 | workshop | — | own | Turning fixture, welders, press and hoist | — | own | own | own |
-| market | — | own | Customs barrier | commerce district | shared | to do | to do |
+| market | — | own | Trading floor with balance, reserves, bid box and fee dial | — | own | own | own |
 | residential | — | own | Inside the homes | — | own | own | own |
-| lab | field medicine, clinical medicine, advanced medicine | own | Vacuum chamber | research center | shared | to do | to do |
-| clinic | — | own | Medical transfer | — | own | to do | to do |
+| lab | field medicine, clinical medicine, advanced medicine | own | Dosing line, sample lift, hood and outlet guard | — | own | own | own |
+| clinic | — | own | Care bay, recovery bed and high filter | — | own | own | own |
 | OBS station | — | own | Radio link | diplomatic district, faction HQ | shared | to do | to do |
 | shipyard | — | own | Gantry crane | stargate yard | shared | to do | to do |
 | military district | — | own | Flight trainer | — | own | to do | to do |
 | weapon foundry | — | own | Defence turret | — | own | to do | to do |
-| research center | — | own | Vacuum chamber | lab | shared | to do | to do |
+| research center | — | own | Sample reader, archive drawers and three-way scanner | — | own | own | own |
 | diplomatic district | — | own | Radio link | OBS station, faction HQ | shared | to do | to do |
 | casino | — | own | Passenger lift | — | own | to do | to do |
-| commerce district | — | own | Customs barrier | market | shared | to do | to do |
+| commerce district | — | own | Daily limits office with readers, drums and totaliser | — | own | own | own |
 | faction HQ | — | own | Radio link | OBS station, diplomatic district | shared | to do | to do |
 | stargate yard | — | own | Gantry crane | shipyard | shared | to do | to do |
 | terraformer | — | own | Air intake | — | own | to do | to do |
@@ -68,7 +71,9 @@ Inside the homes the plant room serves the kitchen by lift, stair and risers. Th
 | wind turbine | — | own | Nacelle drive | — | own | own | own |
 | artificial land | — | own | Pump gallery | — | own | own | own |
 
-**Map and machine check (O1.94, O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 193 pairs over all 32 buildings, including recipes, levels and ordered combinations of foods. All 124 pairs of the eleven open buildings clear the copy check (water 6, mine 37, farm 27, solar 3, wind 3, smelter 6, refinery 12, crystal extractor 12, fuel cell plant 12, workshop 3, artificial land 3). Failures among the 69 pairs of the other 21 buildings are **none**. Two levels of the same factory with the same shape are refused, and so is a machine that two of them share. Reuse between the other buildings in the Shared with column is a separate issue. The geometry result leaves the picture rating at **own** until the played review.
+**Map and machine check (O1.94, O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 193 pairs over 32 buildings, including recipes, levels and ordered combinations of foods. There are 154 pairs with level-specific machinery. Water has 6, mines 37, farms 27, sun and wind 6, the five factories 45, artificial land 3, homes and stores 9, the three medicines 9 and the four services 12. The other 39 pairs check the building against the one machine available at each of its levels. The shape tests also reject a borrowed machine or two identical levels among the five stations on sheets 08, 13–15 and 22. Picture review in the game remains separate.
+
+**Parts key.** Eighteen of the 32 buildings have a list and a pick on the open machine. Five are the stations above, with 21 level and recipe combinations. Fourteen lack the key. Artificial land has all three levels. The thirteen other buildings also lack the two upper stages. Their rows are marked **to do**.
 
 ## Hulls: nine, with their slots
 
@@ -186,7 +191,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 96 | 51 | 9 | 36 |
+| Machines of the buildings | 96 | 65 | 5 | 26 |
 | Accessories | 90 | 9 | 81 | 0 |
 
 ## The upper decks of a Crusader (O1.70)

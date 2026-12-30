@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -5,6 +7,9 @@
 import { Group, Mesh, MeshBasicMaterial, type Object3D } from 'three';
 import type { SkyPicture } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
+import { isTradeSite } from '../../tradeSites';
+import { stationClearance } from './tradeEnvelope';
+import { processPose } from './architecture/stroke';
 import { BuildingDrives } from './architecture/buildingDrive';
 import { machineSweeps } from './architecture/motionPlan';
 import { isFactory } from './colonyModels';
@@ -66,7 +71,7 @@ export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, sca
     const base = machineSweeps(actor.group) ? actor.group : actor.group.children[0]!;
     // The whole cycle of a factory is read in its own clearance tests.
     const faults = b.key === 'waterworks' ? waterClearance(base, true) : isFactory(b.key) ? factoryFaults(base, { job: motor?.job, seconds: 2 })
-      : productionClearance(base);
+      : isTradeSite(b.key) ? [...stationClearance(base), ...stationClearance(rear)] : productionClearance(base);
     const step = machineDrive(actor, yard), rearStep = utilitySignals(rear, b, load > 0), lamps = siteLamps(rear);
     const draw = (t: number, hold = false) => {
       const reading = motor?.sample(t, load, hold, b);
@@ -82,10 +87,22 @@ export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, sca
       })),
     });
     for (let k = 0; k <= 10; k++) draw(k / 10);
+    let at = 1;
+    // Do not mistake a balance resting at its stop for a still machine.
+    // Bring both bearings to the first measuring stroke at the observed
+    // load, in visible steps, without changing their initial phase.
+    if (isTradeSite(b.key) && motor && load > 0) {
+      const first = (17.1 - processPose(motor).time % 16) % 16;
+      const span = first / load;
+      if (span > 2_000) throw Error('Station too slow for this reading');
+      for (let second = 1; second < span; second++) draw(at + second);
+      at += span;
+      draw(at);
+    }
     const pose = picture();
-    draw(1.133);
+    draw(at + .133);
     const next = picture();
-    draw(1.266, true);
+    draw(at + .266, true);
     const held = picture();
     const lens = new WorkLens(.92, .8);
     lens.select('machine');

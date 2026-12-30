@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { Box3, BufferAttribute, DynamicDrawUsage, Mesh, Vector3, type Group, type Object3D } from 'three';
@@ -83,7 +84,7 @@ export class MotionPlan<P extends { time: number; engaged: number }> {
     });
     actions.push(...this.carriers);
     let last = -1, stock = -1, pressure = -1, gust = -1, phase = -1, engaged = -1;
-    let job: DriveFrame['job'];
+    let job: DriveFrame['job'], quotes: DriveFrame['quotes'];
     return (reading: DriveFrame, wind: number, hold: boolean, initialise: boolean) => {
       if ((hold || reading.still) && last >= 0 &&
           (!reading.store?.picture || stock === reading.store.revision)) return false;
@@ -91,7 +92,7 @@ export class MotionPlan<P extends { time: number; engaged: number }> {
       const activeWind = frame.pressure ? wind : 0;
       const revision = frame.store?.revision ?? 0;
       if (stock === revision && last === frame.seconds && pressure === frame.pressure && phase === frame.phase &&
-          gust === activeWind && engaged === frame.engaged && job === frame.job) return false;
+          gust === activeWind && engaged === frame.engaged && job === frame.job && quotes === frame.quotes) return false;
       const pose = cycle(frame, this.level, activeWind);
       for (const step of actions) step(pose);
       last = initialise ? -1 : frame.seconds;
@@ -99,6 +100,7 @@ export class MotionPlan<P extends { time: number; engaged: number }> {
       phase = frame.phase;
       engaged = frame.engaged;
       job = frame.job;
+      quotes = frame.quotes;
       pressure = frame.pressure;
       gust = activeWind;
       return true;

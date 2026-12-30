@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
@@ -153,6 +154,7 @@ import { HELP_TOPICS, Passage, PassageLink } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
 import { generatorTools } from '../i18n/generatorTools';
+import { TradeStations } from './TradeStations';
 import { factoryTools } from '../i18n/factoryTools';
 import { serviceTools } from '../i18n/serviceTools';
 import { productionTools } from '../i18n/productionTools';
@@ -641,6 +643,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
         <h4>{(['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop'] as const).map(key => titleTerm(lang, key)).join(' · ')}</h4>
         {factoryTools[lang].guide.map(text => <p key={text}>{text}</p>)}
       </section>
+      <TradeStations lang={lang} />
       <BurnRule lang={lang} />
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (

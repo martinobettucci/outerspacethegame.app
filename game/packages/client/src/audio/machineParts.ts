@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -20,6 +21,8 @@ import {
 } from '../scenes/three/machinery/sectionBearings';
 import { channelZ, mainZ } from '../scenes/three/architecture/waterParts';
 import { rounds, walk } from '../scenes/three/architecture/waterShift';
+import { isTradeSite } from '../tradeSites';
+import { tradeVoices } from './tradeVoices';
 import { factoryVoices } from './factoryVoices';
 import type { Contact } from './machineContacts';
 import type { Emission } from './listeningDesk';
@@ -217,7 +220,8 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
       if (b.recipe === GENERIC_MINE.recipe) separator();
       else if (/^extract:(hydrogen|oxygen|deuterium)$/.test(b.recipe ?? '')) well();
       else pit();
-    } else factoryVoices(b, frame, time, camera.inspect, { loop, run, strike });
+    } else if (isTradeSite(b.key)) tradeVoices(b, time, camera.inspect, { loop, run, strike });
+    else factoryVoices(b, frame, time, camera.inspect, { loop, run, strike });
   }
   return { sources, contacts };
 }

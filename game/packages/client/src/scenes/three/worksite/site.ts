@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
@@ -12,6 +13,9 @@
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { ARTIFICIAL_LAND, GENERIC_MINE, landPlots, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { tradeMachines } from '../../../i18n/tradeTools';
+import { tradeMechanisms } from '../../../tradeSites';
+import { unattended } from '../architecture/tradeCrew';
 import { factoryTools } from '../../../i18n/factoryTools';
 import { serviceTools } from '../../../i18n/serviceTools';
 import { productionTools } from '../../../i18n/productionTools';
@@ -46,10 +50,8 @@ export const mechanismLabels = {
   waterStation: [waterPlant.en.machine, waterPlant.fr.machine],
   sunRack: ['Solar collectors', 'Capteurs solaires'],
   ...powerMachines,
-  medTransfer: ['Medical transfer', 'Transfert médical'],
-  vacuumBench: ['Vacuum chamber', 'Chambre à vide'],
+  ...tradeMachines,
   yardTrolley: ['Gantry crane', 'Pont roulant'],
-  customsArch: ['Customs barrier', 'Portique douanier'],
   trainingRing: ['Flight trainer', 'Simulateur de vol'],
   civicLift: ['Passenger lift', 'Ascenseur'],
   probeDispatch: ['Probe cradle', 'Berceau de sonde'],
@@ -64,19 +66,16 @@ export const mechanisms = {
   obs_station: 'microwaveField',
   farm: 'glassOrchard',
   spaceport: 'groundHandler',
-  clinic: 'medTransfer',
+  ...tradeMechanisms,
   waterworks: 'waterStation',
   refinery: 'crystalStills',
   depot: 'supplySilo',
   shipyard: 'yardTrolley',
-  market: 'customsArch',
   diplomatic_district: 'microwaveField',
   mine: 'pitHoist',
   crystal_extractor: 'gemBench',
   warehouse: 'itemStation',
   probe_pad: 'probeDispatch',
-  research_center: 'vacuumBench',
-  lab: 'vacuumBench',
   terraformer: 'coolingIntake',
   military_district: 'trainingRing',
   workshop: 'repairBay',
@@ -87,7 +86,6 @@ export const mechanisms = {
   telescope: 'sweepArray',
   solar_field: 'sunTracker',
   wind_turbine: 'windRotor',
-  commerce_district: 'customsArch',
   stargate_yard: 'yardTrolley',
   artificial_planet_yard: 'sunRack',
   artificial_land: 'landStation',
@@ -114,6 +112,7 @@ export interface SiteReading {
   /** Why a workshop holds nothing. */
   idle?: ShopStop | null;
   staffed: boolean;
+  unattended?: boolean;
   frozenAt: number | null;
   scale: number;
 }
@@ -154,6 +153,7 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     load: b.key === ARTIFICIAL_LAND ? landLoad(b, world) : productionMotion(b, activity.load),
     ...(b.key === 'workshop' ? { idle: shopStop(b.id, world) } : {}),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
+    ...(unattended(b, world.shift) ? { unattended: true } : {}),
     staffed: world.population > 0 && frozenAt === null,
     frozenAt,
     scale,

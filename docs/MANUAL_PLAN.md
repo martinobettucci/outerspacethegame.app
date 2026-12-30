@@ -1737,3 +1737,9 @@ way, what a dark place means and which object opens which control.
 The number of couches, the level that opens the benches and the days that a full
 stock holds are read from `@atg/shared`. The passage lists no article and no level that the reader has not
 met, and gives no share of what comes back: the panel says it.
+
+## 10.198 — Read the five workstations (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+On the building models page, list the same names as the Parts key by stage, including the three pairs of medicine fittings. Give the common desk and floor once. Explain how the medicine line changes its pack with the recipe, why study samples help with local costs, why the clinic can work with an empty medicine store, when the market can offer reserves and sealed bids and how the commerce district changes a daily limit. Give the meaning of the three positions of a market light. Separate equipment from evidence of a sale or a patient. Read the study discount, the auction threshold and the daily limit bonus from the shared rules. Keep the names and sentences in the language files.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -11,6 +12,7 @@
 import { ARTIFICIAL_LAND, BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
+import { isTradeService } from '../../tradeSites';
 import { isStore } from './architecture/stockReadings';
 import { workshopJob, type ShopWorld } from './architecture/workshopJob';
 import { driveDemand, hasDrive, unit } from './architecture/buildingDrive';
@@ -54,12 +56,12 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
     return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
   }
   // A paid job keeps its clock but cannot power an empty production line.
-  if (b.limiting === 'no_team') return { use: 'industry', load: 0 };
+  if (b.limiting === 'no_team' && !isTradeService(b.key)) return { use: 'industry', load: 0 };
   const driven = driveDemand(b, staffing, planet.population > 0,
     planet.population / Math.max(1, planet.popCap), planet.shift,
     b.key === 'workshop' ? workshopJob(b.id, planet) : undefined);
   if (b.key === 'residential') return { use: 'residential', load: driven ?? 0 };
-  if (isStore(b.key)) return { use: 'service', load: driven ?? 0 };
+  if (isStore(b.key) || isTradeService(b.key)) return { use: 'service', load: driven ?? 0 };
   if (driven !== undefined) return { use: 'industry', load: driven };
   if (isGenerator(b.key)) {
     const current = planet.power?.sites.find(site => site.buildingId === b.id);

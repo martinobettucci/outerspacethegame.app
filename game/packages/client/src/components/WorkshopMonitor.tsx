@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -58,6 +59,9 @@ import './WorkshopMonitor.css';
 import { isStore } from '../scenes/three/architecture/stockReadings';
 import { useAudio } from '../audio/useAudio';
 import type { ListeningDesk } from '../audio/listeningDesk';
+import { tradeTools } from '../i18n/tradeTools';
+import { isTradeSite, medicine } from '../tradeSites';
+import { unattended } from '../scenes/three/architecture/tradeCrew';
 import { factoryTools } from '../i18n/factoryTools';
 import { crewWords } from '../i18n/construction';
 import { routeValue } from '../i18n/issuedNames';
@@ -90,6 +94,8 @@ function status({ lang, site, reason }: Feed, now: number, duty: number) {
   if (stop) return powerLabels[lang].reasons[stop];
   if (duty > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
+  if (site.unattended || unattended(b)) return tradeTools[lang].noHands;
+  if (b.key === 'lab' && !medicine(b.recipe)) return tradeTools[lang].noRecipe;
   // A thin crew only slows the work: an empty fixture has a reason of its own.
   const thin = b.limiting === 'understaffed' && b.workforce > 0 && b.runPct > 0;
   if (b.limiting && b.limiting !== 'ok' && reason && !(site.idle && thin)) return reason;
@@ -261,7 +267,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
             </h2>
           </div>
           <div className="work-duty" data-on={duty > 0}>
-            <strong>
+            <strong aria-live={isTradeSite(b.key) ? 'polite' : undefined}>
               <i />
               {state}
             </strong>

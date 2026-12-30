@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import { Mesh, type Object3D, type Raycaster } from 'three';
 import { isFood } from '@atg/shared';
+import { tradePart } from '../../../i18n/tradeTools';
 import { factoryPart } from '../../../i18n/factoryTools';
 import { generatorPart } from '../../../i18n/generatorTools';
 import { servicePart } from '../../../i18n/serviceTools';
@@ -19,6 +21,7 @@ function faceName(root: Object3D, ray: Raycaster) {
   if (!hit || !(hit.object instanceof Mesh) || hit.faceIndex == null) return;
   const vertex = hit.faceIndex * 3;
   const part = partsOf(hit.object).find(p => vertex >= p.first && vertex < p.first + p.count);
+  if (part?.name === 'foundation' && hit.object.parent?.userData.deckPart) return hit.object.parent.userData.deckPart as string;
   return part?.name;
 }
 
@@ -31,7 +34,7 @@ export function machinePartAt(root: Object3D, ray: Raycaster): MachinePart | und
   // A line of matter carries the name of its machine and its own number.
   const line = id?.replace(/-\d+$/, '');
   if (line && factoryPart(line)) return line;
-  if (id && (servicePart(id) || generatorPart(id))) return id;
+  if (id && (tradePart(id) || servicePart(id) || generatorPart(id))) return id;
   if (id === 'crop') return food;
   if (id === 'bins' && next?.startsWith('stream')) return 'outlet';
   if (id && id !== 'guide' && Array.isArray(productionTools.en[id as ProductionPart])) return id as ProductionPart;
