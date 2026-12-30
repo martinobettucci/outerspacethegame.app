@@ -33,6 +33,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 55, 90 min prévues |
 | `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/qw-sun-facts-u/MISSION.md` | `qw-sun-facts` (O1.59, lecture : champ solaire, éolienne, sol artificiel) ; 30 min prévues, 0 $, sans essai | lancée le 30/12 à 00 h 54 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; refusée par DeepSeek à 0 h 57 (limite) | `.tmp/claude/farm-preview-u/MISSION.md` | `farm-preview` (O5.47, la prévision d’une ferme à court de soufre) ; défaut signalé par le responsable ; base 28e71d05 ; 45 min prévues, 0 $ | prête, part dès la publication de `training-words`, avant `clinic-room` |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; DeepSeek à sa limite, Gemini au quota | `.tmp/claude/good-sources-u/MISSION.md` | `good-sources` (O1.121, où trouver une ressource, depuis la fenêtre du stock) ; demande du responsable ; 70 min prévues, 0 $ | prête, part après `farm-preview` et avant `clinic-room` |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

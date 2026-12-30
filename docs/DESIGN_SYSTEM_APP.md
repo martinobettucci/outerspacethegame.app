@@ -4650,3 +4650,26 @@ The forecast of a production setting (§14.140) never disappears and never freez
 - Every crew and every pace can be applied. The engine slows or stops the building by itself and starts it again when the good arrives.
 
 The rule is the one of the server, run on the same world with the missing good and the room supplied for this building only. It applies to every industry, the farm and its lines included.
+
+### 14.217 Where a good comes from (O1.121)
+
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/MANUAL_PLAN.md §10.195 -->
+
+Owner request: starting from the good they need, the player finds with ease what gives it. The key exists in the stock inspection window only, like « Can be spent » (§14.199), and shares its board, its tiles, its keyboard and its way of arriving.
+
+**Two keys on one row**: « Where to get it » / « Où en trouver », then « Can be spent ». Each bears its count. The row wraps on a phone.
+
+**The board**, in this order; an empty group is absent:
+
+1. **Produce here**: the buildings of this world that make the good or can be retooled to it. The figure is what a day gives at the full pace of the level, with « /day ». For a mine or an extractor it is what this seam gives. A press opens the panel at its pace or its recipe.
+2. **Build**: the buildings that can be placed now and make it. A press takes the card in the hand. A mine or an extractor stands here only when this world has the seam.
+3. **On a ship**: the accessories that make it in a hold. One tile by accessory, at its nearest step: fitted on a ship here (its hold), in store (fit it), otherwise made here (its workshop). Accessories that fill the tank or mend the hull give no good, so they are absent.
+4. **Recover**: what gives the good back: a hold docked here that carries it, accessories in store and Forged that can be taken apart, and wrecks for the space junk. The figure is what comes back.
+5. **Trade**: the market, the exchange and open offers that give it.
+6. **Not open yet**: the buildings and accessories that would make it, whose technology, level, plan or government is missing. The tile is dimmed, with a lock, and says in two or three words what is missing. A press opens the technology file, or the panel of the building whose level is too low.
+
+A source stands once, in the first group that fits. The tile of a source that lacks a good to start stays listed: an order is warned, never refused. A press orders nothing.
+
+**Why locked sources are listed**, when a locked use is not: the uses answer « what can I do with this now », the sources answer « how do I get there ». The technology chart already shows each of these names, so nothing hidden is revealed.
+
+With no source at all the row reads « No known source. » / « Aucune source connue. ». The list comes from the recipes, the conversions of the hold and the refund rules themselves; a new recipe appears without a list to maintain.

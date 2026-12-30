@@ -1718,3 +1718,9 @@ The chapter on governance already says that a small world has no seat. Add, if m
 <!-- @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 -->
 
 The passage on the forecast of a team (§10.123) adds: when a good is missing or the store is full, « At this setting » gives what the crew and the pace would make once supplied; any setting can be applied, and the building slows or stops by itself, then starts again. It names no resource the screen does not already show.
+
+## 10.195 — Where a good comes from (O1.121)
+
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM_APP.md §14.217 -->
+
+In the passage on the stock window, beside « Can be spent » (§10.177), in both languages: the key « Where to get it », its groups under the names on the screen, that a tile with a lock says what is missing and opens its file, that a press goes to the place and orders nothing. It names no good, building or accessory.
