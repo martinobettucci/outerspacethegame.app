@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -65,6 +66,8 @@ export async function seedClearing(pool: pg.Pool) {
     console.info('Inward passage', outbound.distancePc, outbound.fuelBurned);
   }
   await host.tick(due);
+  // The visitors have landed: the story only waits from here (O6.95).
+  host.arrived?.();
   await host.tick(Date.now());
   for (const pilot of [host, ...pilots]) {
     const desk = await bourseDesk(pool, pilot.playerId);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
@@ -31,7 +32,7 @@ import { lostGateWorld } from './lostGateWorld.js';
 import { buildStargate } from '../services/stargates.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
-import { awaitQuay, beginLocalCareer, crewService, Settlement, gatePlayer } from './proofIndustry.js';
+import { awaitQuay, beginLocalCareer, crewService, keepTown, Settlement, gatePlayer } from './proofIndustry.js';
 import { retoolBuilding, unlockNode } from '../services/planets.js';
 import {
   buildShip,morphShield,warehouseShip,retrieveShip,
@@ -49,6 +50,41 @@ import { visibleBodies } from '../services/world.js';
 
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
+
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196
+ * The histories whose long foundry feeds a larger town: the home link, and
+ * those that pay more than it from the same home. */
+const moreThanLink = (stage: string) => ['founders', 'freight', 'lost'].includes(stage);
+const longFoundry = (mobile: boolean, stage: string) => !mobile && (stage === 'link' || moreThanLink(stage));
+
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196
+ * The town a gate history keeps. A convoy needs residents left for its colony.
+ * The carrier and the home link keep a larger one: homes closed early leave the
+ * foundry with a town that only ages. The histories that pay more than the home
+ * link keep the largest. */
+export function gateTown(mobile: boolean, stage: string) {
+  if (stage === 'supply') return { low: 480, high: 720 };
+  if (moreThanLink(stage)) return { low: 720, high: 1050 };
+  return mobile || longFoundry(mobile, stage) ? { low: 500, high: 800 } : { low: 375, high: 642 };
+}
+
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196
+ * That larger town eats a larger harvest. */
+const moreMeals = (mobile: boolean, stage: string) => longFoundry(mobile, stage) ? 65 : 0;
+
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196
+ * Carbon stored before the carbon mine closes: the fields of the second
+ * harvest, the home opened for it, and for a larger town one more that its
+ * mayor may open late. */
+export function gateCarbon(mobile: boolean, stage: string) {
+  const more = moreMeals(mobile, stage);
+  return 265 + more + (more ? 2 : 1) * BUILDINGS.residential.placementCost.carbon!;
+}
+
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196
+ * Game days kept for the second settlement. The lost gate also builds its link
+ * and sends its collector to the old sun. */
+export const gateVoyageDays = (stage: string) => stage === 'lost' ? 18 : 12;
 
 export async function seedGate(pool: pg.Pool, mobile = false, radio = false, stage = 'link') {
   const decks = mobile && !radio && stage === 'decks';
@@ -156,7 +192,9 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     // Build the first train of cells. Store silicon for the next growing
     // season before the glassworks and their mines yield the terrain.
     const book = BUILDINGS.stargate_yard;
-    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio ? 325 : 252, fuel_cells: 505, uranium: 150 });
+    // The extra tonnes of meals, with the carbon and silicon their fields spend.
+    const more = moreMeals(mobile, stage);
+    await story.produce({ ore: 120, crystal_temperate: 210, silicon: (radio ? 325 : 252) + more, fuel_cells: 505, uranium: 150 });
     await story.mark('fuel-cell reserve');
     await story.close(
       (b) =>
@@ -170,7 +208,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       ['mine', 1, 'extract:hydrogen'],
       ['mine', 1, 'extract:carbon'],
     );
-    await story.produce({ ore: 100, carbon: 265, oxygen: 90, hydrogen: 172 });
+    await story.produce({ ore: 100, carbon: gateCarbon(mobile, stage), oxygen: 90, hydrogen: 172 });
     await story.close((b) => b.recipe === 'extract:carbon');
     await story.build(['waterworks', 1, 'water']);
     await story.produce({ ore: 90, water: 312 });
@@ -178,7 +216,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     await story.produce({ ore: 80, oxygen: 198, hydrogen: 85 });
     await story.close((b) => b.recipe === 'extract:oxygen');
     await story.build(['farm', 1, 'food_3'], ['residential']);
-    await story.produce({ water: 105, food_3: 265 });
+    await story.produce({ water: 105, food_3: 265 + more });
     await story.mark('second harvest');
     await story.close((b) => b.key === 'farm' || b.key === 'residential');
     await story.build(['mine', 1, 'extract:oxygen']);
@@ -195,13 +233,8 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     // The convoy also pays a large berth, a warehouse and a large hauler within
     // the same history. Its mayor keeps a larger town, so that the foundry stays
     // staffed beside the depots (O5.23) and residents remain for the colony.
-    const town = convoy ? { low: 480, high: 720 } : { low: 375, high: 642 };
-    const shiftHousing = async () => {
-      const world = await story.world;
-      const housed = world.buildings.some((b) => b.key === 'residential');
-      if (housed && world.population > town.high) await story.close((b) => b.key === 'residential');
-      if (!housed && world.population < town.low) await story.build(['residential']);
-    };
+    const town = gateTown(mobile, stage);
+    const shiftHousing = keepTown(story, () => town);
     const heavy = async (target: number) => {
       let shift = 0;
       while (((await story.world).stock.steel_h?.amount ?? 0) + 1e-8 < target) {
@@ -215,7 +248,22 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     };
     if (mobile) {
       // Use the original crewed shuttle. Two large complements would
-      // exceed the real ten-pod limit in this history.
+      // exceed the real ten-pod limit in this history. The crew is hired before
+      // the heavy foundry: full depots take the hands the ore mine needs, and the
+      // same pods cost twice the days afterwards.
+      for (let i = 0; i < MIN_CREW.l; i++) {
+        const price = (await podPricing(pool)).prices.ore;
+        if (!Number.isFinite(price)) throw Error('No price for native ore.');
+        // Hiring lasts long enough to empty a world without homes.
+        await story.produce({ ore: Math.ceil(price) + 60 }, [], shiftHousing);
+        const hired = await openPod(
+          pool,
+          playerId,
+          { planetId: bodyId, resource: 'ore' },
+          { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
+        );
+        console.log(JSON.stringify({ index: i, day: +story.age.toFixed(1), expense: hired.paid, role: hired.npc.role }));
+      }
       await heavy(435);
       await story.mark('naval reserve');
       const mines = (await story.world).buildings
@@ -224,24 +272,10 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       await story.close((b) => mines.some((m) => m.id === b.id));
       await story.build(['spaceport'], ['mine', 1, 'extract:oxygen']);
       await story.settleLine();
-      await story.produce({ ore: 110, oxygen: 138 });
+      await story.produce({ ore: 110, oxygen: 138 }, [], shiftHousing);
       const transport = (await fleet(pool, playerId, host.nowMs)).find((s) => s.hullCategory === 'cargo');
       if (!transport) throw Error('Missing starting shuttle.');
-      for (let i = 0; i < MIN_CREW.l; i++) {
-        // Hiring lasts long enough to empty a world without homes.
-        if ((await story.world).population < town.low) await shiftHousing();
-        const price = (await podPricing(pool)).prices.ore;
-        if (!Number.isFinite(price)) throw Error('No price for native ore.');
-        await story.produce({ ore: Math.ceil(price) + 60 });
-        const hired = await openPod(
-          pool,
-          playerId,
-          { planetId: bodyId, resource: 'ore' },
-          { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
-        );
-        console.log(JSON.stringify({ index: i, expense: hired.paid, role: hired.npc.role }));
-      }
-      await story.produce({ ore: 180 });
+      await story.produce({ ore: 180 }, [], shiftHousing);
       await story.mark('supply crew ready');
       if(radio){
         // A small freighter sheds its radio chemistry when stripping
@@ -274,7 +308,10 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
         await provisionShip(pool,playerId,id,story.opts)
         await story.mark('Longshore radio crewed')
       }
+      host.arrived?.();
       while (host.nowMs < end) {
+        // The radio history has no carbon left to open a home at this late hour.
+        if (!radio) await shiftHousing();
         const world = await story.world;
         await story.run(world, {}, 1);
         await story.pass(Math.min(days(3), end - host.nowMs));
@@ -469,12 +506,14 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
 
     // Leave only the travel and establishment interval for the second
     // settlement. The parent world must survive the entire dated history.
-    while (end - host.nowMs > days(12)) {
+    const voyage = days(gateVoyageDays(stage));
+    host.arrived?.(voyage);
+    while (end - host.nowMs > voyage) {
       await shiftHousing();
       const state = await story.world;
       if (Object.keys(state.clockDeadlines).length) throw Error('Life support during refitting.');
       await story.run(state, {}, 1);
-      await story.pass(Math.min(days(4), end - host.nowMs - days(12)));
+      await story.pass(Math.min(days(4), end - host.nowMs - voyage));
     }
     if (!(await story.world).buildings.some((b) => b.key === 'residential'))
       await story.build(['residential']);

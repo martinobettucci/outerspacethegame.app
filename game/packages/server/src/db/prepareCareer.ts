@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @verifies docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
@@ -61,6 +62,7 @@ import { config, refuseDeployedAccounts } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { careers, seedIndustry } from './proofIndustry.js';
+import { careerMargins } from './careerMargin.js';
 
 // Every demonstration module is reached through this program: none creates an account on a deployment.
 refuseDeployedAccounts('prepareCareer');
@@ -224,6 +226,9 @@ try {
     );
     await seed(pool);
   }
+  // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196. The days left in each
+  // window, so a story that drifts is seen before it stops.
+  for (const margin of careerMargins()) console.info(JSON.stringify({ stage: 'margin', ...margin }));
   console.info(JSON.stringify({ career, prepared: true }));
 } finally {
   await pool.end();

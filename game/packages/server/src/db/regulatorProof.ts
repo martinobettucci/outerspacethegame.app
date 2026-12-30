@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/OVERHAUL.md §O6.1 | docs/DAT.md §14.108 */
 /**
  * One ordinary history whose fuel cells outgrow its people while a world is
@@ -47,6 +48,7 @@ export async function seedRegulator(pool: pg.Pool): Promise<void> {
   await resolveCharter(pool, host.playerId, reviewedDocket(docket), 'confirm', sale);
   await work.produce({ fuel_cells: CELLS_AFTER });
   await work.mark('second stock of cells');
+  host.arrived?.();
   await hold(end);
 
   const client = await pool.connect();

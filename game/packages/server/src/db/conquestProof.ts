@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -168,12 +169,14 @@ async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number, ground:
   await carry(spare, 'unload', 'ore', 3);
   // Housing opens and closes during the harvest. Set the goal before its first class.
   if (ground) await orderTrades(pool,host.playerId,colony.bodyId,groundSchool.rysh,host.nowMs);
-  await harvestRysh(story);
+  // The visit must fall inside the window: the second world is pushed harder.
+  await harvestRysh(story, true);
   await campaign(story, { ore: 95, steel_l: 40 });
   await story.build(['warehouse']);
   await warehouseShip(pool, host.playerId, spare, at(host));
   await story.mark('reserve in store');
   // Live on until the visit. The colony feeds itself, shift after shift.
+  host.arrived?.();
   while (end - host.nowMs > days(10)) {
     await campaign(story, {});
     await story.pass(Math.min(days(3), end - host.nowMs));
@@ -196,15 +199,21 @@ async function armBattalion(
   const host: IndustryHost = {
     ...guest, bodyId: guest.spawn.starterPlanetId, registeredAtMs: clock.nowMs,
     get nowMs() { return clock.nowMs; }, tick,
+    // This story closes its own economy the length of the campaign before the end.
+    arrived: (fixedMs = 0) => clock.arrived?.(fixedMs + days(CAMPAIGN_DAYS), host.registeredAtMs),
     detail: () => planetDetail(pool, guest.playerId, guest.spawn.starterPlanetId, clock.nowMs),
   };
   const story = new Settlement(pool, host, 'combat', end - days(CAMPAIGN_DAYS), 'Velix',
     raised(careers.combat.facilities, desk ? {...MEDIUM_BERTH,telescope:3} : MEDIUM_BERTH),
     desk ? groundDeskCourse.harvest : {});
+  // The desk's list is long: its depots are not crewed for all of it (O6.95).
+  if (desk) story.aheadT = 150;
   await story.mark('registered');
   await story.start();
+  // The desk asks for much more: its ore mine and its foundry are raised (O6.95).
+  if (desk) await story.raiseOreMine();
   // Set aside the extra silicon and carbon before closing the mines.
-  await story.finance(desk ? groundDeskCourse.reserve : ground ? groundReserve : {});
+  await story.finance(desk ? groundDeskCourse.reserve : ground ? groundReserve : {}, undefined, desk);
   await story.present();
   await warehouseShip(pool, host.playerId, guest.spawn.cargoShipId, at(host));
   if (ground) {
@@ -394,6 +403,7 @@ async function seedCouncil(pool: pg.Pool, posts: boolean) {
   await story.close((site) => site.recipe === 'extract:aluminium');
   say({ opened, engineers: await engineers(), age: Math.round(story.age) });
   // Stop the shifts early enough for the demolitions that close the history.
+  host.arrived?.(days(30));
   while (end - host.nowMs > days(30)) {
     await campaign(story, { ore: 150 });
     await story.pass(Math.min(days(3), end - host.nowMs));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
@@ -275,15 +276,23 @@ async function develop(s: Settlement, standing: boolean) {
 }
 
 /** From a single mine to a colony that feeds itself. The farm comes first: the
- * meals brought from home do not last until the whole industry stands. */
-export async function harvestRysh(s: Settlement) {
-  await s.produce({ ore: 32 });
+ * meals brought from home do not last until the whole industry stands.
+ *
+ * @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196. A story with a short
+ * window doubles the silicon on traces and raises the hydrogen well at once:
+ * the fields and the waterworks would otherwise wait for them. It also keeps
+ * its two depots at the second level. */
+export async function harvestRysh(s: Settlement, short = false) {
+  const { placementCost, levelUpCost } = BUILDINGS.mine;
+  await s.produce({ ore: short ? 32 + placementCost.ore! + levelUpCost[0]!.ore! : 32 });
   await s.build(
     ['mine', 1, 'extract:carbon'],
     ['mine', 1, 'extract:hydrogen'],
     ['mine', 1, 'extract:oxygen'],
     ['mine', 1, 'extract:silicon'],
+    ...(short ? [['mine', 1, 'extract:silicon'] as ['mine', number, string]] : []),
   );
+  if (short) await s.upgrade((b) => b.recipe === 'extract:hydrogen');
   // The research and the plot of the two food works.
   await s.produce({ ore: 23, hydrogen: 16, carbon: 23 });
   await s.build(['waterworks', 1, 'water'], ['farm', 1, 'food_3']);
@@ -315,14 +324,18 @@ export async function harvestRysh(s: Settlement) {
   await s.mark('food security');
   // The next two upgrades and the housing are paid in carbon as well.
   await s.produce({ carbon: 20 });
-  await s.upgrade((b) => b.recipe === 'extract:hydrogen' || b.recipe === 'extract:ore');
+  await s.upgrade((b) => (b.recipe === 'extract:hydrogen' && b.level === 1) || b.recipe === 'extract:ore');
   await s.build(['residential'], ['mine', 1, 'extract:silicon']);
   await s.produce({ ore: 115, water: 70, steel_l: 60 });
   await s.build(['depot'], ['depot']);
   await s.close((b) => b.key === 'residential');
   await s.upgrade((b) => b.key === 'depot');
-  await s.produce({ ore: 212, steel_l: 108 });
-  await s.upgrade((b) => b.key === 'depot');
+  // The third level of the depots takes a long bill of ore and steel. A short
+  // window stops at the second, which already holds its reserve.
+  if (!short) {
+    await s.produce({ ore: 212, steel_l: 108 });
+    await s.upgrade((b) => b.key === 'depot');
+  }
   await s.mark('capacity expanded');
   await s.mark('first self sustained harvest');
 }
@@ -545,7 +558,7 @@ async function train(s: Settlement, standing: boolean) {
   await provision(s, standing);
 }
 
-async function provision(s: Settlement, standing: boolean) {
+export async function provision(s: Settlement, standing: boolean) {
   const objective = {
     ore: 125,
     carbon: 95,
@@ -560,6 +573,8 @@ async function provision(s: Settlement, standing: boolean) {
   };
   await campaign(s, objective, 400);
   await s.mark('departure reserves');
+  // Nothing is left to gather: the story only waits for the opening (O6.95).
+  s.host.arrived?.();
   if (s.end - s.host.nowMs < days(6)) throw Error('Not enough time to prepare test residents');
   // Maintain a working world until the date of the opening. The age rule
   // remains independent of the sector clock. All orders use normal services.

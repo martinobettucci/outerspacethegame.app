@@ -4924,3 +4924,71 @@ the player row), the ownership of the world and the store are checked by
 payment in fuel, hover trade, inventory and table of the Exchange) read the
 snapshot directly and are unchanged.
 
+## 14.196 — Prepared careers arrive (O6.95)
+
+<!-- @spec docs/BACKLOG.md#O6-95 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 -->
+
+**What a prepared career is.** `db/prepareCareer.ts` builds a played world
+through the services of the game, inside a window of past days that ends at the
+present. Production, births and demolitions follow the rules of a player. The
+absolute date of the window moves with the hour of the preparation, so the
+seasons, and therefore the harvests, differ from one run to the next: a career
+needs time to spare, never an exact day.
+
+**The shift plan** (`industryShifts`, `db/proofIndustry.ts`).
+
+- A mine on traces (no deposit) gives its flat rate with one hand, nothing with
+  none, and no more with a full team. Each running mine of traces takes one hand
+  before anything else; a stopped one takes none.
+- A long production calls the story back before every shift, so a mayor opens or
+  closes the homes while the goods come.
+- The last works of a career place their lines stopped (run 0 %): the reserve is
+  already bought, and a waterworks that runs while the other sites rise spends
+  its hydrogen and oxygen.
+
+**Room in the stores.** Above 70 % of the capacity the stores brake every line,
+and full depots take the hands the mines need. The civil career holds its heavy
+steel, cells and crystal together on twelve tiles: it keeps only the food, water
+and carbon that carry the town to the end. The carrier hires its crew before its
+heavy foundry, while the stores are light.
+
+**The town.** `keepTown` is the mayor of a long story: homes close above the high
+size and open again below the low one. A town left without homes only ages, and
+its foundry slows; the carrier and the home link keep 500 to 800 residents
+(`gateTown`). `gate founders`, `freight` and `lost` pay more than the home link
+from the same home and keep 720 to 1050; with the home link they harvest 65 t
+more meals. `gate lost` also keeps 18 days, not 12, for its last voyage
+(`gateVoyageDays`): the landing, the link and the collector at the old sun did
+not always fit in twelve. The radio history of `nox radio` is a carrier one; its last wait
+opens no home, for no carbon is left to pay it. A gate history stores, with the
+carbon of its second harvest, the carbon of the home opened for it
+(`gateCarbon`): the leftover of earlier stocks varies from one run to the next.
+The commerce career with its great rooms keeps 370 to 575 while its works are
+financed (`town` of its captain): its third levels take long, and a town past a
+thousand eats the meals before the opening.
+
+**A long list of goods.** The ground desk asks for much more than the other
+ground careers. It raises its ore mine to the third level before its foundry,
+and its foundry to the second once the uranium is mined (`raiseOreMine`,
+`raiseFoundry`). Its depots are crewed for the stores and the next 150 t only
+(`aheadT` of its story): crewing them for the whole list takes the hands of the
+ore mine. One extractor works each deposit and no plot is left for a fourth
+depot.
+
+**A short window.** The occupation doubles the silicon on traces of Rysh and
+raises its hydrogen well at once (`harvestRysh(story, true)`): the fields and
+the waterworks would otherwise wait for them, far below the works. It stops the
+two depots of Rysh at their second level: the third takes about forty days of ore
+and steel, and the reserve of the visit, some 400 T, sits far below the second.
+
+**The margin line.** At the end, the preparation prints one line per window:
+`{"stage":"margin","career":…,"windowDays":…,"readyDay":…,"fixedDays":…,"daysLeft":…,"margin":"… %"}`.
+`readyDay` is the day from which the story only waits (`host.arrived()`, or a
+written jump to the end of the window or past it). `fixedDays` are the written steps that
+still follow that wait. `daysLeft` is the time the story may slip before it
+stops; `margin` is that time over the window. A story that joins a career later
+is measured over its own window, from the day it joins; the line shows the
+tightest story. A margin under 10 % marks a story close to its window. A written
+date inside a story, before its last steps, counts as time used. A new holding
+loop calls `arrived` (`db/careerMargin.ts`).
+

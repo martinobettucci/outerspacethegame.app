@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6 | docs/CIVIL_ENGINEERING.md §3 */
@@ -13,7 +14,7 @@ import {
   type ResourceBundle,
 } from '@atg/shared';
 import { config } from '../config.js';
-import { beginLocalCareer, crewService, Settlement } from './proofIndustry.js';
+import { beginLocalCareer, crewService, keepTown, Settlement } from './proofIndustry.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { deliverResearch, retoolBuilding, unlockNode } from '../services/planets.js';
 import { fabricateGear } from '../services/gear.js';
@@ -48,24 +49,17 @@ export async function seedCivil(pool: pg.Pool) {
   // The heavy foundry asks for more hands than the works before it: the mayor
   // then keeps a larger town, within what its stores feed.
   let town = { low: 300, high: 552 };
-  const housing = async () => {
-    const { low, high } = town;
-    const w = await story.world;
-    const housed = w.buildings.some((b) => b.key === 'residential');
-    if (housed && w.population > high) await story.close((b) => b.key === 'residential');
-    if (!housed && w.population < low) await story.build(['residential']);
-  };
+  const housing = keepTown(story, () => town);
   // Produce in shifts, keeping enough residents to reach the next cohort.
   const stockpile = async (resource: keyof ResourceBundle, target: number, step = 86) => {
     for (let j = 0; j < 90; j++) {
       const present = Math.floor((await stock())[resource]?.amount ?? 0);
       if (present >= target) return;
-      await housing();
       await story.produce({
         ...(resource === 'food_3' ? { carbon: 35 } : {}),
         [resource]: Math.min(target, present + step),
         ore: 48,
-      });
+      }, [], housing);
       if (j % 8 === 7) await story.mark('making ' + resource);
     }
     throw Error('Could not stock ' + resource);
@@ -133,12 +127,14 @@ export async function seedCivil(pool: pg.Pool) {
       await stockpile('hydrogen', 165);
       await story.close((b) => b.recipe === 'extract:oxygen');
       await story.build(['farm', 1, 'food_3']);
-      await stockpile('food_3', i ? 414 : 238);
+      await stockpile('food_3', i ? 330 : 238);
       await story.close((b) => b.key === 'farm');
       await story.build(['mine', 1, 'extract:oxygen']);
     }
-    await stockpile('water', 404);
-    await story.produce({ ore: 214, carbon: 159 });
+    // Food and water only carry the town to the end; what is not needed for that
+    // takes the room of the heavy steel, and a full depot slows the foundry.
+    await stockpile('water', 330);
+    await story.produce({ ore: 214, carbon: 60 }, [], housing);
     await story.mark('stores for the heavy foundry');
     await story.close(
       (b) =>
@@ -168,6 +164,7 @@ export async function seedCivil(pool: pg.Pool) {
     await stockpile('steel_h', (await due()).steel + placement.steel_h! + 2, 46);
     await story.close((b) => b.recipe === 'extract:uranium');
     await story.produce({ ore: 95 });
+    host.arrived?.();
     while (host.nowMs < end) {
       await housing();
       await story.run(await story.world, {}, 1);

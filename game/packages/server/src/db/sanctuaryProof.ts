@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O3-6 | docs/DIPLOMACY.md §§1/3 | docs/EXCHANGE.md §7 | docs/COMBAT.md §1 | docs/GAME_BOOK.md §§11/12/19/23 | docs/DAT.md §14.9 */
@@ -78,7 +79,10 @@ async function hinterland(pool: pg.Pool, host: IndustryHost, end: number) {
       pods++;
       if (!isGovernorGrade(npc.rarity as Rarity)) pilots++;
       else if (npc.role === 'diplomat') diplomat ||= npc.id;
-      if (complete()) console.log(JSON.stringify({ career: 'sanctuary', pods, day: plan.age, pilots }));
+      if (complete()) {
+        console.log(JSON.stringify({ career: 'sanctuary', pods, day: plan.age, pilots }));
+        host.arrived?.(end - lastRecruit);
+      }
     }
   }
 }
@@ -144,6 +148,7 @@ async function receive(pool: pg.Pool, plan: Settlement) {
   await assignDisplay(pool, playerId, { bodyId, kind: 'ship', assetId: sold, warehouseId: site('warehouse') }, host.nowMs);
   await plan.run(await plan.world, {}, 1);
   await plan.mark('governor seated');
+  host.arrived?.(VISIT_DAYS * day);
   while (host.nowMs < arrival) await plan.pass(Math.min(5 * day, arrival - host.nowMs));
 
   // The visitor flies in on its own fuel and pays from its own hold.
