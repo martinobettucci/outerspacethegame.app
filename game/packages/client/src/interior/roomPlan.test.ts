@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -40,7 +41,7 @@ function store(state: Partial<RoomState> = {}, stored = { s: 0, m: 0, l: 0 }, ov
 }
 
 describe('the way in', () => {
-  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor and fuel cell plant, including during an upgrade', () => {
+  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and market, including during an upgrade', () => {
     expect(hasInterior(site('spaceport'))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing', upgradeTo: 3 }))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing' }))).toBe(false);
@@ -61,7 +62,9 @@ describe('the way in', () => {
     expect(hasInterior(site('refinery', { status: 'constructing' }))).toBe(false);
     expect(hasInterior(site('fuelcell_plant', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('fuelcell_plant', { status: 'constructing' }))).toBe(false);
-    expect(hasInterior(site('market'))).toBe(false);
+    expect(hasInterior(site('market', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
+    expect(hasInterior(site('market', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('obs_station'))).toBe(false);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing' }))).toBe(false);
   });

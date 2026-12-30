@@ -1734,7 +1734,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop and clinic, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic and market, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2021,7 +2021,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -4890,3 +4890,81 @@ the floor.
 Check a clinic with little and with much illness, empty shelves, a closed bed and
 damage on 1440, 1152 and a phone held sideways, in both languages, against the table
 above.
+
+### 14.222 · Inside the market (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200
+
+A covered trading hall in pearl, cobalt and brass, warm and busy. Read it from left to
+right, as a crew walks in from the quay.
+
+1. **The way in.** The black portal of the colony, with its ice lamp and its amber jambs,
+   on the round plaza.
+2. **The lectern.** The mint globe with its brass continents, where somebody answers.
+3. **The counters**, one for each slot of the level. A counter is a great pair of brass
+   scales. Behind the cobalt counter a column carries a beam and two pans, under a
+   horseshoe arch and its coloured awning. A lift at the front and one at the back bring
+   the goods to the pans and take them away.
+
+**The goods.** The left pan holds what the slot takes, the right pan what it hands out,
+in the containers of the stock window and at their size. What comes in rises at the front, is
+weighed and goes down at the back. What goes out does the reverse. A slot always does
+both, so the direction of each pan tells what the market buys and what it sells.
+
+**Levels.** One: one counter. Two: a second counter, two glass columns at every counter
+for the pools, and the auction floor with its lectern, its benches and its glass bell.
+Three: a third counter and the panoramic lift under the crescent. Nothing grows, and what
+a level had stays where it was.
+
+**Counters at first sight.** Never by colour alone.
+
+| Counter | What is seen |
+|---|---|
+| Trades today | Goods come, are weighed and go. The more the slot has traded of its limit, the quicker |
+| No trade today | Open and staffed, a good on each pan, still |
+| Free | Shutter down, pans empty, lamp out |
+| Limit reached | Shutter down, the goods still on the pans, two amber lamps |
+| Nothing left to hand out | Open, the right pan bare in a red frame, the other good waits at the front |
+| Pool | The two columns are lit and filled as the two reserves. The goods come and go in turn |
+| Sale at a fixed price | The lot under a small glass bell on the counter, pans empty |
+| Sealed auction | The lot under the great bell of the auction floor, the ring of lamps lit, somebody at the lectern. Its counter keeps an empty bell |
+
+A second auction at the same time keeps its lot at its own counter. A slot has no reserve
+that its owner keeps: that belongs to the sales from orbit, so nothing shows it here.
+
+**What a lot looks like.** An article, a unit or a hull is its own model, reduced only when
+the bell is too small. A world is a globe. A person is a sealed contract, never somebody
+under glass. No price, bid or bidder is drawn, and no sign gives one.
+
+**Customers.** A sample of the crews of the hulls docked on this world, two for a small
+hull and up to four for a large one, as long as there is a place to stand. No hull, no
+customer. The owner reads the people of no visiting crew, so the sample wears the mix of
+this world, and nothing tells from which hull somebody comes.
+
+**The hall at first sight.**
+
+| State | What is seen |
+|---|---|
+| Served | Lights on, the crew at the counters, also on a day without a trade |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, a new arch in its wrapping and a barrier, work lamps |
+| Damage | A split air pipe behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+**Words.** The heading counts the counters in use. One short sentence names the first stop
+of a counter. The figures stay in the panel.
+
+**Selecting.** A free counter or one with a pair opens its slot in the offers, a pool its
+own block, a sale the open sales of this world. A good opens its stock, the duty board the
+number of the crew, the plate the level. The block that holds the control unfolds
+(§14.196). Nothing is ordered by a click on the picture. The keyboard, the list and the
+screen reader have the same objects and names. Under reduced motion the picture stands
+and still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
+the floor.
+
+Check a counter that trades, one that is free, one at its limit and one with nothing left,
+a pool, an auction, a market without a hull on its world and a damaged one, in both
+languages, on a wide screen, a small one and a phone held sideways.

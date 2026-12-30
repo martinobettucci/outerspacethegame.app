@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
@@ -140,7 +141,7 @@ const locale=localeFor(lang);
         {tab === 'announcements' && <Announcements />}
         {tab !== 'census' && tab !== 'recruit' && tab !== 'announcements' && <ExchangeDeck page={tab} onPage={setTab}
           initialPort={view.kind === 'market' ? view.bodyId : undefined}
-          initialSale={view.kind === 'market' && view.tab === 'auctions' ? 'sell' : undefined} />}
+          initialSale={view.kind === 'market' && view.tab === 'auctions' ? view.sale ?? 'sell' : undefined} />}
         {tab === 'recruit' && <RecruitDesk />}
 
         {tab === 'census' && state.kind === 'loading' && (

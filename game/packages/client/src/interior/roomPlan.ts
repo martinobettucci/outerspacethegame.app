@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -37,6 +38,7 @@ import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
 import { clinicFacts, type ClinicFacts } from './clinic';
 import { crystalFacts, type CrystalFacts } from './crystal';
+import { marketFacts, type Counter, type MarketBoard, type MarketFacts } from './market';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
 import { isWell, mineFacts, type MineFacts } from './mine';
@@ -52,10 +54,11 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'fuelcell_plant',
   'workshop',
   'clinic',
+  'market',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn'>>;
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots'>>;
 /** A first construction site has no inside yet. */
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);
@@ -67,13 +70,16 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'banks'
   | 'furnace' | 'burner'
   | 'spires' | 'beams'
-  | 'forged' | 'recycle';
+  | 'forged' | 'recycle'
+  | 'slot' | 'pool';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
   | { open: 'stock'; resource: ResourceId }
   /** The statistics of the world, on its people. */
   | { open: 'people' }
+  /** The sales and auctions of this world. */
+  | { open: 'sales' }
   | { open: 'desk'; desk: Desk; item?: string; vehicle?: string };
 
 export type Content =
@@ -96,7 +102,9 @@ export type Content =
   | { kind: 'couch'; n: number; job: CouchJob | null; going: boolean }
   | { kind: 'workbench'; n: number; item: string | null; going: boolean; more: number }
   /** Where the ill are looked after. Without a count: the picture shows a sample. */
-  | { kind: 'care'; place: CareRoom };
+  | { kind: 'care'; place: CareRoom }
+  /** One slot of a market, under its number in the panel. */
+  | { kind: 'counter'; n: number; of: Counter };
 export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
@@ -124,6 +132,8 @@ export type RoomNote =
   | { say: 'cellsWorks' | 'cellsRefit' | 'cellsRepair' | 'cellsPaused' | 'cellsDamaged' }
   | { say: 'workshopWorks' | 'workshopRepair' | 'workshopDamaged' | 'workshopRoom' | 'workshopSuspended' | 'workshopQueued' | 'workshopIdle' }
   | { say: 'workshopMissing'; goods: ResourceId[] }
+  | { say: 'marketWorks' | 'marketRepair' | 'marketDamaged' | 'marketLimit' | 'marketUnread' }
+  | { say: 'marketBare'; goods: ResourceId[] }
   | { say: 'clinicWorks' | 'clinicRepair' | 'clinicDamaged' | 'clinicMissing' | 'clinicShort' }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
@@ -166,6 +176,7 @@ export interface RoomPlan {
   smelter?: SmelterFacts;
   workshop?: WorkshopFacts;
   clinic?: ClinicFacts;
+  market?: MarketFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -180,7 +191,9 @@ export interface RoomState {
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
   vehicles: readonly FreightVehicle[] | null;
-  /** The last reading of the vehicles failed. */
+  /** The board of this world. Null until the first reading. */
+  market?: MarketBoard | null;
+  /** The last reading of the vehicles, or of the board, failed. */
   unread?: boolean;
   /** How fast the building works on the surface view, from 0 to 1. */
   load?: number;
@@ -220,6 +233,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   smelter: ['shift', 'furnace', 'burner', 'control', 'level'],
   workshop: ['shift', 'level'],
   clinic: ['shift', 'level'],
+  market: ['shift', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -520,8 +534,24 @@ function clinicHall(state: RoomState): Reading {
   return { clinic, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const marketNotes = { works: 'marketWorks', repair: 'marketRepair', closed: 'closed', unstaffed: 'unstaffed', limit: 'marketLimit' } as const;
+/** The counters, which lead to their slot, their pool or their sale, and the goods that they trade. */
+function marketHall(state: RoomState): Reading {
+  const { open, crew, folk } = onDuty(state), market = marketFacts(state, open, crew, folk), notes: RoomNote[] = [];
+  if (market.state === 'bare') notes.push({ say: 'marketBare', goods: [...new Set(market.counters.flatMap((c) => (c.kind === 'pair' && c.stop === 'bare' ? [c.get] : [])))] });
+  else if (market.state !== 'running') notes.push({ say: marketNotes[market.state] });
+  if (market.damaged) notes.push({ say: 'marketDamaged' });
+  if (state.unread && !state.market && open) notes.push({ say: 'marketUnread' });
+  const objects = deskObjects('market', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  market.counters.forEach((of, i) => objects.push({ id: `counter-${i + 1}`, kind: 'counter', n: i + 1, of,
+    action: of.kind === 'sale' ? { open: 'sales' } : { open: 'desk', desk: of.kind === 'pool' ? 'pool' : 'slot', item: String(i) } }));
+  for (const resource of new Set(market.counters.flatMap((c) => ('give' in c ? [c.give, c.get] : []))))
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, state.planet.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { market, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -529,6 +559,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   fuelcell_plant: plant,
   workshop: workshopHall,
   clinic: clinicHall,
+  market: marketHall,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

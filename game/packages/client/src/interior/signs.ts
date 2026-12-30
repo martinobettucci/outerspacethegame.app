@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -17,10 +18,23 @@ import { routeValue } from '../i18n/issuedNames';
 import { formatPeople } from '../i18n/displayUnits';
 import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
+import type { UnitKey } from '@atg/shared';
+import type { Counter } from './market';
 import type { RoomObject, RoomPlan } from './roomPlan';
 
 const mass = (lang: Language, tonnes: number) => tonnes > 0 && tonnes < 0.001
   ? '< ' + formatTonnes(lang, 0.001) : formatTonnes(lang, tonnes);
+
+/** What a counter is for. The price and the limits stay in the panel. */
+function counterWords(c: Counter, lang: Language): string {
+  const t = interiorLabels[lang].counters;
+  if (c.kind === 'free') return t.free;
+  if (c.kind === 'sale') {
+    const { kind, key, level, name } = c.lot;
+    return t.sale(kind === 'item' ? titleTerm(lang, key) : kind === 'unit' ? combatText(lang).format.variant(key as UnitKey, level ?? 1) : name, c.sealed);
+  }
+  return t[c.kind](resourceName(lang, c.give), resourceName(lang, c.get));
+}
 
 /** Complete name of an object, for the tag and for a screen reader. */
 export function objectName(o: RoomObject, lang: Language): string {
@@ -58,6 +72,8 @@ export function objectName(o: RoomObject, lang: Language): string {
       return t.workbench(o.n, o.item && titleTerm(lang, o.item), o.going, o.more);
     case 'care':
       return t.care[o.place];
+    case 'counter':
+      return t.counter(o.n, counterWords(o.of, lang));
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -71,7 +87,7 @@ export function signText(o: RoomObject, lang: Language): string | null {
   // The number of residents of the world is in the heading: these two places keep their icon.
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
-  if (o.kind === 'line') return String(o.n);
+  if (o.kind === 'line' || o.kind === 'counter') return String(o.n);
   return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' ? '' : null;
 }
 
@@ -105,6 +121,7 @@ export function roomLine(plan: RoomPlan, lang: Language) {
     const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
     return t.workshopLine(jobs, made, share);
   }
+  if (plan.market) return t.marketLine(plan.market.counters.filter((c) => c.kind !== 'free').length, plan.market.counters.length);
   if (plan.clinic) return t.clinicLine(routeValue(Math.round(plan.clinic.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
   if (plan.storage) {
     const { used, cap, free } = plan.storage;
