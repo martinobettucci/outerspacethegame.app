@@ -527,3 +527,96 @@ and lacks only the key. No mission covered them: the work waited in O1.94.
 
 Decided: the 19 leave in four batches, in the order written in O1.94. The
 first holds the spaceport and the probe pad, which stand on the owner's world.
+
+### 09 h 54 — A dead planet in the morning
+
+Verbatim: « I woke up to a dead planet, all people are dead in my game. what
+happened? »
+
+Found in the live world, read only (real time, Paris; ×60, so one game day is
+24 minutes). A dump of 09 h 54 is kept.
+
+- From 18 h to 06 h 40 the census of all worlds went from 1,379 to 2,667
+  people, almost all of the rise on Kala. The waterworks followed the demand.
+- Making water takes hydrogen and oxygen. No mine on
+  Kala was set to oxygen. Its store reached zero at about 05 h 17 and the waterworks stopped.
+- The 7 T of water left were gone at about 06 h 41. The three-day thirst clock
+  took the living at 07 h 02, 07 h 26 and 07 h 50, and the last by 07 h 58.
+- Only the 54 Forged remain. The death rules O2.57 and O2.58 went live at
+  08 h 16, after the last death: they did not cause this.
+- The coordinator had said at 01 h 37 that oxygen would last about 20 game
+  days. It lasted about 9: the estimate ignored the growth of the population.
+- Defect: the water alarm reads today's rate only. It stays silent while the
+  waterworks runs on an oxygen store about to end. Unit O2.59.
+
+Nothing is changed in the owner's world before their answer.
+
+### 10 h — Buying people after a world has died: to discuss, no code
+
+Asked: how to repair Kala (bring the people back, return to the save of 29
+December 14 h 10, or leave it). Verbatim answer: « There should be a way, only
+once per real day (like the recruitment pods) to "buy" people. People arrives
+with a civilian cargo that arrives and land, the mechanics is exactly like a
+foreigner sovrains dropping some colons. basically you will receive a CPU
+commanded meeting point near to you were you trade people to restore your
+world. this only happens if all your biologicals dies on a planet and only once
+per 24 real hours. dont code it yet, I am not even sure about this, let's
+discuss the feature if how and when. »
+
+Status: under discussion. No unit, no code. Kala stays as it is; none of the
+proposed repairs was chosen.
+
+Asked: should the test world pause while nobody plays. Answer: « Keep it
+running ». The clock of the live version is not touched.
+
+Answers to the three questions on buying people (choices offered with their
+pros and cons):
+
+- Where: « The ship lands on your world (Recommended) ». A neutral civilian
+  ship lands and opens the trade table there: always possible, even with no
+  crew, fuel or ship.
+- Too poor: « Fewer people for less (Recommended) ». The captain buys as many
+  as they can pay for, down to a small group. Never free.
+- Which worlds: « Any world you own (Recommended) ». One rescue per captain
+  every 24 real hours, whichever world it is.
+
+Proposed in the same message and not contradicted, but not confirmed either:
+only when the last human and Vess of a populated world have died; about 200
+people, mostly adults; they bring a few days of water, food and oxygen; paid in
+any goods at the fair value, dearer than keeping people alive; built after the
+water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
+for it.
+
+### 10 h 45 — Pause of all development
+
+« dont run any new mission up until new order, let the current ones finish and
+integrate fix correctly them then suspend all development activity. I need to
+suspends this server for a few hours and you are to be at idle when suspended. »
+
+Applied: no new mission until the owner's next order. The four missions running
+at that hour end by themselves (`obs-room`, `civic-parts`, `supply-alarm`,
+`forged-work`). Every delivery is checked, integrated and published. Then all
+campaigns stop, the state is written in `MISSIONS.md`, and the session stays idle.
+
+### 10 h 30 — A service with too many people
+
+Verbatim: « also the spaceport if over recommended workforce is assigned, it
+says all action becomes none but the text says assigning more have no effect.
+The rule is, over employing a service have no effect, it only serves as a
+manouver to avoid unemployment, it should not gives advantages to a service
+structure when over employed. on a production site this slash (the courbe) but
+is a service is only adds nothing. »
+
+Rule confirmed: above the recommended crew, a service keeps exactly the figures
+it has at the recommended crew, no gain and no loss. The extra people count as
+employed. A production site keeps its curve and loses output.
+
+### 10 h 29 — A world left with only Forged shows no work
+
+Verbatim: « in my accidentally forged only planet I see there is no work stats
+for forged and the structures appears to have no crew (maybe they have standby
+forged?who knows?). »
+
+To establish on the world itself: posts held, Forged awake or on standby, and
+what each screen says about it. The work figures and the reason for an empty or
+sleeping crew must be readable on a world with only Forged.

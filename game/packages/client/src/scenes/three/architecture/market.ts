@@ -1,7 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { MARKET_SLOTS_BY_LEVEL } from '@atg/shared';
+import { grow, slide } from './factoryCycles';
+import { up } from './motionPlan';
+import { priceMark } from './stationCycles';
+import { ProductionLine } from './stroke';
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
   const P = paint;
   const H = Math.PI / 2,
     D = Math.SQRT1_2,
@@ -50,10 +57,6 @@ export function build(level: number, a: Kit): void {
     a.box(ware, q(w, s, 0.11, -0.14), q(w, 0.08, 0.05, 0.04));
     a.lamp(glow, q(w, s, 0.139, -0.14), q(w, 0.06, 0.008, 0.025));
   };
-  const shopper = (x: number, z: number, robe: number): void => {
-    a.drum(robe, [x, 0.1025, z], 0.014, 0.045, 0.007, 8);
-    a.ball(P.pearl, [x, 0.133, z], [0.008, 0.01, 0.008]);
-  };
 
   // Tier 1: horseshoe arcades, low exchange hall, portal and globe lectern.
   for (const w of [0, 1]) {
@@ -95,16 +98,33 @@ export function build(level: number, a: Kit): void {
   a.drum(P.pearl, [C, 0.198, C], 0.036, 0.012, 0.038, 16);
   a.box(P.pearl, [C + 0.043, 0.136, C + 0.043], [0.052, 0.07, 0.018], yaw);
   a.lamp(P.blue, [C, 0.206, C], [0.034, 0.005, 0.034]);
-  a.ball(P.mint, [C, 0.265, C], [0.048, 0.048, 0.048]);
-  a.ball(P.brass, [C + 0.029, 0.283, C + 0.027], [0.016, 0.012, 0.016]);
-  a.ball(P.brass, [C - 0.004, 0.25, C + 0.041], [0.017, 0.011, 0.009]);
-  a.ball(P.brass, [C + 0.041, 0.251, C + 0.003], [0.009, 0.015, 0.014]);
+  line.turn('marketGlobe', [C, .265, C], up, 0, 2 * Math.PI, pose => pose.time * Math.PI / 8, () => {
+    a.ball(P.mint, [C, .265, C], [.048, .048, .048]);
+    a.ball(P.brass, [C + .029, .283, C + .027], [.016, .012, .016]);
+    a.ball(P.brass, [C - .004, .25, C + .041], [.017, .011, .009]);
+    a.ball(P.brass, [C + .041, .251, C + .003], [.009, .015, .014]);
+  });
   arc(P.brass, [C, 0.265, C], [0.07, 0.022, 0], [0, -0.022, 0.07], 0.003, 8, 0, Math.PI * 2);
-  shopper(0.02, -0.12, P.terra);
-  shopper(-0.12, 0.0, P.cobalt);
-  shopper(0.3, 0.28, P.ochre);
-  a.box(P.ochre, [0.33, 0.105, 0.2], [0.05, 0.05, 0.05]);
-  a.box(P.mint, [0.2, 0.1, 0.34], [0.06, 0.04, 0.045]);
+  // The trading desks face the square. A mode light reads only its
+  // counter's local terms. It never signals a sale or a private bid.
+  for (let i = 0; i < MARKET_SLOTS_BY_LEVEL[level as 1 | 2 | 3]; i++) {
+    const x = -.051 + .143 * i;
+    a.box(P.cobalt, [x, .113, .303], [.111, .058, .056]);
+    a.box(P.pearl, [x, .147, .303], [.118, .01, .061]);
+    slide(line, 'terms-' + i, [-.029, 0, 0], [.029, 0, 0], pose => [.029 * priceMark(pose.quotes, i), 0, 0],
+      () => a.lamp(P.ice, [x, .118, .334], [.021, .014, .005]));
+  }
+  // One attendant for scale, clear of the counter at arms' length.
+  const x = -.051, z = .233;
+  grow(line, 'clerk', [x, .084, z], pose => Number(!!pose.engaged), () => a.as('detail', () => {
+    for (const s of [-1, 1]) {
+      a.box(P.slate, [x + s * .008, .112, z], [.012, .056, .016]);
+      a.beam(P.ochre, [x + s * .012, .165, z], [x + s * .019, .145, z + .03], .006, .004);
+    }
+    a.drum(P.ochre, [x, .154, z], .014, .042, .016, 8);
+    a.drum(P.brass, [x, .185, z], .01, .02, .011, 8);
+    a.drum(P.carbon, [x, .1975, z], .012, .005, .01, 8);
+  }));
 
   // Tier 2: upper arcades, second canopies, neon cornices, taller exchange.
   if (level >= 2) {
@@ -120,9 +140,6 @@ export function build(level: number, a: Kit): void {
         arc(P.brass, q(w, s, 0.34, -0.3), q(w, 0.063, 0, 0), [0, 0.046, 0], 0.006, 3);
       a.lamp(w ? P.blue : P.plasma, q(w, 0.16, 0.262, -0.203), q(w, 0.5, 0.007, 0.006));
     }
-    shopper(0.21, -0.06, P.mint);
-    a.drum(P.steel, [0.33, 0.155, 0.2], 0.018, 0.05, 0.018, 12);
-    a.box(P.cobalt, [0.2, 0.135, 0.34], [0.04, 0.03, 0.035]);
   }
 
   // Tier 3: glazed penthouses, swept horns, crescent crown and spire.
@@ -150,4 +167,5 @@ export function build(level: number, a: Kit): void {
     a.lamp(P.ice, [C + 0.06, 0.315, C - 0.05], [0.01, 0.01, 0.01]);
     a.lamp(P.ice, [C - 0.05, 0.315, C + 0.06], [0.01, 0.01, 0.01]);
   }
+  return line;
 }

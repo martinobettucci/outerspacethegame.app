@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -8,7 +9,7 @@ import { servicePier, type Field } from './planetRelief';
 import { allPlots, onLot, shoreLand } from '../lots';
 import { quayReserve } from './quay';
 
-function caisson() {
+function caisson(single = false) {
   const frame = new Atelier(16, 3.8);
   const p = enamel;
   frame
@@ -27,7 +28,7 @@ function caisson() {
         .lamp(p.amber, [s * 0.22, -0.09, k * 0.609], [0.2, 0.036, 0.023])
         .lamp(p.ice, [s * 0.61, -0.09, k * 0.2], [0.02, 0.036, 0.18]);
     }
-  return frame.finish('Marine pilings');
+  return frame.finish('Marine pilings', single);
 }
 export type ParcelPoint = { x: number; z: number };
 export function moorings(grid: Field, artificial: boolean, count: number) {
@@ -82,5 +83,8 @@ export function placeParcel(
   if (!berth) return;
   mesh.position.set(berth.x, pierDeck, berth.z);
   mesh.scale.setScalar(0.78);
-  mesh.add(artificial ? padCollar(pier, deckScale(grid.cols, grid.rows)) : caisson());
+  const support = artificial ? padCollar(pier, deckScale(grid.cols, grid.rows)) : caisson(!!mesh.userData.poweredPlant);
+  // The lights under a probe pad share the pad's circuit.
+  if (mesh.userData.poweredPlant) support.userData.poweredPlant = true;
+  mesh.add(support);
 }

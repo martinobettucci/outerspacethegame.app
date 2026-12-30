@@ -69,10 +69,10 @@ export function FarmLines({ building, levelCap, lang, orders, timedAbove, known 
           const state = lineState(line, lines.some((other) => other !== line && busy(other)), lang);
           const lacks = line.limiting?.startsWith('input:') ? line.limiting.slice(6) : null;
           const day = line.effBatchesPerDay ?? 0;
-          const flow = (goods: object, named = true) => Object.entries(goods).map(([good, tonnes]) => (
+          const flow = (goods: object, named = true, share = 1) => Object.entries(goods).map(([good, tonnes]) => (
             <span key={good} className="farm-line__good" data-lacks={good === lacks || undefined}>
               <ResourceIcon resource={good} size={20} />
-              {named && <span>{resourceName(lang, good)}{good === lacks && ` · ${day > 1e-6 ? words.short : words.missing}`}</span>}{day > 1e-6 && <> <b>{words.perDay(weight(lang, tonnes * day))}</b></>}
+              {named && <span>{resourceName(lang, good)}{good === lacks && ` · ${day > 1e-6 ? words.short : words.missing}`}</span>}{day > 1e-6 && <> <b>{words.perDay(weight(lang, tonnes * day * share))}</b></>}
             </span>
           ));
           return (
@@ -83,7 +83,7 @@ export function FarmLines({ building, levelCap, lang, orders, timedAbove, known 
               {state.note && <p className="farm-line__note">{state.note}</p>}
               {line.readyAt && !timedAbove && <OperationTimer completesAt={line.readyAt} label={`${words.refit} · ${food}`} compact />}
               <dl className="farm-line__flows">
-                <div><dt>{words.takes}</dt><dd>{flow(inputs)}</dd></div>
+                <div><dt>{words.takes}</dt><dd>{flow(inputs, true, line.inputShare)}</dd></div>
                 {/* The line already bears the name of what it makes. */}
                 {day > 1e-6 && <div><dt>{words.gives}</dt><dd>{flow(outputs, false)}</dd></div>}
               </dl>

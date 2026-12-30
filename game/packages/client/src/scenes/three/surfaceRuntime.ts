@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
@@ -66,6 +67,7 @@ import { cropPlan, cropsOf } from './crops';
 import {portResponse} from './portResponse';
 import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
+import type { FlightReading } from './architecture/flightService';
 import { plantRecipe, siteActivity } from './siteActivity';
 import { coastline } from './landscape';
 import { ocean } from './ocean';
@@ -126,6 +128,7 @@ type Placed = {
   running: boolean;
   lamps: ReturnType<typeof siteLamps>;
   heard?: number;
+  flight?: FlightReading;
   load: number;
 };
 /** Nobody is left in a ruin to light a window or a pier. */
@@ -224,6 +227,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   const parked = groundCraft(scene, grid, (g) => library.finish(g), plot);
   const dome = settlementDome(scene, plot, climate, seed, (g) => library.finish(g));
   /** Nothing may grow on the dome, a gun pad or an apron, or hide them at rest. */
+  const dockPower = (port: string) => drives.get(port)?.activity ?? 0;
   const cleared = () => [...garrison.posts(), ...parked.aprons(), plot];
   const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
   /** An artificial world has no harbour to carry its street lamps. */
@@ -432,7 +436,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     loads.fill(0);
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
-      const { load } = siteActivity(b, reading);
+      const { load, flight } = siteActivity(b, reading, craft?.plan);
       if (i < loads.length) loads[i] = load;
       const works = siteProgress(b, reading, gameNow());
       if (b === land) {
@@ -476,6 +480,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         current.turnsAt = works.turnsAt;
         current.running = load > 0;
         current.load = load;
+        current.flight = flight;
         continue;
       }
       const suspended = b.works?.state === 'suspended';
@@ -535,7 +540,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       });
       scene.add(mesh);
       library.finish(mesh);
-      structures.set(i, { signature, mesh, step, building: b, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
+      structures.set(i, { signature, mesh, step, building: b, flight, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
     }
     if (helmWas !== quay?.slot) layout();
     awake = !held && reading.population > 0 ? 1 : 0;
@@ -636,7 +641,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     for (const s of structures.values()) {
       const motor = drives.get(s.building.id);
       if (motor) {
-        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building);
+        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building, s.flight);
         // The inspection may have advanced the very same frame already.
         changed ||= s.heard !== motor.revision;
         s.heard = motor.revision;
@@ -646,6 +651,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       s.lamps(s.mesh.userData.evening ? 1 - dayShare(sky.sun.height) : look.lamps, load);
       s.step(t, utc, sky, load, motor);
     }
+    parked.light(look.lamps, dockPower);
     if (changed || (!movement.matches && events.followsParts?.())) events.sound?.();
     machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, !!placing?.has(i), t, look.lamps));

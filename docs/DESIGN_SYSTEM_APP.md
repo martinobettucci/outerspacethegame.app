@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -2263,6 +2264,7 @@ Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 
 ## 14.125 — The service of a building (O5.23)
 
 - **One reading, the same on every panel.** `ServiceReading` opens the block « Service crew » (§14.196), above the slider, in each active building without a recipe. Its title names the effect in words (Watch range, Quay work, Births…). The first line is the service in percent, rounded down so that 99.8 % never reads 100. The next lines are the figures that this service changes, in their own unit, read with the rules of `@atg/shared`.
+- **No row for what is not lost (O5.48).** The waits of a port and the daily limit that a market draws from its crew are what a short crew costs. They show only under the recommended crew. With it, or with more people, they are absent: never « None », which reads as an action gone.
 - **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage is always written: color is never the only sign. Red is not used, because a service never stops.
 - **A complete team on its first day is never flagged.** It can read 99 %. The reading stays quiet, gives the crew with one decimal and says why in one sentence.
 - **Forged on standby are named.** When some of the building's crew are on standby, one sentence says how many and whether they lack fuel cells, water or both. A service under 100 % then takes the amber, a complete team included.
@@ -5104,3 +5106,19 @@ the floor.
 
 Check a telescope of each level, a short crew, an article on the bench, damage and works
 on 1440, 1152 and a phone held sideways, in both languages, against the table above.
+
+
+
+### 14.219 From the berth to the watch (O1.91, O1.94)
+
+In the inspection of a spaceport, probe pad, telescope or OBS station keep the placed building behind the exposed mechanism. Follow the three successive fittings of [ANIMATION §28](ANIMATION.md#28-the-port-probe-pad-telescope-and-obs-station-o191-o194). Each new stage has its own outline in a still picture. The port shows real berth use, the pad checks the probes it can prepare, the telescope reads the sky and the OBS station supplies aiming corrections. A watch never announces an encounter.
+
+In Machinery, touch the visible surface or use Parts with the keyboard. Give the same name and one short sentence about the part in either case. Offer only the fitted parts. Keep the selection through a change in load. Show one reason for a stop in the duty line and announce its change once. Leave each fact in one place (§14.190). A shortage of people slows a staffed service. When the last worker leaves, its tools lock and go dark. A held picture keeps live lamps and sound.
+
+### 14.220 · Inside the laboratory, research center, clinic, market and commerce district (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+The laboratory has a low intake hatch for lithium, two bins for sulfur or a high sleeve for phosphor. The large view opens the dosing line. Its flat packs, bottles and sealed cartridges distinguish the three medicines with the power off. The research center has a circular reading table, the clinic an open couch under a moving arch, the market a balance with one counter per slot and the commerce district a long register with graduated counting drums. Each added stage in ANIMATION §29 has its own outline. Keep the earlier stages in view. Use a worker in clothes at the controls and keep the path of every part clear. The clinic protects the dignity of its visitors, including when the player turns the model over.
+
+The Parts key shows just what is fitted. Pick a surface or choose the same part in the list. Give its name and a single sentence on its use in either language. Leave rates, stocks and the reason for a stop in their existing places. With nobody on duty the station falls silent and dark. Holding motion leaves the actual service visible. At a trading desk a point of light on the left shows fixed terms and one on the right shows a pool. A point in the middle makes no claim about the use of the slot. The balance can move as the clerk compares terms before any sale. Check the five sites from login with a mouse, keys and touch on the three screen sizes in both languages, including an upgrade and sending the crew away.

@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
@@ -1805,3 +1806,14 @@ The passage says that the table repeats the chart and shows nothing else, and th
 weather outside never shortens the range. It gives no range, because the panel and the
 level table say it, and does not hint that something else waits to be found.
 
+
+
+## 10.197 — Inspect the port, pad and instruments (O1.91, O1.94)
+
+In the inspection chapter use the names from the Parts list. Tell the player how to recognise an occupied berth, follow the checks of a probe, find the focus and read the aiming table. Describe the added stages conditionally, without disclosing unseen contacts or promising a delivery. Explain what the stopped tools, the duty line and a held picture mean. Keep the service that remains without a team distinct from the moving tools.
+
+## 10.198 — Read the five workstations (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+On the building models page, list the same names as the Parts key by stage, including the three pairs of medicine fittings. Give the common desk and floor once. Explain how the medicine line changes its pack with the recipe, why study samples help with local costs, why the clinic can work with an empty medicine store, when the market can offer reserves and sealed bids and how the commerce district changes a daily limit. Give the meaning of the three positions of a market light. Separate equipment from evidence of a sale or a patient. Read the study discount, the auction threshold and the daily limit bonus from the shared rules. Keep the names and sentences in the language files.

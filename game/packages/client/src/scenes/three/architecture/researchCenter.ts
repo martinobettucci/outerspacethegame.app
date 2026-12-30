@@ -1,7 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { beat, slide } from './factoryCycles';
+import { up } from './motionPlan';
+import { study } from './stationCycles';
+import { ProductionLine } from './stroke';
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
   const P = paint;
   const FLOOR = 0.08,
     BACK = Math.PI * 1.25,
@@ -96,6 +102,17 @@ export function build(level: number, a: Kit): void {
   }
   pane(false, P.glass, 0, 0.595, 0.2, 0.042);
 
+  // Two thin bands follow the slope just outside the panes. The centre
+  // support and its light stay independent of these moving reflections.
+  const y0 = .403, d0 = half(y0) + .011;
+  for (const axis of [0, 2] as const) {
+    const path = (u: number): V => axis === 0 ? [.11 * u, .275 * u, 0] : [0, .275 * u, .11 * u];
+    slide(line, 'pane-' + axis, path(0), path(1), pose => path(study.scan(beat(pose))), () => {
+      if (axis === 0) a.lamp(P.blue, [d0, y0, 0], [.004, .011, .081], [0, 0, -tilt]);
+      else a.lamp(P.blue, [0, y0, d0], [.081, .011, .004], [tilt, 0, 0]);
+    });
+  }
+
   // Ceremonial stair, widening toward the viewer
   for (let i = 0; i < 10; i++) {
     const r = 0.425 - 0.03 * i,
@@ -112,6 +129,12 @@ export function build(level: number, a: Kit): void {
   }
 
   if (level >= 2) {
+    const reach = at(FRONT, .051, 0);
+    for (const s of [-1, 1]) a.box(P.steel, at(BACK, .306, .443, s * .042), [.008, .016, .112], yaw(BACK));
+    slide(line, 'file', [0, 0, 0], reach, pose => at(FRONT, .051 * study.file(beat(pose)), 0), () => {
+      a.box(P.brass, at(BACK, .328, .447), [.073, .027, .054], yaw(BACK));
+      a.lamp(P.ice, at(BACK, .3, .447), [.045, .008, .002], yaw(BACK));
+    });
     for (let k = -3; k <= 3; k++) {
       // set-back upper archive tier
       const t = BACK + k * STEP,
@@ -163,5 +186,8 @@ export function build(level: number, a: Kit): void {
     for (const o of [-Math.PI / 2, 0, Math.PI / 2])
       a.beam(P.steel, at(BACK + o, half(0.6) * Math.SQRT2 - 0.004, 0.6), arc(o), 0.007, 0.004);
     for (const o of [-1.9, 1.9]) a.lamp(P.ice, arc(o), [0.014, 0.018, 0.018], yaw(BACK + o));
+    line.turn('arcLight', [0, .62, 0], up, 0, 3.8, pose => 3.8 * study.scan(beat(pose)), () =>
+      a.lamp(P.ice, at(BACK + 1.9, .27, .62), [.018, .012, .012], yaw(BACK + 1.9)));
   }
+  return line;
 }

@@ -1,7 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { beat, slide } from './factoryCycles';
+import { up } from './motionPlan';
+import { limits } from './stationCycles';
+import { ProductionLine } from './stroke';
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
   const { pearl, frost, steel, slate, carbon, black, glass, cobalt, mint, amber, blue, red, ice, brass } =
     paint;
   const H = Math.PI / 2,
@@ -58,8 +64,11 @@ export function build(level: number, a: Kit): void {
   a.drum(frost, [0.2, 0.1535, 0.17], 0.105, 0.005, 0.105, 6);
   a.drum(cobalt, [0.2, 0.155, 0.17], 0.07, 0.007, 0.07, 6);
   a.drum(pearl, [0.2, 0.166, 0.17], 0.03, 0.016, 0.024, 6);
-  a.ball(glass, [0.2, 0.196, 0.17], [0.022, 0.022, 0.022]);
-  a.drum(brass, [0.2, 0.196, 0.17], 0.032, 0.003, 0.032, 24, [0.4, 0, 0.3]);
+  line.turn('squareGlobe', [.2, .198, .17], up, 0, Math.PI * 2, pose => -Math.PI * pose.time / 8, () => {
+    a.ball(glass, [.2, .198, .17], [.022, .022, .022]);
+    a.ball(amber, [.214, .205, .184], [.007, .005, .006]);
+  });
+  a.hoop(brass, [.2, .198, .17], .033, .0025, [H + .4, 0, .3]);
   const posts: V[] = [
     [0.03, 0.151, 0.27],
     [0.37, 0.151, 0.27],
@@ -110,14 +119,19 @@ export function build(level: number, a: Kit): void {
     a.drum(black, [x, 0.157, 0.01], 0.018, 0.012, 0.014, 8);
     a.box(brass, [x, 0.312, 0.01], [0.03, 0.01, 0.04]);
   }
-  for (const x of [0.06, 0.168, 0.276]) {
-    a.box(pearl, [x, 0.367, 0.01], [0.102, 0.03, 0.044]);
-    a.box(glass, [x, 0.371, 0.01], [0.092, 0.013, 0.047]);
-    a.box(carbon, [x, 0.346, 0.01], [0.094, 0.018, 0.05]);
-    a.lamp(amber, [x, 0.3575, 0.0325], [0.084, 0.003, 0.003]);
-  }
-  for (const x of [0.01, 0.326]) a.ball(pearl, [x, 0.367, 0.01], [0.035, 0.015, 0.022]);
-  a.lamp(ice, [0.358, 0.365, 0.01], [0.006, 0.005, 0.014]);
+  // Cars, couplings, noses and window lights use a single bearing.
+  // Leave the guideway intact below the underframes.
+  slide(line, 'train', [-.33, 0, 0], [0, 0, 0], pose => [-.33 * limits.read(beat(pose)), 0, 0], () => {
+    for (const x of [.06, .168, .276]) {
+      a.box(pearl, [x, .375, .01], [.102, .03, .044]);
+      a.box(glass, [x, .379, .01], [.092, .013, .047]);
+      a.box(carbon, [x, .3525, .01], [.094, .019, .05]);
+      a.lamp(amber, [x, .3655, .0325], [.084, .003, .003]);
+    }
+    for (const x of [.114, .222]) a.box(steel, [x, .371, .01], [.01, .018, .032]);
+    for (const x of [.01, .326]) a.ball(pearl, [x, .375, .01], [.035, .015, .022]);
+    for (const x of [-.023, .358]) a.lamp(ice, [x, .373, .01], [.006, .005, .014]);
+  });
 
   // Honeycomb towers: hex-grid pitch .1524 in X, .132 in Z
   tower(-0.152, -0.247, 0.58, 4);
@@ -137,7 +151,12 @@ export function build(level: number, a: Kit): void {
     a.box(slate, [0.18, 0.318, 0.065], [0.2, 0.01, 0.046]);
     a.lamp(ice, [0.18, 0.318, 0.0885], [0.19, 0.003, 0.003]);
     for (const x of [0.1, 0.26]) a.beam(brass, [x, 0.151, 0.07], [x, 0.314, 0.07], 0.006, 0.004);
-    a.drum(glass, [0.295, 0.243, 0.07], 0.016, 0.184, 0.016, 12);
+    for (const s of [-1, 1]) a.beam(steel, [.295, .151, .07 + s * .016], [.295, .335, .07 + s * .016], .002);
+    slide(line, 'officeLift', [0, 0, 0], [0, .129, 0], pose => [0, .129 * limits.lift(beat(pose)), 0], () => {
+      a.drum(glass, [.295, .177, .07], .013, .04);
+      a.drum(amber, [.295, .196, .07], .014, .004, .014, 12, undefined, true);
+      a.drum(pearl, [.295, .156, .07], .014, .004);
+    });
     a.drum(brass, [0.295, 0.338, 0.07], 0.019, 0.007, 0.015, 12);
   }
 
@@ -153,4 +172,5 @@ export function build(level: number, a: Kit): void {
     a.ball(frost, [0.305, 0.394, -0.25], [0.036, 0.012, 0.018]);
     a.ball(glass, [0.32, 0.401, -0.25], [0.014, 0.008, 0.011]);
   }
+  return line;
 }

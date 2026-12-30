@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -740,6 +742,16 @@ The six visits raise a smelter, give an order to the workshop and send a
 crew away. Compare the plot, the open machine and the reason for each
 stop. `factoryCost.test.ts` measures forty factories without a browser.
 
+For the spaceport, probe pad, telescope and OBS station (O1.91 and O1.94),
+run `node game/scripts/browserCampaign.mjs run --only flightMoves --keep`
+from the repository root. Each of the six visits starts with the first
+freighter on a fresh world prepared by `proof/flightMoves.sql` at
+`TIME_SCALE=120`. Inspect the running berth, both ways to choose a part,
+the guidance team going off shift and the first weather wheel. Compare
+the site and machine pictures with the stereo film and its levels.
+`flightCost.test.ts` measures forty posts with and without docked ships
+and one inspection at a time. `flightSweep.test.ts` checks the full travel.
+
 The separate service check uses a fresh local proof database per row at
 each of `TIME_SCALE=1` and `TIME_SCALE=3600`. Keep the same speed during
 preparation and the test. From `game/` run
@@ -755,7 +767,22 @@ alone while the other two keep working. Keep the attached
 | `"water sections"` | Migrate, seed and apply `proof/waterMoves.sql` |
 | `"mine sections"` | Migrate, seed and apply `proof/mineMoves.sql` |
 | `"factory sections"` | Migrate, seed and apply `proof/factoryMoves.sql` |
+| `"flight sections"` | Migrate, seed and apply `proof/flightMoves.sql` |
 | `"power sections"` | Prepare the `weather power` career with its three equipped worlds |
+
+For the lab, research center, clinic, market and commerce district (O1.91
+and O1.94), start from a fresh migrated and seeded local proof database
+for each run. Apply `game/packages/e2e/proof/tradeMoves.sql` once. At
+`TIME_SCALE=1` and then on a new world at `TIME_SCALE=3600`, keep the
+server and test at the same speed. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.trade.ts`.
+Keep the attached `trade-stations-*.json` readings. For the six separate
+visits from login run
+`node game/scripts/browserCampaign.mjs run --only tradeMoves --keep`
+from the repository root. The campaign prepares each world at ×120.
+Check the part picked by name and on the machine, the raised laboratory
+and the dark clinic when its crew leaves. Listen at each desk.
+`tradeCost.test.ts` measures one opened station and forty plots offline.
 
 For the homes, depot and warehouse (O1.91 and O1.94), use the same local
 proof setup. Seed a fresh migrated `atg_dev_proof_*` database and apply
