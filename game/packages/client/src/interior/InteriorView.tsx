@@ -109,8 +109,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const readSky = () => { const now = building.key === 'residential' ? latestSky(planet.id) : undefined; return now ? skyStep(now.hour, now.sun.height) : ''; };
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, sky: skyOf(seen) }),
-    [building, planet, craft, gear, vehicles, market, unread, site.load, seen],
+    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.line ?? site.load, sky: skyOf(seen) }),
+    [building, planet, craft, gear, vehicles, market, unread, site.line, site.load, seen],
   );
   const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
