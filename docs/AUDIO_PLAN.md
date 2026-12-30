@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -1201,3 +1202,16 @@ peak dBFS for singles. Times follow the drive in each view.
 | `machine/jet` | Pressurised water striking sheet metal, 2 m | loop 10 s | −25 | Water hall at the lance while the jet is open |
 | `machine/wheel` | Stiff handwheel turning a packed bronze stem, 1.5 m | loop 10 s | −26 | Water hall at the valve while turned by hand |
 | `machine/platform` | Low motors loading a steel deck over water, 8 m | loop 10 s | −26 | Artificial land, while its plots have power |
+
+## 17. Port, pad and instruments (O1.91, O1.94)
+
+Use the four site recordings for the continuous sound. A listener without a shaft takes the service and its damage. On both equipment views the shaft already gives the reduced activity, so apply wear once. Up close, mix the following existing machine loops at the bearings in [MOVEMENTS](MOVEMENTS.md#berths-readiness-and-aiming). A common shaft has one voice. When the section exposes that shaft place the voice there. Leave the other devices at the building behind it. The weight of a stroke follows its speed, zero at a reversal. The Machines control, distance, level, crew, damage, service and camera follow §15.
+
+| Site | Joint and recording |
+|---|---|
+| Port | `wheel` for the watch, `vent` for the dishes and the outer small arms, `slide` for the guides and bridges. Each of the six possible drives listens to its own berth. |
+| Pad | `vent` for the wing hinges, `sampler` for the spreader with both arms and separately for the optical test, `slide` for the anchoring jaws. Each higher test goes quiet at its own stock limit. |
+| Telescope | `wheel` for the azimuth drive and the fitted filter wheel, `vent` for elevation and the two side dishes, `sampler` for focus and the exposed scan reader. |
+| OBS | `wheel` for the sweeping table and the upper rotating feed, `vent` for elevation, `shutter` for the coupled leaves, `slide` for the first and last masts, `sampler` for the measuring rail and its mast. |
+
+The operator stands at the desk. Glass, the console strip, marks and lamps have no moving contact. No recording plays for a target, a cargo, a departing probe or a shot. The shafts stop where they are and their motors go quiet on loss of service. A held picture alone leaves them audible. A future recording session could distinguish a radar gearbox, a berth sleeve, a probe hinge, a fine focus motor and a telescoping aerial.

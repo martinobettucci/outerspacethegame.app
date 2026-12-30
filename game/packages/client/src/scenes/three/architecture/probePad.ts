@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { orderPanel } from './flightPanel';
+import { flightCycles as drive, FlightLine, rail } from './flightCycles';
+
+export function build(level: number, a: Kit) {
+  const line = new FlightLine(a, level);
   const C = paint;
   const px = 0.08,
     pz = -0.04,
@@ -82,7 +87,10 @@ export function build(level: number, a: Kit): void {
     // umbilical service arms
     a.box(C.slate, [-0.095, y, tz], [0.22, 0.018, 0.03]);
     a.beam(C.joint, [-0.205, y - 0.015, tz + 0.008], [0.025, y - 0.015, tz + 0.008], 0.005);
-    a.box(C.brass, [0.022, y, tz], [0.02, 0.03, 0.036]);
+    rail(line, 'umbilical-' + y, [.029, 0, 0], drive.crane, () => {
+      a.box(C.brass, [-.023, y+.024, tz], [.035,.03,.036]);
+      a.lamp(C.ice, [-.023, y+.04, tz], [.018,.003,.022]);
+    });
   }
 
   // Cantilevered box-beam crane, hoist and spreader
@@ -104,18 +112,14 @@ export function build(level: number, a: Kit): void {
   a.box(C.glass, c(0.15, 0.79, 0.055), [0.07, 0.045, 0.045]);
   a.box(C.pearl, c(0.15, 0.816, 0.055), [0.078, 0.008, 0.052]);
   a.lamp(C.amber, c(0.186, 0.782, 0.055), [0.004, 0.014, 0.034]);
-  a.box(C.carbon, [px, 0.79, pz], [0.075, 0.024, 0.07]);
-  a.beam(C.brass, [px, 0.786, pz - 0.045], [px, 0.786, pz + 0.045], 0.013);
-  for (const x of [-1, 1])
-    for (const z of [-1, 1])
-      a.beam(
-        C.joint,
-        [px + x * 0.028, 0.78, pz + z * 0.024],
-        [px + x * 0.02, 0.736, pz + z * 0.018],
-        0.0025,
-      );
-  a.box(C.brass, [px, 0.732, pz], [0.056, 0.012, 0.052]);
-  a.beam(C.joint, [px, 0.727, pz], [px, 0.69, pz], 0.006);
+  rail(line, 'spreader', [.054, 0, 0], drive.crane, () => {
+    a.box(C.carbon, [px,.789,pz], [.075,.024,.07]);
+    a.beam(C.brass, [px,.786,pz-.045], [px,.786,pz+.045], .013);
+    for (const x of [-1, 1]) for (const z of [-1, 1])
+      a.beam(C.joint, [px+x*.028,.78,pz+z*.024], [px+x*.02,.736,pz+z*.018], .0025);
+    a.box(C.brass, [px,.732,pz], [.056,.012,.052]);
+    a.beam(C.joint, [px,.727,pz], [px,.706,pz], .006);
+  });
 
   // Observatory probe
   a.drum(C.carbon, [px, 0.415, pz], 0.05, 0.03, 0.043, 28);
@@ -137,16 +141,23 @@ export function build(level: number, a: Kit): void {
     // Solar wing, drooping 0.18 rad outward
     const rot: V = [0, -t, -0.18],
       wy = (r: number): number => 0.54 - (r - 0.035) * 0.182;
-    a.beam(C.steel, w(0.03, 0.541), w(0.08, wy(0.08)), 0.007);
-    a.beam(C.brass, w(0.07, wy(0.07) - 0.008), w(0.285, wy(0.285) - 0.008), 0.004);
-    a.beam(C.brass, w(0.185, wy(0.185), -0.05), w(0.185, wy(0.185), 0.05), 0.004);
-    a.lamp(C.blue, w(0.296, wy(0.296)), [0.006, 0.006, 0.03], rot);
-    for (const r of [0.13, 0.24]) {
-      a.box(C.carbon, w(r, wy(r)), [0.104, 0.006, 0.112], rot);
-      a.box(C.cobalt, w(r, wy(r) + 0.004), [0.096, 0.004, 0.104], rot);
-      a.box(C.frost, w(r, wy(r) + 0.0065), [0.096, 0.002, 0.003], rot);
-      a.box(C.frost, w(r, wy(r) + 0.0065), [0.003, 0.002, 0.104], rot);
-    }
+    const hinge = w(.054,wy(.054));
+    a.beam(C.steel, w(.033, .541), hinge, .007);
+    // The spars and panels are one wing. Fit them together on the
+    // hinge when the instruments arrive, after the tower frame.
+    line.turn('wing-' + i, hinge, [-Math.sin(t),0,Math.cos(t)], 0, PI/30,
+      q => PI/30 * drive.wing(q), () => a.as('plant', () => {
+        a.beam(C.steel, w(.055,wy(.055)), w(.08,wy(.08)), .007);
+        a.beam(C.brass, w(0.07, wy(0.07) - 0.008), w(0.285, wy(0.285) - 0.008), 0.004);
+        a.beam(C.brass, w(0.185, wy(0.185), -0.05), w(0.185, wy(0.185), 0.05), 0.004);
+        a.lamp(C.blue, w(0.296, wy(0.296)), [0.006, 0.006, 0.03], rot);
+        for (const r of [0.13, 0.24]) {
+          a.box(C.carbon, w(r, wy(r)), [0.104, 0.006, 0.112], rot);
+          a.box(C.cobalt, w(r, wy(r) + 0.004), [0.096, 0.004, 0.104], rot);
+          a.box(C.frost, w(r, wy(r) + 0.0065), [0.096, 0.002, 0.003], rot);
+          a.box(C.frost, w(r, wy(r) + 0.0065), [0.003, 0.002, 0.104], rot);
+        }
+      }));
   }
 
   // Control bunker
@@ -160,6 +171,7 @@ export function build(level: number, a: Kit): void {
   a.beam(C.steel, [-0.38, 0.16, 0.24], [-0.38, 0.3, 0.24], 0.005, 0.002);
   a.lamp(C.red, [-0.38, 0.303, 0.24], [0.008, 0.008, 0.008]);
 
+  orderPanel(a, [-.3,.214,.28]);
   // Power and cooling unit
   a.box(C.carbon, [0.33, 0.105, 0.28], [0.15, 0.05, 0.11]);
   for (let i = 0; i < 5; i++) a.box(C.frost, [0.275 + i * 0.0275, 0.14, 0.28], [0.008, 0.035, 0.1]);
@@ -167,7 +179,19 @@ export function build(level: number, a: Kit): void {
   a.lamp(C.ice, [0.33, 0.108, 0.336], [0.08, 0.008, 0.004]);
 
   if (level >= 2) {
-    // second booster and cryogenic propellant farm
+    // The optical checker sits behind the fixture and below the panels.
+    for (const x of [-.088,.094]) {
+      a.drum(C.slate, [x,.19,-.359], .024,.212,.018,12);
+      a.box(C.ochre, [x,.311,-.359], [.037,.041,.088]);
+    }
+    for (const z of [-.39,-.328]) a.beam(C.steel, [-.08,.306,z], [.09,.306,z], .007);
+    rail(line, 'probeOptics', [.084,0,0], drive.lens, () => {
+      a.box(C.mint, [-.04,.321,-.359], [.05,.016,.088]);
+      a.drum(C.pearl, [-.04,.353,-.359], .029,.086,.029,12,[Math.PI/2,0,0]);
+      a.lamp(C.ice, [-.04,.353,-.311], [.017,.017,.002]);
+      a.drum(C.glass, [-.04,.353,-.314], .023,.005,.023,12,[Math.PI/2,0,0]);
+    });
+    // Second booster and cryogenic propellant farm
     const b = frame(px, pz, PI * 0.75),
       [bx, , bz] = b(0.1, 0);
     a.drum(C.black, [bx, 0.152, bz], 0.046, 0.004, 0.046, 28);
@@ -192,14 +216,21 @@ export function build(level: number, a: Kit): void {
     a.drum(C.pearl, [qx, 0.1, qz], 0.065, 0.04, 0.055, 24);
     a.box(C.carbon, g(0, 0.38), [0.055, 0.52, 0.055], rot);
     for (const y of [0.2, 0.32, 0.56]) a.box(C.brass, g(0, y), [0.07, 0.012, 0.07], rot);
-    a.lamp(C.amber, g(0, 0.26, -0.029), [0.02, 0.07, 0.004], rot);
+    line.fixed('anchorPost', () => a.lamp(C.amber, g(0, 0.26, -0.029), [0.02, 0.07, 0.004], rot));
     a.box(C.pearl, g(0.12, 0.46), [0.38, 0.034, 0.04], rot);
     for (let i = 0; i < 4; i++) a.box(C.carbon, g(0.07 + i * 0.065, 0.46), [0.008, 0.04, 0.046], rot);
-    a.box(C.brass, g(0.318, 0.46), [0.024, 0.044, 0.116], rot);
-    for (const s of [-0.052, 0.052]) a.beam(C.steel, g(0.32, 0.46, s), g(0.39, 0.46, s), 0.006);
-    a.beam(C.brass, g(0, 0.636), g(0.28, 0.477), 0.004);
+    a.box(C.brass, g(.318,.46), [.024,.044,.166], rot);
+    for (const sign of [-1,1]) {
+      const travel = g(0,0,-.021*sign);
+      rail(line, 'anchor-' + sign, [travel[0]-qx,0,travel[2]-qz], drive.jaws, () => {
+        a.box(C.steel, g(.359,.46,sign*.074), [.058,.027,.012], rot);
+        a.box(C.ochre, g(.336,.46,sign*.074), [.012,.034,.018], rot);
+      });
+    }
+    a.beam(C.brass, g(0, .636), g(.28, .477), .004);
     a.beam(C.brass, g(0, 0.636), g(-0.07, 0.477), 0.004);
     a.box(C.slate, g(-0.075, 0.46), [0.05, 0.05, 0.06], rot);
     a.lamp(C.red, g(0, 0.645), [0.014, 0.01, 0.014], rot);
   }
+  return line;
 }

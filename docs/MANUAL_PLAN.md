@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
@@ -1724,3 +1725,7 @@ The passage on the forecast of a team (§10.123) adds: when a good is missing or
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM_APP.md §14.217 -->
 
 In the passage on the stock window, beside « Can be spent » (§10.177), in both languages: the key « Where to get it », its groups under the names on the screen, that a tile with a lock says what is missing and opens its file, that a press goes to the place and orders nothing. It names no good, building or accessory.
+
+## 10.197 — Inspect the port, pad and instruments (O1.91, O1.94)
+
+In the inspection chapter use the names from the Parts list. Tell the player how to recognise an occupied berth, follow the checks of a probe, find the focus and read the aiming table. Describe the added stages conditionally, without disclosing unseen contacts or promising a delivery. Explain what the stopped tools, the duty line and a held picture mean. Keep the service that remains without a team distinct from the moving tools.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -124,6 +125,8 @@ export class Atelier {
     readonly density = 1.65,
     private climate?: string,
     private panels?: 'habitat-ceramic' | 'freight-steel',
+    /** One metal sheet for the steel frame and the painted service tubes. */
+    private sharedMetal = false,
   ) {}
   private part(
     solid: Corners,
@@ -185,6 +188,7 @@ export class Atelier {
     // On the plot plain panels use the building's cladding. Keep the
     // registered coordinates of every expressly pressed or turned piece.
     let skin = coating?.skin ?? finish ?? surface(color, lit);
+    if (this.sharedMetal && skin === 'service') skin = 'alloy';
     if (skin === 'ceramic' && this.panels) {
       skin = this.panels;
       g.uv = projected(p, normal, this.density);
