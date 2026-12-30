@@ -24,8 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | livrée le 30/12 à 05:36, à intégrer |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/trade-parts-u/MISSION.md` | `trade-parts` (O1.91, O1.94, deuxième lot des pièces : laboratoire, centre de recherche, clinique, marché, quartier commercial) ; 120 min prévues | livrée le 30/12 à 05:57, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | livrée le 30/12 à 09:20, fusionnée sur les deux premiers lots, service vérifié à ×1 et ×3600, visites jouées en attente |
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/ds-order-host-u/MISSION.md` | `ds-order-host` (registre : une commande d’équipement nomme son bâtiment) ; 15 min prévues ; essai de retour de DeepSeek | livrée le 30/12 à 09:18, essais verts, intégrée avec l’intérieur du marché, à publier |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-room-u/MISSION.md` | `market-room` (O1.59, intérieur du marché) ; 80 min prévues | livrée le 30/12 à 09:13, fusionnée et vérifiée sur base, visites jouées en attente |
@@ -374,6 +372,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `good-sources` (O1.121) | Astra 6.3 persistant | forfait Codex | 74 min | 0 $ | retouchée : production annoncée comme un maximum, petits poids en kilos ; treize visites réussies |
 | 30/12 | `clinic-room` (O1.59) | Opus 5.6 | forfait Claude | 75 min | 0 $ | retouchée ; six visites réussies, sons propres à la salle à enregistrer |
 | 30/12 | `forged-world` (O2.57, O2.58) | Astra 6.3 persistant | forfait Codex | 154 min | 0 $ | acceptée ; 13 conflits de fusion réglés à l’intégration |
+| 30/12 | `flight-parts` (O1.91, O1.94) | Astra 6.3 persistant | forfait Codex | 144 min | 0 $ | acceptée, visite jouée retouchée |
+| 30/12 | `trade-parts` (O1.91, O1.94) | Astra 6.3 persistant | forfait Codex | 145 min | 0 $ | acceptée |
 
 ## Preuves du coordinateur
 
