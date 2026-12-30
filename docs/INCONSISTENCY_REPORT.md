@@ -89,3 +89,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : un monde toxique naît sans aucune case de construction (`rolls.ts`). Le cristal Nox s’obtient par le treuil d’une coque, mais l’extracteur qui l’accepte n’a pas de terrain. La salle le dessine tout de même.
 - Mesure : lu dans le code par la mission `extractor-room`, 29 décembre. Aucun chemin de jeu trouvé.
 - Issue retenue : vérifier que la terre artificielle ouvre ce chemin. Sinon, retirer Nox des recettes de l’extracteur.
+
+### L’avertissement de la carte de construction couvre le troisième coût
+
+- Status: open
+- Constat : sur la carte ouverte d’une construction à trois coûts et un avertissement, la phrase recouvre la dernière puce de coût. Les deux sont illisibles.
+- Mesure : vu sur le terraformeur à 1280×800, « One per planet: this world already has it. » sur « 250 Virid crystal », dans la visite `civil` du 30 décembre.
+- Issue retenue : la phrase garde sa propre ligne et les puces se rangent au-dessus, à toutes les tailles, avec un essai de recouvrement sur toutes les cartes.
