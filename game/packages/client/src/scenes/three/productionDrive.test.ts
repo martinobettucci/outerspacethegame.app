@@ -163,16 +163,14 @@ it('does not light a smelter for a paid order when no hands work its recipe', ()
 });
 
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
-it('keeps the building busy for an accessory, and its paused or starved line at its own pace', () => {
+it('leaves the paused or starved line of a lab still while an accessory is on its bench', () => {
   const lab = { ...specimen('lab', 'hot', 'med_1', 1, 1).building, recipe: 'med_1' };
-  const read = (patch: Partial<PlanetBuilding>, busy = true) => {
+  const load = (patch: Partial<PlanetBuilding>, busy = true) => {
     const b = { ...lab, ...patch } as PlanetBuilding;
-    return readWorksite({ ...world, buildings: [b], machining: busy ? [{ status: 'running', hostId: b.id }] : [] } as unknown as PlanetDetail, b, 1);
+    return readWorksite({ ...world, buildings: [b], machining: busy ? [{ status: 'running', hostId: b.id }] : [] } as unknown as PlanetDetail, b, 1).load;
   };
-  expect(read({ runPct: 0, effBatchesPerDay: 0 })).toMatchObject({ load: 1, line: 0 });
-  expect(read({ runPct: 100, effBatchesPerDay: 0, limiting: 'input:water' })).toMatchObject({ load: 1, line: 0 });
-  const free = read({ runPct: 100, effBatchesPerDay: .5 }, false);
-  expect(free.line).toBeUndefined();
-  expect(free.load).toBeGreaterThan(0);
-  expect(read({ runPct: 100, effBatchesPerDay: .5 }).line).toBe(free.load);
+  expect(load({ runPct: 0, effBatchesPerDay: 0 })).toBe(0);
+  expect(load({ runPct: 100, effBatchesPerDay: 0, limiting: 'input:water' })).toBe(0);
+  expect(load({ runPct: 100, effBatchesPerDay: .5 })).toBeGreaterThan(0);
+  expect(load({ runPct: 100, effBatchesPerDay: .5 })).toBe(load({ runPct: 100, effBatchesPerDay: .5 }, false));
 });

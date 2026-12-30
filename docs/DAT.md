@@ -5738,6 +5738,9 @@ manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts sta
 the owner. `proof/labRoom.play.ts` the visit on its own seeded worlds (`labRoom.sql`).
 See DESIGN_SYSTEM_APP §14.223 and MANUAL_PLAN §10.201.
 
+The line and the bench are read apart. `load` follows the recipe alone
+(`driveDemand`), so a paused or starved line stands still while an accessory is
+made, as in the refinery.
 
 ## 14.213 — Inside the telescope (O1.59)
 
@@ -5801,14 +5804,6 @@ sounds. `telescopeSky.test.ts` the sky, the ground and the edges of the opening.
 `interiorPrivacy.test.ts` that the facts stay with the owner.
 `proof/telescopeRoom.play.ts` the visit on its own seeded worlds (`telescopeRoom.sql`).
 See DESIGN_SYSTEM_APP §14.224 and MANUAL_PLAN §10.202.
-
-
-An accessory under way keeps the building busy on the surface (`load` 1). It says
-nothing of the production line, so `readWorksite` also gives `line`, the pace of
-the recipe alone, and every room reads that one first. A paused or starved line
-stands still while the bench goes on. The refinery follows the same rule.
-
-
 
 ## 14.208 Flight equipment in both views (O1.91, O1.94)
 

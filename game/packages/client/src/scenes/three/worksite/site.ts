@@ -113,8 +113,6 @@ export interface SiteReading {
   building: PlanetBuilding;
   power?: PowerSiteSummary;
   load: number;
-  /** Pace of the production line, when an accessory keeps the building busier than its line. */
-  line?: number;
   flight?: FlightReading;
   craft?: ColonyCraft;
   works?: number;
@@ -162,7 +160,6 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     building: b,
     power: world.power?.sites.find(site => site.buildingId === b.id),
     load: b.key === ARTIFICIAL_LAND ? landLoad(b, world) : productionMotion(b, activity.load),
-    ...(activity.line === undefined ? {} : { line: productionMotion(b, activity.line) }),
     ...(b.key === 'workshop' ? { idle: shopStop(b.id, world) } : {}),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
     ...(unattended(b, world.shift) ? { unattended: true } : {}),
