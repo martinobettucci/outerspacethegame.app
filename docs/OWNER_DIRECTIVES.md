@@ -454,3 +454,76 @@ Finding for the design: nothing in the game shows that one plot is enough when
 the buildings follow one another, nor how many cells separate a small world
 from its first colony. O1.121 (« Where to get it ») shows the first half: its
 fuel cell entry must name both buildings, the extractor before the refinery.
+
+### 01 h 45 — Dying of air, water and food, and a world of Forged only
+
+Verbatim: « Missing oxigen is instant death for vess and humans in a planet
+where the air can't be breathed but forged survives. Missing water is
+progressive death of vess and humans, I think seniors and children's dies firsts
+then adults starts to fall. Again forged can work without water. Missing food is
+like water but slower, starved population have a progressive death rate amongst
+seniors and children's at firsts then adults starts to die. In a planet without
+biological beings, the warning on oxigen water and food makes no sense as well.
+This is how I remember it was conceived, how is it actually done the starving
+water and food scenario? how good or wrong am I? »
+
+« I also thought of something a bit more evil: starve to death all living being
+and replace all population with forged. BTW if there are living beings, I can
+get rid of water and food production entirely and build a workshop for forged.
+with no living beings there should be no more birth and death rates and stats
+and retraining the forged one is instant as they are simply reprogrammed. »
+(« if there are living beings » is read as « if there are no living beings ».)
+
+Findings (code read on 2026-12-30):
+
+- Oxygen: as the owner remembers. Unbreathable world and empty store: every
+  human and Vess dies at once, the Forged stay and keep the world.
+- Water: 3 days, food: 10 days, a steady loss each day once the reserve is empty
+  and arrivals do not cover the ration. Different from the owner's memory: all
+  ages die in proportion (`bury`), children and seniors do not go first.
+- Forged: they never die of a shortage, but they use 0.3 kg of water (coolant)
+  and 0.25 kg of fuel cells a head each day. Without either they stop working.
+  Different from « forged can work without water ».
+- A world of Forged only is allowed. Births and age deaths are already zero
+  there and no death clock starts, but the block of births and health stays on
+  screen, and a class still takes one day.
+
+Decided by the coordinator from this message (O2.57): on a world without humans
+or Vess, no warning on oxygen, food or drinking water, no block of births,
+deaths and health, and new shares of trades apply at once and free of charge.
+A mixed world keeps the class of one day: its roll of trades does not say which
+people holds a post. What the Forged really lack is still announced.
+
+Answers of the owner to the two questions asked with choices, the same night:
+
+- Who dies first when water or food runs out: « Young and old first
+  (Recommended) ». Children and seniors die first, then adults. The deadlines
+  stay, 3 days without water and 10 days without food. Known cost: a colony
+  saved late has few children left. (O2.58)
+- Water of the Forged: « Keep a little coolant ». The rule of today stays:
+  0.3 kg a head each day, and a Forged without it stops working.
+
+### 02 h 24 — Codex is available again
+
+Verbatim: « Codex is replenished for the week so use it »
+
+Decided: Codex on its plan develops again, at once, within its four places. It
+also takes the missing sounds of the rooms, which only its plan can make. The
+paid route of Codex through OpenCode stays closed.
+
+### 03 h 03 — Some machines still have no parts
+
+Verbatim: « Not all machinery have parts, I suppose this job is still running »
+
+To do before the answer: count, in the large machine view, which machines have
+the Parts key and which have not, and say whether a job covers the others.
+
+Counted in the code: 13 of the 32 buildings have the Parts key (waterworks,
+mine, farm, smelter, refinery, crystal extractor, fuel cell plant, workshop,
+homes, depot, warehouse, solar field, wind turbine). 19 do not. Eighteen of
+them still show one simple machine, the same at every level, and eight of
+those share it with another building. Artificial land has its three machines
+and lacks only the key. No mission covered them: the work waited in O1.94.
+
+Decided: the 19 leave in four batches, in the order written in O1.94. The
+first holds the spaceport and the probe pad, which stand on the owner's world.
