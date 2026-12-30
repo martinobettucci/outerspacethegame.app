@@ -157,7 +157,7 @@ export function ShiftForecast({ shift, idle, buildingId, order, preview, limit, 
           </tbody>
         </table>
       )}
-      {held && <p className="shift-forecast__limit">{copy.limit} {held}</p>}
+      {held && <p className="shift-forecast__limit">{copy.limit} · {held}</p>}
       {grows.length > 0 && (
         <p className="shift-forecast__training">
           {copy.training}{' '}

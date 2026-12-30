@@ -267,6 +267,8 @@ export interface FarmLineReading {
   readyAt: string | null;
   /** Null while the building itself is under works. */
   effBatchesPerDay: number | null;
+  /** The share of the recipe that a batch takes, when the team saves. */
+  inputShare?: number;
   limiting: string | null;
 }
 

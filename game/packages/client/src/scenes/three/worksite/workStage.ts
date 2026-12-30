@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -21,6 +22,7 @@ import { ARTIFICIAL_LAND, isGenerator } from '@atg/shared';
 import { BuildingDrive, hasDrive } from '../architecture/buildingDrive';
 import { lights, seedOf, disposeTree } from '../atelier';
 import { buildStructure, surveyed } from '../colonyModels';
+import { dockVisit } from './dockVisit';
 import { deckCrew } from '../deckCrew';
 import { DUST, dustBurst } from '../works/dust';
 import { siteMachinery } from '../works/machinery';
@@ -210,7 +212,7 @@ export async function inspectWorksite(
     try {
       if (motor) {
         motor.still = frame.still;
-        motor.sample(now * .001, frame.site.load, frame.reduced, frame.site.building);
+        motor.sample(now * .001, frame.site.load, frame.reduced, frame.site.building, frame.site.flight);
       }
       render(now);
       ear?.place(frame.site, camera, Date.now(), motor);
@@ -338,7 +340,7 @@ export async function inspectWorksite(
     actor.tick(0, site.load, initial.reduced || generator, undefined, motor);
     berth.visible = equipped(site, gameNow());
     const top = machineTop(berth);
-    camera = new WorkLens(height, top);
+    camera = new WorkLens(height, top, b.key);
     camera.select(frame.angle);
     const grid = colonyGrid(2);
     const platform = orbital ? orbitalPlatform(seed, true) : null;
@@ -359,6 +361,11 @@ export async function inspectWorksite(
       invalidate();
     });
     outside?.dress(scene);
+    const dock = b.key === 'spaceport' ? dockVisit(scene, model => {
+      library?.finish(model);
+      outside?.dress(model);
+    }) : undefined;
+    dock?.read(frame.site);
     const finishes = library.ready;
     function landscape(scans?: Topography) {
       if (dead) {
@@ -405,6 +412,7 @@ export async function inspectWorksite(
           : Math.max(0, -(weather?.sun.height ?? 0));
         lamps?.(night, load);
         yardLights?.(night, load);
+        dock?.light(night, load);
         dress?.(seconds, heldTime, frame.site.scale, still);
         machinery.tick(seconds, still);
         // The crew kneels at its tools and stands up to guide a load.
@@ -453,6 +461,7 @@ export async function inspectWorksite(
         if (dead) return;
         if (frame.angle !== next.angle) camera.select(next.angle);
         if (next.still !== frame.still || next.reduced !== frame.reduced) previous = undefined;
+        if (next.site.craft !== frame.site.craft) dock?.read(next.site);
         frame = next;
         if (motor) motor.still = frame.still;
         invalidate();

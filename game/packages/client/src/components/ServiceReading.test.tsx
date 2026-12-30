@@ -68,8 +68,13 @@ describe('the reading of a building without a recipe', () => {
       expect(html, key).toMatch(/100 ?%/);
       expect(html, key).toContain('data-short="false"');
     }
-    expect(read(site('spaceport', 1)).match(/None/g)).toHaveLength(3);
-    expect(read(site('market', 1))).toContain('None from the crew');
+    // @verifies docs/BACKLOG.md#O5-48 | docs/DESIGN_GUIDE.md §3.4.1
+    for (const lang of ['en', 'fr'] as const) for (const key of ['spaceport', 'market'] as const) {
+      const html = read(site(key, 1), lang);
+      expect(html.match(/<dt>/g), key).toHaveLength(1);
+      expect(html, key).not.toMatch(/None|Aucun/);
+      expect(read(site(key, 0.5), lang).match(/<dt>/g), key).toHaveLength(key === 'spaceport' ? 4 : 2);
+    }
   });
 
   it('a complete team on its first day is explained, not flagged', () => {

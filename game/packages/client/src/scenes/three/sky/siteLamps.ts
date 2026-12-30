@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -20,7 +21,8 @@ export function siteLamps(root: T.Object3D, powered = !!root.userData.poweredPla
   const ownDrive = root.userData.poweredPlant && machineMotion(root);
   root.traverse((o) => {
     if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshBasicMaterial)) return;
-    if (o.userData.skin !== 'lamp' && !((root.userData.skyMachine || root.userData.poweredPlant) && o.name === 'lamps')) return;
+    // Low-detail docked hulls keep their lamp batch but omit the finish tags.
+    if (o.userData.skin !== 'lamp' && !((root.userData.skyMachine || powered) && o.name === 'lamps')) return;
     // Keep a linked pivot on this circuit. A nested rig with its own
     // motor, like a repair crew on the same plot, supplies its own lamps.
     if (root.userData.poweredPlant && !o.parent?.userData.poweredPlant) return;

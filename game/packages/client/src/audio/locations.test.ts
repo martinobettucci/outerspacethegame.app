@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
@@ -34,7 +36,8 @@ const world = (over: Record<string, unknown> = {}, extra: Record<string, unknown
     tiles: 3,
     machining: [],
     buildings: [
-      { id: 'one', key: 'telescope', status: 'active', level: 1, workforceU: 0.7, tileIndex: 0, ...over },
+      { id: 'one', key: 'telescope', status: 'active', level: 1,
+        workforce: 7, workforceOptimal: 10, workforceU: 0.7, runPct: 100, tileIndex: 0, ...over },
     ],
     ...extra,
   }) as unknown as PlanetDetail;
@@ -88,7 +91,7 @@ describe('The heard scene follows the public view', () => {
   it('keeps two installations of one type as two voices, using the received shift', () => {
     const p = world();
     const first = p.buildings[0]!;
-    const second = { ...first, tileIndex: 1, id: 'two', workforceU: 0.2 };
+    const second = { ...first, tileIndex: 1, id: 'two', workforce: 2, workforceU: 0.2 };
     const {
       sources: [a, b],
     } = locate({ ...p, buildings: [first, second] });
@@ -97,6 +100,8 @@ describe('The heard scene follows the public view', () => {
     expect(b!.x).toBeCloseTo(2 / 3);
     expect(a!.rate).toBeCloseTo(0.972);
     expect(b!.power).toBeLessThan(a!.power);
+    expect(locate(world({ workforce: 0 })).sources[0]!.power).toBe(0);
+    expect(locate(world({ runPct: 0 })).sources[0]!.power).toBe(0);
     expect(b!.selected).toBe(false);
     expect(locate(world({ tileIndex: 2 })).sources).toEqual([]);
     expect(locate(world({ tileIndex: null }, { tiles: 1 })).sources[0]!.x).toBeCloseTo(2 / 3);

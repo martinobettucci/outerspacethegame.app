@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -8,7 +10,10 @@
  * and saved production orders on a fresh proof world at each speed. */
 import { expect, test, type APIRequestContext, type TestInfo } from '@playwright/test';
 import { GENERATOR_KEYS, isGenerator, type SkyObservation } from '@atg/shared';
-import type { Me, PlanetBuilding, PlanetDetail } from '../client/src/api';
+import type { Me, PlanetBuilding, PlanetDetail, ShipView } from '../client/src/api';
+import { colonyCraft, type ColonyCraft } from '../client/src/scenes/colonyCraft';
+import { flightVisits } from '../client/studies/yard/flightTargets';
+import { isFlight } from '../client/src/scenes/three/architecture/flightService';
 import { machineParts } from '../client/src/audio/machineParts';
 import { sectionReading } from '../client/src/scenes/three/sectionReading';
 import { BuildingDrives } from '../client/src/scenes/three/architecture/buildingDrive';
@@ -41,10 +46,10 @@ async function colony(request: APIRequestContext, info: TestInfo, email: string,
   const home = worlds[0]!, path = 'planets/' + home.id;
   const order = home.buildings.filter(select).sort((a, b) => a.tileIndex! - b.tileIndex!);
   const rows: Reading[] = [];
-  async function inspect(world: PlanetDetail, b: PlanetBuilding, active: boolean) {
+  async function inspect(world: PlanetDetail, b: PlanetBuilding, active: boolean, craft?: ColonyCraft) {
     const sky = (await get<SkyObservation>('galaxy/sky?bodyId=' + world.id)).skies[world.id];
     expect(sky).toBeDefined();
-    const row = await sectionReading(world, b, me.timeScale, sky!);
+    const row = await sectionReading(world, b, me.timeScale, sky!, craft);
     expect(row.load > 0, row.mechanism).toBe(active);
     expect(row).toMatchObject({
       match: { copy: false }, faults: [], equipped: true, inspection: row.load, shaft: row.load,
@@ -84,7 +89,8 @@ async function colony(request: APIRequestContext, info: TestInfo, email: string,
   const record = () => info.attach('sections-' + me.timeScale + '.json', {
     body: JSON.stringify(rows), contentType: 'application/json',
   });
-  return { home, order, inspect, switchRun, middleBed, record, scale: me.timeScale, read: () => get<PlanetDetail>(path), path: '/api/' + path };
+  const fleet = async () => (await get<{ ships: ShipView[] }>('fleet')).ships;
+  return { home, order, fleet, inspect, switchRun, middleBed, record, scale: me.timeScale, read: () => get<PlanetDetail>(path), path: '/api/' + path };
 }
 
 test('water sections from the three saved pumps', async ({ request }, info) => {
@@ -222,5 +228,96 @@ test('factory sections follow their recipes, crews, orders and works', async ({ 
   await info.attach('factory-sounds-' + scale + '.json', {
     body: JSON.stringify(sounds), contentType: 'application/json',
   });
+  await record();
+});
+
+test('flight sections follow the local team, berth, equipment order, works and actual probe stock', async ({ request }, info) => {
+  test.setTimeout(300_000);
+  const { home, fleet, inspect, record, scale, read, path } = await colony(request, info,
+    'demo@atg.local', 'demo-password-1', b => isFlight(b.key));
+  const ships = await fleet();
+  const post = (world: PlanetDetail, key: PlanetBuilding['key']) => world.buildings.find(b => b.key === key)!;
+  const visit = async (world: PlanetDetail, key: PlanetBuilding['key'], active = true) => {
+    const b = post(world,key);
+    const craft = colonyCraft(world, ships);
+    const row = await inspect(world, b, active, craft);
+    expect(row.flight).toEqual(siteActivity(b, world, craft.plan).flight);
+    expect(row.shafts?.grade).toBe(row.flight!.grade);
+    if (key === 'spaceport') {
+      expect(craft.docked.map(s => s.hullSize)).toEqual(['s']);
+      expect(row.flight!.occupied).toBe(1);
+      expect(row.shafts!.berths.map(n => n > 0)).toEqual([active,false,false,false,false,false]);
+      expect(row.sounds!.filter(s => s.startsWith(b.id + '.berth-'))).toEqual(active ? [b.id + '.berth-0'] : []);
+    }
+    return row;
+  };
+  const mechanisms = { spaceport: 'groundHandler', probe_pad: 'probeDispatch', telescope: 'sweepArray', obs_station: 'aimTable' };
+  for (const { key,level } of flightVisits) {
+    const row = await visit(home,key);
+    expect(row.mechanism).toBe(mechanisms[key]);
+    expect(row.level).toBe(level);
+    if (key === 'probe_pad') expect(row.flight!.grade).toBe(level);
+  }
+  const port = post(home,'spaceport');
+  const make = await request.post(path + '/items', { data: { itemKey: 'docking_clamps', hostId: port.id } });
+  expect(make.ok()).toBe(true);
+  const busy = await read(), ticket = busy.machining!.find(o => o.hostId === port.id)!;
+  expect(ticket).toMatchObject({ kind: 'item', status: 'running', name: 'docking_clamps' });
+  expect(siteActivity(post(busy,'spaceport'),busy).flight!.article).toBe(ticket.stepsDone / ticket.stepsTotal);
+  expect(siteActivity(post(busy,'obs_station'),busy).flight!.article).toBeUndefined();
+  // Save both sides before examining the geometry. A fast world must be
+  // free to finish an accessory or a level while the checks are running.
+  const states: [PlanetDetail, PlanetBuilding['key'], boolean][] = [[busy,'spaceport',true]];
+  for (const { key } of flightVisits) {
+    const b = post(home,key);
+    for (const workforce of [0,b.workforce]) {
+      const save = await request.patch(path + '/buildings/' + b.id, { data: { workforce } });
+      expect(save.ok(), key).toBe(true);
+      const world = await read(), current = post(world,key);
+      // At 24 s a day, a member of the team may retire before the reading.
+      expect(current.workforce).toBeLessThanOrEqual(workforce);
+      expect(current.workforce).toBeGreaterThanOrEqual(workforce && workforce - (scale === 3600 ? 2 : 0));
+      if (!workforce) {
+        expect(current.service!.rate).toBeGreaterThan(0);
+        expect(readWorksite(world,current,scale).flight!.stop).toBe('crew');
+      }
+      states.push([world,key,workforce > 0]);
+    }
+  }
+  const lens = post(home,'telescope');
+  const raise = await request.post(path + '/buildings/' + lens.id + '/levelup', { data: { workers: 20 } });
+  expect(raise.ok()).toBe(true);
+  const works = await read(), upgrading = post(works,'telescope');
+  expect(upgrading).toMatchObject({ id: lens.id, level: 1, upgradeTo: 2, status: 'constructing' });
+  expect(siteActivity(upgrading,works)).toEqual({ use: 'works', load: 1 });
+  expect(readWorksite(works,upgrading,scale).load).toBe(0);
+  if (scale === 3600) {
+    await expect.poll(async () => post(await read(),'telescope').status, { timeout: 90_000 }).toBe('active');
+    const raised = await read();
+    expect(post(raised,'telescope')).toMatchObject({ id: lens.id, level: 2 });
+    states.push([raised,'telescope',true]);
+  }
+
+  // The launch stand follows only the orders the live store can pay for.
+  // Stop as soon as the server allowance or the first required good runs out.
+  let current = await read(), grade = 3;
+  const maxOrders = current.probes.capacity;
+  for (let i = 0; grade && i < maxOrders; i++) {
+    const before = current.probes.built;
+    const made = await request.post(path + '/probes', { data: { level: grade } });
+    expect(made.ok(), 'probe ' + grade).toBe(true);
+    current = await read();
+    expect(current.probes.built).toBe(before+1);
+    const fixture = readWorksite(current,post(current,'probe_pad'),scale).flight!;
+    if (fixture.grade !== grade) states.push([current,'probe_pad',fixture.load > 0]);
+    grade = fixture.grade;
+  }
+  const wait = readWorksite(current,post(current,'probe_pad'),scale).flight!;
+  expect(wait.grade).toBe(0);
+  expect(['ore','silicon','allowance']).toContain(wait.stop);
+  for (const [world,key,active] of states) {
+    const row = await visit(world,key,active);
+    if (!active) expect(row.sounds).toEqual([]);
+  }
   await record();
 });

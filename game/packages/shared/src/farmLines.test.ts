@@ -82,6 +82,16 @@ describe('a farm at work', () => {
     expect(flows.find((flow) => !flow.made && flow.resource === 'carbon')!.tPerDay).toBeCloseTo(-stockRates.carbon!);
   });
 
+  it('says what share of its recipe a farm takes when its Vess save', () => {
+    const farm = site(2, [on('food_1'), on('food_2')]);
+    const plain = run(all, [farm]), spared = run(all, [farm], { team: { forged: 0, vess: 1 } });
+    expect(plain.industries[0]!.inputShare).toBeUndefined();
+    const { inputShare, lines } = spared.industries[0]!;
+    expect(inputShare).toBeLessThan(1);
+    expect(-spared.stockRates.phosphor!).toBeCloseTo(lines![0]!.effBatchesPerDay * inputShare!, 6);
+    expect(-spared.stockRates.sulfur!).toBeCloseTo(lines![1]!.effBatchesPerDay * inputShare!, 6);
+  });
+
   it('gives the share of a starved line away at once, and takes it back with the resource', () => {
     const farm = site(2, [on('food_1'), on('food_2')]);
     const dry = run({ ...all, phosphor: 0 }, [farm]);

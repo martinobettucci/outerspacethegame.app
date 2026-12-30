@@ -40,6 +40,11 @@ describe('the foods of a farm', () => {
     expect(read('.farm-line__locked')).toEqual(['Opens at level 3']);
   });
 
+  it('counts what a saving team really takes, and leaves what comes out', async () => {
+    await show(farm(1, [line('food_1', { inputShare: 0.8 })]));
+    expect(read('.farm-line')[0]).toMatch(/Carbon 4\.0 T\/day.*Water 4\.0 T\/day.*Comes out ?5\.0 T\/day/);
+  });
+
   it('names the resource that a food lacks, and who takes its share', async () => {
     await show(farm(2, [line('food_1'), line('food_2', { effBatchesPerDay: 0, limiting: 'input:sulfur' })]));
     expect(read('.farm-line')[1]).toMatch(/Standing still ?The other foods take its share\. It resumes when the resource comes back\./);
