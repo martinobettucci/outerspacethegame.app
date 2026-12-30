@@ -71,7 +71,8 @@
 
 ## [Non publié]
 
-- Farm: each food now shows what its team really takes, saving included, and a held forecast reads « Held back · Missing: … » (O5.27, O5.47).
+- Un service dont l’équipe dépasse le nombre conseillé garde tous ses effets, sans rien gagner de plus. Son panneau ne montre plus « Aucune » à la place d’une attente ou d’une limite : ces lignes ne paraissent que si l’équipe est incomplète (O5.48).
+- La ferme montre pour chaque aliment ce que son équipe prend vraiment, économie comprise. Une prévision retenue se lit « Retenu · Il manque : … » (O5.27, O5.47).
 - La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
 - Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 
