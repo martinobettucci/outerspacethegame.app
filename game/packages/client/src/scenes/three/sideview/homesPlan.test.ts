@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @verifies docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/ANIMATION.md §18 */
 import { HOME_CREW, HOME_RESIDENTS } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import { household } from './homesCrew';
 import {
-  bedsAt, BUNK, CRADLES, ENDS, flightsAt, FLOORS, homesRoom, HOUSE, KITCHEN, LANE, LIFT_AT, PLANTERS, roofAt, RUN, SEATS, seatsAt, SLABS, STEP, STOREY, TABLE, type Group,
+  bedsAt, BUNK, CRADLES, ENDS, flightsAt, FLOORS, homesRoom, HOUSE, KITCHEN, LANE, LIFT_AT, LINEN, PLANTERS, roofAt, RUN, SEATS, seatsAt, SLABS, STEP, STOREY, TABLE, type Group,
 } from './homesPlan';
 import { PERSON } from './people';
 import { sampleHomes } from './sampleRoom';
@@ -67,6 +69,18 @@ const mixes: [string, Parameters<typeof sampleHomes>[2]][] = [
   ['only adults', { human: [0, 80, 0], forged: [0, 0], vess: [0, 30, 0] }], ['only the Forged', { human: [0, 0, 0], forged: [90, 0], vess: [0, 0, 0] }], ['one person', { human: [0, 1, 0], forged: [0, 0], vess: [0, 0, 0] }],
 ];
 const live = (level: (typeof levels)[number], part: (typeof parts)[number], options: Parameters<typeof sampleHomes>[2] = {}) => { const plan = sampleHomes(level, part, options), facts = plan.homes!; return { plan, facts, house: household(plan.id, level, facts, plan.folk) }; };
+
+it('leaves the cradles empty and tends the linen when only the Forged remain', () => {
+  const visits = (humanAdults: number) => {
+    const { house, facts } = live(3, 'work', { human: [0, humanAdults, 0], forged: [90, 0], vess: [0, 0, 0], births: 2, water: 0, food: 0 });
+    const upstairs = house.shift.walkers.flatMap(w => w.stops).filter(s => s.y === FLOORS[2] && s.deed === 'work');
+    expect(upstairs.some(s => s.x === LINEN.x)).toBe(true);
+    return { taken: facts.cradles, visits: upstairs.filter(s => s.z === CRADLES.stand).length, short: facts.short };
+  };
+  expect(visits(0)).toEqual({ taken: 0, visits: 0, short: [] });
+  // The head count decides even if a lone human is too small to appear in the sample.
+  expect(visits(0.001)).toEqual({ taken: 2, visits: 2, short: ['food', 'water'] });
+});
 
 describe.each(mixes)('the household: %s', (_, options) => {
   it.each(levels.flatMap((level) => parts.map((part) => [level, part] as const)))('level %i, %s: everybody of the sample has one place of their own', (level, part) => {

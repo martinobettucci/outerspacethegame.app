@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { roomCrewSize, type ResourceId } from '@atg/shared';
@@ -241,15 +243,22 @@ describe('the sound of the smelter', () => {
   };
   it('comes from the furnace, the hoist, the blast and the line while it makes steel', () => {
     const { clips, hits } = listen(3, 'steel_l', 120);
-    for (const clip of ['furnace', 'pour', 'belt', 'cable', 'fan', 'rolling', 'drill']) expect(clips, clip).toContain(clip);
+    for (const clip of ['furnace', 'pour', 'belt', 'room/rail', 'fan', 'rolling', 'room/lance', 'room/steam']) expect(clips, clip).toContain(clip);
     expect(clips).not.toContain('flare');
     for (const hit of hits) expect(SMELTER_HITS, hit).toContain(hit);
-    for (const hit of SMELTER_HITS) expect(hits, hit).toContain(hit);
+    for (const hit of ['bar', 'strap', 'release', 'tip', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
+    expect(hits).not.toContain('slab');
+    const heavy = listen(1, 'steel_h', 30);
+    expect(heavy.hits).toContain('slab');
+    expect(heavy.hits).not.toContain('bar');
   });
   it('comes from the burner alone while a stock burns', () => {
     const { clips, hits } = listen(2, 'carbon', 90);
     expect(clips).toContain('flare');
-    for (const clip of ['furnace', 'pour', 'cable', 'fan', 'rolling', 'drill']) expect(clips, clip).not.toContain(clip);
+    expect(clips).toContain('room/drums');
+    expect(hits).toContain('flap');
+    for (const hit of ['bar', 'slab', 'strap']) expect(hits).not.toContain(hit);
+    for (const clip of ['furnace', 'pour', 'room/rail', 'fan', 'rolling', 'room/lance', 'room/steam']) expect(clips, clip).not.toContain(clip);
     for (const hit of hits) expect(SMELTER_HITS, hit).toContain(hit);
   });
   it('winds down when the smelter is paused, and changes side with the view', () => {
@@ -258,7 +267,7 @@ describe('the sound of the smelter', () => {
     read!(sampleSmelter(1, 0));
     run(8);
     const walk = run(90);
-    for (const clip of ['belt', 'cable', 'furnace', 'pour', 'fan', 'rolling']) expect(walk, clip).not.toContain(clip);
+    for (const clip of ['belt', 'room/rail', 'room/steam', 'room/lance', 'furnace', 'pour', 'fan', 'rolling']) expect(walk, clip).not.toContain(clip);
     expect([...run(20)]).toEqual([]);
     const { room, start, narrow, deep } = rooms.smelter.place(1), view = new SideView(room, start, narrow, deep);
     view.resize(1440, 780);

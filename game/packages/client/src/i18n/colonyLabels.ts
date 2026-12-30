@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -151,6 +152,7 @@ const en = {
   crewPresent: 'Crew at work / needed',
   teamSettling: 'Everyone is at work. A team on its first day counts for a little less.',
   teamStandby: (count: string, lacks: string) => `Forged of this building on standby: ${count}. They lack ${lacks}.`,
+  coolant: 'coolant water',
   standbyLacks: { fuel_cells: 'fuel cells', water: 'water' },
   and: ' and ',
   scopeRange: 'Range',
@@ -241,6 +243,7 @@ const en = {
   workingAgeAdults: 'working-age adults.',
   stay: 'stay.',
   shortSupply: 'Short supply.',
+  forgedTransfer: 'The Forged and their supplies transfer on completion. The ship starts in orbit and cannot land.',
   suppliesAndResidentsTransferOn:
     'Supplies and residents transfer on completion. The ship starts in orbit and cannot land.',
   planetSurfaceTiles: 'Planet surface tiles',
@@ -446,6 +449,7 @@ const fr: typeof en = {
   crewPresent: 'Équipe au travail / nécessaire',
   teamSettling: 'L’équipe est au complet. Son premier jour la fait compter un peu moins.',
   teamStandby: (count: string, lacks: string) => `Forgés de ce bâtiment en veille : ${count}. Il leur manque ${lacks}.`,
+  coolant: 'de l’eau de refroidissement',
   standbyLacks: { fuel_cells: 'des piles', water: 'de l’eau' },
   and: ' et ',
   scopeRange: 'Portée',
@@ -537,6 +541,7 @@ const fr: typeof en = {
   workingAgeAdults: 'adultes en âge de travailler.',
   stay: 'restent.',
   shortSupply: 'Réserves insuffisantes.',
+  forgedTransfer: 'Les Forgés et leurs réserves embarquent à la livraison. Le vaisseau démarre en orbite et ne peut pas se poser.',
   suppliesAndResidentsTransferOn:
     'Le transfert des vivres et des habitants a lieu à la livraison. Le vaisseau démarre en orbite et ne peut pas se poser.',
   planetSurfaceTiles: 'Cases de la planète',

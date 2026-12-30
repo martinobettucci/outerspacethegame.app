@@ -1,20 +1,24 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
-import { GENERIC_MINE } from '@atg/shared';
+import { GENERIC_MINE, hasLivingResidents } from '@atg/shared';
 import { Users } from 'lucide-react';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { formatWatch } from '../i18n/displayUnits';
 import { siteName } from '../i18n/genericMine';
 import { textFor } from '../i18n/language';
+import { needsLabels } from '../i18n/needsLabels';
+import { statsLabels } from '../i18n/statsLabels';
 import { teamAdvice } from '../i18n/noTeam';
 import type { Language } from '../i18n/terms';
+import { censusOf } from './colonyCensus';
 import { unfold } from './panel/unfold';
 import { reservedPosts } from './shiftScope';
 
 type Supplies = Pick<PlanetDetail, 'buildings'> &
-  Partial<Pick<PlanetDetail, 'survivalForecasts' | 'workforceAssignable' | 'demographics'>>;
+  Partial<Pick<PlanetDetail, 'survivalForecasts' | 'workforceAssignable' | 'demographics' | 'ageForecast' | 'shift' | 'peoples'>>;
 
 export const freePosts = (world: Supplies) => world.workforceAssignable === undefined
   ? undefined : Math.max(0, world.workforceAssignable - reservedPosts(world));
@@ -33,14 +37,16 @@ export function stoppedSupply(b: PlanetBuilding): Supply | null {
 
 export function teamAlerts(world: Supplies) {
   const free = freePosts(world);
+  const living = !world.peoples?.counts || hasLivingResidents(censusOf({ ...world, peoples: world.peoples }));
   return world.buildings.flatMap(b => {
     const good = stoppedSupply(b);
     if (!good) return [];
-    const supply = world.survivalForecasts?.[good];
+    const coolant = !living && good === 'water' && (world.peoples?.needs?.coolant ?? 0) > 0;
+    const supply = (living || coolant) && world.survivalForecasts?.[good];
     const alarm = supply && supply.state !== 'stable' ? supply : null;
     // The separator also supplies eleven other goods. It always needs attention,
     // even on worlds with a secure oxygen supply.
-    return alarm || b.recipe === GENERIC_MINE.recipe ? [{ b, good, alarm, free }] : [];
+    return alarm || b.recipe === GENERIC_MINE.recipe ? [{ b, good, alarm, free, coolant }] : [];
   });
 }
 
@@ -52,8 +58,8 @@ export function focusCrew(container: Element | null) {
   field.scrollIntoView?.({ block: 'center', inline: 'nearest' });
 }
 
-export function TeamAlert({ b, good, alarm, free, code, lang, locate }: {
-  b: PlanetBuilding; good: Supply; alarm: Alarm | null; free?: number; code?: string;
+export function TeamAlert({ b, good, alarm, free, coolant, code, lang, locate }: {
+  b: PlanetBuilding; good: Supply; alarm: Alarm | null; free?: number; coolant?: boolean; code?: string;
   lang: Language; locate: () => void;
 }) {
   const text = textFor(lang).planet;
@@ -61,7 +67,8 @@ export function TeamAlert({ b, good, alarm, free, code, lang, locate }: {
     <button type="button" className="site-alarm" data-state="no-team" onClick={locate}>
       <Users size={17} aria-hidden />
       <span>
-        <strong>{code && code + ' · '}{siteName(lang, b)}{alarm && ' · ' + text.statsSurvival[good]}</strong>
+        <strong>{code && code + ' · '}{siteName(lang, b)}{alarm && ' · ' + (coolant ? needsLabels[lang].coolant : text.statsSurvival[good])}</strong>
+        {alarm && coolant && <span>{statsLabels[lang].forged.water}</span>}
         {alarm?.dryAt && <span>
           {alarm.state === 'countdown' ? text.statsDrySince : text.statsDryAt}{' '}
           {formatWatch(lang, Date.parse(alarm.dryAt), false)}

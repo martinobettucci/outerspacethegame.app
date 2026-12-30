@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
@@ -24,6 +25,7 @@ const en = {
   add: (more: string, gain: string) => `Send up to ${more} more adults to save another ${gain}.`,
   governor: (gain: string) => `Appoint another industrial governor before you order to save another ${gain}.`,
   specialist: 'Before you order, appoint a more skilled engineer as governor or bring one to the docks on your ship. Only the best one counts.',
+  assign: 'Raise the share of engineers under Population to speed up the work.',
   train: 'Train more engineers in Population to help the crew work faster.',
   withTrade: 'The engineers on this world help as soon as you send workers.',
   study: (name: string, gain: string) => `Study ${name} here for a total saving of ${gain} from that research.`,
@@ -59,6 +61,7 @@ const fr: typeof en = {
   add: (more, gain) => `Envoyez jusqu’à ${more} adultes de plus pour gagner encore ${gain}.`,
   governor: gain => `Nommez un autre gouverneur industriel avant la commande pour gagner encore ${gain}.`,
   specialist: 'Un meilleur ingénieur au gouvernement ou à bord de l’un de vos vaisseaux à quai peut raccourcir les travaux. Seul le meilleur en poste au moment de la commande compte.',
+  assign: 'Augmentez la part des ingénieurs dans Population pour accélérer les travaux.',
   train: 'Formez plus d’ingénieurs dans Population pour aider les ouvriers à travailler plus vite.',
   withTrade: 'Les ingénieurs de ce monde aident dès que vous envoyez des ouvriers.',
   study: (name, gain) => `Étudiez ${name} ici pour atteindre une réduction totale de ${gain} grâce à cette recherche.`,

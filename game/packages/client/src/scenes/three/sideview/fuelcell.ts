@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
@@ -12,7 +13,7 @@ import { moving } from './fuelcellMoves';
 import {
   BANK, bankAt, BANKS, BENCH, BENCH_DX, COIL, cradles, DECK, DESK, endOf, gateOf, glassOf, JOIN, lampsAt, LANE, levelBoard, plantRoom, PRESS, RACK, ROSTER, SAW, SILO, STORE_DX, TRANSFORMERS, TURRET, WHEELS, WINGS,
 } from './fuelcellPlan';
-import { openings, underside, yard } from './fuelcellShell';
+import { openings, yard } from './fuelcellShell';
 import { lineLamps, siteProps } from './fuelcellWorks';
 import { Kit, settle, type V3 } from './kit';
 import { hue } from './machines';
@@ -52,7 +53,7 @@ export function* buildFuelcell(stage: Stage, plan: RoomPlan, root: T.Group): Bui
   const wings = [JOIN, JOIN + WINGS[0]].slice(0, level - 1);
   yield* cutFrame(root, m, room, [8.3, ...wings, L - 4.4], lit, 17, true);
   const shell = new Kit();
-  openings(shell, level, lit); underside(shell, level);
+  openings(shell, level, lit);
   root.add(m.mesh(shell, 'Gate and glass'));
   if (lit) yard(stage, root, level);
   yield 'walls';

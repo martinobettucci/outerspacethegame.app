@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -8,7 +9,7 @@
 /** What the crew of a building without a recipe leaves of its service. The
  * server gives the crew and the rate; the rules shared with it give the figures. */
 import {
-  BASE_STORAGE_ALLOWANCE_T, SERVICE_EFFECTS, SHIP_RETRIEVE_HOURS, crewDayLimitT, isService,
+  BASE_STORAGE_ALLOWANCE_T, SERVICE_EFFECTS, SHIP_RETRIEVE_HOURS, crewDayLimitT, hasLivingResidents, isService,
   probeStartsPerDay, quayWaitHours, telescopeRangePc, type AgeMovements,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -29,6 +30,9 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const scale = useTimeBasis();
   if (building.status !== 'active' || !isService(building.key)) return null;
   const effect = SERVICE_EFFECTS[building.key];
+  const census = world?.ageForecast?.points[0]?.residents;
+  const living = !census || hasLivingResidents(census);
+  const title = !living && (effect === 'births' || effect === 'care') ? legends.serviceReading : legends.servicePace[effect];
   const { service } = building;
   // The setting says that a crew changes nothing here.
   if (!service || effect === 'none') return null;
@@ -52,13 +56,13 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
     : effect === 'quay' ? HULL_SIZES.map((size) => [legends.quayWait(size.toUpperCase()), hours(quayWaitHours(size, rate))])
     : effect === 'retrieval' ? HULL_SIZES.map((size) => [legends.hullOut(size.toUpperCase()), hours(SHIP_RETRIEVE_HOURS[size] / effective)])
     : building.key === 'market' ? [[legends.pairDay, limit ? formatMetric(lang, limit, 'T', 0) : legends.noCrewLimit]]
-    : effect === 'births' && world?.ageForecast ? births(world.ageForecast.movements)
+    : effect === 'births' && living && world?.ageForecast ? births(world.ageForecast.movements)
     : effect === 'works' ? [[legends.workTime, '× ' + formatMetric(lang, 1 / effective, '', 2)]]
     : [];
   return (
     <section className="service-reading" data-short={short} aria-label={legends.serviceReading}>
       <div className="ls-help-row">
-        <strong>{legends.servicePace[effect]}</strong>
+        <strong>{title}</strong>
         <InnerHelpMark topic="service" />
       </div>
       <dl>
@@ -70,7 +74,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
         {rows.map(([label, value]) => [<dt key={label}>{label}</dt>, <dd key={label + '='}>{value}</dd>])}
       </dl>
       {asleep > 0 && <small>{legends.teamStandby(formatPeople(lang, Math.round(asleep * 10) / 10, 1),
-        service.lacks.map((lack) => legends.standbyLacks[lack]).join(legends.and))}</small>}
+        service.lacks.map((lack) => !living && lack === 'water' ? legends.coolant : legends.standbyLacks[lack]).join(legends.and))}</small>}
       {manned && rate < 1 - 1e-9 && <small>{legends.teamSettling}</small>}
     </section>
   );

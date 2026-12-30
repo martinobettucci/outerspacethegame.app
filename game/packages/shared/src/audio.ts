@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -223,8 +224,33 @@ export const UNIT_WATCH = 0.6;
 /** Integrated loudness (LUFS) and peak (dBFS) of each shipped loop, measured on
  * the decoded Ogg samples. A new or replaced recording takes a new line here. */
 export const LOOP_LOUDNESS: Readonly<
-  Record<ActorSound | DriveSound | PartSound, readonly [number, number]>
+  Record<MachineSound, readonly [number, number]>
 > = {
+  'room/crane': [-24.1, -13.9],
+  'room/hoist': [-24.1, -13.3],
+  'room/forklift': [-23.0, -13.2],
+  'room/forks': [-24.1, -14.7],
+  'room/cart': [-25.1, -15.8],
+  'room/keys': [-30.3, -5.5],
+  'room/talk': [-30.0, -15.6],
+  'room/rollers': [-24.1, -12.9],
+  'room/bath': [-25.0, -14.2],
+  'room/beam': [-25.4, -11.5],
+  'room/cage': [-25.2, -14.7],
+  'room/charge': [-25.0, -15.7],
+  'room/drums': [-25.0, -15.6],
+  'room/fill': [-25.2, -9.4],
+  'room/finish': [-26.4, -14.6],
+  'room/jars': [-25.3, -15.5],
+  'room/lance': [-24.2, -10.3],
+  'room/leaves': [-25.3, -11.9],
+  'room/liquor': [-26.1, -10.0],
+  'room/rail': [-24.0, -15.5],
+  'room/servo': [-26.0, -10.8],
+  'room/sickle': [-26.4, -12.6],
+  'room/steam': [-26.5, -18.4],
+  'room/stir': [-26.0, -15.9],
+  'room/wash': [-25.0, -14.1],
   arc: [-25.4, -7.1],
   flare: [-25.0, -16.4],
   furnace: [-24.1, -14.7],

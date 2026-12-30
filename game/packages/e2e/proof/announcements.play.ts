@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 /** Fresh migrated and seeded proof database at ×1 per visit. Apply
  * announcements.sql just before launch. No change to the world during play. */
@@ -145,7 +146,12 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
         await press(button(mine(visitor), word('Hail', 'Appeler')));
         await expect(modal(visitor)).toContainText(author);
         await press(button(modal(visitor), word('Send hail', 'Envoyer l’appel')));
-        await press(button(board(visitor), word('Open Comms', 'Ouvrir les communications')));
+        // The sentence takes the key of the row until the author answers.
+        await expect(mine(visitor)).toContainText(word('A hail is already awaiting their reply.',
+          'Un appel attend déjà sa réponse.'));
+        await expect(button(mine(visitor), word('Hail', 'Appeler'))).toHaveCount(0);
+        await read(visitor, '08-waiting');
+        await press(button(nav(visitor), new RegExp('^' + word('Comms', 'Communications'))));
         await expect(visitor.locator('.dip-receipt .dip-announcement')).toContainText(amount);
 
         // A withdrawal before the reply removes the public row and leaves the quote intact.

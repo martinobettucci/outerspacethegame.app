@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Crystal } from '../../../interior/refinery';
@@ -102,7 +103,7 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, k
   isolator?.position.set(BARS.gap[1], BARS.y + 0.2, (BARS.z[0] + BARS.z[1]) / 2);
   const rings = level > 2 ? new Pieces(m, root, 'Coil light', COIL.rings, (k) => k.add('gauge', shine(clear, 2.4 * on), new T.CylinderGeometry(1.02, 1.02, 0.24, 40, 1, true))) : undefined;
   const tips = level > 2 ? new Pieces(m, root, 'Tip glow', tipsAt.length, (k) => k.rod('gauge', shine(clear, 3 * on), [0, 0, 0], [0, 0.3, 0], 0.11, 0.02, 16)) : undefined;
-  const { top, z: bz, depth } = BENCH, bench = endOf(level) + BENCH_DX, tool = item ? make('Bench tool', (k) => {
+  const { z: bz, depth } = BENCH, bench = endOf(level) + BENCH_DX, tool = item ? make('Bench tool', (k) => {
     k.box('paint', tone.ochre, [0, 0.42, -0.12], [0.24, 0.3, 0.12]); k.box('paint', tone.ochre, [0, 0.42, 0], [0.13, 0.12, 0.14]);
     k.rod('steel', 0xb9c1c4, [0, 0.12, 0.06], [0, 0.48, 0.06], 0.04, 0.05, 14); k.rod('steel', 0xc9b27a, [0, 0, 0.06], [0, 0.12, 0.06], 0.012, 0.035, 12);
   }) : undefined;
@@ -161,25 +162,28 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, k
     heard.motor('lane', 'belt', [BANKS[0]!, y, z], go, 0.8, 0.32); heard.motor('turret', 'platform', T_, go, 0.8, 0.36);
     heard.motor('feeders', 'slide', [PRESS.x, FEED.y, z], heard.speed('feeders', b.tongues[0] - b.tongues[1]), 1.6, 0.26);
     heard.motor('fans', 'fan', [FANS[0].x, FANS[0].y, FANS[0].z], heard.speed('fans', clock), TEMPO, 0.32);
+    b.plates.forEach(({ fall }, i) => {
+      if (heard.passes('plate ' + i, fall, 1)) heard.strike('plate', [PRESS.x, STACK_FOOT + plateFoot(i), z], 0.45);
+    });
     if (heard.passes('ram', b.ram, 0.98)) heard.strike('press', P, 0.75);
     BANKS.forEach((x, i) => {
       const { contact, light } = b.banks[i]!;
-      if (heard.passes('contact ' + i, contact, 0.98)) heard.strike('coupling', [x, CONTACT.down, z], 0.5);
+      if (heard.passes('contact ' + i, contact, 1)) heard.strike('contact', [x, CONTACT.down, z], 0.5);
       if (heard.passes('apart ' + i, 1 - contact, 0.1)) heard.strike('release', [x, CONTACT.down, z], 0.28);
-      if (now > 0 && light > 0.02) heard.voice({ id: 'bank ' + i, clip: 'transformer', at: [x, 3.4, BANK.z], power: 0.5 * light * Math.sqrt(now), rate: 0.9 + 0.2 * light });
+      if (now > 0 && light > 0.02) heard.voice({ id: 'bank ' + i, clip: 'room/charge', at: [x, 3.4, BANK.z], power: 0.5 * light * Math.sqrt(now), rate: 0.9 + 0.2 * b.banks[i]!.given });
     });
-    if (heard.passes('bells', b.bell, 0.98)) heard.strike('rest', T_, 0.45);
+    if (heard.passes('bells', b.bell, 1)) heard.strike('bell', [TURRET.x, BELL.down, z], 0.45);
     if (heard.passes('heads', b.head, 0.98)) heard.strike('coupling', T_, 0.4);
     if (now > 0) {
       heard.voice({ id: 'coolant', clip: 'pump', at: [glass.from, 0.5, glass.z], power: 0.3 * Math.sqrt(now) });
       if (isolator) heard.voice({ id: 'transformers', clip: 'transformer', at: [TRANSFORMERS[1], 1.2, -9.6], power: 0.4 * Math.sqrt(now), rate: 0.8 });
     }
-    if (tips && heard.passes('coil', b.tips, 0.6)) heard.strike('discharge', [COIL.x, TIP, COIL.z], 0.3);
+    if (tips && heard.passes('coil', b.tips, 0.6)) heard.strike('coil', [COIL.x, TIP, COIL.z], 0.3);
     if (tool) {
       if (making) own += dt;
       const t = toolAt(own), x = bench + t.x;
       tool.position.set(x, t.y, bz);
-      heard.motor('bench', 'saw', [x, top + 0.6, bz], heard.speed('bench', t.x), 0.24, 0.3);
+      heard.motor('bench', 'room/finish', [x, t.y, bz], heard.speed('bench', t.x), 0.24, 0.3);
       gleam!.set((i, p, q) => {
         q.identity();
         const u = (chance(i, 1) + own * 2.4) % 1, a = chance(i, 2) * 6.28;

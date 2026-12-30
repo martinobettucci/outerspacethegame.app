@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
@@ -532,6 +533,10 @@ export const settlements = {
   detailedIntelAvailablePlanets: pair(
     'Detailed intel is available only for planets.',
     'Les renseignements détaillés ne sont disponibles que pour les planètes.',
+  ),
+  foundingCoolantAbsent: pair(
+    'No founding supplies aboard. Launch from one of your worlds to load coolant water and any available fuel cells. Without either, the Forged go on standby.',
+    'Aucune provision de fondation à bord. Partez de l’un de vos mondes pour charger de l’eau de refroidissement et les piles disponibles. Sans eau ou sans piles, les Forgés passent en veille.',
   ),
   foundingSuppliesAbsent: pair(
     'No founding supplies aboard. Dock at one of your worlds and launch from there with food, water and oxygen in stock.',

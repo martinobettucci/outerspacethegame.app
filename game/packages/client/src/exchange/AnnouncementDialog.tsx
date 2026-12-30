@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 | docs/MANUAL_PLAN.md §10.192 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 import { useMemo, useState } from 'react';
 import { announcementAmount, announcementGood, announcementName, type Announcement, type AnnouncementDraft } from '@atg/shared';
 import { call } from '../api';
 import { GoodPicture } from '../components/AnnouncementGoods';
-import { post } from '../diplomacy/orders';
+import { useHail } from '../diplomacy/HailPlace';
+import { post, requestUpdate } from '../diplomacy/orders';
 import { announcementLabels } from '../i18n/announcementLabels';
 import { AnnouncementForm } from './AnnouncementTerms';
 import { ExchangeDialog } from './ExchangeDialog';
@@ -13,10 +15,15 @@ import { usePortText } from './portText';
 export const announcementsPath = '/exchange/announcements';
 export type Selection = 'new' | Announcement;
 
-export function AnnouncementDialog({ selection, close, complete }: {
-  selection: Selection; close: () => void; complete: (action: Decision, answer: unknown) => void;
+export function AnnouncementDialog({ selection, waiting, reading, close, complete }: {
+  selection: Selection;
+  /** The board says a hail to the author awaits; `reading` is that board. */
+  waiting: boolean; reading: unknown;
+  /** `waited`: the review ended on the sentence that stands in for the send key. */
+  close: (waited: boolean) => void; complete: (action: Decision, answer: unknown) => void;
 }) {
   const [draft, setDraft] = useState<AnnouncementDraft>();
+  const hail = useHail(waiting, reading);
   const port = usePortText();
   const { lang, date, exchangeText } = port;
   const t = announcementLabels[lang];
@@ -43,10 +50,17 @@ export function AnnouncementDialog({ selection, close, complete }: {
       title: t.takeDown, rows, note: t.stays, confirm: t.withdraw, done: 'noticeWithdrawn',
       execute: () => call('POST', announcementsPath + '/withdraw', { id }),
     } : {
-      title: t.contact, rows, note: t.message, confirm: t.send, done: 'noticeHailed',
+      title: t.contact, rows, note: t.message, confirm: t.send,
       execute: () => post({ kind: 'hail', target: 'announcement', id }),
     };
   }, [selection, draft, t, lang, date, exchangeText]);
-  return <ExchangeDialog close={close} back={() => setDraft(undefined)} complete={complete}
-    overlay={{ title: t.new, body: selection === 'new' && <AnnouncementForm review={setDraft} />, decision }} />;
+  const contact = selection !== 'new' && !selection.own;
+  return <ExchangeDialog close={() => close(contact && hail.awaits)} back={() => setDraft(undefined)}
+    complete={complete}
+    overlay={{ title: t.new, body: selection === 'new' && <AnnouncementForm review={setDraft} />, decision,
+      hail: contact ? { ...hail, refused: (reason: unknown) => {
+        if (!hail.refused(reason)) return false;
+        requestUpdate();
+        return true;
+      } } : undefined }} />;
 }

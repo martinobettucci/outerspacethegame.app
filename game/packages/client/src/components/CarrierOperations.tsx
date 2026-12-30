@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -30,6 +31,8 @@ import { UnitArt } from '../combat/Instruments';
 import { ProbeBench } from './ProbeRack';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { needsLabels } from '../i18n/needsLabels';
+import { statsLabels } from '../i18n/statsLabels';
 import { fleetLabels } from '../i18n/fleetLabels';
 import type { Area } from '../crusader/layout';
 import { beside } from '../crusader/manifest';
@@ -50,6 +53,10 @@ import {
   type UnitKey,
   type EngineType,
   FOOD_RESOURCES,
+  hasLivingResidents,
+  residentNeeds,
+  residentsOf,
+  serveResidents,
   ALL_GEAR_KEYS,
   GEAR,
   CRUSADER,
@@ -109,6 +116,30 @@ export function aboardLines(c: NonNullable<ShipView['crusader']>): FlowLine[] {
     ...(forged && forged.actives + forged.seniors > 0
       ? [{ who: ['forged'] as const, counts: { children: 0, actives: forged.actives, seniors: forged.seniors }, moves: { worn: forged.worn } }] : []),
   ];
+}
+
+function StoreWarnings({ colony, lang }: { colony: NonNullable<ShipView['crusader']>; lang: 'en' | 'fr' }) {
+  const { pop, stock, forgedCensus } = colony;
+  if (!pop) return null;
+  // The totals include the Forged. All other residents share the living requirements.
+  const residents = residentsOf(pop, { forged: forgedCensus ?? undefined });
+  const legends = fleetLabels[lang];
+  if (hasLivingResidents(residents)) return <>
+    {!(stock.oxygen! > 0) && <span className="carrier-danger">{legends.oxygenExhaustedDeliverOxygenFrom}</span>}
+    {!(stock.water! > 0) && <span className="carrier-danger">{legends.outOfWaterSendA}</span>}
+    {!FOOD_RESOURCES.some(k => (stock[k] ?? 0) > 0) && <span className="carrier-danger">{legends.foodExhaustedDeliverAnyGrade}</span>}
+  </>;
+  // Each supply goes to the chassis alone. Parts go only to those that can wake.
+  const take = (key: string, amount: number) => Math.min(amount, stock[key] ?? 0);
+  const { lacks, maintained } = serveResidents(residentNeeds(residents, true, 0), {
+    offer: take, draw: take, parts: amount => take('silicon', amount),
+  });
+  const words = statsLabels[lang];
+  const missing = lacks.map(good => good === 'water' ? needsLabels[lang].coolant : words.supply.cells);
+  return <>
+    {missing.length > 0 && <span className="carrier-danger">{missing.join(' · ')} · {words.forged.water}</span>}
+    {maintained < 1 && <span className="carrier-danger">{words.supply.parts} · {words.forged.parts}</span>}
+  </>;
 }
 
 export function CarrierOperations({
@@ -202,13 +233,7 @@ export function CarrierOperations({
             {cargoMass(total, lang)} / {routeValue(CRUSADER.stockCapT, lang)} T
           </b>
         </div>
-        {!(c.stock.oxygen! > 0) && (
-          <span className="carrier-danger">{legends.oxygenExhaustedDeliverOxygenFrom}</span>
-        )}
-        {!(c.stock.water! > 0) && <span className="carrier-danger">{legends.outOfWaterSendA}</span>}
-        {!FOOD_RESOURCES.some((k) => (c.stock[k] ?? 0) > 0) && (
-          <span className="carrier-danger">{legends.foodExhaustedDeliverAnyGrade}</span>
-        )}
+        <StoreWarnings colony={c} lang={lang} />
         {!page && inventory.length > 0 && <div>{label.cruItems}</div>}
         {!page && inventory.map(([k, n]) => (
           <div key={k}>

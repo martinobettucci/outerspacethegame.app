@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
@@ -284,6 +285,9 @@ export interface PortBrief {
   guestPlaces: Record<HullSize, boolean> | null;
   mayInstall: boolean;
   combatGrant: boolean;
+  /** The pending hails that this card may name (DESIGN_SYSTEM_APP §14.214). `world`
+   * concerns its owner: `said` means that the faction place says it already. */
+  hail: { world: 'open' | 'waiting' | 'said'; faction: boolean };
 }
 
 export interface HailSummary {

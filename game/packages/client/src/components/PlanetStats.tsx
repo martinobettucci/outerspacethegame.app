@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -32,7 +33,7 @@
 import { Activity, AlertTriangle, BarChart3, Factory, HeartPulse, Package, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { headcount, NATALITY_BY_RESIDENTIAL, percentSign, PEOPLES } from '@atg/shared';
+import { hasLivingResidents, headcount, NATALITY_BY_RESIDENTIAL, percentSign, PEOPLES } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { formatPeople } from '../i18n/displayUnits';
 import { flowLabels } from '../i18n/flowLabels';
@@ -100,7 +101,7 @@ function Residents({ planet, lang, onWorkshop }: { planet: PlanetDetail; lang: L
         <span style={{ width: `${Math.min(100, Math.max(0, (planet.population / planet.popCap) * 100))}%` }} />
       </span>
       {present ? <>
-        <PeopleFlow lang={lang} lines={flowLines(census, planet.ageForecast?.movements, { forged: marks })} />
+        <PeopleFlow lang={lang} totals={hasLivingResidents(census)} lines={flowLines(census, planet.ageForecast?.movements, { forged: marks })} />
         <p className="ls-window-note">{words.perDay}</p>
       </> : <p className="ls-window-note">{statsLabels[lang].nobody}</p>}
     </section>
@@ -156,7 +157,7 @@ export function PlanetStats({ planet, lang: selectedLanguage, first = 'resources
     <Residents planet={planet} lang={lang} onWorkshop={onWorkshop} />
     {planet.ageForecast && <PopulationAges key={planet.id} forecast={planet.ageForecast} lang={lang} />}
     <NeedsTable planet={planet} lang={lang} />
-    <BirthsHealth planet={planet} lang={lang} />
+    {hasLivingResidents(censusOf(planet)) && <BirthsHealth planet={planet} lang={lang} />}
     {planet.peoples.trades && <TradeMap key={planet.id + 'trades'} planet={planet} busy={busy} send={send} />}
     {problem !== null && <p role="alert" className="order-problem">{problemText(problem, lang)}</p>}
   </>;

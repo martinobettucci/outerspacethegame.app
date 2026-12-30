@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
@@ -269,7 +270,7 @@ export interface PlanetDetail extends StorageReading {
   isStarter: boolean;
   power: PowerSummary;
   awaitingFounders:boolean;
-  foundingStock?:{water:number;foods:FoodStock;oxygen:number;orbitOxygen:number};
+  foundingStock?:{water:number;foods:FoodStock;oxygen:number;orbitOxygen:number;cells:number;parts:number};
   orders: WorkReading[];
   machining: Awaited<ReturnType<typeof listWorkOrders>>;
   probes: Awaited<ReturnType<typeof probeQuota>>;
@@ -651,6 +652,7 @@ export async function planetDetail(
       awaitingFounders:body.awaiting_founders,
       foundingStock:body.awaiting_founders?{
         water:snap.stocks.water??0,oxygen:snap.stocks.oxygen??0,orbitOxygen:snap.hoverOxygenT??0,
+        cells:snap.stocks.fuel_cells??0,parts:snap.stocks.silicon??0,
         foods:Object.fromEntries(FOODS.map((food)=>[food,snap.stocks[food]??0]))
       }:undefined,
       population: snap.population,

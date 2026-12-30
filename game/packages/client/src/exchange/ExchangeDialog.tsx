@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 | docs/MANUAL_PLAN.md §10.192 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ConfirmCheck } from '../components/ConfirmCheck';
+import { HailPlace, type Hailing } from '../diplomacy/HailPlace';
 import { ArrowLeft, BadgeCheck, CircleAlert, LoaderCircle, X } from 'lucide-react';
 import { Details } from './controls';
 import { usePortText } from './portText';
@@ -17,6 +19,8 @@ export interface Overlay {
   title: string;
   body?: ReactNode;
   decision?: Decision;
+  /** The signature opens a hail: the sentence replaces the key while one awaits. */
+  hail?: Hailing;
 }
 
 export function ExchangeDialog({
@@ -73,9 +77,26 @@ export function ExchangeDialog({
     } catch (reason) {
       submitting.current = false;
       setPending(false);
-      setError({ reason });
+      if (!overlay.hail?.refused(reason)) setError({ reason });
     }
   };
+
+  const submit = (key?: Ref<HTMLButtonElement>) => action && (
+    <button
+      ref={key}
+      type="submit"
+      aria-describedby="exchange-first-mine"
+      className={action.dangerous ? 'ex-action ex-danger' : 'ex-action ex-primary'}
+      disabled={!valid || pending}
+    >
+      {pending ? (
+        <LoaderCircle aria-hidden size={17} className="ex-spin" />
+      ) : (
+        <BadgeCheck aria-hidden size={17} />
+      )}
+      {pending ? t.submitting : action.confirm}
+    </button>
+  );
 
   return (
     <dialog
@@ -142,19 +163,7 @@ export function ExchangeDialog({
               <ArrowLeft size={17} aria-hidden />
               {canGoBack ? t.previousStep : t.cancel}
             </button>
-            <button
-              type="submit"
-              aria-describedby="exchange-first-mine"
-              className={action.dangerous ? 'ex-action ex-danger' : 'ex-action ex-primary'}
-              disabled={!valid || pending}
-            >
-              {pending ? (
-                <LoaderCircle aria-hidden size={17} className="ex-spin" />
-              ) : (
-                <BadgeCheck aria-hidden size={17} />
-              )}
-              {pending ? t.submitting : action.confirm}
-            </button>
+            {overlay.hail ? <HailPlace state={overlay.hail}>{key => submit(key)}</HailPlace> : submit()}
           </div>
         </form>
       )}

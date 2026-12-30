@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @verifies docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -10,6 +12,7 @@ import { blankHabitat, habitatManifest, residentsOf, residentTotals } from '@atg
 import type { PlanetDetail, ShipView } from '../api';
 import { LanguageScope } from '../i18n/session';
 import { CabinSupplies } from './CabinSupplies';
+import { statsWorld, NOW } from '../testkit/statsWorld';
 import { OrbitalNavigator } from './OrbitalNavigator';
 import { readProject, tellProject } from './projectNotice';
 
@@ -87,6 +90,26 @@ describe('preparing a deployment', () => {
     expect(fr).toContain('Une fois leurs piles épuisées, les Forgés puisent dans celles de la propulsion.');
     const humans = text(show('en', { yard: 'slip' }));
     expect(humans).not.toMatch(/Forged|Vess/);
+  });
+
+  it.each(['en', 'fr'] as const)('shows only coolant for a dry Forged home port · %s', lang => {
+    vi.stubGlobal('document', { body: {} });
+    const readings = statsWorld({ climate: 'hot' });
+    const cabins = passengers(600), home = world({ cabins });
+    const counts = cabins.peoples, at = new Date(NOW).toISOString();
+    home.peoples = { ...readings.peoples, counts, forged: { awake: 0, standby: 200, maintained: 1,
+      shortages: [{ supply: 'water', at, now: true }] }, next: { supply: 'water', at, now: true } };
+    home.survivalForecasts = { ...readings.survivalForecasts, water: { ...readings.survivalForecasts.water!,
+      dryAt: at, deathAt: null, ratePerDay: 0, state: 'projected' } };
+    const done = async () => undefined;
+    const html = renderToStaticMarkup(<LanguageScope lang={lang}><OrbitalNavigator world={home} yard="slip"
+      scale={4} close={done} complete={done} /></LanguageScope>);
+    expect(html).not.toContain('orbit-display--life');
+    expect(html).toContain('data-supply="water"');
+    expect(html).not.toMatch(/data-supply="(food|oxygen|cells)"/);
+    expect(text(html)).toMatch(lang === 'fr' ? /passent en veille/ : /go on standby/);
+    const cabin = html.match(/<ul class="orbit-peoples".*?<\/ul>/)![0]!;
+    expect(text(cabin)).toMatch(lang === 'fr' ? /Eau de refroidissement/ : /Coolant water/);
   });
 
   it('writes one line when food and water show the same number of days', () => {

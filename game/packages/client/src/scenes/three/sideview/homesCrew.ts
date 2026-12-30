@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/ANIMATION.md §18 */
 import type { DayPart, HomeFacts, Resident } from '../../../interior/homes';
 import { faces } from './crew';
@@ -87,7 +88,7 @@ const REST: Record<Role['age'], readonly Group[]> = {
 const FORGED: readonly Pick[] = ['circle', 'corner', 'home', 'circle', 'garden', 'home', 'circle', 'corner', 'home'];
 
 /** What each member of the crew does, the most useful first. Nobody of them takes the stairs of the residents. */
-function duties(level: number, part: DayPart, cradles: number, roll: () => number): { walker: Walker; tools: HomeTool[] }[] {
+function duties(level: number, { part, cradles, living }: HomeFacts, roll: () => number): { walker: Walker; tools: HomeTool[] }[] {
   const night = part === 'night', aisle = -7.1;
   const can = (n: number, rest: number): { stops: Stop[]; tool: HomeTool } => {
     const p = PLANTERS[n]!, post: Post = { x: p.x, y: FLOORS[p.floor], z: p.z + PLANTER.deep / 2 + PLANTER.reach, face: BACK }, id = 'can-' + n;
@@ -98,8 +99,8 @@ function duties(level: number, part: DayPart, cradles: number, roll: () => numbe
   const cook = { walker: { stops: [
     ...toWall(KITCHEN.stove, KITCHEN.stand, 0, { deed: 'work', uses: 'ladle', rest: 17 }), ...board(KITCHEN.sink, KITCHEN.top, KITCHEN.stand, 0, 9), ...board(KITCHEN.board, KITCHEN.top, KITCHEN.stand, 0, 11),
   ], pace: 0.8, late: roll() * 30 }, tools: [ladle] };
-  // The nurse goes from cradle to cradle, then to the linen.
-  const taken = CRADLES.x.slice(0, Math.max(1, cradles)), lane = CRADLES.stand - 0.42, y = FLOORS[2];
+  // With Forged alone the attendant tends only the linen.
+  const taken = living ? CRADLES.x.slice(0, Math.max(1, cradles)) : [], lane = CRADLES.stand - 0.42, y = FLOORS[2];
   const nurse = { walker: { stops: [
     ...taken.flatMap((x): Stop[] => [{ x, z: lane, y, pace: 0.6, exact: true }, { x, z: CRADLES.stand, y, face: 0, pace: 0.6, keep: true, exact: true, deed: 'work', touch: { y: CRADLES.rim + 0.02, z: 0.31, wide: 0.17, flat: true }, rest: 9 + roll() * 5 }, { x, z: lane, y, exact: true }]),
     ...board(LINEN.x, 1.02, LINEN.z + 0.56, y, 7),
@@ -119,7 +120,7 @@ function duties(level: number, part: DayPart, cradles: number, roll: () => numbe
 
 /** The people of the house at this hour. Without a crew only the residents are there. */
 export function household(id: string, level: number, facts: HomeFacts, folk: readonly [number, number, number]): Household {
-  const roll = dice(id + facts.part), { part } = facts, crew = duties(level, part, facts.cradles, roll), staff = faces(folk);
+  const roll = dice(id + facts.part), { part } = facts, crew = duties(level, facts, roll), staff = faces(folk);
   const walkers: Walker[] = [], roles: Role[] = [], sitters: Sitter[] = [], sleepers: Sleeper[] = [], tools = crew.flatMap((d) => d.tools);
   let rider: number | undefined;
   for (let i = 0; i < Math.min(facts.staff, crew.length); i++) {

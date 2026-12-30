@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
+/** @verifies docs/BACKLOG.md#O2-58 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
@@ -9,7 +11,7 @@
  */
 import type pg from 'pg';
 import { describe, expect, it } from 'vitest';
-import { BUILD_FUEL_FRACTION, HULLS, toGrams, type ResourceLedger } from '@atg/shared';
+import { ageResidents, BUILD_FUEL_FRACTION, CLOCK_DAYS, HULLS, headcount, residentsOf, toGrams, tradeSeats, tradeTotal, type ResourceLedger } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { readCrusaderLedger } from '../../src/services/crusaderLedger.js';
 import { settleShipWorks } from '../../src/services/shipWorks.js';
@@ -64,7 +66,11 @@ function sea(host: Row, guests: Row[] = [], orders: Row[] = [], events: Row[] = 
     if (/FROM works/.test(sql)) return rows(orders);
     if (/SELECT crusader_stock FROM ships/.test(sql)) return rows([host]);
     if (/SELECT \* FROM ships/.test(sql)) return rows([host]);
-    if (/UPDATE ships SET crusader_pop/.test(sql)) { host.crusader_stock = { ...args[2] }; return rows([]); }
+    if (/UPDATE ships SET crusader_pop/.test(sql)) {
+      host.crusader_pop = structuredClone(args[1]);
+      host.crusader_stock = { ...args[2] };
+      return rows([]);
+    }
     if (/UPDATE ships SET crusader_stock/.test(sql)) {
       host.crusader_stock = typeof args[1] === 'string' ? JSON.parse(args[1]) : { ...args[1] };
       return rows([]);
@@ -106,6 +112,49 @@ async function agrees(host: Row, guests: Row[] = [], orders: Row[] = [], events:
 }
 const sources = (ledger: ResourceLedger) => [...new Set(Object.values(ledger).flatMap((e) => e!.used.map((l) =>
   'people' in l.source ? `${l.source.kind}:${l.source.people}` : l.source.kind)))].sort();
+
+// The daily event itself, through wear, ageing, births, losses and the saved roll.
+describe.each([1, 3600])('a Crusader at ×%i', scale => {
+  it.each(['water', 'food'] as const)('loses the youngest and oldest first without %s', async family => {
+    const savedScale = config.TIME_SCALE;
+    config.TIME_SCALE = scale;
+    try {
+      const dayMs = gameDaysToRealMs(1, scale);
+      const host = hull({ ...plenty, ...(family === 'water' ? { water: 0 } : { food_1: 0, food_3: 0 }) }, {
+        crusader_pop: { children: 20, actives: 80, seniors: 30, peoples: { forged: { actives: 20 } },
+          trades: { active: { engineer: 60 }, senior: { soldier: 30 } } },
+      });
+      const { db, events } = sea(host);
+      const deadline = NOW + CLOCK_DAYS[family] * dayMs;
+      let firstAdult = 0, priorDeaths = 0;
+      for (let day = 1; day <= CLOCK_DAYS[family]; day++) {
+        const due = NOW + day * dayMs;
+        // Aboard, the charge is fixed from the opening census, before births.
+        const prior = residentsOf(host.crusader_pop, host.crusader_pop.peoples);
+        const charge = headcount(prior.human) / (CLOCK_DAYS[family] - day + 1);
+        await crusaderDaily(db, { id: 'day', dueAt: new Date(due), kind: 'crusader_daily', payload: { shipId: host.id } });
+        const p = host.crusader_pop, people = residentsOf(p, p.peoples), deaths = p.demo_counters.deaths;
+        expect(p.clock_deadlines[family]).toBe(deadline);
+        expect(headcount(deaths) - priorDeaths - ageResidents(prior).deaths).toBeCloseTo(charge, 8);
+        priorDeaths = headcount(deaths);
+        expect(+events.at(-1)!.due_at).toBe(due + dayMs);
+        expect(headcount(people.forged)).toBeCloseTo(20, 3);
+        expect(tradeTotal(p.trades.active)).toBeLessThanOrEqual(tradeSeats(p.actives));
+        expect(tradeTotal(p.trades.senior)).toBeLessThanOrEqual(tradeSeats(p.seniors));
+        if (day === 1) {
+          expect(deaths.actives).toBe(0);
+          expect(people.human.actives).toBeCloseTo(60, 3);
+          expect(deaths.children + deaths.seniors - 1).toBeCloseTo(110 / CLOCK_DAYS[family], 8);
+        }
+        if (!firstAdult && deaths.actives > 0) {
+          firstAdult = day;
+          expect(people.human.children + people.human.seniors).toBeCloseTo(0, 3);
+        }
+      }
+      expect(firstAdult).toBeGreaterThan(1);
+    } finally { config.TIME_SCALE = savedScale; }
+  });
+});
 
 describe('the ledger of a Crusader against its simulation', () => {
   it('lists what the three peoples take in one day', async () => {

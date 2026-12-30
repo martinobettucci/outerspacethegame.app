@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { SmelterFacts } from '../../../interior/smelter';
@@ -234,7 +235,7 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, {
     if (steel) {
       spin += dt * now * 5;
       wheel.rotation.z = -spin;
-      heard.motor('hoist', 'cable', [skip.x, skip.y, HZ], heard.speed('hoist', skip.rolled), 1, 0.42);
+      heard.motor('hoist', 'room/rail', [skip.x, skip.y, HZ], heard.speed('hoist', skip.rolled), 1, 0.42);
       if (heard.passes('tip', skip.tip, 0.6)) heard.strike('tip', [high.x, high.y, HZ], 0.8);
       if (heard.passes('bell', skip.bell, 0.9)) heard.strike('release', [FURNACE.x, FURNACE.hopper.y, HZ], 0.5);
       if (level > 2 && skip.bell > 0.2 && now > 0) heard.voice({ id: 'relief', clip: 'relief', at: [18.6, 9.2, -10.7], power: 0.3 * skip.bell });
@@ -246,8 +247,12 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, {
       const t = lineClock(smelts, i, at.length), l = ladleAt(t), id = 'line-' + (i + 1);
       car.position.set(x + l.x, 0, LADLE.z); pot.position.set(x + l.x, LADLE.y, LADLE.z); pot.rotation.z = -l.tilt * LADLE.tilt;
       if (!steel) return;
-      heard.motor(id + '-car', 'slide', [x + l.x, 0.6, LADLE.z], heard.speed(id + '-car', l.x), 0.9, 0.3);
+      heard.motor(id + '-car', 'room/rail', [x + l.x, 0.6, LADLE.z], heard.speed(id + '-car', l.x), 0.9, 0.3);
       heard.motor(id + '-moulds', 'rolling', [x + 5.5, 0.4, LADLE.z], heard.speed(id + '-moulds', mouldsAt(t)), 0.35, 0.3);
+      const index = mouldsAt(t) % 1;
+      if (heard.passes(id + '-cast', index, MOULD.last % 1))
+        heard.strike(steel === 'steel_l' ? 'bar' : 'slab', [x + KNOCK.from + 0.75, ROLLERS.y, ROLLERS.z], 0.6);
+      if (flows && l.pours) heard.voice({ id: id + '-steam', clip: 'room/steam', at: [x + MOULD.first, MOULD.top, LADLE.z], power: 0.34 * Math.sqrt(now) });
       if (flows && (l.fills || l.pours)) heard.voice({ id: id + '-pour', clip: 'pour', at: [x + l.x + (l.pours ? 0.5 : 0), 1.6, LADLE.z], power: 0.42 });
     });
     if (steel) heard.motor('rollers', 'room/rollers', [bayAt(level) - 0.2, ROLLERS.y, ROLLERS.z], heard.speed('rollers', clock), 1, 0.2);
@@ -297,13 +302,21 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, {
       p.set(skip.x + across * Math.cos(ang) - heap * Math.sin(ang), skip.y + across * Math.sin(ang) + heap * Math.cos(ang), HZ + b * 0.62);
       return skip.load > u ? 1 : 0;
     });
-    drums?.set((i, p) => { const way = drums.count * DRUM, s = (i * DRUM + clock * RUN) % way; p.set(FEEDS[0].x + s, BELT.top + 0.002, BELT.z); return p.x > far ? 0 : 1; });
+    if (drums) {
+      heard.motor('drums', 'room/drums', [(FEEDS[0].x + far) / 2, BELT.top, BELT.z], run0, 1, 0.4);
+      drums.set((i, p) => {
+        const way = drums.count * DRUM, s = (i * DRUM + clock * RUN) % way;
+        p.set(FEEDS[0].x + s, BELT.top + 0.002, BELT.z);
+        if (heard.passes('feed-' + i, p.x, far)) heard.strike('flap', [far, BELT.top, BELT.z], 0.42);
+        return p.x > far ? 0 : 1;
+      });
+    }
   };
 }
 const FORWARD = new T.Vector3(0, 0, 1);
 
 /** Bed of the tug, and the bundle that goes from the closed bundler to the closed shed. */
-export function steelTug(m: Matter, root: T.Group, level: number, steel: Steel): Vehicle {
+export function steelTug(m: Matter, root: T.Group, level: number, steel: Steel, heard: Chorus): Vehicle {
   const machine = tug(m, 0xa89a78), B = bayAt(level), k = new Kit(), { each, size, step, color } = steels[steel];
   k.part('bed rollers', () => { for (let i = 0; i < 4; i++) k.rod('steel', 0x9aa3a6, [-0.62, 0.065, -0.45 + i * 0.3], [0.62, 0.065, -0.45 + i * 0.3], 0.05, 0.05, 9); });
   machine.bed.add(shadeless(m.mesh(k, 'Bed rollers')));
@@ -313,6 +326,8 @@ export function steelTug(m: Matter, root: T.Group, level: number, steel: Steel):
     machine, motor: 'room/cart',
     tick({ x, z, tag, since, back }) {
       const slide = (a: number, b: number) => T.MathUtils.smootherstep(since, a, b), here = bundleAt({ x, z, tag, back }, B, slide);
+      if (heard.passes('strap', tag === 'load' ? since : 0, 4))
+        heard.strike('strap', [here.x, ROLLERS.y, here.z], 0.56);
       bundle.set((i, p) => { p.set(here.x + ((i % each) - (each - 1) / 2) * step, ROLLERS.y + size[1] / 2 + 0.006 + Math.floor(i / each) * (size[1] + 0.008), here.z); return here.shown ? 1 : 0; });
     },
   };

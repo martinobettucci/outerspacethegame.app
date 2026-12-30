@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { peoplePlural } from '@atg/shared';
+import { needsLabels } from '../i18n/needsLabels';
+import { statsLabels } from '../i18n/statsLabels';
 import { formatPeople } from '../i18n/displayUnits';
 import { useId } from 'react';
 import './sustainPanel.css';
@@ -11,10 +14,13 @@ import './sustainPanel.css';
 /* -------------------------------------------------------------------------- */
 
 export type SustainLang = 'fr' | 'en';
-export type SustainGood = 'water' | 'food' | 'oxygen';
+export type SustainGood = 'water' | 'food' | 'oxygen' | 'cells' | 'parts';
 
 /** Total demand for one day, in tonnes, for ALL residents together. */
 export interface SustainDemand {
+  forgedOnly?: boolean;
+  cellsT?: number;
+  partsT?: number;
   waterT: number;
   foodT: number;
   oxygenT: number;
@@ -23,6 +29,8 @@ export interface SustainDemand {
 export interface SustainInput {
   /** True when the outside air cannot be breathed. */
   hostile: boolean;
+  cellsT?: number;
+  partsT?: number;
   waterT: number;
   foodT: number;
   oxygenT: number;
@@ -63,8 +71,8 @@ export interface SustainLine {
 }
 
 export interface SustainSummary {
-  /** Always water, food, oxygen, in that order. */
-  lines: readonly [SustainLine, SustainLine, SustainLine];
+  /** The three original readings, then the cells and parts when read separately. */
+  lines: readonly [SustainLine, SustainLine, SustainLine, ...SustainLine[]];
   /** Whole days supported by every required good; null when idle or unknown. */
   fullDays: number | null;
   /** Lowest coverage among goods with a usable demand; null when there are none. */
@@ -141,17 +149,25 @@ export function deriveSustain(input: SustainInput): SustainSummary {
   const oxygen: SustainLine = input.hostile
     ? deriveLine('oxygen', input.oxygenT, oxygenNeed(input))
     : { ...deriveLine('oxygen', input.oxygenT, 0), status: 'breathable' };
-  const lines = [water, food, oxygen] as const;
+  const extras: SustainLine[] = [];
+  if (input.day.forgedOnly) {
+    if (input.cellsT != null && input.day.cellsT != null)
+      extras.push(deriveLine('cells', input.cellsT, readQuantity(input.day.cellsT)));
+    if (input.partsT != null && input.day.partsT != null)
+      extras.push(deriveLine('parts', input.partsT, readQuantity(input.day.partsT)));
+  }
+  const lines = [water, food, oxygen, ...extras] as const;
 
   let coverage: number | null = null;
   let fullDays: number | null = null;
   for (const line of lines) {
-    if (line.coverage === null || line.fullDays === null) continue;
+    // Spare parts slow wear. They do not set the day the Forged stop.
+    if (line.good === 'parts' || line.coverage === null || line.fullDays === null) continue;
     coverage = coverage === null ? line.coverage : Math.min(coverage, line.coverage);
     fullDays = fullDays === null ? line.fullDays : Math.min(fullDays, line.fullDays);
   }
 
-  if (lines.some((line) => line.status === 'unknown')) {
+  if (lines.some((line) => line.good !== 'parts' && line.status === 'unknown')) {
     return { lines, fullDays: null, coverage, limiting: [], status: 'unknown' };
   }
   if (coverage === null || fullDays === null) {
@@ -160,7 +176,7 @@ export function deriveSustain(input: SustainInput): SustainSummary {
 
   const threshold = coverage + RELATIVE_TOLERANCE * Math.max(1, coverage);
   const limiting = lines
-    .filter((line) => line.coverage !== null && line.coverage <= threshold)
+    .filter((line) => line.good !== 'parts' && line.coverage !== null && line.coverage <= threshold)
     .map((line) => line.good);
   return { lines, fullDays, coverage, limiting, status: fullDays >= 1 ? 'covered' : 'short' };
 }
@@ -240,7 +256,7 @@ const COPY: Record<SustainLang, SustainCopy> = {
     title: 'Vital reserves',
     hostile: 'Hostile',
     breathable: 'Breathable',
-    goods: { water: 'Water', food: 'Rations', oxygen: 'O₂' },
+    goods: { water: 'Water', food: 'Rations', oxygen: 'O₂', cells: statsLabels.en.supply.cells, parts: statsLabels.en.supply.parts },
     available: 'Available',
     need: 'Need',
     perDay: 'per day',
@@ -267,7 +283,7 @@ const COPY: Record<SustainLang, SustainCopy> = {
     title: 'Réserves vitales',
     hostile: 'Hostile',
     breathable: 'Respirable',
-    goods: { water: 'Eau', food: 'Rations', oxygen: 'O₂' },
+    goods: { water: 'Eau', food: 'Rations', oxygen: 'O₂', cells: statsLabels.fr.supply.cells, parts: statsLabels.fr.supply.parts },
     available: 'Disponible',
     need: 'Besoin',
     perDay: 'par jour',
@@ -435,12 +451,12 @@ function Order({ line, lang }: { line: SustainLine; lang: SustainLang }) {
   );
 }
 
-function Row({ line, scale, lang }: { line: SustainLine; scale: TapeScale; lang: SustainLang }) {
+function Row({ line, scale, lang, name }: { line: SustainLine; scale: TapeScale; lang: SustainLang; name: string }) {
   const copy = COPY[lang];
   const needT = line.status === 'breathable' ? null : line.needT;
   return (
     <li className={`sust-row sust-row--${line.status}`}>
-      <span className="sust-name">{copy.goods[line.good]}</span>{' '}
+      <span className="sust-name">{name}</span>{' '}
       <div className="sust-main">
         <div className="sust-figures">
           <span className="sust-figure">
@@ -479,27 +495,35 @@ function limitingLabel(summary: SustainSummary, copy: SustainCopy): string {
 
 export function SustainPanel({ lang, residents, ...reserves }: SustainPanelProps) {
   const titleId = useId();
-  const copy = COPY[lang];
+  const { forgedOnly } = reserves.day;
+  const base = COPY[lang];
+  const copy = forgedOnly ? { ...base, title: needsLabels[lang].chassis, goods: { ...base.goods, water: needsLabels[lang].coolant } } : base;
   const summary = deriveSustain(reserves);
+  const lines = summary.lines.filter(line => !forgedOnly || (line.status !== 'idle' && line.status !== 'breathable'));
   const scale = pickTapeScale(summary.coverage);
 
   return (
-    <section className={`sust-panel sust-panel--${summary.status}`} aria-labelledby={titleId} lang={lang}>
+    <section className={`sust-panel sust-panel--${summary.status}`} aria-labelledby={titleId} lang={lang}
+      data-supplies={forgedOnly ? 'forged' : undefined}>
       <div className="sust-head">
         <span className="sust-title" id={titleId}>
           {copy.title}
         </span>{' '}
         <span className="sust-crew">{formatResidents(residents, lang)}</span>{' '}
-        <span className={`sust-env sust-env--${reserves.hostile ? 'hostile' : 'breathable'}`}>
+        {!forgedOnly && <span className={`sust-env sust-env--${reserves.hostile ? 'hostile' : 'breathable'}`}>
           {reserves.hostile ? copy.hostile : copy.breathable}
-        </span>
+        </span>}
       </div>
       {/* The explicit role keeps list semantics in Safari once bullets are removed. */}
       <ul className="sust-rows" role="list">
-        {summary.lines.map((line) => (
-          <Row key={line.good} line={line} scale={scale} lang={lang} />
+        {lines.map((line) => (
+          <Row key={line.good} name={copy.goods[line.good]} line={line} scale={scale} lang={lang} />
         ))}
       </ul>
+      {forgedOnly && lines.some(line => (line.good === 'water' || line.good === 'cells') && line.status === 'short') &&
+        <p>{needsLabels[lang].standby}</p>}
+      {forgedOnly && lines.some(line => line.good === 'parts' && line.status === 'short') &&
+        <p>{needsLabels[lang].parts}</p>}
       <div className="sust-foot">
         <span className="sust-lamp" aria-hidden="true" />
         <div className="sust-limit">

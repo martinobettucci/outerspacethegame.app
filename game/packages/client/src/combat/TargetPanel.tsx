@@ -277,7 +277,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
               <small>{format.hull(selected)} · {format.titleCase(selected.status)}</small></div>
           </div>
           {selected.hostile&&<HostileOrder target={selected} shipId={ship?.id}/>}
-          <ShipHail shipId={selected.id} />
+          <ShipHail ship={selected} reload={controls.reload} />
           {ship && <EngageContact key={selected.id + ship.id} board={board} ship={ship}
             contact={selected} controls={controls} />}
           <ContactManifest contact={selected} />

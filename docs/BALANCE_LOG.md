@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.205 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 86 -->
@@ -3917,3 +3918,61 @@ value changes.
 **Watched.** A captain with a stopped ship in open space can already throw cargo
 out without star fuel; it takes a ship, a hold and the trips. Burning costs a
 tenth in fuel and needs none of them.
+
+## Round 90. Who is still working when help arrives (O2.58)
+
+`game/packages/server/test/unit/hungerRound.test.ts` runs the same daily
+census at ×1 and ×3600. Each run starts with the stable Human age mix on a
+temperate S/B world, no illness or local food or water production. Imports
+cover every need except the missing supply. Level 1 housing gets its
+recommended crew first, then level 3 services take the remaining whole
+workers, up to the recommended crew of each. No one hires replacements.
+The daily count applies ageing, births, unemployment, the fixed deadline
+and the ordinary loss of posts with its rounding credit. The comparison
+changes only the sharing of clock deaths. **Before** spreads losses over
+all ages. **After** takes children and seniors together first.
+
+The store empties at day zero. Full supplies resume immediately after the
+specified daily count, including any loss at the deadline. The three
+readings give **residents / adults on shift / children** in the game's
+population units. A whole post counts only while occupied. Both speeds
+give the same figures to the last stored decimal.
+
+| Start | Missing | Days | Rule | Rescue | +30 days | +60 days |
+|---:|---|---:|---|---:|---:|---:|
+| 500 | water | 1 | Before | 335.757 / 181 / 63.03 | 371.201 / 181 / 80.803 | 402.564 / 181 / 89.612 |
+| 500 | water | 1 | After | 335.757 / 272 / 25.807 | 498.634 / 253 / 128.456 | 624.422 / 253 / 167.339 |
+| 500 | water | 2 | Before | 168.411 / 90 / 31.987 | 143.923 / 81 / 17.517 | 118.648 / 66 / 12.357 |
+| 500 | water | 2 | After | 171.3 / 170 / 0 | 223.408 / 136 / 40.337 | 239.914 / 134 / 45.571 |
+| 500 | water | 3 | Before | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 500 | water | 3 | After | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 500 | food | 3 | Before | 356.819 / 190 / 70.089 | 397.119 / 190 / 87.907 | 430.629 / 190 / 97.151 |
+| 500 | food | 3 | After | 360.936 / 269 / 39.663 | 518.441 / 257 / 134.08 | 642.457 / 257 / 172.207 |
+| 500 | food | 6 | Before | 204.615 / 109 / 40.165 | 185.084 / 103 / 26.802 | 163.18 / 90 / 21.521 |
+| 500 | food | 6 | After | 220.758 / 220 / 0 | 336.435 / 191 / 78.413 | 413.265 / 191 / 100.756 |
+| 500 | food | 9 | Before | 50.448 / 27 / 9.228 | 39.661 / 23 / 3.385 | 29.592 / 16 / 1.779 |
+| 500 | food | 9 | After | 58.324 / 58 / 0 | 56.593 / 38 / 3.642 | 46.04 / 27 / 3.274 |
+| 2000 | water | 1 | Before | 1342.96 / 726 / 252.05 | 1482.12 / 726 / 321.613 | 1607.236 / 726 / 356.531 |
+| 2000 | water | 1 | After | 1342.96 / 1090 / 103.185 | 1990.483 / 1016 / 511.575 | 2472.21 / 1016 / 651.104 |
+| 2000 | water | 2 | Before | 673.567 / 363 / 127.872 | 601.176 / 337 / 83.713 | 523.212 / 291 / 66.46 |
+| 2000 | water | 2 | After | 685.115 / 684 / 0 | 891.936 / 545 / 160.442 | 955.815 / 535 / 180.759 |
+| 2000 | water | 3 | Before | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 2000 | water | 3 | After | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 2000 | food | 3 | Before | 1427.017 / 764 / 280.107 | 1586.879 / 764 / 350.318 | 1722.218 / 764 / 387.386 |
+| 2000 | food | 3 | After | 1443.502 / 1079 / 158.472 | 2069.183 / 1030 / 533.719 | 2535.868 / 1030 / 666.67 |
+| 2000 | food | 6 | Before | 818.21 / 439 / 160.44 | 739.636 / 413 / 106.926 | 652.255 / 362 / 86.138 |
+| 2000 | food | 6 | After | 882.671 / 881 / 0 | 1341.386 / 765 / 311.398 | 1645.803 / 765 / 399.698 |
+| 2000 | food | 9 | Before | 201.724 / 110 / 36.86 | 158.571 / 92 / 13.522 | 118.305 / 67 / 7.098 |
+| 2000 | food | 9 | After | 233.135 / 232 / 0 | 226.253 / 153 / 14.588 | 184.058 / 109 / 13.059 |
+
+Water on day 1 saves the same population under both rules. It keeps 272
+posts instead of 181 on the smaller world and 1,090 instead of 726 on
+the larger one. Day 2 leaves no children. Day 3 leaves no survivors.
+
+Food on day 6 saves 220 occupied posts instead of 109, or 881 instead of
+439, with no children left at rescue. Births and retirements then change
+the population on which the next losses fall. On day 9 even the larger
+workforce cannot sustain the recovery with these crews. After 60 more
+days the smaller world has fallen from 58.324 to 46.04 residents and
+the larger from 233.135 to 184.058. Earlier relief matters. No other
+value changes.

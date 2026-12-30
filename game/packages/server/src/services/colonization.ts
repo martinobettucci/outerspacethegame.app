@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
@@ -33,7 +34,7 @@ import { validExpedition, expeditionCrew } from './settlement.js';
  * règlement à l'échéance sont matérialisés par les handlers.
  */
 import {
-  AGE_KEYS, addResidents, afterDeparture, apportionPeoples, otherPeoples, PEOPLES, residentsOf, residentTotals,
+  AGE_KEYS, addResidents, afterDeparture, apportionPeoples, hasLivingResidents, otherPeoples, PEOPLES, residentsOf, residentTotals,
   type OtherPeoples, type Residents,
   canColonizeBody, hasResidents,
   canSettleWithHull,
@@ -348,7 +349,8 @@ export async function colonizeShip(
       throw new CommandError('not_available', notices.checkNumberSeatsAgeGroups);
     }
     if (!ship.founding_supplies) {
-      throw new CommandError('not_available', notices.foundingSuppliesAbsent);
+      throw new CommandError('not_available', hasLivingResidents(passengersOf(ship))
+        ? notices.foundingSuppliesAbsent : notices.foundingCoolantAbsent);
     }
     if (!await expeditionCrew(client, ship)) {
       throw new CommandError('not_available', notices.assignFullCrewFoundingColony);

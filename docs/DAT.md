@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
@@ -488,8 +490,8 @@ feed growth) → over-capacity parabola (illness + deaths, clinic hook) →
 death clocks. Death clocks are FIXED deadlines stored in
 `bodies.clock_deadlines` with a `pop_clock` event at the deadline
 (re-checks the famine; stale = silent): water 3 d, food 10 d, with
-linear daily deaths in between; oxygen (breathed from stock on hostile
-climates only, temperate = ambient) is an INSTANT total death, checked
+linear daily deaths in between (§14.205). Loss of oxygen from stock on
+hostile climates kills humans and Vess instantly. This is checked
 at the exact `stock_edge` zero-crossing AND daily. Per-category
 death/exodus counters persist in `bodies.demo_counters` and are read through
 the strict tier-3 intel whitelist. Colony kits carry 20 T oxygen.
@@ -2192,10 +2194,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -2311,7 +2313,7 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Dates of the table.** `foodDates` reads the dates of the ration and the store from `mealOutlook`. The parts have their own date. If the Forged already lack parts, it is now. Otherwise `partsDate` projects the end of the silicon store at today's net rate and checks the share delivered with that store empty. If arrivals still cover the parts, there is no parts alarm. Neither forecast runs on a sealed world.
 
-**What « stable » means.** It holds for the three alarms. A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): without humans or Vess to water, the water alarm dates the stock-out alone, and so does the food alarm on a world of Forged alone. The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
+**What « stable » means.** It holds for the three alarms. A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): a world of Forged alone has only their own alerts (§14.205). The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
 
 **One clock of hunger.** The family `food` counts for the Humans and the Vess. When it ends, only the peoples whose ration is not served die (`clockVictims`): a people that a harvest feeds in full does not die of a store that is empty.
 
@@ -2724,7 +2726,7 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 ## 14.136 — Trades of the population (O2.48)
 
-`GET /planets/:id` adds `peoples.trades` for the owner: specialist counts by `active`, `senior` and `training` (a subset of civilians), with optional `target`. Missing rolls and entries mean zero. Subtract specialists from the rounded age totals for civilians. `POST /planets/:id/trades` accepts exactly `civilian`, `engineer`, `medic`, `official`, `soldier` in the body as integer percentages totalling 100; 400 invalid, 403 foreign, 409 packing or sealed. It returns `{ok:true}`. A new order supersedes the old one at the next count.
+`GET /planets/:id` adds `peoples.trades` for the owner: specialist counts by `active`, `senior` and `training` (a subset of civilians), with optional `target`. Missing rolls and entries mean zero. Subtract specialists from the rounded age totals for civilians. `POST /planets/:id/trades` accepts exactly `civilian`, `engineer`, `medic`, `official`, `soldier` in the body as integer percentages totalling 100; 400 invalid, 403 foreign, 409 packing or sealed. It returns `{ok:true}`. With humans or Vess present a new order supersedes the old one at the next count. Forged alone change immediately (§14.205).
 
 `shared/src/trades.ts` apportions fixed-size rolls. At `pop_daily`, reconcile the rolls, graduate a completed class, release excess specialists and enrol the next class (§14.159). `rebase.ts` shares absences over assigned posts and adjusts normal batches before the existing input and stock limits. Boarding, journeys and founding move both rolls with the age manifest, independently of people. No lessons on mobile worlds. See SCHEMA §133.
 
@@ -3343,7 +3345,7 @@ and the replacement stock flows and events commit together.
 
 ## 14.159 — Rations for a class (O2.54)
 
-The order in §14.136 accepts an empty store. Only the active roll earns a gain.
+The order in §14.136 accepts an empty store. Only the active roll earns a gain. The class below applies to worlds with humans or Vess (§14.205).
 A class has one clock. Its seats are shared by largest remainder over the adult
 census, irrespective of trade. Apply `residentNeeds` to those adults alone and
 keep the real meals and cells. `SCHOOL.kg` scales the ordinary Human ration.
@@ -4569,14 +4571,17 @@ planet reading, the sky that the world view already follows and the frame of
   hour (5.5, 8, 17 and 22 h [TUNE]). A world without a sky reading takes its day.
 - `daylight`, `food`, `water`: from 0 to 1. The light follows the sun. Food and water are full at
   `FEED_DAYS` of what the world eats and drinks.
-- `short`: food, water or both, when the survival clock of the good is dated or
-  the last table served less than its needs.
-- `cradles`: from the births of the day, three at most [TUNE].
+- `living`: humans or Vess are present in the census (§14.205), even when
+  none appears in the sample.
+- `short`: food, water or both, when a living resident depends on the
+  dated survival clock or the last table served less than its needs.
+- `cradles`: from the births of the day, three at most [TUNE]. Without
+  living residents the cradles stay empty and the crew tends the linen.
 
 The people in the sample are drawn from the counts, never from a list of
 persons: no person of the game has a name or a file here.
 
-**Live and rebuilt.** Level, works, damage, crew, sample, cradles, part of the
+**Live and rebuilt.** Level, works, damage, crew, sample, living residents, cradles, part of the
 day and dusk build the room again. Daylight, stores, shortages and the counts
 of the signs go through `read()`: they move the jars, the plates on the table,
 the tank glass, the lamps and the windows in place, and `contentSignature`
@@ -5061,8 +5066,7 @@ control. `minePlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.mine.test.ts` the volumes: each level with the five looks, every
 recipe, the generic mine, stops and starts, each state. `mine.test.ts` the
 marks, the picture against the facts, the lamps and the sounds. `mineSky.test.ts`
-the sky, the ground and the rock behind every point of the widest screen, and no
-slit between two walls.
+the joints between the rock walls. The whole view follows §14.206.
 `codex/mineInside.test.ts` the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/mineRoom.play.ts` the visit on its own
 seeded world (`mineRoom.sql`).
@@ -5132,8 +5136,8 @@ room, its marks and its clock.
 control. `refineryPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.refinery.test.ts` the volumes: each level with the four crystals, the
 bench, stops and starts, each state. `refinery.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `refinerySky.test.ts` the sky and
-the ground of the widest screen. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
+against the facts, the lamps and the sounds. `refinerySky.test.ts` the jambs and
+lintels of each shut window up close. The whole view follows §14.206. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
 the budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
 `proof/refineryRoom.play.ts` the visit on its own seeded world
 (`refineryRoom.sql`).
@@ -5285,8 +5289,8 @@ lamps and the props of each state, `crystalTools.ts` the sight of an arm,
 control. `crystalPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.extractor.test.ts` the volumes of each level with the four crystals,
 `roomCheck.extractorStates.test.ts` those of stops, starts and each state. `extractor.test.ts` the marks, the picture against
-the facts, the lamps and the sounds. `extractorSky.test.ts` the picture behind
-every point of the widest screen. `codex/extractorInside.test.ts` the passage of
+the facts, the lamps and the sounds. `extractorSky.test.ts` the height of
+the spires. The whole view follows §14.206. `codex/extractorInside.test.ts` the passage of
 the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
 stay with the owner. `proof/extractorRoom.play.ts` the visit on its own seeded
 worlds (`extractorRoom.sql`).
@@ -5332,27 +5336,110 @@ always at the right end. The bench and the rack of cells are those of the
 refinery: the same trade and the same product have the same furniture
 (`refineryLines.ts`).
 
-**Under the floor.** `underside()` in `fuelcellShell.ts` closes the service void
-of the cut behind its pipes: no sky shows through it.
-
 **Files.** `interior/fuelcell.ts` the facts. In `scenes/three/sideview/`:
 `fuelcellPlan.ts` the places and the pure motions, `fuelcellLooks.ts` the plates,
 the crystals and the three articles, `fuelcellLines.ts` the machines that stand,
 `fuelcellMoves.ts` those that move, `fuelcellWorks.ts` the lamps and the props of
-each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` what is seen outside
-and under the floor, `fuelcell.ts` the room and its marks.
+each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` the yard and its openings, `fuelcell.ts` the room and its marks.
 
 **Checks.** `interior/fuelcell.test.tsx` the facts, the words and the way to each
 control. `fuelcellPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.fuelcell.test.ts` the volumes: each level with the four crystals, the
 bench, stops and starts, each state. `fuelcell.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the sky and the
-ground of the widest screen, also under the floor, and no daylight in the joints
-of a closed plant. `codex/fuelcellInside.test.ts` the passage of the manual.
+against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the joints
+of a closed plant. The whole view follows §14.206. `codex/fuelcellInside.test.ts` the passage of the manual.
 `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with the
 owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
 (`fuelcellRoom.sql`).
 See DESIGN_SYSTEM_APP §14.210 and MANUAL_PLAN §10.188.
+
+## 14.207 — Hails that await a reply (O1.119)
+
+<!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 -->
+
+`awaitedHails(db, sender)` (`services/awaitedHails.ts`) reads in one query the
+pending rows of `pings` of one sender. `sendHail` tests it, and three readings
+publish it:
+
+| Reading | Field |
+|---|---|
+| Combat board, ship contacts | `ShipContact.hailAwaits` |
+| Announcement page | `Announcement.hailAwaits` |
+| `/diplomacy/brief/:bodyId` | `PortBrief.hail`: `world` is `open`, `waiting` or `said` (the faction place says it); `faction` |
+
+A player mints one faction for life (`factions.owner_id` is unique) and never
+leaves it, so a pending hail of kind `faction` to that captain names that
+faction. No table, rule or refusal changes, and there is no migration. On the
+client, `diplomacy/HailPlace.tsx` holds what a place has just learned between a
+press and the next reading; a reading that follows the press then decides.
+
+## 14.198 — Prepared careers arrive (O6.95)
+
+<!-- @spec docs/BACKLOG.md#O6-95 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 -->
+
+**What a prepared career is.** `db/prepareCareer.ts` builds a played world
+through the services of the game, inside a window of past days that ends at the
+present. Production, births and demolitions follow the rules of a player. The
+absolute date of the window moves with the hour of the preparation, so the
+seasons, and therefore the harvests, differ from one run to the next: a career
+needs time to spare, never an exact day.
+
+**The shift plan** (`industryShifts`, `db/proofIndustry.ts`).
+
+- A mine on traces (no deposit) gives its flat rate with one hand, nothing with
+  none, and no more with a full team. Each running mine of traces takes one hand
+  before anything else; a stopped one takes none.
+- A long production calls the story back before every shift, so a mayor opens or
+  closes the homes while the goods come.
+- The last works of a career place their lines stopped (run 0 %): the reserve is
+  already bought, and a waterworks that runs while the other sites rise spends
+  its hydrogen and oxygen.
+
+**Room in the stores.** Above 70 % of the capacity the stores brake every line,
+and full depots take the hands the mines need. The civil career holds its heavy
+steel, cells and crystal together on twelve tiles: it keeps only the food, water
+and carbon that carry the town to the end. The carrier hires its crew before its
+heavy foundry, while the stores are light.
+
+**The town.** `keepTown` is the mayor of a long story: homes close above the high
+size and open again below the low one. A town left without homes only ages, and
+its foundry slows; the carrier and the home link keep 500 to 800 residents
+(`gateTown`). `gate founders`, `freight` and `lost` pay more than the home link
+from the same home and keep 720 to 1050; with the home link they harvest 65 t
+more meals. `gate lost` also keeps 18 days, not 12, for its last voyage
+(`gateVoyageDays`): the landing, the link and the collector at the old sun did
+not always fit in twelve. The radio history of `nox radio` is a carrier one; its last wait
+opens no home, for no carbon is left to pay it. A gate history stores, with the
+carbon of its second harvest, the carbon of the home opened for it
+(`gateCarbon`): the leftover of earlier stocks varies from one run to the next.
+The commerce career with its great rooms keeps 370 to 575 while its works are
+financed (`town` of its captain): its third levels take long, and a town past a
+thousand eats the meals before the opening.
+
+**A long list of goods.** The ground desk asks for much more than the other
+ground careers. It raises its ore mine to the third level before its foundry,
+and its foundry to the second once the uranium is mined (`raiseOreMine`,
+`raiseFoundry`). Its depots are crewed for the stores and the next 150 t only
+(`aheadT` of its story): crewing them for the whole list takes the hands of the
+ore mine. One extractor works each deposit and no plot is left for a fourth
+depot.
+
+**A short window.** The occupation doubles the silicon on traces of Rysh and
+raises its hydrogen well at once (`harvestRysh(story, true)`): the fields and
+the waterworks would otherwise wait for them, far below the works. It stops the
+two depots of Rysh at their second level: the third takes about forty days of ore
+and steel, and the reserve of the visit, some 400 T, sits far below the second.
+
+**The margin line.** At the end, the preparation prints one line per window:
+`{"stage":"margin","career":…,"windowDays":…,"readyDay":…,"fixedDays":…,"daysLeft":…,"margin":"… %"}`.
+`readyDay` is the day from which the story only waits (`host.arrived()`, or a
+written jump to the end of the window or past it). `fixedDays` are the written steps that
+still follow that wait. `daysLeft` is the time the story may slip before it
+stops; `margin` is that time over the window. A story that joins a career later
+is measured over its own window, from the day it joins; the line shows the
+tightest story. A margin under 10 % marks a story close to its window. A written
+date inside a story, before its last steps, counts as time used. A new holding
+loop calls `arrived` (`db/careerMargin.ts`).
 
 ## 14.203 — Inside the workshop (O1.59)
 
@@ -5415,12 +5502,134 @@ room, its marks and its clock.
 control. `workshopPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.workshop.test.ts` the volumes: each level with its jobs, its articles,
 stops and starts, each state. `workshop.test.ts` the marks, the picture against
-the facts, the lamps and the sounds. `workshopSky.test.ts` the sky, the ground
-and the edges of the openings on the widest screen. `codex/workshopInside.test.ts`
+the facts, the lamps and the sounds. `workshopSky.test.ts` the edges of
+the openings and the slab up close. The whole view follows §14.206. `codex/workshopInside.test.ts`
 the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/workshopRoom.play.ts` the visit on its
 own seeded worlds (`workshopRoom.sql`).
 See DESIGN_SYSTEM_APP §14.211 and MANUAL_PLAN §10.189.
+
+## 14.205 — Survival clocks and worlds of Forged alone (O2.57, O2.58)
+
+**Losses.** `clockDeaths` gives the quantity and `clockPeoples` the exposed
+peoples. In shared `residents.ts`, `buryClock` shares this quantity first
+across the combined child and senior cells of those humans and Vess,
+then across their adult cells. It returns the remaining census and the
+loss by age. Only the census rounds. The planet day, including the age
+forecast, the daily Crusader event and the starter study use this rule.
+The final planet event still takes everyone exposed. Other losses retain
+`bury`. The trade rolls and crews read the surviving age totals.
+
+**Presence.** `hasLivingResidents` reads the actual human and Vess
+census, including dependants and fractions below a whole seat. When both
+are empty, remove their deadlines, even if industry draws down the stock.
+No food, drinking water or air alarm remains for residents. The owner
+still sees shortages of coolant, cells and parts. Read each cause of
+standby from the table and test what arrivals can serve when a store
+runs dry. On a world of Forged alone, the dated shortages on the census
+cover water, cells and parts together. With very few chassis in service
+a reserve may last beyond the last date the calendar can show. Omit
+that projection and keep every nearer warning. Delivery to stopped
+chassis can be zero even when the tank is full. The first landing also reads the
+fuel cells and silicon held on the ground, without a new condition on
+the order. A missing part increases wear. Stocks, visiting crews and
+industrial orders keep their own readings.
+
+**Trades.** Under the existing body lock, the trade order and every
+change of census settle the old rates to the instant of change. Before
+calculating the new rates, a world of Forged alone ends any class,
+drops its pupils and applies its target to the active roll with
+`tradeSeats` and `tradeGoal`. The daily count does this after wear
+and workshop work. The senior roll and any skills without an order
+survive. No lesson enters the queue, reserves a hand or pays a ration.
+The next human or Vess restores §14.159 for future classes. The same
+columns and order endpoint serve both rules. No migration.
+
+## 14.206 — Daylight at the cut (O1.59)
+
+`roomSky.test.ts` takes each builder in `rooms.ts` through the real room plan at
+each level. At minimum zoom it checks both ends of the slide at 1920×1080,
+1152×720 and 915×412, plus five canvas sizes from 915×330 to 2560×860.
+It projects the triangles of the shell at pixel centres.
+The sky and the yard can fill an opening, never the space under the floor.
+An empty pixel also fails, even a single one. A shut hall must stand on its
+own without the view outside. A house and a pit keep their open sides.
+The common frame owns its joints so that the next hall needs no extra screen
+behind the pipes. See DESIGN_SYSTEM_APP §14.115 and INTERIORS.md.
+
+`cutFrame` fits the backs of the service runs into the slabs and the rock.
+The concrete sides reach the cut and meet the rear sheet. The roof sheet sits
+on the walls. The mine has its own rock cut, with the bottom slab down to the
+first bed of rock. The surface landing covers the lip of the shaft when
+seen from below. No line of sight crosses the sky more than 20 cm below
+the surface in the cut. In `frame.ts`, `trim` joins the sides and head of a bay to
+its pane or shutter. The panes meet behind the bars. At the end of a yard
+`bankAtHorizon` brings the ground up to the sky. A wider sky keeps its original
+texture coordinates over the doors. Above the homes the picture reaches
+past the roof.
+
+The check uses the wall openings passed to `hall`. It counts the yard and
+sky separately from the solid shell, leaving out transparent panes, foreground
+props and moving copies. It checks the stopping point `walls` except for the
+port and warehouse, which fit their doors later and are checked without cargo.
+The played room visits use `tests/roomCut.ts` for the two pictures at minimum
+zoom. The browser test `interiors.spec.ts` also crosses the empty warehouse.
+The opening and drawing limits of §14.96 apply throughout.
+
+## 14.204 — Inside the clinic (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `clinicFacts()` in `interior/clinic.ts` is pure and gives
+`plan.clinic`:
+
+- `state`: one of `works`, `repair`, `closed`, `unstaffed`, `missing`, `short`,
+  `running`, read in that order. `missing` is a need for medicine
+  (`peoples.needs.medicine`) that neither a stock nor what is made here covers, by
+  the shared rule `hasFullMedicineSupply`. `short` is a service rate under
+  `WHOLE_CREW`, what a whole crew gives on its first day together, so a new crew
+  that is complete never closes a bed.
+- `share`: the service rate of the building (`service.rate`), the figure of the
+  panel. 0 when nobody serves.
+- `beds`: one entry for each bed of the level (two, four, four), open or closed.
+  All are open unless the crew is `short`; then the share that the service rate
+  gives, one at least.
+- `patients`: a sample. Each has a place (`consult`, `bed` or `seat`), a number, a
+  people and an age. Their count is `planet.illness` against `FULL_WARD`, one at
+  least as soon as the statistics show some illness, never more than the open
+  places nor than the residents who can fall ill. Humans and Vess are drawn in
+  their proportion to the nearest eighth, so a birth never changes the picture.
+- `shelves`: the three medicines, in the order in which residents use them. `share`
+  is the stock over `FEED_DAYS` days of the need of the world. `short` marks every
+  shelf of an uncovered need.
+
+**Live and rebuilt.** Level, state of the building, beds, patients and crew build
+the room again. Stocks and the red frames go through `read()`: `contentSignature`
+leaves `amount`, `share` and `short` out.
+
+**Standing by.** A clinic has no pace, so `paceOf()` gives nothing and the hall
+never goes dark while somebody serves (`standby.ts`).
+
+**People.** `clinicCrew.ts` gives the crew first, then the patients who sit. Both go
+through the same `Traffic`, each on ways of their own (`apart`). Patients in the
+beds are bodies that only breathe, as in the homes.
+
+**Files.** `interior/clinic.ts` the facts. In `scenes/three/sideview/`:
+`clinicPlan.ts` the places, `clinicCrew.ts` the work and the seats, `clinicShell.ts`
+the hall and what is seen outside, `clinicFront.ts` the reception, the seats, the
+consulting room and the pharmacy, `clinicWard.ts` the beds, the recovery dome, the
+analysis tower and the ambulance bay, `clinicWorks.ts` the red frames and the props
+of each state, `clinic.ts` the room, its marks and its clock.
+
+**Checks.** `interior/clinic.test.tsx` the facts, the words and the way to each
+control. `clinicPlan.test.ts` the places and the ways. `roomCheck.clinic.test.ts`
+the volumes at each level and in each state. `clinic.test.ts` the marks, the picture
+against the facts, the dignity of the patients and the sounds. `clinicSky.test.ts`
+the sky, the ground and the edges of the openings. `codex/clinicInside.test.ts` the
+passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the
+facts stay with the owner. `proof/clinicRoom.play.ts` the visit on its own seeded
+worlds (`clinicRoom.sql`).
+See DESIGN_SYSTEM_APP §14.212 and MANUAL_PLAN §10.190.
 
 ## 14.208 Flight equipment in both views (O1.91, O1.94)
 

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§7 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §5 | docs/DESIGN_SYSTEM_APP.md §5. */
 /**
  * Three independent command decks. The only address visited is home.
@@ -77,7 +78,7 @@ async function hail(page: Page, world: string, owner: string) {
   const target = page.getByRole('complementary', { name: world, exact: true });
   await expect(target.getByText(owner, { exact: true })).toBeVisible();
   await button(target, 'Ping').click();
-  await notice(page, /Hail sent/);
+  await expect(target.getByText('A hail is already awaiting their reply.')).toBeVisible();
 }
 
 async function answer(page: Page) {

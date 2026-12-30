@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { CRYSTAL_RESOURCES, roomCrewSize } from '@atg/shared';
@@ -129,7 +131,7 @@ describe('the extractor follows the readings', () => {
     const pieces = part('Pieces') as T.InstancedMesh, m = new T.Matrix4(), size = new T.Vector3(), spot = new T.Vector3(), q = new T.Quaternion(), was = Array.from({ length: pieces.count }, () => false);
     for (let t = 0; t < 20 * LAP; t += 0.05) {
       tick(0.05, all);
-      for (const s of heard!.strikes) { if (s.hit === 'rest' && s.at[0] < 13) landed++; if (s.hit === 'tip') kept++; }
+      for (const s of heard!.strikes) { if (s.hit === 'chips' && s.at[0] < 13) landed++; if (s.hit === 'pad') kept++; }
       for (let i = 0; i < pieces.count; i++) { pieces.getMatrixAt(i, m); m.decompose(spot, q, size); const shown = size.x > 1e-6; if (shown && !was[i]) cut++; was[i] = shown; }
     }
     // Three pieces a stroke, one stroke of each of three arms a lap, and what is on its way at both ends.
@@ -254,8 +256,9 @@ describe('the sound of the extractor', () => {
       for (const v of heard!.voices) { clips.add(v.clip); expect(v.power).toBeLessThan(1); if (v.id === 'bed') expect(v.at[0]).toBe(BED.x); }
       for (const s of heard!.strikes) hits.add(s.hit);
     }
-    for (const clip of ['shaker', 'saw', 'slide', 'belt', 'jet', 'pump', 'fan', 'wheel']) expect(clips, clip).toContain(clip);
+    for (const clip of ['shaker', 'room/beam', 'slide', 'belt', 'jet', 'pump', 'fan', 'wheel']) expect(clips, clip).toContain(clip);
     // One that is missing in the list would be silent, one too many would be loaded for nothing.
+    for (const hit of ['crack', 'chips', 'pad']) expect(hits).toContain(hit);
     expect(hits).toEqual(new Set(EXTRACTOR_HITS));
   });
   it('winds down when the extractor is paused, and changes side with the view', () => {
@@ -264,7 +267,7 @@ describe('the sound of the extractor', () => {
     read!(sampleExtractor(1, 0));
     run(8);
     const walk = run(60);
-    for (const clip of ['shaker', 'saw', 'belt', 'jet', 'pump']) expect(walk, clip).not.toContain(clip);
+    for (const clip of ['shaker', 'room/beam', 'belt', 'jet', 'pump']) expect(walk, clip).not.toContain(clip);
     expect([...run(20)]).toEqual([]);
     const { room, start, narrow } = rooms.crystal_extractor.place(1), view = new SideView(room, start, narrow);
     view.resize(1440, 780);

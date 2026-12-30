@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.1 */
 import * as T from 'three';
@@ -133,12 +134,14 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   // Floor slab, then the void of the services under it.
   k.box('shade', 0x1d2228, [L / 2, -0.2, -0.24], [L + 1.6, 0.4, 0.5], { bevel: 0.035 });
   k.box('shade', dark, [L / 2, -2.02, -0.3], [L + 1.6, 0.36, 0.7], { bevel: 0.04 });
-  k.box('shade', 0x0b0d10, [L / 2, -1.1, -1.5], [L + 1.6, 1.6, 0.1], { bevel: 0 });
+  // The backs of the service runs meet the rock beyond both ends of the
+  // beams. Their top and bottom turn into the slabs even at an oblique view.
+  k.box('shade', 0x0b0d10, [L / 2, -1.15, -1.5], [L + 6, 2.06, 0.1], { bevel: 0 });
   // Roof slab and its trusses.
   if (!open) {
     k.box('shade', 0x1d2228, [L / 2, H + 0.22, -0.24], [L + 1.6, 0.44, 0.5], { bevel: 0.035 });
     k.box('shade', dark, [L / 2, H + 2.3, -0.3], [L + 1.6, 0.4, 0.7], { bevel: 0.04 });
-    k.box('shade', 0x0b0d10, [L / 2, H + 1.3, -1.5], [L + 1.6, 1.8, 0.1], { bevel: 0 });
+    k.box('shade', 0x0b0d10, [L / 2, H + 1.3, -1.5], [L + 6, 2.36, 0.1], { bevel: 0 });
   }
   for (let x = 0; x <= L; x += 3.1) {
     k.girder('shade', dark, [x, -1.84, -0.35], [x, -0.4, -0.35], 0.3, 0.3);
@@ -179,7 +182,7 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   // End walls, cut.
   for (const x of open ? [] : [-0.45, L + 0.45]) {
     k.box('shade', 0x1d2228, [x, H / 2, -0.24], [0.9, H, 0.5], { bevel: 0.035 });
-    k.box('concrete', 0x4a5157, [x, H / 2, -D / 2 - 0.25], [0.9, H, D - 0.5]);
+    k.box('concrete', 0x4a5157, [x, H / 2, -D / 2 - 0.2], [0.9, H, D - 0.4], { bevel: 0 });
   }
   // Columns of the cut, one between two stretches.
   for (const x of bays) {
@@ -194,8 +197,8 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   yield;
   rock(k, -out, L + out, -16, -2.2, -0.6, seed);
   if (!open) rock(k, -out, L + out, H + 2.5, H + 18, -0.6, seed + 3);
-  rock(k, -out, -0.9, -2.3, open ? -0.07 : H + 2.6, -0.6, seed + 5);
-  rock(k, L + 0.9, L + out, -2.3, open ? -0.07 : H + 2.6, -0.6, seed + 7);
+  rock(k, -out, -0.86, -2.3, open ? -0.05 : H + 2.6, -0.6, seed + 5);
+  rock(k, L + 0.86, L + out, -2.3, open ? -0.05 : H + 2.6, -0.6, seed + 7);
   // Galleries of the neighbours, seen through the rock.
   for (const s of open ? [] : [-1, 1]) for (let i = 0; i < 3; i++) {
     const x = s < 0 ? -7 - i * 13 : L + 7 + i * 13, y = H * (0.18 + 0.5 * rnd(i + seed, s + 2));
@@ -246,6 +249,19 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
 /** Floor, walls and roof of a hall. `gaps` are the openings of the back wall. Behind `over`,
  * what stands on the floor carries the roof itself: nothing hangs from it there. */
 export interface Gap { x: number; width: number; height: number }
+/** A return against the sheet at both jambs and over the opening. The
+ * outside edge meets the ribs, the inside edge catches the pane. */
+export function trim(k: Kit, { x, width: w, height: h }: Gap, z: number, colour: number, reach = 0.12) {
+  const middle = z + (reach - 0.02) / 2;
+  for (const side of [-1, 1]) k.box('paint', colour, [x + side * (w / 2 - 0.03), h / 2, middle], [0.06, h, reach + 0.02], { bevel: 0 });
+  k.box('paint', colour, [x, h - 0.03, middle], [w - 0.12, 0.06, reach + 0.02], { bevel: 0 });
+}
+
+/** Where the apron ends, the bank reaches the foot of the sky at 2.2 m. */
+export function bankAtHorizon(k: Kit, length: number, depth: number, side: number, colour: number) {
+  k.box('concrete', colour, [length / 2, 1.1, -depth - 73], [length + side * 2, 2.6, 1.2], { bevel: 0 });
+}
+
 export function* hall(home: T.Group, m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnType<typeof markings>, tone = { wall: hue.wall, low: hue.wallLow }, over = -Infinity) {
   const { length: L, height: H, depth: D } = room, k = new Kit();
   k.box('floor', 0x5a5b58, [L / 2, -0.06, -D / 2 - 6], [L, 0.12, D + 12], { bevel: 0 });
@@ -302,7 +318,7 @@ export function* hall(home: T.Group, m: Matter, room: Room, gaps: readonly Gap[]
   yield;
   // The roof sheet closes the picture but lets the key light in.
   const r = new Kit();
-  r.box('panel', 0x20272d, [L / 2, H + 0.06, -D / 2], [L, 0.1, D], { bevel: 0 });
+  r.box('panel', 0x20272d, [L / 2, H + 0.05, -D / 2], [L, 0.1, D], { bevel: 0 });
   open(m.mesh(r, 'Roof'));
 }
 

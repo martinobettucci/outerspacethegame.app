@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 | docs/MANUAL_PLAN.md §10.192 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Antenna, ChevronLeft, ChevronRight, Megaphone, Plus, RefreshCw, Undo2, X } from 'lucide-react';
 import {
   ANNOUNCEMENT_LIMIT, announcementAmount, announcementName, announcementGood,
@@ -8,10 +9,10 @@ import {
 import { HelpMark } from '../codex/help';
 import { GoodPicture } from '../components/AnnouncementGoods';
 import { SignalState } from '../components/SignalState';
+import { HailPlace, useHail } from '../diplomacy/HailPlace';
 import { requestUpdate, useFeed } from '../diplomacy/orders';
 import { announcementLabels } from '../i18n/announcementLabels';
 import { useText } from '../i18n/language';
-import { useAppState } from '../state';
 import { AnnouncementDialog, announcementsPath, type Selection } from './AnnouncementDialog';
 import { Terms } from './AnnouncementTerms';
 import { Empty } from './controls';
@@ -51,14 +52,24 @@ function useNoticeClock(page: AnnouncementPage | undefined, reviewing?: string) 
   return page ? Math.max(Date.parse(page.serverTime), now + offset) : now;
 }
 
-function Row({ entry, now, select, fallback }: {
-  entry: Announcement; now: number; select: () => void; fallback: () => void;
+function Row({ entry, page, hailed, taken, now, select, fallback }: {
+  entry: Announcement; page: AnnouncementPage | undefined;
+  /** This row's hail has just left from its review: its line takes the focus. */
+  hailed: string | undefined; taken: () => void;
+  now: number; select: () => void; fallback: () => void;
 }) {
   const { lang, timeLeft, date } = usePortText();
   const t = announcementLabels[lang];
   const { author, faction, expiresAt, own, kind, amount } = entry;
   const good = announcementGood(entry.good)!;
   const row = useRef<HTMLElement>(null);
+  const hail = useHail(!!entry.hailAwaits, page);
+  const { sent } = hail;
+  useEffect(() => {
+    if (hailed !== entry.id) return;
+    sent();
+    taken();
+  }, [hailed, entry.id, sent, taken]);
   useLayoutEffect(() => {
     const element = row.current;
     return () => { if (element?.contains(document.activeElement)) fallback(); };
@@ -77,10 +88,11 @@ function Row({ entry, now, select, fallback }: {
     <time className="ex-time" dateTime={expiresAt} title={date(expiresAt)}>
       {timeLeft(expiresAt, now, null)}
     </time>
-    <button className="ex-action" type="button" onClick={select}>
-      {own ? <Undo2 size={16} aria-hidden /> : <Antenna size={16} aria-hidden />}
-      {own ? t.withdraw : t.hail}
-    </button>
+    {own ? <button className="ex-action" type="button" onClick={select}>
+      <Undo2 size={16} aria-hidden />{t.withdraw}
+    </button> : <HailPlace state={hail}>{key => <button ref={key} className="ex-action" type="button" onClick={select}>
+      <Antenna size={16} aria-hidden />{t.hail}
+    </button>}</HailPlace>}
   </article>;
 }
 
@@ -88,13 +100,14 @@ export function Announcements() {
   const { lang, exchangeText } = usePortText();
   const t = announcementLabels[lang];
   const words = useText();
-  const { setView } = useAppState();
   const heading = useRef<HTMLHeadingElement>(null);
   const [filters, setFilters] = useState<AnnouncementFilters>({});
   const [history, setHistory] = useState<string[]>([]);
   const [selection, select] = useState<Selection | null>(null);
   const [status, setStatus] = useState<{ line: PortLine; posted?: string }>();
   const [withdrawn, setWithdrawn] = useState<string>();
+  const [hailed, setHailed] = useState<string>();
+  const taken = useCallback(() => setHailed(undefined), []);
   const before = history.at(-1);
   const path = address({ ...filters, before });
   const { data: page, error, retry } = useFeed<AnnouncementPage>(path, 15_000);
@@ -115,7 +128,7 @@ export function Announcements() {
     }
   }, [expired, focusHeading]);
   useEffect(() => {
-    if (!status || status.line === 'noticeHailed') return;
+    if (!status) return;
     const timer = window.setTimeout(() => setStatus(undefined), 12_000);
     return () => window.clearTimeout(timer);
   }, [status]);
@@ -133,13 +146,17 @@ export function Announcements() {
   }
   function complete(action: Decision, answer: unknown) {
     select(null);
-    if (action.done === 'announced') {
+    if (!action.done) {
+      // A hail: its sentence stands on the row, and no strip says it again.
+      setStatus(undefined);
+      if (selection && selection !== 'new') setHailed(selection.id);
+      requestUpdate();
+    } else if (action.done === 'announced') {
       filter({ mine: true });
       setStatus({ line: action.done, posted: (answer as { id: string }).id });
       if (path === address({ mine: true })) retry();
     } else {
       setStatus({ line: action.done });
-      if (action.done === 'noticeHailed') requestUpdate();
       if (action.done === 'noticeWithdrawn' && selection && selection !== 'new') {
         setWithdrawn(selection.id);
         retry();
@@ -185,14 +202,12 @@ export function Announcements() {
     </div>}
     {visible && <div className="ex-status" role="status">
       <span>{exchangeText[status.line]}</span>
-      {status.line === 'noticeHailed' && <button type="button" className="ex-action"
-        onClick={() => setView({ kind: 'comms', tab: 'signals' })}>{t.comms}</button>}
       <button type="button" className="ex-icon" aria-label={exchangeText.close}
         onClick={() => { setStatus(undefined); focusHeading(); }}><X size={16} aria-hidden /></button>
     </div>}
     {!page && !error && <SignalState>{words.status.loading}</SignalState>}
     {page && (entries.length ? <div className="ex-shelf">
-      {entries.map(entry => <Row key={entry.id} entry={entry} now={now}
+      {entries.map(entry => <Row key={entry.id} entry={entry} page={page} hailed={hailed} taken={taken} now={now}
         select={() => select(entry)} fallback={focusHeading} />)}
     </div> : <Empty icon={Megaphone} title={blank ? t.empty : t.none}
       message={blank ? t.invite : more ? t.more : before ? t.end : t.relax} />)}
@@ -205,6 +220,11 @@ export function Announcements() {
         {t.next}<ChevronRight size={17} aria-hidden />
       </button>
     </div>}
-    {selection && !expired && <AnnouncementDialog selection={selection} close={() => select(null)} complete={complete} />}
+    {selection && !expired && <AnnouncementDialog selection={selection} reading={page}
+      waiting={selection !== 'new' && !!page?.entries.find(e => e.id === selection.id)?.hailAwaits}
+      close={waited => {
+        select(null);
+        if (waited && selection !== 'new') setHailed(selection.id);
+      }} complete={complete} />}
   </section>;
 }

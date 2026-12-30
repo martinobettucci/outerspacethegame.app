@@ -446,7 +446,7 @@ The port gives two small berths, then two medium and then two large (`spaceportD
 
 **Inside the terminal** · `terminalSection.ts` (`groundHandler`). The radar drive turns above the column. Two guides on the low bed check the small berths. A raised pair fits the medium berths and a wider pair the large ones. Each head travels 0.079 on its own two rails and holds where it stops. An empty berth cannot borrow the motion or light of another.
 
-**People and sound.** The quay operator faces the desk. A parked ship has no exhaust. The `ambience/spaceport` bed (-20.9 LUFS, -9.1 dBFS peak) accompanies the watch. The wheel, hinges and working slides take their levels from their own bearings ([AUDIO_PLAN §17](AUDIO_PLAN.md#17-port-pad-and-instruments-o191-o194)).
+**People and sound.** The quay operator faces the desk. A parked ship has no exhaust. The `ambience/spaceport` bed (-20.9 LUFS, -9.1 dBFS peak) accompanies the watch. The wheel, hinges and working slides take their levels from their own bearings ([AUDIO_PLAN §18](AUDIO_PLAN.md#18-port-pad-and-instruments-o191-o194)).
 
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
@@ -1280,4 +1280,4 @@ Count one row for each named part or group in a placed table, once per level whe
 
 **599 populated part-by-level cells.** The 32 keys give 96 building levels. Including the gas alternative gives 33 placed tables and 99 plan readings. The sheets contain 32 crew triples, 32 loop references, 32 inspection descriptions and 192 state entries.
 
-**Today.** The sight and reflector turn on their own forks. The port, pad, instruments, waterworks, pits, wells, farms, five factories, homes, stores, medicine, study, care and trade carry joints inside the finish batches. The 32 front mechanisms include the gas rig and the generic separator. Two shared choices cover four buildings at L1. Sheets 16–18 and 24–29 need 18 upper-level front variants. Artificial land has all three levels and needs its Parts key ([VARIANTS](VARIANTS.md#buildings-32-types-three-levels-96-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. AUDIO_PLAN §§15–17 cover the separate sounds on sheets 01–08, 11, 13–15 and 19–23.
+**Today.** The sight and reflector turn on their own forks. The port, pad, instruments, waterworks, pits, wells, farms, five factories, homes, stores, medicine, study, care and trade carry joints inside the finish batches. The 32 front mechanisms include the gas rig and the generic separator. Two shared choices cover four buildings at L1. Sheets 16–18 and 24–29 need 18 upper-level front variants. Artificial land has all three levels and needs its Parts key ([VARIANTS](VARIANTS.md#buildings-32-types-three-levels-96-variants)). The count alone certifies no motion, clearance, sound balance or performance limit. AUDIO_PLAN §§15–18 cover the separate sounds on sheets 01–08, 11, 13–15 and 19–23.

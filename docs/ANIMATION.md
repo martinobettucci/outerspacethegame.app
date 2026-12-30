@@ -241,6 +241,11 @@ after. The people at a couch keep both hands flat on their console. On a stop th
 piece in hand stays where it is, still held. A bench keeps its article when its
 order waits, and its tip stops above it. The crane moves only while a bench works.
 
+**In the clinic (O1.59).** Whoever lies in a bed only breathes. Doctor and patient sit
+and share one conversation, each in turn. The people at the counter, at the foot of a
+bed and at the analysis tower rest both hands flat on the top in front of them. The
+samples of the tower turn once in 48 s. No lamp changes with the clock.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.

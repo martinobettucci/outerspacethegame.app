@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { expect, it } from 'vitest';
@@ -32,7 +33,9 @@ it.each([1, 3600])('checks announcement requests and private replies at ×%i', a
       if (sql.includes('WITH voices AS')) return rows([{ levels: 0, extras: 0, pings: 0, shares: 0 }]);
       if (sql.includes("n.role='diplomat'") || sql.includes(' AS best FROM bodies')) return rows([]);
       if (sql.includes('count(*)')) return rows([{ open: player === author ? ANNOUNCEMENT_LIMIT : 0 }]);
-      if (sql.includes('SELECT 1 FROM pings')) return rows([]);
+      if (sql.includes('FROM pings WHERE from_player'))
+        return rows(invitation?.status === 'sent' && invitation.from_player === values[0]
+          ? [{ to_player: invitation.to_player, target_kind: 'announcement' }] : []);
       if (sql.startsWith('INSERT INTO pings')) {
         expect(values.slice(0, 5)).toEqual([visitor, author, null, 'announcement', 'Aurora']);
         invitation = { from_player: visitor, to_player: author, status: 'sent', announcement: values[5] };
@@ -109,6 +112,9 @@ it.each([1, 3600])('checks announcement requests and private replies at ×%i', a
     const quote = { author: 'Aurora', good: 'ore', kind: 'looking', amount: 0.125, expiresAt: expires.toISOString() };
     expect(invitation?.announcement).toEqual(quote);
     expect(messages).toEqual([]);
+    const awaiting = await app.inject({ method: 'GET', url: path, headers });
+    expect(awaiting.json().entries[0]).toMatchObject({ id, hailAwaits: true });
+    expect((await send(target, '/diplomacy/orders')).statusCode).toBe(409);
     const answer = () => send({}, '/pings/' + ping + '/pingback');
     expect((await answer()).statusCode).toBe(403);
     player = author;

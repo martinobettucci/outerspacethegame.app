@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** The Industry tab: one row for each building of the world, by kind, what holds
  * it back first. A row is a button that opens the panel of its building. */
 import { ChevronRight, Factory, Package, Users } from 'lucide-react';
 import {
-  depotStorageT, GENERIC_MINE, isService, MARKET_SLOTS_BY_LEVEL, probeStartsPerDay, roomCapacity, SERVICE_EFFECTS,
+  hasLivingResidents, depotStorageT, GENERIC_MINE, isService, MARKET_SLOTS_BY_LEVEL, probeStartsPerDay, roomCapacity, SERVICE_EFFECTS,
   runsAlone, spaceportDocks, telescopeRangePc, BASIC_RESOURCES, type ResourceId,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -16,6 +17,7 @@ import { powerLabels } from '../i18n/powerLabels';
 import { resourceName } from '../i18n/terms';
 import { percentText } from '../i18n/tradeLabels';
 import { workLabels, type Cause } from '../i18n/workLabels';
+import { censusOf } from './colonyCensus';
 import { ResourceIcon } from './InventoryVisuals';
 import { limitingText } from './ResourceLedger';
 import { bestCrew, EMPLOYER_OF, EMPLOYERS, handsAtWork, isSite, missingInputs, serviceLevel, type Hold } from './serviceLevel';
@@ -60,6 +62,7 @@ export function IndustryReading({ planet, lang, onBuilding }: {
   planet: PlanetDetail; lang: Lang; /** Leaves the window for the panel of a building. */ onBuilding?: (id: string) => void;
 }) {
   const words = workLabels[lang], { columns } = words, hands = handsAtWork(planet);
+  const living = !planet.peoples?.counts || hasLivingResidents(censusOf(planet));
   const goods = (list: [ResourceId, number][], short: readonly ResourceId[] = []) => list.map(([good, t]) => (
     <span key={good} className="industry-good" data-short={short.includes(good) || undefined}>
       <ResourceIcon resource={good} size={20} decorative /> <span className="industry-hidden">{resourceName(lang, good)}</span> <b>{weight(lang, t)}</b>
@@ -73,7 +76,9 @@ export function IndustryReading({ planet, lang, onBuilding }: {
     const missing = missingInputs(b), used = goodsOf(planet.ledger, 'used', b.id), made = goodsOf(planet.ledger, 'made', b.id);
     const best = bestCrew(b, planet.population), now = b.status === 'active' ? b.workforce * hands : 0;
     const twin = rows.some((r) => r.b.id !== b.id && r.name === name && r.b.level === b.level);
-    const [gift, size] = b.key in SERVICE_EFFECTS || b.key === 'artificial_land' ? givesText(b, lang, planet.land) : [];
+    const service = b.key in SERVICE_EFFECTS || b.key === 'artificial_land';
+    const relevant = living || (b.key !== 'residential' && b.key !== 'clinic');
+    const [gift, size] = service && relevant ? givesText(b, lang, planet.land) : [];
     return (
       <li key={b.id} data-site={b.id} data-building={b.key}>
         <button type="button" className="industry-row" onClick={() => onBuilding?.(b.id)}>

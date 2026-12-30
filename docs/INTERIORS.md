@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Interiors
 
@@ -10,10 +12,11 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 1. **In scale.** A person is the measure. The room fits inside the outline of its model, and a bigger hull or a higher level has more room, not bigger furniture.
 2. **People at work.** Real staff, crew or residents of this place, by people and age, each with a job that can be read. Nobody at work when nobody serves.
 3. **Fully animated.** Machines, doors, loads and people move, in step with the real recipe, stock, level and condition. Nothing goes through anything. At zero output (paused, input missing, store full, nobody) an industry stops and its lights go out, as on the map (DESIGN_SYSTEM_APP §14.143). A crew on duty then waits under one duty lamp by the control desk. The lamp that names the cause and the red marks of the doors stay lit. A line starved but still turning keeps its lights. A place where people live keeps its residents and its lights without a crew: only its shared services are dim.
-4. **Heard.** Spatial sound that follows the screen.
+4. **Heard.** Spatial sound follows each visible movement and stops with it. AUDIO_PLAN §17 and ASSET_PIPELINE §10.20 cover the mine cage and gas line, the farm drum, jar table and tools, the two casting weights and drum feed, the refinery bath and lids, crystal breakage, the charging banks and the workshop plates. The seven mixes need another recorded visit and listening. The visit results below cover the pictures and the earlier mix.
 5. **Its own.** One composition for each row below, not a room with other furniture.
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
 7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until the room opens, a single line says so there.
+8. **A continuous cut.** Daylight enters through openings and open sides. No sky shows between the pipes under the floor, along the roof or at a corner. The entry in `rooms.ts` puts every level in `roomSky.test.ts` (DAT §14.206).
 
 How to build one, step by step: [« To add a room »](DESIGN_SYSTEM_APP.md#to-add-a-room) in DESIGN_SYSTEM_APP §14.115. The first two rooms, `spaceport` and `warehouse`, were made that way.
 
@@ -36,7 +39,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
 | 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy proved on a database, played in both languages on three screens and filmed (2026-12-30); listening and full campaign open |
 | 13 | `market` | Market | O1.59 | to do |
-| 14 | `clinic` | Clinic | O1.59 | to do |
+| 14 | `clinic` | Clinic: reception and seats, consulting room, three sets of medicine shelves, ward, recovery dome, analysis tower | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; privacy proved on a database, six visits played and filmed (30 December), listening and full campaign open |
 | 15 | `lab` | Lab | O1.59 | to do |
 | 16 | `research_center` | Research center | O1.59 | to do |
 | 17 | `obs_station` | Obs station | O1.59 | to do |
@@ -99,6 +102,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 12 served, 44 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+56 interiors: 13 served, 43 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

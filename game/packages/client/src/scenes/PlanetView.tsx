@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
@@ -53,7 +56,6 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
-import { meetingWords } from '../i18n/meetings';
 import { formatDeadline } from '../i18n/devClock';
 import { scheduleCalendar, wallDeadline } from '../hooks/devClock';
 import { OrderAccount } from '../components/OrderAccount';
@@ -125,16 +127,16 @@ import {
   FlaskConical,
   Network,
   Clock3,
-  Landmark,
 } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
-import { type StargateView, api, type ApiError, type PlanetDetail, type ShipView } from '../api.js';
+import { type JunkFieldView, type StargateView, api, type ApiError, type PlanetDetail, type ShipView } from '../api.js';
 import {resourceName} from '../i18n/terms';
 import {siteCodes} from './workBeacons';
 import {describeNotice,type SiteNotice} from './siteNotice';
 import { term, localeFor, levelMark } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import { GovernanceMask } from '../components/GovernanceMask';
+import { GovernanceStanding } from '../components/GovernanceStanding';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, GENERIC_MINE, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
@@ -150,6 +152,7 @@ import { siteName } from '../i18n/genericMine';
 import { BuildingPanel } from '../components/BuildingPanel.tsx';
 import { handledResources, routeResources } from '../components/route';
 import { useInterior } from '../interior/useInterior';
+import { hasMerchants } from '../components/orderRules';
 import { StockUsesContext } from '../stockUses/context';
 import { arriveAt } from '../stockUses/arrive';
 import { markOf, screenOf } from '../stockUses/go';
@@ -217,6 +220,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   );
   const [myPlanets, setMyPlanets] = useState<{ id: string; name: string }[]>([]);
   const [gates, setGates] = useState<StargateView[]>([]);
+  const [junkFields, setJunkFields] = useState<JunkFieldView[]>([]);
   const [gateBodyNames, setGateBodyNames] = useState<Record<string, string>>({});
   const [foreignPlanets, setForeignPlanets] = useState<
     { id: string; name: string; ownerName: string | null }[]
@@ -254,6 +258,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   function setSelectedBuildingId(id: string | null) {
     const site = planet?.buildings.find((b) => b.id === id);
     if (site) audio.respond(site.key, 'select', audio.listener.identify(site.id).pan);
+    setLed(null);
     chooseSite(id);
   }
   const [notice, setNotice] = useState<SiteNotice | null>(null);
@@ -290,6 +295,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         .galaxy()
         .then((r) => {
           if (cancelled) return;
+          setJunkFields(r.junkFields ?? []);
           setGates(r.stargates.filter((g) => g.aBodyId === planetId || g.bBodyId === planetId));
           setGateBodyNames(Object.fromEntries(r.bodies.map((b) => [b.id, b.name])));
           setForeignPlanets(
@@ -610,9 +616,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     room.quit();
     setNotice(null);
     setSelectedCard(null);
-    setLed(place);
-    // The merchants' form offers the good that led there.
-    if (place.at === 'inspector' && place.good) setHospSell(place.good);
+    // The two stock keys point to opposite sides of the merchants' form.
+    if (place.at === 'inspector') {
+      if (place.want) {
+        setHospWant(place.want);
+        if (hospSell === place.want) setHospSell(INNATE_TRADABLE.find((id) => id !== place.want)!);
+      } else if (place.good) {
+        setHospSell(place.good);
+        if (hospWant === place.good) setHospWant(ALL_RESOURCE_IDS.find((id) => id !== place.good)!);
+      }
+    }
     const away = screenOf(place, planet.id);
     if (away) setView(away);
     else if (place.at === 'panel') {
@@ -623,9 +636,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       if (place.at === 'tech') setTechOpen(true);
       if (place.at === 'stats') setStatsOpen('population');
     }
+    setLed(place);
     arriveAt(markOf(place));
   };
-  const uses = { go: goToUse, refresh: () => refresh(), reading: { planet, gear: gearInventory, ships: fleet ? localFleet(fleet, lang) : [], gates,
+  const uses = { go: goToUse, refresh: () => refresh(), reading: { planet, gear: gearInventory, ships: fleet ? localFleet(fleet, lang) : [], gates, junkFields,
     ownWorlds: myPlanets, foreignWorlds: foreignPlanets, proposals: gateProposals, offers: manualInbox } };
   /** The settlement dome leads to the windows that already serve its people. */
   const openAffairs = (desk: Desk) => {
@@ -793,8 +807,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <WorksList>
               {darkLand && <LandAlarm land={darkLand} lang={lang}
                 locate={() => { setSelectedCard(null); setSelectedBuildingId(darkLand.buildingId); locate({ id: darkLand.buildingId! }); }} />}
-              {shortages.map(({ b, good, alarm, free }) => (
-                <TeamAlert key={'team-' + b.id} b={b} good={good} alarm={alarm} free={free} code={sites.get(b.id)} lang={lang}
+              {shortages.map(({ b, good, alarm, free, coolant }) => (
+                <TeamAlert key={'team-' + b.id} b={b} good={good} alarm={alarm} free={free} coolant={coolant} code={sites.get(b.id)} lang={lang}
                   locate={() => {
                     setSelectedCard(null);
                     setSelectedBuildingId(b.id);
@@ -922,6 +936,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 colony={planet.colony}
                 hullAsked={led?.at==='panel'&&led.buildingId===b.id?led.hull:undefined}
                 goodAsked={led?.at==='panel'&&led.buildingId===b.id?led.good:undefined}
+                slotAsked={led?.at === 'panel' && led.buildingId === b.id ? led.slot : undefined}
+                storedAsked={led?.at === 'panel' && led.buildingId === b.id && led.mark.startsWith('disassemble:') ? led.item : undefined}
+                onStoredClose={() => setLed(null)}
                 printDesk={b.key==='spaceport'&&<Suspense fallback={<p role="status">…</p>}>
                   <SpaceportPress planet={planet} lang={lang} siteId={b.id}
                     key={led?.at==='panel'?led.item??'':''} initial={led?.at==='panel'?led.item:undefined}
@@ -1191,33 +1208,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           {/* Gouvernance (GB §11) : exigence par taille, G, installation
               PERMANENTE avec préview canon-obligatoire + confirmation typée. */}
           <section data-desk="government" tabIndex={-1} aria-label={t.planet.governanceTitle} className="hw-block">
-            <span className="hw-block__title">
-              <Landmark size={14} aria-hidden />
-              {t.planet.governanceTitle}
-              <HelpMark topic="governors" />
-              <span
-                data-testid="governance-g"
-                className="insp-reading"
-                data-tone={planet.governance.fullyGoverned ? 'good' : 'bad'}
-              >
-                {planet.governance.governors.length}/{planet.governance.required}{' '}
-                {t.planet.governanceSeats} · G ×{routeValue(planet.governance.g, lang)}
-              </span>
-            </span>
-            {planet.governance.meetingAway && (
-              <span className="insp-note" data-tone="warm">{meetingWords[lang].absence}</span>
-            )}
-            {planet.governance.personalShipParked && (
-              <span className="insp-note" data-tone="warm">
-                {planet.governance.governors.length < planet.governance.required
-                  ? t.planet.governanceShipActing : t.planet.governanceShipParked}
-              </span>
-            )}
-            {!planet.governance.fullyGoverned && (
-              <span className="insp-note" data-tone="bad">
-                {t.planet.governanceUnderstaffed(new Intl.NumberFormat(localeFor(lang), { style: 'percent' }).format(planet.governance.g))}
-              </span>
-            )}
+            <GovernanceStanding governance={planet.governance} />
             {planet.governance.governors.map((g) => (
               <span key={g.id} data-testid="governor" className="insp-governor">
                 <span aria-hidden="true"><CrewPortrait {...g} size={40} /></span>
@@ -1424,8 +1415,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
           {/* Hospitalité (GB §9) : visible seulement sous gouvernance TOUTE
               mercantile — l'UI est une aide, le serveur re-vérifie. */}
-          {planet.tech.governingArchetypes.length > 0 &&
-            planet.tech.governingArchetypes.every((a) => a === 'mercantile') && (
+          {hasMerchants(planet.tech.governingArchetypes) && (
               <section className="hw-block" aria-label={t.planet.hospitality} data-use-target="hospitality">
                 <span className="hw-block__title">
                   <Store size={14} aria-hidden />
