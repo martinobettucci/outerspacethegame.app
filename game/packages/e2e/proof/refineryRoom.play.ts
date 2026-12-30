@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with refineryRoom.sql, at
  * normal speed and with the development dial enabled. The dial of the time
  * window uses up the last silicon. Every title is filmed with its sound. */
+import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { term } from '../../client/src/i18n/catalogue';
 import { resourceName } from '../../client/src/i18n/terms';
@@ -128,6 +131,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const bath = await hear('04-bath-and-columns', 26_000);
       await bring(stockOf('fuel_cells'));

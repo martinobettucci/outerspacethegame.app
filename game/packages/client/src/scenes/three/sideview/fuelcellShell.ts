@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 */
 import * as T from 'three';
-import type { Gap } from './frame';
+import { trim, type Gap } from './frame';
 import { insulator, tone } from './fuelcellLooks';
 import { gateOf, glassOf, plantRoom } from './fuelcellPlan';
 import { Kit } from './kit';
@@ -38,6 +39,7 @@ export function yard(stage: Stage, root: T.Group, level: number) {
 export function openings(k: Kit, level: number, lit: boolean) {
   const gate = gateOf(level), { depth: D } = plantRoom(level);
   k.part('gate frame', () => {
+    trim(k, gate, -D, tone.slate, 0.91);
     for (const s of [-1, 1]) {
       const x = gate.x + s * (gate.width / 2 + 0.14);
       k.box('machine', tone.slate, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);
@@ -49,13 +51,9 @@ export function openings(k: Kit, level: number, lit: boolean) {
   glassOf(level).forEach((g, i) => k.part('glass wall ' + (i + 1), () => glazing(k, g, -D + 0.12, lit)));
 }
 function glazing(k: Kit, { x, width: w, height: h }: Gap, z: number, lit: boolean) {
+  trim(k, { x, width: w, height: h }, z - 0.12, tone.carbon);
   const n = Math.round(w / 1.8);
   for (let i = 0; i <= n; i++) k.box('paint', tone.carbon, [x - w / 2 + 0.08 + (i * (w - 0.16)) / n, h / 2, z], [0.13, h - 0.01, 0.16]);
   for (const y of [0.1, 3, 6, h - 0.07]) k.box('paint', tone.carbon, [x, y, z], [w - 0.02, 0.12, 0.13]);
-  // Fillets against the wall, as thick as it is: seen from the side, no daylight comes through the joint.
-  for (const s of [-1, 1]) k.box('paint', tone.carbon, [x + s * (w / 2 - 0.026), h / 2, z - 0.08], [0.06, h, 0.18], { bevel: 0 });
-  k.box('paint', tone.carbon, [x, h - 0.026, z - 0.08], [w - 0.112, 0.06, 0.18], { bevel: 0 });
-  for (let i = 0; i < n; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xc4e4f2 : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / n, h / 2, z - 0.02], [w / n - 0.02, h - 0.2, 0.02], { bevel: 0 });
+  for (let i = 0; i < n; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xc4e4f2 : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / n, h / 2, z - 0.02], [w / n, h, 0.02], { bevel: 0 });
 }
-/** The service void under the cut is closed behind its pipes: no light of the sky comes through it. */
-export const underside = (k: Kit, level: number) => k.part('underside', () => { const { length: L } = plantRoom(level); k.box('shade', 0x0a0d10, [L / 2, -1.3, -1.72], [L + SIDE * 2, 2.36, 0.06], { bevel: 0 }); });

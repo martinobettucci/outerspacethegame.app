@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 # INCONSISTENCY REPORT
@@ -75,13 +76,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la préparation du parcours joué `civil.play.ts` s’arrête avec « Exceeded the civil preparation window ». Le monde n’a pas encore réuni l’uranium et le silicium de sa recherche. Le scénario date d’avant les règles actuelles de naissances et de production ; aucun écran n’est en cause.
 - Mesure : 29 décembre, version `f66b95a20c`, arrêt au jour de jeu 1 476, 509 habitants, 0 T d’uranium, 0 T de silicium, 11 bâtiments.
 - Issue retenue : dans `server/src/db/civilProof.ts`, revoir l’ordre des productions et la taille de la ville, sans allonger la fenêtre, puis rejouer `civil`.
-
-### Des fentes claires sous le sol des salles
-
-- Status: open
-- Constat : dans les halles visitables ordinaires, la coupe du plancher laisse voir par endroits le ciel sous le sol. La station d’eau est touchée aussi.
-- Mesure : relevé par la mission `extractor-room`, 29 décembre, dans `cutFrame`, commun à toutes les salles.
-- Issue retenue : fermer la coupe dans `cutFrame`, puis étendre l’essai du ciel `extractorSky.test.ts` au dessous du sol de chaque salle. À faire avec le joint de 5 cm de `frame.ts`, en une seule mission.
 
 ### Aucun monde de départ ne peut porter un extracteur de cristal Nox
 

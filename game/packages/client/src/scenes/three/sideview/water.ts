@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
@@ -5,7 +6,7 @@ import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
 import { Chorus } from './chorus';
 import { crewOf } from './crew';
 import { column, vessel } from './depotVessels';
-import { cutFrame, hall, highBay, markings, Plates } from './frame';
+import { bankAtHorizon, cutFrame, hall, highBay, markings, Plates, trim } from './frame';
 import { Kit, settle, type V3 } from './kit';
 import { hue, lamp, shadeless, tug } from './machines';
 import type { Matter } from './matter';
@@ -36,7 +37,8 @@ export const waterPlace = (level: number): Place => ({ room: waterRoom(level), s
 function yard(stage: Stage, root: T.Group, x: number, length: number, depth: number) {
   const k = new Kit(), z = -depth - 24;
   k.part('yard', () => {
-    k.box('concrete', 0x7c7c74, [length / 2, -0.09, -depth - 37], [length + 90, 0.12, 74], { bevel: 0 });
+    bankAtHorizon(k, length, depth, 130, 0x7c7c74);
+    k.box('concrete', 0x7c7c74, [length / 2, -0.09, -depth - 37], [length + 260, 0.12, 74], { bevel: 0 });
     for (const s of [-0.62, 0.62]) k.box('steel', hue.steel, [x, 0.02, -depth - 20], [0.08, 0.1, 40]);
     for (let i = -6; i <= 6; i++) {
       const px = x + i * 6;
@@ -209,6 +211,7 @@ export function* buildWater(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
   yield* cutFrame(root, m, room, [10.2, 22, ...wings, L - 8.2], lit, 11, true);
   const shell = new Kit();
   shell.part('gate frame', () => {
+    trim(shell, gate, -D, 0x4d5d5c, 0.91);
     for (const s of [-1, 1]) {
       const x = gate.x + s * (gate.width / 2 + 0.14);
       shell.box('machine', 0x4d5d5c, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);

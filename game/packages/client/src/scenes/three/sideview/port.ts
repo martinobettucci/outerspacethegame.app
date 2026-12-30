@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §14 | docs/ANIMATION.md §8 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -5,7 +6,7 @@ import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
 import { bake } from './bake';
 import { buildVessel } from '../vessels';
-import { cutFrame, hall, highBay, markings, Plates, type Gap } from './frame';
+import { bankAtHorizon, cutFrame, hall, highBay, markings, Plates, type Gap } from './frame';
 import { Kit, settle, type V3 } from './kit';
 import type { Shaft } from './lens';
 import { crane, hue, lamp, screen, shadeless, sparks, stand, tug } from './machines';
@@ -191,7 +192,12 @@ export function vista(m: Stage['matter'], L: number, D: number, { climate, eveni
     t.wrapS = T.MirroredRepeatWrapping;
     mat.uniforms.view!.value = t; mat.uniforms.gain!.value = evening ? 1.5 : 0.75;
   }).catch(() => undefined);
-  const sky = new T.Mesh(new T.PlaneGeometry(w, h), mat);
+  // The wide, low view can see beyond the original apron. Keep the same
+  // patch of sky over each door as the picture extends to either side.
+  const margin = Math.max(0, 130 - side);
+  const sky = new T.Mesh(new T.PlaneGeometry(w + 2 * margin, h), mat);
+  const uv = sky.geometry.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) ? 1 + margin / w : -margin / w);
   sky.name = 'Sky';
   sky.position.set(L / 2, 2.2 + h / 2, -D - 74);
   return sky;
@@ -343,7 +349,8 @@ export function* buildPort(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
 
   // Outside: the field, its lamps and the sky of the world.
   const out = new Kit();
-  out.box('concrete', 0x3c4144, [L / 2, -0.09, -D - 36], [L + 110, 0.1, 74], { bevel: 0 });
+  bankAtHorizon(out, L, D, 130, 0x3c4144);
+  out.box('concrete', 0x3c4144, [L / 2, -0.09, -D - 36], [L + 260, 0.1, 74], { bevel: 0 });
   for (const b of spots) for (let i = 1; i < 8; i++) for (const s of [-1, 1]) lamp(out, i % 2 ? hue.warm : 0x7fd0ff, 7 * on, [b.x + s * (b.width * 0.28), 0.1, -D - i * 7], [0.34, 0.14, 0.34]);
   for (let i = 0; i < 6; i++) { const x = L * (i / 5) + ((i * 37) % 11) - 5, h = 2.2 + ((i * 53) % 13) * 0.22; out.box('concrete', 0x3a4148, [x, h / 2, -D - 62], [7 + ((i * 29) % 9), h, 5]); for (let j = 0; j < 5; j++) lamp(out, hue.warm, 2.4 * on, [x - 2 + j, h * (0.3 + ((j * 7 + i) % 5) * 0.13), -D - 59.4], [0.5, 0.3, 0.05]); out.rod('paint', 0x3a4148, [x + 2, h, -D - 62], [x + 2, h + 6, -D - 62], 0.12, 0.05, 6); lamp(out, 0xff3a20, 8, [x + 2, h + 6, -D - 62], [0.24, 0.24, 0.24]); }
   const field = m.mesh(out, 'Field');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { DARK, type HomeFacts } from '../../../interior/homes';
@@ -145,8 +146,15 @@ export function* buildHomes(stage: Stage, plan: RoomPlan, root: T.Group): Buildi
   add('House glass', (k) => glazing(k, level), true);
   yield;
   yield* cutFrame(root, m, room, [], lived, 5, false, true);
-  add('Yard', (k) => yard(k, L, plan.climate, facts.daylight < 0.35 || facts.part === 'night' ? 1 : 0.1), true);
+  add('Yard', (k) => yard(k, L, plan.climate, facts.daylight < 0.35 || facts.part === 'night' ? 1 : 0.1, SKY_SIDE), true);
   const sky = vista(m, L, D, { climate: plan.climate, evening: facts.part !== 'work' }, SKY_SIDE), day = (sky.material as T.ShaderMaterial).uniforms.day!, night = stars(L);
+  // The house has no ceiling over the sky. Extend only the top of the
+  // picture, keeping its horizon and the scale of the clouds.
+  const { position, uv } = sky.geometry.attributes;
+  for (let i = 0; i < position!.count; i++) if (uv!.getY(i) === 1) {
+    position!.setY(i, position!.getY(i) + 16);
+    uv!.setY(i, 1 + 16 / sky.geometry.parameters.height);
+  }
   root.add(sky, night);
   yield 'walls';
 

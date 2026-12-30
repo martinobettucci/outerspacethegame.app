@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -8,6 +10,7 @@
 /** Both rooms, seen from the side, against the server's own reading: empty, then full, the same hull
  * in the same berth, one picture and the sound of one place at a time, another player's direct requests,
  * and the list that replaces the picture. */
+import { roomCut } from './roomCut';
 import { GEAR, ROOM_FILES, fileSources } from '@atg/shared';
 import { expect, test, type Page } from '@playwright/test';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
@@ -189,6 +192,7 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   for (const name of ['Fold the panel', 'Show the panel']) {
     await button(page, name).click();
     await page.waitForTimeout(600);
+    if (name === 'Fold the panel') await roomCut(store, 'en', async label => { await shot(page, label); });
   }
   expect(await page.evaluate(() => (window as unknown as Meter).roomMeter.emptied)).toBe(0);
 
