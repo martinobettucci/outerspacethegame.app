@@ -568,3 +568,21 @@ proposed repairs was chosen.
 
 Asked: should the test world pause while nobody plays. Answer: « Keep it
 running ». The clock of the live version is not touched.
+
+Answers to the three questions on buying people (choices offered with their
+pros and cons):
+
+- Where: « The ship lands on your world (Recommended) ». A neutral civilian
+  ship lands and opens the trade table there: always possible, even with no
+  crew, fuel or ship.
+- Too poor: « Fewer people for less (Recommended) ». The captain buys as many
+  as they can pay for, down to a small group. Never free.
+- Which worlds: « Any world you own (Recommended) ». One rescue per captain
+  every 24 real hours, whichever world it is.
+
+Proposed in the same message and not contradicted, but not confirmed either:
+only when the last human and Vess of a populated world have died; about 200
+people, mostly adults; they bring a few days of water, food and oxygen; paid in
+any goods at the fair value, dearer than keeping people alive; built after the
+water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
+for it.
