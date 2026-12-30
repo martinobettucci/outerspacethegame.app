@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -98,6 +99,7 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   add: '[data-use-target="line-add"]',
   column: '[data-room-desk=recipe]',
   banks: '[data-room-desk=recipe]',
+  reactor: '[data-room-desk=recipe]',
   bench: '[data-use-target^="make:"]',
   forged: '[data-room-desk=forged]',
   recycle: '[data-room-desk=recycle]',

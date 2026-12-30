@@ -806,7 +806,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -925,6 +925,17 @@ day without a trade leaves the voices, the steps and the cases. `market.test.ts`
 to its part, `marketRoom.play.ts` films the visit. Recordings of its own that the market
 would gain: a hall with many low voices in several rooms at once, the brass bell of the
 auction floor, a shutter that comes down, and bags and drums set on a metal pan.
+
+The lab plays recordings that the other rooms have. `room/stir` is the reactor,
+`machine/dose` the grain that falls in the cup, `machine/cable` the cup on its mast,
+`machine/slide` the table, `room/fill` the filling head, `machine/belt` the packing,
+`machine/vent` the extractors from level two, `room/finish` the hoop of the bench and
+`machine/wheel` the valves. The contacts are the filling head that comes down and lets
+go, the press that seals a pack, the cup that empties, and a case that is picked up or
+set down. A stop leaves only the bench and the steps. `lab.test.ts` ties each sound to
+its part, `labRoom.play.ts` films the visit. Recordings of its own that the lab would
+gain: glass set on a steel rack, a small powder scale, liquid stirred in thick glass,
+and a sachet that is sealed.
 
 
 ## 14. A working place is heard (O1.90)

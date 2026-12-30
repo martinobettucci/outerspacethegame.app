@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -41,6 +42,7 @@ import { crystalFacts, type CrystalFacts } from './crystal';
 import { marketFacts, type Counter, type MarketBoard, type MarketFacts } from './market';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
+import { labFacts, type LabFacts } from './lab';
 import { isWell, mineFacts, type MineFacts } from './mine';
 import { fuelcellFacts, type FuelcellFacts } from './fuelcell';
 import { refineryFacts, type RefineryFacts } from './refinery';
@@ -55,6 +57,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'workshop',
   'clinic',
   'market',
+  'lab',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -67,6 +70,7 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'seam' | 'well' | 'winder' | 'flow'
   | 'control' | 'line' | 'add'
   | 'column' | 'bench'
+  | 'reactor'
   | 'banks'
   | 'furnace' | 'burner'
   | 'spires' | 'beams'
@@ -135,6 +139,8 @@ export type RoomNote =
   | { say: 'marketWorks' | 'marketRepair' | 'marketDamaged' | 'marketLimit' | 'marketUnread' }
   | { say: 'marketBare'; goods: ResourceId[] }
   | { say: 'clinicWorks' | 'clinicRepair' | 'clinicDamaged' | 'clinicMissing' | 'clinicShort' }
+  | { say: 'labWorks' | 'labRefit' | 'labRepair' | 'labPaused' | 'labFull' | 'labDamaged' }
+  | { say: 'labMissing'; goods: ResourceId[] }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -177,6 +183,7 @@ export interface RoomPlan {
   workshop?: WorkshopFacts;
   clinic?: ClinicFacts;
   market?: MarketFacts;
+  lab?: LabFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -234,6 +241,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   workshop: ['shift', 'level'],
   clinic: ['shift', 'level'],
   market: ['shift', 'level'],
+  lab: ['shift', 'reactor', 'control', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -549,9 +557,23 @@ function marketHall(state: RoomState): Reading {
     objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, state.planet.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
   return { market, objects, notes, crew, active: open && crew > 0, folk };
 }
+const labNotes = { works: 'labWorks', refit: 'labRefit', repair: 'labRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'labPaused', full: 'labFull' } as const;
+/** Water, one ingredient and one medicine, and the bench where accessories are made. */
+function labHall(state: RoomState): Reading {
+  const { planet: w } = state, { open, crew, folk } = onDuty(state), lab = labFacts(state, open, crew), { feeds, product, bench } = lab;
+  const notes: RoomNote[] = [];
+  if (lab.state === 'missing') notes.push({ say: 'labMissing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (lab.state !== 'running') notes.push({ say: labNotes[lab.state] });
+  if (lab.damaged) notes.push({ say: 'labDamaged' });
+  const objects = deskObjects('lab', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  for (const { resource } of [...feeds, product])
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { lab, objects, notes, crew, active: open && crew > 0, folk };
+}
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -560,6 +582,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   workshop: workshopHall,
   clinic: clinicHall,
   market: marketHall,
+  lab: labHall,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

@@ -1,4 +1,6 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -22,7 +24,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots } from './sampleRoom';
+import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -55,6 +57,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
   // A Forged on each couch, the heaviest articles on the benches, every rack full, and a split pipe its barrier.
   if (key === 'workshop') return sampleWorkshop(level, 1, { items: ['salvage_grapnel_enhanced', 'hull_patch_kit_enhanced', 'electrolysis_vat_enhanced'], patch: { condition: { hp: 50, maxHp: 100 } }, stock: { steel_l: 1e4, silicon: 1e4, fuel_cells: 1e4 } });
+  // Three screws in each glass, the heaviest article on the bench, full racks, and a split pipe its barrier.
+  if (key === 'lab') return sampleLab(level, 1, { recipe: 'med_3', item: 'cryo_stasis_pod_enhanced', done: 1, patch: { condition: { hp: 50, maxHp: 100 } }, stock: { water: 1e4, phosphor: 1e4, med_3: 1e6 } });
   // Four cells on each tray, an article on the bench, and a split pipe its barrier.
   if (key === 'refinery') return sampleRefinery(level, 1, { recipe: 'cells_from_nox', item: 'heat_recycler_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The same for a fuel cell plant, with a broken insulator.

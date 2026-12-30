@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -32,7 +34,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop, a clinic and a market to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop, a clinic, a market and a lab to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -84,6 +86,11 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // A clinic, and an illness that changes once a day only: its beds and its seats are drawn from both. Its crew goes later too.
     const clinic = await s.building(world, 'clinic', 2);
     await pool.query('UPDATE bodies SET illness=0.1734 WHERE id=$1', [world]);
+    // A lab that waits for its crew, on its third medicine, with an accessory on its bench.
+    const lab = await s.building(world, 'lab', 2);
+    await pool.query("UPDATE buildings SET recipe='med_3',run_pct=0,workforce=0 WHERE id=$1", [lab]);
+    await pool.query("INSERT INTO events(due_at,kind,payload) VALUES (now() + interval '900 days','item_fabricated',$1)",
+      [JSON.stringify({ bodyId: world, itemKey: 'cryo_larder', hostId: lab, foundry: false })]);
     // Gold has no flow. The clock cannot change either reading while the captain visits.
     await s.stock(world, 'gold', 123.5);
     const market = await s.building(world, 'market', 2);
@@ -117,6 +124,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       smelter, 'steel_h',
       workshop, 'harvest_rig', 'peoples', 'machining', 'overhauls', 'recycle', '417.25', '283.5',
       clinic, 'illness', '0.1734', 'effectiveIllness', 'clinicReduction',
+      lab, 'med_3', 'cryo_larder',
       'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
@@ -147,11 +155,13 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     expect(detail.buildings.find((b: { id: string }) => b.id === refinery)).toMatchObject({ key: 'refinery', level: 1, recipe: 'cells_from_temperate', runPct: 0, limiting: expect.any(String) });
     // The same for a fuel cell plant, which has its own bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === cells)).toMatchObject({ key: 'fuelcell_plant', level: 3, recipe: 'cells_from_nox', runPct: 0, limiting: expect.any(String) });
+    // The same for a lab: its medicine, why it stands, and the article on its bench.
+    expect(detail.buildings.find((b: { id: string }) => b.id === lab)).toMatchObject({ key: 'lab', level: 2, recipe: 'med_3', runPct: 0, limiting: expect.any(String) });
     const benches = own[1]!.json().fabricating;
-    expect(benches).toHaveLength(3);
+    expect(benches).toHaveLength(4);
     expect(benches).toEqual(expect.arrayContaining([
       expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
-      expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }),
+      expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }), expect.objectContaining({ itemKey: 'cryo_larder', hostId: lab }),
     ]));
     // What the couches of a workshop are drawn from: its orders, the work of the day and what holds it.
     expect(detail.buildings.find((b: { id: string }) => b.id === workshop)).toMatchObject({ key: 'workshop', level: 2 });
@@ -184,6 +194,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     for (const word of [workshop, 'harvest_rig', 'peoples', 'machining', 'overhauls', 'recycle', '417.25', '283.5']) expect(seen, word).toContain(word);
 
     for (const word of [clinic, 'illness', 'effectiveIllness', 'clinicReduction']) expect(seen, word).toContain(word);
+    for (const word of [lab, 'med_3', 'cryo_larder']) expect(seen, word).toContain(word);
 
     // What the counters of a market are drawn from: its slots with the world, their trades of the day with the board.
     expect(detail.buildings.find((b: { id: string }) => b.id === market)).toMatchObject({ key: 'market', level: 2, marketSlots: [{ mode: 'amm', pool: { x: 'gold', y: 'steel_h', rx: 60, ry: 40 } }] });

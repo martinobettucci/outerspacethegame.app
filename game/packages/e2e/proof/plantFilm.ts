@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
@@ -169,7 +170,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
  * movie per title. Keep all measurements alongside the original take. */
 export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'factories'
   | 'mine-room' | 'farm-room' | 'refinery-room' | 'fuelcell-room' | 'smelter-room' | 'extractor-room' | 'workshop-room' | 'clinic-room'
-  | 'market-room', size: string, lang: Lang,
+  | 'market-room' | 'lab-room', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {
   const folder = info.outputPath(name);
   await studio(folder, async (page, capture) => {

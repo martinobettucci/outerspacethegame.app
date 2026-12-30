@@ -1779,3 +1779,16 @@ which control.
 The level that opens the pools and the auction floor is read from `@atg/shared`. The
 passage gives no limit, no price and no name of a good, because the panel says them, and
 says that the picture never shows a bid.
+
+## 10.201 — Inside the lab (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223
+
+The chapter of the buildings says, in one passage, what the inside of a lab shows: the
+tank and the jars, the reactors, the tables where the packs are filled, the rack of the
+finished medicine and the bench, what the frames mean when the lines stop, and which
+object opens which control.
+
+The days that a full tank or rack holds are read from `@atg/shared`. The passage names
+no ingredient and no accessory that the reader has not met, gives no figure that the
+panel gives, and does not say what each medicine is for.

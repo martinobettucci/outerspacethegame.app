@@ -92,6 +92,8 @@
 - Une commande d’équipement porte le nom du bâtiment qui la fabrique dans les travaux en cours, au lieu de « Atelier » partout. Le Codex renvoie au même endroit (O5.29).
 - **Entrez dans le marché.** Une grande balance pour chaque emplacement : ce que vous prenez arrive d’un côté, ce que vous donnez part de l’autre, au rythme de vos échanges du jour. Un comptoir libre, une limite atteinte ou un stock vide se voient d’un coup d’œil, et l’objet mis aux enchères attend sous sa cloche (O1.59).
 - **Entrez dans la clinique.** L’accueil et ses sièges, le cabinet du médecin, les trois rayons de médicaments aussi remplis que vos stocks, puis les lits. Plus la maladie est forte sur la planète, plus il y a de patients, et l’on voit d’un coup d’œil un rayon vide ou un lit fermé faute d’équipe (O1.59).
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 -->
+- **Entrez dans le laboratoire.** L’ingrédient monte dans son godet, se vide dans un réacteur de verre, puis une table ronde remplit et ferme les boîtes. Chaque médicament a son réacteur et sa boîte, chaque niveau ajoute une ligne, et l’on voit d’un coup d’œil ce qui manque, un stockage plein ou une pause. L’accessoire commandé se construit sur son établi (O1.59).
 
 - **Entrez dans l’usine de piles.** Le cristal est tranché, empilé avec le silicium, chargé banc après banc, puis les piles tournent sur leur carrousel avant de rejoindre le râtelier. Chaque niveau ajoute ses machines, et l’on voit d’un coup d’œil le cristal employé, ce qui manque et ce qui s’arrête (O1.59).
 

@@ -2193,10 +2193,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts`, `labPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts`, `labCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5689,3 +5689,50 @@ budget and `roomSky.test.ts` the widest screen. `interiorPrivacy.test.ts` that t
 stay with the owner. `proof/marketRoom.play.ts` the visit on its own seeded worlds
 (`marketRoom.sql`).
 See DESIGN_SYSTEM_APP §14.222 and MANUAL_PLAN §10.200.
+
+
+## 14.212 — Inside the lab (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `labFacts()` in `interior/lab.ts` is pure and gives `plan.lab`:
+
+- `recipe`: `med_1`, `med_2` or `med_3`. An unknown recipe reads as the first one.
+- `state`: one of `refit`, `works`, `repair`, `closed`, `unstaffed`, `paused`,
+  `missing`, `full`, `running`, read in that order, as in the refinery.
+- `pace`: from 0 to 1, the pace of the building on the surface. 0 when nobody serves.
+- `feeds`: the water, then the ingredient. `share` is the stock over `FEED_DAYS` days of
+  work at this level. `short` marks what a stopped line waits for.
+- `product`: the medicine, its share of the room that is left for it in the store.
+- `bench`: the accessory ordered here. `making` is false while its order waits, and
+  `done` is the share of the work done (`stepsDone / stepsTotal`), 0 when the owner's
+  reading gives none.
+
+**Lines.** One for each level, all on the recipe of the building. They share its stock
+and stop together.
+
+**Live and rebuilt.** Level, recipe, article, site and crew build the room again. Pace,
+stocks, stops and the progress of the article go through `read()`: `contentSignature`
+leaves them out.
+
+**One clock.** `batchAt()` in `labPlan.ts` gives every place of the line for one
+moment: the dosing cup, the liquor, the filling heads, the presses and the table. One
+lap is one batch on each line. The table turns on without ever going back, and a pack
+changes only at the back of its closed housing. The accessory has a clock of its own:
+an order does not wait for the line.
+
+**Files.** `interior/lab.ts` the facts. In `scenes/three/sideview/`: `labPlan.ts` the
+places and the motions, `labCrew.ts` the work, `labShell.ts` the openings, the plants
+and what is seen outside, `labLooks.ts` the colours, jars and packs, `labCore.ts` the
+core of the building, `labLines.ts` cabins, reactors, tables and packing, `labBench.ts`
+the accessory, `labWorks.ts` lamps and props of each state, `labMoves.ts` what moves,
+`lab.ts` the room, its marks and its readings.
+
+**Checks.** `interior/lab.test.tsx` the facts, the words and the way to each control.
+`labPlan.test.ts` the places, the clock and the ways. `roomCheck.lab.test.ts` the
+volumes at each level, for each recipe and in each state. `lab.test.ts` the marks, the
+picture against the readings, the stops and the sounds. `labSky.test.ts` the sky, the
+ground and the edges of the openings. `codex/labInside.test.ts` the passage of the
+manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with
+the owner. `proof/labRoom.play.ts` the visit on its own seeded worlds (`labRoom.sql`).
+See DESIGN_SYSTEM_APP §14.223 and MANUAL_PLAN §10.201.
