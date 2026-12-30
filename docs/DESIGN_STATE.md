@@ -118,7 +118,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
-| Finding a good | Only the stock window leads to sources and uses. A locked source names what is missing and leads to its file or building. Demolition is never suggested. | 2026-12-30 | [DESIGN_SYSTEM_APP §14.217](DESIGN_SYSTEM_APP.md#14217-where-a-good-comes-from-o1121) | proof open | [O1.121](BACKLOG.md#O1-121) |
+| Finding a good | Only the stock window leads to sources and uses. A locked source names what is missing and leads to its file or building. Demolition is never suggested. | 2026-12-30 | [DESIGN_SYSTEM_APP §14.217](DESIGN_SYSTEM_APP.md#14217-where-a-good-comes-from-o1121) | published, played | [O1.121](BACKLOG.md#O1-121) |
 | Surplus stock | A smelter burns one resource for star fuel, 40, 80 or 160 T a day by level at its best crew. It smelts nothing meanwhile. Nothing comes back | 2026-12-28 | [DESIGN_GUIDE §6.5](DESIGN_GUIDE.md#65-burning-surplus-stock-o545) | proof open | O5.45 |
 | Technology of a world | Each world draws a partial tree. The basic set is never hidden | 2026-07-24 | [GAME_BOOK §18](GAME_BOOK.md#18-tech-tree) | served | – |
 | Purchase of a technology | The player confirms that it gives the right to build only | 2026-12-25 | [DESIGN_SYSTEM_APP §14.94](DESIGN_SYSTEM_APP.md#1494--unlock-review) | served, proof open | O1.60 |
