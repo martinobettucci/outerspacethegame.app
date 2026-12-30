@@ -8,7 +8,8 @@ import type { Assembly, ResourceId } from '@atg/shared';
 import { api, call } from '../api';
 import { useDialogFocus } from '../components/useDialogFocus';
 import { useLanguage } from '../i18n/session';
-import { resourceName } from '../i18n/terms';
+import { resourceName, type Language } from '../i18n/terms';
+import { weight } from '../i18n/displayUnits';
 import { tonnes } from '../unlock/unlockCopy';
 import { StockUsesContext, type StockUsesSource } from './context';
 import { groupTiles, groupUses, stockUses, type StockTile, type UsesReading } from './stockUses';
@@ -37,6 +38,16 @@ function useLateReadings() {
 
 type Choice = 'sources' | 'uses';
 
+/** A use states its exact price. A source reads like the rest of the stock
+ * window, and its day is what the building makes at most. */
+function figure(kind: Choice, tile: StockTile, lang: Language) {
+  const words = stockUseLabels[lang];
+  const per = tile.per === 'day' ? words.perDay : tile.per === 'shot' ? words.perShot : '';
+  if (kind === 'uses') return tonnes(tile.amount!, lang) + per;
+  const reading = weight(lang, tile.amount!) + per;
+  return tile.per === 'day' ? words.upTo(reading) : reading;
+}
+
 function StockKey({ kind, icon: Icon, label, count, empty, open, onOpen }: {
   kind: Choice; icon: LucideIcon; label: string; count: number; empty?: string; open: boolean; onOpen: () => void;
 }) {
@@ -51,8 +62,8 @@ function StockKey({ kind, icon: Icon, label, count, empty, open, onOpen }: {
   );
 }
 
-function Board({ good, title, groups, dismiss, go }: {
-  good: ResourceId; title: string; groups: { label: string; group: string; uses: StockTile[] }[];
+function Board({ kind, good, title, groups, dismiss, go }: {
+  kind: Choice; good: ResourceId; title: string; groups: { label: string; group: string; uses: StockTile[] }[];
   dismiss: () => void; go: (use: StockTile) => void;
 }) {
   const lang = useLanguage(), words = stockUseLabels[lang];
@@ -90,7 +101,7 @@ function Board({ good, title, groups, dismiss, go }: {
                       </span>}
                       {use.amount !== null && <span className="uses-amount">
                         {use.short && <TriangleAlert size={12} aria-hidden />}
-                        {tonnes(use.amount, lang)}{use.per === 'day' ? words.perDay : use.per === 'shot' ? words.perShot : ''}
+                        {figure(kind, use, lang)}
                         {use.short && <span className="uses-spoken">{words.short}</span>}
                       </span>}
                     </button>
@@ -124,7 +135,7 @@ function Uses({ good, source, leave }: { good: ResourceId; source: StockUsesSour
         open={shown === 'sources'} onOpen={() => show('sources')} />
       <StockKey kind="uses" icon={LayoutGrid} label={words.block} count={uses.length} empty={read ? words.none : undefined}
         open={shown === 'uses'} onOpen={() => show('uses')} />
-      {shown && groups.length > 0 && <Board good={good} title={shown === 'sources' ? words.sources : words.block}
+      {shown && groups.length > 0 && <Board kind={shown} good={good} title={shown === 'sources' ? words.sources : words.block}
         groups={groups} dismiss={() => show(null)}
         go={(use) => { source.go(use.place); leave(); }} />}
     </div>

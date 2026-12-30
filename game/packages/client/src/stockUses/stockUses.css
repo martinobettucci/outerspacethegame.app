@@ -77,6 +77,7 @@
   gap: 4px;
   margin-top: auto;
   font: 650 12px/1.2 var(--font-mono);
+  text-align: center;
   color: #b9cfd4;
 }
 /* Amber and a warning sign: colour never says it alone. */

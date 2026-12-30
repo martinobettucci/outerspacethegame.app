@@ -80,7 +80,8 @@ describe.each(['en', 'fr'] as const)('both keys of the stock window (%s)', (lang
     expect(screen.all('.uses-window [data-resource-picture]')).toHaveLength(1);
     expect(screen.all('.uses-window h2')[0]!.textContent).toContain(name);
     expect(screen.all('.uses-group h3')[0]!.textContent).toBe(lang === 'fr' ? 'Produire ici' : 'Produce here');
-    expect(tiles()[0]!.textContent).toContain(lang === 'fr' ? '/jour' : '/day');
+    // The day is a maximum, in the figures of the window behind.
+    expect(tiles()[0]!.textContent).toContain(lang === 'fr' ? 'jusqu’à 10,0\u00a0T/jour' : 'up to 10.0\u00a0T/day');
     const before = screen.all('.sample-name h3')[0]!.textContent;
     await keydown('ArrowRight');
     expect(screen.all('.sample-name h3')[0]!.textContent).toBe(before);
@@ -93,6 +94,25 @@ describe.each(['en', 'fr'] as const)('both keys of the stock window (%s)', (lang
     await escape();
     expect(screen.focused().textContent).toBe('cell');
     expect(screen.orders()).toEqual([]);
+  });
+
+  it('writes what recycling returns in kilograms, and keeps a price exact', async () => {
+    const none = { actives: 0, seniors: 0, children: 0 };
+    const forged = { actives: 40, seniors: 8, children: 0 };
+    const planet = world({ buildings: [building('workshop')], planet: {
+      population: 48, peoples: { counts: { human: none, vess: none, forged }, forged: { awakeShare: 1, maintained: 1 }, workshop: { capacity: 4 } },
+    } });
+    await open(lang, { reading: reading(planet) });
+    vi.stubGlobal('HTMLCanvasElement', class {});
+    for (let i = 0; i < 40 && !screen.all('.sample-name h3')[0]!.textContent.match(/^(Light steel|Acier léger)$/); i++) {
+      await keydown('ArrowRight');
+    }
+    await screen.press(sourceKey());
+    const back = screen.all('.uses-tile[data-use="recycle"] .uses-amount')[0]!.textContent;
+    expect(back).toMatch(/^\d+([.,]\d)?\u00a0(kg|T)$/);
+    await escape();
+    await screen.press(key());
+    for (const el of screen.all('.uses-amount')) expect(el.textContent).not.toMatch(/up to|jusqu’à/);
   });
 
   it('gives a locked file the keyboard without submitting an order', async () => {

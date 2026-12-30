@@ -4671,7 +4671,7 @@ Owner request: starting from the good they need, the player finds with ease what
 
 A source stands once, in the first group that fits. The tile of a source that lacks a good to start stays listed: an order is warned, never refused. A press orders nothing.
 
-The day on a tile is the capacity at full pace. The stock window already gives the actual flows. A spent seam yields nothing. A working mine on traces and a generic mine use their own yield. When the local crystal can be mined and neither building stands, the entry for fuel cells names the crystal extractor before the refinery, even when every plot is taken.
+The day on a tile is the capacity at full pace, written « up to 10.0 T/day »: the stock window already gives the actual flows. A source writes its weight as the rest of that window does, in kilograms under one tonne. A spent seam yields nothing. A working mine on traces and a generic mine use their own yield. When the local crystal can be mined and neither building stands, the entry for fuel cells names the crystal extractor before the refinery, even when every plot is taken.
 
 For a fitted converter the destination is its control under Systems. For cargo it is Unload under Hold, with the good chosen. A merchant or exchange form opens on the side the world receives. An offer already on screen keeps its terms.
 
