@@ -174,7 +174,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // The same for a lab: its medicine, why it stands, and the article on its bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === lab)).toMatchObject({ key: 'lab', level: 2, recipe: 'med_3', runPct: 0, limiting: expect.any(String) });
     const benches = own[1]!.json().fabricating;
-    expect(benches).toHaveLength(4);
+    expect(benches).toHaveLength(6);
     expect(benches).toEqual(expect.arrayContaining([
       expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
       expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }), expect.objectContaining({ itemKey: 'cryo_larder', hostId: lab }), expect.objectContaining({ itemKey: 'signal_mirror', hostId: telescope }), expect.objectContaining({ itemKey: 'flare_dampers', hostId: lookout }),
@@ -191,10 +191,11 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // What the posts and the garrisons of an observation station are drawn from.
     expect(detail.buildings.find((b: { id: string }) => b.id === lookout)).toMatchObject({ key: 'obs_station', level: 2, service: { rate: expect.any(Number), present: 0 } });
     expect(detail.groundUnits).toEqual([expect.objectContaining({ id: gun, key: 'turret_light', level: 1, powered: true })]);
+    // The captain also has the home given at registration.
     const board = await app.inject({ method: 'GET', url: '/combat', headers: owner.headers });
     expect(board.statusCode).toBe(200);
     expect(board.headers['cache-control']).toContain('private');
-    expect(board.json().worlds).toEqual([expect.objectContaining({ id: world, own: true })]);
+    expect(board.json().worlds).toEqual(expect.arrayContaining([expect.objectContaining({ id: world, own: true })]));
     // What the homes are drawn from: residents by people and by age, what they eat, their births and their work.
     for (const people of ['human', 'forged', 'vess'] as const) expect(detail.peoples.counts[people]).toEqual({ children: expect.any(Number), actives: expect.any(Number), seniors: expect.any(Number) });
     expect(detail.peoples).toMatchObject({ needs: { water: expect.any(Number), meals: expect.any(Object) }, table: { served: expect.any(Object) } });
@@ -224,9 +225,9 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
 
     // What the counters of a market are drawn from: its slots with the world, their trades of the day with the board.
     expect(detail.buildings.find((b: { id: string }) => b.id === market)).toMatchObject({ key: 'market', level: 2, marketSlots: [{ mode: 'amm', pool: { x: 'gold', y: 'steel_h', rx: 60, ry: 40 } }] });
-    const trading = '/exchange?bodyId=' + world, board = await app.inject({ method: 'GET', url: trading, headers: owner.headers });
-    expect(board.statusCode).toBe(200);
-    expect(board.json().selected.markets).toEqual([expect.objectContaining({ id: market, level: 2, slots: [expect.objectContaining({ mode: 'amm', dailyT: 7.125 }), null] })]);
+    const trading = '/exchange?bodyId=' + world, trades = await app.inject({ method: 'GET', url: trading, headers: owner.headers });
+    expect(trades.statusCode).toBe(200);
+    expect(trades.json().selected.markets).toEqual([expect.objectContaining({ id: market, level: 2, slots: [expect.objectContaining({ mode: 'amm', dailyT: 7.125 }), null] })]);
     // A stranger reads no board of this world, and somebody without an account none at all.
     const far = await app.inject({ method: 'GET', url: trading, headers: stranger.headers });
     expect(far.statusCode).toBe(200);
