@@ -5736,3 +5736,8 @@ ground and the edges of the openings. `codex/labInside.test.ts` the passage of t
 manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with
 the owner. `proof/labRoom.play.ts` the visit on its own seeded worlds (`labRoom.sql`).
 See DESIGN_SYSTEM_APP §14.223 and MANUAL_PLAN §10.201.
+
+An accessory under way keeps the building busy on the surface (`load` 1). It says
+nothing of the production line, so `readWorksite` also gives `line`, the pace of
+the recipe alone, and every room reads that one first. A paused or starved line
+stands still while the bench goes on. The refinery follows the same rule.
