@@ -4672,4 +4672,6 @@ A source stands once, in the first group that fits. The tile of a source that la
 
 **Why locked sources are listed**, when a locked use is not: the uses answer « what can I do with this now », the sources answer « how do I get there ». The technology chart already shows each of these names, so nothing hidden is revealed.
 
+**Demolishing a building is never listed**, although it returns half its cost: a player short of ore must not be led to demolish the mine. Both choices agreed by the owner on 2026-12-30.
+
 With no source at all the row reads « No known source. » / « Aucune source connue. ». The list comes from the recipes, the conversions of the hold and the refund rules themselves; a new recipe appears without a list to maintain.
