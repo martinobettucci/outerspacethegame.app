@@ -103,7 +103,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
           await expect(crew).not.toHaveValue('0');
           await picture('03-raise-yard');
           await confirmSpend(page);
-          await expect(panel.getByTestId('works-account')).toHaveAttribute('data-state', 'running');
+          // The hull on order keeps its own account beside the one of the new level.
+          const accounts = panel.getByTestId('works-account');
+          await expect(accounts).toHaveCount(2);
+          await expect(accounts.last()).toHaveAttribute('data-state', 'running');
+          await expect(accounts.first()).toHaveAttribute('data-state', 'running');
           await closePanel();
           await expect.poll(() => live(plot)).toBe(false);
           await picture('03-yard-under-works');
