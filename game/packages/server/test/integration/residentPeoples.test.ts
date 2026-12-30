@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
+/** @verifies docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -20,7 +22,7 @@ import {
   type OtherPeoples, type Pyramid, type Residents,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
-import { fleet } from '../../src/services/ships.js';
+import { fleet, transferCargo } from '../../src/services/ships.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { transferSettlers } from '../../src/services/colonization.js';
 import { buildServer } from '../../src/api/server.js';
@@ -951,4 +953,40 @@ describe('The last living resident', () => {
     expect(alone.course).toBeNull();
     expect(alone.clock_deadlines).toEqual({});
   });
+});
+
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
+/** @verifies docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
+it('keeps new posts on standby until a docked hauler brings coolant', async () => {
+  const { playerId, home, pilotShip } = await player();
+  await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+  await settle(home, { children: 0, actives: 6.8, seniors: 47.2 }, { forged: { actives: 6.8, seniors: 47.2 } },
+    { water: 0, fuel_cells: 0.7, silicon: 1 });
+  await port(home);
+  const { rows: [mine] } = await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,recipe,config)
+    VALUES($1,'mine',3,1,'active',1,'extract:ore','{}') RETURNING id`, [home]);
+  await pool.query(`INSERT INTO deposits(body_id,resource,initial_t,amount_t,as_of) VALUES($1,'ore',100,100,now())
+    ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=100`, [home]);
+  await pool.query(`UPDATE ships SET cargo='{"water":1}',docked_at=now()-interval '2 days' WHERE id=$1`, [pilotShip.cargoShipId]);
+  const at = Date.now();
+  await rebase(home, at);
+  const read = () => planetDetail(pool, playerId, home, at);
+  const first = await read();
+  expect(first.workforceAssignable).toBe(6);
+  expect(first.peoples.forged.awakeShare).toBe(0);
+  const quay = first.buildings.find(b => b.key === 'spaceport')!;
+  await setBuildingSettings(pool, playerId, home, quay.id, { workforce: 2 }, at);
+  await setBuildingSettings(pool, playerId, home, mine.id, { workforce: 4 }, at);
+  await expect(setBuildingSettings(pool, playerId, home, mine.id, { workforce: 5 }, at)).rejects.toMatchObject({ code: 'workforce_invalid' });
+  const dry = await read();
+  expect(dry.demographics.onShift).toBeCloseTo(0, 9);
+  expect(dry.buildings.find(b => b.id === mine.id)).toMatchObject({ workforce: 4, limiting: 'no_team', effBatchesPerDay: 0 });
+  const service = dry.buildings.find(b => b.id === quay.id)!.service!;
+  expect(service.standby).toBeCloseTo(2, 9);
+  expect(service.lacks).toEqual(['water']);
+  await transferCargo(pool, playerId, pilotShip.cargoShipId, { resource: 'water', tons: 1, direction: 'unload' }, { nowMs: at });
+  const wet = await read();
+  expect(wet.demographics.onShift).toBe(6);
+  expect(wet.buildings.find(b => b.id === mine.id)!.effBatchesPerDay).toBeGreaterThan(0);
+  expect(wet.buildings.find(b => b.id === quay.id)?.service).toMatchObject({ standby: 0, lacks: [] });
 });

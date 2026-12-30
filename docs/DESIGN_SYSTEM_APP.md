@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -2267,7 +2268,7 @@ Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 
 - **No row for what is not lost (O5.48).** The waits of a port and the daily limit that a market draws from its crew are what a short crew costs. They show only under the recommended crew. With it, or with more people, they are absent: never « None », which reads as an action gone.
 - **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage is always written: color is never the only sign. Red is not used, because a service never stops.
 - **A complete team on its first day is never flagged.** It can read 99 %. The reading stays quiet, gives the crew with one decimal and says why in one sentence.
-- **Forged on standby are named.** When some of the building's crew are on standby, one sentence says how many and whether they lack fuel cells, water or both. A service under 100 % then takes the amber, a complete team included.
+- **Forged on standby are named.** The panel marks the sleeping part and names its missing supplies (§14.228). A service under 100 % then takes the amber, a complete team included.
 - **Buildings that do not depend on their crew say so** in one sentence, without a percentage.
 - **The wait at a quay** is one compact countdown, `QuayWait`, beside the port of the ship in the Fleet, above the freight keys, on the ship console as in the Fleet, above the freight form of the market, and above the keys of the settlers. It disappears when the quay opens. The keys stay live: the server answers with the same date.
 - **Chart.** The halo of a telescope is drawn at the range that its crew gives, and its key prints whole parsecs, rounded down.
@@ -3601,7 +3602,7 @@ level keeps its row.
 | Building | picture, name, level and the level to come, its plot when two are alike, its state when it is not running |
 | Takes | picture and amount a day of each input, red when short |
 | Gives | picture and amount a day, or what the service gives: docks, stored ships, range, births, care |
-| Crew | hands at work now / crew at its best. A solar field or a turbine works alone |
+| Crew | posts held, standby marked (§14.228) / crew at its best. A solar field or a turbine works alone |
 | Service level | a bar and its figure, 0 to 100 % of what this level can give |
 
 - *Service level.* For an industry, its real output over the output of this
@@ -4985,3 +4986,15 @@ In Machinery, touch the visible surface or use Parts with the keyboard. Give the
 The laboratory has a low intake hatch for lithium, two bins for sulfur or a high sleeve for phosphor. The large view opens the dosing line. Its flat packs, bottles and sealed cartridges distinguish the three medicines with the power off. The research center has a circular reading table, the clinic an open couch under a moving arch, the market a balance with one counter per slot and the commerce district a long register with graduated counting drums. Each added stage in ANIMATION §29 has its own outline. Keep the earlier stages in view. Use a worker in clothes at the controls and keep the path of every part clear. The clinic protects the dignity of its visitors, including when the player turns the model over.
 
 The Parts key shows just what is fitted. Pick a surface or choose the same part in the list. Give its name and a single sentence on its use in either language. Leave rates, stocks and the reason for a stop in their existing places. With nobody on duty the station falls silent and dark. Holding motion leaves the actual service visible. At a trading desk a point of light on the left shows fixed terms and one on the right shows a pool. A point in the middle makes no claim about the use of the slot. The balance can move as the clerk compares terms before any sale. Check the five sites from login with a mouse, keys and touch on the three screen sizes in both languages, including an upgrade and sending the crew away.
+
+### 14.228 Posts held by sleeping Forged (O2.60)
+
+Work keeps the world total on the adults bar. Hatch the sleeping fraction
+inside the Forged part of each employer bar. Give it a spoken name. Pupils
+stay in training. Industry marks the sleeping part beside the crew against
+the best. The level still measures the work done.
+
+For a crew held back by standby, show the missing good by picture and name
+in the cause column and once at the head of the building panel. Water for
+Forged alone reads as coolant. Keep Crew for an empty post. The slider
+keeps the order, even while nobody works. Automatic sites have no crew.

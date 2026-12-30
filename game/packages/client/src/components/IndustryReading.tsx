@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** The Industry tab: one row for each building of the world, by kind, what holds
@@ -19,8 +20,9 @@ import { percentText } from '../i18n/tradeLabels';
 import { workLabels, type Cause } from '../i18n/workLabels';
 import { censusOf } from './colonyCensus';
 import { ResourceIcon } from './InventoryVisuals';
+import { CrewSupplies, Standby } from './Standby';
 import { limitingText } from './ResourceLedger';
-import { bestCrew, EMPLOYER_OF, EMPLOYERS, handsAtWork, isSite, missingInputs, serviceLevel, type Hold } from './serviceLevel';
+import { bestCrew, EMPLOYER_OF, EMPLOYERS, crewShares, isSite, missingInputs, serviceLevel, type Hold } from './serviceLevel';
 import './industryReading.css';
 
 type Lang = 'en' | 'fr';
@@ -61,7 +63,7 @@ function goodsOf(ledger: PlanetDetail['ledger'], side: 'made' | 'used', id: stri
 export function IndustryReading({ planet, lang, onBuilding }: {
   planet: PlanetDetail; lang: Lang; /** Leaves the window for the panel of a building. */ onBuilding?: (id: string) => void;
 }) {
-  const words = workLabels[lang], { columns } = words, hands = handsAtWork(planet);
+  const words = workLabels[lang], { columns } = words, team = crewShares(planet);
   const living = !planet.peoples?.counts || hasLivingResidents(censusOf(planet));
   const goods = (list: [ResourceId, number][], short: readonly ResourceId[] = []) => list.map(([good, t]) => (
     <span key={good} className="industry-good" data-short={short.includes(good) || undefined}>
@@ -69,12 +71,14 @@ export function IndustryReading({ planet, lang, onBuilding }: {
     </span>
   ));
   const rows = planet.buildings.filter((b) => !isSite(b)).map((b) => {
-    const { share, hold } = serviceLevel(b, planet), name = siteName(lang, b);
+    const { share, hold } = serviceLevel(b, planet, team), name = siteName(lang, b);
     return { b, name, hold, level: shown(share) };
   });
   const row = ({ b, name, hold, level }: (typeof rows)[number]) => {
     const missing = missingInputs(b), used = goodsOf(planet.ledger, 'used', b.id), made = goodsOf(planet.ledger, 'made', b.id);
-    const best = bestCrew(b, planet.population), now = b.status === 'active' ? b.workforce * hands : 0;
+    const best = bestCrew(b, planet.population), posts = b.status === 'active' ? b.workforce : 0;
+    const sleeping = posts * team.standby, now = posts * team.hands + sleeping;
+    const supply = sleeping > 0 && hold === `input:${team.lacks[0]}` && !missing.length;
     const twin = rows.some((r) => r.b.id !== b.id && r.name === name && r.b.level === b.level);
     const service = b.key in SERVICE_EFFECTS || b.key === 'artificial_land';
     const relevant = living || (b.key !== 'residential' && b.key !== 'clinic');
@@ -99,12 +103,14 @@ export function IndustryReading({ planet, lang, onBuilding }: {
             </span>
             <span className="industry-crew"><small>{columns.crew} </small>
               {runsAlone(b.key) ? <span>{powerLabels[lang].alone}</span>
-                : <><Users size={14} aria-hidden /> <b>{formatPeople(lang, now)}{best !== null && ` / ${formatPeople(lang, best)}`}</b></>}
+                : <><Users size={14} aria-hidden /> <b>{formatPeople(lang, now)}{best !== null && ` / ${formatPeople(lang, best)}`}</b>
+                  {sleeping > 0 && <Standby count={sleeping} whole={team.hands === 0} lang={lang} />}</>}
             </span>
           </span>
           <span className="industry-level" data-tone={level === 0 ? 'danger' : level < 100 ? 'warning' : undefined}><small>{columns.level} </small>
             <span className="hw-gauge" aria-hidden="true"><span style={{ width: `${level}%` }} /></span>
-            <b>{percentText(lang, level)}</b> {level < 100 && hold && <span>{holdText(lang, hold)}</span>}
+            <b>{percentText(lang, level)}</b> {level < 100 && hold && (supply
+              ? <CrewSupplies lacks={team.lacks} living={living} lang={lang} /> : <span>{holdText(lang, hold)}</span>)}
           </span>
           <ChevronRight size={16} aria-hidden />
         </button>

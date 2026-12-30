@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/BACKLOG.md#O5-27 | docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §§14.150, 14.157, 14.191 */
@@ -50,8 +51,8 @@ function Product({ building, lang }: { building: PlanetBuilding; lang: Language 
   );
 }
 
-export function ProductionBlock({ building, world, lang, levelCap, assigned, adults, farmOrders, onApply }: {
-  building: PlanetBuilding; world?: PlanetDetail; lang: Language; levelCap: number;
+export function ProductionBlock({ sleeping, building, world, lang, levelCap, assigned, adults, farmOrders, onApply }: {
+  sleeping?: boolean; building: PlanetBuilding; world?: PlanetDetail; lang: Language; levelCap: number;
   assigned: number; adults: number; farmOrders: PanelProps['farmOrders']; onApply: PanelProps['onApply'];
 }) {
   const words = textFor(lang).planet;
@@ -77,13 +78,13 @@ export function ProductionBlock({ building, world, lang, levelCap, assigned, adu
     <PanelBlock id="make" icon={Factory} open={working} help={building.lines ? 'farm' : 'shift'} target="pace" warn={!!stop || free < 0}
       figure={output === null ? building.workforce > 0 && formatPeople(lang, building.workforce)
         : panelWords[lang].perDay(formatMetric(lang, output, 'T', 2))}>
-      {building.lines ? <FarmLines building={building} levelCap={levelCap} lang={lang} orders={farmOrders} known={stop}
+      {building.lines ? <FarmLines building={building} levelCap={levelCap} lang={lang} orders={farmOrders} known={stop} sleeping={sleeping}
         timedAbove={world?.orders?.some((work) => work.kind === 'retool' && work.subject?.hostId === building.id)} />
         : generic ? <MineOutputs ledger={world?.ledger} site={building} lang={lang} />
         : building.recipe && !converting && building.status !== 'retooling' && <Product building={building} lang={lang} />}
       {isService(building.key) && <ServiceReading building={building} world={world} />}
       {(building.workforceU !== null || forecast) && (building.status === 'active' || workforce > 0) && (
-        <EfficiencyCurve label={siteName(lang, building)}
+        <EfficiencyCurve sleeping={sleeping} label={siteName(lang, building)}
           u={forecast?.workforceU ?? (workforce !== building.workforce && building.workforceOptimal > 0
             ? workforce / building.workforceOptimal : building.workforceU ?? 0)} />
       )}

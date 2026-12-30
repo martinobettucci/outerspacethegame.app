@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -4218,7 +4219,7 @@ draws every list of people, with or without movements.
 **Work and Industry (O1.108).** Client only as well. `workforce.adultParts`
 splits the adults from `demographics`: hands at work, Forged on standby,
 construction crews with those who wait, pupils, free. `employers` shares the
-hands at work by kind of building (`EMPLOYER_OF`) and by people, rounded
+crews including standby (§14.217) by kind of building (`EMPLOYER_OF`) and by people, rounded
 together. `workersAhead` reads the adults from `ageForecast.points` and the
 posts at the best crews from `bestCrew`. `serviceLevel` divides the served
 `effBatchesPerDay` by the output of the level: base rate, bonus of the post,
@@ -5737,3 +5738,18 @@ The floor has its own identifier on these five sections. The shared picker keeps
 **Checks.** `tradeShapes` compares the actual plot and front at all levels and recipes. It rejects repeated levels, a borrowed front and a disguised copy. `tradeClearance` checks the swept solids with deliberate faults. `tradeEnvelope` encloses each turn between readings with an arc bound and subdivides ambiguous intervals. Any unresolved pair fails. `tradeScale` measures physical contacts and proportions. `tradeDrive`, `tradeVoices`, `TradeTools` and `tradePick` cover stops, sound, both languages, parts and finger targets. `tradeCost` counts faces and submissions and times updates of one open station and forty plots after warm-up. These CPU figures leave the phone measurement open.
 
 The local service comparison `tradeMoves.integration.ts` uses each saved response at ×1 and ×3600. The visit `proof/tradeMoves.play.ts` uses a fresh `proof/tradeMoves.sql` at ×120 for each screen size and language. The two checks have separate worlds. See the run instructions in README.
+
+## 14.217 — Posts during standby (O2.60)
+
+The shift keeps the assigned workforce. Only the hands present contribute
+to output. Count the extra absence due to standby against the same roster
+without standby, after the census ceiling and the class. Free adults cover
+absences first. Split the present part with `teamMix` and add the sleeping
+part to the Forged alone. Construction crews keep their own count.
+
+Use the shift's missing supplies for a crew held back by standby. Keep a
+pause, damage or a recipe limit ahead of a crew limit. The setting and
+`setBuildingSettings` both reserve the other posts and the site workers.
+With no site workers, `assignableAdults` counts all adults including standby.
+A site with workers also imposes the awake ceiling. The next settlement
+uses the stored order as soon as supplies allow. No migration.

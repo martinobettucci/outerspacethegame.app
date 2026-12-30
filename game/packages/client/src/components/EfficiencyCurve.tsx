@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -18,6 +19,7 @@ import { shiftScope, type Census } from './shiftScope';
 import { useId } from 'react';
 import { industryEfficiency, EFFICIENCY_MU, percentSign } from '@atg/shared';
 import { formatPeople } from '../i18n/displayUnits';
+import { workLabels } from '../i18n/workLabels';
 import { panelWords } from '../i18n/panelBlocks';
 import '../styles/planet-panels.css';
 import { routeValue } from '../i18n/issuedNames';
@@ -32,7 +34,7 @@ const U_MAX = 1.4;
 const xFor = (u: number) => PAD_X + (u / U_MAX) * (W - 2 * PAD_X);
 const yFor = (e: number) => H - PAD_BOTTOM - e * (H - PAD_TOP - PAD_BOTTOM);
 
-export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Census; label: string }) {
+export function EfficiencyCurve({ u, label, record, sleeping }: { sleeping?: boolean; u?: number; record?: Census; label: string }) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
   const words = panelWords[lang];
@@ -80,7 +82,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
         aria-label={
           stats
             ? stats.description
-            : label + ': ' + words.gaugeSaid(share(u / EFFICIENCY_MU), share(liveE))
+            : label + ': ' + (sleeping ? workLabels[lang].working + ' · ' : '') + words.gaugeSaid(share(u / EFFICIENCY_MU), share(liveE))
         }
       >
         <defs>
@@ -250,7 +252,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
       </svg>
       <div className="ls-efficiency__readout" aria-hidden="true">
         <span className="ls-efficiency__metric">
-          <span>{stats ? legends.assigned : words.crewShare}</span>
+          <span>{stats ? legends.assigned : sleeping ? workLabels[lang].working : words.crewShare}</span>
           <strong>{stats ? stats.jobs : words.ofBest(share(u / EFFICIENCY_MU))}</strong>
         </span>
         <span className="ls-efficiency__metric">

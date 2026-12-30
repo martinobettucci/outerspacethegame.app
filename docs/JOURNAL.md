@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
@@ -14499,3 +14500,18 @@ and the workspace builds.
 The paired boards use the actual geometry outside the game. The two
 service speeds, the six visits from login, the review of the pictures
 and stereo recordings in play and timing on a phone remain open.
+
+## 2026-12-30 — O2.60 · Les postes des Forgés en veille
+
+Sur le monde à sec, quatre postes restent occupés. La présence sert à
+calculer la production. L’utiliser aussi pour les postes efface les mines
+et l’extracteur. Le bilan distingue la part en veille dans chaque équipe
+et garde les élèves à part. Le bâtiment indique le ravitaillement qui
+manque. Le curseur et le serveur réservent déjà les postes pendant la
+veille. Une équipe de chantier impose en plus la limite des adultes éveillés.
+
+Les 27 contrôles dédiés couvrent le retour de l’eau, les piles, les
+équipes mixtes, les élèves et les réglages dans les deux langues. Ils
+passent avec les 198 autres contrôles de lecture ciblés. Restent la
+commande sur base aux deux vitesses, la livraison jouée depuis la
+connexion et la revue des images sur grand écran et téléphone.

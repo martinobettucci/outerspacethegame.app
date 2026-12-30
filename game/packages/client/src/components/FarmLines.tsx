@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -43,18 +44,19 @@ export function lineState(line: FarmLineReading, others: boolean, lang: Language
   return made > 1e-6 ? { tone: 'success', text: words.working } : { tone: 'idle', text: words.idle };
 }
 
-export function FarmLines({ building, levelCap, lang, orders, timedAbove, known }: {
+export function FarmLines({ building, levelCap, lang, orders, timedAbove, known, sleeping }: {
   building: PlanetBuilding; levelCap: number; lang: Language; orders?: FarmOrders;
   /** The panel already shows the works of this farm with their countdown. */
   timedAbove?: boolean;
   /** The reason of a stop that the head of the panel already gives. */
   known?: string | null;
+  sleeping?: boolean;
 }) {
   const words = mealWords[lang].lines, lines = building.lines ?? [], limit = farmLineLimit(building.level);
   // A line can change while the farm stands: its works stop every line.
   const open = !!orders && building.status === 'active' && !building.condition?.repairDueAt;
   const spare = lines.length < FOODS.length;
-  const said = (line: FarmLineReading) => lines.length === 1 && !!known && line.limiting === known && !known.startsWith('input:');
+  const said = (line: FarmLineReading) => (lines.length === 1 || (sleeping && known === 'no_team')) && !!known && line.limiting === known && !known.startsWith('input:');
   const busy = (line: FarmLineReading) => line.on && !line.readyAt && (line.effBatchesPerDay ?? 0) > 1e-6;
   return (
     <section className="farm-lines" aria-label={words.title} data-testid="farm-lines">
