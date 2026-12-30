@@ -233,6 +233,13 @@ O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.1
 
 **In the crystal extractor (O1.59).** The hands stay on the grips of a sight and turn with it, and the visor on its stand is between the face and the beam. A beam opens once in a stroke, only on its line, and is closed before the arm leaves. A stop closes the beams first, then the arms stand aside. A piece in the air lands as fast as anything falls, whatever the pace, so nothing hangs.
 
+**In the workshop (O1.59).** The body on a couch never moves. The arm lifts a piece
+clear of its rack before it travels, slows down over the body and rests the piece
+on its place without pressing. The hood closes before the body changes and opens
+after. The people at a couch keep both hands flat on their console. On a stop the
+piece in hand stays where it is, still held. A bench keeps its article when its
+order waits, and its tip stops above it. The crane moves only while a bench works.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.

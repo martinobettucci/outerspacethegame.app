@@ -2191,10 +2191,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5441,3 +5441,70 @@ tightest story. A margin under 10 % marks a story close to its window. A written
 date inside a story, before its last steps, counts as time used. A new holding
 loop calls `arrived` (`db/careerMargin.ts`).
 
+## 14.203 — Inside the workshop (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `workshopFacts()` in `interior/workshop.ts` is pure and gives
+`plan.workshop`:
+
+- `couches`: one entry for each couch of the level, with its `job` (`apart`,
+  `overhaul`, `build` or null) and `going`, false while the job waits. The jobs
+  are read from the workshop reading of the world, in the order of the day of
+  `chassis.ts`: `recycle.today`, `overhauls`, then `order` with the capacity that
+  is left. When couches are lacking, the largest jobs under way keep theirs, so a
+  few worn Forged do not hide the order that fills the day. Couches left over go
+  to the job with the most to do. That reading is for the whole world, which holds
+  one workshop at most.
+- `benches`: one entry for each bench of the level (none, two, three), with its
+  article and `going`. They are the article orders of `planet.machining` whose
+  `hostId` is this building, in the order they were given, so that an article
+  keeps its bench when its order stops. With more articles than benches, the ones
+  at work are shown first, and `more` counts the others.
+- `feeds`: light steel, silicon and fuel cells. `share` is the stock over
+  `FEED_DAYS` days at the full rate of the level (`CHASSIS_COST`). `short` marks
+  a good that a job waits for.
+- `pace`: the `load` of `readWorksite`, the same number as on the surface view,
+  0 without a crew.
+- `missing`: every good that a job of this workshop waits for, once.
+- `state`: one of `works`, `repair`, `closed`, `unstaffed`, `missing`, `running`,
+  `room`, `suspended`, `queued`, `idle`, read in that order. A workshop has no
+  production rate: only a suspended order pauses it. `queued` is an order that
+  waits for its turn or for a line.
+
+**Live and rebuilt.** Level, the job of each couch, the articles on the benches,
+works, damage, crew and service build the room again. Pace, amounts, a stop and a
+missing good go through `read()`: `contentSignature` leaves them out.
+
+**Clocks.** Each couch and each bench has its own, and runs only while its own
+job goes on (`glide`). One lap of a couch is one body: `careAt()` in
+`workshopPlan.ts` gives the arm, the pieces and the hood from that clock: one
+piece every 14 seconds, eight pieces in about two minutes at the full pace. The
+room pace sets the speed, not the number of bodies a day. `Scene.glows` holds one
+light for each place, which goes out with its job.
+
+**Standing by.** `paceOf()` reads `plan.workshop.pace`. People keep apart
+(`Shift.apart`, §14.197) and step forward to a lamp of their lane.
+
+**Places in metres.** `workshopPlan.ts`. Stocks and couches never move from one
+level to the next: a couch adds 5.6 m to the bay, a bench 4.4 m to the right half.
+The control desk, the benches and the gate follow.
+
+**Files.** `interior/workshop.ts` the facts. In `scenes/three/sideview/`:
+`workshopPlan.ts` the places and the pure motions, `workshopArm.ts` the jointed
+arm that the couches and the benches share, `workshopLooks.ts` the pieces and the
+stocks, `workshopBay.ts` the couches, the pieces and the hoods, `workshopBenches.ts` the benches and the crane,
+`workshopWorks.ts` the lamps and the props of each state, `workshopCrew.ts` the
+work, `workshopShell.ts` the hall and what is seen outside, `workshop.ts` the
+room, its marks and its clock.
+
+**Checks.** `interior/workshop.test.tsx` the facts, the words and the way to each
+control. `workshopPlan.test.ts` the places, the motions and the ways of the crew.
+`roomCheck.workshop.test.ts` the volumes: each level with its jobs, its articles,
+stops and starts, each state. `workshop.test.ts` the marks, the picture against
+the facts, the lamps and the sounds. `workshopSky.test.ts` the sky, the ground
+and the edges of the openings on the widest screen. `codex/workshopInside.test.ts`
+the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
+that the facts stay with the owner. `proof/workshopRoom.play.ts` the visit on its
+own seeded worlds (`workshopRoom.sql`).
+See DESIGN_SYSTEM_APP §14.211 and MANUAL_PLAN §10.189.

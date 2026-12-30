@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -23,6 +24,8 @@ export const SMELTER_HITS = ['step', 'lift', 'case', 'tip', 'release'] as const 
 export const EXTRACTOR_HITS = ['step', 'lift', 'case', 'tip', 'rest'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a fuel cell plant makes. */
 export const FUELCELL_HITS = ['step', 'tread', 'lift', 'case', 'press', 'coupling', 'rest', 'release', 'discharge'] as const satisfies readonly RoomHit[];
+/** Every short sound that the inside of a workshop makes. */
+export const WORKSHOP_HITS = ['step', 'lift', 'case', 'coupling', 'hook', 'rest'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
@@ -65,6 +68,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         : building.key === 'fuelcell_plant' ? [...FUELCELL_HITS]
         : building.key === 'smelter' ? [...SMELTER_HITS]
         : building.key === 'crystal_extractor' ? [...EXTRACTOR_HITS]
+        : building.key === 'workshop' ? [...WORKSHOP_HITS]
         : building.key === 'farm' ? ['step', 'tread', 'lift', 'case', 'pallet', 'dip', 'press', 'rest', 'release']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);

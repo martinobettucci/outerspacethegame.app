@@ -1729,9 +1729,9 @@ None since 2026-12-26.
 | First-mine notice | Any order that takes the ore kept for the first mine | components/FirstMineNotice.tsx |
 | Local diplomacy card, Hail ship key | Galaxy > another player's world; Defense > contact | diplomacy/EntryPoints.tsx |
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
-| Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
+| Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter and fuel cell plant, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and workshop, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2018,7 +2018,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, fuel cell plant, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
@@ -4686,3 +4686,95 @@ A source stands once, in the first group that fits. The tile of a source that la
 **Demolishing a building is never listed**, although it returns half its cost: a player short of ore must not be led to demolish the mine. Both choices agreed by the owner on 2026-12-30.
 
 With no source at all the row reads « No known source. » / « Aucune source connue. ». The list comes from the recipes, the conversions of the hold and the refund rules themselves; a new recipe appears without a list to maintain.
+
+### 14.211 · Inside the workshop (O1.59)
+
+A bright, calm hall in two halves. On the left the Forged bay, which looks like a
+care room: a body at rest on a raised couch, under pearl petals. On the right the
+article benches. The control desk stands between them. Read it from left to right.
+
+1. **What arrives.** Light steel lies on a rack, silicon fills a silo, fuel cells
+   stand on a shelf. Each is as full as the stock.
+2. **The Forged bay.** One couch for each level. A thin ochre arm with two bars
+   carries one piece at a time, slowly, over the body. Two people stand at the
+   console of the couch with their hands flat on it.
+3. **The control desk**, with its column of four lamps. It says why the hall
+   stands and opens nothing: a workshop has no rate to set.
+4. **The article benches**, from level 2. The article under way stands on its
+   low bench, in its own shape and size, under an arm whose tip follows its edges
+   and never touches it. Its maker is at the console in front.
+5. **What leaves.** The inspector stands by the gate.
+
+**A Forged is a person of this world.** The body lies on its back, whole and
+still, on a pad, with a soft light along its side. Pieces are small shell plates,
+never a limb. The arm never presses, cuts or strikes. There is no spark on this
+side of the hall, and no sound of cutting. Between two people a pearl hood slides
+over the couch, and opens on the next one.
+
+**The three jobs of a couch, at first sight:**
+
+| Job | What is seen |
+|---|---|
+| Assembled | A bare graphite body. Eight pieces are laid one by one: six steel plates and two silicon boards |
+| Overhauled | A body in its shell, all its other pieces on. Two steel plates and one board are laid: the shares of the overhaul |
+| Taken apart | A body in its shell. The pieces are lifted off one by one into two sorted bins, steel in one, silicon in the other. The frame stays whole under its hood |
+
+The proportions are those of `chassis.ts`. Only light steel and silicon come
+back, so there is no bin for fuel cells.
+
+**Several jobs in one day.** Each job under way has its couch, in the order of the
+day: taking apart, overhaul, assembly. Couches left over take the job that has the
+most to do. With more jobs than couches, the largest ones under way are shown: at
+level one, a little daily wear does not hide the new Forged that fill the day.
+
+**The benches.** Two at level 2, three at level 3, none at level 1, which makes no
+article. Each of the twenty articles has its own shape: the model of the store
+(`buildGear`), at the same size. No family stands for another. An order that
+waits stays on its dark bench. A bench without an order is empty and dark while
+the rest of the hall works. The hall goes dark only when nothing is under way.
+
+**No plan press.** Building plans are printed at the spaceport: the server
+refuses every other building. The workshop shows no press and no sheet.
+
+**No ship.** A hull is repaired at its berth. The workshop shows none.
+
+**Levels.** One: the bay with one couch, its petals, the stocks and the gate. Two:
+a second couch, two benches, the A-frame crane with its ochre trolley and cobalt
+plate, the blue gas tank. Three: a third couch, a third bench, the catwalk with
+cobalt rails, the lime tank, the mint tank, the mast outside. Machines keep their
+size. What a level had stays.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Running | Arms, hoods and crane at the pace of the day, lights on over the places at work only |
+| Suspended order | Hall out, everything where it stopped, a blue lamp, the crew under the lamps |
+| Missing material | As above, the red lamp at the top, a red frame round the empty stock |
+| No room for another Forged | As above, the amber lamp |
+| No order | As above, couches and benches empty, no lamp on the column |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, a new couch frame in its wrapping and a barrier, work lamps |
+| Damage | A split air pipe behind a barrier, a beacon, the rest runs |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier stands between the bay and the control desk, inside the first view.
+
+**Words.** The heading says the jobs under way and the pace. One short sentence
+names a stop, and nothing repeats it.
+
+**Selecting.** A couch opens the order that it serves in the Forged block: the
+order to recycle while a body is taken apart, the order to build otherwise. A
+bench opens its article, an empty bench the list of articles. A stock opens its
+row, the duty board the number of the crew, the plate the level. The block that holds the
+control unfolds (§14.196). Nothing is ordered by a click on the picture. The
+keyboard, the list and the screen reader have the same objects and names. Under
+reduced motion the picture stands and still follows the readings.
+
+**The widest screen.** Sky and ground behind the glass and the gate go past both
+edges at the smallest zoom, on a window of 1920 px and beyond. No slit of light
+shows at the edge of an opening or under the floor.
+
+Check the three jobs at each level, a bench with a long article, and every stop
+on 1440, 1152 and a phone held sideways, in both languages, against the tables
+above.

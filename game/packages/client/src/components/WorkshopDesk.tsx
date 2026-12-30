@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -76,14 +77,14 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
       {overhaulShare !== null && <p className="ls-window-note workshop-desk__hold">
         <Wrench size={14} aria-hidden /> {words.overhaulShare(percentText(lang, Math.round(overhaulShare * 100)))}</p>}
       {waiting && <p className="ls-window-note workshop-desk__hold"><Hourglass size={14} aria-hidden /> {waiting}</p>}
-      <div className="workshop-desk__order">
+      <div className="workshop-desk__order" data-room-desk="forged">
         <ForgedCount name={words.toBuild} lang={lang} value={entry} onValue={setEntry} />
         <button type="button" className="ls-button" data-use-key disabled={busy || count === null || capacity === 0}
           onClick={() => count !== null && send(() => api.orderChassis(planet.id, count))}>{words.order}</button>
         {order > 0 && <button type="button" className="ls-button" disabled={busy}
           onClick={() => send(() => api.orderChassis(planet.id, 0))}>{words.stopOrder}</button>}
       </div>
-      {(forged.actives + forged.seniors > 0 || recycle.order > 0) && <div className="workshop-desk__order" data-testid="recycle-order">
+      {(forged.actives + forged.seniors > 0 || recycle.order > 0) && <div className="workshop-desk__order" data-testid="recycle-order" data-room-desk="recycle">
         <ForgedCount name={words.toRecycle} lang={lang} value={parting} onValue={setParting} />
         <button type="button" className="ls-button ls-button--danger"
           disabled={busy || leaving === null || capacity === 0 || recycleLimit(forged, planet.population) <= 0}
