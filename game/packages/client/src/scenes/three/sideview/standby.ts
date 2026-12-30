@@ -26,7 +26,7 @@ export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (pac
 
 /** The hour of the world, for a room that lives by it. The hall of a telescope keeps its own quiet lamps
  * at night: only a part of its light comes through the great opening. */
-export const daylightOf = (plan: RoomPlan): number | undefined => plan.homes?.daylight ?? (plan.telescope && 0.4 + 0.6 * plan.telescope.outside.daylight);
+export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? (plan.telescope && 0.4 + 0.6 * plan.telescope.outside.daylight);
 
 /** Somebody is there to move, at work or at home: the picture goes on. */
 export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length;

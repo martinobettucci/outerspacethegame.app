@@ -808,7 +808,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -946,6 +946,16 @@ case of plates. A stop leaves nothing. `telescopeRoom.test.ts` ties each sound t
 part, `telescopeRoom.play.ts` films the visit. Recordings of its own that the telescope
 would gain: the hum of a slow azimuth drive, a glass plate laid on a light table, wind
 and rain on the edge of a great opening, and the soft noise of a receiver.
+
+The observation station is a quiet watch. `machine/slide` is the sight on its track and
+the ring of the receiver, as loud as they are fast, `room/keys` the desks, `room/talk`
+the officers, `room/finish` the tool of the bench while an article is made, and
+`room/step` the crew. A single `contact` tells that the three columns meet, or that a
+shot has reached its target on the table. No gun is heard: it belongs to the combat
+console. `obs.test.ts` ties each sound to its part and
+`obsRoom.play.ts` films the visit. Recordings of its own that the station would gain: a
+heavy turntable on its ring, the soft hiss of a radio receiver, the relays of the timing
+columns, and a low alert tone.
 
 
 ## 14. A working place is heard (O1.90)

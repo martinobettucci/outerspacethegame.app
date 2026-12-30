@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/MANUAL_PLAN.md §10.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.190 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
@@ -93,7 +94,7 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { panelWords } from '../i18n/panelBlocks';
 import { landCopy } from './landCopy';
-import { AUCTION_MARKET_LEVEL, cradleCapacity } from '@atg/shared';
+import { AUCTION_MARKET_LEVEL, COMBAT, cradleCapacity } from '@atg/shared';
 import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
 import { meetingGuide } from '../i18n/meetingGuide';
 import { radarGuide } from '../i18n/radarGuide';
@@ -680,6 +681,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       {c.buildings.insideMarket(AUCTION_MARKET_LEVEL).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideLab(FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideTelescope.split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideObs(COMBAT.stationRadiiPc).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

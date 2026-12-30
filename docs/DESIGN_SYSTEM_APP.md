@@ -1735,7 +1735,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab and telescope, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope and observation station, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2022,7 +2022,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -5122,3 +5122,75 @@ In Machinery, touch the visible surface or use Parts with the keyboard. Give the
 The laboratory has a low intake hatch for lithium, two bins for sulfur or a high sleeve for phosphor. The large view opens the dosing line. Its flat packs, bottles and sealed cartridges distinguish the three medicines with the power off. The research center has a circular reading table, the clinic an open couch under a moving arch, the market a balance with one counter per slot and the commerce district a long register with graduated counting drums. Each added stage in ANIMATION §29 has its own outline. Keep the earlier stages in view. Use a worker in clothes at the controls and keep the path of every part clear. The clinic protects the dignity of its visitors, including when the player turns the model over.
 
 The Parts key shows just what is fitted. Pick a surface or choose the same part in the list. Give its name and a single sentence on its use in either language. Leave rates, stocks and the reason for a stop in their existing places. With nobody on duty the station falls silent and dark. Holding motion leaves the actual service visible. At a trading desk a point of light on the left shows fixed terms and one on the right shows a pool. A point in the middle makes no claim about the use of the slot. The balance can move as the clerk compares terms before any sale. Check the five sites from login with a mouse, keys and touch on the three screen sizes in both languages, including an upgrade and sending the crew away.
+
+
+### 14.225 · Inside the observation station (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/MANUAL_PLAN.md §10.203
+
+A watch post cut open: a high dome under the sky between two low wings. Orderly, tense,
+military and scientific. The dome, its brass ribs, the cobalt eye of the sight and the
+spires with red tips are those of the building on the colony, so the visitor knows where
+they are.
+
+1. **The left wing.** The duty board, then the bench of the two ship accessories under
+   its arm, with the article under way at its true size.
+2. **The dome.** Pearl petals on a brass track, an open slit and an open crown under
+   clear panes. The sight turns on its fork, high over every head. Below it, the
+   guidance table leans towards the hall.
+3. **The right wing.** Guidance desks in front of a wall chart, then the level plate.
+
+**The guidance table.** This world is at its middle, north at the top. The garrisons
+stand round it under the numbers of the colony, large for a large vehicle, hollow without
+power. The outer edge is the reach of the level. The lit ring is the reach that the crew
+on duty gives now. Ships that the captain already reads lie at their true bearing and
+distance. A hostile ship is red inside a square bracket, a guided one is mint with a
+line to the middle, an own one ice, another one pale. Shape and bracket say it without
+colour. Without a ship there is only the sweep. The table never says that it is empty,
+never counts what is not seen, and shows no training target.
+
+**An attack.** The room changes at first sight: a steady red band on the track of the
+dome, everybody at a post, the sight locked on the bearing of the target, straight up
+for one that hovers over the world. A line runs from each garrison that is ready to the
+target. At each exchange a light runs along the lines of those that fired, at the times
+of the combat console. Nothing flashes twice in a second.
+
+**Levels.** One: the sight, the table, two desks, one spire. Two: a guide scope on the
+sight, two maintenance ladders with their platforms on the dome, and in a new bay the
+second feed, a receiver whose ring follows the sight, with its desks and a second spire.
+Three: the timing hall, where three columns, one for each spire, meet under the
+coincidence lamp. Nothing grows, and what a level had stays.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Watch | Lights on, table lit, slow sweep, the sight swings a little |
+| Attack | Red band, crew at posts, sight locked, lines from the garrisons |
+| Too few people on duty | The lit ring shrinks inside the edge of the table, half of the desks are dark |
+| Nobody, closed, abandoned | Dark table, still sight, silent, empty. The sky stays |
+| Works | Ribs without petals in a scaffold, the sight in its cover, work lamps |
+| Damage | A petal lies broken behind a barrier under its gap, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+**The sky.** Day, night, clouds, rain and storm are those that the colony shows at this
+hour, seen through the slit, the crown and over the roofs. The panes keep the rain out.
+Lightning is the light of the colony: two soft pulses at most in a second, none under
+reduced motion.
+
+**Words.** The heading gives the service of the station, the figure of its panel. One
+short sentence names a stop, and nothing repeats it. The name of a target is on the sign
+of the table.
+
+**Selecting.** The table opens the defence console on the garrisons of this world. The
+bench opens its order, the duty board the number of the crew, the plate the level. The
+block that holds the control unfolds (§14.196). Nothing is ordered by a click on the
+picture. The keyboard, the list and the screen reader have the same objects and names.
+Under reduced motion the picture stands and still follows the readings: the target, the
+lines and the bearing of the sight.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows under the floor.
+
+Check a calm watch, an attack, an accessory under way, a short crew and damage on 1440,
+1152 and a phone held sideways, in both languages, against the table above.

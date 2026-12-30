@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -24,6 +25,7 @@ import { buildHomes, homesPlace } from './homes';
 import { buildMarket, marketPlace } from './market';
 import { buildLab, labPlace } from './lab';
 import { buildMine, minePlace } from './mine';
+import { buildObs, obsPlace } from './obs';
 import { buildPort, portPlace } from './port';
 import { buildRefinery, refineryPlace } from './refinery';
 import { buildSmelter, smelterPlace } from './smelter';
@@ -50,6 +52,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   market: { place: marketPlace, build: buildMarket, mood: { key: 2.55, keyColor: 0xffe8c6, rim: 1.25, fill: 0.9, haze: 0.01, dust: 0.008, exposure: 1.02, low: 0x5c5444, high: 0x26344a } },
   lab: { place: labPlace, build: buildLab, mood: { key: 2.45, keyColor: 0xf2f6ff, rim: 1.45, fill: 0.84, haze: 0.009, dust: 0.004, exposure: 1.0, low: 0x3f5260, high: 0x1e2b38 } },
   telescope: { place: telescopePlace, build: buildTelescope, mood: { key: 1.75, keyColor: 0xdfe8f4, rim: 1.5, fill: 0.72, haze: 0.01, dust: 0.008, exposure: 1.0, low: 0x2c3e50, high: 0x141d2a } },
+  obs_station: { place: obsPlace, build: buildObs, mood: { key: 2.4, keyColor: 0xf4eee2, rim: 1.4, fill: 0.92, haze: 0.007, dust: 0.006, exposure: 1.0, low: 0x46545e, high: 0x26323e } },
 };
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.

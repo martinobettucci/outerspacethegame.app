@@ -268,6 +268,13 @@ down again. Whoever plots or points keeps both hands on the desk, then steps bac
 look. A case of plates goes from one stand to the other and back. Rain, snow and dust
 fall outside the opening only, and no light changes faster than the hour.
 
+**In the observation station (O1.59).** On watch the sight swings on its fork by 8° in
+32 s and its tube by 3° in 16 s, from the attitude of the model on the colony. It turns
+to a target at the pace of a heavy mount and stays on it. The sweep of the table goes
+round in 9 s and leaves no flash. At level two the ring of the receiver follows the
+sight. At level three the three columns fall in step every 4 s. In a battle the light of
+a shot takes the instants of the combat console. Nobody walks in the space of the sight.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.

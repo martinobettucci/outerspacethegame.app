@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -119,7 +120,9 @@ export const contentSignature = (plan: RoomPlan) =>
     // A farm that has its crew keeps its hall, whatever stops it. Its lines say which of them is being changed.
     plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop, plan.clinic, plan.market, plan.lab,
     // A telescope: its table, its range and the sky outside move in place.
-    plan.telescope && { state: plan.telescope.state === 'short' ? 'running' : plan.telescope.state, damaged: plan.telescope.damaged, bench: plan.telescope.bench }], (key, value) =>
+    plan.telescope && { state: plan.telescope.state === 'short' ? 'running' : plan.telescope.state, damaged: plan.telescope.damaged, bench: plan.telescope.bench },
+    // A station: ships, target, exchanges, reach and sky move in place. An attack changes who stands where.
+    plan.obs && { state: plan.obs.state, damaged: plan.obs.damaged, posts: plan.obs.posts, item: plan.obs.bench?.item, alert: !!plan.obs.fight, dark: plan.obs.daylight < DARK }], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
@@ -127,6 +130,7 @@ export const contentSignature = (plan: RoomPlan) =>
     || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
     // A workshop: a job that waits keeps its body on the couch, and an article its bench.
     : plan.workshop && ['amount', 'share', 'pace', 'short', 'missing', 'going', 'more'].includes(key) ? undefined
+    : plan.obs && ['garrisons', 'ships', 'target', 'making'].includes(key) ? undefined
     // A clinic: its shelves and its service move in place. Its beds and its patients say what is built.
     : plan.clinic && ['amount', 'share', 'short'].includes(key) ? undefined
     : plan.clinic && key === 'state' && ['missing', 'short'].includes(value as string) ? 'running'
@@ -615,7 +619,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const state = contentSignature(plan);
     if (drawn !== 'room') return;
     if (state === signature) {
-      if (made.read?.(plan, movement.matches)) { if (daylightOf(plan) !== undefined) dim(work); repaint(); }
+      if (made.read?.(plan, movement.matches)) { if (daylightOf(plan) !== undefined || plan.obs) dim(work); repaint(); }
       settled();
       return;
     }

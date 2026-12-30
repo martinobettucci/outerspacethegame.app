@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -24,8 +25,9 @@ import {
   Stethoscope,
   Gavel, Store,
   Orbit,
+  Radar,
 } from 'lucide-react';
-import type { ExchangeBoard, FreightDeck, ResourceId } from '@atg/shared';
+import type { ExchangeBoard, CombatBoard, FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { useDefenseFeed } from '../combat/useDefense';
 import { StockMonitor } from '../components/InventoryVisuals';
@@ -42,6 +44,7 @@ import type { Pin, RoomStage, StagePose } from '../scenes/three/sideview/stage';
 import { latestSky, watchSky } from '../scenes/three/sky/skyClock';
 import { roomPlan, type CareRoom, type Desk, type HomePlace, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
 import { skyOf, skyStep } from './homes';
+import { partsOf, partsStep } from './obs';
 import { loadScene } from './scene';
 import { outsideOf, outsideStep } from './telescope';
 import { useSkyTable } from './useSkyTable';
@@ -74,6 +77,7 @@ function SignIcon({ o }: { o: RoomObject }) {
     : o.kind === 'care' ? careIcons[o.place]
     : o.kind === 'counter' ? (o.of.kind === 'sale' ? Gavel : o.of.kind === 'pool' ? deskIcons.pool : deskIcons.slot)
     : o.kind === 'table' ? Orbit
+    : o.kind === 'guidance' ? Radar
     : o.kind === 'place' ? placeIcons[o.place]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
     : o.kind === 'bulk' ? Cylinder
@@ -86,7 +90,7 @@ const moves = [['left', 'ArrowLeft', ChevronLeft], ['up', 'ArrowUp', ChevronUp],
 const SIGN = { height: 24, top: 74 };
 const signWidth = (text: string) => (text ? 32 + text.length * 7.4 : 30);
 
-export function InteriorView({ building, planet, craft, gear, room, site, command, people, sales, chart, viewer }: {
+export function InteriorView({ building, planet, craft, gear, room, site, command, people, sales, chart, viewer, defend }: {
   building: PlanetBuilding;
   planet: PlanetDetail;
   craft: ColonyCraft | null;
@@ -104,6 +108,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   chart: () => void;
   /** The captain who looks: the chart is read for them. */
   viewer?: string;
+  /** Opens the defence console on the garrisons of this world. */
+  defend: () => void;
 }) {
   const lang = useLanguage(), t = interiorLabels[lang];
   // The same private reading as the reserve window. Only the owner receives it.
@@ -114,15 +120,20 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const board = useDefenseFeed<ExchangeBoard>(building.key === 'market' ? '/exchange?bodyId=' + planet.id : null, 0, 4000);
   const market = board.value?.selected ?? null;
   const vehicles = feed.value?.vehicles ?? null, unread = !!(feed.error ?? board.error);
+  // What the defence console already reads, for the guidance table of a station.
+  const watch = useDefenseFeed<CombatBoard>(building.key === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
   // The opening of a telescope shows the light of the hour and what falls.
-  const watched = building.key === 'residential' || building.key === 'telescope';
+  const watched = building.key === 'residential' || building.key === 'telescope' || building.key === 'obs_station';
   const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return building.key === 'telescope' ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
+  // The dome of a station is open to the weather too.
+  const readAir = () => partsStep(building.key === 'obs_station' ? latestSky(planet.id)?.parts ?? [] : []);
+  const air = useSyncExternalStore(watchSky, readAir, readAir);
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
   const reading = useSkyTable(building.key === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.line ?? site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: skyOf(seen) }) }),
-    [building, planet, craft, gear, vehicles, market, unread, site.line, site.load, seen, reading],
+    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.line ?? site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
+    [building, planet, craft, gear, vehicles, market, unread, site.line, site.load, seen, reading, air, watch.value],
   );
   const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -138,6 +149,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     else if (action?.open === 'people') people();
     else if (action?.open === 'sales') sales();
     else if (action?.open === 'chart') chart();
+    else if (action?.open === 'defense') defend();
     else if (action) room.order(action.desk, action.item, action.vehicle);
   };
   const keys = useRef<HTMLDivElement>(null), plate = useRef<HTMLElement>(null);
@@ -214,7 +226,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'clinic'
     || plan.key === 'market'
     || plan.key === 'lab'
-    || plan.key === 'telescope';
+    || plan.key === 'telescope'
+    || plan.key === 'obs_station';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;

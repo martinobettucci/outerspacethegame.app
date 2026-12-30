@@ -686,6 +686,17 @@ next level on Tovik. The film with its sound is in `telescope-room/`. Look at th
 pictures against the table of DESIGN_SYSTEM_APP §14.224. Repair, rain and snow at the
 opening are not in this visit: `telescopeRoom.test.ts` proves them.
 
+For the inside of the observation station (O1.59), use `proof/obsRoom.sql` and
+`proof/obsRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has one
+station, so four worlds have one each: level one at home, a damaged level two on Sarn,
+level three on Ilmar, and one on Tovik that is short of crew. Each title sends the crew
+of the first away and back, raises the one on Tovik, orders an article on Ilmar, then
+orders a turret of Ilmar to fire at a warship overhead and watches the battle from the
+room. The film with its sound is in `obs-room/`. Look at the pictures against the table
+of DESIGN_SYSTEM_APP §14.225. Rain, storm and repair are not in this visit:
+`obsSky.test.ts` and `obs.test.ts` prove them.
+
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

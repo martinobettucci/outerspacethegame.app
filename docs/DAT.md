@@ -5855,3 +5855,71 @@ The floor has its own identifier on these five sections. The shared picker keeps
 **Checks.** `tradeShapes` compares the actual plot and front at all levels and recipes. It rejects repeated levels, a borrowed front and a disguised copy. `tradeClearance` checks the swept solids with deliberate faults. `tradeEnvelope` encloses each turn between readings with an arc bound and subdivides ambiguous intervals. Any unresolved pair fails. `tradeScale` measures physical contacts and proportions. `tradeDrive`, `tradeVoices`, `TradeTools` and `tradePick` cover stops, sound, both languages, parts and finger targets. `tradeCost` counts faces and submissions and times updates of one open station and forty plots after warm-up. These CPU figures leave the phone measurement open.
 
 The local service comparison `tradeMoves.integration.ts` uses each saved response at ×1 and ×3600. The visit `proof/tradeMoves.play.ts` uses a fresh `proof/tradeMoves.sql` at ×120 for each screen size and language. The two checks have separate worlds. See the run instructions in README.
+
+## 14.214 — Inside the observation station (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 | docs/MANUAL_PLAN.md §10.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**The rule that the room shows.** A station guides the small combat hulls of its
+captain and of the allies of its world, within 5, 8 or 12 parsecs by level times its
+service rate (`COMBAT.stationRadiiPc`, `supportFor` in `combatHulls.ts`). Without it a
+small combat hull aims less well. It changes nothing for a garrison. The room shows the
+garrisons and their fire as facts, and no word or picture gives them a bonus.
+
+**Readings.** `obsFacts()` in `interior/obs.ts` is pure and gives `plan.obs`. It reads
+the world, the private list of fabrications, the sky of the colony (`latestSky`) and
+`GET /combat`, the board that the defence console already reads. That answer is private
+to its reader (`private, no-store`). No route, field or migration is added.
+
+- `state`: `works`, `repair`, `closed`, `unstaffed`, `short` or `running`, read in that
+  order. `short` is a service rate under `WHOLE_CREW`, as in a clinic.
+- `share`: the service rate, the figure of the panel. `reach`: parsecs guided now.
+  `range`: parsecs of the level with a full crew, the edge of the table.
+- `posts`: the garrisons of this world, under the numbers of the colony
+  (`stationedUnits`), with their size and whether they have power.
+- `echoes`: ships that the board already gives, inside `range`, the nearest first, at
+  most `ECHOES`. Each has its offset in parsecs, its name, category, size and mark:
+  `hostile` (a recorded attacker, or an opponent in a fight over this world), `guided`
+  (an own small combat hull that the board says is guided), `own`, or `known`.
+- `target`: the enemy of the fight, or else the nearest hostile ship on the table, with
+  its name and its bearing. The bearing is null for a ship over the world itself.
+- `fight`: a battle over this world, else null, whoever opened fire: the board gives the
+  side `attack` to a captain whose garrison fires at a visitor (`screen`). It holds the
+  identity of the battle, the garrisons that are ready, and the last exchange with the
+  garrisons that fired in it (`last.hits`).
+- `daylight` and `weather` (cloud, rain, snow, dust, storm): the sky of this world, in
+  steps. `world` gives its lightning the instants of the colony.
+- `bench`: the accessory ordered in this building, whether its order runs, and how much
+  of it is done (`stepsDone` over `stepsTotal`, in tenths).
+
+A board that has not arrived, or that failed, gives a calm table with the garrisons of
+the world alone. Nothing is made up.
+
+**Live and rebuilt.** Level, state of the building, garrisons, article, crew, dusk and
+the start or the end of a fight build the room again. Echoes, target, exchanges, reach,
+sky and progress go through `read()`: `contentSignature` leaves them out.
+
+**An exchange.** `exchangeFrame()` of the combat console times each shot: muzzle, way,
+impact, fade. A report that was there when the room opened is not played again.
+
+**Standing by.** A station makes nothing by the hour, so `paceOf()` gives nothing: the
+hall stays lit as long as somebody serves, with or without an echo.
+
+**Selecting.** `{ open: 'defense' }` is a new action. It opens the defence console on
+the garrisons of this world, by the way that the panels of the military buildings take.
+The panel of a station has no garrison block of its own.
+
+**Files.** `interior/obs.ts` the facts. In `scenes/three/sideview/`: `obsPlan.ts` the
+places and the clocks, `obsCrew.ts` the work, `obsShell.ts` the wings, the dome, the
+ground and the weather, `obsSight.ts` the sight, `obsTable.ts` the guidance table,
+`obsPosts.ts` the desks, the bench and the machines of each level, `obsWorks.ts` the
+props of each state, `obs.ts` the room, its marks and its clock.
+
+**Checks.** `interior/obs.test.tsx` the facts, the words and the way to each control.
+`obsPlan.test.ts` the places, the ways and the space of the sight. `roomCheck.obs.test.ts`
+the volumes at each level and in each state. `obs.test.ts` the picture against the
+facts, the exchange and the sounds. `obsSky.test.ts` and `roomSky.test.ts` the sky and
+the ground. `codex/obsInside.test.ts` the passage of the manual. `rooms.test.ts` the
+budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
+`proof/obsRoom.play.ts` the visit on its own seeded worlds (`obsRoom.sql`).
+See DESIGN_SYSTEM_APP §14.225 and MANUAL_PLAN §10.203.

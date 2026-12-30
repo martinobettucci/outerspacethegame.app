@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -24,8 +25,10 @@ import {
   ROOM_CREW_STEPS,
   roomCrewSize,
   type ResourceId,
+  type SkyPart,
   headcount,
   roomCapacity,
+  type CombatBoard,
   type FreightVehicle,
   type HullSize,
   type ItemSlot,
@@ -46,6 +49,7 @@ import { homesFacts, type HomeFacts, type Vital } from './homes';
 import { labFacts, type LabFacts } from './lab';
 import { isWell, mineFacts, type MineFacts } from './mine';
 import { fuelcellFacts, type FuelcellFacts } from './fuelcell';
+import { obsFacts, type ObsFacts } from './obs';
 import { refineryFacts, type RefineryFacts } from './refinery';
 import { smelterFacts, type SmelterFacts } from './smelter';
 import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
@@ -61,10 +65,11 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'market',
   'lab',
   'telescope',
+  'obs_station',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots'>>;
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder'>>;
 /** A first construction site has no inside yet. */
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);
@@ -89,6 +94,8 @@ export type Action =
   | { open: 'sales' }
   /** The galaxy chart, centred on this world. */
   | { open: 'chart' }
+  /** The defence console, on the garrisons of this world. */
+  | { open: 'defense' }
   | { open: 'desk'; desk: Desk; item?: string; vehicle?: string };
 
 export type Content =
@@ -115,7 +122,9 @@ export type Content =
   /** One slot of a market, under its number in the panel. */
   | { kind: 'counter'; n: number; of: Counter }
   /** The plotting table of a telescope. */
-  | { kind: 'table' };
+  | { kind: 'table' }
+  /** The guidance table of a station: garrisons, ships that the captain already reads, and the hostile one that the sight follows. */
+  | { kind: 'guidance'; garrisons: number; ships: number; target: string | null };
 export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
@@ -149,6 +158,7 @@ export type RoomNote =
   | { say: 'labWorks' | 'labRefit' | 'labRepair' | 'labPaused' | 'labFull' | 'labDamaged' }
   | { say: 'labMissing'; goods: ResourceId[] }
   | { say: 'telescopeWorks' | 'telescopeRepair' | 'telescopeDamaged' | 'telescopeShort' }
+  | { say: 'obsWorks' | 'obsRepair' | 'obsDamaged' | 'obsShort' }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -193,6 +203,7 @@ export interface RoomPlan {
   market?: MarketFacts;
   lab?: LabFacts;
   telescope?: TelescopeFacts;
+  obs?: ObsFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -202,7 +213,7 @@ export interface RoomState {
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders' | 'machining'
-    | 'illness' | 'ledger' | 'id'>>;
+    | 'illness' | 'ledger' | 'id' | 'groundUnits'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -214,11 +225,13 @@ export interface RoomState {
   /** How fast the building works on the surface view, from 0 to 1. */
   load?: number;
   /** Local hour of the world and height of its sun, as the colony shows them. */
-  sky?: { hour: number; height: number };
+  sky?: { hour: number; height: number; parts?: SkyPart[] };
   /** What the galaxy chart holds, for the table of a telescope. Null until the first reading and after a failed one. */
   chart?: ChartReading | null;
   /** The light of the hour and what falls outside a telescope. */
   outside?: TelescopeFacts['outside'];
+  /** The board of the defence console, for a building that watches the sky. */
+  board?: CombatBoard | null;
 }
 
 export const crewShown = roomCrewSize;
@@ -256,6 +269,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   market: ['shift', 'level'],
   lab: ['shift', 'reactor', 'control', 'level'],
   telescope: ['shift', 'level'],
+  obs_station: ['shift', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -597,9 +611,21 @@ function observatory(state: RoomState): Reading {
   if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
   return { telescope, objects, notes, crew, active: open && crew > 0, folk };
 }
+const obsNotes = { works: 'obsWorks', repair: 'obsRepair', closed: 'closed', unstaffed: 'unstaffed', short: 'obsShort' } as const;
+/** The guidance table, which leads to the garrisons, and the bench of two ship accessories. */
+function lookout(state: RoomState): Reading {
+  const { open, crew, folk } = onDuty(state), obs = obsFacts(state, open, crew), { bench } = obs, notes: RoomNote[] = [];
+  if (obs.state !== 'running') notes.push({ say: obsNotes[obs.state] });
+  if (obs.damaged) notes.push({ say: 'obsDamaged' });
+  const objects = deskObjects('obs_station', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  // The garrisons stay whatever becomes of the station, and so does their console.
+  objects.push({ id: 'table', kind: 'guidance', garrisons: obs.posts.length, ships: obs.echoes.length, target: obs.target?.name ?? null, action: { open: 'defense' } });
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  return { obs, objects, notes, crew, active: open && crew > 0, folk };
+}
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -610,6 +636,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   market: marketHall,
   lab: labHall,
   telescope: observatory,
+  obs_station: lookout,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

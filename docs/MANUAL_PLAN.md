@@ -1817,3 +1817,16 @@ In the inspection chapter use the names from the Parts list. Tell the player how
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 
 On the building models page, list the same names as the Parts key by stage, including the three pairs of medicine fittings. Give the common desk and floor once. Explain how the medicine line changes its pack with the recipe, why study samples help with local costs, why the clinic can work with an empty medicine store, when the market can offer reserves and sealed bids and how the commerce district changes a daily limit. Give the meaning of the three positions of a market light. Separate equipment from evidence of a sale or a patient. Read the study discount, the auction threshold and the daily limit bonus from the shared rules. Keep the names and sentences in the language files.
+
+## 10.203 — Inside the observation station (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225
+
+The chapter of the buildings says, in one passage, what the inside of a station shows:
+the dome and its sight, what each mark of the guidance table means, what changes during
+an attack, the bench, and which object opens which control.
+
+The reach of each level is read from `@atg/shared`. The passage says whom a station
+helps, and that a garrison fires as well without it. It names no accessory, no faction
+and no kind of ship that the reader has not met, and says nothing of what a table might
+show later. The page of the building gives the same rule in its first line.
