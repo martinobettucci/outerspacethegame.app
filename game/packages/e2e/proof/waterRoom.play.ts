@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
@@ -5,6 +7,7 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with waterRoom.sql, at
  * normal speed. Every title is filmed with its own sound. */
+import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { button } from './channelSteps';
 import { places } from './earGauge';
@@ -99,6 +102,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const beds = await hear('04-feeds-and-beds', 26_000);
       for (const clip of ['pump', 'channel', 'room/step']) expect(clips(beds), clip).toContain(clip);

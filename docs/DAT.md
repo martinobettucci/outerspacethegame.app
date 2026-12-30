@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
@@ -5060,8 +5061,7 @@ control. `minePlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.mine.test.ts` the volumes: each level with the five looks, every
 recipe, the generic mine, stops and starts, each state. `mine.test.ts` the
 marks, the picture against the facts, the lamps and the sounds. `mineSky.test.ts`
-the sky, the ground and the rock behind every point of the widest screen, and no
-slit between two walls.
+the joints between the rock walls. The whole view follows §14.206.
 `codex/mineInside.test.ts` the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/mineRoom.play.ts` the visit on its own
 seeded world (`mineRoom.sql`).
@@ -5131,8 +5131,8 @@ room, its marks and its clock.
 control. `refineryPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.refinery.test.ts` the volumes: each level with the four crystals, the
 bench, stops and starts, each state. `refinery.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `refinerySky.test.ts` the sky and
-the ground of the widest screen. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
+against the facts, the lamps and the sounds. `refinerySky.test.ts` the jambs and
+lintels of each shut window up close. The whole view follows §14.206. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
 the budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
 `proof/refineryRoom.play.ts` the visit on its own seeded world
 (`refineryRoom.sql`).
@@ -5284,8 +5284,8 @@ lamps and the props of each state, `crystalTools.ts` the sight of an arm,
 control. `crystalPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.extractor.test.ts` the volumes of each level with the four crystals,
 `roomCheck.extractorStates.test.ts` those of stops, starts and each state. `extractor.test.ts` the marks, the picture against
-the facts, the lamps and the sounds. `extractorSky.test.ts` the picture behind
-every point of the widest screen. `codex/extractorInside.test.ts` the passage of
+the facts, the lamps and the sounds. `extractorSky.test.ts` the height of
+the spires. The whole view follows §14.206. `codex/extractorInside.test.ts` the passage of
 the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
 stay with the owner. `proof/extractorRoom.play.ts` the visit on its own seeded
 worlds (`extractorRoom.sql`).
@@ -5331,23 +5331,18 @@ always at the right end. The bench and the rack of cells are those of the
 refinery: the same trade and the same product have the same furniture
 (`refineryLines.ts`).
 
-**Under the floor.** `underside()` in `fuelcellShell.ts` closes the service void
-of the cut behind its pipes: no sky shows through it.
-
 **Files.** `interior/fuelcell.ts` the facts. In `scenes/three/sideview/`:
 `fuelcellPlan.ts` the places and the pure motions, `fuelcellLooks.ts` the plates,
 the crystals and the three articles, `fuelcellLines.ts` the machines that stand,
 `fuelcellMoves.ts` those that move, `fuelcellWorks.ts` the lamps and the props of
-each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` what is seen outside
-and under the floor, `fuelcell.ts` the room and its marks.
+each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` the yard and its openings, `fuelcell.ts` the room and its marks.
 
 **Checks.** `interior/fuelcell.test.tsx` the facts, the words and the way to each
 control. `fuelcellPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.fuelcell.test.ts` the volumes: each level with the four crystals, the
 bench, stops and starts, each state. `fuelcell.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the sky and the
-ground of the widest screen, also under the floor, and no daylight in the joints
-of a closed plant. `codex/fuelcellInside.test.ts` the passage of the manual.
+against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the joints
+of a closed plant. The whole view follows §14.206. `codex/fuelcellInside.test.ts` the passage of the manual.
 `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with the
 owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
 (`fuelcellRoom.sql`).
@@ -5502,9 +5497,40 @@ room, its marks and its clock.
 control. `workshopPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.workshop.test.ts` the volumes: each level with its jobs, its articles,
 stops and starts, each state. `workshop.test.ts` the marks, the picture against
-the facts, the lamps and the sounds. `workshopSky.test.ts` the sky, the ground
-and the edges of the openings on the widest screen. `codex/workshopInside.test.ts`
+the facts, the lamps and the sounds. `workshopSky.test.ts` the edges of
+the openings and the slab up close. The whole view follows §14.206. `codex/workshopInside.test.ts`
 the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/workshopRoom.play.ts` the visit on its
 own seeded worlds (`workshopRoom.sql`).
 See DESIGN_SYSTEM_APP §14.211 and MANUAL_PLAN §10.189.
+
+## 14.206 — Daylight at the cut (O1.59)
+
+`roomSky.test.ts` takes each builder in `rooms.ts` through the real room plan at
+each level. At minimum zoom it checks both ends of the slide at 1920×1080,
+1152×720 and 915×412, plus five canvas sizes from 915×330 to 2560×860.
+It projects the triangles of the shell at pixel centres.
+The sky and the yard can fill an opening, never the space under the floor.
+An empty pixel also fails, even a single one. A shut hall must stand on its
+own without the view outside. A house and a pit keep their open sides.
+The common frame owns its joints so that the next hall needs no extra screen
+behind the pipes. See DESIGN_SYSTEM_APP §14.115 and INTERIORS.md.
+
+`cutFrame` fits the backs of the service runs into the slabs and the rock.
+The concrete sides reach the cut and meet the rear sheet. The roof sheet sits
+on the walls. The mine has its own rock cut, with the bottom slab down to the
+first bed of rock. The surface landing covers the lip of the shaft when
+seen from below. No line of sight crosses the sky more than 20 cm below
+the surface in the cut. In `frame.ts`, `trim` joins the sides and head of a bay to
+its pane or shutter. The panes meet behind the bars. At the end of a yard
+`bankAtHorizon` brings the ground up to the sky. A wider sky keeps its original
+texture coordinates over the doors. Above the homes the picture reaches
+past the roof.
+
+The check uses the wall openings passed to `hall`. It counts the yard and
+sky separately from the solid shell, leaving out transparent panes, foreground
+props and moving copies. It checks the stopping point `walls` except for the
+port and warehouse, which fit their doors later and are checked without cargo.
+The played room visits use `tests/roomCut.ts` for the two pictures at minimum
+zoom. The browser test `interiors.spec.ts` also crosses the empty warehouse.
+The opening and drawing limits of §14.96 apply throughout.

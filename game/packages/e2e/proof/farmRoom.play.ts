@@ -1,8 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with farmRoom.sql, at
  * normal speed and with the development dial enabled. The dial of the time
  * window uses up the last sulfur. Every title is filmed with its sound. */
+import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { openBlock } from '../tests/panelBlocks';
 import { button } from './channelSteps';
@@ -97,6 +102,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const beds = await hear('04-terraces', 24_000);
       await seek(sign(1, RATIONS, WORKS));
@@ -148,7 +154,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       await page.waitForTimeout(5000);
       const paused = await hear('12-stopped', 9000);
-      for (const clip of ['irrigation', 'belt', 'press']) expect(clips(paused), clip).not.toContain(clip);
+      for (const clip of ['room/leaves', 'room/jars', 'room/stir', 'room/wash', 'belt', 'press']) expect(clips(paused), clip).not.toContain(clip);
       // The last ones arrive within a minute of the stop.
       await page.waitForTimeout(50_000);
       await seek(say(/^Control desk/, /^Pupitre de commande/));
@@ -250,7 +256,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('24-last-wing');
       const loud = [beds, rations, gate, jars, wide, vats].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['farm', 'irrigation', 'belt', 'gate', 'separator', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      for (const clip of ['farm', 'room/leaves', 'belt', 'room/jars', 'room/stir', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
       // 8. The hours go by and the sulfur is used up. That line stands still
       // under its red lamp and its empty container. The two others go on.

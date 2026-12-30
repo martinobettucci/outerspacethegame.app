@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Crystal } from '../../../interior/refinery';
@@ -70,7 +71,7 @@ function moving(m: Matter, root: T.Group, heard: Chorus, level: number, kind: Cr
     for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; k.box('steel', 0xa9b1b5, [Math.cos(a) * 0.44, Math.sin(a) * 0.44, 0], [0.62, 0.22, 0.02], { rot: [0.4, 0, a], bevel: 0 }); }
   }) : undefined;
   fan?.position.set(FAN.x, FAN.y, FAN.z);
-  const { top, z: bz, depth } = BENCH, tool = item ? make('Bench tool', 'bench tool', (k) => {
+  const { z: bz, depth } = BENCH, tool = item ? make('Bench tool', 'bench tool', (k) => {
     k.box('paint', tone.rust, [0, 0.42, -0.12], [0.24, 0.3, 0.12]); k.box('paint', tone.rust, [0, 0.42, 0], [0.13, 0.12, 0.14]);
     k.rod('steel', 0xb9c1c4, [0, 0.12, 0.06], [0, 0.48, 0.06], 0.04, 0.05, 14); k.rod('steel', 0xc9b27a, [0, 0, 0.06], [0, 0.12, 0.06], 0.012, 0.035, 12);
   }) : undefined;
@@ -109,11 +110,12 @@ function moving(m: Matter, root: T.Group, heard: Chorus, level: number, kind: Cr
     heard.motor('belt', 'belt', [at.fill, BELT.y, BELT.z], Math.max(0, heard.speed('belt', b.step)), 0.8, 0.4);
     if (heard.passes('heads', b.head, 0.98)) heard.strike('coupling', [at.fill, CELL_TOP, BELT.z], 0.5);
     if (heard.passes('heads off', 1 - b.head, 0.02)) heard.strike('release', [at.fill, CELL_TOP, BELT.z], 0.4);
-    if (heard.passes('press', b.press, 0.98)) heard.strike('press', [at.seal, CELL_TOP, BELT.z], 0.7);
+    if (heard.passes('seal', Number(b.capped), 1)) heard.strike('seal', [at.seal, CELL_TOP, BELT.z], 0.7);
     if (now > 0) {
-      heard.voice({ id: 'liquor', clip: 'pump', at: [COLUMN_A.x - 1, 1, COLUMN_A.z], power: 0.42 * Math.sqrt(now) });
+      heard.voice({ id: 'bath', clip: 'room/bath', at: [BATH.x, BATH.level, BATH.z], power: 0.4 * Math.sqrt(now) });
+      heard.voice({ id: 'liquor', clip: 'room/liquor', at: [COLUMN_A.x, 1.32 + (COLUMN_A.top - 2.1) / 2, COLUMN_A.z + COLUMN_A.radius + 0.108], power: 0.42 * Math.sqrt(now) });
       heard.voice({ id: 'bulbs', clip: 'return', at: [bulbs[0]!, BULB.y, BULB.z], power: 0.4 * Math.sqrt(now) });
-      if (b.head > 0.9) heard.voice({ id: 'fill', clip: 'bottle', at: [at.fill, CELL_TOP, BELT.z], power: 0.36 * Math.sqrt(now) });
+      if (b.fill > 0 && b.fill < 1) heard.voice({ id: 'fill', clip: 'room/fill', at: [at.fill, CELL_TOP, BELT.z], power: 0.36 * Math.sqrt(now) });
       if (flame) heard.voice({ id: 'flare', clip: 'flare', at: [FLARE.x, 4, -16], power: 0.3 * Math.sqrt(now) });
     }
     bubbles.set((i, p, q) => {
@@ -141,7 +143,7 @@ function moving(m: Matter, root: T.Group, heard: Chorus, level: number, kind: Cr
       if (making) own += dt;
       const t = toolAt(own), x = e + BENCH.dx + t.x;
       tool.position.set(x, t.y, bz);
-      heard.motor('bench', 'saw', [x, top + 0.6, bz], heard.speed('bench', t.x), 0.24, 0.3);
+      heard.motor('bench', 'room/finish', [x, t.y, bz], heard.speed('bench', t.x), 0.24, 0.3);
       gleam!.set((i, p, q) => {
         q.copy(still);
         const u = (chance(i, 1) + own * 2.4) % 1, a = chance(i, 2) * 6.28;

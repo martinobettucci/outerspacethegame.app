@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import type { FoodId } from '@atg/shared';
 import * as T from 'three';
@@ -257,10 +258,11 @@ const drives: Record<FoodId, (m: Matter, root: T.Group, heard: Chorus, n: number
     });
     const plate = shadeless(m.mesh(k, 'Press')), raw = row(1, 3.5, dough), baked = row(4, 7.5, trades.food_1.pack), id = 'press-' + n;
     root.add(plate);
-    return (clock) => {
+    return (clock, now) => {
       const { steps, down } = beatAt(clock), s = shiftOf(steps) * PITCH;
       raw.position.x = baked.position.x = s;
       plate.position.set(x + 2.25, TOP + 0.113 + 0.34 * (1 - down), z);
+      if (now > 0) heard.voice({ id: id + '-oven', clip: 'flare', at: [x + 3.8, 1.36, z], power: 0.18 * Math.sqrt(now) });
       heard.motor(id, 'tray', [x + 2.25, 1.4, z], heard.speed(id, down), 0.8, 0.3);
       if (heard.passes(id + '-hit', down, 0.995)) heard.strike('press', [x + 2.25, TOP, z], 0.42);
     };
@@ -281,7 +283,9 @@ const drives: Record<FoodId, (m: Matter, root: T.Group, heard: Chorus, n: number
       ring.rotation.y = (steps * Math.PI * 2) / jars;
       closed.position.x = shiftOf(steps) * PITCH;
       nose.position.set(cx, RING_Y + 0.215 + 0.2 * (1 - down), z + r);
-      heard.motor(id, 'gate', [cx, RING_Y, z], heard.speed(id, steps), 0.8, 0.24);
+      const travel = heard.speed(id, steps);
+      heard.motor(id, 'room/jars', [cx, RING_Y, z], travel, 0.8, 0.38);
+      heard.motor(id + '-steam', 'room/steam', [cx, 1.72, z - r], travel, 0.8, 0.2);
       if (now > 0 && down > 0.98) heard.voice({ id: id + '-fill', clip: 'dose', at: [cx, RING_Y + 0.3, z + r], power: 0.3 });
     };
   },
@@ -306,7 +310,7 @@ const drives: Record<FoodId, (m: Matter, root: T.Group, heard: Chorus, n: number
       pots.position.x = shiftOf(steps) * PITCH;
       trolley.position.set(x + d.x, 0, z);
       arm.position.set(x + d.x, 2.16 - 0.36 * d.down, z);
-      heard.motor(id, 'separator', [x + at[1]!, 1.2, z], heard.speed(id, turn), 1.3, 0.24);
+      heard.motor(id, 'room/stir', [x + at[1]!, 1.2, z], heard.speed(id, turn), 1.3, 0.24);
       heard.motor(id + '-arm', 'sampler', [x + d.x, 2.6, z], heard.speed(id + '-arm', d.x), 0.9, 0.24);
       if (heard.passes(id + '-dip', d.down, 0.97)) heard.strike('dip', [x + d.x, 1.9, z], 0.4);
     };

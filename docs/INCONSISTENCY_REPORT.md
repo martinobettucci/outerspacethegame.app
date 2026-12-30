@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 -->
 # INCONSISTENCY REPORT
@@ -68,13 +69,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : l’équipage d’une coque puise eau, repas et air pendant le vol. Ses passagers n’en prennent pas, dans tout le jeu.
 - Mesure : lu dans le code pendant O3.16, 28 décembre. La table d’échange vérifie ces vivres sans les prendre.
 - Issue retenue : à convertir en unité avec un tour d’équilibrage, car la règle change le coût de chaque voyage habité.
-
-### Des fentes claires sous le sol des salles
-
-- Status: open
-- Constat : dans les halles visitables ordinaires, la coupe du plancher laisse voir par endroits le ciel sous le sol. La station d’eau est touchée aussi.
-- Mesure : relevé par la mission `extractor-room`, 29 décembre, dans `cutFrame`, commun à toutes les salles.
-- Issue retenue : fermer la coupe dans `cutFrame`, puis étendre l’essai du ciel `extractorSky.test.ts` au dessous du sol de chaque salle. À faire avec le joint de 5 cm de `frame.ts`, en une seule mission.
 
 ### Aucun monde de départ ne peut porter un extracteur de cristal Nox
 

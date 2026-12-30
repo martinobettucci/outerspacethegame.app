@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { roomCrewSize } from '@atg/shared';
@@ -223,6 +225,21 @@ describe('a refinery that nobody serves', () => {
 });
 
 describe('the sound of the refinery', () => {
+  it('fills only while the charge rises and seals once as the caps appear', () => {
+    const { heard, tick } = sceneOf(1, 1);
+    let seals = 0;
+    for (let frame = 1; frame <= 320; frame++) {
+      tick(0.05, all);
+      const phase = (3 + frame * 0.05 * 0.75) % 12;
+      if (Math.abs(phase - 3.9) > 0.001 && Math.abs(phase - 6.8) > 0.001)
+        expect(heard!.voices.some(v => v.clip === 'room/fill')).toBe(phase > 3.9 && phase < 6.8);
+      for (const strike of heard!.strikes) if (strike.hit === 'seal') {
+        expect(Math.abs(phase - 3.9)).toBeLessThan(0.04);
+        seals++;
+      }
+    }
+    expect(seals).toBe(1);
+  });
   const listen = (level: number, options: Options, seconds: number) => {
     const { heard, tick } = sceneOf(level, 1, options), clips = new Set<string>(), hits = new Set<string>();
     for (let i = 0; i < seconds * 10; i++) {
@@ -234,24 +251,24 @@ describe('the sound of the refinery', () => {
   };
   it('comes from the cup, the bath, the columns, the filling line and the crew', () => {
     const { clips, hits } = listen(1, {}, 90);
-    for (const clip of ['cable', 'slide', 'belt', 'pump', 'bottle', 'return', 'wheel']) expect(clips, clip).toContain(clip);
-    for (const clip of ['fan', 'flare', 'saw']) expect(clips, clip).not.toContain(clip);
-    for (const hit of ['dip', 'press', 'coupling', 'release', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
+    for (const clip of ['cable', 'slide', 'belt', 'room/bath', 'room/liquor', 'room/fill', 'return', 'wheel']) expect(clips, clip).toContain(clip);
+    for (const clip of ['fan', 'flare', 'room/finish']) expect(clips, clip).not.toContain(clip);
+    for (const hit of ['dip', 'seal', 'coupling', 'release', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
     // The page loads these recordings and no other: one that is missing there would be silent.
     for (const hit of hits) expect(REFINERY_HITS, hit).toContain(hit);
   });
   it('adds the fan, the flare and the bench where they are', () => {
     const { clips, hits } = listen(3, { item: 'heat_recycler' }, 40);
-    for (const clip of ['fan', 'flare', 'saw']) expect(clips, clip).toContain(clip);
+    for (const clip of ['fan', 'flare', 'room/finish']) expect(clips, clip).toContain(clip);
     for (const hit of hits) expect(REFINERY_HITS, hit).toContain(hit);
   });
   it('winds down when the refinery is paused, and changes side with the view', () => {
     const { heard, tick, read } = sceneOf(1, 1), run = (seconds: number) => { const clips = new Set<string>(); for (let i = 0; i < seconds * 10; i++) { tick(0.1, all); for (const v of heard!.voices) clips.add(v.clip); } return clips; };
-    expect(run(20)).toContain('pump');
+    expect(run(20)).toContain('room/bath');
     read!(sampleRefinery(1, 0));
     run(6);
     const walk = run(60);
-    for (const clip of ['belt', 'cable', 'pump', 'return']) expect(walk, clip).not.toContain(clip);
+    for (const clip of ['belt', 'cable', 'room/bath', 'room/liquor', 'room/fill', 'return']) expect(walk, clip).not.toContain(clip);
     expect([...run(20)]).toEqual([]);
     const { room, start, narrow } = rooms.refinery.place(1), view = new SideView(room, start, narrow);
     view.resize(1440, 780);

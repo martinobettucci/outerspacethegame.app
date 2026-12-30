@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
@@ -126,7 +127,7 @@ export function* buildSmelter(stage: Stage, plan: RoomPlan, root: T.Group): Buil
 
   const heard = new Chorus(), pose = moving(m, root, heard, level, facts), flames = burns ? fire(root, heard) : undefined, tools = new Map<string, Tool>();
   yield;
-  for (const { id, kind, post: p, name } of gear) tools.set(id, kind === 'lance' ? drill(m, root, heard, id, p, name, 0xb0482c) : valveWheel(m, root, heard, name + ' ' + id, p, id === 'charge' ? 0xd0a01c : 0xa33a20));
+  for (const { id, kind, post: p, name } of gear) tools.set(id, kind === 'lance' ? drill(m, root, heard, id, p, name, 0xb0482c, 'room/lance') : valveWheel(m, root, heard, name + ' ' + id, p, id === 'charge' ? 0xd0a01c : 0xa33a20));
   let pace = facts.pace, crew: Crew | undefined;
   /** A stop, a start or another pace: lamps, glasses, racks, metal, machines and people follow. Nothing is built again. */
   function read(next: RoomPlan, direct = false) {
@@ -150,7 +151,7 @@ export function* buildSmelter(stage: Stage, plan: RoomPlan, root: T.Group): Buil
   yield;
   let tick: Scene['tick'] = () => undefined;
   if (plan.crew) {
-    const team = crew = yield* crewOf(stage, root, shift, crewShown(plan.crew, level), plan.folk, () => steelTug(m, root, level, steel!), heard, tools);
+    const team = crew = yield* crewOf(stage, root, shift, crewShown(plan.crew, level), plan.folk, () => steelTug(m, root, level, steel!, heard), heard, tools);
     team.every((_, dt) => { pose(dt, pace); flames?.(dt, pace); });
     tick = team.tick;
     if (standsBy(plan)) read(plan, true);
