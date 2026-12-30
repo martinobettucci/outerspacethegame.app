@@ -599,3 +599,13 @@ is a service is only adds nothing. »
 Rule confirmed: above the recommended crew, a service keeps exactly the figures
 it has at the recommended crew, no gain and no loss. The extra people count as
 employed. A production site keeps its curve and loses output.
+
+### 10 h 29 — A world left with only Forged shows no work
+
+Verbatim: « in my accidentally forged only planet I see there is no work stats
+for forged and the structures appears to have no crew (maybe they have standby
+forged?who knows?). »
+
+To establish on the world itself: posts held, Forged awake or on standby, and
+what each screen says about it. The work figures and the reason for an empty or
+sleeping crew must be readable on a world with only Forged.
