@@ -21,7 +21,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic } from './sampleRoom';
+import { sampleTelescope, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -60,6 +60,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'fuelcell_plant') return sampleFuelcell(level, 1, { recipe: 'cells_from_nox', item: 'solar_sails_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The heavier steel has its shield, every rack is full, and a leak its barrier.
   if (key === 'smelter') return sampleSmelter(level, 1, { job: level > 1 ? 'steel_h' : 'steel_l', stock: { steel_l: 900, steel_h: 900 }, patch: { condition: { hp: 50, maxHp: 100 } } });
+  // The heaviest article on the bench, the widest sky, rain, and a fallen petal its barrier.
+  if (key === 'telescope') return sampleTelescope(level, { item: 'signal_mirror_enhanced', outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } } });
   const hull = (id: string, hullSize: HullSize, i: number) => ({ id, name: id, hullCategory: (['cargo', 'civil', 'combat'] as const)[i % 3], hullSize, upgrades: { engine: 2 }, accessories: [], engineType: 'cold', probeLevel: 0, status: 'docked' }) as unknown as ShipView;
   const building = { id: 'a', key, level, status: 'active', upgradeTo: null, workforce: 100, workforceOptimal: 100 } as RoomState['building'];
   const capacity = { s: WAREHOUSE_L1_CAPACITY.s * level, m: WAREHOUSE_L1_CAPACITY.m * level, l: WAREHOUSE_L1_CAPACITY.l * level };

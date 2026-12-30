@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -23,6 +24,7 @@ import { buildPort, portPlace } from './port';
 import { buildRefinery, refineryPlace } from './refinery';
 import { buildSmelter, smelterPlace } from './smelter';
 import { buildStore, storePlace } from './store';
+import { buildTelescope, telescopePlace } from './telescope';
 import { buildWater, waterPlace } from './water';
 import { buildWorkshop, workshopPlace } from './workshop';
 
@@ -41,6 +43,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   smelter: { place: smelterPlace, build: buildSmelter, mood: { key: 2.35, keyColor: 0xffdcb4, rim: 1.4, fill: 0.76, haze: 0.018, dust: 0.022, exposure: 1.0, low: 0x5a4234, high: 0x2a2f38 } },
   workshop: { place: workshopPlace, build: buildWorkshop, mood: { key: 2.4, keyColor: 0xffeed8, rim: 1.4, fill: 0.84, haze: 0.012, dust: 0.01, exposure: 1.0, low: 0x46525c, high: 0x26303c } },
   clinic: { place: clinicPlace, build: buildClinic, mood: { key: 2.5, keyColor: 0xfff0dc, rim: 1.2, fill: 0.95, haze: 0.008, dust: 0.005, exposure: 1.02, low: 0x59605c, high: 0x2c363c } },
+  telescope: { place: telescopePlace, build: buildTelescope, mood: { key: 1.75, keyColor: 0xdfe8f4, rim: 1.5, fill: 0.72, haze: 0.01, dust: 0.008, exposure: 1.0, low: 0x2c3e50, high: 0x141d2a } },
 };
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.

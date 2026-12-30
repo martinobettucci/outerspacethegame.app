@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -43,6 +44,7 @@ import { isWell, mineFacts, type MineFacts } from './mine';
 import { fuelcellFacts, type FuelcellFacts } from './fuelcell';
 import { refineryFacts, type RefineryFacts } from './refinery';
 import { smelterFacts, type SmelterFacts } from './smelter';
+import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
 import { workshopFacts, type CouchJob, type WorkshopFacts } from './workshop';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
@@ -52,6 +54,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'fuelcell_plant',
   'workshop',
   'clinic',
+  'telescope',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -74,6 +77,8 @@ export type Action =
   | { open: 'stock'; resource: ResourceId }
   /** The statistics of the world, on its people. */
   | { open: 'people' }
+  /** The galaxy chart, centred on this world. */
+  | { open: 'chart' }
   | { open: 'desk'; desk: Desk; item?: string; vehicle?: string };
 
 export type Content =
@@ -96,7 +101,9 @@ export type Content =
   | { kind: 'couch'; n: number; job: CouchJob | null; going: boolean }
   | { kind: 'workbench'; n: number; item: string | null; going: boolean; more: number }
   /** Where the ill are looked after. Without a count: the picture shows a sample. */
-  | { kind: 'care'; place: CareRoom };
+  | { kind: 'care'; place: CareRoom }
+  /** The plotting table of a telescope. */
+  | { kind: 'table' };
 export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
@@ -125,6 +132,7 @@ export type RoomNote =
   | { say: 'workshopWorks' | 'workshopRepair' | 'workshopDamaged' | 'workshopRoom' | 'workshopSuspended' | 'workshopQueued' | 'workshopIdle' }
   | { say: 'workshopMissing'; goods: ResourceId[] }
   | { say: 'clinicWorks' | 'clinicRepair' | 'clinicDamaged' | 'clinicMissing' | 'clinicShort' }
+  | { say: 'telescopeWorks' | 'telescopeRepair' | 'telescopeDamaged' | 'telescopeShort' }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -166,6 +174,7 @@ export interface RoomPlan {
   smelter?: SmelterFacts;
   workshop?: WorkshopFacts;
   clinic?: ClinicFacts;
+  telescope?: TelescopeFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -175,7 +184,7 @@ export interface RoomState {
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders' | 'machining'
-    | 'illness' | 'ledger'>>;
+    | 'illness' | 'ledger' | 'id'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -186,6 +195,10 @@ export interface RoomState {
   load?: number;
   /** Local hour of the world and height of its sun, as the colony shows them. */
   sky?: { hour: number; height: number };
+  /** What the galaxy chart holds, for the table of a telescope. Null until the first reading and after a failed one. */
+  chart?: ChartReading | null;
+  /** The light of the hour and what falls outside a telescope. */
+  outside?: TelescopeFacts['outside'];
 }
 
 export const crewShown = roomCrewSize;
@@ -220,6 +233,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   smelter: ['shift', 'furnace', 'burner', 'control', 'level'],
   workshop: ['shift', 'level'],
   clinic: ['shift', 'level'],
+  telescope: ['shift', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -520,8 +534,21 @@ function clinicHall(state: RoomState): Reading {
   return { clinic, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const telescopeNotes = { works: 'telescopeWorks', repair: 'telescopeRepair', closed: 'closed', unstaffed: 'unstaffed', short: 'telescopeShort' } as const;
+/** The plotting table opens the chart, as the key of the panel does, and the bench its order. */
+function observatory(state: RoomState): Reading {
+  const { building: b } = state, { open, crew, folk } = onDuty(state), telescope = telescopeFacts(state, open, crew), notes: RoomNote[] = [];
+  if (telescope.state !== 'running') notes.push({ say: telescopeNotes[telescope.state] });
+  if (telescope.damaged) notes.push({ say: 'telescopeDamaged' });
+  const objects = deskObjects('telescope', open).filter((o) => o.id !== 'desk-level' || canRise(state)), { bench } = telescope;
+  // The panel has the key of the chart as long as the building is in service.
+  if (b.status === 'active') objects.push({ id: 'table', kind: 'table', action: { open: 'chart' } });
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  return { telescope, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'telescope'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -529,6 +556,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   fuelcell_plant: plant,
   workshop: workshopHall,
   clinic: clinicHall,
+  telescope: observatory,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

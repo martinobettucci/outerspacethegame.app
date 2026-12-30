@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -19,6 +20,7 @@ import {
   Flame, Pickaxe, UtensilsCrossed,
   Gem, Recycle,
   Stethoscope,
+  Orbit,
 } from 'lucide-react';
 import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -38,6 +40,8 @@ import { latestSky, watchSky } from '../scenes/three/sky/skyClock';
 import { roomPlan, type CareRoom, type Desk, type HomePlace, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
 import { skyOf, skyStep } from './homes';
 import { loadScene } from './scene';
+import { outsideOf, outsideStep } from './telescope';
+import { useSkyTable } from './useSkyTable';
 import { objectName, roomLine, settleSigns, signText } from './signs';
 import type { SiteReading } from '../scenes/three/worksite/site';
 import type { useInterior } from './useInterior';
@@ -63,6 +67,7 @@ function SignIcon({ o }: { o: RoomObject }) {
     : o.kind === 'bench' || o.kind === 'workbench' ? deskIcons.bench
     : o.kind === 'couch' ? (o.job === 'apart' ? deskIcons.recycle : deskIcons.forged)
     : o.kind === 'care' ? careIcons[o.place]
+    : o.kind === 'table' ? Orbit
     : o.kind === 'place' ? placeIcons[o.place]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
     : o.kind === 'bulk' ? Cylinder
@@ -75,7 +80,7 @@ const moves = [['left', 'ArrowLeft', ChevronLeft], ['up', 'ArrowUp', ChevronUp],
 const SIGN = { height: 24, top: 74 };
 const signWidth = (text: string) => (text ? 32 + text.length * 7.4 : 30);
 
-export function InteriorView({ building, planet, craft, gear, room, site, command, people }: {
+export function InteriorView({ building, planet, craft, gear, room, site, command, people, chart, viewer }: {
   building: PlanetBuilding;
   planet: PlanetDetail;
   craft: ColonyCraft | null;
@@ -87,6 +92,10 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   command: (ship: ShipView) => void;
   /** Opens the statistics of the world on its people. */
   people: () => void;
+  /** Opens the galaxy chart on this world. */
+  chart: () => void;
+  /** The captain who looks: the chart is read for them. */
+  viewer?: string;
 }) {
   const lang = useLanguage(), t = interiorLabels[lang];
   // The same private reading as the reserve window. Only the owner receives it.
@@ -95,11 +104,14 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   );
   const vehicles = feed.value?.vehicles ?? null, unread = !!feed.error;
   // The homes live by the hour of their world, in steps that an eye would notice.
-  const readSky = () => { const now = building.key === 'residential' ? latestSky(planet.id) : undefined; return now ? skyStep(now.hour, now.sun.height) : ''; };
+  // The opening of a telescope shows the light of the hour and what falls.
+  const watched = building.key === 'residential' || building.key === 'telescope';
+  const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return building.key === 'telescope' ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
+  const reading = useSkyTable(building.key === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, unread, load: site.load, sky: skyOf(seen) }),
-    [building, planet, craft, gear, vehicles, unread, site.load, seen],
+    () => roomPlan({ building, planet, craft, gear, vehicles, unread, load: site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: skyOf(seen) }) }),
+    [building, planet, craft, gear, vehicles, unread, site.load, seen, reading],
   );
   const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -113,6 +125,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     if (action?.open === 'ship') command(action.ship);
     else if (action?.open === 'stock') inspect(action.resource);
     else if (action?.open === 'people') people();
+    else if (action?.open === 'chart') chart();
     else if (action) room.order(action.desk, action.item, action.vehicle);
   };
   const keys = useRef<HTMLDivElement>(null), plate = useRef<HTMLElement>(null);
@@ -186,7 +199,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'refinery' || plan.key === 'smelter'
     || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant'
     || plan.key === 'workshop'
-    || plan.key === 'clinic';
+    || plan.key === 'clinic'
+    || plan.key === 'telescope';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;

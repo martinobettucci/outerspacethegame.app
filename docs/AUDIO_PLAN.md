@@ -805,7 +805,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/telescope` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -915,6 +915,14 @@ still moves. `clinic.test.ts` ties each sound to its part, `clinicRoom.play.ts` 
 the visit. Recordings of its own that the clinic would gain: quiet air with a soft
 monitor, a glass door that slides, low voices in a waiting room, and the hum of an
 analysis drum.
+
+The telescope is nearly silent. `machine/slide` is the turn of the great dish, very
+low, `room/finish` the arm of the bench while its order advances, `room/step` and
+`room/tread` the crew on the floor and on the stairs, `room/lift` and `room/case` the
+case of plates. A stop leaves nothing. `telescopeRoom.test.ts` ties each sound to its
+part, `telescopeRoom.play.ts` films the visit. Recordings of its own that the telescope
+would gain: the hum of a slow azimuth drive, a glass plate laid on a light table, wind
+and rain on the edge of a great opening, and the soft noise of a receiver.
 
 
 ## 14. A working place is heard (O1.90)

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.190 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
@@ -656,6 +657,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       {c.buildings.insideExtractor(CODEX_FACTS.extractorArms).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideWorkshop(CODEX_FACTS.workshopCouches, CODEX_FACTS.workshopBenchLevel, FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideClinic(FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideTelescope.split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

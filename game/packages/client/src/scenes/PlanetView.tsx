@@ -1062,7 +1062,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
         {inside && (
           <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room} site={readWorksite(planet, inside, me?.timeScale ?? 1)}
-            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')} />
+            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')}
+            chart={() => setView({ kind: 'galaxy', bodyId: planet.id })} viewer={me?.player.id} />
         )}
 
         {/* Panneau stats (droite) */}

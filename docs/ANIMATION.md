@@ -245,6 +245,13 @@ and share one conversation, each in turn. The people at the counter, at the foot
 bed and at the analysis tower rest both hands flat on the top in front of them. The
 samples of the tower turn once in 48 s. No lamp changes with the clock.
 
+**In the telescope (O1.59).** The dish turns at the speed of the one in the colony and
+never stops or reverses while somebody serves. Only the climber goes under it: up the
+stairs with a hand on the rail, two turns of the hand wheel, a look at the dish, and
+down again. Whoever plots or points keeps both hands on the desk, then steps back to
+look. A case of plates goes from one stand to the other and back. Rain, snow and dust
+fall outside the opening only, and no light changes faster than the hour.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.

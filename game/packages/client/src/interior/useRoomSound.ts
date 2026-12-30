@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -30,6 +31,8 @@ export const FUELCELL_HITS = ['step', 'tread', 'lift', 'case', 'press', 'couplin
 export const WORKSHOP_HITS = ['step', 'lift', 'case', 'coupling', 'hook', 'clip', 'bin', 'hood'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a clinic makes. */
 export const CLINIC_HITS = ['step', 'lift', 'case'] as const satisfies readonly RoomHit[];
+/** Every short sound that the inside of a telescope makes. */
+export const TELESCOPE_HITS = ['step', 'tread', 'lift', 'case'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
@@ -74,6 +77,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         : building.key === 'crystal_extractor' ? [...EXTRACTOR_HITS]
         : building.key === 'workshop' ? [...WORKSHOP_HITS]
         : building.key === 'clinic' ? [...CLINIC_HITS]
+        : building.key === 'telescope' ? [...TELESCOPE_HITS]
         : building.key === 'farm' ? ['step', 'tread', 'lift', 'case', 'pallet', 'dip', 'press', 'rest', 'release']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);
