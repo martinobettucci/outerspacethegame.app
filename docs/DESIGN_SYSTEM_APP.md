@@ -2264,6 +2264,7 @@ Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 
 ## 14.125 — The service of a building (O5.23)
 
 - **One reading, the same on every panel.** `ServiceReading` opens the block « Service crew » (§14.196), above the slider, in each active building without a recipe. Its title names the effect in words (Watch range, Quay work, Births…). The first line is the service in percent, rounded down so that 99.8 % never reads 100. The next lines are the figures that this service changes, in their own unit, read with the rules of `@atg/shared`.
+- **No row for what is not lost (O5.48).** The waits of a port and the daily limit that a market draws from its crew are what a short crew costs. They show only under the recommended crew. With it, or with more people, they are absent: never « None », which reads as an action gone.
 - **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage is always written: color is never the only sign. Red is not used, because a service never stops.
 - **A complete team on its first day is never flagged.** It can read 99 %. The reading stays quiet, gives the crew with one decimal and says why in one sentence.
 - **Forged on standby are named.** When some of the building's crew are on standby, one sentence says how many and whether they lack fuel cells, water or both. A service under 100 % then takes the amber, a complete team included.
