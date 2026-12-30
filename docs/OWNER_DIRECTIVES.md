@@ -510,3 +510,10 @@ Verbatim: « Codex is replenished for the week so use it »
 Decided: Codex on its plan develops again, at once, within its four places. It
 also takes the missing sounds of the rooms, which only its plan can make. The
 paid route of Codex through OpenCode stays closed.
+
+### 03 h 03 — Some machines still have no parts
+
+Verbatim: « Not all machinery have parts, I suppose this job is still running »
+
+To do before the answer: count, in the large machine view, which machines have
+the Parts key and which have not, and say whether a job covers the others.
