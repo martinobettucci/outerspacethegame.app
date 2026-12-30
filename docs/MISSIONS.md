@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait Claude (gratuits fermés) | `.tmp/claude/founder-stores-u/MISSION.md` | `founder-stores` (O6.95, registre : fondateurs sans provisions) ; 50 min prévues | livrée le 30/12 à 08:35, préparations et essais en base en cours dans repo5 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/telescope-room-u/MISSION.md` | `telescope-room` (O1.59, intérieur du télescope) ; 80 min prévues | départ dès la fin de la suite client de repo4, base 04e3193f |
 | `claude -p`, Opus, forfait | `.tmp/claude/obs-room-u/MISSION.md` | `obs-room` (O1.59, intérieur de la station d’observation) ; 80 min prévues ; textes DAT §14.214, DSA §14.225, MANUAL §10.203 | lancée le 30/12 à 09:25 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | lancée le 30/12 à 09:52 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
