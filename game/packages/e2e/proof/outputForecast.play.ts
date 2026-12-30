@@ -34,7 +34,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
     await openBlock(page, 'gear');
     await button('Fabricate ' + item, shop).click();
     await confirmSpend(page);
-    await expect(shop).toContainText('Fabricating here');
+    await expect(page.getByLabel('Active works')).toContainText(item);
     await key('Escape');
   }
   await button('Fleet', nav).click();

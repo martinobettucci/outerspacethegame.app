@@ -3,8 +3,8 @@
 -- One new, local seeded world per visit. A sulfur mine feeds a farm of
 -- preserved food with 6.5 T of the 9 T that it asks a day at 35 hands and 90 %
 -- (both times the governance of the world), and no sulfur is in store. A
--- smelter of heavy steel has no uranium at all. Carbon, water and ore are
--- plentiful. Every order happens on screen.
+-- smelter of heavy steel has no uranium at all. Carbon, water and ore last
+-- for days and leave room in the store, so nothing else slows the mine. Every order happens on screen.
 DO $$
 DECLARE
   home uuid;
@@ -22,7 +22,7 @@ BEGIN
   INSERT INTO deposits(body_id, resource, initial_t, amount_t) VALUES (home, 'sulfur', 100000, 100000)
     ON CONFLICT (body_id, resource) DO UPDATE SET amount_t = EXCLUDED.amount_t, initial_t = EXCLUDED.initial_t, as_of = now();
   INSERT INTO planet_stock(body_id, resource, amount_t, rate_t_per_day, as_of)
-    VALUES (home, 'carbon', 200, 0, now()), (home, 'water', 200, 0, now()), (home, 'ore', 100, 0, now()),
+    VALUES (home, 'carbon', 40, 0, now()), (home, 'water', 40, 0, now()), (home, 'ore', 20, 0, now()),
            (home, 'sulfur', 0, 0, now()), (home, 'uranium', 0, 0, now())
     ON CONFLICT (body_id, resource) DO UPDATE SET amount_t = EXCLUDED.amount_t, rate_t_per_day = 0, as_of = now();
   INSERT INTO buildings(body_id, key, level, tile_index, status, workforce, run_pct, recipe, staffed_at)

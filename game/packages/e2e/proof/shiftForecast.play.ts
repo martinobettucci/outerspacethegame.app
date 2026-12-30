@@ -67,7 +67,8 @@ test('The output is read before the order is given', async ({ page, browser }, i
   // No workers means zero on the order, with no staffed example beside it (O5.43).
   await type(0);
   await expect(forecast).toContainText('No team · output zero');
-  for (const [, , after] of await lines(forecast)) expect(number(after!)).toBe(0);
+  // Nothing now and nothing after: one figure is enough.
+  for (const line of await lines(forecast)) expect(number(line.at(-1)!)).toBe(0);
   await expect(forecast).not.toContainText('With a team');
   await wheelTo(forecast);
   await shot(`${tag}-en-2-nobody`);

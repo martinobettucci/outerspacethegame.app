@@ -1,10 +1,12 @@
 -- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/MANUAL_PLAN.md §10.192
 -- @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214
 -- On a freshly seeded proof database only. Name the neighbour's home, give
--- the neighbour a banner and leave one of its haulers over Demo's home.
+-- the neighbour a banner, leave one of its haulers over Demo's home and one of
+-- Demo's probes in sight of the neighbour's home.
 DO $$
 DECLARE
   host uuid;
+  demo uuid;
   banner uuid;
   home record;
 BEGIN
@@ -23,4 +25,7 @@ BEGIN
   INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,engine_type,fuel,survival)
   VALUES (host,'cargo','s','Lanterne',home.x,home.y,'idle','cold','{"cold":60}',
           '{"water":0.48,"food_2":0.48,"oxygen":0.288}');
+  SELECT id INTO STRICT demo FROM players WHERE email='demo@atg.local';
+  INSERT INTO ships(owner_id,hull_category,name,x,y,status,probe_level,fuel)
+  SELECT demo,'probe','Kestrel',x-30,y,'idle',1,'{"cold":70}' FROM bodies WHERE owner_id=host AND starter_primary;
 END $$;
