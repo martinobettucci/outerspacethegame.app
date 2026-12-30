@@ -32,6 +32,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/telescope-room-u/MISSION.md` | `telescope-room` (O1.59, intérieur du télescope) ; 80 min prévues | départ dès la fin de la suite client de repo4, base 04e3193f |
 | `claude -p`, Opus, forfait | `.tmp/claude/obs-room-u/MISSION.md` | `obs-room` (O1.59, intérieur de la station d’observation) ; 80 min prévues ; textes DAT §14.214, DSA §14.225, MANUAL §10.203 | lancée le 30/12 à 09:25 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | lancée le 30/12 à 09:52 |
+| `scripts/opencode-sandbox`, DeepSeek 4.1 Flash, gratuit | `.tmp/claude/ds-farm-intake-u/MISSION.md` | `ds-farm-intake` (O5.27 : ce que prend une ligne de ferme compte l’économie de son équipe) ; essai de retour de DeepSeek ; 15 min prévues | lancée le 30/12 à 09:58 |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-held-colon-u/MISSION.md` | `gm-held-colon` (O5.47 : deux « : » de suite dans la prévision) ; 3 min prévues | lancée le 30/12 à 09:58 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
