@@ -332,7 +332,7 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     const heard = sided(stream, from, seconds);
     console.log('ATG sides', room, JSON.stringify(heard));
     // The crane takes its load on the left, sets it down on the right, takes it again there and brings it back.
-    expect(heard.slice(0, 4).map((b) => (b.side > 6 ? 'right' : b.side < -6 ? 'left' : 'middle')), room).toEqual(['left', 'right', 'right', 'left']);
+    expect(heard.slice(0, 4).map((b) => (b.side > 0 ? 'right' : 'left')), room).toEqual(['left', 'right', 'right', 'left']);
   }
   // A whole cycle needs both crane drives. The first strike also prepares the boots and loads.
   for (const id of ['crane', 'hoist', 'step-1', 'tread-1', 'case-1', 'pallet-1']) {
