@@ -517,3 +517,13 @@ Verbatim: Â« Not all machinery have parts, I suppose this job is still running Â
 
 To do before the answer: count, in the large machine view, which machines have
 the Parts key and which have not, and say whether a job covers the others.
+
+Counted in the code: 13 of the 32 buildings have the Parts key (waterworks,
+mine, farm, smelter, refinery, crystal extractor, fuel cell plant, workshop,
+homes, depot, warehouse, solar field, wind turbine). 19 do not. Eighteen of
+them still show one simple machine, the same at every level, and eight of
+those share it with another building. Artificial land has its three machines
+and lacks only the key. No mission covered them: the work waited in O1.94.
+
+Decided: the 19 leave in four batches, in the order written in O1.94. The
+first holds the spaceport and the probe pad, which stand on the owner's world.
