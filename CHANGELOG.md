@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -65,6 +66,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans les deux chantiers, l’arsenal et le district militaire, ouvrez Machines pour voir la commande en cours. Touchez une pièce ou choisissez-la dans la liste pour connaître son rôle. Les outils s’arrêtent quand l’équipe part (O1.91, O1.94).
 
 - Au laboratoire, au centre de recherche, à la clinique, au marché et dans le district commercial, découvrez les nouvelles pièces de chaque niveau et touchez une pièce pour savoir à quoi elle sert (O1.91, O1.94).
 

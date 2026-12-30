@@ -1,7 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { bench } from './yardBench';
+import { axial, YardLine } from './yardLine';
+import { unit } from './yardStock';
+import type { YardFit } from './yardOrders';
+
+export function build(level: number, a: Kit, _recipe?: string | null, fit: YardFit = {}) {
+  const line = new YardLine(a, level);
   const C = paint;
   const Q = Math.PI / 4;
   // Local yawed frame: +z is forward
@@ -21,38 +28,6 @@ export function build(level: number, a: Kit): void {
       drum: (k: number, at: V, r: number, h: number) => a.drum(k, p(...at), r, h, r, 20),
     };
   };
-  const gun = (o: V, yaw: number) => {
-    // 17 pieces
-    const f = frame(o, yaw);
-    for (const z of [-0.04, 0, 0.04]) f.rod(C.steel, [-0.056, 0.014, z], [0.056, 0.014, z], 0.011);
-    f.box(C.carbon, [0, 0.03, 0], [0.068, 0.02, 0.1]);
-    f.drum(C.brass, [0, 0.045, 0], 0.034, 0.012);
-    f.box(C.pearl, [0, 0.07, -0.005], [0.06, 0.04, 0.07]);
-    f.box(C.carbon, [0, 0.07, 0.036], [0.05, 0.028, 0.018]);
-    for (const s of [-1, 1]) {
-      f.box(C.joint, [s * 0.043, 0.014, 0], [0.022, 0.028, 0.12]);
-      f.box(C.frost, [s * 0.036, 0.069, -0.004], [0.014, 0.034, 0.056]);
-      f.rod(C.steel, [s * 0.014, 0.07, 0.04], [s * 0.014, 0.076, 0.125], 0.006, 0.005);
-      f.rod(C.brass, [s * 0.014, 0.07, 0.044], [s * 0.014, 0.072, 0.072], 0.009);
-    }
-    f.lamp(C.amber, [0, 0.087, 0.031], [0.03, 0.005, 0.004]);
-    f.drum(C.slate, [0.012, 0.093, -0.015], 0.012, 0.008);
-  };
-  const truck = (o: V, yaw: number, cargo: number) => {
-    // 12 pieces
-    const f = frame(o, yaw);
-    f.box(C.carbon, [0, 0.03, 0], [0.055, 0.014, 0.165]);
-    for (const z of [-0.055, -0.018, 0.055]) f.rod(C.joint, [-0.04, 0.017, z], [0.04, 0.017, z], 0.017);
-    f.box(C.pearl, [0, 0.06, 0.055], [0.066, 0.05, 0.05]);
-    f.box(C.glass, [0, 0.068, 0.081], [0.054, 0.02, 0.004]);
-    f.box(C.glass, [0, 0.068, 0.058], [0.069, 0.018, 0.026]);
-    f.box(cargo, [0, 0.063, -0.028], [0.068, 0.052, 0.1]);
-    f.box(C.joint, [0, 0.091, -0.028], [0.05, 0.006, 0.08]);
-    f.box(C.ochre, [0, 0.05, -0.028], [0.071, 0.008, 0.084]);
-    f.lamp(C.ice, [0, 0.044, 0.0815], [0.052, 0.007, 0.004]);
-    f.box(C.steel, [0, 0.03, 0.084], [0.066, 0.01, 0.008]);
-  };
-
   // Level 1: bunker, battered armour, viewing slit, layered roof
   a.box(C.carbon, [-0.14, 0.1, -0.16], [0.58, 0.04, 0.52]);
   a.box(coat.armour(C.slate), [-0.14, 0.215, -0.17], [0.5, 0.23, 0.44]);
@@ -101,22 +76,36 @@ export function build(level: number, a: Kit): void {
   for (const x of [0.17, 0.42]) a.box(C.ochre, [x, 0.089, 0.02], [0.01, 0.004, 0.12]);
   for (const z of [-0.39, -0.235, -0.08]) a.box(C.carbon, [0.295, 0.274, z], [0.3, 0.006, 0.012]);
 
-  // Parked battle tank
-  const t = frame([0.29, 0.092, -0.15], 0);
-  for (const s of [-1, 1]) t.box(C.joint, [s * 0.062, 0.018, 0], [0.026, 0.036, 0.19]);
-  for (const z of [-0.07, -0.024, 0.024, 0.07])
-    t.rod(C.steel, [-0.077, 0.016, z], [0.077, 0.016, z], 0.013);
-  t.box(C.slate, [0, 0.045, -0.005], [0.11, 0.035, 0.17]);
-  a.box(C.pearl, [0.29, 0.14, -0.07], [0.1, 0.008, 0.045], [0.5, 0, 0]);
-  t.box(C.cobalt, [0, 0.077, -0.02], [0.078, 0.028, 0.08]);
-  t.rod(C.steel, [0, 0.078, 0.018], [0, 0.08, 0.13], 0.007, 0.006);
-  t.rod(C.brass, [0, 0.08, 0.125], [0, 0.0805, 0.145], 0.01);
-  t.drum(C.frost, [-0.018, 0.094, -0.03], 0.014, 0.008);
-  t.lamp(C.ice, [0, 0.04, 0.082], [0.07, 0.006, 0.005]);
-
-  gun([0.1, 0.08, 0.2], 0.4);
-  gun([0.33, 0.277, -0.26], 0.6);
-  truck([-0.28, 0.08, 0.26], Math.PI / 2, C.slate);
+  // The forward apron takes the ordered unit, clear of the service
+  // garage, the shelter door and the independent equipment tester.
+  bench(line,'armourTest',[-.292,.084,.331],fit.article,1,false);
+  a.box(C.slate,[.142,.109,.289],[.538,.05,.338]);
+  a.box(C.steel,[.142,.143,.289],[.53,.018,.334]);
+  for (const s of [-1,1]) {
+    a.box(C.ochre,[.139,.153,.289+s*.158],[.527,.002,.009]);
+    for (let i = 0; i < 9; i++)
+      a.box(C.joint,[-.09+i*.055,.154,.289+s*.158],[.014,.002,.01],[0,.25,0]);
+  }
+  a.drum(C.cobalt,[.085,.155,.289],.15,.006,.15,20);
+  const piece = fit.part;
+  if (piece?.kind === 'unit') line.seat('inspection/part', () => unit(a,[.085,.158,.289],piece,false));
+  a.box(C.carbon,[.133,.118,.112],[.53,.064,.021]);
+  a.box(C.brass,[.133,.153,.112],[.53,.006,.02]);
+  line.slide('inspection/slide', () => {
+    const x = -.062;
+    a.box(C.slate,[x,.168,.112],[.091,.024,.021]);
+    a.box(C.mint,[x,.224,.112],[.052,.088,.019]);
+    a.drum(C.frost,[x,.269,.112],.03,.018,.03,10,axial);
+    a.drum(C.glass,[x,.269,.124],.018,.006,.018,10,axial);
+  });
+  line.indicator('inspection',[.142,.118,.4615],[.29,.013,.007]);
+  // Use the garage for the service cart. The roof remains clear for
+  // instruments, with no second unit displayed as permanent stock.
+  for (const x of [.222,.344]) {
+    a.box(C.slate,[x,.144,-.221],[.083,.095,.173]);
+    for (let i = 0; i < 3; i++)
+      a.box(C.ochre,[x,.125+i*.019,-.132],[.061,.012,.005]);
+  }
 
   if (level >= 2) {
     // War room
@@ -154,18 +143,14 @@ export function build(level: number, a: Kit): void {
       a.drum(C.brass, [x, 0.392, z], 0.01, 0.018, 0.006, 12);
       a.beam(C.frost, [x, 0.39, z], [x, 0.383 + h, z], 0.003, 0.0012);
     }
-    a.drum(C.carbon, [0.04, 0.395, -0.12], 0.02, 0.024, 0.014, 16);
-    a.box(C.steel, [0.04, 0.415, -0.125], [0.022, 0.03, 0.016]);
-    a.drum(C.pearl, [0.04, 0.43, -0.115], 0.012, 0.02, 0.045, 28, [Math.PI / 3, 0, 0]);
-    a.drum(C.slate, [0.04, 0.4352, -0.106], 0.037, 0.002, 0.037, 28, [Math.PI / 3, 0, 0]);
-    a.beam(C.brass, [0.04, 0.435, -0.106], [0.04, 0.455, -0.071], 0.0025);
-    a.ball(C.frost, [0.04, 0.456, -0.069], [0.006, 0.006, 0.006]);
-    truck([0.33, 0.08, 0.3], 0, C.cobalt);
-    for (const x of [-0.34, -0.16, 0.02, 0.2]) {
-      // perimeter barriers
-      a.box(C.pearl, [x, 0.11, 0.42], [0.13, 0.055, 0.022], [-0.3, 0, 0]);
-      a.box(C.ochre, [x, 0.1133, 0.431], [0.1, 0.008, 0.004], [-0.3, 0, 0]);
-    }
+    a.drum(C.carbon, [0.063, 0.395, -0.12], 0.02, 0.024, 0.014, 16);
+    line.spin('sighting',[.063,.447,-.12],[0,1,0],8,() => {
+      a.box(C.steel,[.063,.429,-.12],[.024,.044,.024]);
+      a.drum(C.pearl,[.063,.462,-.115],.012,.02,.045,18,[Math.PI/3,0,0]);
+      a.drum(C.slate,[.063,.4672,-.106],.037,.002,.037,18,[Math.PI/3,0,0]);
+      a.beam(C.brass,[.063,.467,-.106],[.063,.487,-.071],.0025);
+      a.ball(C.frost,[.063,.488,-.069],[.006,.006,.006]);
+    });
   }
 
   if (level >= 3) {
@@ -190,28 +175,33 @@ export function build(level: number, a: Kit): void {
       a.beam(C.steel, node(i, 0), node(i, 1), 0.004, 0.003);
       for (let j = 0; j < 3; j++) a.beam(C.frost, node(i, j / 3), node(i + 1, (j + 1) / 3), 0.002);
     }
-    a.beam(C.brass, [-0.24, 0.82, -0.24], [-0.24, 0.895, -0.24], 0.005, 0.003);
-    const m = frame([-0.24, 0.855, -0.24], Q);
-    m.box(C.pearl, [0, 0, 0.004], [0.1, 0.028, 0.012]);
-    m.lamp(C.blue, [0, 0, 0.011], [0.08, 0.004, 0.004]);
-    a.lamp(C.red, [-0.24, 0.9, -0.24], [0.012, 0.01, 0.012]);
-    // Six-cell missile battery, elevated 30 degrees
-    a.drum(C.carbon, [0.2, 0.281, -0.13], 0.032, 0.016, 0.028, 20);
-    a.box(C.steel, [0.2, 0.3, -0.13], [0.05, 0.035, 0.035]);
-    a.box(C.pearl, [0.2, 0.325, -0.13], [0.085, 0.05, 0.09], [-Math.PI / 6, 0, 0]);
-    for (const x of [-0.026, 0, 0.026])
-      for (const v of [-0.012, 0.012]) {
-        const y = 0.325 + 0.866 * v,
-          z = -0.13 - 0.5 * v;
-        a.beam(C.black, [0.2 + x, y + 0.02, z + 0.0346], [0.2 + x, y + 0.0245, z + 0.0424], 0.0095);
-      }
+    a.beam(C.brass,[-.24,.82,-.24],[-.24,.846,-.24],.005,.003);
+    line.spin('radar',[-.24,.867,-.24],[0,1,0],8,() => {
+      const m = frame([-.24,.867,-.24],Q);
+      m.drum(C.slate,[0,-.013,0],.012,.016);
+      m.box(C.pearl,[0,0,.004],[.135,.035,.012]);
+      m.box(C.cobalt,[0,0,.012],[.107,.018,.004]);
+    });
+    a.lamp(C.red,[-.24,.9,-.24],[.012,.01,.012]);
+    // The test yoke rises in front of the garage.
+    a.box(C.steel,[.43,.34,.282],[.036,.512,.041]);
+    a.box(C.slate,[.294,.603,.282],[.309,.034,.054]);
+    a.beam(C.brass,[.422,.494,.282],[.356,.586,.282],.011);
+    line.slide('heightTest', () => {
+      a.box(C.frost,[.173,.574,.282],[.098,.024,.081]);
+      for (const x of [.147,.199]) a.drum(C.glass,[x,.553,.282],.016,.018,.016,8);
+    });
     for (const x of [-0.34, -0.245, -0.15, -0.055])
       a.box(C.cobalt, [x, 0.394, 0.035], [0.08, 0.03, 0.018], [-0.35, 0, 0]);
     for (const z of [-0.3, -0.365]) {
       // garage heat exchangers
       a.drum(C.slate, [0.205, 0.288, z], 0.029, 0.03, 0.026, 24);
       a.drum(C.black, [0.205, 0.304, z], 0.022, 0.003, 0.022, 24);
-      a.drum(C.brass, [0.205, 0.307, z], 0.007, 0.006, 0.005, 12);
+      line.spin('cooling/'+z,[.205,.31,z],[0,1,0],1.6,() => {
+        a.drum(C.brass,[.205,.3095,z],.007,.008,.005,8);
+        for (const yaw of [0,Math.PI/2]) a.box(C.frost,[.205,.313,z],[.039,.003,.006],[0,yaw,0]);
+      });
     }
   }
+  return line;
 }

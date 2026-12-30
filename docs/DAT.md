@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
@@ -5467,3 +5468,47 @@ The floor has its own identifier on these five sections. The shared picker keeps
 **Checks.** `tradeShapes` compares the actual plot and front at all levels and recipes. It rejects repeated levels, a borrowed front and a disguised copy. `tradeClearance` checks the swept solids with deliberate faults. `tradeEnvelope` encloses each turn between readings with an arc bound and subdivides ambiguous intervals. Any unresolved pair fails. `tradeScale` measures physical contacts and proportions. `tradeDrive`, `tradeVoices`, `TradeTools` and `tradePick` cover stops, sound, both languages, parts and finger targets. `tradeCost` counts faces and submissions and times updates of one open station and forty plots after warm-up. These CPU figures leave the phone measurement open.
 
 The local service comparison `tradeMoves.integration.ts` uses each saved response at ×1 and ×3600. The visit `proof/tradeMoves.play.ts` uses a fresh `proof/tradeMoves.sql` at ×120 for each screen size and language. The two checks have separate worlds. See the run instructions in README.
+
+## 14.210 — Orders on the four assembly floors (O1.91, O1.94)
+
+Read the planet's work register by world store, host id and kind.
+For a machining reading, the host owns the job. A factory id identifies
+a material line and grants no right to display its product. Prefer the
+work register on duplicate ids. Use hull category and size, unit key
+and grade, or the exact article key. A hull name is free text. Read
+the shipyard's engine setting from its recipe or the natal engine.
+An engine order changes that fitting under a lock. A structural repair
+uses the building's existing repair state. Hull repairs at a workshop
+and fitting or stripping a stored ship never occupy the stocks.
+
+One main fixture shows the first working job on the host. A queued
+successor cannot hide it. All local gates have the same section. The
+world's active yard levels add to the simultaneous gate allowance.
+An unassigned share at the other end has no fixture. A completed
+local share waits for the partner. The foundry's serial line takes
+its three entries from the gear catalogue. Other article orders
+take a separate fixture on their own host. Keep independent clocks
+and locks when both run. Remember the medium rolls and large gauge
+positions separately across changes of hull, including a bare slip.
+Reject grades and products the site cannot
+make. A material stop comes from the order reading. Never charge the
+price again by comparing a paid order with current stores.
+
+A present crew is required even where a service has a minimum rate.
+Respect local attendance, standby and supplies, elapsed work, seal,
+power, damage, abandonment, repair, works and machine availability.
+Use delivered rates once. A stop cuts the appropriate head, working
+light and source at the reading. Freeze time across a gap, a still
+view or reduced motion. Keep the drive on the plot across a change
+of view, load, level or order. Replace only fittings that change shape.
+Expose the fitted groups through triangle marks in the finished mesh.
+Keep a mounted job and a bench article individually selectable with
+their current catalogue names. Neither can leave a stale key behind.
+
+Keep the existing packet, balance and clocks. Verify both clock speeds
+with live orders. At accelerated time allow for up to two retirements
+between assignment and the next reading. Recheck the phone budgets
+of MOVEMENTS for forty plots and one open building. Test a mixed
+colony and forty of each type separately. For each fitted product,
+follow the contacts from each solid down to the stationary support.
+Reject a detached fitting as well as a displaced or buried product.

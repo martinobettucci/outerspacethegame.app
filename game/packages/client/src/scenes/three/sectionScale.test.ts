@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -8,6 +10,9 @@ import { BASIC_RESOURCES, GENERIC_MINE, type FoodId } from '@atg/shared';
 import { Box3, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { sections } from './frontCases';
+import { isYard, YardShafts } from './architecture/yardOrders';
+import { slipMetres } from './architecture/yardTravel';
+import { sectionOf } from './yardModels';
 import { partsOf, type Part } from './jointSkin';
 import { machine, titleOf } from './productionCases';
 import { vertices } from './waterCheck';
@@ -25,17 +30,18 @@ function restsOn(base: Box3, item: Box3) {
     base.min.z <= item.min.z && base.max.z >= item.max.z;
 }
 
-function checkOperator(parts: Part[], on: boolean) {
+function checkOperator(parts: Part[], on: boolean, scale = metres) {
   const suit = parts.filter(p => p.name.endsWith('/worker')).map(box);
   const adult = suit.reduce((b, piece) => b.union(piece), new Box3());
-  expect(height(adult) * metres).toBeCloseTo(on ? 1.74 : 0, 5);
+  expect(height(adult) * scale).toBeCloseTo(on ? 1.74 : 0, 5);
   if (!on) return;
   const soles = suit.filter(b => near(b.min.y, adult.min.y));
   expect(soles).toHaveLength(2);
-  const deck = parts.filter(p => !p.mobile && (p.name === 'foundation' || p.name === 'face' || p.name === 'serviceFloor')).map(box);
+  const deck = parts.filter(p => !p.mobile && (p.name === 'foundation' || p.name === 'face' || p.name === 'serviceFloor' ||
+    p.name === 'yardDeck' || p.name === 'yardDesk')).map(box);
   for (const foot of soles) {
     expect(deck.some(surface => restsOn(surface, foot))).toBe(true);
-    expect((foot.max.z - foot.min.z) * metres).toBeCloseTo(.315, 5);
+    expect((foot.max.z - foot.min.z) * scale).toBeCloseTo(.315, 5);
   }
 }
 
@@ -82,7 +88,7 @@ function checkHarvest(parts: Part[], recipe: FoodId) {
 
 it.each([1, 2, 3])('supports the operators and products at both ends of a stroke at L%i', async level => {
   for (const b of sections(level)) {
-    const actor = await machine(b), parts = partsOf(actor.group);
+    const actor = isYard(b.key) ? await sectionOf(b) : await machine(b), parts = partsOf(actor.group);
     try {
       if (b.key === 'solar_field' || b.key === 'wind_turbine') checkCells(parts);
       else if (b.recipe === GENERIC_MINE.recipe) {
@@ -93,9 +99,14 @@ it.each([1, 2, 3])('supports the operators and products at both ends of a stroke
         for (const foot of feet) expect(deck.some(surface => restsOn(surface, foot))).toBe(true);
       } else {
         for (const [seconds, engaged] of [[0, 1], [8, 1], [8, 0]] as const) {
+          const yard = isYard(b.key) ? new YardShafts() : undefined;
+          if (yard) {
+            yard.mainOn = yard.benchOn = engaged;
+            yard.main = yard.bench = seconds;
+          }
           actor.tick(seconds, engaged, false, undefined,
-            { phase: 0, seconds, engaged, pressure: engaged, activity: engaged });
-          checkOperator(parts, !!engaged);
+            { phase: 0, seconds, engaged, pressure: engaged, activity: engaged, yard });
+          checkOperator(parts, !!engaged, b.key === 'shipyard' ? slipMetres : metres);
           for (const l of b.lines ?? []) checkHarvest(parts, l.recipe as FoodId);
         }
       }

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -8,6 +10,8 @@ import { Box3, Mesh, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { sectionScene, study } from '../../../studies/yard/sectionScenes';
 import { sections } from './frontCases';
+import { isYard } from './architecture/yardOrders';
+import { plotOf, sectionOf } from './yardModels';
 import { machine, placed, titleOf } from './productionCases';
 import { productionVolumes } from './productionCheck';
 import { flightBoxes } from './flightSweep';
@@ -30,11 +34,17 @@ it('opens each fitted section directly from the development catalogue', () => {
     const { building } = study(scene!.choice, 'temperate', level, 1);
     expect(mechanismFor(building)).toBe(mechanismFor(b));
     expect(titleOf(building)).toBe(titleOf(b));
+    if (isYard(b.key)) {
+      const idle = study(scene!.choice, 'temperate', level, 1);
+      expect(idle.load).toBe(0);
+      expect(idle.yard?.stop).toBe('order');
+    }
     links.add(path);
   }
-  expect(links.size).toBe(133);
+  expect(links.size).toBe([1, 2, 3].flatMap(sections).length);
   for (const invalid of [null, '', 'farm-1-food_2-food_3', 'farm-2-food_2-food_2', 'farm-3-food_4',
-    'probe_pad-3-ore', 'obs_station-4', 'spaceport-2-fuel', 'telescope-0',
+    'shipyard-1', 'shipyard-3-engine_water', 'military_district-1-tank_ground', 'weapon_foundry-2-weapon_l3',
+    'stargate_yard-3-gate', 'probe_pad-3-ore', 'obs_station-4', 'spaceport-2-fuel', 'telescope-0',
     'wind_turbine-1-ore', 'waterworks-1-oxygen', 'mine-2-generic_mine', 'mine-1', 'mine-03-ore', 'solar_field-4',
     'smelter-1', 'smelter-2-cells_from_hot', 'refinery-3-steel_l', 'fuelcell_plant-2', 'crystal_extractor-1-ore', 'workshop-2-steel_l'])
     expect(sectionScene(invalid)).toBeUndefined();
@@ -43,7 +53,8 @@ it('opens each fitted section directly from the development catalogue', () => {
 it.each([1, 2, 3])('keeps the working sweep in the photographed views at level %i', async level => {
   const corner = new Vector3();
   for (const b of sections(level)) {
-    const plot = placed(b), actor = await machine(b), berth = dockMachine(actor);
+    const plot = isYard(b.key) ? plotOf(b) : placed(b);
+    const actor = isYard(b.key) ? await sectionOf(b) : await machine(b), berth = dockMachine(actor);
     try {
       const roof = new Box3().setFromObject(plot, true).max.y;
       plot.position.set(houseX, .061, 0);

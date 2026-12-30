@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
@@ -11,6 +13,8 @@ import type { SkyPicture } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import { isTradeSite } from '../../tradeSites';
 import { stationClearance } from './tradeEnvelope';
+import { seatFaults, yardFaults } from './yardEnvelope';
+import { plotOf, sectionOf } from './yardModels';
 import { processPose } from './architecture/stroke';
 import { BuildingDrives } from './architecture/buildingDrive';
 import type { ColonyCraft } from '../colonyCraft';
@@ -68,22 +72,24 @@ export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, sca
   motors.reconcile(world.buildings, world.tiles);
   motors.orders(world.buildings, world);
   const site = readWorksite(world, b, scale, motors, craft);
-  const motor = motors.get(b.id), { load, flight } = siteActivity(b, world, craft?.plan);
-  const actor = await machine(b, seedOf(b.id), site.climate);
-  const rear = placed(b, site.climate), front = dockMachine(actor), yard = new Group();
+  const motor = motors.get(b.id), { load, flight, yard: order } = siteActivity(b, world, craft?.plan);
+  const actor = order ? await sectionOf(b, world, site.climate) : await machine(b, seedOf(b.id), site.climate);
+  const rear = order ? plotOf(b, world, site.climate) : placed(b, site.climate), front = dockMachine(actor), yard = new Group();
   try {
     const match = compareShapes(rear, front);
     const base = machineSweeps(actor.group) ? actor.group : actor.group.children[0]!;
     // The whole cycle of a factory is read in its own clearance tests.
     const faults = b.key === 'waterworks' ? waterClearance(base, true) : isFactory(b.key) ? factoryFaults(base, { job: motor?.job, seconds: 2 })
       : isFlight(b.key) ? [...flightFaults(base), ...flightFaults(rear)]
-      : isTradeSite(b.key) ? [...stationClearance(base), ...stationClearance(rear)] : productionClearance(base);
+      : isTradeSite(b.key) ? [...stationClearance(base), ...stationClearance(rear)]
+      : order ? [...yardFaults(base), ...seatFaults(base), ...yardFaults(rear), ...seatFaults(rear)]
+      : productionClearance(base);
     const step = machineDrive(actor, yard), rearStep = utilitySignals(rear, b, load > 0), lamps = siteLamps(rear);
     const draw = (t: number, hold = false) => {
-      const reading = motor?.sample(t, load, hold, b, flight);
+      const reading = motor?.sample(t, load, hold, b, flight, order);
       rearStep(t, sky, hold, reading?.activity ?? load, reading);
       lamps(Math.max(0, -sky.sun.height), reading?.activity ?? load);
-      const frame = site.drives?.get(b.id)?.sample(t, site.load, hold, b, site.flight);
+      const frame = site.drives?.get(b.id)?.sample(t, site.load, hold, b, site.flight, site.yard);
       step(t, frame?.activity ?? site.load, hold, b, sky, frame);
     };
     const picture = () => ({
@@ -126,6 +132,7 @@ export async function sectionReading(world: PlanetDetail, b: PlanetBuilding, sca
       mechanism: mechanismFor(b), equipped: equipped(site, world.serverNowMs), match, faults,
       load, inspection: site.load, shaft: motor?.activity ?? site.load,
       ...(flight && { flight, shafts: motor?.flight, sounds: live.map(v => v.id) }),
+      ...(order && { yard: order, sounds: live.map(v => v.id) }),
       working: moved(pose.front, next.front), mapWorking: moved(pose.rear, next.rear),
       held: !moved(next.front, held.front), mapHeld: !moved(next.rear, held.rear),
       voiced: live.some(v => v.clip === b.key), lines,

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
@@ -742,6 +743,21 @@ from the repository root. The campaign prepares each world at ×120.
 Check the part picked by name and on the machine, the raised laboratory
 and the dark clinic when its crew leaves. Listen at each desk.
 `tradeCost.test.ts` measures one opened station and forty plots offline.
+
+For the shipyard, military district, weapon foundry and stargate yard
+(O1.91 and O1.94), migrate and seed a fresh local `atg_dev_proof_*`
+database and apply `game/packages/e2e/proof/yardMoves.sql` once for
+each speed. Keep test endpoints off. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.yard.ts`
+with `TIME_SCALE=1` and again with `TIME_SCALE=3600` on both sides.
+The test places its own orders. Keep the attached `yard-readings.json`
+with each run. For the six separate visits from login run
+`node game/scripts/browserCampaign.mjs run --only yardMoves --keep`
+from the repository root. Only the film adds `proof/yardRunning.sql`
+after the first file on each fresh pair of worlds at ×120. Check both
+views, touch and list, the rolls after the upgrade, and the still,
+dark foundry when the crew leaves. Listen at each tool and on return.
+`yardCost.test.ts` measures one opened machine and forty plots offline.
 
 For the homes, depot and warehouse (O1.91 and O1.94), use the same local
 proof setup. Seed a fresh migrated `atg_dev_proof_*` database and apply

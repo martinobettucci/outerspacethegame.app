@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 */
@@ -16,6 +18,8 @@ import {
 } from '@atg/shared';
 import { buildVessel } from './vessels';
 import { modelCatalogue } from './catalogue';
+import { machineMotion, machineSweeps } from './architecture/motionPlan';
+import { YardShafts } from './architecture/yardOrders';
 import { buildStructure, buildUnit } from './colonyModels';
 import { disposeTree } from './atelier';
 
@@ -101,11 +105,22 @@ describe('Three-dimensional artwork', () => {
       for (const key of ['telescope', 'stargate_yard', 'artificial_planet_yard'] as const) {
         const model = buildStructure(key, 3, climate);
         try {
-          const pivot = model.getObjectByName('pivot')!;
-          expect(pivot.userData.angularSpeed).toBeGreaterThan(0);
-          expect(pivot.userData.axis).toBe(key === 'stargate_yard' ? 'z' : 'y');
+          const pivot = model.getObjectByName('pivot');
+          if (key === 'stargate_yard') {
+            expect(pivot).toBeUndefined();
+            expect(machineSweeps(model)?.get('former')).toMatchObject({ kind: 'turn', axis: [0, 0, 1] });
+          } else {
+            expect(pivot!.userData.angularSpeed).toBeGreaterThan(0);
+            expect(pivot!.userData.axis).toBe('y');
+          }
           for (const angle of [0, 0.9, 1.63, 3.8]) {
-            pivot.rotation[pivot.userData.axis as 'y' | 'z'] = angle;
+            if (pivot) pivot.rotation.y = angle;
+            else {
+              const yard = new YardShafts();
+              yard.mainOn = 1;
+              yard.main = angle * 12 / (2 * Math.PI);
+              machineMotion(model)!({ phase: 0, seconds: yard.main, activity: 1, pressure: 1, engaged: 1, yard }, 0, false);
+            }
             const box = new Box3().setFromObject(model, true);
             expect(box.min.y).toBeGreaterThan(-0.025);
             expect(Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z), key).toBeLessThan(0.5);

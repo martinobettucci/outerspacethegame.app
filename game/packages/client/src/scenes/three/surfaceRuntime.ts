@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -68,6 +69,7 @@ import {portResponse} from './portResponse';
 import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
 import type { FlightReading } from './architecture/flightService';
+import { yardAt, type YardReading } from './architecture/yardOrders';
 import { plantRecipe, siteActivity } from './siteActivity';
 import { coastline } from './landscape';
 import { ocean } from './ocean';
@@ -129,6 +131,7 @@ type Placed = {
   lamps: ReturnType<typeof siteLamps>;
   heard?: number;
   flight?: FlightReading;
+  yard?: YardReading;
   load: number;
 };
 /** Nobody is left in a ruin to light a window or a pier. */
@@ -161,7 +164,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   surface.tabIndex = 0;
   mount.append(surface);
   const movement = motionSignal();
-  let changing = false;
+  let changing = false, yardDue = Infinity;
   let stopped = false,
     resting = false,
     dirty = true,
@@ -436,7 +439,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     loads.fill(0);
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
-      const { load, flight } = siteActivity(b, reading, craft?.plan);
+      const { load, flight, yard } = siteActivity(b, reading, craft?.plan);
       if (i < loads.length) loads[i] = load;
       const works = siteProgress(b, reading, gameNow());
       if (b === land) {
@@ -462,6 +465,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         b.level,
         active,
         plantRecipe(b),
+        yard && JSON.stringify(yard.fit),
         cropPlan(crops),
         liveLoad || load > 0, b.works?.state === 'suspended',
         b.condition?.revision,
@@ -481,6 +485,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         current.running = load > 0;
         current.load = load;
         current.flight = flight;
+        current.yard = yard;
         continue;
       }
       const suspended = b.works?.state === 'suspended';
@@ -493,7 +498,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         disposeTree(current.mesh);
       }
       const mesh = buildStructure(b.key, b.level, climate, active, plantRecipe(b),
-        works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true, suspended }, crops);
+        works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true, suspended }, crops, yard?.fit);
       const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
       placeParcel(mesh,grid,piers,i,!!platform,berths.slice(0,shore.plots));
       if (reading.ruins) darken(mesh);
@@ -540,7 +545,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       });
       scene.add(mesh);
       library.finish(mesh);
-      structures.set(i, { signature, mesh, step, building: b, flight, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
+      structures.set(i, { signature, mesh, step, building: b, flight, yard, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
     }
     if (helmWas !== quay?.slot) layout();
     awake = !held && reading.population > 0 ? 1 : 0;
@@ -604,7 +609,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       document.hidden ||
       resting ||
       // A calm picture still follows the hour, by one still picture after another.
-      (!dirty && now - last < (movement.matches && !coasting ? (changing ? 500 : 2000) : 1000 / 35))
+      (!dirty && (yardDue === Infinity || gameNow() < yardDue) && now - last < (movement.matches && !coasting ? (changing ? 500 : 2000) : 1000 / 35))
     )
       return;
     dirty = false;
@@ -638,10 +643,13 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     turnStages(utc, lapse);
     let changed = false;
     coasting = false;
+    yardDue = Infinity;
     for (const s of structures.values()) {
       const motor = drives.get(s.building.id);
       if (motor) {
-        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building, s.flight);
+        const yard = s.yard && yardAt(s.yard, utc);
+        if (yard?.next !== undefined) yardDue = Math.min(yardDue, yard.next);
+        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building, s.flight, yard);
         // The inspection may have advanced the very same frame already.
         changed ||= s.heard !== motor.revision;
         s.heard = motor.revision;
