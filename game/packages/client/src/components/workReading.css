@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 .adults-bar { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; font: 13px/1.3 var(--font-body); font-variant-numeric: tabular-nums }
@@ -56,6 +57,14 @@
 .employers__bar > span:only-child { border-radius: 4px }
 .employers__bar svg { flex: none; color: color-mix(in srgb, var(--folk) 60%, #fff) }
 .employers__bar b { font: 650 13px/1.2 var(--font-mono); color: #fff; font-variant-numeric: tabular-nums }
+.employers__bar > [data-people="forged"]:has([data-standby]) { isolation: isolate; overflow: hidden }
+.employers__bar [data-standby] {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  min-width: 3px;
+  background: repeating-linear-gradient(135deg, #1f5a63 0 5px, #102d38 5px 10px);
+}
 /* The columns of the forecast, here by people instead of by age. */
 .work-ahead .ages-plot { margin-bottom: 46px }
 .work-ahead .ages-bar { height: calc(var(--at) * 100%) }

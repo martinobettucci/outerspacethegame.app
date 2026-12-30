@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** How much of its level each building gives now, and what holds it back first.
  * Every input is a figure of the server; the rules are those shared with it. */
 import {
   BUILDINGS, crewNeeded, GENERATOR_CELLS, GENERIC_MINE, industryEfficiency, isGenerator, isService, levelThreeMineCrew, recommendedCrew,
-  runsAlone, SERVICE_EFFECTS, teamMix, teamWork, TRACE_MINING_T_PER_DAY, type BuildingKey, type ResourceId,
+  runsAlone, SERVICE_EFFECTS, settleShift, standbyShare, type StandbyLack, teamMix, teamWork, TRACE_MINING_T_PER_DAY, type BuildingKey, type ResourceId,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { censusOf } from './colonyCensus';
@@ -35,7 +36,32 @@ export const isSite = (b: Pick<PlanetBuilding, 'status' | 'upgradeTo'>) => b.sta
 /** Share of the posted hands that really work: pupils and Forged on standby are away. */
 export function handsAtWork(world: World): number {
   const posted = world.buildings.reduce((sum, b) => sum + (b.status === 'active' ? b.workforce : 0), 0);
-  return posted > 0 ? Math.min(1, (world.demographics.onShift ?? posted) / posted) : 1;
+  return posted > 0 ? Math.max(0, Math.min(1, (world.demographics.onShift ?? posted) / posted)) : 1;
+}
+
+/** Only the loss beyond the class and the census ceiling belongs to standby.
+ * The free adults cover sleeping posts first. The same share applies to every
+ * active building. A supply is read from the shift, never from a future alarm. */
+export function crewShares(world: World) {
+  const hands = handsAtWork(world);
+  const forged = world.peoples?.forged;
+  const awake = forged?.awakeShare ?? 1;
+  if (hands === 1 || awake === 1) return { hands, standby: 0, lacks: [] };
+  const shift = world.shift;
+  const assigned = shift?.assigned ?? world.buildings.reduce((n, b) => n + b.workforce, 0);
+  const residents = censusOf(world);
+  const adults = shift?.actives ?? residents.human.actives + residents.vess.actives + residents.forged.actives;
+  const pupils = shift?.attending ?? Object.values(world.peoples.trades?.training ?? {}).reduce((sum, n) => sum + n, 0);
+  const available = adults - residents.forged.actives * (1 - awake);
+  const absent = assigned > available
+    ? standbyShare(assigned, Math.min(adults, assigned - pupils), hands) : 0;
+  const standby = absent > 1e-9 ? absent : 0;
+  // Every service reports the same current supplies. Worlds without one
+  // carry the full shift as well, including arrivals at an empty store.
+  const service = world.buildings.find(b => b.service?.lacks?.length)?.service;
+  const lacks: StandbyLack[] = !standby ? [] : service?.lacks ?? (shift ? settleShift(shift).lacks
+    : forged.shortages?.flatMap(({ now, supply }) => !now || supply === 'parts' ? [] : [supply === 'cells' ? 'fuel_cells' : 'water']) ?? []);
+  return { hands, standby, lacks };
 }
 
 /** The crew that brings a building to its best, the same as in its panel.
@@ -69,7 +95,7 @@ export const missingInputs = (b: Pick<PlanetBuilding, 'limiting' | 'lines'>): Re
   [...new Set([b.limiting, ...(b.lines?.map((line) => line.limiting) ?? [])]
     .flatMap((limit) => (limit?.startsWith('input:') ? [limit.slice('input:'.length) as ResourceId] : [])))];
 
-export function serviceLevel(b: PlanetBuilding, world: World): ServiceLevel {
+export function serviceLevel(b: PlanetBuilding, world: World, team = crewShares(world)): ServiceLevel {
   const level = (share: number, hold: Hold): ServiceLevel =>
     share > 1 - 1e-6 ? { share: 1, hold: null } : { share: Math.max(0, share), hold };
   if (b.condition?.abandoned || b.condition?.hp === 0) return level(0, 'damage');
@@ -83,14 +109,19 @@ export function serviceLevel(b: PlanetBuilding, world: World): ServiceLevel {
     return level(reading.now / GENERATOR_CELLS[b.level - 1]!,
       stop === 'paused' ? 'paused' : stop === 'storage_full' ? 'full' : stop === 'stopped' || stop === 'sealed' ? 'damage' : 'weather');
   }
+  const missing = b.workforce > 0 && (team.standby > 0 ? team.lacks[0]
+    : !world.shift && b.service?.standby ? b.service.lacks[0] : undefined);
+  const crewHold: Hold = missing ? `input:${missing}` : 'crew';
+  // A burning smelter reports a pace instead of batches.
+  if (b.burn && b.limiting === 'no_team' && missing) return level(0, crewHold);
   if (b.effBatchesPerDay === null) {
-    const { rate = 1, lacks = [], standby = 0 } = b.service ?? {};
-    return level(rate, standby > 0 && lacks[0] ? `input:${lacks[0]}` : 'crew');
+    return level(b.service?.rate ?? 1, crewHold);
   }
   const full = fullOutput(b, world);
   // The server gives hundredths of a batch: half of one is no loss.
   const share = full - b.effBatchesPerDay <= 0.005 + 1e-9 ? 1 : b.effBatchesPerDay / full;
   const held = b.limiting && (b.limiting.startsWith('input:') ? b.limiting as Hold : HELD[b.limiting]);
   const run = b.runPct / 100, crew = industryEfficiency(b.workforceU ?? 0);
-  return level(share, held || (run < crew ? 'rate' : 'crew'));
+  const cause = held || (run < crew ? 'rate' : 'crew');
+  return level(share, cause === 'crew' ? crewHold : cause);
 }

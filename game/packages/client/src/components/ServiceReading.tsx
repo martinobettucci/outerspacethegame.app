@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -24,7 +25,7 @@ import { useLanguage as usePanelLanguage } from '../i18n/session';
 const HULL_SIZES = ['s', 'm', 'l'] as const;
 type World = Pick<PlanetDetail, 'size' | 'buildings'> & Partial<Pick<PlanetDetail, 'ageForecast'>>;
 
-export function ServiceReading({ building, world }: { building: PlanetBuilding; world?: World }) {
+export function ServiceReading({ building, world, postedStandby }: { building: PlanetBuilding; world?: World; postedStandby?: number }) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
   const scale = useTimeBasis();
@@ -42,7 +43,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const hours = (h: number) => (h > 0 ? durationPair(h * 3_600_000, scale, lang).replace(' · ', '\n') : legends.quayOpen);
   const standing = world?.buildings.filter((b) => b.key === building.key && b.status === 'active').length ?? 1;
   // Too little to print is nobody.
-  const asleep = service.standby >= 0.05 ? service.standby : 0;
+  const asleep = postedStandby ?? (service.standby >= 0.05 ? service.standby : 0);
   // A complete team can count for a little less on its first day.
   const manned = !asleep && standing === 1 && building.workforce >= needed;
   const short = rate < 1 - 1e-9 && !manned;
@@ -69,11 +70,11 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
         <dt>{legends.servicePaceLabel}</dt>
         <dd data-low={short}>{formatMetric(lang, Math.floor(rate * 100 + 1e-6), '%', 0)}</dd>
         {/* The staff setting below gives the crew and the best one: only sleepers or a second building tell more. */}
-        {(asleep > 0 || standing > 1) && <><dt>{legends.crewPresent}</dt>
+        {((postedStandby === undefined && asleep > 0) || standing > 1) && <><dt>{legends.crewPresent}</dt>
           <dd>{formatPeople(lang, Math.floor(present * 10 + 1e-6) / 10, 1)} / {formatPeople(lang, needed)}</dd></>}
         {rows.map(([label, value]) => [<dt key={label}>{label}</dt>, <dd key={label + '='}>{value}</dd>])}
       </dl>
-      {asleep > 0 && <small>{legends.teamStandby(formatPeople(lang, Math.round(asleep * 10) / 10, 1),
+      {postedStandby === undefined && asleep > 0 && <small>{legends.teamStandby(formatPeople(lang, Math.round(asleep * 10) / 10, 1),
         service.lacks.map((lack) => !living && lack === 'water' ? legends.coolant : legends.standbyLacks[lack]).join(legends.and))}</small>}
       {manned && rate < 1 - 1e-9 && <small>{legends.teamSettling}</small>}
     </section>

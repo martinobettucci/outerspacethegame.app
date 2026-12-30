@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 | docs/DESIGN_SYSTEM_APP.md §14.158 | docs/MANUAL_PLAN.md §10.135 */
 /** The Work tab, for people only: what the adults do, where they work, and the
@@ -43,13 +44,16 @@ function Employers({ planet, lang }: Frame) {
   return <>
     <h5 className="work-heading">{words.where}</h5>
     <ul className="employers" data-testid="employers">
-      {rows.map(({ kind, by, total }) => (
+      {rows.map(({ kind, by, total, standby }) => (
         <li key={kind} data-employer={kind}>
           <span>{words.employers[kind]}</span>
           <span className="employers__track"><span className="employers__bar" style={{ '--length': total / largest } as CSSProperties}>
             {PEOPLES.filter((who) => by[who] > 0).map((who) => {
               const Icon = PEOPLE_ICONS[who];
               return <span key={who} data-people={who} title={names[who]} style={{ flexGrow: by[who] }}>
+                {who === 'forged' && standby > 0 && <span data-standby="" role="img"
+                  aria-label={words.asleep(formatPeople(lang, standby, 3))} title={words.asleep(formatPeople(lang, standby, 3))}
+                  style={{ width: Math.min(1, standby / by.forged) * 100 + '%' }} />}
                 <Icon size={14} aria-hidden /> <span className="work-hidden">{names[who]} </span><b>{formatPeople(lang, by[who], 3)}</b>
               </span>;
             })}

@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** Who works on a world, where, and who will: the figures of the Work tab. */
 import { FORECAST_DAYS, forgedParts, headcount, PEOPLES, teamMix, type People } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { censusOf } from './colonyCensus';
 import { apportion } from './resourceReading';
-import { bestCrew, EMPLOYER_OF, EMPLOYERS, handsAtWork, type Employer } from './serviceLevel';
+import { bestCrew, EMPLOYER_OF, EMPLOYERS, crewShares, type Employer } from './serviceLevel';
 
 /** Only running crews count. Waiting hands stay on site and nobody measures them. */
 export function hasBuildingShift(d: PlanetDetail['demographics']) {
@@ -36,15 +37,19 @@ export function adultParts(planet: Pick<PlanetDetail, 'demographics' | 'pyramid'
 }
 
 /** The hands of each kind of employer. The same peoples mix in every team of a world. */
-export function employers(planet: PlanetDetail): { kind: Employer | 'sites'; by: Record<People, number>; total: number }[] {
-  const hands = handsAtWork(planet), mix = teamMix(censusOf(planet), planet.peoples.forged.awakeShare ?? 1);
-  const count = (kind: Employer) => hands * planet.buildings.reduce(
+export function employers(planet: PlanetDetail): { kind: Employer | 'sites'; by: Record<People, number>; total: number; standby: number }[] {
+  const { hands, standby } = crewShares(planet), mix = teamMix(censusOf(planet), planet.peoples.forged.awakeShare ?? 1);
+  const count = (kind: Employer) => planet.buildings.reduce(
     (sum, b) => sum + (b.status === 'active' && EMPLOYER_OF[b.key] === kind ? b.workforce : 0), 0);
   // One precision for every line: a small team among large ones keeps its figure.
   const adults = planet.pyramid.actives, unit = adults < 10 ? 1000 : adults < 1000 ? 10 : 1;
   return [...EMPLOYERS.map((kind) => [kind, count(kind)] as const), ['sites', planet.demographics.onWorks ?? 0] as const]
-    .filter(([, n]) => n > 1e-9).map(([kind, n]) => ({ kind, total: n,
-      by: roundedParts({ human: n * (1 - mix.vess - mix.forged), forged: n * mix.forged, vess: n * mix.vess }, unit) }));
+    .map(([kind, posts]) => {
+      const n = kind === 'sites' ? posts : posts * hands;
+      const sleeping = kind === 'sites' ? 0 : posts * standby;
+      const by = roundedParts({ human: n * (1 - mix.vess - mix.forged), forged: n * mix.forged + sleeping, vess: n * mix.vess }, unit);
+      return { kind, total: n + sleeping, by, standby: sleeping };
+    }).filter(row => row.total > 1e-9);
 }
 
 /** The adults of each date of the forecast against the posts of today. */
