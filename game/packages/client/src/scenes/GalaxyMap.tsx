@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
@@ -2893,27 +2894,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               <Rocket size={14} aria-hidden /> {t.galaxy.openPlanet}
             </button>
           )}
-          {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && <DiplomacyCard key={selected.id} bodyId={selected.id} />}
+          {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && <DiplomacyCard key={selected.id} bodyId={selected.id}
+            failed={err => setNotice(tellChart('failed',err))} />}
           {selected.owned && !selected.awaitingFounders && <button type="button" className="chart-key"
             onClick={() => setView({kind:'combat', tab:'garrison', bodyId:selected.id})}>
             <ShieldIcon size={16} aria-hidden /> {legends.manageGarrison}
           </button>}
-          {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && (
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await api.ping(selected.id);
-                  setNotice(tellChart('line','pingSent'));
-                } catch (err) {
-                  setNotice(tellChart('failed',err));
-                }
-              }}
-              className="chart-key chart-key--hot"
->
-              <Radar size={14} aria-hidden /> {t.galaxy.ping}
-            </button>
-          )}
           {!selected.owned && selected.bodyType === 'planet' && !selected.ownerId && (
             <p
               className="gx-note" data-tone={settlementReadout(selected,lang).ok ? 'good' : 'bad'}>

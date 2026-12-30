@@ -3178,7 +3178,8 @@ filter, reset, change page, refresh and reach the market guide.
 
 Each row pairs the picture with the full name and grade, request or offer,
 amount, author, faction and one real countdown. No chart action or
-location. The author sees Withdraw, other readers see Hail. Use one market
+location. The author sees Withdraw, other readers see Hail, or the sentence of
+§14.214 while a hail to the author awaits. Use one market
 dialog for review, correction, signature and refusal. Keep a previous
 reading on a failed refresh, mark it and offer a retry. Distinguish an
 empty board from an empty filtered page. Remove expired entries without
@@ -4623,12 +4624,21 @@ The rule is that of DESIGN_GUIDE §4.4: one class a game day, at most 5 % of the
 
 <!-- @spec docs/BACKLOG.md#O1-119 | docs/MANUAL_PLAN.md §10.192 -->
 
-While a hail to a captain awaits their reply, every place that offers a hail to that captain (ship, faction, planet, announcement) shows « A hail is already awaiting their reply. » where the button was. The player never presses to read a refusal. The button comes back when the hail is answered or dismissed.
+While a hail to a captain awaits their reply, every place that offers a hail to that captain (ship, faction, planet, announcement and its review) shows « A hail is already awaiting their reply. » where the button was. The player never presses to read a refusal. The button comes back when the hail is answered or dismissed.
 
-- Right after a press, the same text replaces the button: no greyed « Hail sent » key beside a second sentence.
-- The reading that feeds each place says whether a hail awaits. Where the screen does not name the captain, it says so only for the object that was hailed: the text must not reveal that two unnamed objects have the same owner.
-- If the state changes between the reading and the press, the server still refuses and the text takes the place of the button.
-- The text is announced once to a screen reader, and the focus stays on it when it replaces the pressed button.
+- Right after a press, the same text replaces the button: no greyed « Hail sent » key, no second line, no notice.
+- Each reading says whether a hail awaits. What the screen names decides it. Where the screen does not name the captain, it says so only for the object that was hailed: the text never reveals that two unnamed objects have the same owner.
+
+| Place | What the screen names | The text stands when |
+|---|---|---|
+| Ship contact | the captain | a hail to that captain awaits |
+| Announcement, its row and its review | the author | a hail to the author awaits |
+| Planet key of the chart | the owner | a hail to that owner awaits |
+| Faction, in its charter | a banner, no captain | a hail of that faction awaits |
+
+- On a world of the founder, a hail of the faction concerns both places of the same panel. The sentence stands once, in the charter, which opens by itself, and the planet key leaves without a second sentence.
+- If the state changes between the reading and the press, the server still refuses and the text takes the place of the button. On the faction, whose captain no reading names, it stays until the panel is opened again.
+- The text takes the focus when it replaces a button that was pressed or had the focus, so a screen reader reads it once. Otherwise it is announced politely, once. Nothing is announced on arrival.
 
 ### 14.215 A small world needs no governor (O1.120)
 

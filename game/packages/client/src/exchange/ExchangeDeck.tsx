@@ -148,7 +148,7 @@ export function ExchangeDeck({ page, onPage, initialPort, initialSale }: Props) 
   const complete = (decision: Decision, answer: unknown) => {
     close();
     const { done, standing } = decision;
-    setStatus({ line: done, standing: standing && ((next) => standing(next, answer)) });
+    setStatus(done ? { line: done, standing: standing && ((next) => standing(next, answer)) } : null);
     void refresh();
     decision.after?.();
     if (decision.worldName || decision.transfer) void refreshMe();

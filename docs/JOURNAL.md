@@ -14100,3 +14100,47 @@ and left the panel; on the other industries the table froze on one column.
 alone, without the saving of Vess teams; on a world with such a team it can
 differ from the used figure of the table. « Held back: Missing: … » reads with
 two colons in both languages.
+
+## 2026-12-30 — A hail awaiting its reply takes the place of its button (O1.119)
+
+<!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 -->
+
+**Problem.** The player pressed Hail and read a refusal. The rule of one pending
+hail for each pair of captains is right and stays; only the screens change.
+
+**Places.** Five controls offer a hail: the ship contact of Defense, the faction
+in its charter, the planet key of the chart, the row of an announcement and the
+review that it opens. Nothing else sends one: Ping back answers, a faction
+invitation is not a hail, and the crew audio that the code calls `hail` is a
+voice.
+
+**Decisions.**
+
+- *One query, one helper.* The server test and the three readings share it.
+- *The reading that already feeds the card feeds the planet key.* The key stands
+  under the card of the world, so it moves into that card and reads the same
+  answer. The chart reading of every body is left alone.
+- *Named or not.* The ship, the announcement and the planet name the captain: any
+  pending hail to them counts. The faction shows a banner: only a hail of that
+  faction counts, whichever member’s world was used.
+- *One sentence on the founder’s world.* Hailing the faction there also blocks
+  the planet key. Two equal sentences on one panel were refused: the charter
+  keeps it and opens by itself. Rejected: saying it at the foot and leaving the
+  faction without key or text, which hides the answer to the press.
+- *No other confirmation.* « Hail sent » on the key, the line under it, the
+  notice of the chart and the strip of the market said the same fact a second
+  time. All four leave, with the key « Open Comms » of that strip: Comms is one
+  press away on the dock.
+- *Refused on the faction.* If the founder already has a hail of another kind
+  from this player, the reading does not say so. The press is refused as before
+  and the text stays until the panel is opened again. It is the price of not
+  naming the founder. On a world of the founder whose planet key already waits,
+  that refused press writes the sentence a second time.
+
+## 2026-12-30 — A small world needs no governor (O1.120)
+
+The head of the Governance block is one component, `GovernanceStanding`, so
+that the three sizes can be proved without the colony scene. A world without a
+seat (`max` 0) takes the sentence, not a list of sizes held by the client.
+Both notes of the small world are neutral: nothing there is missing or acting
+for someone else. No journey read the count on a small world; none changes.
