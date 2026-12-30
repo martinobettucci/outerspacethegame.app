@@ -461,6 +461,8 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   push illness down.
 - **Survival stocks are death clocks**: water out = every human and Vess dies in 3 days; no meal left for a people =
   that people dies in 10 days; oxygen out = instant for every human and Vess.
+  Hunger and thirst take the children and the seniors first, then the adults
+  (owner, 2026-12-30; O2.58, not built yet: today all ages die alike).
   The Forged never starve: without cells or coolant they go on standby — and oxygen is only
   breathed from stock on hostile climates (temperate worlds have ambient
   air).

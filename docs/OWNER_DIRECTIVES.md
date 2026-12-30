@@ -494,5 +494,11 @@ deaths and health, and new shares of trades apply at once and free of charge.
 A mixed world keeps the class of one day: its roll of trades does not say which
 people holds a post. What the Forged really lack is still announced.
 
-Open, asked to the owner with choices: who dies first, and whether the Forged
-keep their need of coolant water.
+Answers of the owner to the two questions asked with choices, the same night:
+
+- Who dies first when water or food runs out: « Young and old first
+  (Recommended) ». Children and seniors die first, then adults. The deadlines
+  stay, 3 days without water and 10 days without food. Known cost: a colony
+  saved late has few children left. (O2.58)
+- Water of the Forged: « Keep a little coolant ». The rule of today stays:
+  0.3 kg a head each day, and a Forged without it stops working.
