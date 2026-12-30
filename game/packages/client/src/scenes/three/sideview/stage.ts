@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -113,7 +114,7 @@ export const contentSignature = (plan: RoomPlan) =>
   JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes,
     plan.mine, plan.crystal,
     // A farm that has its crew keeps its hall, whatever stops it. Its lines say which of them is being changed.
-    plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop], (key, value) =>
+    plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop, plan.clinic], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
@@ -121,6 +122,9 @@ export const contentSignature = (plan: RoomPlan) =>
     || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
     // A workshop: a job that waits keeps its body on the couch, and an article its bench.
     : plan.workshop && ['amount', 'share', 'pace', 'short', 'missing', 'going', 'more'].includes(key) ? undefined
+    // A clinic: its shelves and its service move in place. Its beds and its patients say what is built.
+    : plan.clinic && ['amount', 'share', 'short'].includes(key) ? undefined
+    : plan.clinic && key === 'state' && ['missing', 'short'].includes(value as string) ? 'running'
     // Lamps are lit at dusk, once.
     : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.

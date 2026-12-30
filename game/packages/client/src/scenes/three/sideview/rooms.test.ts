@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -20,7 +21,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop } from './sampleRoom';
+import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -49,6 +50,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'mine') return sampleMine(level, 1, { recipe: level > 2 ? 'generic_mine' : 'extract:uranium', left: 1, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Three foods at once, each with its machine, and a leak its barrier.
   if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
+  // Every seat and bed taken, every shelf full, and a split pipe its barrier.
+  if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
   // A Forged on each couch, the heaviest articles on the benches, every rack full, and a split pipe its barrier.
   if (key === 'workshop') return sampleWorkshop(level, 1, { items: ['salvage_grapnel_enhanced', 'hull_patch_kit_enhanced', 'electrolysis_vat_enhanced'], patch: { condition: { hp: 50, maxHp: 100 } }, stock: { steel_l: 1e4, silicon: 1e4, fuel_cells: 1e4 } });
   // Four cells on each tray, an article on the bench, and a split pipe its barrier.

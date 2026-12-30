@@ -642,6 +642,16 @@ then sends that crew away. The film with its sound is in `workshop-room/`. Look 
 the pictures against the tables of DESIGN_SYSTEM_APP §14.211. Works, repair and a
 lack of homes are not in this visit: `workshop.test.ts` proves them.
 
+For the inside of the clinic (O1.59), use `proof/clinicRoom.sql` and
+`proof/clinicRoom.play.ts` with `TIME_SCALE=1`, one title per database. Illness and
+medicine belong to a whole world, so four worlds have one clinic each: level one at
+home with little illness, a damaged level two on Sarn with much illness, level three
+on Ilmar, and one on Tovik without any medicine. Each title visits the four, leaves
+too few people on duty at one of them, then nobody, then gives the crew back. The film with
+its sound is in `clinic-room/`. Look at the pictures against the table of
+DESIGN_SYSTEM_APP §14.212. Works and repair are not in this visit: `clinic.test.ts`
+proves them.
+
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

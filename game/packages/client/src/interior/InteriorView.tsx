@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
@@ -17,6 +18,7 @@ import {
   Wrench,
   Flame, Pickaxe, UtensilsCrossed,
   Gem, Recycle,
+  Stethoscope,
 } from 'lucide-react';
 import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -33,7 +35,7 @@ import { useLanguage } from '../i18n/session';
 import type { ColonyCraft } from '../scenes/colonyCraft';
 import type { Pin, RoomStage, StagePose } from '../scenes/three/sideview/stage';
 import { latestSky, watchSky } from '../scenes/three/sky/skyClock';
-import { roomPlan, type Desk, type HomePlace, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
+import { roomPlan, type CareRoom, type Desk, type HomePlace, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
 import { skyOf, skyStep } from './homes';
 import { loadScene } from './scene';
 import { objectName, roomLine, settleSigns, signText } from './signs';
@@ -53,12 +55,14 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   spires: Gem, beams: Gauge,
   forged: BedDouble, recycle: Recycle };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
+const careIcons: Record<CareRoom, LucideIcon> = { seats: Armchair, consult: Stethoscope, ward: BedDouble };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
     : o.kind === 'line' ? deskIcons.line
     : o.kind === 'free' ? deskIcons.add
     : o.kind === 'bench' || o.kind === 'workbench' ? deskIcons.bench
     : o.kind === 'couch' ? (o.job === 'apart' ? deskIcons.recycle : deskIcons.forged)
+    : o.kind === 'care' ? careIcons[o.place]
     : o.kind === 'place' ? placeIcons[o.place]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
     : o.kind === 'bulk' ? Cylinder
@@ -181,7 +185,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'mine' || plan.key === 'farm'
     || plan.key === 'refinery' || plan.key === 'smelter'
     || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant'
-    || plan.key === 'workshop';
+    || plan.key === 'workshop'
+    || plan.key === 'clinic';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;

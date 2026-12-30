@@ -1732,7 +1732,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and workshop, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop and clinic, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2019,7 +2019,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -4768,4 +4768,70 @@ shows at the edge of an opening or under the floor.
 
 Check the three jobs at each level, a bench with a long article, and every stop
 on 1440, 1152 and a phone held sideways, in both languages, against the tables
+above.
+
+### 14.212 · Inside the clinic (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/MANUAL_PLAN.md §10.190
+
+A calm, clean and warm hall in pearl, carbon and brass. Read it from left to right,
+as a patient walks through it.
+
+1. **The way in.** A glass entrance with its blue strips and its ice lamp, on the
+   round arrivals garden. Outside, the rescue craft waits on its pad.
+2. **The reception**, a pearl counter under the medallion with the two capsules, the
+   sign that the building wears on the colony. Four seats face the hall, in front of a
+   mint planter.
+3. **The consulting room**, between two glass screens. Doctor and patient sit face to
+   face, at the same height, under a ring of light.
+4. **The pharmacy.** One set of shelves for each of the three medicines, as full as
+   its stock.
+5. **The ward.** Beds along the hall under pearl arches with brass ribs, each with its
+   lamp, its small screen and its blanket. Three oxygen canisters with mint bands.
+
+**Levels.** One: two beds. Two: two more beds under the glass recovery dome, with its
+air column. Three: the analysis tower, a carbon drum with pearl and brass rings and a
+glass lantern where the samples turn, and the ambulance bay with its rover. Nothing
+grows, and what a level had stays.
+
+**Patients.** Humans and Vess, in the proportion of the world. A Forged is never ill.
+There are as many as the illness in the statistics makes likely, up to every place.
+The picture gives no number and no sign does. A little illness is one person with the
+doctor. Much illness fills the seats and the beds.
+
+**Dignity.** Everybody keeps their clothes, and whoever lies down has a blanket up to
+the chest. No blood, wound, needle or drip. Faces are at rest. A child sits next to an
+adult and never lies in the ward. Nobody is carried, and no death is shown.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Served | Lights on, open beds under their lamps, patients as the illness makes likely |
+| Medicine used up | The same light and calm. Empty shelves in red frames, the seats fill first |
+| Too few people on duty (a new crew that is complete closes nothing) | Closed beds from the left: bare mattress, folded blanket, lamp out |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, a bed in its wrapping and a barrier, work lamps |
+| Damage | A split air pipe behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier stands in front of the glass screen between the seats and the consulting
+room, inside the first view.
+
+**Words.** The heading gives the service of the building, the figure of its panel. One
+short sentence names a stop, and nothing repeats it.
+
+**Selecting.** The seats, the consulting room and the beds open the statistics of the
+world, which give its illness. A set of shelves opens its stock, the duty board the
+number of the crew, the plate the level. The block that holds the control unfolds
+(§14.196). Nothing is ordered by a click on the picture. The keyboard, the list and the
+screen reader have the same objects and names. Under reduced motion the picture stands
+and still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
+the floor.
+
+Check a clinic with little and with much illness, empty shelves, a closed bed and
+damage on 1440, 1152 and a phone held sideways, in both languages, against the table
 above.

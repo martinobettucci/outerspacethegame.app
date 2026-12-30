@@ -805,7 +805,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -907,6 +907,15 @@ own clocks. The workshop checks distinguish the bin from the shell. In each
 of these seven rooms, the scene test checks the sources and the corresponding
 `Room.play.ts` visit records the mix. `interiors.spec.ts` checks both formats
 in the browser. The mix needs a recorded visit and a listening pass.
+
+The clinic is the quietest room. `room/talk` is the doctor and the patient,
+`room/step` the crew, `room/lift` and `room/case` a box taken and set down, and the
+samples of level three turn on `machine/slide`, very low. A stop leaves only what
+still moves. `clinic.test.ts` ties each sound to its part, `clinicRoom.play.ts` films
+the visit. Recordings of its own that the clinic would gain: quiet air with a soft
+monitor, a glass door that slides, low voices in a waiting room, and the hum of an
+analysis drum.
+
 
 ## 14. A working place is heard (O1.90)
 
