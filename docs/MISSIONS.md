@@ -28,7 +28,7 @@ prochain ordre.** Les missions en cours finissent et sont intégrées, puis tout
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | livrée le 30/12 à 12:24, fusionnée sur la version d’ensemble, essais de service réussis aux deux vitesses, visites en file |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/supply-alarm-u/MISSION.md` | `supply-alarm` (O2.59, l’alarme d’un vivre voit la fin de ce qui le fabrique ; textes DAT §14.216, DESIGN_SYSTEM_APP §14.227, MANUAL_PLAN §10.205) ; 100 min prévues, 3 Go | lancée le 30/12 à 10:25 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/supply-alarm-u/MISSION.md` | `supply-alarm` (O2.59, l’alarme d’un vivre voit la fin de ce qui le fabrique ; textes DAT §14.216, DESIGN_SYSTEM_APP §14.227, MANUAL_PLAN §10.205) ; 100 min prévues, 3 Go | livrée le 30/12 à 13:01, en cours de fusion et d’essais |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
