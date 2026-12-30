@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-room-u/MISSION.md` | `market-room` (O1.59, intérieur du marché) ; 80 min prévues | lancée le 30/12 à 08:10, base a08e01d1 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/lab-room-u/MISSION.md` | `lab-room` (O1.59, intérieur du laboratoire) ; 80 min prévues | lancée le 30/12 à 08:10, base a08e01d1 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait Claude (gratuits fermés) | `.tmp/claude/founder-stores-u/MISSION.md` | `founder-stores` (O6.95, registre : fondateurs sans provisions) ; 50 min prévues | livrée le 30/12 à 08:35, préparations et essais en base en cours dans repo5 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/telescope-room-u/MISSION.md` | `telescope-room` (O1.59, intérieur du télescope) ; 80 min prévues | départ dès la fin de la suite client de repo4, base 04e3193f |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
