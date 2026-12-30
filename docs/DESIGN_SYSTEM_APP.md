@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -2645,7 +2646,7 @@ A free line is one key, « Add a food », with « Starts at once ». Nothing is 
 
 **What each people is eating.** The table of needs (§14.190) gives the real meals received out of the real meals needed, in red under 99.5 %. The row of each food in Resources names the people that eats it and the mass it takes.
 
-**Days of real meals.** A reserve of food is written in days everywhere, and these days are counted once, by `mealDays`: alarms of a world, gauges and rows of a crew, supplies of a settlement, warning before a launch, passengers. Where tonnes stand beside them, the words say « Real meals ». The ledger of resources keeps the tonnes of each food.
+**Days of real meals.** A reserve of food is written in days. Crew gauges and rows, settlement supplies and passengers use `mealDays` for a fixed pantry. The alarms of a world and the warning before a launch serve the same table as the harvest changes (§14.227). Where tonnes stand beside them, the words say « Real meals ». The ledger of resources keeps the tonnes of each food.
 
 **On the model.** Each food has its own crop, at both scales, in `scenes/three/crops.ts`: rows of cereals under amber lamps for staple rations, fruit bushes for preserved food, lit green vats for cultured meals. On the small model the foods share the four open terraces, which no roof covers: two terraces each for two foods, then two, one and one for three. In the inspection, the racks and the conveyors are shared between the foods in service. A line that stands still is dark and motionless, and its neighbours keep moving.
 
@@ -3543,8 +3544,9 @@ This rule wins over the chapters above.
 ### Planet stats (O1.107)
 
 **Frame.** The title is the name of the window and of the world, with no line
-above or below it. Above the tabs stand only the supplies that will run out:
-icon, name, how long is left, who suffers. One line each, soonest first. A
+above or below it. Above the tabs stand only the supplies at risk within
+the forecast. Give the icon, name, time left, first missing ingredient
+(§14.227) and who suffers. One line each, soonest first. A
 stable supply says nothing there. Its stock and flow are in Resources. The
 time left opens its exact date under the pointer. The date of the last death
 stands with those who die. Water, food, oxygen, and for the Forged fuel cells
@@ -4905,3 +4907,22 @@ In Machinery, touch the visible surface or use Parts with the keyboard. Give the
 The laboratory has a low intake hatch for lithium, two bins for sulfur or a high sleeve for phosphor. The large view opens the dosing line. Its flat packs, bottles and sealed cartridges distinguish the three medicines with the power off. The research center has a circular reading table, the clinic an open couch under a moving arch, the market a balance with one counter per slot and the commerce district a long register with graduated counting drums. Each added stage in ANIMATION §29 has its own outline. Keep the earlier stages in view. Use a worker in clothes at the controls and keep the path of every part clear. The clinic protects the dignity of its visitors, including when the player turns the model over.
 
 The Parts key shows just what is fitted. Pick a surface or choose the same part in the list. Give its name and a single sentence on its use in either language. Leave rates, stocks and the reason for a stop in their existing places. With nobody on duty the station falls silent and dark. Holding motion leaves the actual service visible. At a trading desk a point of light on the left shows fixed terms and one on the right shows a pool. A point in the middle makes no claim about the use of the slot. The balance can move as the clerk compares terms before any sale. Check the five sites from login with a mouse, keys and touch on the three screen sizes in both languages, including an upgrade and sending the crew away.
+
+### 14.227 The first good to run out (O2.59)
+
+Keep the single list of §14.190 above the tabs, soonest shortage first.
+Beside the supply and time left, a key shows the picture and name of the
+ingredient that runs out first and how soon. The exact date is available
+on the time. Keep the consequence for the people of this world (§14.218).
+Give each fact once, even when two supplies rely on the same good. An
+unthreatened supply adds nothing. The same key belongs on the warning
+about what stays at home in a course or founding review. When the table
+already gives the amount left, the warning gives only the time left.
+On the orbital panel use this list for threatened supplies. A gauge for
+a supply that holds reads at least the forecast period. A stopped site's
+crew key and the cause beside it open different places.
+
+Press the key by mouse, touch or keyboard to inspect that good on that
+world. The stock window alone offers « Where to get it » (§14.217).
+The press issues no order. Keep the focus visible, the target at least
+44 px and the whole reading legible when it wraps on a phone.

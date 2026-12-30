@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 import {
@@ -195,16 +197,14 @@ describe.each([1, 3600])('A world at ×%i', scale => {
       const { forged, next } = colonyPeoples(snap, alarms, 1000, now);
       const dates = forged.shortages!;
       expect(dates.every(s => Number.isFinite(Date.parse(s.at)))).toBe(true);
-      expect(next).toEqual(dates[0]);
+      expect(next).toEqual(dates[0] ?? null);
       return dates.map(s => s.supply);
     };
-    // These long projections fit the calendar at ×3600 only.
-    expect(await read({ water: 1, fuel_cells: 1, silicon: 80 })).toEqual(
-      scale === 1 ? ['water', 'cells'] : ['water', 'cells', 'parts']);
-    expect(await read({ water: 1, fuel_cells: 40, silicon: 1 })).toEqual(
-      scale === 1 ? ['parts', 'water'] : ['parts', 'water', 'cells']);
-    expect(await read({ water: 100, fuel_cells: 1, silicon: 0 })).toEqual(
-      scale === 1 ? ['parts', 'cells'] : ['parts', 'cells', 'water']);
+    // The same game-day window at either speed, without constructing
+    // a calendar date millions of days away.
+    expect(await read({ water: 1, fuel_cells: 1, silicon: 80 })).toEqual([]);
+    expect(await read({ water: 0.00000015, fuel_cells: 40, silicon: 1 })).toEqual(['water']);
+    expect(await read({ water: 100, fuel_cells: 1, silicon: 0 })).toEqual(['parts']);
   });
 
   it('identifies coolant alone even at a flat empty store, and the actual shortage of cells or parts', async () => {
@@ -232,9 +232,12 @@ describe.each([1, 3600])('A world at ×%i', scale => {
     expect(parts.people.next?.supply).toBe('parts');
     expect(parts.people.forged.standby).toBe(0);
     const falling = await read({ water: 3, fuel_cells: 0.05, silicon: 0.04 });
-    expect(falling.people.forged.shortages).toEqual([
-      { supply: 'parts', at: iso(1), now: false }, { supply: 'cells', at: iso(2), now: false },
-      { supply: 'water', at: iso(100), now: false },
-    ]);
+    const warnings = falling.people.forged.shortages!;
+    expect(warnings.map(w => w.supply)).toEqual(['parts', 'cells']);
+    expect(warnings[0]).toEqual({ supply: 'parts', at: iso(1), now: false });
+    // Worn chassis stop using cells and those on standby need no coolant.
+    expect(Date.parse(warnings[1]!.at)).toBeGreaterThan(Date.parse(iso(2)));
+    expect(Date.parse(warnings[1]!.at)).toBeLessThan(Date.parse(iso(3)));
+    expect(falling.forecasts.water?.dryAt).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2/§12 | docs/DAT.md §14.88 */
@@ -11,8 +12,11 @@ import { PEOPLE_NEEDS } from './crewSupplies.js';
 import { weightedHeads } from './popv2.js';
 import { emptyResidents, hasLivingResidents, rations, residentTotals, type Residents } from './residents.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
-import { afterSchool, type SchoolUse } from './school.js';
+import type { SchoolUse } from './school.js';
 import { PEOPLES } from './types.js';
+import type { ShiftInput } from './shiftRule.js';
+import type { SupplyCalendar } from './supplyCensus.js';
+import { supplyEnd, supplyOutlook, type SupplyCause } from './supplyOutlook.js';
 
 /** Stores of a founding group, in tonnes for a group of humans. The food is in
  * real meals: what is loaded weighs more when it is not their fine food. */
@@ -174,13 +178,11 @@ export function stockRunway(amount: number, ratePerDay: number): number | null {
 
 /** The home world as its own screen reads it. */
 export interface HomeReserves {
-  /** Exact census where known, separate from the passengers already aboard. */
-  residents?: Residents;
+  /** The actual unrounded posts and stores, or a sealed world. */
+  shift: ShiftInput | null;
+  supplyCalendar?: SupplyCalendar;
   stock: Readonly<Record<string, { amount: number; ratePerDay: number }>>;
-  /** The residents breathe from the stock, not from the sky. */
-  breathes: boolean;
-  /** What the residents eat a day and what each food receives (`worldTable`). */
-  table: { needs: Meals; arrivals: FoodStock; guests?: Meals; training?: SchoolUse };
+  table: { needs: Meals; training?: SchoolUse };
 }
 /** What one departure takes: the passengers of each expedition, then fuel by
  * type. A count of expeditions stands for groups of humans. */
@@ -195,44 +197,52 @@ export interface HomeShortage {
   fuelType?: string;
   /** Tonnes, or real meals for the food. */
   left: number;
-  /** Game days at the current rate, null when the stock does not fall. */
+  cause?: SupplyCause;
+  /** Game days from the review, null for a port with no fuel flow. */
   days: number | null;
 }
 
-/** The reserves that a departure leaves too low at home. It reads each line
- * that the travellers take, at the rate of the residents who stay. It informs
- * and never refuses. A load that the stock cannot give is refused elsewhere. */
-export function homeAfterLaunch({ stock, breathes, table, residents }: HomeReserves, { expeditions, fuel = {} }: LaunchDraw): HomeShortage[] {
-  const low: HomeShortage[] = [];
-  const living = !residents || hasLivingResidents(residents);
-  const amounts = Object.fromEntries(Object.entries(stock).map(([key, line]) => [key, line.amount]));
+/** One subtraction for the whole party before projecting the world. The
+ * oxygen loaded by a ship can shorten water even on a temperate world. */
+export function launchSupplies(home: HomeReserves, { expeditions, fuel = {} }: LaunchDraw) {
+  const { table, shift, supplyCalendar: calendar } = home;
+  if (!shift) return [];
+  const amounts = shift.world.stocks;
   const { lines, draw } = foundingSupplies(amounts, expeditions);
-  if (!draw) return [];
-  const taken = draw as Readonly<Record<string, number>>;
+  if (!draw || !lines.length) return [];
+  const left: ResourceBundle = { ...amounts };
+  const take = (key: ResourceId, amount: number) => {
+    const rest = (left[key] ?? 0) - amount;
+    left[key] = rest > 1e-9 ? rest : 0;
+  };
+  for (const [good, amount] of Object.entries(draw) as [ResourceId, number][]) take(good, amount);
+  for (const [type, tons] of Object.entries(fuel)) if (tons > 0) take(('fuel_' + type) as ResourceId, tons);
+  const projection = supplyOutlook({
+    shift: { ...shift, world: { ...shift.world, stocks: left } }, calendar, training: table.training,
+  });
+  const people = shift.world.residents;
+  const living = hasLivingResidents(people);
+  const warnings: HomeShortage[] = [];
   for (const { key, available } of lines) {
-    // A line with nothing to take changes nothing at home.
-    if (!(available > 0) || (key === 'oxygen' && !breathes)) continue;
-    if (!living && (key === 'food' || key === 'oxygen' || !residents.forged.actives)) continue;
-    const rest = (source: string) => {
-      const left = Math.max(0, stock[source]?.amount ?? 0) - (taken[source] ?? 0);
-      // A reserve drawn to its end reads zero, not the dust of the subtraction.
-      return left < 1e-9 ? 0 : left;
-    };
-    if (key === 'food') {
-      const meals = mealsOf(table.needs);
-      const kept: FoodStock = Object.fromEntries(FOODS.map((food) => [food, rest(food)]));
-      const days = meals > 0 ? mealDays(afterSchool(kept, table.training), table.needs, table.arrivals, table.guests) : Infinity;
-      if (days < HOME_RESERVE_WARNING_DAYS) low.push({ key, left: mealDays(kept, table.needs) * meals, days });
-      continue;
-    }
-    const source = LINE_SOURCE[key];
-    const left = rest(source);
-    const cells = key === 'cells' ? table.training : undefined;
-    const days = stockRunway(cells ? afterSchool({ fuel_cells: left }, cells).fuel_cells! : left,
-      (stock[source]?.ratePerDay ?? 0) + (cells?.cellsPerDay ?? 0));
-    if (days !== null && days < HOME_RESERVE_WARNING_DAYS)
-      low.push({ key, left, days, ...(!living && { forgedOnly: true as const }) });
+    if (!(available > 0) || (key === 'oxygen' && !shift.world.breathesOxygen)) continue;
+    if (!living && (key === 'food' || key === 'oxygen' || !people.forged.actives)) continue;
+    const end = supplyEnd(projection, key);
+    if (!end) continue;
+    const amount = key === 'food' ? mealDays(left, table.needs) * mealsOf(table.needs) : left[LINE_SOURCE[key]] ?? 0;
+    warnings.push({ key, left: amount, days: end.days, ...(!living && { forgedOnly: true as const }),
+      ...(end.cause && { cause: end.cause }) });
   }
+  return warnings;
+}
+
+export const lowReserve = ({ days }: HomeShortage) => days !== null && days < HOME_RESERVE_WARNING_DAYS;
+
+/** The reserves that a departure leaves too low at home. It informs and
+ * never refuses. A load that the stock cannot give is refused elsewhere. */
+export function homeAfterLaunch(home: HomeReserves, draw: LaunchDraw): HomeShortage[] {
+  const low = launchSupplies(home, draw).filter(lowReserve);
+  const { stock } = home;
+  const { fuel = {} } = draw;
   for (const [fuelType, taken] of Object.entries(fuel)) {
     if (taken <= 1e-9) continue;
     const line = stock['fuel_' + fuelType] ?? { amount: 0, ratePerDay: 0 };

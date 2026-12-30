@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §9/§12 | docs/BALANCE_LOG.md Round 56 | docs/DAT.md §14.98 */
 /**
  * What a tonne of each food is worth for each people, who eats what, and how
@@ -151,8 +152,8 @@ export function mealOutlook(stock: FoodStock, needs: Meals, arrivals: FoodStock 
   result.days = days;
   return result;
 }
-/** Days before one of the peoples lacks a part of its ration. Infinity when it
- * never happens. This is the only count of a reserve of food in days. */
+/** Days of meals at fixed needs and arrivals. The supply alarm follows
+ * changing harvests and residents with the same table in supplyOutlook. */
 export function mealDays(stock: FoodStock, needs: Meals, arrivals: FoodStock = {}, guests?: Meals): number {
   return mealOutlook(stock, needs, arrivals, guests).days;
 }

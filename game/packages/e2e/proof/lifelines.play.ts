@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -55,13 +57,11 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
     await page.keyboard.type(text);
   };
   await page.goto('/');
-  await button('No account? Awaken a new Sovereign').click();
-  await input(page.getByLabel('E-mail', { exact: true }), 'reed-' + Date.now() + '@atg.local');
+  // The new captain starts with a few days of meals and water (lifelines.sql).
+  await input(page.getByLabel('E-mail', { exact: true }), 'demo@atg.local');
   await key('Tab');
-  await page.keyboard.type('Starter-' + Date.now());
-  await input(page.getByLabel('Sovereign name', { exact: true }), 'Reed');
-  await expect(page.getByRole('radio', { name: 'Industrialist' })).toBeChecked();
-  await button('Awaken').click();
+  await page.keyboard.type('demo-password-1');
+  await key('Enter');
   await expect(nav).toBeVisible({ timeout: 60000 });
 
   const stats = button('Planet stats');

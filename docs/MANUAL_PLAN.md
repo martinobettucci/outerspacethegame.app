@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -1428,7 +1429,7 @@ accessory, the chart that closes up, the open file that stays, the clear key,
 
 Population chapter, both languages, and the help keys of the window.
 
-- **Above the tabs.** Only what will run out: how long is left and who suffers. No line, no shortage ahead.
+- **Above the tabs.** Show the supplies that run out within the forecast, how long is left, who suffers and the first missing ingredient (§10.205). A quiet list says nothing about later days.
 - **Residents.** How to read one line: total, boxes, arrows, births on the left and deaths on the right. The Forged on the same line, the arrow back, and what « No workshop » asks for.
 - **Forecast.** Columns, shades and conditions (§10.98).
 - **Meals and needs.** What the two figures of a cell are and what red means.
@@ -1777,3 +1778,13 @@ In the inspection chapter use the names from the Parts list. Tell the player how
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 
 On the building models page, list the same names as the Parts key by stage, including the three pairs of medicine fittings. Give the common desk and floor once. Explain how the medicine line changes its pack with the recipe, why study samples help with local costs, why the clinic can work with an empty medicine store, when the market can offer reserves and sealed bids and how the commerce district changes a daily limit. Give the meaning of the three positions of a market light. Separate equipment from evidence of a sale or a patient. Read the study discount, the auction threshold and the daily limit bonus from the shared rules. Keep the names and sentences in the language files.
+
+## 10.205 — Read the cause of a shortage (O2.59)
+
+In Planet stats explain the time left and the first ingredient to run out
+with a waterworks on a world with breathable air. Follow its water to a
+farm. Give the reach of the reading from `SUPPLY_FORECAST_DAYS` in
+`@atg/shared`. Explain how growth changes the reading, how to press the ingredient
+and where to find its sources. A current loss clock keeps its deadline.
+In the review of a launch, read the home warning after loading. Both
+languages use the shared figures and the terms already taught on the page.

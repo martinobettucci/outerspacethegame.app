@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -71,6 +72,7 @@
 
 ## [Non publié]
 
+- Le bilan et le départ signalent quand une réserve va manquer, même si sa production suffit aujourd’hui. Appuyez sur l’ingrédient qui va manquer en premier pour voir son stock et où en trouver (O2.59).
 - La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
 - Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 

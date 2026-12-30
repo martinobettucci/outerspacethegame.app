@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 | docs/MANUAL_PLAN.md §10.194 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
@@ -148,7 +149,7 @@ import { exchangeEn } from './exchangeStrings';
 import { bourseCopy } from './bourseCopy';
 import { diplomacyEn } from './diplomacyStrings';
 import { combatCopy } from './combatCopy';
-import { people } from '@atg/shared';
+import { people, SUPPLY_FORECAST_DAYS } from '@atg/shared';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Codex prose (English). Centralised here as a dedicated i18n namespace.
@@ -261,7 +262,9 @@ export const codexEn = {
       'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
     ledger: (upkeep: string) => [
       'On a narrow screen, look for Used above the amount consumed each day. Open the resource to see who takes it.',
-      'Planet stats opens on Resources. Above the tabs, one line stands for each supply that will run out: how long is left and who suffers. When nobody is lost, another supply still feeds them, or those who use it can wait. No line means that nothing is running out.',
+      `Planet stats opens on Resources. Above the tabs, each warning names the supply, the time left and who is affected. No warning means no shortage is expected in the next ${SUPPLY_FORECAST_DAYS} game days under current orders. An existing loss clock keeps its deadline.`,
+      'Even on a world with breathable air, the waterworks needs oxygen and hydrogen. If the oxygen runs out first, the pump stops. The stored water still supplies the residents and the farm. When it runs out, the harvest may stop too. A growing population can use the water sooner.',
+      'Read the time left for water, then the earlier time beside Oxygen. Press Oxygen to open its stock. Choose Where to get it to find a source. If deliveries still cover the ration when a store runs dry, no one dies.',
       'Work follows people only: what every adult does, where they work, and the adults of the coming days against your posts.',
       'Industry gives each building one row: what it takes and gives in a day, its crew, and its service level, from zero to all that its level can give. A word names what holds it back first. Select a row to open that building.',
       'In Resources, each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
@@ -532,7 +535,7 @@ A full set of shelves holds ${days} days of the medicine that all the residents 
     founding:
       'An expedition carries the first stock of its colony. When a transport leaves one of your worlds for a world that is not yours, with a colonizer and enough settlers aboard, its first stores are taken from the departure world. Humans and Vess take real meals, drinking water and oxygen. Forged in service take coolant water and fuel cells. Load the coolant before launch. Each people is given the food that suits it best first, and more tonnes of a food that suits it less. They do not use cargo space. The course review shows each amount, what stays at home and what is missing. The ship cannot leave while someone aboard has nothing to live on. Missing fuel cells do not hold the ship, because the Forged can wait on standby. The supplies are lost with the settlers. They return to the stock when the last settler lands on one of your worlds. If you abandon a world, the last people to board take them when the stock is sufficient. Review departure says so before you confirm. Load the colonizer first.',
     homeLeft:
-      'Check who stays at home. When only Forged remain, they depend on the coolant water and fuel cells left after loading. When a launch leaves too little of a supply the travellers take, or of the fuel loaded, the review names each one, with the time left at the current rates. The review of a fleet says the same. This is only a warning, and you can still launch.',
+      'Check who stays at home. If only Forged remain, they need coolant water and fuel cells. If a launch leaves too little at home, the course and fleet reviews give the time left after loading and warn about low fuel. Loading oxygen can cut the water supply even where the air is breathable. Press the ingredient that runs out first to open its stock on the departure world. You can still launch.',
     foundingGovernors: (medium: number, large: number) =>
       `A founding appoints governors for good. Crew members of Rare grade or better aboard the founding ship take the seats of the new world, highest grade first: ${medium} on a medium world, ${large} on a large one, none on a small one. The course review to an unclaimed world and the confirmation of the founding name each of them, with their effect. To leave someone out, unload that officer in port before the ship leaves.`,
     establish:

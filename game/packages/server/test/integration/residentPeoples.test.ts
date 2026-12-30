@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -17,7 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import {
   ageResidents, tradeSeats, VESS_DAYS, forgedPace, forgedParts, SCHOOL_WORK, tradeFactor, tradeTotal, usedGrams, workPerDay, AGE_KEYS, CLOCK_DAYS, COLONIZER_ITEM_KEY, headcount, mealDays, worldTable, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
-  type OtherPeoples, type Pyramid, type Residents,
+  residentNeeds, wearChassis, type OtherPeoples, type Pyramid, type Residents,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { fleet } from '../../src/services/ships.js';
@@ -369,11 +371,17 @@ describe('workshop, teams and silicon', () => {
     await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
     await settle(home, ages, mix, { ...plenty, silicon: 0.08 });
     const at = Date.now();
+    await pool.query('UPDATE bodies SET pop_as_of=$2 WHERE id=$1', [home, new Date(at)]);
     await rebase(home, at);
     const { peoples } = await planetDetail(pool, playerId, home, at);
     expect(peoples).not.toHaveProperty('silicon');
     expect(peoples.next).toMatchObject({ supply: 'parts', now: false });
-    expect((Date.parse(peoples.next!.at) - at) / DAY).toBeCloseTo(2, 4);
+    // With no workshop, fewer chassis take parts after each count.
+    const first = residentsOf(ages, mix), second = wearChassis(first, 1, 1), third = wearChassis(second, 1, 1);
+    const parts = (r: Residents) => residentNeeds(r, false, 0).parts;
+    const rest = 0.08 - parts(first) - parts(second);
+    expect(rest).toBeGreaterThan(0);
+    expect((Date.parse(peoples.next!.at) - at) / DAY).toBeCloseTo(2 + rest / parts(third), 4);
     await settle(home, ages, mix, { ...plenty, silicon: 0 });
     const dryAt = Date.now();
     await rebase(home, dryAt);
@@ -411,18 +419,27 @@ describe('workshop, teams and silicon', () => {
     const { home, playerId } = await player();
     await settle(home, ages, mix, { ...plenty });
     const at = Date.now();
+    // Isolate meal values before the next count. Beyond this day the
+    // age classes change at different rates for the two peoples.
+    await pool.query('UPDATE bodies SET pop_as_of=$2 WHERE id=$1', [home, new Date(at)]);
     const { needs: { meals } } = (await planetDetail(pool, playerId, home, at)).peoples;
     const days = async (stock: Record<string, number>) => {
       await settle(home, ages, mix, { water: 500, oxygen: 500, fuel_cells: 500, ...stock });
       return (Date.parse((await planetDetail(pool, playerId, home, at)).survivalForecasts.food!.dryAt!) - at) / DAY;
     };
     const all = meals.human + meals.vess;
-    expect(await days({ food_1: 4 * all / 0.75 })).toBeCloseTo(4, 3);
-    // Two days of cultured meals for the Vess, and staple rations for everybody.
-    expect(await days({ food_3: 2 * meals.vess, food_1: (4 * all - 2 * meals.vess) / 0.75 })).toBeCloseTo(4, 3);
+    expect(await days({ food_1: .4 * all / .75 })).toBeCloseTo(.4, 3);
+    // Cultured meals for the Vess, and staple rations for everybody.
+    expect(await days({ food_3: .2 * meals.vess, food_1: (.4 * all - .2 * meals.vess) / .75 })).toBeCloseTo(.4, 3);
     // Each people its own food, then the fine food that one leaves feeds the other.
-    expect(await days({ food_2: 6 * meals.human, food_3: 2 * meals.vess })).toBeCloseTo(
-      2 + (4 * meals.human) / (meals.human + meals.vess / 0.5), 3);
+    expect(await days({ food_2: .6 * meals.human, food_3: .2 * meals.vess })).toBeCloseTo(
+      .2 + (.4 * meals.human) / (meals.human + meals.vess / .5), 3);
+    // Over several counts, follow both diets through the census.
+    const allStaple = await days({ food_1: 4 * all / .75 });
+    expect(allStaple).toBeGreaterThan(3);
+    expect(allStaple).toBeLessThan(5);
+    expect(await days({ food_3: 2 * meals.vess, food_1: (4 * all - 2 * meals.vess) / .75 }))
+      .toBeCloseTo(allStaple, 3);
   });
 
   it('shows the table and service of a world of humans', async () => {

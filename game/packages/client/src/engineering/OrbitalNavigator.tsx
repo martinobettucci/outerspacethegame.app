@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -472,10 +473,10 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                   )}
                 </dl>
                 {hulls && !flight && <p>{legends.noStationedShip(world.name)}</p>}
-                <small>{legends.homeSuppliesCurrentRates}</small>
-                {forgedOnly ? world.peoples.next
+                <small>{legends.homeSupplies}</small>
+                {world.peoples?.next
                   ? <Shortages planet={world} lang={lang} />
-                  : <NeedsTable planet={world} lang={lang} />
+                  : forgedOnly ? <NeedsTable planet={world} lang={lang} />
                   : <Instrument kind="life" world={world} />}
               </>
             ) : (

@@ -1,15 +1,16 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §§5/10.128 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bestFed, DINERS, FOOD_VALUE, FOODS } from '@atg/shared';
+import { bestFed, DINERS, FOOD_VALUE, FOODS, mealDays } from '@atg/shared';
 import type { FarmLineReading, PlanetBuilding, PlanetDetail } from '../api';
 import { peopleLabels } from '../i18n/peopleLabels';
 import { resourceName, type Language } from '../i18n/terms';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { FarmLines, type FarmOrders } from './FarmLines';
-import { foodDays } from './FoodValue';
 import { RecipePicker } from './RecipePicker';
 
 const line = (recipe: FarmLineReading['recipe'], change: Partial<FarmLineReading> = {}): FarmLineReading =>
@@ -136,12 +137,16 @@ describe('the choice of a food', () => {
   });
 });
 
-describe('the days of food of a world', () => {
+describe('the value of a closed pantry', () => {
+  const available = (world: PlanetDetail) => {
+    const stock = Object.fromEntries(Object.entries(world.stock).map(([k, v]) => [k, v.amount]));
+    return mealDays(stock, world.table.needs);
+  };
   it('counts real meals, in the order of the table', () => {
     // 80 T of staple rations are 60 meals, 10 T of cultured meals are 5 for Humans.
-    expect(foodDays(world())).toBeCloseTo(6.5);
+    expect(available(world())).toBeCloseTo(6.5);
     // The Vess eat their fine food first, the Humans then have staple rations alone.
-    expect(foodDays(world({ table: { needs: { human: 10, vess: 5 }, arrivals: {}, guests: {} } }))).toBeLessThan(6.5);
-    expect(foodDays(world({ table: { needs: { human: 0, vess: 0 }, arrivals: {}, guests: {} } }))).toBeNull();
+    expect(available(world({ table: { needs: { human: 10, vess: 5 }, arrivals: {}, guests: {} } }))).toBeLessThan(6.5);
+    expect(available(world({ table: { needs: { human: 0, vess: 0 }, arrivals: {}, guests: {} } }))).toBe(Infinity);
   });
 });

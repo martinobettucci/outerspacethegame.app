@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** The colony passes its own readings to the stock window, which hands the
@@ -8,12 +10,12 @@ import type { ResourceId } from '@atg/shared';
 import { PlanetView } from '../scenes/PlanetView';
 import { pilot } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen, type Service } from '../testkit/liveScreen';
-import { statsWorld } from '../testkit/statsWorld';
+import { NOW, statsWorld } from '../testkit/statsWorld';
 import { building, unlocked, world } from './world.fixture';
 
-const bridge = vi.hoisted(() => ({ scale: 1, setView: vi.fn() }));
+const bridge = vi.hoisted(() => ({ scale: 1, setView: vi.fn(), stock: undefined as ResourceId | undefined }));
 vi.mock('../state.tsx', () => ({
-  useAppState: () => ({ me: { ...pilot, timeScale: bridge.scale }, view: { kind: 'planet', planetId: 'w' },
+  useAppState: () => ({ me: { ...pilot, timeScale: bridge.scale }, view: { kind: 'planet', planetId: 'w', stock: bridge.stock },
     setView: bridge.setView, refreshMe: async () => {}, groundEntries: new Map() }),
 }));
 vi.mock('../scenes/ColonyBoard', () => ({ ColonyBoard: () => null }));
@@ -26,9 +28,9 @@ const silent = vi.hoisted(() => ({ manager: {
 vi.mock('../audio/useAudio.tsx', () => ({ useAudio: () => silent }));
 
 let screen: LiveScreen | undefined;
-afterEach(async () => { await screen?.close(); screen = undefined; bridge.setView.mockClear(); });
+afterEach(async () => { await screen?.close(); screen = undefined; bridge.stock = undefined; bridge.setView.mockClear(); });
 
-function service(): Service {
+function service(alarm = false): Service {
   const town = world({
     buildings: [
       building('mine', { tileIndex: 0, recipe: 'extract:ore' }),
@@ -41,6 +43,16 @@ function service(): Service {
     tech: { ...unlocked('mine', 'smelter', 'gear_arc_furnace', 'warehouse'), governingArchetypes: ['mercantile'] },
   });
   const planet = statsWorld({ ...town, peoples: statsWorld().peoples, ledger: undefined, power: undefined });
+  if (alarm) {
+    const at = (days: number) => new Date(NOW + days * 86_400_000 / bridge.scale).toISOString();
+    planet.deposits.push({ resource: 'oxygen', initialT: 500, remainingT: 500, ratePerDay: 0, dryAt: null });
+    planet.survivalForecasts = {
+      water: { family: 'water', instantDeath: false, state: 'projected', amountT: 4, ratePerDay: .612,
+        dryAt: at(12), deathAt: at(15), cause: { resource: 'oxygen', at: at(9) } },
+      food: null, oxygen: null,
+    };
+    planet.peoples.next = { supply: 'water', now: false, at: at(12) };
+  }
   return ({ path }) => {
     if (path === '/planets/w') return { body: planet };
     if (path === '/me') return { body: { ...pilot, planets: [{ id: town.id, name: town.name }] } };
@@ -72,11 +84,36 @@ async function follow(good: ResourceId, id: string, mark?: string) {
 }
 
 describe.each([1, 3600])('stock navigation at ×%i', (scale) => {
-  const start = async () => {
+  const start = async (alarm = false) => {
     bridge.scale = scale;
-    screen = await mountScreen((lang) => <PlanetView planetId="w" lang={lang} />, service());
+    screen = await mountScreen((lang) => <PlanetView planetId="w" lang={lang} />, service(alarm));
     return screen;
   };
+
+  it('opens the ingredient from the launch review when the departure world finishes loading', async () => {
+    bridge.stock = 'oxygen';
+    const ui = await start(true);
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(bridge.setView).toHaveBeenCalledWith({ kind: 'planet', planetId: 'w' });
+    expect(ui.find('.sample-name h3').textContent).toBe('Oxygen');
+    await ui.press(ui.find('[data-stock="sources"]'));
+    expect(ui.find('[data-use="building:mine"]').textContent).toContain('Retool');
+    expect(ui.orders()).toEqual([]);
+  });
+
+  it('reaches the mine from a supply alarm and leaves all three windows without issuing an order', async () => {
+    const ui = await start(true);
+    await ui.press(ui.all('button').find(key => key.textContent.trim() === 'Planet stats')!);
+    await ui.press(ui.find('[data-supply="water"] [data-cause="oxygen"]'));
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(ui.find('.sample-name h3').textContent).toBe('Oxygen');
+    await ui.press(ui.find('[data-stock="sources"]'));
+    await ui.press(ui.find('.uses-tile[data-use="building:mine"]'));
+    await ui.wait(1200);
+    expect(ui.all('.uses-window,.sample-screen,[data-testid="survival-alarms"]')).toHaveLength(0);
+    expect(ui.focused().closest('[data-use-target="recipe"]')).not.toBeNull();
+    expect(ui.orders()).toEqual([]);
+  });
 
   it('arrives at a working mine, a converter in its smelter, and a study', async () => {
     const ui = await start();

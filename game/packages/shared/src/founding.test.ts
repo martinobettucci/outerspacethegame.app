@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
@@ -11,6 +13,7 @@ import { BUILDINGS } from './buildings.js';
 import { COLONIZER_ITEM_KEY } from './colonization.js';
 import { berthlessExit, canAcceptLanding, nextBerthUpgrade, yardExitOf } from './docks.js';
 import { HOME_RESERVE_WARNING_DAYS, foundingSupplies, homeAfterLaunch, isExpedition, stockRunway, shareFoundingSupplies, takenLines } from './founding.js';
+import { portWith } from '../test/home.js';
 import { residentsOf } from './residents.js';
 import { PEOPLE_NEEDS } from './crewSupplies.js';
 import { COLONY_MIN_SETTLERS, COLONY_SEED_STOCK } from './recipes.js';
@@ -98,7 +101,7 @@ describe('what a launch leaves at home', () => {
   /** Every line holds one day more than the margin once the load is aboard. */
   const days = HOME_RESERVE_WARNING_DAYS + 1;
   const table = { needs: { human: 1, vess: 0 }, arrivals: {} };
-  const safe = { table, stock: { food_2: line(food! + days, -1), water: line(water! + days, -1), oxygen: line(oxygen! + days, -1) }, breathes: true };
+  const safe = { food_2: food! + days, water: water! + days, oxygen: oxygen! + days };
 
   it('reads the days before a stock is empty, and none for a stock that holds', () => {
     expect(stockRunway(10, -2)).toBe(5);
@@ -108,42 +111,47 @@ describe('what a launch leaves at home', () => {
   });
 
   it('says nothing when each reserve outlasts the margin or does not fall', () => {
-    expect(homeAfterLaunch(safe, { expeditions: 1 })).toEqual([]);
-    expect(homeAfterLaunch({ ...safe, stock: { ...safe.stock, water: line(water! + 0.5, 0.2) } }, { expeditions: 1 })).toEqual([]);
+    expect(homeAfterLaunch(portWith(safe), { expeditions: 1 })).toEqual([]);
+    const rising = portWith({ ...safe, water: water! + .5, hydrogen: 100, oxygen: 100 });
+    rising.shift!.posts.push({ buildingId: 'pump', key: 'waterworks', recipe: 'water', level: 1, workforce: 35,
+      baseBatchesPerDay: 10, runPct: 12 });
+    rising.shift!.assigned = 35;
+    expect(homeAfterLaunch(rising, { expeditions: 1 })).toEqual([]);
   });
 
   it('names each reserve that the load brings under the margin, with what stays and how long', () => {
-    const short = homeAfterLaunch({ breathes: true, table: { needs: { human: 0.5, vess: 0 }, arrivals: {} }, stock: {
-      food_2: line(food! + 4, -0.5), water: line(water!, -1), oxygen: line(oxygen! + days, -1),
-    } }, { expeditions: 1 });
+    const home = portWith({ food_2: food! + 4, water: water!, oxygen: oxygen! + days },
+      residentsOf({ children: 0, actives: 500, seniors: 0 }, null));
+    const short = homeAfterLaunch(home, { expeditions: 1 });
     expect(short).toEqual([{ key: 'food', left: 4, days: 8 }, { key: 'water', left: 0, days: 0 }]);
   });
 
   it('counts a finite school bill once and keeps the ordinary reserve when a cargo leaves', () => {
     const training = { charged: { food_2: 1 }, kept: { food_2: 3 }, cellsPerDay: 0 };
-    const after = (left: number) => homeAfterLaunch({
-      breathes: false, table: { needs: { human: 1, vess: 0 }, arrivals: {}, training },
-      stock: { food_2: line(food! + left, -2), water: line(water! + days, -1), oxygen: line(oxygen! + days, -1) },
-    }, { expeditions: 1 });
+    const after = (left: number) => {
+      const home = portWith({ ...safe, food_2: food! + left }, undefined, false);
+      home.table.training = training;
+      return homeAfterLaunch(home, { expeditions: 1 });
+    };
     expect(after(15)).toEqual([]);
     expect(after(14)).toEqual([{ key: 'food', left: 14, days: 13 }]);
     expect(after(3)).toEqual([{ key: 'food', left: 3, days: 3 }]);
   });
 
   it('counts every expedition of the departure', () => {
-    const pair = { breathes: true, table, stock: { food_2: line(2 * food! + days, -1), water: line(2 * water! + 3, -1), oxygen: line(2 * oxygen! + days, -1) } };
+    const pair = portWith({ food_2: 2 * food! + days, water: 2 * water! + 3, oxygen: 2 * oxygen! + days });
     expect(homeAfterLaunch(pair, { expeditions: 1 })).toEqual([]);
     expect(homeAfterLaunch(pair, { expeditions: 2 }).map((low) => low.key)).toEqual(['water']);
   });
 
   it('leaves the air out where the residents breathe the sky', () => {
-    const thin = { ...safe.stock, oxygen: line(oxygen!, -1) };
-    expect(homeAfterLaunch({ table, stock: thin, breathes: true }, { expeditions: 1 }).map((low) => low.key)).toEqual(['oxygen']);
-    expect(homeAfterLaunch({ table, stock: thin, breathes: false }, { expeditions: 1 })).toEqual([]);
+    const thin = { ...safe, oxygen: oxygen! };
+    expect(homeAfterLaunch(portWith(thin), { expeditions: 1 }).map((low) => low.key)).toEqual(['oxygen']);
+    expect(homeAfterLaunch(portWith(thin, undefined, false), { expeditions: 1 })).toEqual([]);
   });
 
   it('warns about fuel only when this launch empties the port or shortens a falling reserve', () => {
-    const port = (amount: number, rate = 0) => ({ breathes: false, table, stock: { fuel_cold: line(amount, rate) } });
+    const port = (amount: number, rate = 0) => ({ shift: null, table, stock: { fuel_cold: line(amount, rate) } });
     const taking = (tons: number) => ({ expeditions: 0, fuel: { cold: tons } });
     expect(homeAfterLaunch(port(80), taking(80))).toEqual([{ key: 'fuel', fuelType: 'cold', left: 0, days: null }]);
     expect(homeAfterLaunch(port(80), taking(30))).toEqual([]);
@@ -152,7 +160,7 @@ describe('what a launch leaves at home', () => {
   });
 
   it('never judges a load that the stock cannot give', () => {
-    expect(homeAfterLaunch({ breathes: true, table, stock: { food_2: line(food! - 1, -1) } }, { expeditions: 1 })).toEqual([]);
+    expect(homeAfterLaunch(portWith({ food_2: food! - 1 }), { expeditions: 1 })).toEqual([]);
   });
 });
 
@@ -255,16 +263,16 @@ describe('the founding load of each people', () => {
 });
 
 describe('what a launch leaves at home, people by people', () => {
-  const line = (amount: number, ratePerDay: number) => ({ amount, ratePerDay });
-  /** A home of mixed residents: every reserve falls, and none is wide. */
-  const home = (stock: Record<string, number>) => ({ breathes: true, table: { needs: { human: 0.5, vess: 0.25 }, arrivals: {} },
-    stock: Object.fromEntries(Object.entries(stock).map(([key, amount]) => [key, line(amount, -0.5)])) });
+  // Half a tonne of human meals, a quarter tonne of Vess meals and
+  // half a tonne of cells per day. Drinking and coolant share the tank.
+  const mixed = residentsOf({ children: 0, actives: 2812.5, seniors: 0 },
+    { forged: { actives: 2000 }, vess: { actives: 312.5 } });
   const read = (stock: Record<string, number>, ...groups: ReturnType<typeof party>[]) =>
-    homeAfterLaunch(home(stock), { expeditions: groups }).map(({ key, left, days }) => [key, +left.toFixed(6), days === null ? null : +days.toFixed(6)]);
+    homeAfterLaunch(portWith(stock, mixed), { expeditions: groups }).map(({ key, left, days }) => [key, +left.toFixed(6), days === null ? null : +days.toFixed(6)]);
 
   it('reads the cells and the water of a Forged expedition, and neither food nor air', () => {
     expect(read({ food_1: 1, fuel_cells: 5, water: 40, oxygen: 1 }, party(200, 0))).toEqual([['cells', 2, 4]]);
-    expect(read({ fuel_cells: 40, water: 6 }, party(200, 0))).toEqual([['water', 2.4, 4.8]]);
+    expect(read({ fuel_cells: 40, water: 6 }, party(200, 0))).toEqual([['water', 2.4, 1.777778]]);
   });
 
   it('says that the cells are gone when the travellers take the last ones', () => {
@@ -281,13 +289,13 @@ describe('what a launch leaves at home, people by people', () => {
   it('adds up every people of a mixed departure', () => {
     // Half humans, a quarter Forged, a quarter Vess: 6 T and 2.4 T of meals, 0.75 T cells, 9.3 T water, 5 T air.
     expect(read({ food_2: 12, food_3: 5, fuel_cells: 1.75, water: 12, oxygen: 10 }, party(50, 50)))
-      .toEqual([['food', 8.4, 11.2], ['cells', 1, 2], ['water', 2.7, 5.4], ['oxygen', 5, 10]]);
+      .toEqual([['food', 8.4, 11.2], ['cells', 1, 2], ['water', 2.7, 2], ['oxygen', 5, 12.698413]]);
     // The same stock holds for humans alone: no line of cells.
     expect(read({ food_2: 40, food_3: 5, fuel_cells: 1.75, water: 40, oxygen: 40 }, party(0, 0))).toEqual([]);
   });
 
   it('says nothing of a good that the residents at home do not use', () => {
-    const idle = { breathes: true, table: { needs: { human: 0, vess: 0 }, arrivals: {} }, stock: { fuel_cells: line(3, 0), water: line(40, -0.5) } };
+    const idle = portWith({ fuel_cells: 3, water: 40 });
     expect(homeAfterLaunch(idle, { expeditions: [party(200, 0)] })).toEqual([]);
   });
 });

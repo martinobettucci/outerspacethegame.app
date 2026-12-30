@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -22,9 +23,8 @@ import type { Pyramid } from '@atg/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Orbit } from 'lucide-react';
 import { PanelBlock } from '../components/panel/PanelBlock';
-import { HABITAT, CIVIL_LINES, type HabitatProject } from '@atg/shared';
+import { GAME_DAY_SECONDS, HABITAT, CIVIL_LINES, type HabitatProject } from '@atg/shared';
 import type { PlanetDetail } from '../api';
-import { foodDays } from '../components/FoodValue';
 import { clearance } from './clearance';
 import { lifePanel } from './lifeline';
 import { drawTelegraph } from './telegraph';
@@ -80,10 +80,11 @@ type Screen =
   | { kind: 'fuel'; available: number; required: number; progress: number | null };
 
 function supply(w: PlanetDetail, key: 'food' | 'water' | 'oxygen') {
-  if (key === 'food') return foodDays(w);
   const line = w.survivalForecasts[key];
-  if (!line || line.ratePerDay >= 0) return null;
-  return Math.max(0, line.amountT / -line.ratePerDay);
+  if (!line) return null;
+  if (!line.dryAt) return 'covered' as const;
+  const scale = w.supplyCalendar?.timeScale ?? 1;
+  return Math.max(0, Date.parse(line.dryAt) - gameNow()) * scale / (GAME_DAY_SECONDS * 1000);
 }
 
 export function Instrument(input: Screen) {

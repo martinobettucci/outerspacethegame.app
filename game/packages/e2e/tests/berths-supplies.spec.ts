@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -177,8 +179,8 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   const kept = -meals.ratePerDay * (HOME_RESERVE_WARNING_DAYS - 2);
   await grant(home, { oxygen: air, food_1: load.food_1 + kept - meals.amount });
   await expect(bill.getByRole('row', { name: /Oxygen/ })).not.toContainText('missing', { timeout: 30_000 });
-  await expect(warning).toContainText('Real meals:', { timeout: 30_000 });
-  await expect(warning).toContainText(/empty in \d+ d/);
+  await expect(warning).toContainText(/Real meals · \d+ d.*left/, { timeout: 30_000 });
+  await expect(warning).not.toContainText(/Real meals: .* T/);
   await expect(warning).not.toContainText('Water');
   await expect(warning).toBeInViewport({ ratio: 1 });
   await expect(review.getByRole('button', { name: 'Launch', exact: true })).toHaveAccessibleDescription(/You can still launch/);

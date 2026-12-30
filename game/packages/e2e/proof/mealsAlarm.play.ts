@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.150 */
@@ -16,9 +18,9 @@ import { wheelTo } from './wheelTo';
 
 const words = {
   en: { planets: 'Planets', stats: 'Planet stats', left: / left$/, loss: /Humans, Vess · all lost by/,
-    chapter: 'Efficiency & employment', passage: /one line stands for each supply that will run out/ },
+    chapter: 'Efficiency & employment', passage: /Above the tabs, each warning names the supply/ },
   fr: { planets: 'Planètes', stats: 'Bilan planétaire', left: /^Reste /, loss: /Humains, Vess · tous perdus avant le/,
-    chapter: 'Salle des opérations', passage: /une ligne nomme chaque réserve qui va manquer/ },
+    chapter: 'Salle des opérations', passage: /Au-dessus des onglets, chaque alerte indique la réserve menacée/ },
 };
 
 for (const [view, use] of VIEWS) {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 */
@@ -104,6 +105,11 @@ export * from './mixedTeams.js';
 export * from './serviceCrew.js';
 export * from './production.js';
 export * from './shiftRule.js';
+export * from './populationDay.js';
+export * from './supplyRules.js';
+export * from './supplyOutlook.js';
+export type { SupplyCalendar } from './supplyCensus.js';
+export * from './staffing.js';
 export * from './flight.js';
 export * from './courseLeg.js';
 export * from './trip.js';

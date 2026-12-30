@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -66,7 +67,7 @@ const en = {
   passengerManifest: 'Passenger manifest',
   habitatName: 'Habitat name',
   newColony: 'New colony',
-  homeSuppliesCurrentRates: 'Home supplies · Current rates',
+  homeSupplies: 'Home supplies',
   impulseControl: 'Impulse control',
   engaged: 'Engaged',
   arrived: 'Arrived',
@@ -213,7 +214,7 @@ const fr: typeof en = {
   passengerManifest: 'Registre des passagers',
   habitatName: 'Nom de l’habitat',
   newColony: 'Nouvelle colonie',
-  homeSuppliesCurrentRates: 'Réserves de départ · Débits actuels',
+  homeSupplies: 'Réserves du monde de départ',
   impulseControl: 'Commande de propulsion',
   engaged: 'Enclenchée',
   arrived: 'Arrivé',

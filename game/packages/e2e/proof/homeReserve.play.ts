@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/DAT.md §14.88 (the food is counted in real meals) */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -19,13 +21,13 @@ test.use({ viewport: { width: 1440, height: 900 }, contextOptions: { reducedMoti
 type Lang = 'en' | 'fr';
 const words = {
   en: { send: 'Send ship', command: 'Command ship', flight: 'Flight', low: /^Little stays on .+ after this launch/,
-    food: /Real meals: [\d.]+ T left, empty in \d+ d/, open: 'You can still launch.',
+    food: /Real meals · \d+ d.*left/, open: 'You can still launch.',
     supplies: 'Founding supplies', goods: 'Real meals', nav: 'Fleet', desk: 'Fleets and expeditions', create: 'New fleet',
     name: 'Fleet name', save: 'Save fleet', saved: 'Fleet saved.', orbit: 'Orbit', body: 'Charted body',
     review: 'Review departure', back: 'Back', dispatch: 'Dispatch fleet', edit: 'Edit fleet', dissolve: 'Dissolve fleet',
     confirm: 'Confirm release', radio: 'English' },
   fr: { send: 'Envoyer le vaisseau', command: 'Commander le vaisseau', flight: 'Flight', low: /^Il reste peu sur .+ après ce départ/,
-    food: /Vrais repas\s: [\d,]+ T, vide dans \d+ j/, open: 'Le départ reste possible.',
+    food: /Vrais repas · Reste \d+ j/, open: 'Le départ reste possible.',
     supplies: 'Provisions de fondation', goods: 'Vrais repas', nav: 'Flotte', desk: 'Flottes et expéditions',
     create: 'Nouvelle flotte', name: 'Nom de la flotte', save: 'Enregistrer la flotte', saved: 'Flotte enregistrée.',
     orbit: 'Orbite', body: 'Astre répertorié', review: 'Vérifier le départ', back: 'Retour', dispatch: 'Envoyer la flotte',
@@ -77,7 +79,7 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     return on.getByRole('complementary', { name: 'First Passage' });
   };
   const named = async (note: Locator, key: string) => {
-    goods[key] = (await note.locator('li').allInnerTexts()).map((line) => line.split(':')[0]!.trim()).sort();
+    goods[key] = (await note.locator('li').allInnerTexts()).map((line) => line.split(/:| · /)[0]!.trim()).sort();
     console.log(key, JSON.stringify(await note.innerText()));
   };
 
@@ -189,7 +191,9 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     const book = page.getByRole('dialog', { name: 'Codex' });
     await enter(book.getByRole('searchbox'), lang === 'en' ? 'settlement' : 'navette');
     await book.getByRole('option', { name: lang === 'en' ? /Flight & settlement/ : /Tour de contrôle/ }).click();
-    const text = book.getByRole('article').getByText(lang === 'en' ? /only a warning, and you can still launch/ : /un avertissement, le départ reste possible/);
+    const text = book.getByRole('article').getByText(lang === 'en'
+      ? /open its stock on the departure world\. You can still launch/
+      : /ouvrir son stock sur le monde de départ\. Le départ reste possible/);
     await expect(text).toBeVisible();
     await reveal(page, text);
     await shot(page, `04-codex-${lang}`);

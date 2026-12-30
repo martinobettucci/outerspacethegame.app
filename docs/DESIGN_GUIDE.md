@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
@@ -451,7 +452,17 @@ covers a game day. A smaller delivery feeds people without moving the
 date, even when some of it is left at the deadline. A Crusader settles
 its ration for the day that just ended. A ration it cannot serve starts
 the clock at the beginning of that day.
-Show the projected dry dates and warn in advance, especially for oxygen.
+Warn before a reserve fails, including when its maker still keeps up.
+Follow the daily census and the goods the maker uses. On a world with
+breathable air the waterworks can still run out of oxygen. Follow the
+water into the farm too. Show the time left and the first ingredient
+whose shortage cuts that supply. Its stock gives the ways to get more.
+Planet stats warns when less than 30 game days remain
+(`SUPPLY_FORECAST_DAYS` [TUNE], the first interval on the age chart).
+This gives time to supply the maker while keeping the reading within a
+month of the current orders. Use the same reading after subtracting a
+departure's load, with the shorter warning period of §12. A forecast
+never sets or shifts a death clock.
 With no humans or Vess, only the needs of the Forged raise resident alarms (§n).
 
 #### j) Settlers by category, reputation via intel
@@ -1874,8 +1885,8 @@ computations (plunder, bonds) but are never enumerated to other players.
    travellers take that the departure world would have for less than 14 game
    days [TUNE] after the launch: food, counted in real meals, fuel cells,
    water, the air of a world that needs it, and an empty tank farm.
-   It counts at the current rates of the world, which hold what those who stay
-   consume; a good nobody at home consumes is not named. It warns and never
+   Follow the census and the makers after taking the load (§3.2-v2 i).
+   Leave out a good nobody at home consumes. The review warns and never
    forbids (BACKLOG O6.49). Counts are
    bounded by the origin cohorts, but there is no moral/workforce guard;
    departing actives reduce assigned jobs pro rata.

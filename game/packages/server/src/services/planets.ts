@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 */
@@ -166,7 +167,7 @@ import {
 import {
   populationIndicators,
   schoolReading, schoolUse,
-  survivalForecasts,
+  supplyCalendar, survivalForecasts, worldOutlook,
   type PopulationIndicators,
   type SurvivalFamily,
   type SurvivalForecast,
@@ -292,6 +293,7 @@ export interface PlanetDetail extends StorageReading {
   ageForecast: import('@atg/shared').AgeForecast;
   /** Projections serveur des stocks de survie (oxygen null en tempéré). */
   survivalForecasts: Record<SurvivalFamily, SurvivalForecast | null>;
+  supplyCalendar?: import('@atg/shared').SupplyCalendar;
   planetEfficiency: number;
   repairBlocked: boolean;
   workforceAssigned: number;
@@ -463,7 +465,6 @@ export async function planetDetail(
     const demographics = populationIndicators(snap);
     if (snap.sealedMs != null) demographics.meanEfficiency = 0;
     const school = schoolReading(snap, nowMs);
-    const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE, school);
 
     const { rows: buildingRows } = await client.query(
       `SELECT id, key, level, tile_index, status, completes_at, recipe, lines,
@@ -628,7 +629,11 @@ export async function planetDetail(
     const construction = await currentTerms(client, snap, playerId, archetypes, unlockRows.map(r => r.node_key));
     const worksOf = worksReadings(snap.works, snap.stocks, snap.sealedMs ?? nowMs);
     const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
-    const ages = readAgeForecast(snap, nowMs, config.TIME_SCALE, governancePrivileges(archetypes).illnessDecay, demographics);
+    const { illnessDecay } = governancePrivileges(archetypes);
+    const calendar = supplyCalendar(snap, nowMs, config.TIME_SCALE, illnessDecay);
+    const outlook = worldOutlook(snap, school, calendar);
+    const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE, school, outlook);
+    const ages = readAgeForecast(snap, nowMs, config.TIME_SCALE, illnessDecay, demographics);
     demographics.births = { human: ages.movements.human.born, vess: ages.movements.vess.born };
     demographics.birthsPerDay = demographics.births.human + demographics.births.vess;
     const power = powerSummary(privatePower({ ...body, artificial: snap.artificial }, snap, nowMs, config));
@@ -664,7 +669,7 @@ export async function planetDetail(
         actives: tradeSeats(snap.pyramid.actives),
         seniors: tradeSeats(snap.pyramid.seniors),
       },
-      peoples: colonyPeoples(snap, survival, cap, nowMs, school),
+      peoples: colonyPeoples(snap, survival, cap, nowMs, school, outlook),
       table: { ...worldTable(snap.rates), training: schoolUse(snap, school) },
       clockDeadlines: snap.clockDeadlines,
       popCap: cap,
@@ -672,6 +677,7 @@ export async function planetDetail(
       demographics,
       ageForecast: ages,
       survivalForecasts: survival,
+      supplyCalendar: calendar,
       // v2 : Ē staff-pondéré des bâtiments actifs (E_planet supprimé).
       planetEfficiency: demographics.meanEfficiency,
       repairBlocked: buildingRows.some((b)=>b.combat_hp!==null||b.abandoned_at!==null) && !!(await client.query(

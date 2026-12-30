@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 | docs/MANUAL_PLAN.md §10.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
@@ -11,7 +12,7 @@
  */
 import { farmLines, lineRuns } from './farmLines.js';
 import { teamMix, type TeamMix } from './mixedTeams.js';
-import { computeRates, type IndustryState, type RatesInput, type RatesResult } from './production.js';
+import { computeRates, type FlowDetail, type IndustryState, type RatesInput, type RatesResult } from './production.js';
 import { RECIPES, type RecipeId } from './recipes.js';
 import type { Residents, StandbyLack } from './residents.js';
 import { depotPostTonnes, ratesWithPosts, serviceCrews, siteRate, type ServiceCrews, type ServicePost, type ServiceRates } from './serviceCrew.js';
@@ -59,7 +60,7 @@ export interface ShiftResult {
   lacks: StandbyLack[];
 }
 
-export function settleShift(input: ShiftInput): ShiftResult {
+export function settleShift(input: ShiftInput, detail: FlowDetail = 'ledger'): ShiftResult {
   const { residents, population } = input.world;
   const { actives, assigned, attending, posts } = input;
   const depotTonnes = input.depotBonusT + depotPostTonnes(input.services);
@@ -94,7 +95,7 @@ export function settleShift(input: ShiftInput): ShiftResult {
   // shifts are not rewritten. Fewer hands can mean fewer cells: repeat until
   // the number of chassis in service stops falling.
   const ableAt = (awake: number) => actives - residents.forged.actives * (1 - awake);
-  let live = computeRates(rateInput);
+  let live = computeRates(rateInput, detail);
   let workforce = actives, hands = present, awake = 1, maintained = 1;
   let lacks = live.forgedLacks;
   for (let i = 0; i < 12; i++) {
@@ -109,7 +110,7 @@ export function settleShift(input: ShiftInput): ShiftResult {
       storageCapT: crewed.storageCapT, repairSteelNeeds: crewed.repairSteelNeeds,
       repairSteelVisitors: crewed.repairSteelVisitors,
       industries: posts.map((b) => ({ ...b, workforce: b.workforce * hands })) };
-    live = computeRates(rateInput);
+    live = computeRates(rateInput, detail);
     if (live.forgedLacks.length) lacks = live.forgedLacks;
   }
   return { rates: live, rateInput, crewed, workforce, hands, awake, maintained, lacks };

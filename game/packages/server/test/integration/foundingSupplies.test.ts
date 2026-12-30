@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @verifies docs/BACKLOG.md#O2-57 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/DAT.md §14.88 */
@@ -12,6 +14,7 @@ import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { COLONIZER_ITEM_KEY, COLONY_SEED_STOCK, CRUSADER, FOOD_VALUE } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
+import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { config } from '../../src/config.js';
 import { colonizeShip, transferSettlers } from '../../src/services/colonization.js';
 import { destroyShip } from '../../src/services/combatDamage.js';
@@ -314,8 +317,13 @@ describe('a fleet that carries an expedition', () => {
     // They take 9.6 T of cultured meals and leave 1.4 T to those who stay.
     const low = plan.home?.low.find((line) => line.key === 'food');
     expect(low?.left).toBeCloseTo(1.4, 2);
-    expect(low?.days).toBeCloseTo(1.4 / eaten, 2);
+    // The following censuses change the number of diners. The review
+    // must agree with the first reading after the actual debit.
+    expect(low?.days).toBeGreaterThan(1.4 / eaten);
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
+    const after = await planetDetail(pool, owner, home, s.now);
+    const days = (Date.parse(after.survivalForecasts.food!.dryAt!) - s.now) / gameDaysToRealMs(1, config.TIME_SCALE);
+    expect(low?.days).toBeCloseTo(days, 3);
     expect((await read(vess))!.founding_supplies.food_3).toBeCloseTo(9.6, 9);
   });
 });

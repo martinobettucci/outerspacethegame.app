@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -17,6 +19,7 @@ import {
   registerSovereign,
   shot,
 } from './lib.js';
+import { shortWater } from './shortWater.js';
 
 const runId = Date.now().toString(36);
 
@@ -39,6 +42,7 @@ test('clinique + bilan : habitants, santé, emploi, flux nets et réserves qui v
     'Civic',
   );
 
+  await shortWater(page, planetId);
   // Trésorerie d'instrumentation uniquement : toutes les mutations de
   // gameplay passent ensuite par les vraies commandes unlock/build.
   for (const [resource, tons] of [
@@ -95,7 +99,8 @@ test('clinique + bilan : habitants, santé, emploi, flux nets et réserves qui v
   await expect(health.locator('dl > div').filter({ hasText: /^Clinic/ })).toContainText(/−\d+%|no reduction/);
   // One line for each supply that will run out: how long is left and who suffers.
   const alarms = stats.getByTestId('survival-alarms').locator('li');
-  await expect(alarms).not.toHaveCount(0);
+  await expect(alarms).toHaveCount(1);
+  await expect(alarms).toHaveAttribute('data-supply', 'water');
   await expect(alarms.first()).toContainText(/ left|None left/);
   await shot(page, 'pop-bc-clinic-stats-alarms');
   await stats.getByRole('tab', { name: 'Work' }).click();

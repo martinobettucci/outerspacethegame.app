@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // lifePanel.ts: `t` is in seconds. The caller owns the frame loop and DPR transform.
+import { SUPPLY_FORECAST_DAYS } from '@atg/shared';
 import { drawnFigure, engravings } from '../i18n/engravings';
 import type { Language } from '../i18n/terms';
-export type Days = number | null;
+export type Days = number | null | 'covered';
 type Level = 'ok' | 'low' | 'crit' | 'fault';
 export interface Readout {
   readonly text: string;
@@ -17,7 +19,7 @@ const TAU = Math.PI * 2,
   BASE_W = 312,
   BASE_H = 108,
   MAX_DIM = 4096;
-const FULL_DAYS = 30,
+const FULL_DAYS = SUPPLY_FORECAST_DAYS,
   SEGMENTS = 10,
   LOOP_S = 60;
 const TOP = 22,
@@ -31,8 +33,9 @@ const LAMP: Readonly<Record<Level, { readonly rgb: string }>> = {
   fault: { rgb: '255,90,80' },
 };
 
-/** null = unlimited. Any other non-finite value is a sensor fault, never infinity. Truncates, never rounds up. */
+/** A covered supply holds to the end of the forecast. Null means no need. Any other non-finite value is a sensor fault, never infinity. Truncates, never rounds up. */
 export function readout(d: Days): Readout {
+  if (d === 'covered') return { text: '≥' + FULL_DAYS, days: FULL_DAYS, level: 'ok' };
   if (d === null) return { text: '∞', days: FULL_DAYS, level: 'ok' };
   if (!Number.isFinite(d)) return { text: '--', days: 0, level: 'fault' };
   const v = Math.max(0, d);

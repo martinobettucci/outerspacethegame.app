@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-27 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -8,6 +9,8 @@ import {
   canSettleWithHull, COLONY_MIN_SETTLERS, emptyResidents, foundingSupplies, GAME_DAY_SECONDS, hasLivingResidents, isExpedition,
   type HomeReserves, type HomeShortage, type Residents,
 } from '@atg/shared';
+import { useAppState } from '../state';
+import { SupplyCauseKey, type CauseProps } from './SupplyCause';
 import type { PlanetDetail, ShipView } from '../api';
 import { durationPair, useTimeBasis } from '../hooks/durations';
 import { berthLabels } from '../i18n/berthLabels';
@@ -18,7 +21,6 @@ import { statsLabels } from '../i18n/statsLabels';
 import { useLanguage } from '../i18n/session';
 import { resourceName } from '../i18n/terms';
 import { foodsIn } from '../watch/crewReserves';
-import { censusOf } from './colonyCensus';
 import './foundingSupplies.css';
 
 export type Pantry = Readonly<Record<string, number>>;
@@ -30,8 +32,7 @@ export function pantryOf(stock: PlanetDetail['stock']): Pantry {
 
 /** The reserves of the departure world, read like its own screen. */
 export function reservesOf(planet: PlanetDetail): HomeReserves {
-  return { residents: planet.peoples?.counts && censusOf(planet),
-    stock: planet.stock, breathes: planet.survivalForecasts.oxygen !== null, table: planet.table };
+  return { shift: planet.shift ?? null, supplyCalendar: planet.supplyCalendar, stock: planet.stock, table: planet.table };
 }
 
 /** Expeditions of this departure that still have to load their supplies. */
@@ -131,10 +132,17 @@ export function LastSupplies({ stock, category, size, items, settlers, group = e
   );
 }
 
+function DepartureCause({ planetId, ...props }: CauseProps & { planetId: string }) {
+  const { setView } = useAppState();
+  return <SupplyCauseKey {...props} inspect={stock => setView({ kind: 'planet', planetId, stock })} />;
+}
+
 /** Said beside the launch key when the departure leaves too little at home.
  * It informs: the order stays open.
  * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
-export function HomeWarning({ world, low, id }: { world: string; low: readonly HomeShortage[]; id?: string }) {
+export function HomeWarning({ world, low, id, planetId, amountsShown }: {
+  world: string; low: readonly HomeShortage[]; id?: string; planetId?: string; amountsShown?: boolean;
+}) {
   const lang = useLanguage(), words = berthLabels[lang], basis = useTimeBasis();
   if (!low.length) return null;
   return (
@@ -143,15 +151,21 @@ export function HomeWarning({ world, low, id }: { world: string; low: readonly H
       <div>
         <strong>{words.homeLow(world)}</strong>
         <ul>
-          {low.map(({ key, fuelType, left, days, forgedOnly }) => {
+          {low.map(({ key, fuelType, left, days, forgedOnly, cause }, index) => {
             const good = forgedOnly && key === 'water' ? needsLabels[lang].coolant : key === 'fuel' ? words.homeFuel(tankLabel(lang, fuelType ?? '')) : words.goods[key];
             // Rounded down: the warning never promises more than there is.
             const shown = Math.floor(left * 10 + 1e-6) / 10;
             const amount = shown.toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + (key === 'fuel' ? ' u' : ' T');
+            const time = days && durationPair(days * GAME_DAY_SECONDS * 1000, basis, lang);
             return (
               <li key={key + (fuelType ?? '')}>
-                {shown <= 0 || days === null ? words.homeEmpty(good)
-                  : words.homeRunway(good, amount, durationPair(days * GAME_DAY_SECONDS * 1000, basis, lang))}
+                {!time ? words.homeEmpty(good)
+                  : (amountsShown && key !== 'fuel') || shown <= 0 ? good + ' · ' + statsLabels[lang].left(time)
+                  : words.homeRunway(good, amount, time)}
+                {cause && planetId && <DepartureCause resource={cause.resource} lang={lang} planetId={planetId}
+                  interval={cause.days > 0 ? durationPair(cause.days * GAME_DAY_SECONDS * 1000, basis, lang) : null}
+                  dated={(cause.days > 0 && cause.days === days) || low.some(l => l.key === cause.resource && l.days === cause.days)}
+                  compact={low.slice(0, index).some(l => l.cause?.resource === cause.resource && l.cause.days === cause.days)} />}
                 {forgedOnly && (key === 'water' || key === 'cells') && <> · {statsLabels[lang].forged[key]}</>}
               </li>
             );

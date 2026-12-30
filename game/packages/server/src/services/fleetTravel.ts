@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -386,7 +387,7 @@ async function homeReading(
   if (!world || (!expeditions.length && !Object.keys(fuel).length)) return undefined;
   const { rows: [body] } = await c.query('SELECT name FROM bodies WHERE id=$1 AND owner_id=$2', [world, player]);
   const low = body ? await lowAtHome(c, world, { expeditions, fuel }, when) : [];
-  return low.length ? { name: body.name, low } : undefined;
+  return low.length ? { id: world, name: body.name, low } : undefined;
 }
 
 export async function reviewFlight(

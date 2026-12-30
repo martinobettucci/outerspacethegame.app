@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 import { readFile } from 'node:fs/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type pg from 'pg';
-import { BUILDINGS, draftShift, settleShift } from '@atg/shared';
+import { BUILDINGS, CLOCK_DAYS, draftShift, settleShift } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { settleIndustrialShifts } from '../../src/db/migrate.js';
 import { transferSettlers } from '../../src/services/colonization.js';
@@ -149,12 +151,22 @@ describe.each([1, 3600])('The last worker at ×%i', speed => {
     for (const kind of ['water', 'food'] as const) {
       const alarm = stopped.survivalForecasts[kind]!;
       expect(alarm.state).toBe('projected');
-      expect(Date.parse(alarm.dryAt!)).toBe(now + gameDaysToRealMs(10, speed));
-      expect(Date.parse(alarm.deathAt!)).toBeGreaterThan(Date.parse(alarm.dryAt!));
+      const day = gameDaysToRealMs(1, speed);
+      const dry = Date.parse(alarm.dryAt!);
+      // The first retirement changes the rate even with both sites idle.
+      expect((dry - now) / day).toBeGreaterThan(10);
+      expect((dry - now) / day).toBeLessThan(12);
+      expect(Date.parse(alarm.deathAt!) - dry).toBe(CLOCK_DAYS[kind] * day);
+      expect(alarm.cause).toBeUndefined();
     }
     expect(stopped.buildings.find(b => b.id === farm)?.lines?.[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
     await apply(pump, 175, now);
     await apply(farm, 175, now);
+    // Filling the posts restarts the pump but hydrogen only supplies 50 T
+    // of water. The crop can take all of it. Refill before clearing the alarm.
+    expect((await view()).survivalForecasts.water?.cause?.resource).toBe('hydrogen');
+    await site.stock(home, 'hydrogen', 300);
+    await settle();
     expect((await view()).survivalForecasts).toMatchObject({ food: { state: 'stable' }, water: { state: 'stable' } });
     expect((await site.row('SELECT uncrewed_industries FROM bodies WHERE id=$1', [home]))!.uncrewed_industries).toEqual([]);
   });

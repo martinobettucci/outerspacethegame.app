@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 import { describe, expect, it } from 'vitest';
 import { settleDay, starterWorld, DAY_MS } from './balance/starterWorld.js';
+import { portWith } from '../test/home.js';
 import { foundingSupplies, homeAfterLaunch } from './founding.js';
 import { habitatManifest } from './orbitals.js';
 import { clockDeaths, CLOCK_DAYS, type Pyramid } from './popv2.js';
@@ -184,14 +187,13 @@ describe('First supplies', () => {
   });
 
   it('warns only about coolant at a Forged home even when human travellers take the last air and food', () => {
-    const line = (amount: number) => ({ amount, ratePerDay: -1 });
-    const home = { residents: chassis(), breathes: true, table: { needs: { human: 0, vess: 0 }, arrivals: {} },
-      stock: { food_2: line(12), oxygen: line(8), water: line(12) } };
-    expect(homeAfterLaunch(home, { expeditions: 1 })).toEqual([{ key: 'water', left: 0, days: 0, forgedOnly: true }]);
-    expect(homeAfterLaunch({ ...home, residents: emptyResidents() }, { expeditions: 1 })).toEqual([]);
+    const stores = { food_2: 12, oxygen: 8, water: 12 };
+    expect(homeAfterLaunch(portWith(stores, chassis()), { expeditions: 1 }))
+      .toEqual([{ key: 'water', left: 0, days: 0, forgedOnly: true }]);
+    expect(homeAfterLaunch(portWith(stores, emptyResidents()), { expeditions: 1 })).toEqual([]);
     const launch = { expeditions: [chassis()] };
-    const stock = { fuel_cells: line(0.5), water: line(100) };
-    expect(homeAfterLaunch({ ...home, stock }, launch)).toEqual([{ key: 'cells', left: 0, days: 0, forgedOnly: true }]);
-    expect(homeAfterLaunch({ ...home, stock, residents: company() }, launch)).toEqual([{ key: 'cells', left: 0, days: 0 }]);
+    const stock = { fuel_cells: 0.5, water: 100 };
+    expect(homeAfterLaunch(portWith(stock, chassis()), launch)).toEqual([{ key: 'cells', left: 0, days: 0, forgedOnly: true }]);
+    expect(homeAfterLaunch(portWith(stock, company()), launch)).toEqual([{ key: 'cells', left: 0, days: 0 }]);
   });
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
@@ -163,6 +164,8 @@ export interface ProductionSnapshot {
   colonizedAtMs: number | null;
   illness: number;
   popAsOfMs: number | null;
+  /** Rounding credit for the next apportionment of crews. */
+  workforceRemainder?: number;
   storageCapT: number;
   /** Only the owner may see the identities. */
   holders: Record<string, BuildingHolder>;
@@ -289,7 +292,7 @@ export async function loadProductionSnapshot(
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, seed, size, quality, climate, tiles, population, awaiting_founders,
             pop_children, pop_seniors, peoples, trades, illness, pop_as_of, clock_deadlines,
-            demo_counters, unemp_over_days, colonized_at, config, chassis_order, chassis_recycle, service_rates
+            demo_counters, unemp_over_days, colonized_at, config, chassis_order, chassis_recycle, service_rates, workforce_remainder
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
   );
@@ -711,6 +714,7 @@ export async function loadProductionSnapshot(
     unempOverDays: Number(body.unemp_over_days ?? 0),
     colonizedAtMs: body.colonized_at ? toMs(body.colonized_at) : null,
     illness: body.illness ?? 0,
+    workforceRemainder: Number(body.workforce_remainder ?? 0),
     popAsOfMs: body.pop_as_of ? toMs(body.pop_as_of) : null,
     storageCapT: crewed.storageCapT,
     holders,

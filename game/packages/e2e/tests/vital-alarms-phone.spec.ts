@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -8,6 +10,7 @@
  */
 import { devices, expect, test } from '@playwright/test';
 import { registerSovereign, shot } from './lib.js';
+import { shortWater } from './shortWater.js';
 
 const runId = Date.now().toString(36);
 const VIEWS = (['Pixel 7', 'Pixel 7 landscape'] as const).map((name) => {
@@ -21,7 +24,8 @@ for (const [view, use] of VIEWS) {
     test(`each shortage says how long is left and who suffers, phone ${view}`, async ({ page }) => {
       test.setTimeout(240_000);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await registerSovereign(page, `e2e-alarm-${view}-${runId}@test.local`, 'Short Screen');
+      const planetId = await registerSovereign(page, `e2e-alarm-${view}-${runId}@test.local`, 'Short Screen');
+      await shortWater(page, planetId);
 
       for (const lang of ['en', 'fr'] as const) {
         const fr = lang === 'fr';
@@ -37,7 +41,8 @@ for (const [view, use] of VIEWS) {
         await page.getByRole('button', { name, exact: true }).click({ timeout: 90_000 });
         const ledger = page.getByRole('dialog', { name });
         const alarms = ledger.getByTestId('survival-alarms').locator('li');
-        await expect(alarms).not.toHaveCount(0);
+        await expect(alarms).toHaveCount(1);
+        await expect(alarms).toHaveAttribute('data-supply', 'water');
 
         for (const alarm of await alarms.all()) {
           const time = alarm.locator('.shortages__time');

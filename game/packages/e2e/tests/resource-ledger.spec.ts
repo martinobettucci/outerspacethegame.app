@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -12,6 +14,7 @@
 import { expect, test } from '@playwright/test';
 import type { ResourceLedger } from '@atg/shared';
 import { boardHelpers, registerSovereign, revealCard, shot } from './lib.js';
+import { shortWater } from './shortWater.js';
 
 const runId = Date.now().toString(36);
 interface Detail { stock: Record<string, { amount: number; ratePerDay: number }>; ledger: ResourceLedger; buildings: { key: string; status: string }[] }
@@ -19,6 +22,7 @@ interface Detail { stock: Record<string, { amount: number; ratePerDay: number }>
 test('the resources of a colony, their sources and their uses', async ({ page, browser }) => {
   test.setTimeout(240_000);
   const planetId = await registerSovereign(page, `e2e-ledger-${runId}@test.local`, 'Open Books');
+  await shortWater(page, planetId);
   const read = async () => (await page.request.get(`/api/planets/${planetId}`)).json() as Promise<Detail>;
   await page.getByRole('navigation', { name: 'Main' }).getByRole('group', { name: 'Planets', exact: true })
     .getByRole('button').first().click();
@@ -46,7 +50,7 @@ test('the resources of a colony, their sources and their uses', async ({ page, b
   const tabs = stats.getByRole('tab'), rows = stats.locator('.ledger-row');
   await expect(tabs).toHaveText([/Population/, /Work/, /Industry/, /Resources/]);
   await expect(rows.first()).toBeInViewport({ ratio: 0.99 });
-  await expect(stats.getByTestId('survival-alarms')).toBeInViewport();
+  await expect(stats.getByTestId('survival-alarms').locator('[data-supply="water"]')).toBeInViewport();
   await shot(page, 'ledger-01-resources');
 
   // A row opens by keyboard on its sources and its uses.

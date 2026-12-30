@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
@@ -369,6 +370,8 @@ export interface AmmSlotRaw {
   whitelist: string[];
 }
 
+export interface SupplyDate { resource: import('@atg/shared').ResourceId; at: string }
+
 export interface PlanetDetail extends StorageReading {
   /** Available only with the full owner detail. */
   power?: import('@atg/shared').PowerSummary;
@@ -408,11 +411,11 @@ export interface PlanetDetail extends StorageReading {
     counts: Residents;
     boardable: Residents;
     forged: { awake: number; standby: number; awakeShare?: number; maintained: number;
-      shortages?: { supply: 'water' | 'cells' | 'parts'; at: string; now: boolean }[] };
+      shortages?: { supply: 'water' | 'cells' | 'parts'; at: string; now: boolean; cause?: SupplyDate }[] };
     /** What each people eats: real meals a day, and the tonnes of each food. */
     table: { served: Meals; eaten: Plates };
     needs: ResidentNeeds;
-    next: { supply: 'water' | 'food' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
+    next: { supply: 'water' | 'food' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean; cause?: SupplyDate } | null;
     trades?: import('@atg/shared').Trades;
     school?: import('@atg/shared').SchoolReading;
     workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew;
@@ -446,6 +449,7 @@ export interface PlanetDetail extends StorageReading {
     growthModulator: number;
     birthsPerDay: number;
   };
+  supplyCalendar?: import('@atg/shared').SupplyCalendar;
   survivalForecasts: Record<
     'water' | 'food' | 'oxygen',
     {
@@ -456,6 +460,8 @@ export interface PlanetDetail extends StorageReading {
       deathAt: string | null;
       state: 'stable' | 'projected' | 'countdown';
       instantDeath: boolean;
+      cause?: SupplyDate;
+      hungry?: readonly People[];
     } | null
   >;
   planetEfficiency: number;
