@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/GAME_BIBLE.md §4 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -181,15 +182,16 @@ function face(o: Outfit, f: Features) {
 
 /** Trades wear their own clothes, as in the portraits of each people. */
 export interface Outfit { people: People; suit: number; vest: number; trousers: number; hat: number | null; skin: number; hair: number; /** Which of the four painted faces. */ look: number; dress?: Dress; age?: Age }
-/** Clothes of a trade with its harness, clothes of the home, or those with an apron and a cap over them. */
-export type Dress = 'trade' | 'home' | 'apron';
+/** Clothes of a trade with its harness, clothes of the home, or those with an apron and a cap over them.
+ * `frame`: the bare chassis of a Forged at rest, before its shell. */
+export type Dress = 'trade' | 'home' | 'apron' | 'frame';
 export type Age = 'children' | 'actives' | 'seniors';
 /** Who somebody is, when the room says so itself. */
 export interface Role { people: People; age: Age; dress: Dress; /** Picks the face and the clothes. */ seed: number }
 const boot = 0x1b1a1a, strap = 0x24262a, band = 0xd9dccf;
 function body(o: Outfit) {
   const parts: T.BufferGeometry[] = [];
-  const slim = o.people === 'vess' ? 0.88 : o.people === 'forged' ? 1.06 : 1, home = !!o.dress && o.dress !== 'trade';
+  const slim = o.people === 'vess' ? 0.88 : o.people === 'forged' ? 1.06 : 1, home = !!o.dress && o.dress !== 'trade', sole = o.dress === 'frame' ? 0x33383d : shoe;
   const glove = o.people === 'forged' ? 0x3a3f45 : home ? o.skin : 0x4b3a2a;
   /** At home: a shirt under an open jacket, or an apron over it. No belt, no harness. */
   const dressed: Tint = (x, y, z) => {
@@ -236,12 +238,12 @@ function body(o: Outfit) {
       { c: [x * 0.1, 0.38, -0.012], r: [calf + 0.002, 0.079], w: [sh, sh, 0] }, { c: [x * 0.1, 0.455, 0], r: [0.067, 0.074], w: [sh, th, 0.2] }, { c: [x * 0.1, 0.5, 0.006], r: [0.068, 0.077], w: [sh, th, 0.5] },
       { c: [x * 0.1, 0.55, 0.004], r: [0.073, 0.08], w: [sh, th, 0.85] }, { c: [x * 0.097, 0.7, 0], r: [0.082, 0.093], w: [th, th, 0] }, { c: [x * 0.092, 0.83, -0.004], r: [0.088, 0.104], w: [th, th, 0] },
       { c: [x * 0.086, 0.91, -0.006], r: [0.083, 0.11], w: [th, 0, 0.45] }, { c: [x * 0.07, 0.97, -0.006], r: [0.05, 0.08], w: [0, 0, 0] },
-    ], (_x, y, z) => (y < (home ? 0.2 : 0.275) ? (home ? shoe : boot) : !home && y > 0.44 && y < 0.56 && z > 0.03 ? strap : o.trousers), 14, 2.2));
+    ], (_x, y, z) => (y < (home ? 0.2 : 0.275) ? (home ? sole : boot) : !home && y > 0.44 && y < 0.56 && z > 0.03 ? strap : o.trousers), 14, 2.2));
     parts.push(loft([
       { c: [x * 0.102, 0.05, -0.085], r: [0.02, 0.03], w: [ft, ft, 0], flat: true }, { c: [x * 0.102, 0.062, -0.075], r: [0.042, 0.06], w: [ft, ft, 0], flat: true },
       { c: [x * 0.102, 0.066, 0.01], r: [0.048, 0.066], w: [ft, ft, 0], flat: true }, { c: [x * 0.106, 0.05, 0.1], r: [0.053, 0.05], w: [ft, ft, 0], flat: true },
       { c: [x * 0.106, 0.036, 0.165], r: [0.046, 0.036], w: [ft, ft, 0], flat: true }, { c: [x * 0.104, 0.028, 0.188], r: [0.018, 0.016], w: [ft, ft, 0], flat: true },
-    ], () => (home ? shoe : boot), 12, 3));
+    ], () => (home ? sole : boot), 12, 3));
     // Pouches on the belt and the thigh.
     if (!home) parts.push(solid(new T.BoxGeometry(0.05, 0.1, 0.1), 0, strap, [x * 0.19 * s, 0.945, 0.015]));
   }
@@ -327,6 +329,7 @@ export const outfit = (who: People, i: number, role?: Role): Outfit => {
   const p = people[who], pick = <X>(a: X[], k: number) => a[k % a.length]!;
   if (role && role.dress !== 'trade') {
     const look = pick(role.age === 'seniors' ? OLD : YOUNG, i), [suit, vest, trousers] = pick(wear[who], i + (i >> 2)), old = role.age === 'seniors' && who === 'human';
+    if (role.dress === 'frame') return { people: who, suit: 0x4a5057, vest: 0x5a6168, trousers: 0x454b52, hat: null, skin: pick(p.skins, look), hair: pick(p.hairs, look), look, dress: 'frame', age: role.age };
     return { people: who, suit: role.dress === 'apron' ? 0x5c7480 : suit, vest: role.dress === 'apron' ? 0xeee6d2 : vest, trousers, hat: null, skin: pick(p.skins, look), hair: old ? pick(GREY, i) : pick(p.hairs, look), look, dress: role.dress, age: role.age };
   }
   const [suit, vest, trousers] = pick(p.suits, i);

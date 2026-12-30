@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -96,6 +97,8 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   add: '[data-use-target="line-add"]',
   column: '[data-room-desk=recipe]',
   bench: '[data-use-target^="make:"]',
+  forged: '[data-room-desk=forged]',
+  recycle: '[data-room-desk=recycle]',
 };
 /** Unfolds the block that holds these controls, brings it under the eyes and
  * gives the keyboard to its first control. `item` tells one line of a farm, or one accessory, from the others. */

@@ -1677,3 +1677,16 @@ dark extractor means and which object opens which control.
 The number of arms comes from the highest level of `@atg/shared`. The passage
 names no crystal and does not say how many there are: a reader may have met one.
 It gives no tonnage and never says that another world holds something else.
+
+## 10.189 — Inside the workshop (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211
+
+The chapter of the buildings says, in one passage, what the inside of a workshop
+shows: the couches of the Forged bay and how to tell a body being assembled,
+overhauled or taken apart, the sorted bins, the benches with the article under
+way, what a dark place means and which object opens which control.
+
+The number of couches, the level that opens the benches and the days that a full
+stock holds are read from `@atg/shared`. The passage lists no article and no level that the reader has not
+met, and gives no share of what comes back: the panel says it.

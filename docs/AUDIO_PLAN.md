@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -916,6 +916,16 @@ their sound: at work, with an article on the bench, paused, without silicon, bei
 fitted and with nobody. `refinery.test.ts` ties each sound to the part that moves.
 Recordings of its own that the refinery would gain: a bath that bubbles, liquor
 that rises in glass, a cell being filled and a lid being sealed.
+
+In the workshop the arm of a couch is `machine/slide` along the body and
+`machine/cable` up and down, and the hood is `machine/slide` too, on its rails. A piece is taken with
+`room/coupling` and laid with `room/rest`. The tip over an article is
+`machine/arc`, the crane `room/crane` and `room/hoist`, and its plate lands with
+`room/hook`. Only what moves is heard, and nothing on the couches cuts, drills or
+strikes. `workshop.test.ts` ties each sound to its part, `workshopRoom.play.ts`
+films the visit. Recordings of its own that the workshop would gain: a soft servo,
+a small plate that clips on a shell, a plate laid in a bin, a cushioned hood that
+closes, and a fine tool on metal.
 
 Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
 colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.

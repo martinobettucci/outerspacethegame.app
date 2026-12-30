@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import type { DayPart } from '../interior/homes';
 import type { Desk, HomePlace, RoomKey } from '../interior/roomPlan';
+import type { CouchJob } from '../interior/workshop';
 
 const en = {
   enter: 'Go inside',
@@ -21,7 +23,8 @@ const en = {
   inside: { spaceport: 'Inside the spaceport', warehouse: 'Inside the warehouse', depot: 'Inside the depot', waterworks: 'Inside the water plant', residential: 'Inside the homes',
     mine: 'Inside the mine', farm: 'Inside the farm',
     refinery: 'Inside the refinery', smelter: 'Inside the smelter',
-    crystal_extractor: 'Inside the crystal extractor' } as Record<RoomKey, string>,
+    crystal_extractor: 'Inside the crystal extractor',
+    workshop: 'Inside the workshop' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -65,6 +68,8 @@ const en = {
     bench: 'Accessory bench',
     furnace: 'Furnace · what the smelter makes',
     burner: 'Burner · the order that burns',
+    forged: 'Forged bay · orders to build',
+    recycle: 'Forged bay · orders to recycle',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -136,6 +141,20 @@ const en = {
   refineryPaused: 'The refinery is paused. The production rate starts it again.',
   refineryFull: 'The colony storage is full. The racks cannot take one more fuel cell.',
   refineryMissing: (goods: string) => `No fuel cell can be made without: ${goods}.`,
+  couch: (n: number, job: CouchJob | null, going = true) => `Couch ${n} · ${job ? { apart: 'a Forged is taken apart', overhaul: 'a Forged is overhauled', build: 'a Forged is assembled' }[job] + (going ? '' : ', waiting') : 'empty'}`,
+  workbench: (n: number, item: string | null, going = true, more = 0) => `Bench ${n} · ${item ? item + (going ? '' : ', waiting') : 'empty'}${more ? ` · ${more} more to come` : ''}`,
+  workshopLine: (jobs: readonly CouchJob[], articles: number, share: string) => {
+    const said = [...jobs.map((j) => ({ apart: 'recycling', overhaul: 'overhaul', build: 'assembly' })[j]), ...(articles ? [`${articles} ${articles === 1 ? 'article' : 'articles'}`] : [])].join(', ');
+    return `${said && said[0]!.toUpperCase() + said.slice(1) + ' · '}${share} of full pace`;
+  },
+  workshopWorks: 'Work on the workshop is under way. Its orders wait until it is done.',
+  workshopRepair: 'The workshop is under repair. Its orders wait until it is done.',
+  workshopDamaged: 'The workshop is damaged. The split air pipe is behind the barrier.',
+  workshopRoom: 'No home is free for another Forged. The order waits for one.',
+  workshopSuspended: 'You have suspended the order on the bench.',
+  workshopQueued: 'The order waits for its turn.',
+  workshopIdle: 'Nothing is ordered here.',
+  workshopMissing: (goods: string) => `Work waits here for: ${goods}.`,
   smelterBurning: (good: string) => (good ? `Burning ${good}` : 'Burning'),
   smelterWorks: 'No metal is cast until the works are done.',
   smelterRefit: 'No metal is cast until the new moulds are in place.',
@@ -158,7 +177,8 @@ const fr: typeof en = {
   inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt', depot: 'Dans le dépôt', waterworks: 'Dans la station d’eau', residential: 'Dans les habitations',
     mine: 'Dans la mine', farm: 'Dans la ferme',
     refinery: 'Dans la raffinerie', smelter: 'Dans la fonderie',
-    crystal_extractor: 'Dans l’extracteur de cristaux' },
+    crystal_extractor: 'Dans l’extracteur de cristaux',
+    workshop: 'Dans l’atelier' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -202,6 +222,8 @@ const fr: typeof en = {
     bench: 'Établi des accessoires',
     furnace: 'Haut fourneau · ce que la fonderie produit',
     burner: 'Brûleur · l’ordre d’incinération',
+    forged: 'Baie des Forgés · ordres d’assemblage',
+    recycle: 'Baie des Forgés · ordres de recyclage',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -273,6 +295,20 @@ const fr: typeof en = {
   refineryPaused: 'La raffinerie est en pause. Le rythme de production la relance.',
   refineryFull: 'Le stockage de la colonie est plein. Les râteliers ne prennent plus rien.',
   refineryMissing: (goods) => `Aucune pile ne peut être produite sans : ${goods}.`,
+  couch: (n, job, going = true) => `Couchette ${n} · ${job ? { apart: 'un Forgé est démonté', overhaul: 'un Forgé est révisé', build: 'un Forgé est assemblé' }[job] + (going ? '' : ', en attente') : 'vide'}`,
+  workbench: (n, item, going = true, more = 0) => `Établi ${n} · ${item ? item + (going ? '' : ', en attente') : 'vide'}${more ? ` · encore ${more} à venir` : ''}`,
+  workshopLine: (jobs, articles, share) => {
+    const said = [...jobs.map((j) => ({ apart: 'recyclage', overhaul: 'révision', build: 'assemblage' })[j]), ...(articles ? [`${articles} ${articles === 1 ? 'article' : 'articles'}`] : [])].join(', ');
+    return `${said && said[0]!.toUpperCase() + said.slice(1) + ' · '}${share} du plein rythme`;
+  },
+  workshopWorks: 'L’atelier est en travaux. Ses commandes attendent la fin.',
+  workshopRepair: 'L’atelier est en réparation. Ses commandes attendent la fin.',
+  workshopDamaged: 'L’atelier est endommagé. Le tuyau d’air fendu est derrière la barrière.',
+  workshopRoom: 'Aucun logement n’est libre pour un Forgé de plus. La commande attend.',
+  workshopSuspended: 'Vous avez suspendu la commande posée sur l’établi.',
+  workshopQueued: 'La commande attend son tour.',
+  workshopIdle: 'Rien n’est commandé ici.',
+  workshopMissing: (goods) => `Le travail attend ici : ${goods}.`,
   smelterBurning: (good) => (good ? `Incinération · ${good}` : 'Incinération'),
   smelterWorks: 'Aucune coulée avant la fin des travaux.',
   smelterRefit: 'Aucune coulée avant la pose des nouveaux moules.',

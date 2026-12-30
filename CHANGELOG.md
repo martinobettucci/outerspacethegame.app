@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
 
 <!-- @spec docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
@@ -62,6 +63,7 @@
 
 - **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, mine générique, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
+- **Entrez dans l’atelier.** Un Forgé au repos sur sa couchette reçoit ses plaques une à une, une autre couchette en révise un, une troisième range ses pièces dans deux bacs, et les établis montrent l’article commandé avec sa vraie forme. Chaque place s’éteint quand son travail s’arrête (O1.59).
 - La portée d’un radar, la durée d’une fondation, le nom d’un vaisseau sur son compte à rebours, la date d’un rendez-vous et la transformation d’une mine en mine générique ne se lisent plus deux fois sur le même écran (O1.116).
 - Le treuil à cristaux affichait une limite de retour mille fois trop grande. Elle se lit maintenant dans les mêmes kilogrammes que la soute (O2.22).
 - Vaisseaux, ordres et rencontres : chaque information ne s’affiche plus qu’à un endroit, la revue de route met les vivres à prévoir à côté de l’autonomie, et un monde sous scellés apparaît indisponible au recrutement avant tout appui (O1.115).

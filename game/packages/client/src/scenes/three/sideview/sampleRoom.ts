@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -8,7 +9,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import { mined } from '../../../interior/mine';
@@ -44,6 +45,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'crystal_extractor') return sampleExtractor(level, fill, { id, active, workforce });
   if (key === 'farm') return sampleFarm(level, fill, { id, active, workforce });
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
+  if (key === 'workshop') return sampleWorkshop(level, fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -209,6 +211,26 @@ export function sampleHomes(level: number, part: DayPart, { id = 'a', workforce 
       peoples: { counts, needs, table: { served: needs.meals, eaten: { human: {}, vess: {} } }, forged: { awake: forged[0], standby: 0 } },
       demographics: { employmentRate: employment, birthsPerDay: births }, clockDeadlines: { ...short(food, 'food'), ...short(water, 'water') },
       stock: { food_1: flow(needs.food * FEED_DAYS * food), water: flow(needs.water * FEED_DAYS * water) }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A workshop at a pace, with its three jobs of the day and an article on each bench. `items` are these articles in their order. */
+export function sampleWorkshop(level: number, pace: number, { id = 'a', active = true, workforce = 100, items = ['harvest_rig', 'repair_cassette', 'electrolyzer_enhanced'], status = 'running', shop = {}, worn = 0, stock = {}, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; items?: readonly string[]; status?: string; shop?: object; worn?: number; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const building = { id, key: 'workshop', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100, ...patch } as RoomState['building'];
+  const held = { steel_l: 0.8 * level, silicon: 0.3 * level, fuel_cells: 0.4 * level, ...stock }, capacity = WORKSHOP_CHASSIS_PER_DAY[Math.min(3, level) - 1]!;
+  const workers = (actives: number, seniors = 0) => ({ children: 0, actives, seniors });
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load: pace,
+    planet: {
+      buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      peoples: {
+        counts: { human: workers(300), forged: workers(300, worn), vess: workers(200) }, forged: { awake: 300 },
+        workshop: { capacity, order: 2, overhauls: level > 2 ? 2 : 0, hold: null, recycle: { order: level > 1 ? 1 : 0, today: { worn: level > 1 ? 1 : 0, inService: 0 }, posts: 0 }, ...shop },
+      },
+      machining: level > 1 ? items.slice(0, level).map((name, i) => ({ id: 'item-' + i, kind: 'item', hostId: id, name, status })) : [], ...planet,
     } as unknown as RoomState['planet'],
   });
 }

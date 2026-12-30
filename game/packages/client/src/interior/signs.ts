@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -50,6 +51,10 @@ export function objectName(o: RoomObject, lang: Language): string {
       return t.freeLine;
     case 'bench':
       return t.bench(o.item && titleTerm(lang, o.item), o.making);
+    case 'couch':
+      return t.couch(o.n, o.job, o.going);
+    case 'workbench':
+      return t.workbench(o.n, o.item && titleTerm(lang, o.item), o.going, o.more);
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -64,7 +69,7 @@ export function signText(o: RoomObject, lang: Language): string | null {
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
   if (o.kind === 'line') return String(o.n);
-  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' ? '' : null;
+  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -91,6 +96,11 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.smelter) {
     const { pace, job, feeds } = plan.smelter, what = job !== 'burn' ? resourceName(lang, job) : t.smelterBurning(feeds[0] ? resourceName(lang, feeds[0].resource) : '');
     return t.waterLine(what, pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  }
+  if (plan.workshop) {
+    const { pace, couches, benches, more } = plan.workshop, jobs = [...new Set(couches.flatMap((c) => c.job ?? []))], made = benches.filter((b) => b.item).length + more;
+    const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
+    return t.workshopLine(jobs, made, share);
   }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;

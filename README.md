@@ -615,6 +615,17 @@ film with its sound is in `extractor-room/`. Look at the pictures against the
 tables of DESIGN_SYSTEM_APP §14.207. A full store is not in this visit:
 `extractor.test.ts` proves it.
 
+For the inside of the workshop (O1.59), use `proof/workshopRoom.sql` and
+`proof/workshopRoom.play.ts` with `TIME_SCALE=1`, one title per database. The
+Forged and their orders belong to a whole world, so four worlds have one workshop
+each: level one at home, which assembles new Forged, a damaged level two on Sarn,
+which overhauls worn ones, level three on Ilmar with both jobs, and one on Tovik
+that the lack of silicon has stopped. Each title cancels and gives the first order
+again, recycles four Forged on Sarn, orders two articles on Ilmar and suspends one,
+then sends that crew away. The film with its sound is in `workshop-room/`. Look at
+the pictures against the tables of DESIGN_SYSTEM_APP §14.211. Works, repair and a
+lack of homes are not in this visit: `workshop.test.ts` proves them.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both
