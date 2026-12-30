@@ -1,4 +1,7 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
 
 <!-- @spec docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
@@ -61,10 +64,13 @@
 
 ## [Non publié]
 
+- La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
+
 - Sur un petit monde, le bloc Gouvernance dit qu’il n’a pas besoin de gouverneur, sans compter de sièges ; le vaisseau personnel posé y apporte la voix de son capitaine (O1.120).
 - Un appel en attente de réponse prend la place de son bouton, sur un vaisseau, une faction, une planète ou une annonce : « Un appel attend déjà sa réponse. » Le bouton revient dès que l’autre capitaine a répondu ou écarté l’appel (O1.119).
 
 - La prévision de production ne disparaît plus quand une matière manque ou que le stock est plein : « Avec ce réglage » dit ce que l’équipe et le rythme choisis produiraient une fois approvisionnés, et tout réglage peut être appliqué (O5.47).
+
 - La formation se lit comme une classe d’un jour : une barre des spécialistes formés sur ceux que vous voulez, la classe du jour avec sa date de fin, puis, une fois vos parts atteintes, le renouvellement quotidien des nouveaux actifs et ce qu’il mange par jour (O2.56).
 
 - Un déblocage appartient à sa planète, et le jeu le dit : la fenêtre de déblocage nomme la seule planète qui apprend, la fiche d’un accessoire ne parle plus de « un de vos mondes », et le Codex explique ce qui reste sur la planète et ce qui voyage (O1.118).

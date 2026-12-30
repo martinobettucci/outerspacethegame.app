@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 */
@@ -22,7 +23,7 @@ import { wearChassis } from '../chassis.js';
 import { starterProvisions } from '../founding.js';
 import { teamMix, teamWork } from '../mixedTeams.js';
 import { serviceCrews, type ServiceKey } from '../serviceCrew.js';
-import { ageResidents, bury, headcount, LIVING, residentNeeds, residentTotals, serveResidents, settleResidents,
+import { ageResidents, bury, buryClock, emptyResidents, headcount, LIVING, residentNeeds, residentTotals, serveResidents, settleResidents,
   starterResidents, type Residents, type TableService } from '../residents.js';
 
 export const STUDY_SEED = 'balance-round-v1';
@@ -203,7 +204,7 @@ export function settleDay(world: Starter, sites: Line[], rates: ResourceBundle, 
       if (left <= 1e-6) state.deadlines[id] = now + CLOCK_DAYS[id] * DAY_MS / scale;
     } else {
       const hit = Math.min(count(pyramid), clockDeaths(count(pyramid), now, state.deadlines[id]!, CLOCK_DAYS[id], scale));
-      pyramid = applyDeaths(pyramid, hit);
+      pyramid = buryClock({ ...emptyResidents(), human: pyramid }, hit, LIVING).left.human;
       famine += hit;
     }
   }

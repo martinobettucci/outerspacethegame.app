@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
+/** @verifies docs/BACKLOG.md#O2-57 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 */
@@ -188,6 +190,13 @@ describe('an expedition without supplies', () => {
       const refused = await found();
       expect(refused.statusCode).toBeGreaterThanOrEqual(400);
       expect(refused.body).toMatch(/No founding supplies aboard/);
+      expect(refused.body).toContain('food, water and oxygen');
+      await pool.query('UPDATE ships SET settlers_peoples=$2 WHERE id=$1', [ship, { forged: { actives: 250 } }]);
+      const coolant = await found();
+      expect(coolant.statusCode).toBe(refused.statusCode);
+      expect(coolant.body).toMatch(/coolant water.+standby/);
+      expect(coolant.body).not.toMatch(/food|oxygen|meals/i);
+      await pool.query("UPDATE ships SET settlers_peoples='{}' WHERE id=$1", [ship]);
       expect(await s.count("SELECT 1 FROM events WHERE kind='colony_established' AND payload->>'shipId'=$1", [ship])).toBe(0);
       // Nobody can declare supplies: no command writes this column.
       expect((await app.inject({ method: 'POST', url: `/ships/${ship}/colonize`, headers: { cookie },

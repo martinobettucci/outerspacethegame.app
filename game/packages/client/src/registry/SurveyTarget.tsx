@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -57,8 +58,9 @@ export function SurveyTarget({
     { children: 0, actives: 0, seniors: 0 },
   );
   const people = settlerManifestTotal(cohorts);
-  const day = partyNeeds(people >= COLONY_MIN_SETTLERS ? civic.map((s) => s.settlerPeoples)
-    : [residentsOf(stableSplit(COLONY_MIN_SETTLERS), null)]);
+  const aboard = partyNeeds(civic.map((s) => s.settlerPeoples));
+  const day = people >= COLONY_MIN_SETTLERS || aboard.forgedOnly
+    ? aboard : partyNeeds([residentsOf(stableSplit(COLONY_MIN_SETTLERS), null)]);
   const supply = p.foundingStock;
   const climate = fr
     ? { temperate: 'tempéré', poison: 'toxique', cold: 'froid', hot: 'chaud' }[p.climate]
@@ -148,6 +150,9 @@ export function SurveyTarget({
             waterKg={(supply?.water ?? 0) * 1000}
             oxygenKg={(supply?.oxygen ?? 0) * 1000}
             foodKg={day.mealsIn(supply?.foods ?? {}) * 1000}
+            forgedOnly={day.forgedOnly}
+            cells={supply?.cells != null ? { stock: supply.cells, day: day.cellsT } : undefined}
+            parts={supply?.parts != null ? { stock: supply.parts, day: day.partsT } : undefined}
             dayWaterKg={day.waterT * 1000}
             dayOxygenKg={
               breathesFromStock(p.climate)

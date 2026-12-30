@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import {
-  ageResidents, bury, CHASSIS_COST, OVERHAUL_COST, WORKSHOP_CHASSIS_PER_DAY, chassisCapacity,
+  ageResidents, bury, buryClock, CHASSIS_COST, OVERHAUL_COST, WORKSHOP_CHASSIS_PER_DAY, chassisCapacity,
   CLOCK_DAYS, CLOCK_FAMILIES, siteRate, clockDeaths, clockPeoples,
   emptyResidents, FORECAST_DAYS, hasFullMedicineSupply, hasResidents, headcount, illnessDeathsPerDay,
   illnessDeltaV2, isInColonyGrace, LIVING, normalizeDemographicCounters, overcapDeathsPerDay,
@@ -39,8 +40,8 @@ export function populationDay(snap: ProductionSnapshot, nowMs: number, timeScale
   const counters = normalizeDemographicCounters(snap.demoCounters);
   counters.deaths.seniors += aged.deaths;
   const living = () => LIVING.reduce((sum, people) => sum + headcount(residents[people]), 0);
-  const mourn = (deaths: number, among = LIVING) => {
-    const { left, lost } = bury(residents, deaths, among);
+  const mourn = (deaths: number, among = LIVING, distribute = bury) => {
+    const { left, lost } = distribute(residents, deaths, among);
     residents = left;
     countDeaths(counters, lost);
   };
@@ -102,12 +103,12 @@ export function populationDay(snap: ProductionSnapshot, nowMs: number, timeScale
     if (!deadline || !isStarving(snap, family)) continue;
     const among = clockPeoples(family, snap.rates.popNeeds, snap.rates.popConsumption);
     mourn(clockDeaths(among.reduce((sum, people) => sum + headcount(residents[people]), 0), nowMs,
-      new Date(deadline).getTime(), CLOCK_DAYS[family], timeScale), among);
+      new Date(deadline).getTime(), CLOCK_DAYS[family], timeScale), among, buryClock);
   }
   if (isBreathless(snap)) mourn(living());
 
-  // 5. The workshop: worn chassis first, then the standing order. The new hands
-  //    look for a post from tomorrow. Everything is paid from the stock of today.
+  // 5. The workshop uses today's stock for worn chassis first, then the order.
+  //    On a world of Forged alone the daily count assigns trades to the new hands.
   const shop = workshopDay({
     worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks,
     capacity: chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')

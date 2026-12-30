@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -6,7 +7,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { Ban, Pause, Play } from 'lucide-react';
 import {
-  constructionPace, governancePrivileges, PREFABRICATION, SCHOOL, SPECIALITY_MAX_ROLL, WORK_CREWS, WORK_MIN_DURATION,
+  constructionPace, governancePrivileges, hasLivingResidents, PREFABRICATION, SCHOOL, SPECIALITY_MAX_ROLL, WORK_CREWS, WORK_MIN_DURATION,
   type ConstructionTerms, type ResourceId, type WorkLevel,
 } from '@atg/shared';
 import type { PlanetDetail, WorkReading } from '../api';
@@ -17,6 +18,7 @@ import { titleTerm } from '../i18n/catalogue';
 import { crewWords, savingText, studySaving } from '../i18n/construction';
 import { formatPeople } from '../i18n/displayUnits';
 import { resourceName, type Language } from '../i18n/terms';
+import { censusOf } from './colonyCensus';
 import { CrewSlider } from './CrewSlider';
 import { forecastCrew, visibleStudies } from '../unlock/worksForecast';
 import { goodsList, takeAtPace } from '../unlock/WorksPrice';
@@ -89,7 +91,8 @@ export function PaceHints({ world, building, level, workers, terms, lang }: {
     tips.push(copy.add(formatPeople(lang, max - workers), savingText(lang, gain)));
   }
   if (max && !workers && terms.trade > 0) tips.push(copy.withTrade);
-  else if (max && world.peoples?.trades && terms.trade < SCHOOL.maxPct / 100) tips.push(copy.train);
+  else if (max && world.peoples?.trades && terms.trade < SCHOOL.maxPct / 100)
+    tips.push(world.peoples.counts && !hasLivingResidents(censusOf(world)) ? copy.assign : copy.train);
   // The posts must be in place before signing. An existing reduction is
   // evidence that this effect has already been seen on the current world.
   const council = world.governance;

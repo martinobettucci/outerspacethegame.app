@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-27 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { TriangleAlert } from 'lucide-react';
 import {
-  canSettleWithHull, COLONY_MIN_SETTLERS, emptyResidents, foundingSupplies, GAME_DAY_SECONDS, isExpedition,
+  canSettleWithHull, COLONY_MIN_SETTLERS, emptyResidents, foundingSupplies, GAME_DAY_SECONDS, hasLivingResidents, isExpedition,
   type HomeReserves, type HomeShortage, type Residents,
 } from '@atg/shared';
 import type { PlanetDetail, ShipView } from '../api';
@@ -12,9 +13,12 @@ import { durationPair, useTimeBasis } from '../hooks/durations';
 import { berthLabels } from '../i18n/berthLabels';
 import { localeFor } from '../i18n/catalogue';
 import { formatPeople, tankLabel } from '../i18n/displayUnits';
+import { needsLabels } from '../i18n/needsLabels';
+import { statsLabels } from '../i18n/statsLabels';
 import { useLanguage } from '../i18n/session';
 import { resourceName } from '../i18n/terms';
 import { foodsIn } from '../watch/crewReserves';
+import { censusOf } from './colonyCensus';
 import './foundingSupplies.css';
 
 export type Pantry = Readonly<Record<string, number>>;
@@ -25,8 +29,9 @@ export function pantryOf(stock: PlanetDetail['stock']): Pantry {
 }
 
 /** The reserves of the departure world, read like its own screen. */
-export function reservesOf(planet: Pick<PlanetDetail, 'stock' | 'survivalForecasts' | 'table'>): HomeReserves {
-  return { stock: planet.stock, breathes: planet.survivalForecasts.oxygen !== null, table: planet.table };
+export function reservesOf(planet: PlanetDetail): HomeReserves {
+  return { residents: planet.peoples?.counts && censusOf(planet),
+    stock: planet.stock, breathes: planet.survivalForecasts.oxygen !== null, table: planet.table };
 }
 
 /** Expeditions of this departure that still have to load their supplies. */
@@ -53,6 +58,9 @@ export const groupsOf = (ships: readonly Pick<ShipView, 'settlerPeoples'>[]) => 
 export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expeditions?: number | readonly Residents[] }) {
   const lang = useLanguage(), words = berthLabels[lang];
   const { lines } = foundingSupplies(stock, expeditions);
+  const coolant = typeof expeditions !== 'number' && !expeditions.some(hasLivingResidents)
+    && lines.some(line => line.key === 'cells');
+  if (!lines.length) return null;
   const tons = (value: number, round: (n: number) => number) =>
     (round(value * 10) / 10).toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + '\u00a0T';
   return (<>
@@ -68,7 +76,7 @@ export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expedit
       <tbody>
         {lines.map((line) => (
           <tr key={line.key} data-short={(line.missing > 0 && !line.optional) || undefined}>
-            <th scope="row">{words.goods[line.key]}
+            <th scope="row">{coolant && line.key === 'water' ? needsLabels[lang].coolant : words.goods[line.key]}
               {line.foods && foodsIn(line.foods).map(([food, tonnes]) => <small key={food}>{resourceName(lang, food)} {tons(tonnes, Math.round)}</small>)}
             </th>
             {/* What leaves, as the fleet check writes it: never more than the stock.
@@ -84,6 +92,7 @@ export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expedit
         ))}
       </tbody>
     </table>
+    {coolant && lines.some(line => line.key === 'water' && line.missing > 0) && <p>{statsLabels[lang].forged.water}</p>}
     {lines.some((line) => line.optional && line.missing > 0) && <p>{words.optionalNote}</p>}
   </>);
 }
@@ -134,8 +143,8 @@ export function HomeWarning({ world, low, id }: { world: string; low: readonly H
       <div>
         <strong>{words.homeLow(world)}</strong>
         <ul>
-          {low.map(({ key, fuelType, left, days }) => {
-            const good = key === 'fuel' ? words.homeFuel(tankLabel(lang, fuelType ?? '')) : words.goods[key];
+          {low.map(({ key, fuelType, left, days, forgedOnly }) => {
+            const good = forgedOnly && key === 'water' ? needsLabels[lang].coolant : key === 'fuel' ? words.homeFuel(tankLabel(lang, fuelType ?? '')) : words.goods[key];
             // Rounded down: the warning never promises more than there is.
             const shown = Math.floor(left * 10 + 1e-6) / 10;
             const amount = shown.toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + (key === 'fuel' ? ' u' : ' T');
@@ -143,6 +152,7 @@ export function HomeWarning({ world, low, id }: { world: string; low: readonly H
               <li key={key + (fuelType ?? '')}>
                 {shown <= 0 || days === null ? words.homeEmpty(good)
                   : words.homeRunway(good, amount, durationPair(days * GAME_DAY_SECONDS * 1000, basis, lang))}
+                {forgedOnly && (key === 'water' || key === 'cells') && <> · {statsLabels[lang].forged[key]}</>}
               </li>
             );
           })}

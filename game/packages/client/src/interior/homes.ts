@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
 import {
-  AGE_KEYS, apportionPeoples, FEED_DAYS, FOODS, HOME_RESIDENTS, homeCrewSize, mealDays, mealsOf, PEOPLES, residentTotals,
+  AGE_KEYS, apportionPeoples, FEED_DAYS, FOODS, HOME_RESIDENTS, hasLivingResidents, homeCrewSize, mealDays, mealsOf, PEOPLES, residentTotals,
   type FoodStock, type People, type Pyramid, type Residents,
 } from '@atg/shared';
 import { dayShare } from '../scenes/three/sky/skyLook';
@@ -24,6 +25,8 @@ export interface HomeFacts {
   /** People who serve the building, apart from the residents. */
   staff: number;
   part: DayPart;
+  /** The census includes humans or Vess, even outside the sample. */
+  living: boolean;
   /** Taken cradles. */
   cradles: number;
   /** From 0 to 1. */
@@ -78,13 +81,14 @@ export function homesFacts({ building: b, planet: w, sky }: RoomState, crew: num
   const out = part === 'work' ? Math.min(Math.max(0, actives - 1), Math.round(actives * (w.demographics?.employmentRate ?? 0) * AT_WORK)) : 0;
   const foods: FoodStock = Object.fromEntries(FOODS.map((food) => [food, held(food)])), stored = FOODS.reduce((n, food) => n + foods[food]!, 0);
   const share = (days: number) => Math.min(1, Math.max(0, days / FEED_DAYS)), eats = needs ? mealsOf(needs.meals) : 0;
-  const short = residents.length ? (['food', 'water'] as const).filter((x) => w.clockDeadlines?.[x] != null || w.survivalForecasts?.[x]?.state === 'countdown'
+  const living = !!counts && hasLivingResidents(w.ageForecast?.points[0]?.residents ?? w.shift?.world?.residents ?? counts);
+  const short = living && residents.length ? (['food', 'water'] as const).filter((x) => w.clockDeadlines?.[x] != null || w.survivalForecasts?.[x]?.state === 'countdown'
     || (x === 'food' && eats > ONE && mealsOf(w.peoples!.table.served) < eats * 0.995)) : [];
   return {
-    state, residents, count: w.population ?? 0, out, part, short,
+    state, residents, living, count: w.population ?? 0, out, part, short,
     damaged: state !== 'repair' && !closed && condition?.hp !== undefined && condition.maxHp !== undefined && condition.hp < condition.maxHp,
     staff: homeCrewSize(crew, b.level),
-    cradles: closed ? 0 : cradlesOf(w.demographics?.birthsPerDay ?? 0),
+    cradles: closed || !living ? 0 : cradlesOf(w.demographics?.birthsPerDay ?? 0),
     daylight: sky ? dayShare(sky.height) : 1,
     food: eats > 0 ? share(mealDays(foods, needs!.meals)) : Number(stored > 0),
     water: needs?.water ? share(held('water') / needs.water) : Number(held('water') > 0),

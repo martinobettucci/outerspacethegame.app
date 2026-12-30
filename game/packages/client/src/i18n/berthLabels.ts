@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104, §14.108 | docs/MANUAL_PLAN.md §10.87, §10.92 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import type { SupplyLine } from '@atg/shared';
+
+import { needsLabels } from './needsLabels';
 
 const en = {
   yardExit: 'Leaving the yard',
@@ -105,6 +108,8 @@ export const berthLabels = { en, fr };
  * @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 export function foundingLoad(lang: 'en' | 'fr', lines: readonly Pick<SupplyLine, 'key' | 'tons'>[]): string {
   const words = berthLabels[lang], locale = lang === 'fr' ? 'fr-FR' : 'en-US';
+  // Every departure with living passengers also loads meals and oxygen.
+  const coolant = !lines.some(line => line.key === 'food' || line.key === 'oxygen');
   return [words.fromPort, ...lines.map((line) =>
-    `${words.goods[line.key]} ${line.tons.toLocaleString(locale, { maximumFractionDigits: 2 })}\u00a0T`)].join(' · ');
+    `${coolant && line.key === 'water' ? needsLabels[lang].coolant : words.goods[line.key]} ${line.tons.toLocaleString(locale, { maximumFractionDigits: 2 })}\u00a0T`)].join(' · ');
 }

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @verifies docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -208,4 +210,14 @@ it.each(['en', 'fr'] as const)('shows worn residents aboard apart from the eligi
     ? /Humains 32k.*20k Adultes.*10k Seniors.*Forgés 54k.*22,3k En service.*0,15k s’usent.*31,7k Usés/
     : /Humans 32k.*20k Adults.*10k Seniors.*Forged 54k.*22\.3k In service.*0\.15k wear out.*31\.7k Worn out/);
   expect(screen.requests).toEqual([]);
+});
+
+it.each(['en', 'fr'] as const)('warns for coolant and cells alone in Forged quarters · %s', async lang => {
+  screen = await open(ark({ stock: {}, peoples: { human: 0, forged: 10, vess: 0 },
+    forgedCensus: { actives: 10, seniors: 0, worn: 0 } }), lang);
+  const text = screen.find('.carrier-ledger').textContent;
+  expect(text).not.toMatch(/oxygen|oxygène|food|nourriture|vivres|die|mort/i);
+  expect(text).toMatch(lang === 'en' ? /coolant|cooling water/i : /refroidissement/i);
+  expect(text).toMatch(lang === 'en' ? /fuel cells/i : /piles/i);
+  expect(text).toMatch(lang === 'en' ? /standby/i : /veille/i);
 });

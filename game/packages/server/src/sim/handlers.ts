@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
@@ -133,6 +134,7 @@ import {
   BUILDINGS,
   claimInReach,
   CLOCK_DAYS,
+  buryClock,
   clockDeaths,
   canColonizeBody,
   FOOD_RESOURCES,
@@ -477,8 +479,8 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   // a staffed guest or an escort. Recheck their own stores every day.
   // Each people is served as on a world (DG §4.2).
   const { needs, served } = serveAboard(residents, stock);
-  const mourn = (deaths: number, among: readonly People[]) => {
-    const { left, lost } = bury(residents, deaths, among);
+  const mourn = (deaths: number, among: readonly People[], distribute = bury) => {
+    const { left, lost } = distribute(residents, deaths, among);
     residents = left;
     countDeaths(counters, lost);
   };
@@ -559,7 +561,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   counters.deaths.seniors += aged.deaths;
 
   // 6. Morts : la faim chez qui la subit, la foule chez tous les vivants.
-  for (const [deaths, among] of starved) mourn(deaths, among);
+  for (const [deaths, among] of starved) mourn(deaths, among, buryClock);
   mourn(crowdDeaths, LIVING);
 
   await save({ clock_deadlines: clocks, unemp_over_days: unempOver });
@@ -879,8 +881,8 @@ export const popDaily: EventHandler = async (client, event) => {
 
 /**
  * pop_clock { bodyId, family } — échéance d'une horloge de mort (eau 3 j
- * / vivres 10 j, DG §3.2-v2 i) : sans vrai secours, toute la population
- * restante meurt (canon « everyone dies »). Un secours lève l'horloge dans
+ * / vivres 10 j, DG §3.2-v2 i) : sans vrai secours, tous les humains et
+ * Vess privés de cette ration meurent. Un secours lève l'horloge dans
  * le rebase et l'événement périmé se tait. Idempotent.
  */
 export const popClock: EventHandler = async (client, event) => {

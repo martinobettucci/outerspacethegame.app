@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 import {
-  foundingSupplies, homeAfterLaunch, residentsOf, shareFoundingSupplies, FOODS, worldTable,
+  foundingSupplies, hasLivingResidents, homeAfterLaunch, residentsOf, shareFoundingSupplies, FOODS, worldTable,
   type FlightDestination, type HomeShortage, type LaunchDraw, type Residents, type ResourceBundle, type SupplyLine,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -70,15 +71,18 @@ export async function loadFoundingSupplies(
     { amount: row.amount_t, ratePerDay: row.rate_t_per_day, asOfMs: new Date(row.as_of).getTime() },
     nowMs, config.TIME_SCALE, { min: 0 },
   )]));
-  const { lines, draw } = foundingSupplies(stock, leaving.map(passengersOf));
+  const parties = leaving.map(passengersOf);
+  const { lines, draw } = foundingSupplies(stock, parties);
   if (!draw) {
     if (mode === 'ifStocked' || mode === 'preview') return parts;
     const short = (key: SupplyLine['key']) =>
       Math.ceil((lines.find((line) => line.key === key)?.missing ?? 0) * 10) / 10;
     throw new CommandError('insufficient_resources',
-      notices.foundingSuppliesShort(short('food'), short('water'), short('oxygen')));
+      parties.some(hasLivingResidents)
+        ? notices.foundingSuppliesShort(short('food'), short('water'), short('oxygen'))
+        : notices.foundingCoolantShort(short('water')));
   }
-  const shares = shareFoundingSupplies(draw, leaving.map(passengersOf));
+  const shares = shareFoundingSupplies(draw, parties);
   for (const [i, ship] of leaving.entries()) parts.set(ship.id, shares[i]!);
   if (mode === 'check' || mode === 'preview') return parts;
   for (const [resource, tons] of Object.entries(draw)) {
@@ -104,7 +108,7 @@ export async function lowAtHome(
   const stock = Object.fromEntries(Object.entries(snap.stocks).map(([resource, amount]) =>
     [resource, { amount: amount ?? 0, ratePerDay: snap.rates.stockRates[resource as keyof typeof snap.rates.stockRates] ?? 0 }]));
   const school = schoolReading(snap, nowMs);
-  return homeAfterLaunch({ stock, breathes: survivalForecasts(snap, nowMs, config.TIME_SCALE, school).oxygen !== null,
+  return homeAfterLaunch({ stock, residents: snap.residents, breathes: survivalForecasts(snap, nowMs, config.TIME_SCALE, school).oxygen !== null,
     table: { ...worldTable(snap.rates), training: schoolUse(snap, school) } }, draw);
 }
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -12,7 +13,7 @@
  * les projections de survie (CLAUDE.md §2/§10).
  */
 import {
-  afterSchool, schoolPlan, type SchoolReading, type SchoolUse, CLINIC_REDUCTION, siteRate, workDone,
+  afterSchool, hasLivingResidents, schoolPlan, type SchoolReading, type SchoolUse, CLINIC_REDUCTION, siteRate, workDone,
   BUILDINGS, CLOCK_DAYS,
   effectiveIllness,
   efficiency, industryEfficiency,
@@ -216,7 +217,7 @@ export function schoolReading(snap: ProductionSnapshot, nowMs: number): SchoolRe
   const asOfMs = snap.sealedMs ?? nowMs;
   const nextCountMs = (snap.popAsOfMs ?? asOfMs) + dayMs();
   const target = snap.trades?.target;
-  if (!target || snap.sealedMs != null) return { asOfMs, nextCountMs };
+  if (!target || snap.sealedMs != null || !hasLivingResidents(snap.residents)) return { asOfMs, nextCountMs };
   const housed = snap.buildings.some(b => b.key === 'residential' && b.status === 'active');
   if (!housed && !snap.works.school) return { asOfMs, nextCountMs };
   return { asOfMs, nextCountMs, plan: schoolPlan(snap.trades, target, snap.residents,
@@ -263,7 +264,8 @@ export function survivalForecasts(
       0,
     );
 
-  const dates = foodDates(snap, school);
+  const living = hasLivingResidents(snap.residents);
+  const dates = living ? foodDates(snap, school) : null;
   // The residents drink and breathe before the cooling of the Forged and the
   // crews in orbit: the arrivals can still serve their ration once the store is empty.
   const residentsShortWhenDry = (good: 'water' | 'oxygen') =>
@@ -281,7 +283,7 @@ export function survivalForecasts(
     const amountT = amountOf(resources);
     const ratePerDay = rateOf(resources);
     const activeDeadline =
-      family === 'oxygen' ? undefined : snap.clockDeadlines[family];
+      family === 'oxygen' || !living ? undefined : snap.clockDeadlines[family];
     if (activeDeadline) {
       const deathMs = new Date(activeDeadline).getTime();
       const dryMs =
@@ -298,7 +300,7 @@ export function survivalForecasts(
     }
     const dry = family === 'oxygen' ? isBreathless(snap) : isStarving(snap, family);
     const runway = walked === undefined ? stockRunway(amountT, ratePerDay) : walked;
-    if (runway !== null || dry) {
+    if (dry || (runway !== null && (living || hasSupplyDate(realMs(runway))))) {
       // A walked date already counts an empty store: arrivals can feed for a while.
       const dryMs = dry || (walked === undefined && amountT <= 1e-9) ? nowMs : realMs(runway!);
       const deathMs = instantDeath
@@ -332,18 +334,36 @@ export function survivalForecasts(
 
   /** The ration dates the food alarm. While arrivals still serve it, the day
    * the store runs out stands without a death. */
-  const foodForecast = (): SurvivalForecast => {
+  const foodForecast = (): SurvivalForecast | null => {
+    if (!dates) return null;
     const ration = forecast('food', FOOD_RESOURCES, false, dates.ration);
     if (ration.state !== 'stable' || !dates.store) return ration;
     return { ...ration, state: 'projected', dryAt: new Date(realMs(dates.store)).toISOString() };
   };
 
+  // A stopped chassis takes no coolant, so the water balance can be flat
+  // precisely when the warning is most urgent. Test the cause, then arrivals.
+  const waterForecast = (): SurvivalForecast | null => {
+    if (living) return forecast('water', ['water'], false);
+    if (snap.sealedMs != null || !(snap.rates.popNeeds.coolant > 0)) return null;
+    const line = forecast('water', ['water'], false);
+    if (snap.rates.forgedLacks.includes('water'))
+      return { ...line, state: 'projected', dryAt: new Date(nowMs).toISOString(), deathAt: null };
+    if (line.dryAt && !computeRates({ ...snap.rateInput, stocks: { ...snap.stocks, water: 0 } }).forgedLacks.includes('water'))
+      return { ...line, state: 'stable', dryAt: null };
+    return line;
+  };
+
   return {
-    water: forecast('water', ['water'], false),
+    water: waterForecast(),
     food: foodForecast(),
     oxygen:
-      snap.rates.popNeeds.oxygen > 1e-9
+      living && snap.rates.popNeeds.oxygen > 1e-9
         ? forecast('oxygen', ['oxygen'], true)
         : null,
   };
 }
+
+/** A fraction of a working chassis can take longer to drain a store than
+ * the calendar can show. A distant reserve must not hide a nearer warning. */
+export const hasSupplyDate = (atMs: number) => Number.isFinite(new Date(atMs).getTime());

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -30,6 +31,11 @@ export const LIVING: readonly People[] = ['human', 'vess'];
 const DUST = 1e-9;
 const nobody = (): Pyramid => ({ children: 0, actives: 0, seniors: 0 });
 export const headcount = (p: Pyramid): number => p.children + p.actives + p.seniors;
+
+/** The census includes children, seniors and fractions smaller than a trade seat. */
+export function hasLivingResidents(r: Pick<Residents, 'human' | 'vess'>): boolean {
+  return headcount(r.human) > 0 || headcount(r.vess) > 0;
+}
 
 export function emptyResidents(): Residents {
   return { human: nobody(), forged: nobody(), vess: nobody() };
@@ -125,6 +131,27 @@ export function bury(r: Residents, deaths: number, among: readonly People[]): { 
   const pool = among.reduce((sum, people) => sum + headcount(r[people]), 0);
   const share = pool > 0 ? Math.min(1, Math.max(0, deaths) / pool) : 0;
   const left = mapCells((people, age) => (among.includes(people) ? r[people][age] * (1 - share) : r[people][age]));
+  return losses(r, left);
+}
+
+/** Hunger and thirst share one toll between the exposed peoples. Combine
+ * children and seniors in a single pool before touching any adult. */
+export function buryClock(r: Residents, deaths: number, among: readonly People[]) {
+  const exposed = LIVING.filter(people => among.includes(people));
+  // Compare with the exact total used by the clock before subtracting ages.
+  // At the deadline a rounding remainder must never keep a class open.
+  if (deaths >= exposed.reduce((n, p) => n + headcount(r[p]), 0)) return bury(r, deaths, exposed);
+  const first = exposed.reduce((n, p) => n + r[p].children + r[p].seniors, 0);
+  const adults = exposed.reduce((n, p) => n + r[p].actives, 0);
+  const remaining = (pool: number, due: number) => pool > 0 ? 1 - Math.min(1, Math.max(0, due) / pool) : 1;
+  const keep = remaining(first, deaths);
+  const working = remaining(adults, deaths - first);
+  const left = mapCells((people, age) => exposed.includes(people)
+    ? r[people][age] * (age === 'actives' ? working : keep) : r[people][age]);
+  return losses(r, left);
+}
+
+function losses(r: Residents, left: Residents) {
   const before = residentTotals(r), after = residentTotals(left);
   return { left, lost: { children: Math.max(0, before.children - after.children),
     actives: Math.max(0, before.actives - after.actives), seniors: Math.max(0, before.seniors - after.seniors) } };

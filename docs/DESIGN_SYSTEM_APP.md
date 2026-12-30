@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -157,7 +158,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **Planet stats page** — object-first command
   ledger, one fact in one place (§14.190). Above four tabs (§14.129), one line
   for each supply that will run out. Population: one line for each people with
-  the flow of its ages, the forecast by age, the needs, births and health, the
+  its movements, forecast and needs, births and health where applicable (§14.218), the
   trades. Work: what the adults do, where, and who comes next. Industry: one
   row for each building with its goods, its crew, its service level and what
   holds it back. Resources: stock, made, used and balance per day, with every
@@ -2150,7 +2151,7 @@ Everywhere a people reads the same way: its icon, its name, its number, one line
 
 In the cabin, Who travels is a group of radio buttons: every people in proportion, or a single one. It appears only when the world holds more than one people. The supplies of a founding follow the choice at once.
 
-In the table of needs and in the prices of the workshop, masses under one tonne read in kilograms. In the ledger of reserves, a daily flow that would round to 0.0 t reads in kilograms. The line of a supply that will run out names who dies beside the date. People read in thousands (§14.98).
+In the table of needs and in the prices of the workshop, masses under one tonne read in kilograms. In the ledger of reserves, a daily flow that would round to 0.0 t reads in kilograms. A supply warning names who is affected and what happens to them (§14.218). People read in thousands (§14.98).
 
 Reference captures: `peoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. Workshop and cabin: `residentPeoples.spec.ts` and `colonization.spec.ts`.
 
@@ -2312,7 +2313,7 @@ Reference captures: `fuelExchange.play.ts`, at 1440 × 900, 1152 × 720 and the 
 
 ## 14.134 — Trades (O2.48)
 
-Planet stats → Population, after Births and health (§14.190). One block: the facts of the training (where, for how long and what each pupil takes, §14.163), then the radial map of §14.146. Working adults, retired specialists and current pupils are counted in thousands. Pupils still count as civilians. No individual assignments.
+Planet stats → Population, after Births and health where present (§§14.190, 14.218). One block: the facts of the training (where, for how long and what each pupil takes, §14.163), then the radial map of §14.146. Working adults, retired specialists and current pupils are counted in thousands. Pupils still count as civilians. No individual assignments.
 
 ## 14.135 — Landing risk (O4.21)
 
@@ -3428,7 +3429,9 @@ its blocks in their box. Forged do not eat and do not use a bed: they rest in
 an armchair.
 
 **Crew.** An apron and a cap tell the people who serve from the people who live
-there. They cook, repair, water the plants and look after the cradles. A short
+there. They cook, repair, water the plants and look after the cradles.
+With Forged alone the cradles stay empty, the attendant folds linen and
+the food and drinking water lamps stay off (§14.218). A short
 crew leaves work undone. With nobody, the house lives on: the lamps of the
 shared places are low, dishes stand in the sink, the plants hang and the
 laundry waits.
@@ -3543,7 +3546,7 @@ time left opens its exact date under the pointer. The date of the last death
 stands with those who die. Water, food, oxygen, and for the Forged fuel cells
 and silicon parts follow the same line.
 
-**Population.** Four blocks, in this order.
+**Population.** The following blocks appear in order, as applicable (§14.218).
 
 1. *Residents.* The total and the capacity of the world, once. Then one line
    for each people present, all drawn alike: icon, name, total, then the flow
@@ -3560,9 +3563,10 @@ and silicon parts follow the same line.
    the icon of the good in the heading. A cell gives what is received against
    the need, turns red when short and says so in a word. The water of the
    Forged counts their cooling. A good that a people does not use reads « — ».
-4. *Births and health*, one line for each factor that changes them: housing,
-   crews, local supplies, illness, clinic, illness after care. Then the trades
-   (§14.134) with the cost of training inside their block.
+4. *Births and health* where humans or Vess live. Give each factor one line
+   for housing, crews, local supplies, illness, clinic and illness after care.
+
+Then come the trades (§14.134), including the cost where a class applies.
 
 **Work** (O1.108). People only: who works, where, and who comes next.
 
@@ -4611,7 +4615,7 @@ tables above. Open a refinery next: the two must never be mistaken.
 
 <!-- @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.191 -->
 
-The rule is that of DESIGN_GUIDE §4.4: one class a game day, at most 5 % of the adults, for what is missing from the shares. The panel must not let the player read a queue or a course that starts again. The note of the block says how long a class lasts. The order in force, above Set shares, reads in one of three states (`schoolStage` of `@atg/shared`).
+On a world with humans or Vess (otherwise §14.218), DESIGN_GUIDE §4.4 gives one class a game day, at most 5 % of the adults, for what is missing from the shares. The panel must not let the player read a queue or a course that starts again. The note of the block says how long a class lasts. The order in force, above Set shares, reads in one of three states (`schoolStage` of `@atg/shared`).
 
 - **While the shares are not reached.** One bar: people trained out of the target, with that figure above it. Under it, today's class: its size with its trades, and when it ends. The course has no second bar and no percentage. Then the goods: extra per game day, left to take, store cover and first pause.
 - **Once they are reached**: something is missing, no more than one class can take, and the class under way holds every missing seat, trade by trade. The part of the order is called « Daily renewal ». It says how many new adults study today with their trades, when they finish, and the extra goods per day, with the first pause when one is forecast. No « to train » total, no days of lessons, no store cover.
@@ -4778,3 +4782,36 @@ shows at the edge of an opening or under the floor.
 Check the three jobs at each level, a bench with a long article, and every stop
 on 1440, 1152 and a phone held sideways, in both languages, against the tables
 above.
+
+### 14.218 A world of Forged alone and the order of losses (O2.57, O2.58)
+
+**Planet stats.** Each people present keeps its own line and forecast.
+With Forged alone, show construction, service including standby, wear,
+overhauls and any recycling. Leave out births, ageing, deaths, health,
+empty age keys and absent peoples, including in the spoken reading.
+Keep work and actual stock flows. The age forecast on a world short
+of food or drinking water loses children and seniors together first.
+
+**Warnings.** Above the tabs and wherever a reserve is flagged, warn
+for those who depend on it. Forged alone have no warning about food,
+drinking water or oxygen. Call their water coolant. A lack of coolant
+or cells puts them on standby. Without parts they wear out faster.
+Name each shortage once and keep its date. The same distinctions hold
+at home on departure, for first supplies and in the quarters aboard.
+In the needs table, a chassis on standby draws less of the other goods.
+Mark only the cause of the stop as short. At the first landing, count
+the cells and cooling water that keep the Forged at work. Show silicon
+beside them, separate from the time they can work without a delivery.
+On a narrow landing panel, give each of these supply names a line
+above its gauge so the word for cooling fits in either language.
+An idle industry and a ship's own crew keep their separate notices.
+
+**Trades.** Keep the handles, the gains and the keys of §14.146. With
+Forged alone, one sentence says that changes are immediate and free.
+A draft shows the shares to apply. No school, wait, bar, meal, repeated
+figure or housing condition. The panel follows §14.213 as soon as a
+human or Vess lives here again.
+
+Check both worlds side by side in English and French at 1440 × 900,
+1152 × 720 and on a Pixel 7 held sideways. Change the shares and read
+the new posts. Check coolant on one world and hunger on the other.

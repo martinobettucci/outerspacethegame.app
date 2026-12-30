@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_GUIDE.md §4.4 | docs/DESIGN_SYSTEM_APP.md §14.213 */
 /**
@@ -10,7 +11,7 @@ import {
   advanceWorks, newWork, serveWorks, toGrams, usedGrams, workDone, workPerDay,
   type PacedWork, type WorkStore,
 } from './pacedWorks.js';
-import { apportionPeoples, residentNeeds, residentTotals, type Residents } from './residents.js';
+import { apportionPeoples, hasLivingResidents, residentNeeds, residentTotals, type Residents } from './residents.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 import { settleShift, type ShiftInput } from './shiftRule.js';
 import { advanceTrades, classSeats, SCHOOL, SPECIALISTS, tradeGoal, tradeSeats, tradeTotal, type Trades, type TradeTargets } from './trades.js';
@@ -47,9 +48,29 @@ export function schoolWork(residents: Residents, pupils: number, dayMs: number, 
   return { ...base, price: current?.price ?? menus[0]!, menus };
 }
 
+/** Settle an order or a change of census without advancing time. A mixed roll
+ * cannot distinguish which people holds a post, so only Forged alone change
+ * immediately. Keep the same object when there is nothing to write. */
+export function tradesForResidents(roll: Trades, residents: Residents): Trades {
+  if (hasLivingResidents(residents)) return roll;
+  const { target, training, ...kept } = roll;
+  if (!target) return training ? kept : roll;
+  const active: NonNullable<Trades['active']> = {};
+  let changed = !!training;
+  for (const trade of SPECIALISTS) {
+    const seats = tradeGoal(residents.forged.actives, target[trade]);
+    if (seats) active[trade] = seats;
+    if (seats !== (roll.active?.[trade] ?? 0)) changed = true;
+  }
+  return changed ? { ...kept, target, active } : roll;
+}
+
 /** Daily count. Only a class that predates the course clock has pupils and
  * no work. It has already paid. A new class gets a clock even on an empty store. */
 export function advanceSchool(roll: Trades, residents: Residents, housed: boolean, dayMs: number, current?: PacedWork) {
+  if (!hasLivingResidents(residents)) {
+    return { trades: tradesForResidents(roll, residents), work: undefined, continuing: false };
+  }
   const { trades, continuing } = advanceTrades(roll, residentTotals(residents).actives, housed, !current || workDone(current));
   const pupils = tradeTotal(trades.training);
   const work = pupils ? schoolWork(residents, pupils, dayMs, continuing ? current : undefined) : undefined;
@@ -145,6 +166,7 @@ export function schoolPlan(
   const trained = SPECIALISTS.reduce((n, k) => n + Math.min(goal(k), roll.active?.[k] ?? 0), 0);
   const plan: SchoolPlan = { trained, goal: wanted, people: wanted - trained, days: 0,
     coverDays: 0, daily: {}, total: {}, charged: {}, stop: null };
+  if (!hasLivingResidents(residents)) return { ...plan, trained: wanted, people: 0 };
   let trades: Trades = { ...roll, target };
   let { queue, stock, dayMs, base, study } = store;
   const changes = new Map<number, WorkStore['study']>();

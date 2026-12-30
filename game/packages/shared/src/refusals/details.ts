@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -24,6 +25,11 @@ export const details = {
     pair(
       `A colony needs at least ${peopleUnit(String(minimum))} settlers. You have ${peopleUnit(String(aboard))} aboard.`,
       `Une colonie exige au moins ${peopleUnit(decimal(minimum))} colons. Vous en transportez ${peopleUnit(decimal(aboard))}.`,
+    ),
+  foundingCoolantShort: (water: Argument) =>
+    pair(
+      `Store another ${water} T of coolant water before launch. Without it the Forged go on standby.`,
+      `Stockez encore ${decimal(water)} T d’eau de refroidissement avant le départ. Sans elle, les Forgés passent en veille.`,
     ),
   foundingSuppliesShort: (food: Argument, water: Argument, oxygen: Argument) =>
     pair(

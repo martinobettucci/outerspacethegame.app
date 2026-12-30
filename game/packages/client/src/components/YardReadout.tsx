@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -19,6 +20,7 @@ import { routeValue } from '../i18n/issuedNames';
 import {
   CRUSADER,
   emptyResidents,
+  hasLivingResidents,
   packProvisions,
   HULLS,
   MIN_CREW,
@@ -35,15 +37,21 @@ import { EngineComparison } from './EngineComparison';
 import { cargoMass } from './freight';
 import { pantryOf } from './FoundingSupplies';
 import { leftBehind } from './residents';
+import { needsLabels } from '../i18n/needsLabels';
+import { censusOf } from './colonyCensus';
 
-export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name' | 'natalEngine'> & Partial<Pick<PlanetDetail, 'yardExits' | 'peoples'>>;
+export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name' | 'natalEngine'> & Partial<Pick<PlanetDetail, 'yardExits' | 'peoples' | 'ageForecast' | 'shift'>>;
 
 export function launchEstimate(world: LaunchWorld) {
   const migration = world.carrierMigration;
   // The rule of the launch itself: the food is counted in real meals.
-  const { lines } = packProvisions(pantryOf(world.stock), [world.peoples?.counts ?? emptyResidents()], CRUSADER.birthStock);
+  const census = world.peoples?.counts && censusOf({ ...world, peoples: world.peoples });
+  const forgedOnly = !!census && !hasLivingResidents(census);
+  // Keep the yard's whole-seat estimate for a mixed passenger list.
+  const passengers = forgedOnly ? census : world.peoples?.counts;
+  const { lines } = packProvisions(pantryOf(world.stock), [passengers ?? emptyResidents()], CRUSADER.birthStock);
   const stores = lines.map(({ key, tons, missing }) => ({ name: key, tons: tons - missing, cap: tons, short: missing > 0 }));
-  return { migration, remaining: leftBehind(world.population, migration.total), stores };
+  return { migration, forgedOnly, remaining: leftBehind(world.population, migration.total), stores };
 }
 
 export function YardReadout({
@@ -98,7 +106,7 @@ export function YardReadout({
           <div className="yard-tanks">
             {estimate.stores.map((store) => (
               <span key={store.name} data-short={store.short}>
-                {words.goods[store.name]}
+                {estimate.forgedOnly && store.name === 'water' ? needsLabels[lang].coolant : words.goods[store.name]}
                 <strong>
                   {cargoMass(store.tons, lang)}/{cargoMass(store.cap, lang)} T
                 </strong>
@@ -106,7 +114,7 @@ export function YardReadout({
             ))}
           </div>
           <p>
-            {estimate.stores.some((s) => s.short) && <b>{legends.shortSupply} </b>}{legends.suppliesAndResidentsTransferOn}
+            {estimate.stores.some((s) => s.short) && <b>{estimate.forgedOnly ? needsLabels[lang].standby : legends.shortSupply} </b>}{estimate.forgedOnly ? legends.forgedTransfer : legends.suppliesAndResidentsTransferOn}
           </p>
         </>
       )}

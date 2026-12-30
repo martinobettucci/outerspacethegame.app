@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /**
  * Every order of a captain that takes one good out of the store of one world.
@@ -10,13 +11,14 @@ import {
   CHARTER_FOUNDERS, CHASSIS_COST, CLIMATE_CRYSTAL, FINE_FOOD, FOODS, GEAR, GENERIC_MINE, HABITAT, HULLS,
   INNATE_TRADABLE, OVERHAUL_COST, PROBE, RECIPES, STAPLE_FOOD, STARGATE_COST, STARGATE_SPLIT_COST, TECH_NODES, UNITS,
   isProgramme,
-  buildableSizes, discountedUnlockCost, farmLineLimit, isFood, peopleCounts, probeBuildCost,
+  buildableSizes, discountedUnlockCost, farmLineLimit, hasLivingResidents, headcount, isFood, peopleCounts, probeBuildCost,
   recipesForBuilding, resolveCost, shipBuildCost, shotCost, technologySubject, unitBuildCost, yardExitOf,
   type Assembly, type BuildingKey, type CostBundle, type HullCategory, type HullSize, type RecipeId,
   type ResourceId, type TechNodeKey, type UnitKey,
 } from '@atg/shared';
 import type { ManualOfferView, PlanetBuilding, PlanetDetail, ShipView, StargateView } from '../api';
 import { computeCardStates, legalSurface } from '../components/CardHand';
+import { censusOf } from '../components/colonyCensus';
 import { fittingAdvice } from '../components/fittingAdvice';
 import { gearPicture } from '../components/gearPicture';
 import {
@@ -299,9 +301,9 @@ export function stockUses(good: ResourceId, reading: UsesReading, lang: Language
   }
 
   /* Feed or train. */
-  const counts = planet.peoples?.counts ? peopleCounts(planet.peoples.counts) : null;
+  const census = planet.peoples?.counts ? censusOf(planet) : null;
   const meals = isFood(good), cells = good === 'fuel_cells';
-  if (active('residential') && counts && ((meals && counts.human + counts.vess > 0) || (cells && counts.forged > 0))) {
+  if (active('residential') && census && hasLivingResidents(census) && (meals || (cells && headcount(census.forged) > 0))) {
     add({ id: 'training', group: 'feed', name: words.training, amount: null,
       picture: buildingPicture('residential'), place: { at: 'stats', mark: 'training' } });
   }
