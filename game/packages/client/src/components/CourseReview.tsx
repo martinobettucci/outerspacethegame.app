@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -598,7 +599,7 @@ export function CourseReview({
               {blocked}
             </p>
           )}
-          {!blocked && payer && <HomeWarning id="course-home" world={payer.name} low={homeLow} />}
+          {!blocked && payer && <HomeWarning id="course-home" planetId={payer.id} world={payer.name} low={homeLow} amountsShown />}
           <button type="button" className="chart-key" disabled={busy} onClick={cancel}>
             <X size={16} aria-hidden /> {legends.cancelCourse}
           </button>

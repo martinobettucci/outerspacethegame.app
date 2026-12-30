@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // lifePanel.test.ts
 import { describe, expect, it } from 'vitest';
+import { SUPPLY_FORECAST_DAYS } from '@atg/shared';
 import { lifePanel, readout, type Days } from './lifeline';
 
 type Call = readonly [name: string, args: readonly unknown[]];
@@ -41,6 +44,7 @@ const texts = (c: Call[]) => named(c, 'fillText').map(([, a]) => a[0]);
 describe('readout', () => {
   it.each<[Days, string, string]>([
     [null, '∞', 'ok'],
+    ['covered', '≥' + SUPPLY_FORECAST_DAYS, 'ok'],
     [Infinity, '--', 'fault'],
     [NaN, '--', 'fault'],
     [-4, '0', 'crit'],

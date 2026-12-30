@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
@@ -213,9 +215,10 @@ describe('one walk through the reserves, phase by phase', () => {
   });
 
   it('no silicon is needed, and the spare parts of the Forged keep all of it', () => {
-    const snap = world(['forged', 'vess'], { food_1: 100, fuel_cells: 100, silicon: 1 });
+    const snap = world(['forged', 'vess'], { food_1: 10, fuel_cells: 100, silicon: 1 });
     expect(snap.rates.stockRates.silicon).toBeCloseTo(-residentNeeds(snap.residents, false, 0).parts, 9);
-    expect(foodDates(snap).ration).toBeCloseTo((100 * FOOD_VALUE.food_1.vess) / need.vess, 6);
+    expect(foodDates(snap).ration).toBeCloseTo((10 * FOOD_VALUE.food_1.vess) / need.vess, 6);
+    expect(foodDates(world(['vess'], { food_1: 100 })).ration).toBeNull();
   });
 
   it('a world that keeps up has no date, and a sealed one is not walked', () => {
@@ -258,12 +261,29 @@ describe('survivalForecasts', () => {
     expect(Date.parse(hungry.deathAt!)).toBe(now + 10 * day);
   });
 
+  /** Build the arrival, ration and stock from one real rate input. */
+  function supplied(family: 'food' | 'water' | 'oxygen', amount: number, arrival = 0) {
+    const residents = emptyResidents();
+    residents.human.actives = 1000;
+    const good = family === 'food' ? 'food_2' : family;
+    const key = family === 'water' ? 'waterworks' : family === 'food' ? 'farm' : 'mine';
+    const rateInput: RatesInput = {
+      planetMultiplier: 1, population: 1000, residents, breathesOxygen: true, storageCapT: 100_000,
+      stocks: { ...ingredients, hydrogen: 1000, water: 1000, food_2: 1000, oxygen: 1000, [good]: amount },
+      deposits: { oxygen: 1000 },
+      industries: arrival > 0 ? [{ key, buildingId: key, recipe: family === 'oxygen' ? 'extract:oxygen' : good,
+        level: 1, workforce: 35, baseBatchesPerDay: arrival, runPct: 100 }] : [],
+    };
+    return snapshot({ residents, rateInput, stocks: rateInput.stocks, rates: computeRates(rateInput) });
+  }
+  const air = () => supplied('oxygen', 10 * supplied('oxygen', 0).rates.popNeeds.oxygen);
+
   it('oxygène : alarme projetée dès maintenant, mort exactement à sec', () => {
     const now = Date.UTC(2026, 6, 20);
-    const oxygen = survivalForecasts(snapshot(), now).oxygen!;
+    const oxygen = survivalForecasts(air(), now).oxygen!;
     expect(oxygen.state).toBe('projected');
     expect(oxygen.instantDeath).toBe(true);
-    expect(new Date(oxygen.dryAt!).getTime()).toBe(now + 100 * 86_400_000);
+    expect(new Date(oxygen.dryAt!).getTime()).toBe(now + 10 * 86_400_000);
     expect(oxygen.deathAt).toBe(oxygen.dryAt);
   });
 
@@ -300,28 +320,10 @@ describe('survivalForecasts', () => {
   // says never contradicts its dates, nor the ration that the residents get.
   describe.each(['water', 'food', 'oxygen'] as const)('the %s alarm at its limits', (family) => {
     const now = Date.UTC(2026, 6, 20), day = 86_400_000;
-    const stock = family === 'food' ? 'food_1' : family;
     const lossDays = family === 'oxygen' ? 0 : CLOCK_DAYS[family];
-    /** A store, its flow and the share of a 2 T ration that is served. */
-    const read = (amountT: number, ratePerDay: number, served = 2) => {
-      const { rates } = snapshot();
-      const snap = snapshot({
-        stocks: { water: 1_000, food_1: 1_000, oxygen: 1_000, [stock]: amountT },
-        rates: { ...rates, stockRates: { [stock]: ratePerDay },
-          popNeeds: { ...rates.popNeeds, [family]: 2 },
-          popConsumption: { ...rates.popConsumption, [family]: served } },
-      });
-      if (family === 'food') {
-        const meals = (tonnes: number) => ({ human: tonnes * FOOD_VALUE.food_1.human, vess: 0 });
-        const counted = (tonnes: number) => ({ meals: meals(tonnes), food: meals(tonnes).human });
-        Object.assign(snap.rates.popNeeds, counted(2));
-        Object.assign(snap.rates.popConsumption, counted(served));
-        snap.rates.eaten = { human: { food_1: served }, vess: {} };
-      }
-      // The food alarm walks the reserves, so its phases use these figures too.
-      snap.rateInput = { ...snap.rateInput, stocks: snap.stocks };
-      return survivalForecasts(snap, now)[family]!;
-    };
+    const need = supplied(family, 0).rates.popNeeds[family];
+    const read = (amount: number, surplus: number, share = 1) =>
+      survivalForecasts(supplied(family, amount, need * share + surplus), now)[family]!;
 
     it('is stable without a date when the arrivals feed an empty store', () => {
       for (const surplus of [0, 0.01]) {
@@ -330,7 +332,7 @@ describe('survivalForecasts', () => {
     });
 
     it('is never stable when the store is empty and the ration short', () => {
-      for (const served of [0, 1.5]) {
+      for (const served of [0, 0.75]) {
         const alarm = read(0, 0, served);
         expect(alarm).toMatchObject({ state: 'projected', dryAt: new Date(now).toISOString() });
         expect(Date.parse(alarm.deathAt!)).toBe(now + lossDays * day);
@@ -344,15 +346,12 @@ describe('survivalForecasts', () => {
     });
   });
 
-  // Water and oxygen date a falling store from its own flow. The food alarm
-  // dates the ration instead, from the walk through the reserves (above).
-  it.each(['water', 'oxygen'] as const)('the %s alarm dates a falling store, a crumb included', (family) => {
+  it.each(['water', 'oxygen', 'food'] as const)('the %s alarm dates a falling store, a crumb included', (family) => {
     const now = Date.UTC(2026, 6, 20), day = 86_400_000;
-    const { rates } = snapshot();
+    const need = supplied(family, 0).rates.popNeeds[family];
     const lossDays = family === 'oxygen' ? 0 : CLOCK_DAYS[family];
-    for (const [amount, days] of [[8, 4], [1e-8, 0]] as const) {
-      const alarm = survivalForecasts(snapshot({ stocks: { water: 1_000, oxygen: 1_000, [family]: amount },
-        rates: { ...rates, stockRates: { [family]: -2 } } }), now)[family]!;
+    for (const [amount, days] of [[4 * need, 4], [1e-8, 0]] as const) {
+      const alarm = survivalForecasts(supplied(family, amount), now)[family]!;
       expect(alarm.state).toBe('projected');
       expect(Date.parse(alarm.dryAt!)).toBeCloseTo(now + days * day, -2);
       expect(Date.parse(alarm.deathAt!) - Date.parse(alarm.dryAt!)).toBe(lossDays * day);
@@ -394,17 +393,14 @@ describe('survivalForecasts', () => {
 
   it('horloge de jeu unifiée : les échéances RÉELLES se compressent par timeScale (DG §1)', () => {
     const now = Date.UTC(2026, 6, 20);
-    // 100 u d'oxygène à −1/jour ⇒ 100 jours-JEU à sec. À échelle 3600,
-    // l'échéance RÉELLE = 100 jours réels / 3600 (compte à rebours client
-    // aligné sur la simulation accélérée).
-    const oxy = survivalForecasts(snapshot(), now, 3600).oxygen!;
+    const oxy = survivalForecasts(air(), now, 3600).oxygen!;
     expect(new Date(oxy.dryAt!).getTime()).toBeCloseTo(
-      now + (100 * 86_400_000) / 3600,
+      now + (10 * 86_400_000) / 3600,
       3,
     );
     // Échelle 1 : comportement historique inchangé.
-    const oxy1 = survivalForecasts(snapshot(), now, 1).oxygen!;
-    expect(new Date(oxy1.dryAt!).getTime()).toBe(now + 100 * 86_400_000);
+    const oxy1 = survivalForecasts(air(), now, 1).oxygen!;
+    expect(new Date(oxy1.dryAt!).getTime()).toBe(now + 10 * 86_400_000);
   });
 });
 
@@ -819,7 +815,10 @@ describe('Reserves with no team (O5.38)', () => {
       expect(Date.parse(reading.deathAt!) - Date.parse(reading.dryAt!)).toBeCloseTo(86_400_000 * CLOCK_DAYS[kind] / speed, 0);
     }
     const staffed = world(['human'], supplies, [{ ...plant, workforce: 175 }, { ...field, workforce: 175, runPct: 35 }]);
-    for (const kind of CLOCK_FAMILIES) expect(alarms(staffed)[kind]!.state).toBe('stable');
+    // A staffed pump is safe only while it can draw hydrogen.
+    expect(alarms(staffed).water).toMatchObject({ state: 'projected', cause: { resource: 'hydrogen' } });
+    const supplied = world(['human'], { ...supplies, hydrogen: 3000, oxygen: 1500 }, staffed.rateInput.industries);
+    for (const kind of CLOCK_FAMILIES) expect(alarms(supplied)[kind]!.state).toBe('stable');
   });
 });
 
@@ -856,12 +855,23 @@ describe.each([1, 3600])('Round 83 at ×%i', speed => {
     const stopped = colony(1000, 0, 0);
     expect(stopped.rates.stockRates).toMatchObject({ food_2: -1, water: -1 });
     const { food, water } = alarms(stopped);
-    expect([days(water!.dryAt), days(food!.dryAt)]).toEqual([10, 10]);
-    expect([days(water!.deathAt), days(food!.deathAt)]).toEqual([13, 20]);
+    // Retirements reduce demand after the first day.
+    expect(days(water!.dryAt)).toBeCloseTo(11.00527, 4);
+    expect(food!.dryAt).toEqual(water!.dryAt);
+    expect(days(water!.deathAt) - days(water!.dryAt)).toBeCloseTo(CLOCK_DAYS.water, 4);
+    expect(days(food!.deathAt) - days(food!.dryAt)).toBeCloseTo(CLOCK_DAYS.food, 4);
     const back = colony(1000, 1, 1);
     expect(back.rates.stockRates.food_2).toBeCloseTo(.938373, 5);
     expect(back.rates.stockRates.water).toBeCloseTo(2.599836, 5);
-    expect(alarms(back)).toMatchObject({ water: { state: 'stable' }, food: { state: 'stable' } });
+    // The first retirement leaves one whole post, at the pump. The farm
+    // worked for one day, so the warning recedes but does not disappear.
+    expect(crews(back, populationDay(back, at + day, speed, 1).census.pyramid.actives))
+      .toEqual([{ id: 'a', workforce: 1 }, { id: 'b', workforce: 0 }]);
+    expect(alarms(back).water?.state).toBe('stable');
+    expect(days(alarms(back).food!.dryAt)).toBeGreaterThan(days(food!.dryAt));
+    const staffed = colony(1000, 10, 10);
+    staffed.shift!.world.stocks = staffed.stocks = { ...supplies, hydrogen: 1000, oxygen: 500, carbon: 500, sulfur: 500 };
+    expect(alarms(staffed)).toMatchObject({ water: { state: 'stable' }, food: { state: 'stable' } });
   });
 
   it('charges a single adult lost in an assault and breaks equal shares by site id', () => {
@@ -870,11 +880,16 @@ describe.each([1, 3600])('Round 83 at ×%i', speed => {
     expect(retained).toEqual([{ id: 'a', workforce: 1 }, { id: 'b', workforce: 0 }]);
     const after = colony(99, retained[0]!.workforce, retained[1]!.workforce);
     expect(after.rates.industries[1]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
-    expect(days(alarms(after).food!.dryAt)).toBeCloseTo(10 / .099, 4);
+    expect(alarms(after).food?.dryAt).toBeNull(); // beyond the warning horizon
+    after.shift!.world.stocks = after.stocks = { ...supplies, food_2: .0495 };
+    expect(days(alarms(after).food!.dryAt)).toBeCloseTo(.5, 4);
     // Reverse the site order. A running farm can now empty the water tank.
     const other = colony(99, 0, 1);
     expect(other.rates.stockRates.water).toBeCloseTo(-2.0373734, 6);
-    expect(days(alarms(other).water!.dryAt)).toBeCloseTo(10 / 2.0373734, 4);
+    // With only one post the farm closes on the first retirement.
+    expect(alarms(other).water!.dryAt).toBeNull();
+    other.shift!.world.stocks = other.stocks = { ...supplies, water: 1 };
+    expect(days(alarms(other).water!.dryAt)).toBeCloseTo(1 / 2.0373734, 4);
     expect(alarms(colony(99, 1, 1))).toMatchObject({ water: { state: 'stable' }, food: { state: 'stable' } });
   });
 

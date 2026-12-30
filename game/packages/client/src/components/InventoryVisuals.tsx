@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -13,7 +14,7 @@ import {term} from '../i18n/catalogue';
 import {resourceName} from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
-import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Boxes,
   Crosshair,
@@ -238,12 +239,15 @@ export const StockMonitor = lazy(() => import('./StockMonitor').then(module => (
 
 export function ResourceStockDeck({
   world,
+  requested,
   compact = false,
 }: {
   world: LedgerWorld;
+  requested?: ResourceId;
   compact?: boolean;
 }) {
   const [selected, inspect] = useState<ResourceId | null>(null);
+  useEffect(() => { if (requested) inspect(requested); }, [requested]);
   const lang=usePanelLanguage();
   const legends = bridgeLabels[lang];
   return (

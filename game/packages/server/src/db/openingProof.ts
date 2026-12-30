@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { finishWorks } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/BALANCE_LOG.md Round 56 */
@@ -25,12 +27,11 @@ import {
   COLONY_SEED_STOCK,
   FOOD_VALUE,
   FOODS,
-  mealDays,
   mealsOf,
   foundingSupplies,
   headcount,
-  homeAfterLaunch,
-  stockRunway,
+  lowReserve,
+  launchSupplies,
   COLONY_ESTABLISH_HOURS,
   SETTLER_TRIP_RISK_BASE,
   MIN_CREW,
@@ -42,7 +43,6 @@ import {
   type CostBundle,
   type ResourceBundle,
   type ResourceId,
-  type SupplyLine,
   type TechNodeKey,
 } from '@atg/shared';
 import { config } from '../config.js';
@@ -847,23 +847,17 @@ class Opening {
     const aboard = (await fleet(this.pool, playerId, this.owner.nowMs)).find((v) => v.id === ship.id)!.settlerPeoples;
     const { lines } = foundingSupplies(
       Object.fromEntries(Object.entries(home.stock).map(([key, line]) => [key, line.amount])), [aboard]);
-    const taken = (key: SupplyLine['key']) => lines.find((line) => line.key === key)?.tons ?? 0;
+    const reserves = { stock: home.stock, table: home.table,
+      shift: home.shift, supplyCalendar: home.supplyCalendar };
+    const remaining = launchSupplies(reserves, { expeditions: [aboard] });
     this.line('left at home', {
       aboard: Object.fromEntries(Object.entries(aboard).map(([people, ages]) => [people, fixed(headcount(ages))])),
       load: Object.fromEntries(lines.map((line) => [line.key, fixed(line.tons)])),
-      days: Object.fromEntries((['food', 'water', 'oxygen'] as const).map((key) => {
-        const reading = home.survivalForecasts[key];
-        if (key === 'food') {
-          const loaded = lines.find((line) => line.key === 'food')?.foods ?? {};
-          const kept = Object.fromEntries(FOODS.map((food) => [food, holds(home, food) - (loaded[food] ?? 0)]));
-          const days = mealDays(kept, home.table.needs, home.table.arrivals, home.table.guests);
-          return [key, days === Infinity ? null : fixed(days)];
-        }
-        const runway = reading && stockRunway(reading.amountT - taken(key), reading.ratePerDay);
-        return [key, runway === null ? null : fixed(runway)];
+      days: Object.fromEntries((['food', 'water', 'oxygen'] as const).map(key => {
+        const days = remaining.find(s => s.key === key)?.days;
+        return [key, days == null ? null : fixed(days)];
       })),
-      warned: homeAfterLaunch({ stock: home.stock, breathes: home.survivalForecasts.oxygen !== null, table: home.table },
-        { expeditions: [aboard] }).map((low) => low.key),
+      warned: remaining.filter(lowReserve).map(low => low.key),
     });
     const flight = await moveShip(
       this.pool,

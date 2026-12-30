@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
+<!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -505,9 +506,9 @@ centralized in
 `populationIndicators`, `populationDay` and `survivalForecasts` (§14.98). The same server values feed
 the daily simulation and the planet ledger (C/A/S pyramid, consuming-idle
 share, employment, illness after clinic reduction, natality factors, signed
-net flows and per-building jobs). Water/food forecast their fixed-deadline
-loss; hostile-climate oxygen forecasts an instant loss at its projected
-stock edge. The clinic is one of 31 buildings in the catalogue and technology tree (T2, politics-free
+net flows and per-building jobs). The supply walk (§14.216) dates the
+first missed ration. It gives the deadline for water and food and the
+instant loss for oxygen on a hostile world. The clinic is one of 31 buildings in the catalogue and technology tree (T2, politics-free
 `[TUNE-v1]`, −0.10/−0.20/−0.35 illness). Ships carry a constrained C/A/S
 manifest and a category-aware route history. Extinction is centralized,
 recolonization uses the exact manifest and tier 3 reads the demographic
@@ -1907,7 +1908,7 @@ A stored hull is retrieved into a real berth. `ship_retrieved` waits in the same
 
 `services/foundingSupplies.ts` loads and returns the supplies. A departure is a founding expedition when the hull is a civil M or L with a colonizer and at least `COLONY_MIN_SETTLERS` settlers, leaves a world of its owner and goes to a world that its owner does not hold. `dispatchFlight` debits, in the transaction of the order, what `foundingSupplies` draws for the peoples of each expedition; `COLONY_SEED_STOCK` sizes the load of a group of humans (§14.98). The food is counted in real meals and drawn in the order of the table (§14.98). A missing ton refuses the whole order. A fleet order adds the needs of all its expeditions against one stock and debits it once, before the hulls leave (`commitFlights`). The escorts that follow a Crusader of the fleet count among these hulls (`formation`, the call of the departure itself), except those kept behind: the check names their load on their company entry and the same debit pays it. Its review carries, for each hull, the lines of its own part (`takenLines`) as `foundingSupplies`. The signature binds only their presence, so a drifting stock refuses nothing more. A course change in flight loads nothing. `ships.founding_supplies` holds the exact draw. The last settler ashore on an owned world puts it back in stock. Any other loss of the settlers clears it. `colonizeShip` and the end of the settlement refuse a hull without supplies, and `settlement.ts` turns them into the first stock.
 
-The same review warns when a launch leaves too little at home (O6.49). `homeAfterLaunch` in `founding.ts` takes the passenger groups of the departure, as `foundingSupplies` does, subtracts their load and the fuel of the course from the stock, then divides by the measured rates, which hold what those who stay consume. It reads each line the travellers take: food in real meals, dated by `mealDays`, fuel cells, water and oxygen. `stockRunway` holds that division and `survivalForecasts` uses it too, so the review and the world screen cannot disagree. Under `HOME_RESERVE_WARNING_DAYS` a good is named with its days. `lowAtHome` in `foundingSupplies.ts` feeds the fleet review (`DeparturePlan.home`), and the course review of one ship reads the open world detail. Nothing is refused: the dispatch does not know this reading.
+The same review warns when a launch leaves too little at home (O6.49). `homeAfterLaunch` takes the passenger groups of the departure, subtracts their load and the fuel of the course from the stock, then runs the world's projection (§14.216). It reads each supply the travellers take. Only propulsion fuel uses `stockRunway`. A warning names each good with less than `HOME_RESERVE_WARNING_DAYS` left. `lowAtHome` feeds the fleet review (`DeparturePlan.home`, including the world id). The course review of one ship reads the owner's world detail. This reading never refuses a departure.
 
 When the last residents leave a world, their ship takes the supplies if the stock is sufficient. Boarding is never refused for a missing ton. The review of the abandonment therefore says first what the settlers take, what is missing, or that a colonizer or settlers are missing (`LastSupplies`).
 
@@ -2310,13 +2311,13 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Food balance.** `localBalance` gives births the served share of the ration of each people by the harvest of the day, or the days that this harvest lasts once everyone is fed. A ration taken from a reserve counts against nobody.
 
-**Days of a reserve.** `mealOutlook` walks the reserve food by food: each step ends one store and serves the table again. `mealDays` is its first figure, the day when one people lacks a part of its ration. Every screen, alarm, gauge and warning reads this function, with the arrivals of the day and the crews that the world also feeds.
+**Days of a reserve.** `mealOutlook` walks the reserve food by food: each step ends one store and serves the table again. `mealDays` is its first figure, the day when one people lacks a part of its ration. This gives the cover of a fixed pantry. World alarms and launch reviews follow the changing harvest and census through the same table (§14.216).
 
 **Lines of a farm.** `farmLines` reads the lines of a building, `farmLineLimit` allows one by level, and `shareBatches` raises the lines at work together. A line stops at the end of one of its resources, and the batches it leaves go to the others in equal parts. The result depends on what is there now, never on the past, so it cannot swing. `computeRates` runs the farms after every other industry and returns the rate and the missing resource of each line. The mean of the world and the crew are those of the farm.
 
-**Dates of the table.** `foodDates` reads the dates of the ration and the store from `mealOutlook`. The parts have their own date. If the Forged already lack parts, it is now. Otherwise `partsDate` projects the end of the silicon store at today's net rate and checks the share delivered with that store empty. If arrivals still cover the parts, there is no parts alarm. Neither forecast runs on a sealed world.
+**Dates of the table.** The walk of §14.216 gives the dates of the meal, the empty store and the first missed silicon parts. A mine that still covers the parts when the store is empty raises no parts alarm. A sealed world has no forecast.
 
-**What « stable » means.** It holds for the three alarms. A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): a world of Forged alone has only their own alerts (§14.205). The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
+**What « stable » means.** No ration is missed and no reserve falls to zero before the forecast limit (§14.216). A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): a world of Forged alone has only their own alerts (§14.205). The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the first missed ration (`short.food`). If the store empties while arrivals keep serving everyone, it dates the store (`empty.food`) with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
 
 **One clock of hunger.** The family `food` counts for the Humans and the Vess. When it ends, only the peoples whose ration is not served die (`clockVictims`): a people that a harvest feeds in full does not die of a store that is empty.
 
@@ -4212,9 +4213,10 @@ that building. It writes no event.
 `colonyCensus.censusOf` gives the ages of each people once, from today's
 point of the forecast, or from `peoples.residents` without a forecast. The
 lines of the residents, the needs and the supplies running out read it.
-`Shortages` takes the dates from `survivalForecasts`, those who are lost
-from `clockPeoples` of `@atg/shared`, and the cells or parts of the Forged
-from `peoples.next`. `NeedsTable` compares `residentNeeds` with the table of
+`Shortages` takes the dates, first missing ingredient and hungry peoples
+from `survivalForecasts` (§14.216). It reads `peoples.forged.shortages` on
+a world of Forged alone and `peoples.next` on a mixed world.
+`NeedsTable` compares `residentNeeds` with the table of
 the peoples for meals and with the ledger for the other goods. `PeopleFlow`
 draws every list of people, with or without movements.
 
@@ -6078,3 +6080,39 @@ six ×120 visits of `civicMoves.play.ts` start from login. Only those visits
 start with the long projects under way. Check both choices of part,
 the upgrade, the staff leaving and returning and the sound of the
 visible bearings.
+
+
+## 14.216 — Follow the maker of a vital supply (O2.59)
+
+One read-only projection of the owner's world dates water, food, breathable
+oxygen drawn from stock, coolant, cells and parts. Between events the rates
+are constant. Advance stocks and deposits together to the next empty store,
+spent seam, storage threshold or census. Settle simultaneous changes together.
+Run the live production rule again, including the sharing of a farm and the
+priority of residents over visitors. Use the daily count of the age forecast
+for growth. Keep the reservation for funded classes finite.
+
+Keep the first input that actually cuts output, with its time. Carry that
+cause through another maker when its own input fails. A store that empties
+without slowing the maker explains nothing. An empty store served by arrivals
+can have a date without starting a loss. A current death clock takes priority.
+Rehearse a launch with the goods taken from the departure world first.
+No new write, event or database field belongs to this reading.
+
+`supplyOutlook` copies the unrounded shift. `supplyCalendar` holds the
+next count, population limit, illness recovery, clocks, orders and staffing
+remainder that the shift does not carry. A change of crew, a count,
+a loss deadline or a stock edge calls `settleShift` and `computeRates`.
+Only the meal ledger is needed during this walk. `dailyCount` is the
+count used by the simulation and age chart. Workshop bills and returns
+affect the next shift. A chassis on standby no longer draws coolant.
+Keep current orders, weather and trade bonuses until a new reading.
+Only goods on hand and current arrivals count. A future delivery,
+completion of a new building or change of orders calls for a fresh reading.
+
+The limit is `SUPPLY_FORECAST_DAYS` [TUNE], the first interval of the
+age chart. Bound the work to one count per day plus eight changes per
+good in the catalogue. This also terminates a cycle of emptying and
+refilling. Each cause is a resource id and an offset in game days.
+The server turns offsets into dates with the career clock once, for
+the owner only. A launch review keeps game days for its time display.

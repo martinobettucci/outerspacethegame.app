@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 import { emptyResidents, headcount, homeAfterLaunch, residentNeeds, residentTotals, type Residents } from '@atg/shared';
@@ -157,7 +159,11 @@ describe.each(['en', 'fr'] as const)('Forged alone · %s', lang => {
   });
 
   it('distinguishes the party from those left at home, including on the flight review', () => {
-    const low = homeAfterLaunch(reservesOf(home()), { expeditions: 1 });
+    const base = home(), counts = base.peoples.counts;
+    base.shift = { world: { population: base.population, residents: counts, stocks: { food_2: 12, oxygen: 8, water: 12 },
+      deposits: {}, planetMultiplier: 1, breathesOxygen: true }, posts: [], services: [], repairs: [],
+      storageBaseT: 800, depotBonusT: 0, actives: base.pyramid.actives, assigned: 0, attending: 0 };
+    const low = homeAfterLaunch(reservesOf(base), { expeditions: 1 });
     const text = renderToStaticMarkup(<LanguageScope lang={lang}>
       <HomeWarning world="Delta" low={low} />
       <SupplyTable stock={{}} expeditions={[forged()]} />

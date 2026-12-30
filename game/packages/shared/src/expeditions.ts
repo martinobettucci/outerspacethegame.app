@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
@@ -118,7 +119,7 @@ export interface DeparturePlan {
   /** What leaves with a Crusader of the wing, and what stays (O2.43). */
   company?: CompanyHull[];
   /** What this departure leaves too low on the world it leaves (O6.49). */
-  home?: { name: string; low: HomeShortage[] };
+  home?: { id: string; name: string; low: HomeShortage[] };
   signature: string;
   instant: boolean;
 }

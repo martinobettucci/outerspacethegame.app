@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DAT.md §14.154 */
@@ -66,9 +68,18 @@ describe.each([1, 3600])('school on the rates of a world at ×%i', (scale) => {
     expect(daily.newIllness).toBe(0);
     expect(daily.unempOverDays).toBe(0);
     expect(daily.counters.deaths.actives).toBe(0);
-    expect(foodDates(snap).ration).toBeCloseTo(9.95, 8);
+    // The class reserves a single payment. Read the same shift with those
+    // meals already paid, then follow the changing number of diners.
+    const paid = structuredClone(snap);
+    paid.trades = {};
+    delete paid.works.school;
+    paid.shift!.world.stocks.food_2 = paid.stocks.food_2 = 1 - 0.005;
+    const days = foodDates(paid).ration!;
+    expect(days).toBeGreaterThan(9);
+    expect(days).toBeLessThan(9.95);
+    expect(foodDates(snap).ration).toBeCloseTo(days, 8);
     const alarm = survivalForecasts(snap, 0, scale).food!;
-    expect(Date.parse(alarm.dryAt!)).toBeCloseTo(9.95 * day, -1);
+    expect(Date.parse(alarm.dryAt!)).toBeCloseTo(days * day, -1);
     expect(tradeFactor('extract:ore', snap.trades.active, 100)).toBe(1);
   });
 

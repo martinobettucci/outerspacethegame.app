@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
+<!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
@@ -14797,3 +14798,49 @@ warning. The six machines load separately.
 The off-screen drawings, timing and source checks do not prove a played
 journey. Leave O1.91 and O1.94 open for the two service speeds, the six
 visits from login, the pictures and stereo in play and timing on a phone.
+
+
+## 2026-12-30 — The oxygen that makes water (O2.59)
+
+The first test saw water rising by 0.612 T a day on the temperate world.
+The old warning said the supply was stable at both ×1 and ×3600. The
+daily count took the population from 1,700 to 2,475.486 by day nine.
+With no mine drawing oxygen the pump stopped at day 9.03. The residents
+missed water at day 12.71.
+
+The alarm follows each store and the people it feeds. A private copy of
+the shift runs the same production, census, crew and loss rules as the
+world. The first ingredient to hold up the maker opens its stock and
+sources. The same reading follows the load of a departure. The first
+interval on the age chart gives the limit for Planet stats. The shorter
+warning at departure and the loss clocks keep their rules.
+
+In game days the new reading gives 9.029 for oxygen and 12.705 for
+water. Over thirty days at each speed, sampling the simulation every
+hundredth of a day, every first shortage is within 0.016 day on the
+growing, declining, farming and two Forged cases. The world in balance
+has no alarm. No database or game session took part in these measurements.
+
+On ten occupied plots, after 150 warm-up readings, 501 paired readings
+alternate which version runs first. The median added time for the owner’s
+in-memory readings is 1.646 ms with the age chart cached and 1.277 ms
+with a fresh chart. The 95th percentiles of the differences are 2.705
+and 2.754 ms. The budget is 5 ms at the median.
+
+A second check compares the working shift with its previous version
+on 128 variations of the full world. Production, meals, loss, relief
+and 256 daily counts agree. In 32 cases both tanks are empty but a
+mine feeds the pump with hydrogen. The warning names the missing oxygen.
+In 36 more settings at each speed, the first shortage agrees in 70 runs
+and neither reading finds one in the other two. The largest difference
+is less than 0.062 day.
+
+Two sites without crews can rely on the same good. Both controls reach
+its stock, with one visible date. The checks cover that reading in both
+languages and follow the key from a departure to the mine, with no order.
+
+The shared package passes 3,452 tests, the server 4,270 and the
+client 15,091. All 114 campaign configuration checks pass. The four
+packages pass type checking and the workspace builds.
+The database checks at both speeds, the six visits from login, review
+of the pictures and the full campaign remain open.

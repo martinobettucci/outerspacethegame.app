@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
@@ -8,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 /**
- * A new captain reads who lives on the first world, what will run out, how each
+ * A new captain reads who lives on the first world, how each
  * people changes in a day and in the days to come, and what it needs and receives,
  * then finds the rules in the Codex. From the home page, with the mouse, the wheel
  * and the keyboard only, or a finger on a phone. Both languages.
@@ -25,10 +27,10 @@ const views = {
 };
 const WORDS = {
   en: { nav: 'Main', population: 'Population', stats: 'Planet stats', mix: 'Residents by people', people: ['Humans', 'Forged', 'Vess'],
-    left: / left$|None left/, order: 'Order', chapter: 'Population', heading: 'Three peoples',
+    order: 'Order', chapter: 'Population', heading: 'Three peoples',
     sharing: 'Farms and other industries share the rest in proportion to their needs.' },
   fr: { nav: 'Navigation principale', population: 'Population', stats: 'Bilan planétaire', mix: 'Habitants par peuple', people: ['Humains', 'Forgés', 'Vess'],
-    left: /^\s*Reste |Réserve vide/, order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples',
+    order: 'Commander', chapter: 'Anneau d’habitation', heading: 'Trois peuples',
     sharing: 'Les fermes et les autres industries se partagent le reste en proportion de leurs besoins.' },
 } as const;
 
@@ -92,16 +94,12 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     for (const [i, name] of words.people.entries()) await expect(mix.getByRole('listitem').nth(i)).toContainText(name);
     await shot(`${lang}-1-colony`);
 
-    // Above the tabs, only what will run out: how long is left and who suffers.
+    // A new captain has enough of every reserve for the forecast period.
     await press(button(words.stats));
     const page1 = page.getByRole('dialog', { name: words.stats });
-    const alarms = page1.getByTestId('survival-alarms').locator('li');
-    await expect(alarms).not.toHaveCount(0);
-    for (const alarm of await alarms.all()) {
-      await expect(alarm.locator('.shortages__time')).toHaveText(words.left);
-      await expect(alarm.locator('.shortages__who')).not.toBeEmpty();
-    }
-    await shot(`${lang}-2-shortages`);
+    await expect(page1.getByTestId('net-production')).toBeVisible();
+    await expect(page1.getByTestId('survival-alarms')).toHaveCount(0);
+    await shot(`${lang}-2-reserves`);
 
     // The residents: a line for each people, its ages and what passes in a day.
     await press(page1.getByRole('tab', { name: 'Population' }));

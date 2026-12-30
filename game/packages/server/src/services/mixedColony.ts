@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -6,7 +7,7 @@
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { gameNow } from '../sim/devClock.js';
-import { afterSchool, type SchoolReading, type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
+import { supplyEnd, type SupplyOutlook, type SchoolReading, type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
@@ -14,7 +15,7 @@ import { afterSchool, type SchoolReading, type TradeTargets, type Trades, tradeT
  * The view reads the same rates as the simulation.
  */
 import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, hasLivingResidents, recycleLimit,
-  residentsOf, residentTotals, stockRunway, wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents,
+  residentsOf, residentTotals, wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents,
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { worldMode } from '../custody/worldAccess.js';
@@ -23,8 +24,7 @@ import { worlds } from '../messages/catalogue.js';
 import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
-import { computeRates } from '../sim/production.js';
-import { hasSupplyDate, schoolReading, schoolUse, type SurvivalFamily, type SurvivalForecast } from '../sim/population.js';
+import { causeDate, schoolReading, worldOutlook, type SupplyDate, type SurvivalFamily, type SurvivalForecast } from '../sim/population.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { CommandError, loadOwnedPlanet } from './planets.js';
 
@@ -40,12 +40,12 @@ export interface ColonyPeoples {
   /** Whole crews and exact share awake among those in service. */
   forged: { awake: number; standby: number; awakeShare: number; maintained: number;
     /** On a world of Forged alone, all their supplies are dated together. */
-    shortages?: { supply: 'water' | 'cells' | 'parts'; at: string; now: boolean }[] };
+    shortages?: { supply: 'water' | 'cells' | 'parts'; at: string; now: boolean; cause?: SupplyDate }[] };
   /** What each people eats: real meals a day, and the tonnes of each food. */
   table: { served: Meals; eaten: Plates };
   /** Tonnes per day. */
   needs: ResidentNeeds;
-  next: { supply: ColonySupply; at: string; now: boolean } | null;
+  next: { supply: ColonySupply; at: string; now: boolean; cause?: SupplyDate } | null;
   /** `overhauls` is the work of the day that the worn chassis take, in the unit of `capacity`. */
   workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew;
     /** The recycling order, who it takes today and the whole posts of the world (DAT §14.191). */
@@ -84,37 +84,32 @@ const posts = (snap: ProductionSnapshot) => (snap.shift?.assigned ?? 0)
   + snap.works.works.reduce((sum, work) => sum + (work.workers ?? 0), 0);
 
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
-  popCap: number, nowMs: number, school = schoolReading(snap, nowMs)): ColonyPeoples {
+  popCap: number, nowMs: number, school = schoolReading(snap, nowMs),
+  outlook?: SupplyOutlook): ColonyPeoples {
   const { rates, residents } = snap;
   const needs = rates.popNeeds;
   const counts = wholeCensus(residents);
 
   const living = hasLivingResidents(residents);
-  const shortages: { supply: ColonySupply; atMs: number }[] = [];
+  const dated: { supply: ColonySupply; atMs: number; cause?: SupplyDate }[] = [];
   for (const family of ['water', 'food', 'oxygen'] as const) {
     const at = survival[family]?.dryAt;
     const needed = living ? needs[family] : family === 'water' ? needs.coolant : 0;
-    if (at && needed > 1e-12) shortages.push({ supply: family, atMs: Date.parse(at) });
+    if (at && needed > 1e-12) dated.push({ supply: family, atMs: Date.parse(at), cause: survival[family]?.cause });
   }
-  if (snap.sealedMs == null) {
-    const use = schoolUse(snap, school);
-    const cells = afterSchool(snap.stocks, use).fuel_cells ?? 0;
-    const rate = (rates.stockRates.fuel_cells ?? 0) + (use?.cellsPerDay ?? 0);
-    if (needs.cells > 1e-12) {
-      // A lack of coolant alone also lowers the awake share.
-      const missing = living ? rates.forgedAwake < 1 - 1e-6 : rates.forgedLacks.includes('fuel_cells');
-      if (missing) shortages.push({ supply: 'cells', atMs: nowMs });
-      else if (rate < -1e-9 && (living || computeRates({ ...snap.rateInput,
-        stocks: { ...snap.stocks, fuel_cells: 0 } }).forgedLacks.includes('fuel_cells')))
-        shortages.push({ supply: 'cells', atMs: nowMs + gameDaysToRealMs(Math.max(0, cells) / -rate, config.TIME_SCALE) });
+  if (needs.cells > 0 || needs.parts > 0) {
+    const projection = outlook ?? worldOutlook(snap, school);
+    for (const supply of ['cells', 'parts'] as const) {
+      const end = supplyEnd(projection, supply);
+      if (end) dated.push({ supply, atMs: nowMs + gameDaysToRealMs(end.days, config.TIME_SCALE),
+        cause: causeDate(end, nowMs, config.TIME_SCALE) });
     }
-    const parts = partsDate(snap);
-    if (parts !== null) shortages.push({ supply: 'parts', atMs: nowMs + gameDaysToRealMs(parts, config.TIME_SCALE) });
   }
-  const dated = living ? shortages : shortages.filter(s => hasSupplyDate(s.atMs));
   dated.sort((a, b) => a.atMs - b.atMs);
   const first = dated[0];
-  const date = (atMs: number) => ({ at: new Date(atMs).toISOString(), now: atMs <= nowMs });
+  const date = (atMs: number, cause?: SupplyDate) => ({
+    at: new Date(atMs).toISOString(), now: atMs <= nowMs, ...(cause && { cause }),
+  });
 
   const shop = workshopToday(snap, popCap);
 
@@ -125,27 +120,16 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     counts,
     boardable: { human: floors(residents.human), forged: floors(residents.forged), vess: floors(residents.vess) },
     forged: { awake: counts.forged.actives - standby, standby, awakeShare: rates.forgedAwake, maintained: rates.maintained,
-      ...(!living && { shortages: dated.flatMap(({ supply, atMs }) =>
-        supply === 'water' || supply === 'cells' || supply === 'parts' ? [{ supply, ...date(atMs) }] : []) }) },
+      ...(!living && { shortages: dated.flatMap(({ supply, atMs, cause }) =>
+        supply === 'water' || supply === 'cells' || supply === 'parts' ? [{ supply, ...date(atMs, cause) }] : []) }) },
     table: { served: rates.popConsumption.meals, eaten: rates.eaten },
     needs,
-    next: first ? { supply: first.supply, ...date(first.atMs) } : null,
+    next: first ? { supply: first.supply, ...date(first.atMs, first.cause) } : null,
     workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
       crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands),
       recycle: { order: snap.chassisRecycle, posts: posts(snap),
         today: { worn: shop.recycled?.worn ?? 0, inService: shop.recycled?.inService ?? 0 } } },
   };
-}
-
-/** Days before the Forged miss some of their spare parts. Null when they do not:
- * the arrivals can still serve them once the store is empty. */
-function partsDate(snap: ProductionSnapshot): number | null {
-  const { rates, stocks, rateInput } = snap;
-  if (!(rates.popNeeds.parts > 1e-12)) return null;
-  const missed = (served: number) => served < 1 - 1e-6;
-  if (missed(rates.maintained)) return 0;
-  const days = stockRunway(stocks.silicon ?? 0, rates.stockRates.silicon ?? 0);
-  return days !== null && missed(computeRates({ ...rateInput, stocks: { ...stocks, silicon: 0 } }).maintained) ? days : null;
 }
 
 async function order(pool: pg.Pool, playerId: string, bodyId: string, nowMs: number,

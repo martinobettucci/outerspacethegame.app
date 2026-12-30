@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/MANUAL_PLAN.md §10.203 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 | docs/MANUAL_PLAN.md §10.194 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
@@ -109,7 +110,7 @@ import { exchangeFr } from './exchangeFr';
 import { combatFr } from './combatFr';
 import { diplomacyFr } from './diplomacyFr';
 import { bourseCopy } from './bourseCopy';
-import { people } from '@atg/shared';
+import { people, SUPPLY_FORECAST_DAYS } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
 const bare = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 12 });
 
@@ -212,7 +213,9 @@ export const codexFr = {
       'Un chômage supérieur au seuil de tolérance provoque des décès après un court délai de grâce. Si les habitants manquent de travail, construisez des installations, fondez de nouveaux mondes ou organisez des départs.',
     ledger: (upkeep: string) => [
       'Sur un écran étroit, cherchez Consommé au-dessus de la quantité prélevée chaque jour. Ouvrez la ligne de la ressource pour savoir qui la consomme.',
-      'Bilan planétaire s’ouvre sur Ressources. Au-dessus des onglets, une ligne nomme chaque réserve qui va manquer : le temps qui reste et qui en souffre. Si personne n’en meurt, une autre provision nourrit encore ces habitants, ou ceux qui l’utilisent peuvent attendre. Sans ligne, rien ne va manquer.',
+      `Le Bilan planétaire s’ouvre sur Ressources. Au-dessus des onglets, chaque alerte indique la réserve menacée, le temps restant et les habitants touchés. Sans alerte, les ordres en cours ne laissent prévoir aucun manque dans les ${SUPPLY_FORECAST_DAYS} prochains jours de jeu. Un compte à rebours déjà lancé garde son échéance.`,
+      'Même si l’air est respirable, la station de pompage a besoin d’oxygène et d’hydrogène. Si l’oxygène manque en premier, la station s’arrête. La réserve d’eau alimente encore les habitants et la ferme. Une fois la réserve vide, la récolte risque de s’arrêter à son tour. Quand la population grandit, l’eau peut manquer plus tôt.',
+      'Lisez le temps restant pour l’eau, puis le délai plus court à côté d’Oxygène. Appuyez sur Oxygène pour ouvrir son stock. Choisissez Où en trouver pour repérer une source. Si les arrivages couvrent encore les rations quand le stock se vide, personne ne meurt.',
       'Travail montre ce que font les adultes et combien seront disponibles les prochains jours. Dans « Où ils travaillent », les hachures marquent les postes des Forgés en veille. Les élèves en formation sont comptés à part.',
       'Industrie indique ce que chaque bâtiment prend et donne en un jour. Comparez l’équipe affectée à l’équipe idéale. La lune indique combien de Forgés sont en veille. Le niveau de service montre ce que le bâtiment fournit et ce qui le freine. Choisissez une ligne pour ouvrir le bâtiment.',
       'Dans Ressources, chaque ligne donne le stock, ce qui est produit et consommé en un jour, et le solde. Les ressources qui baissent le plus viennent en premier. Celles qui n’ont aucun mouvement suivent, avec ce qu’il en reste.',
@@ -500,7 +503,7 @@ Quand votre monde est attaqué, une bande rouge s’allume sur le dôme, l’éq
     founding:
       'Une expédition emporte le premier stock de sa colonie. Quand un transport quitte l’un de vos mondes pour un monde qui n’est pas à vous, avec un colonisateur et assez de colons à bord, ses premières provisions sont prélevées sur le monde de départ. Les Humains et les Vess prennent de vrais repas, de l’eau potable et de l’oxygène. Les Forgés en service prennent de l’eau de refroidissement et des piles à combustible. Chargez cette eau avant le départ. Chaque peuple reçoit d’abord la nourriture qui lui convient le mieux, et davantage de tonnes d’une nourriture qui lui convient moins. Elles n’occupent pas la soute. Le récapitulatif du trajet montre chaque quantité, ce qui reste sur place et ce qui manque. Le vaisseau ne peut pas partir si quelqu’un à bord n’a pas de quoi vivre. Des piles manquantes ne retiennent pas le vaisseau, car les Forgés peuvent attendre en veille. Ces provisions sont perdues avec les colons. Elles retournent au stock quand le dernier colon débarque sur l’un de vos mondes. Si vous abandonnez un monde, les derniers à embarquer les prennent quand le stock suffit. Vérifier le départ vous l’indique avant de confirmer. Chargez d’abord le colonisateur.',
     homeLeft:
-      'Vérifiez qui reste sur place. Si les Forgés restent seuls, ils dépendent de l’eau de refroidissement et des piles qui restent après le chargement. Quand un départ leur laisse trop peu d’une provision emportée par les voyageurs, ou du carburant chargé, le récapitulatif la nomme, avec le temps restant aux débits actuels. Le contrôle de départ d’une flotte le dit aussi. C’est un avertissement, le départ reste possible.',
+      'Vérifiez qui reste sur place. Si les Forgés restent seuls, ils ont besoin d’eau de refroidissement et de piles à combustible. Si un départ laisse trop peu de réserves, le récapitulatif du trajet et celui de la flotte indiquent combien de temps elles tiendront après le chargement et signalent le manque de carburant. Emporter de l’oxygène peut réduire les réserves d’eau même si l’air est respirable. Appuyez sur l’ingrédient qui manque en premier pour ouvrir son stock sur le monde de départ. Le départ reste possible.',
     foundingGovernors: (medium: number, large: number) =>
       `Une fondation nomme des gouverneurs pour de bon. Les membres d’équipage de grade rare ou plus à bord du vaisseau fondateur prennent les sièges du nouveau monde, les meilleurs grades d’abord : ${medium} sur un monde moyen, ${large} sur un grand, aucun sur un petit. La revue de route vers un monde sans maître et la confirmation de la fondation nomment chacun d’eux, avec son effet. Pour écarter quelqu’un, débarquez-le au port avant le départ du vaisseau.`,
     establish:

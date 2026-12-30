@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @verifies docs/BACKLOG.md#O2-58 | docs/BALANCE_LOG.md Round 90 */
 import { readFileSync } from 'node:fs';
@@ -16,8 +18,9 @@ import { isRelieved, isStarving } from '../../src/sim/survival.js';
 // Only this comparison uses the former distribution. The same day, clock,
 // services and staff calculation run on both sides, with no switch in the game.
 const run = vi.hoisted(() => ({ former: false }));
-vi.mock('@atg/shared', async importOriginal => {
-  const rules = await importOriginal<typeof import('@atg/shared')>();
+// The census now reads this module inside the shared package.
+vi.mock('../../../shared/dist/residents.js', async importOriginal => {
+  const rules = await importOriginal<typeof import('../../../shared/dist/residents.js')>();
   return { ...rules, buryClock: (...args: Parameters<typeof rules.buryClock>) =>
     (run.former ? rules.bury : rules.buryClock)(...args) };
 });

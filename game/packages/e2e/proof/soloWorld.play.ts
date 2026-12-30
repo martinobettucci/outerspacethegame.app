@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @verifies docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -421,14 +423,9 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await tune(9, 100, 18);
   await tune(10, 100, 18);
   await openStats();
-  const settled = async (family: 'Water' | 'Food') =>
-    expect(alarm(family)).toHaveCount(0);
-  await settled('Water');
-  await settled('Food');
-  // Water and food hold: only the fuel cells of the Forged will run out.
-  await expect(alarms).toHaveCount(1);
-  await expect(alarms).toHaveAttribute('data-supply', 'cells');
-  await expect(alarms).toContainText('Forged · go on standby');
+  // The opening cells last beyond the forecast. As chassis wear out,
+  // fewer draw on the stock. Both living supplies hold as well.
+  await expect(alarms).toHaveCount(0);
   const evening = { water: await reserve('Water'), food: await reserve('Food'), people: await people() };
   await shot('balance');
   expect(evening.water.rate).toBeGreaterThan(0);
@@ -516,8 +513,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await openStats();
   await shot('returned');
   await page.waitForTimeout(Math.max(0, deadline - Date.now()) + 5000);
-  await settled('Water');
-  await settled('Food');
+  await expect(alarm('Water')).toHaveCount(0);
+  await expect(alarm('Food')).toHaveCount(0);
   expect((await reserve('Water')).amount).toBeGreaterThan(0);
   expect((await reserve('Food')).amount).toBeGreaterThan(0);
   const alive = await people();

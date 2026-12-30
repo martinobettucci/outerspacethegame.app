@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -563,6 +564,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     return () => clearTimeout(timeout);
   }, [notice]);
 
+  const stockRequest = view.kind === 'planet' && view.planetId === planetId ? view.stock : undefined;
+  useEffect(() => {
+    if (stockRequest && planet?.id === planetId) setView({ kind: 'planet', planetId });
+  }, [stockRequest, planet?.id, planetId, setView]);
   const guide=view.kind==='planet'&&view.planetId===planetId?view.guide:undefined;
   useEffect(()=>{
     if(!guide||!planet||error)return;
@@ -615,6 +620,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199. A use leads to the place that orders it.
    * Nothing is ordered on the way. */
   const goToUse = (place: UsePlace) => {
+    // A source selected from a shortage leaves the enclosing reading too.
+    setStatsOpen(false);
+    setPilot(null);
     room.quit();
     setNotice(null);
     setSelectedCard(null);
@@ -809,8 +817,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <WorksList>
               {darkLand && <LandAlarm land={darkLand} lang={lang}
                 locate={() => { setSelectedCard(null); setSelectedBuildingId(darkLand.buildingId); locate({ id: darkLand.buildingId! }); }} />}
-              {shortages.map(({ b, good, alarm, free, coolant }) => (
-                <TeamAlert key={'team-' + b.id} b={b} good={good} alarm={alarm} free={free} coolant={coolant} code={sites.get(b.id)} lang={lang}
+              {shortages.map(({ b, ...reading }) => (
+                <TeamAlert key={'team-' + b.id} b={b} {...reading} code={sites.get(b.id)} lang={lang}
+                  inspect={stock => setView({ kind: 'planet', planetId, stock })}
                   locate={() => {
                     setSelectedCard(null);
                     setSelectedBuildingId(b.id);
@@ -1092,7 +1101,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           <div data-desk="supplies" tabIndex={-1} role="group" aria-label={t.planet.stock} className="insp-desk">
             <StorageCurve storage={planet} lang={lang} />
             <span className="ls-panel-kicker">{t.planet.stock} {legends.completeCatalogue}</span>
-            <ResourceStockDeck world={planet} />
+            <ResourceStockDeck world={planet} requested={stockRequest} />
           </div>
 
           {planet.civil?.artificial ? (

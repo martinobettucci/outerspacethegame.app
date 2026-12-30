@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -372,7 +373,9 @@
 .building-condition[data-worn=false] img {max-height:19px;min-height:14px}
 .building-condition p {margin:3px 0 5px;color:var(--light-warm);font:500 12px/1.4 var(--font-mono)}
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
-.planet-active-works__list>button.site-alarm {
+.planet-active-works__list .site-with-cause { display:grid; min-width:0; gap:3px }
+.planet-active-works__list .site-with-cause .site-alarm { width:100%; min-width:0; text-align:left }
+.planet-active-works__list button.site-alarm {
   display:flex;
   align-items:center;
   gap:9px;

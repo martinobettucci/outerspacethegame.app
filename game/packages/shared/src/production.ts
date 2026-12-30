@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
@@ -230,12 +231,14 @@ export function splitShares(amount: number, whom: readonly { source: FlowSource;
   });
 }
 
-/** Calcule tous les débits — fonction PURE. */
-export function computeRates(input: RatesInput): RatesResult {
+/** A projection only reads the ledger entries used by worldTable. The
+ * stocks, rations, deposits and industry rates never depend on this choice. */
+export type FlowDetail = 'ledger' | 'table';
+export function computeRates(input: RatesInput, detail: FlowDetail = 'ledger'): RatesResult {
   // @spec docs/BACKLOG.md#O5-33 | docs/DAT.md §14.98
   // Chassis on standby take no parts. Only revisit a dry store if some
   // silicon was left unused. Releasing it can make cells and wake chassis.
-  let rates = ratesForService(input, 1);
+  let rates = ratesForService(input, 1, detail);
   if (rates.forgedAwake === 1 || (input.stocks.silicon ?? 0) > EMPTY ||
       (rates.stockRates.silicon ?? 0) <= EMPTY) return rates;
 
@@ -243,7 +246,7 @@ export function computeRates(input: RatesInput): RatesResult {
   // and keep the side that leaves enough silicon for those in service.
   let low = 0, high = 1, share = rates.forgedAwake;
   for (let i = 0; i < 48; i++) {
-    const trial = ratesForService(input, share);
+    const trial = ratesForService(input, share, detail);
     if (trial.forgedAwake <= share) {
       rates = trial;
       if (share - trial.forgedAwake < 1e-12) break;
@@ -256,7 +259,7 @@ export function computeRates(input: RatesInput): RatesResult {
   return rates;
 }
 
-function ratesForService(input: RatesInput, inService: number): RatesResult {
+function ratesForService(input: RatesInput, inService: number, detail: FlowDetail): RatesResult {
   // Les réserves AMM comptent dans le cap (DG §3.3b) : elles occupent le
   // stockage physique sans être dépensables par la production.
   const totalStock = storedTonnes(input);
@@ -495,6 +498,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
    * A quantity taken for several is split by `splitShares`. */
   const post = (resource: ResourceId, amount: number, made: boolean, whom: readonly { source: FlowSource; weight: number }[]) => {
     stockRates[resource] = (stockRates[resource] ?? 0) + (made ? amount : -amount);
+    if (detail === 'table' && (made || !isFood(resource) || whom[0]?.source.kind !== 'hoverCrew')) return;
     for (const { source, part } of splitShares(amount, whom)) lines.push({ resource, made, tPerDay: part, source });
   };
   const only = (source: FlowSource) => [{ source, weight: 1 }];
@@ -504,9 +508,11 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     const k = frac.get(f.buildingId)!;
     let limiting = f.limiting;
     if (k < 1 - 1e-6 && f.potential > EMPTY) {
+      // An empty tank can be served in full by a mine. Name the input
+      // whose share actually sets this building's pace.
       const starving = Object.entries(f.inputs).find(
         ([r, q]) =>
-          (q as number) > EMPTY && !inStock(r as ResourceId),
+          (q as number) > EMPTY && given(r as ResourceId) <= k + 1e-6,
       );
       if (starving) limiting = `input:${starving[0]}`;
     }
@@ -521,7 +527,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     const site = only({ kind: 'building', id: f.buildingId });
     for (const [r, q] of Object.entries(f.outputs)) post(r as ResourceId, (q as number) * k, true, site);
     for (const [r, q] of Object.entries(f.inputs)) post(r as ResourceId, (q as number) * k, false, site);
-    if (f.exhausted) lines.push({ resource: f.exhausted, made: true, tPerDay: 0, source: site[0]!.source });
+    if (detail === 'ledger' && f.exhausted) lines.push({ resource: f.exhausted, made: true, tPerDay: 0, source: site[0]!.source });
     if (f.fromDeposit) {
       const out = (f.outputs[f.fromDeposit] ?? 0) * k;
       depositRates[f.fromDeposit] =

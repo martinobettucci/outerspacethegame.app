@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
@@ -13,7 +14,8 @@ import { config } from '../config.js';
 import { requireWorldService } from '../custody/worldAccess.js';
 import { notices } from '../messages/catalogue.js';
 import { evalLazy } from '../sim/lazy.js';
-import { schoolReading, schoolUse, survivalForecasts } from '../sim/population.js';
+import { privilegesAt } from './diplomacyCore.js';
+import { schoolReading, schoolUse, supplyCalendar } from '../sim/population.js';
 import { loadProductionSnapshot } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { validExpedition } from './settlement.js';
@@ -108,7 +110,9 @@ export async function lowAtHome(
   const stock = Object.fromEntries(Object.entries(snap.stocks).map(([resource, amount]) =>
     [resource, { amount: amount ?? 0, ratePerDay: snap.rates.stockRates[resource as keyof typeof snap.rates.stockRates] ?? 0 }]));
   const school = schoolReading(snap, nowMs);
-  return homeAfterLaunch({ stock, residents: snap.residents, breathes: survivalForecasts(snap, nowMs, config.TIME_SCALE, school).oxygen !== null,
+  const { illnessDecay } = await privilegesAt(client, bodyId, snap.ownerId);
+  return homeAfterLaunch({ stock,
+    shift: snap.shift, supplyCalendar: supplyCalendar(snap, nowMs, config.TIME_SCALE, illnessDecay),
     table: { ...worldTable(snap.rates), training: schoolUse(snap, school) } }, draw);
 }
 
