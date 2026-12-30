@@ -121,8 +121,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
   const reading = useSkyTable(building.key === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: skyOf(seen) }) }),
-    [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading],
+    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.line ?? site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: skyOf(seen) }) }),
+    [building, planet, craft, gear, vehicles, market, unread, site.line, site.load, seen, reading],
   );
   const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);

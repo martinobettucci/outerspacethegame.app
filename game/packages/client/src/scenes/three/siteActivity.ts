@@ -36,7 +36,7 @@ type Telemetry = Pick<
 
 /** Authority comes from the current colony reading. Both a job and its
  * material line may be working, but an unpaid site never animates. */
-export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, 'load' | 'use'> {
+export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, 'load' | 'use'> & { line?: number } {
   // A retool has a deadline but no construction crew, welding or traffic.
   if (b.status === 'retooling') return { use: 'industry', load: 0 };
   if(planet.hibernation?.mode==='sealed')return {load:0,use:b.status==='active'?'service':'works'};
@@ -70,13 +70,10 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
   const baseline = BUILDINGS[b.key].batchesPerDayByLevel?.[b.level - 1];
   if (baseline || b.recipe || machining) {
     const throughput = unit((b.effBatchesPerDay ?? 0) / (baseline ?? 1));
-    return {
-      use: 'industry',
-      load:
-        planet.population <= 0
-          ? 0
-          : Math.max(machining ? 1 : 0, b.runPct > 0 ? Math.sqrt(throughput) : 0),
-    };
+    const line = planet.population > 0 && b.runPct > 0 ? Math.sqrt(throughput) : 0;
+    // An accessory under way keeps the building busy; its own line stays at its pace.
+    if (machining && planet.population > 0) return { use: 'industry', load: 1, ...(baseline || b.recipe ? { line } : {}) };
+    return { use: 'industry', load: line };
   }
   return { use: 'service', load: unit(staffing * unit(planet.planetEfficiency)) };
 }

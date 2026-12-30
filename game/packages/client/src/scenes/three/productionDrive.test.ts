@@ -161,3 +161,18 @@ it('does not light a smelter for a paid order when no hands work its recipe', ()
   expect(siteActivity({ ...building, limiting: 'understaffed', workforceU: .01, effBatchesPerDay: .1 }, planet).load)
     .toBeGreaterThan(0);
 });
+
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
+it('keeps the building busy for an accessory, and its paused or starved line at its own pace', () => {
+  const lab = { ...specimen('lab', 'hot', 'med_1', 1, 1).building, recipe: 'med_1' };
+  const read = (patch: Partial<PlanetBuilding>, busy = true) => {
+    const b = { ...lab, ...patch } as PlanetBuilding;
+    return readWorksite({ ...world, buildings: [b], machining: busy ? [{ status: 'running', hostId: b.id }] : [] } as unknown as PlanetDetail, b, 1);
+  };
+  expect(read({ runPct: 0, effBatchesPerDay: 0 })).toMatchObject({ load: 1, line: 0 });
+  expect(read({ runPct: 100, effBatchesPerDay: 0, limiting: 'input:water' })).toMatchObject({ load: 1, line: 0 });
+  const free = read({ runPct: 100, effBatchesPerDay: .5 }, false);
+  expect(free.line).toBeUndefined();
+  expect(free.load).toBeGreaterThan(0);
+  expect(read({ runPct: 100, effBatchesPerDay: .5 }).line).toBe(free.load);
+});
