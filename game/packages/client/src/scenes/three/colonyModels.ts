@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -21,6 +22,7 @@ import { hasDrive } from './architecture/buildingDrive';
 import { packPlot } from './jointSkin';
 import { cropPlan, cropsOf, type Crop } from './crops';
 import { architecture, drives } from './architecture';
+import { TELESCOPE_TURN } from './architecture/telescope';
 import * as solar from './architecture/solarField';
 import * as wind from './architecture/windTurbine';
 import type { BuildingKey, UnitKey, WorksStage } from '@atg/shared';
@@ -240,7 +242,7 @@ export function buildStructure(
   if (hasDrive(key)) a.mark('foundation', () => pad(a, accent, level, ownDeck(key), ownDeck(key) && key !== 'waterworks'));
   else pad(a, accent, level);
   const line = layPlan(key, level, recipe, a, rotor, crops);
-  const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
+  const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? TELESCOPE_TURN : 0.26;
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
   if (hasDrive(key)) a.mark('climate', () => shelter(a, climate, ownDeck(key)));
   else shelter(a, climate);

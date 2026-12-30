@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -16,7 +17,7 @@ import { formatTonnes } from '../access/bridgeCopy';
 import { combatText } from '../combat/copy';
 import { titleTerm } from '../i18n/catalogue';
 import { routeValue } from '../i18n/issuedNames';
-import { formatPeople } from '../i18n/displayUnits';
+import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
 import type { UnitKey } from '@atg/shared';
@@ -75,6 +76,8 @@ export function objectName(o: RoomObject, lang: Language): string {
       return t.care[o.place];
     case 'counter':
       return t.counter(o.n, counterWords(o.of, lang));
+    case 'table':
+      return t.skyTable;
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -89,7 +92,7 @@ export function signText(o: RoomObject, lang: Language): string | null {
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
   if (o.kind === 'line' || o.kind === 'counter') return String(o.n);
-  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' ? '' : null;
+  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' || o.kind === 'table' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -124,6 +127,8 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   }
   if (plan.market) return t.marketLine(plan.market.counters.filter((c) => c.kind !== 'free').length, plan.market.counters.length);
   if (plan.clinic) return t.clinicLine(routeValue(Math.round(plan.clinic.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  // The figure of the panel, written the same way.
+  if (plan.telescope) return plan.telescope.range > 0 ? t.telescopeLine(formatMetric(lang, plan.telescope.range, 'pc', plan.telescope.digits)) : t.telescopeDark;
   if (plan.storage) {
     const { used, cap, free } = plan.storage;
     return used > cap ? t.excess(mass(lang, used - cap)) : t.free(mass(lang, free));

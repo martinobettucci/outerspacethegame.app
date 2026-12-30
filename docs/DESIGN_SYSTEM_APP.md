@@ -1734,7 +1734,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market and lab, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab and telescope, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2021,7 +2021,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -5040,3 +5040,67 @@ the floor.
 Check the three medicines, a missing ingredient, a full store, damage and an accessory
 under way on 1440, 1152 and a phone held sideways, in both languages, against the
 tables above.
+
+
+### 14.224 · Inside the telescope (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202
+
+A quiet, dark and precise hall. The dish that stands on the colony fills its tall part,
+in front of a great opening on the sky. People work below it.
+
+1. **The plotting table**, a large tilted disc on the left. It shows the chart around
+   this world: the same names, colours and relief, inside a bright circle that is the
+   range of the telescope.
+2. **The mount.** Six feet, the carbon drum, the pearl and brass rings, the cobalt fork
+   and the petals of the dish, all from the colony. It turns with the same clock, above
+   everybody's head.
+3. **The stairs**, with their two brass rails, up to the landing and its hand drive.
+4. **The pointing desk**, whose worker looks at the dish.
+5. **The accessory bench.** The article ordered there has its true size, under a tool
+   that moves only while the order advances.
+6. **The plate archive** and its light table.
+
+**Levels.** One: all of the above. Two: the comparison dish on its own foot, the weather
+desk under a glass cupola, and the mint feeds of the great dish. Three: a second
+comparison dish, the phase column with its blue lamp, the pearl and mint cold tanks, the
+uplink mast, and the ice lamps on the rim of the great dish. Nothing grows, and what a
+level had stays.
+
+**The table says no more than the chart.** Only bodies and hulls that the chart already
+gives, within the range of this telescope. A weather mark stands only by a world whose
+bulletin is open. Nothing shows where something is unknown: no outline, no count, no
+empty place. With a short crew the bright circle shrinks and the disc keeps its size, so
+the lost ring can be seen.
+
+**Sky.** Day, night, rain, snow and dust behind the opening are those of the world.
+They change neither the range nor the work, so the shutter stays open in any weather.
+It closes when nobody serves. No lightning flash.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Served | Shutter open on the sky, dish turning, table lit |
+| Too few people on duty | The same, with a smaller bright circle on the table |
+| Nobody, closed, abandoned | Shutter closed, dish still, table dark and empty, nobody |
+| Works | Scaffold, a new petal in its frame and a barrier, work lamps, the rest dark |
+| Damage | A cracked petal behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+**Words.** The heading gives the range, the figure of the panel. One short sentence
+names a stop, and nothing repeats it.
+
+**Selecting.** The plotting table opens the galaxy chart, by the key that the panel
+already has. The bench opens the order, the duty board the number of the crew, the plate
+the level. The block that holds the control unfolds (§14.196). The dish, the desks and
+the instruments have no control, so they stay silent. The keyboard, the list and the
+screen reader have the same objects and names. Under reduced motion the picture stands
+and still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows at the edge of the opening or under
+the floor.
+
+Check a telescope of each level, a short crew, an article on the bench, damage and works
+on 1440, 1152 and a phone held sideways, in both languages, against the table above.

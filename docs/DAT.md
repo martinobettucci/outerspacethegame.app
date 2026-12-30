@@ -2193,10 +2193,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts`, `labPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts`, `labPlan.ts`, `telescopePlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts`, `labCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts`, `labCrew.ts`, `telescopeCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts`, `telescope.ts` with `telescopeShell.ts`, `telescopeMount.ts`, `telescopeTable.ts`, `telescopeDesks.ts` and `telescopeWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5736,3 +5736,67 @@ ground and the edges of the openings. `codex/labInside.test.ts` the passage of t
 manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with
 the owner. `proof/labRoom.play.ts` the visit on its own seeded worlds (`labRoom.sql`).
 See DESIGN_SYSTEM_APP §14.223 and MANUAL_PLAN §10.201.
+
+
+## 14.213 — Inside the telescope (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Facts.** `telescopeFacts()` in `interior/telescope.ts` is pure and gives
+`plan.telescope`:
+
+- `state`: one of `works`, `repair`, `closed`, `unstaffed`, `short`, `running`, read
+  in that order. `short` is a service rate under what a whole crew gives on its first
+  day together, as in the clinic.
+- `range`: `telescopeRangePc(level, service.effective ?? service.rate)`, the figure of
+  the panel and the circle of the chart. `reach` is the edge of the table: the range of
+  the level with a full crew, or the range itself when somebody makes it longer.
+- `table`: what the chart shows inside this range, or null when nobody serves or when
+  nothing has been read yet. Worlds, stars and black holes keep their chart identity.
+  The nearest `PLOTTED` are laid out. Weather is there only for a world whose
+  `weatherAccess` is `open`.
+- `bench`: the accessory ordered in this building and whether it advances.
+- `outside`: the light of the hour and what falls from the sky of this world, from the
+  reading that the colony view already holds (`latestSky`).
+
+**Reading of the sky.** `useSkyTable.ts` asks for `/galaxy`, `/fleet` and
+`/galaxy/sky`, the three readings of the chart, for the same viewer, only while the
+visitor stands in a telescope that somebody serves. It asks again every
+`TABLE_MS` milliseconds and stops with a hidden tab. A failed reading empties the
+table: a world that is no longer seen never stays on it. There is no other route, and
+the server alone decides what is visible.
+
+**Live and rebuilt.** Level, state, bench and crew build the room again. The table, the
+range, the hour and the weather go through `read()`: `contentSignature` leaves
+`table`, `range`, `share` and `outside` out.
+
+**The table.** `telescopeTable.ts` lays the plane of the chart on a tilted disc, one
+scale for the whole disc. Each body is the model of the chart, `celestial()`, seen by a
+still camera that looks straight down the chart, so its colours, relief and lit side
+are those of the chart. Rings, names, hulls and weather marks are drawn on one canvas
+under them.
+
+**The mount** turns at `TELESCOPE_TURN`, the speed of the dish in the colony
+(`colonyModels.ts` reads the same constant), and stands while nobody serves.
+
+**Standing by.** A telescope has no pace, so `paceOf()` gives nothing and the hall never
+goes dark while somebody serves (`standby.ts`). `daylightOf()` gives the hour of the
+world to the lights of the homes and of this hall.
+
+**Files.** `interior/telescope.ts` the facts, `interior/useSkyTable.ts` the reading. In
+`scenes/three/sideview/`: `telescopePlan.ts` the places, `telescopeCrew.ts` the work,
+`telescopeShell.ts` the hall, the great opening and what is seen outside,
+`telescopeMount.ts` the pedestal, the stairs and the dish, `telescopeTable.ts` the
+plotting table, `telescopeDesks.ts` the consoles, the bench and the instruments of each
+level, `telescopeWorks.ts` the props of each state, `telescope.ts` the room, its marks
+and its clock.
+
+**Checks.** `interior/telescope.test.tsx` the facts, the words and the way to each
+control. `telescopePlan.test.ts` the places, the ways and the sweep of the dish.
+`roomCheck.telescope.test.ts` the volumes at each level and in each state.
+`telescopeRoom.test.ts` the marks, the picture against the facts, the table and the
+sounds. `telescopeSky.test.ts` the sky, the ground and the edges of the opening.
+`codex/telescopeInside.test.ts` the passage of the manual. `rooms.test.ts` the budget.
+`interiorPrivacy.test.ts` that the facts stay with the owner.
+`proof/telescopeRoom.play.ts` the visit on its own seeded worlds (`telescopeRoom.sql`).
+See DESIGN_SYSTEM_APP §14.224 and MANUAL_PLAN §10.202.

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
@@ -31,7 +32,8 @@ const en = {
     workshop: 'Inside the workshop',
     clinic: 'Inside the clinic',
     market: 'Inside the market',
-    lab: 'Inside the lab' } as Record<RoomKey, string>,
+    lab: 'Inside the lab',
+    telescope: 'Inside the telescope' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -199,6 +201,13 @@ const en = {
   labPaused: 'The lab is paused. The production rate starts it again.',
   labFull: 'The colony storage is full. The rack cannot take one more pack.',
   labMissing: (goods: string) => `No medicine can be made without: ${goods}.`,
+  skyTable: 'Plotting table · galaxy chart',
+  telescopeLine: (range: string) => `Sees as far as ${range}`,
+  telescopeDark: 'Telescope at rest',
+  telescopeWorks: 'Work on the telescope is under way. It is of no use until it is done.',
+  telescopeRepair: 'The telescope is under repair. It is of no use until it is done.',
+  telescopeDamaged: 'The telescope is damaged. The cracked mirror panel is behind the barrier.',
+  telescopeShort: 'Too few people on duty: the telescope sees less far.',
   smelterBurning: (good: string) => (good ? `Burning ${good}` : 'Burning'),
   smelterWorks: 'No metal is cast until the works are done.',
   smelterRefit: 'No metal is cast until the new moulds are in place.',
@@ -226,7 +235,8 @@ const fr: typeof en = {
     workshop: 'Dans l’atelier',
     clinic: 'Dans la clinique',
     market: 'Dans le marché',
-    lab: 'Dans le laboratoire' },
+    lab: 'Dans le laboratoire',
+    telescope: 'Dans le télescope' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -394,6 +404,13 @@ const fr: typeof en = {
   labPaused: 'Le laboratoire est en pause. Le rythme de production le relance.',
   labFull: 'Le stockage de la colonie est plein. Le rayon ne prend plus une seule boîte.',
   labMissing: (goods) => `Aucun médicament ne peut être produit sans : ${goods}.`,
+  skyTable: 'Table de tracé · carte galactique',
+  telescopeLine: (range) => `Voit jusqu’à ${range}`,
+  telescopeDark: 'Télescope au repos',
+  telescopeWorks: 'Le télescope est en travaux. Il ne sert à rien jusqu’à la fin.',
+  telescopeRepair: 'Le télescope est en réparation. Il ne sert à rien jusqu’à la fin.',
+  telescopeDamaged: 'Le télescope est endommagé. Le panneau de miroir fendu est derrière la barrière.',
+  telescopeShort: 'Trop peu de personnel : le télescope voit moins loin.',
   smelterBurning: (good) => (good ? `Incinération · ${good}` : 'Incinération'),
   smelterWorks: 'Aucune coulée avant la fin des travaux.',
   smelterRefit: 'Aucune coulée avant la pose des nouveaux moules.',

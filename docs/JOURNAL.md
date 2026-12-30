@@ -14471,3 +14471,31 @@ larder, the medical synthesiser, the medical still and the cryostasis pod.
 centimetres away. Their body still turned when their hands took the rim, and a sleeve
 went into the chest for one tenth of a second, in four crews out of twelve. They now
 stay one step straight behind the wheel between two turns: none out of twelve.
+
+
+## 2026-12-30 — Inside the telescope (O1.59)
+
+**Read in the source.** A world sees `BASE_SKY_PC` around it, and a telescope adds
+`TELESCOPE_SCOPE_PC_PER_LEVEL` for each level, times the rate of its crew
+(`radar.ts`). The chart draws the same circle. Level one names what is in range, level
+two adds the weather bulletins and the closer survey, level three the deepest one. No
+rule ties the range to the weather or to the hour, and the dish of the colony has no
+dome and turns in the rain. A telescope makes the signal mirror, and its enhanced form
+at level three.
+
+**Decisions.**
+
+- The hall is built around the dish of the colony at about ten times its size, with the
+  same parts. The side dishes of levels two and three stand still, as on the colony.
+- The shutter is open whenever somebody serves, in any weather. Closing it in the rain
+  would show a pause that the game does not have.
+- The table asks for the three readings of the chart and nothing else, then keeps what
+  lies within the range of this telescope. A failed reading empties it.
+- The disc has the size of a full crew and the bright circle the size of the present
+  one. A short crew is seen without a figure.
+- Bodies on the table are the models of the chart, not pictures of them.
+- The weather outside is seen through the opening only. No lightning flash.
+- The table is one object that opens the chart. A world on it is not a second way to
+  select a world, which belongs to the chart.
+- The climber on the landing stands inside two rails, below the lowest point of the
+  dish. Nobody else goes under it.

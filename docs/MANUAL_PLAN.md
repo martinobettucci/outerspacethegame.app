@@ -1792,3 +1792,16 @@ object opens which control.
 The days that a full tank or rack holds are read from `@atg/shared`. The passage names
 no ingredient and no accessory that the reader has not met, gives no figure that the
 panel gives, and does not say what each medicine is for.
+
+## 10.202 — Inside the telescope (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224
+
+The chapter of the buildings says, in one passage, what the inside of a telescope shows:
+the dish and its great opening, the plotting table, the bench, what each level adds, what
+a smaller circle means, and which object opens which control.
+
+The passage says that the table repeats the chart and shows nothing else, and that
+weather outside never shortens the range. It gives no range, because the panel and the
+level table say it, and does not hint that something else waits to be found.
+

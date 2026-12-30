@@ -674,6 +674,16 @@ the four others, then sends the last crew away. The film with its sound is in
 and repair are not in this visit: `lab.test.ts` proves them.
 
 
+For the inside of the telescope (O1.59), use `proof/telescopeRoom.sql` and
+`proof/telescopeRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has
+one telescope, so four worlds have one each, with other neighbours around them: level
+one at home, a damaged level two on Sarn, level three on Ilmar, and one on Tovik with
+too few people. Each title orders an accessory at home, sends that crew away and calls
+it back, opens the galaxy chart from the table on Sarn, and starts the works of the
+next level on Tovik. The film with its sound is in `telescope-room/`. Look at the
+pictures against the table of DESIGN_SYSTEM_APP §14.224. Repair, rain and snow at the
+opening are not in this visit: `telescopeRoom.test.ts` proves them.
+
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`
 uses a fresh world at normal speed. Run wide, small and phone in both

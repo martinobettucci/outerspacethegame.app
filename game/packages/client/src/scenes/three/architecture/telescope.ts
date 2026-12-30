@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
@@ -8,6 +9,9 @@ interface Frame {
   n: V;
   f: number;
 } // origin, right, up, boresight, 4 x focal length
+
+/** Turn of the dish in radians a second, on the colony and inside the building. */
+export const TELESCOPE_TURN = 0.17;
 
 const M = paint;
 const TAU = Math.PI * 2;

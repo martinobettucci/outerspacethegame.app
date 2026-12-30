@@ -24,7 +24,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots } from './sampleRoom';
+import { sampleTelescope, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -67,6 +67,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'smelter') return sampleSmelter(level, 1, { job: level > 1 ? 'steel_h' : 'steel_l', stock: { steel_l: 900, steel_h: 900 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every kind of counter, customers in every place, and the heaviest lot under the great bell.
   if (key === 'market') return sampleMarket(level, level > 1 ? [{ give: 'lithium', get: 'silicon', dailyT: 60 }, { lot: sampleLots.ship, endsAt: '2030-01-01T00:00:00Z' }, { x: 'hydrogen', y: 'crystal_hot', rx: 90, ry: 60, dailyT: 40 }] : [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], { hulls: ['l', 'l', 'm', 'm', 's'], patch: { condition: { hp: 50, maxHp: 100 } } });
+  // The heaviest article on the bench, the widest sky, rain, and a fallen petal its barrier.
+  if (key === 'telescope') return sampleTelescope(level, { item: 'signal_mirror_enhanced', outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } } });
   const hull = (id: string, hullSize: HullSize, i: number) => ({ id, name: id, hullCategory: (['cargo', 'civil', 'combat'] as const)[i % 3], hullSize, upgrades: { engine: 2 }, accessories: [], engineType: 'cold', probeLevel: 0, status: 'docked' }) as unknown as ShipView;
   const building = { id: 'a', key, level, status: 'active', upgradeTo: null, workforce: 100, workforceOptimal: 100 } as RoomState['building'];
   const capacity = { s: WAREHOUSE_L1_CAPACITY.s * level, m: WAREHOUSE_L1_CAPACITY.m * level, l: WAREHOUSE_L1_CAPACITY.l * level };

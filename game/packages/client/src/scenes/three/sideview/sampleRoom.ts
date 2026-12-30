@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -13,13 +14,14 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
 import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
-import type { FarmLineReading, ShipView } from '../../../api';
+import type { FarmLineReading, GalaxyBody, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import type { MarketBoard } from '../../../interior/market';
 import type { LabRecipe } from '../../../interior/lab';
 import { mined } from '../../../interior/mine';
 import type { RefineryRecipe } from '../../../interior/refinery';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
+import type { ChartReading, TelescopeFacts } from '../../../interior/telescope';
 import { portBerths } from '../../berthPlan';
 
 const ship = (id: string, hullCategory: string, hullSize: HullSize, upgrades = {}) =>
@@ -53,6 +55,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'workshop') return sampleWorkshop(level, fill, { id, active, workforce });
   if (key === 'lab') return sampleLab(level, fill, { id, active, workforce });
+  if (key === 'telescope') return sampleTelescope(level, { id, active, workforce, item: fill ? 'signal_mirror' : '' });
   if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
   if (key === 'market') return sampleMarket(level, busySlots(level), { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
@@ -322,3 +325,36 @@ export function sampleMarket(level: number, slots: readonly SampleSlot[], { id =
 }
 /** The slots that show the most: a pair that trades, a pool and an auction, as many as the level has. */
 export const busySlots = (level: number): SampleSlot[] => ([{ give: 'water', get: 'steel_l', dailyT: 60 }, { lot: sampleLots.item, endsAt: '2030-01-01T00:00:00Z' }, { x: 'gold', y: 'fuel_hot', rx: 90, ry: 60, dailyT: 40 }] as SampleSlot[]).slice(0, level);
+
+/** A body of the chart, `x` and `y` parsecs away from the world of the telescope. */
+export const charted = (id: string, x: number, y: number, over: Partial<GalaxyBody> = {}): GalaxyBody => ({
+  id, bodyType: 'planet', name: id, x: 400 + x, y: 300 + y, size: 'm', climate: 'temperate', quality: null, ownerId: null, ownerName: null, isStarter: false,
+  starClass: null, starFuelType: null, flaring: false, annihilated: false, starFieldPc: null, owned: false, ...over,
+});
+const star = (id: string, x: number, y: number, over: Partial<GalaxyBody> = {}) => charted(id, x, y, { bodyType: 'star', size: null, climate: null, starClass: 'm', starFuelType: 'cold', ...over });
+/** A chart around the world `w`: the nearest neighbour is 34 pc away and the furthest 640. */
+export const sampleChart = (over: Partial<ChartReading> = {}): ChartReading => ({
+  bodies: [
+    charted('w', 0, 0, { name: 'Ostara', owned: true, ownerId: 'me' }), star('s1', 30, -16, { name: 'Vael' }), charted('p1', -92, 48, { name: 'Brume', size: 's', climate: 'cold', weatherAccess: 'open' }),
+    charted('p2', 128, 70, { name: 'Cinder Reach', climate: 'hot', size: 'l' }), charted('p3', -150, -120, { name: 'Malva', climate: 'poison' }), star('s2', -210, 60, { name: 'Ruby Lantern', starFuelType: 'hot', starClass: 's' }),
+    charted('p4', 70, -250, { name: 'Tarn', climate: 'cold', weatherAccess: 'open' }), charted('p5', 330, -60, { name: 'Halcyon', size: 'l' }), charted('h1', -380, -40, { bodyType: 'black_hole', size: null, climate: null, name: 'The Well' }),
+    star('s3', 260, 330, { name: 'Old Copper', starClass: 'l' }), charted('p6', -300, 420, { name: 'Sable', climate: 'hot' }), charted('p7', 520, 360, { name: 'Farther', size: 's' }),
+  ],
+  hulls: [
+    { id: 'h', name: 'Long Haul', x: 400 + 60, y: 300 + 40, own: true, heading: 0.6 }, { id: 'g', name: 'Stranger', x: 400 - 170, y: 300 + 150, own: false }, { id: 'f', name: 'Distant', x: 400 + 400, y: 300, own: false, heading: 3 },
+  ],
+  skies: Object.fromEntries((['p1', 'p2', 'p4'] as const).map((id, i) => [id, { hour: 12, weather: (['snowfall', 'heat_haze', 'clear'] as const)[i]!, parts: [], sun: { x: 0, y: 1, z: 0, height: 1 }, ground: { wet: 0, snow: 0 }, wind: { speed: 0, heading: 0 } }])),
+  ...over,
+});
+/** A telescope and what the chart shows around it. `rate` is its service, `item` the article on its bench. */
+export function sampleTelescope(level: number, { id = 'a', active = true, workforce = 100, rate = 1, item = 'signal_mirror', order = 'running', chart = sampleChart(), outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; rate?: number; item?: string; order?: string; chart?: ChartReading | null; outside?: TelescopeFacts['outside']; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const crew = active ? workforce : 0, workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  const building = { id, key: 'telescope', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, service: { rate, present: crew, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
+  return roomPlan({
+    building, craft: null, vehicles: null, chart, outside,
+    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: order } }] : [] } as unknown as RoomState['gear'],
+    planet: { id: 'w', buildings: [building], peoples: { counts: { human: workers(300), forged: workers(200), vess: workers(300) }, forged: { awake: 200 } }, ...planet } as unknown as RoomState['planet'],
+  });
+}

@@ -44,7 +44,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 15 | `lab` | Lab: water tank and jars of ingredient, core of the building, one line for each level with its dosing cabin, reactor and filling table, packing, rack of medicine, accessory bench | O1.59 | served, volumes checked over ten game minutes at the three levels, for each medicine and in each state; privacy test and visit written, not run yet; listening and full campaign open |
 | 16 | `research_center` | Research center | O1.59 | to do |
 | 17 | `obs_station` | Obs station | O1.59 | to do |
-| 18 | `telescope` | Telescope | O1.59 | to do |
+| 18 | `telescope` | Telescope: plotting table, great dish on its mount, pointing desk, accessory bench, plates, comparison dishes, weather desk, phase column | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; privacy on a database, visit and listening open |
 | 19 | `probe_pad` | Probe pad | O1.59 | to do |
 | 20 | `shipyard` | Shipyard | O1.59 | to do |
 | 21 | `military_district` | Military district: barracks, armoury and garage: see also Garrison | O1.59 | to do |
@@ -103,6 +103,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 15 served, 41 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+56 interiors: 16 served, 40 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.
