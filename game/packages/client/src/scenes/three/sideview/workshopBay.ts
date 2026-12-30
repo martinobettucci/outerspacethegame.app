@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/ANIMATION.md §18 */
 import * as T from 'three';
 import type { WorkshopFacts } from '../../../interior/workshop';
@@ -95,12 +96,14 @@ export function* bay(stage: Stage, root: T.Group, heard: Chorus, level: number, 
       const care = job ? careAt(job, clocks[i]!) : undefined, tip = care?.tip ?? HOME, id = 'couch ' + i, held = !!care?.pieces.includes('held');
       arms[i]!(tip);
       hoods[i]!.position.x = x + HOOD.parked * (1 - (care?.hood ?? 0));
-      heard.motor(id + ' arm', 'slide', [x + tip[0], tip[1], tip[2]], heard.speed(id + ' x', tip[0]) + heard.speed(id + ' z', tip[2]), 1.2, 0.26);
-      heard.motor(id + ' lift', 'cable', [x + tip[0], tip[1], tip[2]], heard.speed(id + ' y', tip[1]), 0.9, 0.2);
-      heard.motor(id + ' hood', 'slide', [x + HOOD.parked, RAIL, COUCH.z], heard.speed(id + ' hood', care?.hood ?? 0), 0.4, 0.24);
+      const speed = Math.hypot(heard.speed(id + ' x', tip[0]), heard.speed(id + ' y', tip[1]), heard.speed(id + ' z', tip[2]));
+      heard.motor(id + ' arm', 'room/servo', [x + tip[0], tip[1], tip[2]], speed, 1.2, 0.26);
+      const cover = care?.hood ?? 0;
+      heard.motor(id + ' hood', 'room/servo', [hoods[i]!.position.x, RAIL, COUCH.z], heard.speed(id + ' hood', cover), 0.4, 0.24);
+      if (heard.passes(id + ' shut', cover, 1)) heard.strike('hood', [x, RAIL, COUCH.z], 0.4);
       // A piece touches the shell as softly as a hand on a table.
       if (heard.passes(id + ' takes', Number(held), 0.5)) heard.strike('coupling', [x + tip[0], tip[1], tip[2]], 0.22);
-      if (heard.passes(id + ' lays', 1 - Number(held), 0.5)) heard.strike('rest', [x + tip[0], tip[1], tip[2]], 0.24);
+      if (heard.passes(id + ' lays', 1 - Number(held), 0.5)) heard.strike(job === 'apart' ? 'bin' : 'clip', [x + tip[0], tip[1], tip[2]], 0.24);
       return care;
     });
     const lay = (which: readonly number[]) => (q: number, p: T.Vector3) => {

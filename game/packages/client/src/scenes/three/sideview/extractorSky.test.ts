@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
-/** The extractor in its real shapes: no line of sight of any screen ends in the void, and the spires follow the deposit. */
+/** The spires follow the deposit. Full-screen coverage is in roomSky.test.ts. */
 import { CRYSTAL_RESOURCES } from '@atg/shared';
 import * as T from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -8,7 +10,6 @@ import { cuts } from '../architecture/factoryCycles';
 import { breakOf, SPIRES, spiresOf } from './crystalPlan';
 import { rooms } from './rooms';
 import { sampleExtractor } from './sampleRoom';
-import { SideView } from './view';
 
 vi.mock('../decodedPicture', () => ({ loadPicture: () => new Promise(() => undefined), readyForCard: () => new Promise(() => undefined), closePicture: () => undefined }));
 beforeAll(() => {
@@ -24,35 +25,6 @@ async function shapes(level: number, options: Parameters<typeof sampleExtractor>
   root.updateMatrixWorld(true);
   return { root, scene };
 }
-const wide = [[1920, 860, 0], [1920, 520, 0], [2560, 860, 345], [1440, 780, 345], [915, 330, 314]] as const;
-
-describe('sky, ground and walls of the extractor', () => {
-  // An open gate looks out on the sky and the ground of the colony.
-  it.each([1, 2, 3])('level %i: fill every screen from end to end, up and down, at the smallest zoom', async (level) => {
-    const { root } = await shapes(level, { workforce: 100 }), { room, start, narrow } = rooms.crystal_extractor.place(level), view = new SideView(room, start, narrow);
-    const big = root.children.filter((o) => ['Walls', 'Floor', 'Section', 'Sky', 'Yard', 'Ceiling'].includes(o.name)), ray = new T.Raycaster(), holes: string[] = [];
-    expect(big.length).toBeGreaterThan(4);
-    let out = 0;
-    for (const [w, h, aside] of wide) for (const end of [-1e3, 1e3]) for (const lift of [0, 0.5, 1]) {
-      view.aside = aside; view.resize(w, h);
-      view.zoom = view.min; view.x = end; view.lift = lift; view.settle();
-      const s = view.shot(), from = new T.Vector3(s.x, s.eye, s.distance);
-      for (let i = 0; i <= 20; i++) for (let j = 0; j <= 14; j++) {
-        const at = new T.Vector3(s.x + (i / 10 - 1) * s.half, s.middle + (j / 14 - 0.5) * s.tall, 0);
-        // Under the floor is the cut slab that every ordinary hall shares.
-        if (at.y < -0.25) continue;
-        // A ray may slip along the very edge that two parts share. A hole is one from a centimetre beside it too.
-        const look = (dx: number, dy: number) => { ray.set(from, at.clone().add(new T.Vector3(dx, dy, 0)).sub(from).normalize()); const near = ray.intersectObjects(big, true); return (near.length ? near : ray.intersectObjects(root.children, true))[0]; };
-        const hit = look(0, 0) ?? look(0.01, 0.01);
-        if (!hit) holes.push(`${w} × ${h}, end ${end}, lift ${lift}: ${at.x.toFixed(1)} ${at.y.toFixed(1)}`);
-        else if (hit.object.name === 'Sky' || hit.object.parent?.name === 'Yard') out++;
-      }
-    }
-    expect(holes.slice(0, 12)).toEqual([]);
-    expect(out).toBeGreaterThan(10);
-  }, 60_000);
-});
-
 describe('the spires in their real shapes', () => {
   it.each(CRYSTAL_RESOURCES)('%s: stand as high as the deposit is full, and leave only their stumps at its end', async (crystal) => {
     const { root, scene } = await shapes(3, { crystal, left: 1, workforce: 100 }), groups = root.children.filter((o) => o.name === 'Spires'), box = new T.Box3(), m = new T.Matrix4();

@@ -1,19 +1,26 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
-import type { RoomHit } from '@atg/shared';
+import { existsSync } from 'node:fs';
+import { machineSources, fileSources, ROOM_HITS, type MachineSound, type RoomHit } from '@atg/shared';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleRoom } from './sampleRoom';
 import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
 
 const DT = 1 / 30;
-interface Told { hits: { hit: RoomHit; t: number; x: number; y: number; z: number; power: number }[]; voices: Map<string, { t: number; x: number; rate: number; clip: string; power: number }[]> }
+interface Told { hits: { hit: RoomHit; t: number; x: number; y: number; z: number; power: number }[]; voices: Map<string, { t: number; x: number; rate: number; clip: MachineSound; power: number }[]> }
 function listen(plan: RoomPlan, seconds: number, seen: (x: number) => boolean = () => true, each?: (t: number) => void): Told {
   const room = openRoom(rooms[plan.key].build, plan), told: Told = { hits: [], voices: new Map() };
   for (let t = DT; t < seconds; t += DT) {
     room.tick(DT, seen);
     for (const { hit, at, power } of room.heard!.strikes) told.hits.push({ hit, t, x: at[0], y: at[1], z: at[2], power });
-    for (const v of room.heard!.voices) told.voices.set(v.id, [...(told.voices.get(v.id) ?? []), { t, x: v.at[0], rate: v.rate ?? 1, clip: v.clip, power: v.power }]);
+    for (const v of room.heard!.voices) {
+      const line = told.voices.get(v.id) ?? [];
+      line.push({ t, x: v.at[0], rate: v.rate ?? 1, clip: v.clip, power: v.power });
+      told.voices.set(v.id, line);
+    }
     each?.(t);
   }
   return told;
@@ -22,6 +29,16 @@ const clips = (told: Told) => new Set([...told.voices.values()].flat().map((v) =
 const count = (told: Told, hit: RoomHit) => told.hits.filter((h) => h.hit === hit).length;
 
 describe('what sounds in a room', () => {
+  it.each(Object.keys(rooms) as RoomKey[])('finds both formats of the moving parts and contacts in %s', key => {
+    const heard = listen(sampleRoom(key, 3, 1), 32);
+    const paths = new Set([
+      ...[...clips(heard)].flatMap(clip => machineSources(clip)),
+      ...heard.hits.flatMap(({ hit }) => ROOM_HITS[hit].files.flatMap(file => fileSources(file))),
+    ]);
+    expect(paths.size).toBeGreaterThan(0);
+    for (const path of paths) expect(existsSync(new URL('../../../../public' + path, import.meta.url)), path).toBe(true);
+  }, 30_000);
+
   it('hears each machine and each gesture of a full warehouse, where it happens', () => {
     const plan = sampleRoom('warehouse', 3, 1), told = listen(plan, 80), length = rooms.warehouse.place(3).room.length;
     expect(clips(told)).toEqual(new Set(['room/crane', 'room/hoist', 'room/forklift', 'room/forks', 'room/cart', 'room/keys', 'room/talk']));

@@ -1,4 +1,8 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
 
@@ -65,11 +69,15 @@
 ## [Non publié]
 
 - La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
+- Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 
 - Sur un petit monde, le bloc Gouvernance dit qu’il n’a pas besoin de gouverneur, sans compter de sièges ; le vaisseau personnel posé y apporte la voix de son capitaine (O1.120).
 - Un appel en attente de réponse prend la place de son bouton, sur un vaisseau, une faction, une planète ou une annonce : « Un appel attend déjà sa réponse. » Le bouton revient dès que l’autre capitaine a répondu ou écarté l’appel (O1.119).
 
-- La prévision de production ne disparaît plus quand une matière manque ou que le stock est plein : « Avec ce réglage » dit ce que l’équipe et le rythme choisis produiraient une fois approvisionnés, et tout réglage peut être appliqué (O5.47).
+- La prévision de production ne disparaît plus quand une matière manque ou que le stock est plein : « Sans blocage » dit ce que l’équipe et le rythme choisis produiraient une fois approvisionnés, et tout réglage peut être appliqué (O5.47).
+- Dans les salles, le jour ne passe plus sous le sol, dans les angles des murs ni autour des fenêtres (O1.59).
+
+- Dans sept bâtiments, vous entendez les machines au rythme de leurs gestes, des portes de la cage de mine aux plaques que l’atelier fixe sur les coques.
 
 - La formation se lit comme une classe d’un jour : une barre des spécialistes formés sur ceux que vous voulez, la classe du jour avec sa date de fin, puis, une fois vos parts atteintes, le renouvellement quotidien des nouveaux actifs et ce qu’il mange par jour (O2.56).
 
@@ -77,6 +85,8 @@
 - **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, mine générique, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
 - **Entrez dans l’atelier.** Un Forgé au repos sur sa couchette reçoit ses plaques une à une, une autre couchette en révise un, une troisième range ses pièces dans deux bacs, et les établis montrent l’article commandé avec sa vraie forme. Chaque place s’éteint quand son travail s’arrête (O1.59).
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 -->
+- **Entrez dans la clinique.** L’accueil et ses sièges, le cabinet du médecin, les trois rayons de médicaments aussi remplis que vos stocks, puis les lits. Plus la maladie est forte sur la planète, plus il y a de patients, et l’on voit d’un coup d’œil un rayon vide ou un lit fermé faute d’équipe (O1.59).
 
 - **Entrez dans l’usine de piles.** Le cristal est tranché, empilé avec le silicium, chargé banc après banc, puis les piles tournent sur leur carrousel avant de rejoindre le râtelier. Chaque niveau ajoute ses machines, et l’on voit d’un coup d’œil le cristal employé, ce qui manque et ce qui s’arrête (O1.59).
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 import * as T from 'three';
 import type { ResourceId } from '@atg/shared';
@@ -55,8 +56,10 @@ export function* ground(stage: Stage, root: T.Group, level: number) {
   mine.part('rock', () => {
     for (const [i, y] of galleriesOf(level).entries()) {
       const bed = BEDS[Math.min(i + 1, BEDS.length - 1)]!, top = y + CLEAR, next = y + STOREY - 0.14;
-      // The floor goes round the shaft: the cage and the skip pass there.
-      for (const [a, b, near, far] of [[SHAFT.to, L + 0.43, 0, 7.5], [-0.43, SHAFT.from, 0, 7.5], ...(y > 0 ? [] : [[SHAFT.from, SHAFT.to, 0, -SHAFT.front] as const])] as const) mine.box('rock', 0x4c4a48, [(a + b) / 2, y - 0.09, -(near + far) / 2], [b - a, 0.18, far - near], { bevel: 0 });
+      // The lowest slab meets the cut rock at -0.30 m. The other slabs
+      // rest on the ceiling of the gallery below.
+      const slab = y === 0 ? 0.3 : 0.18;
+      for (const [a, b, near, far] of [[SHAFT.to, L + 0.43, 0, 7.5], [-0.43, SHAFT.from, 0, 7.5], ...(y > 0 ? [] : [[SHAFT.from, SHAFT.to, 0, -SHAFT.front] as const])] as const) mine.box('rock', 0x4c4a48, [(a + b) / 2, y - slab / 2, -(near + far) / 2], [b - a, slab, far - near], { bevel: 0 });
       crag(mine, [SHAFT.to, L, y, top], WALL, 0.34, 0x4a4643, 11 + i * 7);
       // The floor above: its cut side, then its lower face. It stops at the shaft.
       mine.box('rock', bed, [(SHAFT.to + 0.1 + L) / 2, (top + next) / 2, -3.95], [L - SHAFT.to - 0.1, next - top, 7.1], { bevel: 0.05 });
@@ -78,6 +81,9 @@ export function* ground(stage: Stage, root: T.Group, level: number) {
     for (const y of [...galleriesOf(level).slice(0, -1), S]) {
       const [a, b] = y === S ? [-0.3, SHAFT.to + 0.2] : [SHAFT.from, SHAFT.to];
       mine.box('steel', 0x59636a, [(a + b) / 2, y - 0.07, -1.47], [b - a, 0.1, 2.9], { bevel: 0.01 });
+      // Return the underside only across the clear span of the shaft.
+      // The two ends of the landing already rest on the rock.
+      if (y === S) mine.box('steel', 0x59636a, [SHAFT.x, y - 0.2, -1.47], [SHAFT.to - SHAFT.from, 0.16, 2.9], { bevel: 0 });
       mine.box('paint', hue.hazard, [(a + b) / 2, y - 0.08, -0.005], [b - a, 0.12, 0.03], { bevel: 0 });
     }
   });

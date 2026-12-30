@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/ANIMATION.md §18 */
 import * as T from 'three';
 import type { WorkshopFacts } from '../../../interior/workshop';
@@ -131,7 +132,7 @@ export function* workbenches(stage: Stage, root: T.Group, heard: Chorus, level: 
       if (!item) { arms[i]!([0, 2.1, -8.75]); return; }
       const a = benchAt(clocks[i]!), tip = [a.x, tops[i]! + ROUND.gap, BENCH.z + a.z] as const;
       arms[i]!(tip);
-      heard.motor(id + ' arm', 'arc', [x + a.x, tip[1], tip[2]], heard.speed(id + ' x', a.x) + heard.speed(id + ' z', a.z), 0.2, 0.2);
+      heard.motor(id + ' arm', 'room/finish', [x + a.x, tip[1], tip[2]], Math.hypot(heard.speed(id + ' x', a.x), heard.speed(id + ' z', a.z)), 0.2, 0.2);
     });
     gleam?.set((q, p, r) => {
       r.copy(still);

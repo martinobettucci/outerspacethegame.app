@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /** @verifies docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /**
@@ -44,7 +46,7 @@ function captain(page: Page, info: TestInfo, hand: Hand, lang: keyof typeof word
   const nav = page.getByRole('navigation', { name: w.nav, exact: true });
   const stock = page.getByRole('dialog', { name: w.stock, exact: true });
   const board = page.getByRole('dialog', { name: new RegExp('^' + w.block + ' · ') });
-  const spend = stock.locator('.uses-key');
+  const spend = stock.locator('[data-stock="uses"]');
   const ore = page.locator('.cmd-resource-deck .cmd-resource-cell').filter({
     has: page.locator('small', { hasText: new RegExp('^' + resourceName(lang, 'ore') + '$') }),
   });

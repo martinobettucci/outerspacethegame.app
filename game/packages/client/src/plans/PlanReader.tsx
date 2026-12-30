@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
@@ -27,6 +28,8 @@ export interface PlanReaderProps {
   facts?: readonly string[];
   /** Full cost of placing one building, with localized material labels. */
   placement: readonly PlacementCost[];
+  /** The stock led to a file whose available action is the plan review. */
+  stockKey?: boolean;
   /** Opens the unlock review. Nothing is spent by this call. */
   onReview: () => void;
 }
@@ -117,6 +120,7 @@ export function PlanReader({
   reason,
   placement,
   facts = [],
+  stockKey,
   onReview,
 }: PlanReaderProps) {
   const id = useId();
@@ -164,6 +168,7 @@ export function PlanReader({
       <button
         type="button"
         className="plan-reader__button"
+        data-use-key={stockKey && gate === null || undefined}
         aria-disabled={gate !== null}
         aria-describedby={`${id}-status`}
         onClick={() => {

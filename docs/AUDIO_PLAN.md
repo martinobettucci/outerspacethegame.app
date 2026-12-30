@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -26,10 +27,10 @@ The client uses the public catalogue in `game/packages/client/public/audio/`.
 Its files are used directly, with no external generation step at startup.
 New audio follows Sound and the edit and verification procedure of
 §§10.4–10.5. One Ogg and one MP3 for the same recording count as one sound.
-The 2,190 pairs (4,380 files) cover 31 buildings, 3 background contexts, 15 selections,
-18 interface and event cues, 6 environments, 47 machine loops, 9 machine contacts,
+The 2,236 pairs (4,472 files) cover 31 buildings, 3 background contexts, 15 selections,
+18 interface and event cues, 6 environments, 59 machine loops, 11 machine contacts,
 12 musical passages, the 15 Exchange sounds of §11 and the voices of each people, specified in §12
-(1,968 `radio` and 18 `relay` recordings). The rooms add 32 recordings (§13). The sky adds 16 recordings (§8.4). The procedural director chooses
+(1,968 `radio` and 18 `relay` recordings). The rooms account for 64 recordings (§§13 and 17). The sky adds 16 recordings (§8.4). The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -804,7 +805,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -816,18 +817,22 @@ it into what the player hears. All of it is machine sound: it follows the
 | Homes (§14.187 of DAT) | The ladle turns in the pot, water leaves the can, the fire glows in the circle | `tap`, `irrigation`, `vent` |
 | Homes | A block is set down, two residents talk: a murmur with no words | `room/case`, `room/talk` |
 | Mine (§14.197 of DAT) | The drills bite, the belts run, the winder turns, the crusher works, the skip takes stone and tips it | `drill`, `belt`, `cable`, `crusher`, `tip` |
-| Mine, a gas | The compressor and the separator run | `compressor`, `separator` |
-| Mine, cage of the people | A gate slides, the cage travels | `gate`, `platform` |
-| Crystal extractor (§14.201 of DAT) | The bed shakes, an arm travels, its beam cuts, the rollers run, the jets of the washer are open, the coolant goes round, the towers turn | `shaker`, `slide`, `saw`, `belt`, `jet`, `pump`, `fan` |
-| Crystal extractor, a piece | It lands on the bed, it drops into its drawer | `room/rest`, `room/tip` |
-| Farm (§14.196 of DAT) | The boom rolls and rains, the tanks are stirred, the drum turns, a tray climbs in its tower, the dispatch belt runs | `slide`, `irrigation`, `compressor`, `crusher`, `tray`, `belt` |
-| Farm, staple rations | The press comes down and strikes the slab | `tray`, `room/press` |
-| Farm, preserved food | The ring turns one step, the filler opens | `gate`, `dose` |
-| Farm, cultured meals | The paddles turn, the arm travels and dips | `separator`, `sampler`, `room/dip` |
-| Farm, sickle | The blade goes over the stubble | `machine/rake` |
-| Smelter (§14.199 of DAT) | The furnace works, metal leaves the spout and the ladle, the charge belt runs, the skip climbs, the blast fan turns, the moulds move, the rollers take the steel away | `furnace`, `pour`, `belt`, `cable`, `fan`, `slide`, `room/rollers` |
-| Smelter | The car of a ladle rolls, the lance opens the taphole, the bell of level three lets go | `rolling`, `drill`, `relief` |
-| Smelter, a burn | The flame of the burner. Of the rest only the charge belt is heard | `flare` |
+| Mine, gas | The compressor and separator run and gas rises in the pipe | `compressor`, `separator`, `bottle` |
+| Mine, passenger cage | Doors slide at their landing, the rope winds with the cage | `room/cage`, `cable` |
+| Crystal extractor (§14.201 of DAT) | The bed shakes, an arm travels, its beam cuts, the rollers run, the jets wash, coolant circulates and the towers turn | `shaker`, `slide`, `room/beam`, `belt`, `jet`, `pump`, `fan` |
+| Crystal extractor, a piece | It breaks free, hits steel and settles in a padded drawer | `room/crack`, `room/chips`, `room/pad` |
+| Farm (§14.196 of DAT) | The boom travels and sprays, the mixer and drum turn, the tray rises and the belt runs | `slide`, `room/leaves`, `room/stir`, `room/wash`, `tray`, `belt` |
+| Farm, staple rations | The press strikes the slab and the oven burns | `tray`, `machine/press`, `flare` |
+| Farm, preserved food | Jars pass through steam and stop to fill | `room/jars`, `room/steam`, `dose` |
+| Farm, cultured meals | The paddles turn, the arm travels and dips | `room/stir`, `sampler`, `machine/dip` |
+| Farm, sickle | The blade sweeps across the stubble | `room/sickle` |
+| Smelter (§14.199 of DAT) | The furnace works, metal pours, the belt runs, the skip climbs, the fan turns, the moulds move and rollers carry steel away | `furnace`, `pour`, `belt`, `room/rail`, `fan`, `rolling`, `room/rollers` |
+| Smelter, casting | The ladle car rolls, the lance opens the tap, the bell vents, steam rises and the cast drops before strapping | `room/rail`, `room/lance`, `relief`, `room/steam`, `room/bar` or `room/slab`, `room/strap` |
+| Smelter, burn | The burner draws and drums roll into the feed box | `flare`, `belt`, `room/drums`, `room/flap` |
+| Refinery | The bath bubbles, liquor rises, cells fill and lids close | `room/bath`, `room/liquor`, `room/fill`, `room/seal` |
+| Fuel cell plant | The blade spins, plates land, contacts close, banks charge, bells seat and the coil releases | `saw`, `room/plate`, `room/contact`, `room/charge`, `room/bell`, `room/coil` |
+| Workshop | The wrist and hood travel, the hood closes, a plate clips onto the shell or lands in the bin | `room/servo`, `room/hood`, `room/clip`, `room/bin` |
+| Workshop, refinery and cell plant | A tool works on an article | `room/finish` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
 | Forks | They rise or come down with their load, and the pallet meets the floor | `room/forks`, `room/pallet` |
@@ -835,10 +840,10 @@ it into what the player hears. All of it is machine sound: it follows the
 | Somebody who carries | The case leaves its stand, the case is set down | `room/lift`, `room/case` |
 | Desk, two people who talk | While the hands type, while one of them speaks | `room/keys`, `room/talk` |
 
-The build finds eight loops and 24 single sounds in `public/audio/room/`.
+The build finds 25 loops and 39 single sounds in `public/audio/room/`.
 Steps and treads each have six takes. Lifts, cases, pallets and the scale each have three.
 The short names in the table stand for these numbered takes. See ASSET_PIPELINE
-§§10.17–10.18 for levels and the [room](ROOM_SKY_TAKES.md) and [machine](MACHINE_TAKES.md) logs for cuts.
+§§10.17–10.20 for levels and the [room](ROOM_SKY_TAKES.md) and [machine](MACHINE_TAKES.md) logs for cuts.
 A missing pair stays silent in play and fails the catalogue check.
 
 ### 13.2. Who listens
@@ -885,59 +890,32 @@ It measures both channels on either side of the weighing gantry, checks the
 recordings of the building, hoist, roller bed and scale, and keeps the visit with its stereo sound.
 `waterRoom.play.ts` films each visit of the water plant with its sound, at work, paused, at rest and with nobody. `water.test.ts` ties each of its sounds to the part that moves.
 `mineRoom.play.ts` films each visit of the five mines of its world with their sound: at work, paused, with an empty deposit, being fitted and with nobody.
-`mine.test.ts` ties each of these sounds to the part that moves. Recordings of its own that the mine would gain:
-a pick on rock, the bell of the shaft, a fan in a gallery, falling water in the sump, and a gas valve that opens.
+`mine.test.ts` ties each of these sounds to the part that moves.
 
-`extractorRoom.play.ts` films each visit of the four extractors of its worlds with their sound: at work, paused, with an empty deposit and with nobody.
-`extractor.test.ts` ties each of these sounds to the part that moves. The beam borrows the saw of the colony. Recordings of its own that the extractor would gain:
-the hum of a cutting beam, a crystal that cracks, small crystals that ring on steel, and the soft landing of a piece on padding.
-
-The farm has one voice for each food on the colony. Inside, the strongest of
-them is the voice of the building. `farmRoom.play.ts` films each visit with its
-sound: one, two and three foods, stopped, being changed and with nobody.
-`farm.test.ts` ties each sound to the part that moves and keeps a line that
-stands silent. Recordings of its own that the farm would gain: a rocking press,
-an oven, a jar filler, a steam vessel, a blade in straw and a long rain on leaves.
-
-`smelterRoom.play.ts` films each visit of the four smelters of its world with
-their sound: both steels, paused, being fitted, burning and with nobody.
-`smelter.test.ts` ties each sound to the part that moves and keeps the furnace,
-the ladles, the hoist and the fan silent during a burn. Recordings of its own
-that the smelter would gain: a skip on its rails, a lance that opens a taphole,
-steam over hot moulds, a bar and a slab that fall, a bundle strapped, a sealed
-drum on rollers and the shutter of the burner.
+The mine checks distinguish the cage from the winder when the crew leaves.
+The farm checks follow the boom and the turn of the jar table. Only the
+strongest food line supplies the building voice. The extractor checks follow
+each fragment from the break to the drawer. Smelter checks distinguish both
+steels and the separate drum feed during a burn.
 
 At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.
 
-`refineryRoom.play.ts` films each visit of the three refineries of its world with
-their sound: at work, with an article on the bench, paused, without silicon, being
-fitted and with nobody. `refinery.test.ts` ties each sound to the part that moves.
-Recordings of its own that the refinery would gain: a bath that bubbles, liquor
-that rises in glass, a cell being filled and a lid being sealed.
+The refinery and cell plant checks follow the fill, stack and charge on their
+own clocks. The workshop checks distinguish the bin from the shell. In each
+of these seven rooms, the scene test checks the sources and the corresponding
+`Room.play.ts` visit records the mix. `interiors.spec.ts` checks both formats
+in the browser. The mix needs a recorded visit and a listening pass.
 
-`fuelcellRoom.play.ts` films each visit of the four fuel cell plants of its worlds
-with their sound: at work, with an article on the bench, paused, being fitted,
-without silicon and with nobody. `fuelcell.test.ts` ties each sound to the part
-that moves. Recordings of its own that the plant would gain: a diamond saw in
-crystal, thin plates laid on a stack, a high-voltage contact that closes, a bank
-that rises in pitch as it charges, a bell set down on a seat and the soft release
-of a coil.
+The clinic is the quietest room. `room/talk` is the doctor and the patient,
+`room/step` the crew, `room/lift` and `room/case` a box taken and set down, and the
+samples of level three turn on `machine/slide`, very low. A stop leaves only what
+still moves. `clinic.test.ts` ties each sound to its part, `clinicRoom.play.ts` films
+the visit. Recordings of its own that the clinic would gain: quiet air with a soft
+monitor, a glass door that slides, low voices in a waiting room, and the hum of an
+analysis drum.
 
-In the workshop the arm of a couch is `machine/slide` along the body and
-`machine/cable` up and down, and the hood is `machine/slide` too, on its rails. A piece is taken with
-`room/coupling` and laid with `room/rest`. The tip over an article is
-`machine/arc`, the crane `room/crane` and `room/hoist`, and its plate lands with
-`room/hook`. Only what moves is heard, and nothing on the couches cuts, drills or
-strikes. `workshop.test.ts` ties each sound to its part, `workshopRoom.play.ts`
-films the visit. Recordings of its own that the workshop would gain: a soft servo,
-a small plate that clips on a shell, a plate laid in a bin, a cushioned hood that
-closes, and a fine tool on metal.
-
-
-Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
-colony again −30 dB. The crane reaches −14 dB at the peak in that reference. The complete room mix still needs a recorded visit and a listening pass.
 
 ## 14. A working place is heard (O1.90)
 
@@ -1212,3 +1190,68 @@ peak dBFS for singles. Times follow the drive in each view.
 | `machine/jet` | Pressurised water striking sheet metal, 2 m | loop 10 s | −25 | Water hall at the lance while the jet is open |
 | `machine/wheel` | Stiff handwheel turning a packed bronze stem, 1.5 m | loop 10 s | −26 | Water hall at the valve while turned by hand |
 | `machine/platform` | Low motors loading a steel deck over water, 8 m | loop 10 s | −26 | Artificial land, while its plots have power |
+
+## 17. Working parts inside the rooms (O1.59, O1.90)
+
+Recording order for §13. Times are seconds on the part's own clock, including
+its brake and any offset. Paths start in `public/audio/`. Record a dry centred
+source, no voice, music, whistle or room wash. Take fourteen seconds under
+constant load per loop, free of beats and isolated events. Leave at least two
+seconds of silence between single contacts in a take. Keep the attack within
+5 ms. Levels are integrated LUFS for loops and peak dBFS for contacts.
+
+| File | Motion, material and distance | Cut | Level | Room, part and phase |
+|---|---|---|---:|---|
+| `room/bath` | Dense fine bubbles breaking in a hot liquid bath, 3 m | loop 10 s | −25 | Refinery bath surface while bubbles rise |
+| `room/liquor` | Liquid climbing a glass riser with entrained air, 2 m | loop 10 s | −26 | Refinery first sight glass during circulation |
+| `room/fill` | Thin pressurised stream filling small metal cells, 2 m | loop 10 s | −25 | Refinery nozzle only as the fill rises, 3.9–6.8 |
+| `room/seal-1` | Steel die crimping a lid onto a cell, 2 m | single 0.15–0.65 s | −16 | Refinery press as caps appear at 3.9 |
+| `room/rail` | Loaded steel wheels rolling on rails, 3 m | loop 10 s | −24 | Smelter skip on ascent 4–14 and descent 18.4–28.4, ladle car while rolling |
+| `room/lance` | Long steel rod grinding hot refractory, 3 m | loop 10 s | −24 | Smelter lance tip while the tapper drives it into the hole |
+| `room/steam` | Steam hissing off hot steel, 3 m | loop 10 s | −26 | Smelter first mould under the tundish during the pour, 10.9–14.4 per line. Farm steam vessel while jars pass through |
+| `room/bar-1` | Light steel bars dropping onto steel, 3 m | single 0.3–1.2 s | −15 | Smelter light steel, cast leaving the last mould in each knock-out box |
+| `room/slab-1` | Heavy steel slab dropping onto steel, 3 m | single 0.3–1.2 s | −14 | Smelter heavy steel at the same crossing of mould place 6.4 |
+| `room/strap-1` | Metal band pulled tight and locked, 2 m | single 0.25–0.95 s | −17 | Smelter bundler as the strapped bundle starts sliding out, tug load at 4 |
+| `room/drums` | Sealed steel drums rumbling over conveyor idlers, 3 m | loop 10 s | −25 | Smelter burn feed while drums travel on the charge belt |
+| `room/flap-1` | Steel feed shutter snapping shut, 3 m | single 0.15–0.7 s | −17 | Smelter burn only, each drum passing out of sight inside the closed feed box, never on entry to the room |
+| `room/beam` | Low diffuse induction buzz of a loaded cutting head, 3 m | loop 10 s | −25 | Extractor beam at its face while extended, opening at 2.5 and closing by 6.4 per arm |
+| `room/crack-1` | Brittle crystal splitting under stress, 2 m | single 0.15–0.75 s | −16 | Extractor at the break on the spire as each piece starts falling, 3.2, 4.4 and 5.6 |
+| `room/chips-1` | Small crystal fragments landing on sheet steel, 2 m | single 0.25–1 s | −18 | Extractor at the piece on landing on the vibrating bed after 0.8 s of fall |
+| `room/pad-1` | Solid crystal settling into a felt lining, 2 m | single 0.12–0.55 s | −19 | Extractor at the chosen drawer when the piece completes its drop |
+| `machine/saw` | Diamond rim grinding crystal, 3 m | loop 10 s | −25 | Fuel cell plant blade turning at 2.4–10.8, reuse §16 |
+| `room/plate-1` | Thin crystal and silicon plates meeting flat, 1.5 m | single 0.12–0.55 s | −19 | Fuel cell press stack at the end of each fall, 3.95 plus the plate index |
+| `room/contact-1` | High-voltage copper contactor closing under load, 2 m | single 0.12–0.6 s | −17 | Fuel cell bank shoe fully down at 3.2, 6.1 and 9 |
+| `room/charge` | Low broad electrical vibration of a charging bank, 3 m | loop 10 s | −25 | Fuel cell bank at its light, rise in pitch with charge, fade with the light before the shoe opens |
+| `room/bell-1` | Hollow steel bell settling onto a gasket, 2 m | single 0.2–0.75 s | −17 | Fuel cell turret when the pair of bells seats at 3.7 |
+| `room/coil-1` | Soft electrical fizz dying between copper tips, 3 m | single 0.2–0.8 s | −19 | Fuel cell plant level three, rising tip glow crossing 0.6 |
+| `room/servo` | Small quiet geared servo under load, 1.5 m | loop 10 s | −26 | Workshop couch wrist travelling in any axis, hood on its moving carriage |
+| `room/clip-1` | Thin spring plate clicking onto a metal shell, 1.5 m | single 0.12–0.5 s | −19 | Workshop assembly and overhaul, wrist lets go at 12.4 of each trip |
+| `room/bin-1` | Small plate laid into a lined sorting bin, 1.5 m | single 0.15–0.6 s | −19 | Workshop dismantling, wrist lets go at 12.4 over the bin |
+| `room/hood-1` | Sliding cover settling on rubber buffers, 2 m | single 0.2–0.75 s | −19 | Workshop couch at the end of hood closure, 3.4 |
+| `room/finish` | Fine powered finishing tip brushing metal, 1.5 m | loop 10 s | −26 | Workshop article tip during its oval stroke. Refinery and cell plant accessory tips during the two working passes |
+| `room/jars` | Steel indexing table turning under glass jars, 2 m | loop 10 s | −25 | Farm preserves ring while stepping, 0–1.3 of its four-second beat |
+| `room/sickle` | Steel blade brushing through straw, 1.5 m | loop 10 s | −26 | Farm sickle at its tip on both sweeps, quiet at reversal |
+| `room/leaves` | Fine irrigation spray pattering on leaves, 2 m | loop 10 s | −25 | Farm below the moving boom only during rain |
+| `room/wash` | Wet produce tumbling inside a turning steel drum, 3 m | loop 10 s | −25 | Farm washing drum only as it turns |
+| `room/stir` | Paddles stirring thick liquid in steel, 2 m | loop 10 s | −26 | Farm mixer shafts and culture paddles while turning |
+| `machine/dose` | Pump forcing viscous liquid through a tube, 2 m | loop 10 s | −25 | Farm jar filler seated over the front jar, reuse §15 |
+| `machine/flare` | Gas burning under draft, 6 m | loop 10 s | −25 | Farm oven behind its windows while the staple line runs, reuse §16 |
+| `machine/press-1` | Ram meeting steel, 3 m | single 0.68 s | −15 | Farm staple press at bottom of stroke, reuse §16 |
+| `room/cage` | Sliding steel mesh doors running in guides, 2 m | loop 10 s | −25 | Mine at each landing during opening and closing only |
+| `machine/cable` | Steel rope winding under load, 4 m | loop 10 s | −24 | Mine at the moving cage as its rope changes length, reuse §15 |
+| `machine/bottle` | Compressed gas flowing in a line, 2 m | loop 10 s | −25 | Mine gas riser while gas rises in a well or beside solid seams, reuse §15 |
+
+The mine doors slide on steel guides. The cage rope shares the winder take.
+Gas rises in a visible line. No pick, shaft bell, gallery fan or sump waterfall
+moves here. In the farm the jar table has its own drive. The washing drum,
+paddles, spray and sickle sound at their own parts. The rake keeps its own
+stroke. The press, oven and metering pump share matching machine recordings.
+The burner window
+has a fixed lid when making steel. Its feed is closed around the moving
+drums, so the shutter contact belongs to the feed and never to the window.
+The water plant, homes, port, warehouse and depot keep their §13 recordings.
+
+Use the camera and Machines limits of §13. Never replay a past impact when
+entering a room. A held part, empty station or finished brake adds no sound.
+A missing file costs only its own voice. Measure both formats as in
+ASSET_PIPELINE §10.19 and leave the listening decision to a person.

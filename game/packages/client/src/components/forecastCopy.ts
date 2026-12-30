@@ -4,7 +4,7 @@
 export const forecastCopy = {
   en: {
     title: 'Forecast, T a day', good: 'Good', made: 'made', used: 'used', now: 'Now', after: 'After Apply',
-    would: 'Would give', atSetting: 'At this setting', change: 'Change', limit: 'Held back:',
+    would: 'Would give', atSetting: 'If unblocked', change: 'Change', limit: 'Held back:',
     paused: 'Paused at 0%. At 100% it would give:',
     works: 'Under works. Once they end it will give:',
     training: 'A new team gives less until it has trained. After that:',
@@ -12,7 +12,7 @@ export const forecastCopy = {
   },
   fr: {
     title: 'Prévision, T par jour', good: 'Matière', made: 'produit', used: 'consommé', now: 'Maintenant',
-    after: 'Après Appliquer', would: 'Donnerait', atSetting: 'Avec ce réglage', change: 'Écart', limit: 'Freiné\u00a0:',
+    after: 'Après Appliquer', would: 'Donnerait', atSetting: 'Sans blocage', change: 'Écart', limit: 'Freiné\u00a0:',
     paused: 'À l’arrêt à 0\u00a0%. À 100\u00a0% il donnerait\u00a0:',
     works: 'En travaux. À la fin des travaux il donnera\u00a0:',
     training: 'Une nouvelle équipe donne moins tant qu’elle n’est pas formée. Ensuite\u00a0:',

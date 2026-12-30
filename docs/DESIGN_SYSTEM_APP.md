@@ -1,4 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -1732,9 +1734,9 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and workshop, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop and clinic, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
-| Where a stock can be spent | Stock monitor > Can be spent | stockUses/StockUsesBlock.tsx |
+| Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
 | Unlock review | Any unlock key | unlock/UnlockReview.tsx |
@@ -2019,8 +2021,9 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
+- **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
 - **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays and articles their count over their capacity, control desks an icon. A place repeated along the room keeps one sign, on the copy nearest to the middle of the picture. An article and a vehicle have no permanent sign: aiming at one shows its name, and amber corners around every place that it fills.
@@ -2088,7 +2091,7 @@ The times are those of the built client on the machine of DAT §14.96, median of
 7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`. A place to live has no stop (§14.187): name its people with `Role`, give each one a seat, a bed or a way of their own (`Shift.apart`), and let `byDay` follow the sky.
 8. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
 9. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
-10. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
+10. Check its empty shell in `roomSky.test.ts` (DAT §14.206). Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
 
 A picture comes from `recipes` in `matter.ts`, with the size of its tile. The register of the painted pictures is ASSET_PIPELINE §10.15. A picture that a part must tint is light grey. The sky follows the climate of the world and the name of the building: half of them look out on the day, half on the evening, always the same ones. The four painted faces of each people lie on the modelled head: the picture gives the skin, the shape gives the light.
 
@@ -2441,7 +2444,7 @@ A building that a world holds once says « one per planet » beside its price, b
 
 As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.
 
-The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced; when the world holds the order back, that figure stands under After Apply, and « At this setting » is what follows once supplied (§14.216).
+The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced; when the world holds the order back, that figure stands under After Apply, and « If unblocked » is what follows once supplied (§14.216).
 
 On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero stays in the order, with no staffed example beside it (§14.174).
 
@@ -3774,7 +3777,7 @@ phone held sideways, in both languages.
 
 ### 14.194 — Burning surplus stock (O5.45)
 
-**One key in the stock window.** Under « Can be spent » (§14.199), a quieter
+**One key in the stock window.** Under the sources and uses (§§14.199, 14.217), a quieter
 key « Burn » with a flame. It is absent when the world has no smelter or when
 nothing of the good stands above the reserve of the people. It is disabled,
 with the words « No smelter free », when none can take an order. It is not on
@@ -3932,11 +3935,11 @@ Owner request: in the stock inspection window a player with a high stock finds
 easily how and where to spend it. This exists in that window only, for the
 resources of a world, and nowhere else.
 
-**The block.** The bench has one block with one key, « Can be spent » / « Peut
-être dépensé », and the number of uses. The key opens a second window over the
-first; Escape or the cross comes back to the bench with the focus on the key.
-With no use the block reads « Nothing here takes it. » / « Rien ici ne
-l’utilise. » and has no key.
+**The block.** Beside the sources (§14.217), « Can be spent » / « Peut être
+dépensé » gives the number of uses. The key opens a second window over the
+first. Escape or the cross comes back to the bench with the focus on that key.
+With no use, « Nothing here takes it. » / « Rien ici ne l’utilise. » takes the
+place of this key alone.
 
 **The second window** is a board of icons, grouped by what the player does, in
 this order: Build, Level up, Make, Print a plan, Unlock, Use in production, Feed
@@ -4657,8 +4660,8 @@ On a small world the Governance block shows one sentence, « A small world needs
 The forecast of a production setting (§14.140) never disappears and never freezes. When the order shown would be held by the world and not by its own setting (an input that runs short, a store that is full or nearly so), the real output is the same for many settings. The table then says what the order itself is worth.
 
 - **Now**: what the building makes and uses today, held back as it is. On a farm, its lines give these figures just above (§14.190): the table has no Now column.
-- **At this setting**: what the crew and the pace shown make and use once supplied, with room in the store. It follows both sliders over their whole range, and stands even before a change.
-- **After Apply** stands before At this setting only when it differs from Now. The « Change » column leaves: three figures on a line are enough.
+- **If unblocked**: what the crew and the pace shown make and use once supplied, with room in the store. It follows both sliders over their whole range, and stands even before a change.
+- **After Apply** stands before If unblocked only when it differs from Now. The « Change » column leaves: three figures on a line are enough.
 - The need of the missing good reads on its own line (« Sulfur, used »: 2.52 at this setting, beside the 1.81 of today, in the table or on the line of the farm). No sentence repeats it. The reason is said once, by the head of the panel or by « Held back: », as in §14.196.
 - An order that nothing outside holds keeps the table of §14.140; a farm has no Now column there either.
 - No crew reads zero, and a dry seam makes nothing, supplied or not. A pause and works keep their sentence and « Would give », which is what the crew makes once supplied.
@@ -4672,7 +4675,7 @@ The rule is the one of the server, run on the same world with the missing good a
 
 Owner request: starting from the good they need, the player finds with ease what gives it. The key exists in the stock inspection window only, like « Can be spent » (§14.199), and shares its board, its tiles, its keyboard and its way of arriving.
 
-**Two keys on one row**: « Where to get it » / « Où en trouver », then « Can be spent ». Each bears its count. The row wraps on a phone.
+**Two keys on one row.** Just below the name of the good, « Where to get it » / « Où en trouver » comes first, then « Can be spent ». Each bears its count. The row wraps if it needs to. On a phone held sideways, both keys are in view when the window opens. Long readings scroll inside the right panel.
 
 **The board**, in this order; an empty group is absent:
 
@@ -4684,6 +4687,12 @@ Owner request: starting from the good they need, the player finds with ease what
 6. **Not open yet**: the buildings and accessories that would make it, whose technology, level, plan or government is missing. The tile is dimmed, with a lock, and says in two or three words what is missing. A press opens the technology file, or the panel of the building whose level is too low.
 
 A source stands once, in the first group that fits. The tile of a source that lacks a good to start stays listed: an order is warned, never refused. A press orders nothing.
+
+The day on a tile is the capacity at full pace, written « up to 10.0 T/day »: the stock window already gives the actual flows. A source writes its weight as the rest of that window does, in kilograms under one tonne. A spent seam yields nothing. A working mine on traces and a generic mine use their own yield. When the local crystal can be mined and neither building stands, the entry for fuel cells names the crystal extractor before the refinery, even when every plot is taken.
+
+For a fitted converter the destination is its control under Systems. For cargo it is Unload under Hold, with the good chosen. A merchant or exchange form opens on the side the world receives. An offer already on screen keeps its terms.
+
+Recycling shows the return for the opening quantity of the workshop, with the wear over the days of that order. A winch or collector already fitted here leads to its actual control when it is in position. It never sends the crew to make another copy.
 
 **Why locked sources are listed**, when a locked use is not: the uses answer « what can I do with this now », the sources answer « how do I get there ». The technology chart already shows each of these names, so nothing hidden is revealed.
 
@@ -4815,3 +4824,69 @@ human or Vess lives here again.
 Check both worlds side by side in English and French at 1440 × 900,
 1152 × 720 and on a Pixel 7 held sideways. Change the shares and read
 the new posts. Check coolant on one world and hunger on the other.
+
+### 14.212 · Inside the clinic (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/MANUAL_PLAN.md §10.190
+
+A calm, clean and warm hall in pearl, carbon and brass. Read it from left to right,
+as a patient walks through it.
+
+1. **The way in.** A glass entrance with its blue strips and its ice lamp, on the
+   round arrivals garden. Outside, the rescue craft waits on its pad.
+2. **The reception**, a pearl counter under the medallion with the two capsules, the
+   sign that the building wears on the colony. Four seats face the hall, in front of a
+   mint planter.
+3. **The consulting room**, between two glass screens. Doctor and patient sit face to
+   face, at the same height, under a ring of light.
+4. **The pharmacy.** One set of shelves for each of the three medicines, as full as
+   its stock.
+5. **The ward.** Beds along the hall under pearl arches with brass ribs, each with its
+   lamp, its small screen and its blanket. Three oxygen canisters with mint bands.
+
+**Levels.** One: two beds. Two: two more beds under the glass recovery dome, with its
+air column. Three: the analysis tower, a carbon drum with pearl and brass rings and a
+glass lantern where the samples turn, and the ambulance bay with its rover. Nothing
+grows, and what a level had stays.
+
+**Patients.** Humans and Vess, in the proportion of the world. A Forged is never ill.
+There are as many as the illness in the statistics makes likely, up to every place.
+The picture gives no number and no sign does. A little illness is one person with the
+doctor. Much illness fills the seats and the beds.
+
+**Dignity.** Everybody keeps their clothes, and whoever lies down has a blanket up to
+the chest. No blood, wound, needle or drip. Faces are at rest. A child sits next to an
+adult and never lies in the ward. Nobody is carried, and no death is shown.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Served | Lights on, open beds under their lamps, patients as the illness makes likely |
+| Medicine used up | The same light and calm. Empty shelves in red frames, the seats fill first |
+| Too few people on duty (a new crew that is complete closes nothing) | Closed beds from the left: bare mattress, folded blanket, lamp out |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, a bed in its wrapping and a barrier, work lamps |
+| Damage | A split air pipe behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+The barrier stands in front of the glass screen between the seats and the consulting
+room, inside the first view.
+
+**Words.** The heading gives the service of the building, the figure of its panel. One
+short sentence names a stop, and nothing repeats it.
+
+**Selecting.** The seats, the consulting room and the beds open the statistics of the
+world, which give its illness. A set of shelves opens its stock, the duty board the
+number of the crew, the plate the level. The block that holds the control unfolds
+(§14.196). Nothing is ordered by a click on the picture. The keyboard, the list and the
+screen reader have the same objects and names. Under reduced motion the picture stands
+and still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
+the floor.
+
+Check a clinic with little and with much illness, empty shelves, a closed bed and
+damage on 1440, 1152 and a phone held sideways, in both languages, against the table
+above.

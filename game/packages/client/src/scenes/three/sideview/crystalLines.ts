@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import type { CrystalResource } from '@atg/shared';
 import * as T from 'three';
@@ -293,20 +294,23 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, k
     const faces = arms.map((arm, i) => {
       const t = (((clock + shiftOf(i, n)) % LAP) + LAP) % LAP, turn = ARMS[i]!.aside * (1 - strokeAt(t) * (1 - aside)), open = beamAt(t) * shut, pose = arm(left, cap, turn, open);
       heard.motor('arm-' + i, 'slide', pose.elbow, heard.speed('arm-' + i, turn), 0.5, 0.42);
-      if (open > 0.98 && dt > 0) heard.voice({ id: 'beam-' + i, clip: 'saw', at: pose.face, power: 0.4 * open });
+      if (open > 0.02 && dt > 0) heard.voice({ id: 'beam-' + i, clip: 'room/beam', at: pose.face, power: 0.4 * open });
       return { ...pose, open };
     });
     flock.forEach((f, i) => {
       const arm = ARMS[f.arm]!, raw = ageOf(clock, f, n), life = lifeOf(arm, f.size), from = breakOf(SPIRES[arm.spire]!, left, cap);
-      if (raw < was[i]! - 1) { extra[i] = 0; before[i] = 0; }
+      if (raw < was[i]! - 1) {
+        if (Number.isFinite(was[i]!) && faces[f.arm]!.open > 0) heard.strike('crack', from, 0.48);
+        extra[i] = 0; before[i] = 0;
+      }
       was[i] = raw;
       let one = pieceAt(arm, f.size, raw + extra[i]!, from);
       // What is in the air falls as fast as anything does, whatever the pace: nothing ever hangs there.
       if (one.shown && one.falls) { extra[i]! += at0 && !now ? FALL : dt * (1 - now); one = pieceAt(arm, f.size, raw + extra[i]!, from); }
       const age = raw + extra[i]!, { r, long } = SIZES[f.size]!;
       if (dt > 0) {
-        if (before[i]! < FALL && age >= FALL) heard.strike('rest', [one.x, one.y, one.z], 0.34 + 0.1 * f.size);
-        if (before[i]! < life && age >= life) heard.strike('tip', [SIZES[f.size]!.gap, 0.4, ROLLS.z], 0.26 + 0.1 * f.size);
+        if (before[i]! < FALL && age >= FALL) heard.strike('chips', [one.x, one.y, one.z], 0.34 + 0.1 * f.size);
+        if (before[i]! < life && age >= life) heard.strike('pad', [SIZES[f.size]!.gap, 0.4, ROLLS.z], 0.26 + 0.1 * f.size);
       }
       before[i] = age;
       const grown = one.shown ? Math.min(1, 0.35 + age / 0.3) : 0;

@@ -160,17 +160,17 @@ describe('The forecast of a building that lacks a good (§14.216)', () => {
   it('reads the real case: 1.81 T a day now, 2.52 at this setting, before any change', async () => {
     screen = await mountScreen(forecast(35, 90));
     expect(perDay(starved(), 'sulfur', 'f', false)).toBeCloseTo(1.81);
-    expect(column('Sulfur', 'At this setting')).toBe('2.52');
+    expect(column('Sulfur', 'If unblocked')).toBe('2.52');
   });
 
   it.each([[35, 90], [30, 90], [35, 100]])('says what %i hands at %i %% are worth once supplied', async (workforce, runPct) => {
     expect(perDay(starved(), 'sulfur', 'f', false)).toBeCloseTo(1.81);
     screen = await mountScreen(forecast(workforce, runPct));
     // The lines of the farm already give today: the table has no column for it.
-    expect(headers()).toEqual(['Good', 'At this setting']);
+    expect(headers()).toEqual(['Good', 'If unblocked']);
     const worth = supplied(workforce, runPct);
     for (const [name, good, made] of [['Sulfur', 'sulfur', false], ['Preserved food', 'food_2', true]] as const)
-      expect(column(name, 'At this setting')).toBe(two(perDay(worth, good, 'f', made)));
+      expect(column(name, 'If unblocked')).toBe(two(perDay(worth, good, 'f', made)));
     // The head already gives the reason.
     expect(said()).not.toContain('limit:');
   });
@@ -205,10 +205,10 @@ describe('Every case of an order that the world holds (§14.216)', () => {
 
   it('gives what an industry with no input would make, beside what it makes', async () => {
     await at(made([best], noOre), 35, 100, { known: 'input:ore' });
-    expect(headers()).toEqual(['Good', 'Now', 'At this setting']);
+    expect(headers()).toEqual(['Good', 'Now', 'If unblocked']);
     expect(column('Light steel', 'Now')).toBe('0');
-    expect(column('Light steel', 'At this setting')).toBe(full());
-    expect(column('Ore', 'At this setting')).toBe(two(2 * Number(full())));
+    expect(column('Light steel', 'If unblocked')).toBe(full());
+    expect(column('Ore', 'If unblocked')).toBe(two(2 * Number(full())));
     expect(said()).not.toContain('limit:');
   });
 
@@ -216,7 +216,7 @@ describe('Every case of an order that the world holds (§14.216)', () => {
     const ore = { ...mineOre(), baseBatchesPerDay: 6 };
     const input = made([best, ore], { ...noOre, deposits: { ore: 900 } });
     await at(input, 35, 100);
-    expect(headers()).toEqual(['Good', 'Now', 'At this setting']);
+    expect(headers()).toEqual(['Good', 'Now', 'If unblocked']);
     await screen!.close();
     // A rate under what the ore arriving can feed: nothing holds it any more.
     await at(input, 35, 5);
@@ -233,29 +233,29 @@ describe('Every case of an order that the world holds (§14.216)', () => {
 
   it('shows the three figures when the order slows what a full store holds', async () => {
     await at(made([best], { stocks: { ore: 4_500, carbon: 4_500 } }, 10_000), 35, 60, { known: 'storage_brake' });
-    expect(headers()).toEqual(['Good', 'Now', 'After Apply', 'At this setting']);
-    expect(column('Light steel', 'At this setting')).toBe(full(35, 60));
+    expect(headers()).toEqual(['Good', 'Now', 'After Apply', 'If unblocked']);
+    expect(column('Light steel', 'If unblocked')).toBe(full(35, 60));
     expect(Number(column('Light steel', 'After Apply'))).toBeLessThan(Number(full(35, 60)));
   });
 
   it('says why an order would be held that nothing holds yet', async () => {
     const input = made([{ ...best, runPct: 5 }, { ...mineOre(), baseBatchesPerDay: 6 }], { ...noOre, deposits: { ore: 900 } });
     await at(input, 35, 100, { limitWords: (key) => `limit:${key}` });
-    expect(headers()).toEqual(['Good', 'Now', 'After Apply', 'At this setting']);
+    expect(headers()).toEqual(['Good', 'Now', 'After Apply', 'If unblocked']);
     expect(said()).toContain('limit:input:ore');
-    expect(column('Light steel', 'At this setting')).toBe(full());
+    expect(column('Light steel', 'If unblocked')).toBe(full());
   });
 
   it('supplies the two goods that are missing', async () => {
     await at(made([best], { stocks: {} }), 35, 100, { known: 'input:ore' });
-    expect(column('Ore', 'At this setting')).toBe(two(2 * Number(full())));
-    expect(column('Carbon', 'At this setting')).toBe(full());
+    expect(column('Ore', 'If unblocked')).toBe(two(2 * Number(full())));
+    expect(column('Carbon', 'If unblocked')).toBe(full());
   });
 
   it.each([[10_000, 'storage_full'], [9_000, 'storage_brake']])('gives the room that a store of %i T in 10000 lacks', async (ore, known) => {
     await at(made([best], { stocks: { ore: ore / 2, carbon: ore / 2 } }, 10_000), 35, 100, { known });
-    expect(headers()).toEqual(['Good', 'Now', 'At this setting']);
-    expect(column('Light steel', 'At this setting')).toBe(full());
+    expect(headers()).toEqual(['Good', 'Now', 'If unblocked']);
+    expect(column('Light steel', 'If unblocked')).toBe(full());
     expect(Number(column('Light steel', 'Now'))).toBeLessThan(Number(full()));
     expect(said()).not.toContain('limit:');
   });
@@ -263,7 +263,7 @@ describe('Every case of an order that the world holds (§14.216)', () => {
   it('gives the generic mine its goods once there is room', async () => {
     const ring: IndustryState = { ...mineOre(), buildingId: 's', level: 3, recipe: GENERIC_MINE.recipe };
     await at(made([ring], { stocks: { ore: 10_000 } }, 10_000), 35, 100, { known: 'storage_full' });
-    expect(headers()).toEqual(['Good', 'Now', 'At this setting']);
+    expect(headers()).toEqual(['Good', 'Now', 'If unblocked']);
     expect(rows()).toHaveLength(1);
     expect(rows()[0]![1]).toBe('0');
     expect(Number(rows()[0]![2])).toBeGreaterThan(0);
@@ -272,7 +272,7 @@ describe('Every case of an order that the world holds (§14.216)', () => {
   it('keeps the reading of a dry seam: no store and no good would revive it', async () => {
     const mine = { ...mineOre(), buildingId: 's' };
     await at(made([mine], { deposits: { ore: 0 } }), 35, 100, { known: 'deposit_dry' });
-    expect(headers()).not.toContain('At this setting');
+    expect(headers()).not.toContain('If unblocked');
   });
 
   it('keeps the reading of a pause, with what a full run is worth once supplied', async () => {
@@ -294,9 +294,9 @@ describe('Every case of an order that the world holds (§14.216)', () => {
       baseBatchesPerDay: BUILDINGS.farm.batchesPerDayByLevel![1],
       lines: [{ recipe: 'food_1', on: true }, { recipe: 'food_2', on: true }] };
     await at(made([pair], { stocks: { carbon: 900, water: 900, phosphor: 900 } }), 70, 100, { shown: true });
-    expect(headers()).toEqual(['Good', 'At this setting']);
-    expect(column('Preserved food', 'At this setting')).toBe(column('Staple rations', 'At this setting'));
-    expect(column('Sulfur', 'At this setting')).toBe(column('Preserved food', 'At this setting'));
+    expect(headers()).toEqual(['Good', 'If unblocked']);
+    expect(column('Preserved food', 'If unblocked')).toBe(column('Staple rations', 'If unblocked'));
+    expect(column('Sulfur', 'If unblocked')).toBe(column('Preserved food', 'If unblocked'));
     // The line without its good says why: the head of this farm says nothing.
     expect(said()).not.toContain('limit:');
   });
@@ -304,6 +304,6 @@ describe('Every case of an order that the world holds (§14.216)', () => {
   it('says the same in French', async () => {
     await at(made([best], noOre), 35, 100, { known: 'input:ore' });
     await screen!.speak('fr');
-    expect(headers()).toEqual(['Matière', 'Maintenant', 'Avec ce réglage']);
+    expect(headers()).toEqual(['Matière', 'Maintenant', 'Sans blocage']);
   });
 });

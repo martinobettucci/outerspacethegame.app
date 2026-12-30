@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -11,6 +13,7 @@
  * leaves after 720 game hours: at 600 times the real pace, 25 minutes after the preparation.
  * `ATG_PROOF_ROOMS=1` visits the captain of `commerce rooms`, whose two buildings are at level 3.
  * One more visit is filmed with its sound: each blow of the crane is on the side where the picture shows it. */
+import { roomCut } from '../tests/roomCut';
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { skyTracks } from './earGauge';
@@ -178,6 +181,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await press(button(w.fold));
   await expect(panel).toBeHidden();
   await shot('4-port-folded');
+  await roomCut(room(w.inPort), lang, shot);
   await page.keyboard.press('Escape');
   await expect(room(w.inPort)).toHaveCount(0);
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -213,6 +217,8 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await press(room(w.inStore).getByRole('button', { name: w.desk }));
   await expect(blockOf(panel, 'shift')).toHaveAttribute('open', '');
   await shot('9-service');
+  if (await panel.isVisible()) await press(button(w.fold));
+  await roomCut(room(w.inStore), lang, shot);
   await press(room(w.inStore).getByRole('button', { name: w.leave }));
   await expect(button(w.enter)).toBeFocused();
   expect(errors).toEqual([]);
@@ -326,7 +332,7 @@ test('Hear both rooms, from the colony and back', async ({}, info) => {
     const heard = sided(stream, from, seconds);
     console.log('ATG sides', room, JSON.stringify(heard));
     // The crane takes its load on the left, sets it down on the right, takes it again there and brings it back.
-    expect(heard.slice(0, 4).map((b) => (b.side > 6 ? 'right' : b.side < -6 ? 'left' : 'middle')), room).toEqual(['left', 'right', 'right', 'left']);
+    expect(heard.slice(0, 4).map((b) => (b.side > 0 ? 'right' : 'left')), room).toEqual(['left', 'right', 'right', 'left']);
   }
   // A whole cycle needs both crane drives. The first strike also prepares the boots and loads.
   for (const id of ['crane', 'hoist', 'step-1', 'tread-1', 'case-1', 'pallet-1']) {

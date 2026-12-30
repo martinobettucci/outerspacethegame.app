@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -8,6 +10,7 @@
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 /** A fresh conquest posts career, at real speed, for each of the six views.
  * Rysh keeps three large depots. The first has a keeper. */
+import { roomCut } from '../tests/roomCut';
 import { ALL_RESOURCE_IDS } from '@atg/shared';
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -134,6 +137,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
   expect(await panel.isVisible()).toBe(!narrow);
   await b.shot('03-depot');
   await fold();
+  await roomCut(room, french ? 'fr' : 'en', b.shot);
   await firstView();
 
   const move = (name: string) => b.press(b.button(name, camera));
@@ -142,10 +146,16 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
     // A short shift takes up to 55 seconds, more when the display is slow: the
     // room never moves more than a tenth of a second per picture. Hear it on
     // both sides by moving past the gantry, leaving time on a slower display.
-    const [a, east] = await Promise.all([sample('Balance à droite', 120_000), soundLevels(page, 120_000)]);
+    const listen = async (name: string) => {
+      for (let turn = 1; ; turn++) {
+        const both = await Promise.all([sample(name, 120_000), soundLevels(page, 120_000)]);
+        if (turn === 3 || both[1].sources.some(p => p.clip.startsWith('room/scale-'))) return both;
+      }
+    };
+    const [a, east] = await listen('Balance à droite');
     await move(right);
     await move(right);
-    const [c, west] = await Promise.all([sample('Balance à gauche', 120_000), soundLevels(page, 120_000)]);
+    const [c, west] = await listen('Balance à gauche');
     await info.attach('balance.json', {
       contentType: 'application/json', body: JSON.stringify([{ ...east, from: a.from }, { ...west, from: c.from }]),
     });
@@ -258,7 +268,7 @@ async function visit(page: Page, info: TestInfo, capture?: () => Promise<Recordi
 
 if (film) {
   test('A filmed visit to the depot on Rysh with its own sound', async ({}, info) => {
-    test.setTimeout(640_000);
+    test.setTimeout(1_100_000);
     const folder = info.outputPath('depot');
     await studio(folder, (page, capture) => visit(page, info, capture), true);
     // Keep only the visit, starting with the first sound. The home page and

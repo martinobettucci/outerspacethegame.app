@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
@@ -39,6 +41,7 @@ import { PANEL_TOPICS } from '../exchange/ExchangeDeck';
 import { mountScreen, type LiveScreen, type Service } from '../testkit/liveScreen';
 import { podList } from '../testkit/pods';
 import { world } from '../stockUses/world.fixture';
+import { stockUseLabels } from '../i18n/stockUseLabels';
 import { CODEX_FACTS } from './facts';
 import { Codex } from './Codex';
 import { HELP_TOPICS, HelpContext, HelpMark, type CodexTarget, type HelpTopic } from './help';
@@ -71,6 +74,20 @@ const chapter = (id: string, lang: Language) => {
   );
 };
 const marks = (html: string) => [...html.matchAll(/data-help="(\w+)"/g)].map((m) => m[1]);
+
+it.each(LANGS)('teaches both stock keys and all the source groups by their visible names (%s)', (lang) => {
+  const words = stockUseLabels[lang];
+  const paragraphs = chapter('cargo', lang).split('</p>').map(plain);
+  const i = paragraphs.findIndex((p) => p.includes(words.sources));
+  expect(i).toBeGreaterThanOrEqual(0);
+  const passage = paragraphs[i]!;
+  for (const group of Object.values(words.sourceGroups)) expect(passage).toContain(group);
+  expect(passage).toContain(lang === 'fr' ? 'cadenas' : 'lock');
+  expect(passage).toContain(lang === 'fr' ? 'plein régime' : 'full pace');
+  expect(passage).toContain(lang === 'fr' ? 'ne commande rien' : 'orders nothing');
+  expect(passage).not.toMatch(/\d/);
+  expect(paragraphs[i + 1]).toContain(words.block);
+});
 
 describe('each topic leads to one titled part of its chapter', () => {
   for (const lang of LANGS)

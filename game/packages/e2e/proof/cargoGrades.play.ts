@@ -54,16 +54,16 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   await expect(button('Fabricate cargo netting enhanced', shop)).toBeDisabled();
   await button('Fabricate cargo netting', shop).click();
   await confirmSpend(page);
-  await expect(works).toContainText('cargo netting');
+  await expect(works).toContainText(/cargo netting/i);
   await shot('01-warehouse');
   await key('Escape');
   await open(/Tile .*shipyard/i);
   await button('Fabricate cargo L1', shop).click();
   await confirmSpend(page);
-  await expect(works).toContainText('cargo L1');
+  await expect(works).toContainText(/cargo L1/i);
   await button('Fabricate cargo L2', shop).click();
   await confirmSpend(page);
-  await expect(works).toContainText('cargo L2');
+  await expect(works).toContainText(/cargo L2/i);
   await shot('02-shipyard');
   await key('Escape');
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
@@ -9,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, MEDICINE_RESOURCES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import { mined } from '../../../interior/mine';
@@ -47,6 +48,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'fuelcell_plant') return sampleFuelcell(level, fill, { id, active, workforce });
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'workshop') return sampleWorkshop(level, fill, { id, active, workforce });
+  if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -236,6 +238,22 @@ export function sampleWorkshop(level: number, pace: number, { id = 'a', active =
         workshop: { capacity, order: 2, overhauls: level > 2 ? 2 : 0, hold: null, recycle: { order: level > 1 ? 1 : 0, today: { worn: level > 1 ? 1 : 0, inService: 0 }, posts: 0 }, ...shop },
       },
       machining: level > 1 ? items.slice(0, level).map((name, i) => ({ id: 'item-' + i, kind: 'item', hostId: id, name, status })) : [], ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A clinic on a world with this illness, from 0 to 1. `days` is what its three medicines last, `rate` its service. */
+export function sampleClinic(level: number, illness: number, { id = 'a', active = true, workforce = 100, rate = 1, days = [4, 2.5, 1.5], human = [70, 110, 40], vess = [20, 40, 12], forged = 40, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; rate?: number; days?: readonly number[]; human?: readonly [number, number, number]; vess?: readonly [number, number, number]; forged?: number; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const counts: Residents = { human: folk(human), forged: folk([0, forged, 0]), vess: folk(vess) }, needs = residentNeeds(counts, false, 0.001);
+  const crew = active ? workforce : 0, building = { id, key: 'clinic', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, service: { rate, present: crew, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null,
+    planet: {
+      buildings: [building], illness, population: Object.values(counts).reduce((n, p) => n + p.children + p.actives + p.seniors, 0), popCap: 600,
+      peoples: { counts, needs, forged: { awake: forged, standby: 0 } }, ledger: {},
+      stock: Object.fromEntries(MEDICINE_RESOURCES.map((r, i) => [r, { amount: needs.medicine * days[i]!, ratePerDay: 0 }])), ...planet,
     } as unknown as RoomState['planet'],
   });
 }

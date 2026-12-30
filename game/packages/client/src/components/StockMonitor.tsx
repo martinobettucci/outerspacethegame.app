@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
@@ -149,8 +150,8 @@ export function StockMonitor({ world, selected, select, close }: Props) {
                 <ChevronRight />
               </button>
             </div>
-            <StockReadings world={world} selected={selected} lang={lang} />
             <StockUsesBlock good={selected} leave={close} />
+            <StockReadings world={world} selected={selected} lang={lang} />
             <BurnKey key={selected} good={selected} stock={world.stock} />
             <div className="sample-index" role="group" aria-label={t.detail}>
               {family.map((k) => (

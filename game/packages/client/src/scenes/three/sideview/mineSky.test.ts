@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
-/** The mine in its real shapes: no line of sight of any screen ends in the void. */
+/** Rock joints seen at a slant. Full-screen coverage is in roomSky.test.ts. */
 import * as T from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SHAFT, surfaceOf } from './minePlan';
@@ -22,32 +24,7 @@ async function shapes(level: number) {
   root.updateMatrixWorld(true);
   return root;
 }
-const wide = [[1920, 860, 0], [1920, 520, 0], [2560, 860, 345], [1440, 780, 345], [915, 330, 314]] as const;
-
-describe('sky, ground and rock', () => {
-  it.each([1, 2, 3])('level %i: fill every screen from end to end, up and down, at the smallest zoom', async (level) => {
-    const root = await shapes(level), { room, start, narrow, deep } = rooms.mine.place(level), view = new SideView(room, start, narrow, deep);
-    // The large ones first: a ray that they stop needs no look at the thousand small parts.
-    const big = root.children.filter((o) => ['Rock', 'Galleries', 'Sky', 'Yard', 'Hall floor', 'Roof', 'Hall'].includes(o.name)), ray = new T.Raycaster(), holes: string[] = [];
-    expect(big).toHaveLength(7);
-    let sky = 0, below = 0;
-    for (const [w, h, aside] of wide) for (const end of [-1e3, 1e3]) for (const lift of [0, 0.5, 1]) {
-      view.aside = aside; view.resize(w, h);
-      view.zoom = view.min; view.x = end; view.lift = lift; view.settle();
-      const s = view.shot(), from = new T.Vector3(s.x, s.eye, s.distance);
-      for (let i = 0; i <= 20; i++) for (let j = 0; j <= 14; j++) {
-        const at = new T.Vector3(s.x + (i / 10 - 1) * s.half, s.middle + (j / 14 - 0.5) * s.tall, 0);
-        ray.set(from, at.clone().sub(from).normalize());
-        const [hit] = ray.intersectObjects(big, true).length ? ray.intersectObjects(big, true) : ray.intersectObjects(root.children, true);
-        if (!hit) holes.push(`${w} × ${h}, end ${end}, lift ${lift}: ${at.x.toFixed(1)} ${at.y.toFixed(1)}`);
-        else if (hit.object.name === 'Sky') { sky++; expect(at.y).toBeGreaterThan(surfaceOf(level) - 0.2); }
-        else if (at.y < -0.5) below++;
-      }
-    }
-    expect(holes.slice(0, 12)).toEqual([]);
-    expect(sky).toBeGreaterThan(100);
-    expect(below).toBeGreaterThan(20);
-  }, 60_000);
+describe('Rock joints seen at a slant.', () => {
   it.each([1, 2, 3])('level %i: leave no slit between two walls of rock, from any side', async (level) => {
     const root = await shapes(level), { room, start, narrow, deep } = rooms.mine.place(level), view = new SideView(room, start, narrow, deep), S = surfaceOf(level), ray = new T.Raycaster(), slits: string[] = [];
     const rockOnly = root.children.filter((o) => ['Rock', 'Galleries'].includes(o.name));

@@ -1,4 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14090,7 +14093,7 @@ and left the panel; on the other industries the table froze on one column.
   residents keep their figures, and the hands, the mix of the teams and the
   spare parts of the Forged are those of the whole world. A second formula in
   the client is set aside: it would drift from the server.
-- « At this setting » appears only when supplying the building changes a
+- « If unblocked » appears only when supplying the building changes a
   figure. An order that nothing outside holds keeps the table it had.
 - A farm has no Now column: its lines give the present figures in the same
   block (§14.190), and a new column above the sliders would move them.
@@ -14281,3 +14284,106 @@ worlds, 504 server cases and 48 bilingual readings agree with the
 previous rules before the daily losses. All 108 campaign configuration
 checks pass. The database runs at both speeds, the six visits to Nacre
 and Mira and the review of the pictures remain open in BACKLOG.
+
+## 2026-12-30 — Where a good comes from (O1.121)
+
+A captain looking for a good needs the next step, including a step that is
+still closed. Both keys live in stock inspection alone. They share the board,
+the tiles and the handover of the keyboard. Escape returns to the key used.
+
+- A building already making the good comes before a change of recipe, then
+  its card, then its technology file. The day is the capacity of the level.
+  The bench already gives the stock and the actual flows. A spent seam gives
+  nothing. With a live seam, the first route to cells names the crystal
+  extractor before the refinery, even on a world with no plot free.
+- A fitted accessory here comes before fitting a stored copy or making one.
+  Converters have their controls under Systems. Reverse electrolysis makes
+  water. A rig can bring Nox into a hold over a poison seam. At a star it
+  fills the tank. The collector gathers debris. The hopper only increases
+  what the collector can take.
+- Recovery shows what can return from cargo, a stored article or the Forged.
+  The workshop keeps the last inhabitant. The figure on the tile includes
+  wear each day until the opening order ends, as in the workshop review.
+  Although dismantling a building returns half its cost, the owner rules it
+  out here. A captain short of ore must never be led to demolish the mine.
+- The world receives what a visitor gives at the market or in an open offer,
+  what its merchants ask for and what it buys on the exchange. Neither an
+  auction deposit nor the price of a pod supplies the good.
+
+## 2026-12-30 — The moving parts of seven rooms (O1.59, O1.90)
+
+The room table has 25 loops and 39 contacts. Of these, 17 loops and 15
+contacts serve the working parts listed in AUDIO_PLAN §17. Six machine
+recordings also fit. The arm and hood share the servo, the three kinds of
+bench share a finishing tool and the two steam vessels share a hiss.
+The cage doors and the jar table each have a drive of their own. The cage
+rope can still be heard as people leave. The winder stops with production.
+The smelter feed closes as a drum disappears inside. Its outside lid stays
+fixed. The two weights of steel strike separately.
+
+Both formats of the 32 cuts measure 7,140,634 bytes together. Measurements
+are in ASSET_PIPELINE §10.20. The room scenes use the same seven positions
+beside the building and the same six places for contacts. The tests cover
+the twelve served rooms, the phases of moving parts, missing files, stopping
+and the two limits. The catalogue check reads 4,472 files, including all
+128 room files. It still expects a separate ambience pair for artificial
+land, which uses the platform loop. The check and the platform stay unchanged.
+
+Types and build pass. The built room files match their sources byte for byte.
+The shared suite passes 3,410 tests and the visit configuration passes 108.
+The client suite passes 14,348 of 14,352 on the full run. Two files need
+local child processes. Both pass on their own with those processes enabled,
+13 of 13, including the four failures from the full run.
+
+The browser decode test and the seven recorded visits await execution.
+Listening for repetition, balance and material remains open.
+
+## 2026-12-30 — O1.59 · Daylight at the cut
+
+The first measurement finds missing surfaces in 33 of the 36 room levels
+on the three requested screens. Nine rooms show openings below the floor.
+An empty ray and a ray reaching the yard through what should be solid both
+count, even for one pixel. This catches the common corner even when a sky
+picture hides it. Another five canvas sizes expose the lowest joint of the mine
+and steep views beside the shutters. Checking the mine up to its surface
+also catches daylight under the top landing at level three. The landing
+extends down to cover the lip. The shared frame, opening returns and
+the far edge of the ground close the joints (DAT §14.206). The workshop
+and fuel cell plant use the shared cut without their own backing.
+The geometric check passes at both ends of all eight sizes. Played pictures
+and opening times still need a browser.
+
+## 2026-12-30 — Inside the clinic (O1.59)
+
+**Read in the source.** `popv2.ts` lowers illness by 10, 20 or 35 % at the three
+levels (`CLINIC_REDUCTION`), times the service rate of the crew. Only Humans and
+Vess fall ill and die of illness: a clinic never treats a Forged. The clinic burns
+no medicine. The residents do, in the order field, clinical, advanced. On a
+crowded world illness grows twice as fast once their need is not covered. Empty
+shelves therefore never stop a clinic. With a short crew it goes on, and lowers
+illness less. The owner already reads the illness of the world, the residents by
+people and age, the need for medicine and the three stocks.
+
+**Decisions.**
+
+- The shelves hold the medicine of the world, and the sentence of an empty
+  pharmacy says what the rule says: illness rises faster on a crowded world. A
+  sentence that the clinic has stopped would be false.
+- A clinic has no pace. The hall is lit as soon as somebody serves there, also
+  without medicine and without patients.
+- The number of patients follows the illness that the statistics show. No sign and
+  no sentence gives that number, because it is a picture and not a count.
+- With a short crew, beds close: bare mattress, folded blanket, lamp out. The first
+  bed closes first, because it is the one in the first view. One bed is always open.
+- A complete crew of several peoples gives a little less on its first day
+  (`NEW_TEAM_LOSS`). That is not a lack of people: no bed closes and no sentence says
+  so. The heading still gives the rate.
+- Without medicine the seats fill before the beds.
+- The pharmacy stands between the consulting room and the ward. Its shelves say the
+  main stop, so they must be in the first view at every level, and the ward grows to
+  the right. A patient also gets their medicine before they lie down.
+- No Forged patient, and a Forged in the crew keeps their usual proportion.
+- A child sits only next to an adult. No child lies in the ward: they would be alone
+  there. No drip, no syringe, no wound, everybody in their clothes under a blanket.
+- No control desk and no column of lamps, which belong to a hall that makes
+  something.

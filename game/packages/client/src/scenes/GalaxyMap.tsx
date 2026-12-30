@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
@@ -55,7 +56,7 @@
 import { formatDeadline } from '../i18n/devClock';
 import { gameNow } from '../hooks/devClock';
 import { useWorkplace } from '../hooks/useOreOutlook';
-import { canProvision, canRefuel, serviceable as canServe, storedHull } from '../components/orderRules';
+import { canProvision, canRefuel, canScoopHere, canUnload, serviceable as canServe, storedHull } from '../components/orderRules';
 import { OrderAccount } from '../components/OrderAccount';
 import { destinations, grounded } from '../components/courseReach';
 import { formatPeople } from '../i18n/displayUnits';
@@ -967,11 +968,24 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     const subject=ship||body;
     const camera=sceneRef.current;
     if(!(camera&&subject))return;
-    if(ship){setSelected(null);setSelectedShip(ship);if(view.bank)chooseBank(view.bank);if(view.fit)setInstallSel(view.fit);}
+    if (ship) {
+      setSelected(null);
+      // Changing hull clears the previous drafts. Read the stock's choice
+      // once the new hull is selected, after that reset has taken place.
+      if (selectedShip?.id !== ship.id) {
+        setSelectedShip(ship);
+        return;
+      }
+      if (view.bank) chooseBank(view.bank);
+      if (view.fit) setInstallSel(view.fit);
+      if (view.unload) setCargoRes(view.unload);
+      const reverse = view.reverse;
+      if (reverse) setConvRev((prior) => prior[reverse] ? prior : { ...prior, [reverse]: true });
+    }
     else if(body){setSelectedShip(null);setSelected(body);setProbeAsked(view.probe);}
     camera.focus(subject);
     setView({kind:'galaxy'});
-  },[view,ships,bodies,setView]);
+  },[view,ships,bodies,setView,selectedShip?.id]);
 
   // Halo télescope + scanner rotatif (cosmétique — décision 2026-07-20).
   useEffect(() => {
@@ -1846,12 +1860,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   </div>
                 )}
               <QuayWait at={selectedShip.quayOpensAt} />
-              {selectedShip.status === 'docked' &&
-                selectedShip.dockedBodyId &&
-                bodies.some(
-                  (b) => b.id === selectedShip.dockedBodyId && b.owned,
-                ) && (
-                  <div className="helm-freight">
+              {canUnload(selectedShip, ownWorld) && (
+                  <div className="helm-freight" data-use-target="unload">
                     <select
                       aria-label={legends.resource}
                       value={cargoRes}
@@ -1884,6 +1894,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       <button
                         key={direction}
                         type="button"
+                        data-use-key={direction === 'unload' || undefined}
                         aria-describedby={direction === 'load' ? 'helm-first-mine' : undefined}
                         onClick={() =>
                           api
@@ -2309,18 +2320,19 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             const intake = junkIntake(selectedShip, field.amountT, panelLang);
             return (
               <div
-                className="gx-slip"
+                className="gx-slip" data-use-target="scoop"
 >
                 <span className="gx-note gx-warm">
                   {t.galaxy.junkFieldHere} — {routeValue(field.amountT, lang, 2)} T
                 </span>
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
-                {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
+                {canScoopHere(selectedShip) && (
                   <p id="junk-intake" data-full={intake.full || undefined}>{intake.text}</p>
                 )}
-                {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
+                {canScoopHere(selectedShip) && (
                   <button
                     type="button"
+                    data-use-key
                     aria-describedby="junk-intake"
                     disabled={intake.full}
                     onClick={() =>
@@ -2409,6 +2421,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               return (
                 <section
                   key={a}
+                  data-use-target={'convert:' + a}
                   aria-label={`${t.galaxy.convTitle} — ${term(lang, a)}`}
                   className="gx-stack"
 >
@@ -2514,6 +2527,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     direction={def.mode === 'continuous' && convRev[a] ? 'reverse' : 'forward'} />
                   {!state?.workId && <button
                     type="button"
+                    data-use-key
                     onClick={() =>
                       orderProcess({
                           itemKey: a,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -9,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import type { DayPart } from '../interior/homes';
-import type { Desk, HomePlace, RoomKey } from '../interior/roomPlan';
+import type { CareRoom, Desk, HomePlace, RoomKey } from '../interior/roomPlan';
 import type { CouchJob } from '../interior/workshop';
 
 const en = {
@@ -25,7 +26,8 @@ const en = {
     fuelcell_plant: 'Inside the fuel cell plant',
     refinery: 'Inside the refinery', smelter: 'Inside the smelter',
     crystal_extractor: 'Inside the crystal extractor',
-    workshop: 'Inside the workshop' } as Record<RoomKey, string>,
+    workshop: 'Inside the workshop',
+    clinic: 'Inside the clinic' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -162,6 +164,13 @@ const en = {
   workshopQueued: 'The order waits for its turn.',
   workshopIdle: 'Nothing is ordered here.',
   workshopMissing: (goods: string) => `Work waits here for: ${goods}.`,
+  care: { seats: 'Waiting seats · illness of the world', consult: 'Consulting room · illness of the world', ward: 'Ward · illness of the world' } as Record<CareRoom, string>,
+  clinicLine: (share: string) => `Medical care at ${share}`,
+  clinicWorks: 'Work on the clinic is under way. It treats nobody until it is done.',
+  clinicRepair: 'The clinic is under repair. It treats nobody until it is done.',
+  clinicDamaged: 'The clinic is damaged. The split air pipe is behind the barrier.',
+  clinicMissing: 'No medicine is left. On a crowded world, illness rises faster.',
+  clinicShort: 'Too few people on duty: beds stay closed and care is weaker.',
   smelterBurning: (good: string) => (good ? `Burning ${good}` : 'Burning'),
   smelterWorks: 'No metal is cast until the works are done.',
   smelterRefit: 'No metal is cast until the new moulds are in place.',
@@ -186,7 +195,8 @@ const fr: typeof en = {
     fuelcell_plant: 'Dans l’usine de piles',
     refinery: 'Dans la raffinerie', smelter: 'Dans la fonderie',
     crystal_extractor: 'Dans l’extracteur de cristaux',
-    workshop: 'Dans l’atelier' },
+    workshop: 'Dans l’atelier',
+    clinic: 'Dans la clinique' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -323,6 +333,13 @@ const fr: typeof en = {
   workshopQueued: 'La commande attend son tour.',
   workshopIdle: 'Rien n’est commandé ici.',
   workshopMissing: (goods) => `Le travail attend ici : ${goods}.`,
+  care: { seats: 'Salle d’attente · maladie du monde', consult: 'Consultation · maladie du monde', ward: 'Lits · maladie du monde' },
+  clinicLine: (share) => `Soins à ${share}`,
+  clinicWorks: 'La clinique est en travaux. Elle ne soigne personne jusqu’à la fin.',
+  clinicRepair: 'La clinique est en réparation. Elle ne soigne personne jusqu’à la fin.',
+  clinicDamaged: 'La clinique est endommagée. Le tuyau d’air fendu est derrière la barrière.',
+  clinicMissing: 'Il n’y a plus de médicaments. Sur un monde surpeuplé, la maladie monte plus vite.',
+  clinicShort: 'Trop peu de personnel : des lits restent fermés et les soins sont plus faibles.',
   smelterBurning: (good) => (good ? `Incinération · ${good}` : 'Incinération'),
   smelterWorks: 'Aucune coulée avant la fin des travaux.',
   smelterRefit: 'Aucune coulée avant la pose des nouveaux moules.',

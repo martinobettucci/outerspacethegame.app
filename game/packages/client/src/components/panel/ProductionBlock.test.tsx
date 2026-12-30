@@ -46,9 +46,9 @@ const open = async (lang: 'en' | 'fr' = 'en') => {
 };
 const all = (selector: string) => screen!.all(selector);
 const table = () => all('.shift-forecast tbody tr').map((tr) => Array.from(tr.children).map((cell) => cell.textContent!.replace(/\s/gu, ' ')));
-/** The figure of one good under « At this setting ». */
+/** The figure of one good under « If unblocked ». */
 const atSetting = (good: string) => {
-  const at = all('.shift-forecast thead th').findIndex((th) => /At this setting|Avec ce réglage/.test(th.textContent!));
+  const at = all('.shift-forecast thead th').findIndex((th) => /If unblocked|Sans blocage/.test(th.textContent!));
   return Number(table().find((row) => row[0]!.startsWith(good))?.[at]?.replace(',', '.'));
 };
 const crew = (value: number) => screen!.type(all('.production-workforce input')[0]!, String(value));

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.211 */
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -8,7 +9,8 @@
  * order of new ones and the number to take apart. */
 import { useState } from 'react';
 import { Hourglass, Users, Wrench } from 'lucide-react';
-import { CHASSIS_COST, CHASSIS_ORDER_MAX, OVERHAUL_COST, PEOPLE_UNIT, recycleLimit } from '@atg/shared';
+import { CHASSIS_COST, CHASSIS_ORDER_MAX, OVERHAUL_COST, PEOPLE_UNIT } from '@atg/shared';
+import { canRecycle, RECYCLE_DEFAULT } from './orderRules';
 import { api, type PlanetDetail } from '../api';
 import { formatPeople, peopleFieldName, weight } from '../i18n/displayUnits';
 import { peopleLabels } from '../i18n/peopleLabels';
@@ -55,7 +57,7 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
   const overhaulShare = capacity > 0 && overhauls / capacity >= 0.005 ? overhauls / capacity : null;
   const [entry, setEntry] = useState('10');
   const count = wholeOrder(entry);
-  const [parting, setParting] = useState('10');
+  const [parting, setParting] = useState(String(RECYCLE_DEFAULT));
   const [asked, setAsked] = useState<number | null>(null);
   const leaving = wholeOrder(parting), forged = censusOf(planet).forged;
   // Who does the work and what it waits for are two sentences: both can be true.
@@ -84,10 +86,10 @@ export function WorkshopDesk({ planet, lang, onOrdered }: {
         {order > 0 && <button type="button" className="ls-button" disabled={busy}
           onClick={() => send(() => api.orderChassis(planet.id, 0))}>{words.stopOrder}</button>}
       </div>
-      {(forged.actives + forged.seniors > 0 || recycle.order > 0) && <div className="workshop-desk__order" data-testid="recycle-order" data-room-desk="recycle">
+      {(forged.actives + forged.seniors > 0 || recycle.order > 0) && <div className="workshop-desk__order" data-testid="recycle-order" data-room-desk="recycle" data-use-target="recycle">
         <ForgedCount name={words.toRecycle} lang={lang} value={parting} onValue={setParting} />
         <button type="button" className="ls-button ls-button--danger"
-          disabled={busy || leaving === null || capacity === 0 || recycleLimit(forged, planet.population) <= 0}
+          data-use-key disabled={busy || leaving === null || !canRecycle(capacity, forged, planet.population)}
           onClick={() => setAsked(leaving)}>{words.recycle}</button>
         {recycle.order > 0 && <button type="button" className="ls-button" disabled={busy}
           onClick={() => send(() => api.orderRecycle(planet.id, 0))}>{words.stopRecycle}</button>}
