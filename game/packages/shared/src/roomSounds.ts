@@ -1,15 +1,34 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
 
 /** Steady sounds of the things in a room, one recording each. */
-export const ROOM_LOOPS = ['crane', 'hoist', 'forklift', 'forks', 'cart', 'keys', 'talk', 'rollers'] as const;
+export const ROOM_LOOPS = ['crane', 'hoist', 'forklift', 'forks', 'cart', 'keys', 'talk', 'rollers',
+  'bath', 'liquor', 'fill', 'rail', 'lance', 'steam', 'drums', 'beam', 'charge',
+  'servo', 'finish', 'jars', 'sickle', 'leaves', 'wash', 'stir', 'cage',
+] as const;
 export type RoomLoop = `room/${(typeof ROOM_LOOPS)[number]}`;
 export const isRoomLoop = (s: string): s is RoomLoop => ROOM_LOOPS.some((k) => s === 'room/' + k);
 
 const takes = (name: string, n: number, family = 'room') => Array.from({ length: n }, (_, i) => `${family}/${name}-${i + 1}`);
 /** Short contacts share the Machines fader and the same six voices in every view. */
 export const ROOM_HITS = {
+  seal: { files: takes('seal', 1), gain: 1, gapMs: 200 },
+  bar: { files: takes('bar', 1), gain: 1, gapMs: 200 },
+  slab: { files: takes('slab', 1), gain: 1, gapMs: 200 },
+  strap: { files: takes('strap', 1), gain: 1, gapMs: 200 },
+  flap: { files: takes('flap', 1), gain: 1, gapMs: 200 },
+  crack: { files: takes('crack', 1), gain: 1, gapMs: 120 },
+  chips: { files: takes('chips', 1), gain: 1, gapMs: 120 },
+  pad: { files: takes('pad', 1), gain: 1, gapMs: 120 },
+  plate: { files: takes('plate', 1), gain: 1, gapMs: 120 },
+  contact: { files: takes('contact', 1), gain: 1, gapMs: 200 },
+  bell: { files: takes('bell', 1), gain: 1, gapMs: 200 },
+  coil: { files: takes('coil', 1), gain: 1, gapMs: 200 },
+  clip: { files: takes('clip', 1), gain: 1, gapMs: 200 },
+  bin: { files: takes('bin', 1), gain: 1, gapMs: 200 },
+  hood: { files: takes('hood', 1), gain: 1, gapMs: 200 },
   step: { files: takes('step', 6), gain: 0.4, gapMs: 90 },
   tread: { files: takes('tread', 6), gain: 0.42, gapMs: 90 },
   lift: { files: takes('lift', 3), gain: 0.5, gapMs: 200 },

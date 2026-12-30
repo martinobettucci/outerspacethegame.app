@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { BASIC_RESOURCES, roomCrewSize } from '@atg/shared';
@@ -222,19 +224,48 @@ describe('the cage', () => {
 });
 
 describe('the sound of the mine', () => {
+  it('follows the sliding leaves at their landing and the cage rope between floors', () => {
+    const { heard, tick, named, part } = sceneOf(2, 1, { recipe: 'generic_mine' });
+    const leaves = named('Gate').filter((_, i) => i % 2 === 0);
+    const seen = new Set<string>();
+    for (let i = 0; i < 1200; i++) {
+      const was = leaves.map(o => o.position.x), height = part('Cage').position.y;
+      tick(0.1, all);
+      for (const v of heard!.voices) {
+        seen.add(v.clip);
+        if (v.clip === 'room/cage') {
+          const index = Number(v.id.slice(5));
+          expect(leaves[index]!.position.x).not.toBe(was[index]);
+          expect(v.at[1]).toBeCloseTo(leaves[index]!.position.y + 1.195);
+        }
+        if (v.id === 'cage') {
+          expect(v.clip).toBe('cable');
+          expect(part('Cage').position.y).not.toBe(height);
+        }
+      }
+    }
+    expect(seen).toContain('room/cage');
+    expect(seen).toContain('bottle');
+    expect(seen).not.toContain('gate');
+  });
   const listen = (level: number, recipe: string, seconds: number) => {
     const { heard, tick } = sceneOf(level, 1, { recipe }), clips = new Set<string>(), hits = new Set<string>();
     for (let i = 0; i < seconds * 10; i++) {
       tick(0.1, all);
-      for (const v of heard!.voices) { clips.add(v.clip); expect(v.power).toBeLessThan(1); if (v.id === 'winder') expect(v.at[0]).toBe(DRUM.x); }
+      for (const v of heard!.voices) {
+        clips.add(v.clip);
+        expect(v.power).toBeLessThan(1);
+        if (recipe === 'extract:hydrogen' && v.clip === 'cable') expect(v.id).toBe('cage');
+        if (v.id === 'winder') expect(v.at[0]).toBe(DRUM.x);
+      }
       for (const s of heard!.strikes) hits.add(s.hit);
     }
     return { clips, hits };
   };
   it('comes from the drills, the belts, the crusher and the rope of a mine', () => {
     const { clips, hits } = listen(2, 'extract:ore', 120);
-    for (const clip of ['drill', 'cable', 'crusher', 'belt', 'gate', 'platform', 'wheel']) expect(clips, clip).toContain(clip);
-    for (const clip of ['compressor', 'separator']) expect(clips).not.toContain(clip);
+    for (const clip of ['drill', 'cable', 'crusher', 'belt', 'room/cage', 'wheel']) expect(clips, clip).toContain(clip);
+    for (const clip of ['compressor', 'separator', 'gate', 'platform', 'bottle']) expect(clips).not.toContain(clip);
     for (const hit of ['step', 'lift', 'case', 'tip']) expect(hits, hit).toContain(hit);
     // The page loads these recordings and no other: one that is missing there would be silent.
     for (const hit of hits) expect(MINE_HITS, hit).toContain(hit);
@@ -242,16 +273,16 @@ describe('the sound of the mine', () => {
   it('comes from the compressor and the separator of a well', () => {
     const { clips, hits } = listen(1, 'extract:hydrogen', 60);
     for (const hit of hits) expect(MINE_HITS, hit).toContain(hit);
-    for (const clip of ['compressor', 'separator', 'wheel']) expect(clips, clip).toContain(clip);
-    for (const clip of ['drill', 'crusher', 'belt', 'cable']) expect(clips).not.toContain(clip);
+    for (const clip of ['compressor', 'separator', 'wheel', 'bottle', 'cable']) expect(clips, clip).toContain(clip);
+    for (const clip of ['drill', 'crusher', 'belt', 'gate']) expect(clips).not.toContain(clip);
   });
   it('winds down when the mine is paused, and changes side with the view', () => {
-    const { heard, tick, read } = sceneOf(1, 1), run = (seconds: number) => { const clips = new Set<string>(); for (let i = 0; i < seconds * 10; i++) { tick(0.1, all); for (const v of heard!.voices) clips.add(v.clip); } return clips; };
+    const { heard, tick, read } = sceneOf(1, 1), run = (seconds: number) => { const clips = new Set<string>(); for (let i = 0; i < seconds * 10; i++) { tick(0.1, all); for (const v of heard!.voices) clips.add(v.clip === 'cable' ? v.id : v.clip); } return clips; };
     expect(run(10)).toContain('belt');
     read!(sampleMine(1, 0));
     run(6);
     const walk = run(90);
-    for (const clip of ['belt', 'cable', 'crusher']) expect(walk, clip).not.toContain(clip);
+    for (const clip of ['belt', 'winder', 'crusher']) expect(walk, clip).not.toContain(clip);
     expect([...run(20)]).toEqual([]);
     const { room, start, narrow, deep } = rooms.mine.place(1), view = new SideView(room, start, narrow, deep);
     view.resize(1440, 780);

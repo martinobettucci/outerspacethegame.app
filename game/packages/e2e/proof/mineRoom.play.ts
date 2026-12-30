@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with mineRoom.sql, at
@@ -117,7 +119,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(apply).toHaveAttribute('data-preview', 'false');
       };
       const clips = (reading: { sources: { clip: string }[] }) => reading.sources.map(s => s.clip).join(' ');
-      const machines = ['drill', 'belt', 'crusher', 'cable', 'compressor', 'separator'];
+      const machines = ['room/cage', 'drill', 'belt', 'crusher', 'cable', 'compressor', 'separator', 'bottle'];
       const FACE = say(/^Rock face/, /^Front de taille/), TREES = say(/^Valve trees/, /^Têtes de puits/);
       const WINDER = say(/^Winder/, /^Treuil/), FLOW = say(/^Compressor/, /^Compresseur/);
 
@@ -174,10 +176,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       // Each miner ends the hole under way before leaving: longer on a slow display.
       await page.waitForTimeout(30_000);
+      // The cage and its doors carry the last people home after extraction stops.
+      await page.waitForTimeout(80_000);
       const paused = clips(await hear('12-paused', 9000));
       for (const clip of machines) expect(paused, clip).not.toContain(clip);
-      // The last ones arrive within two minutes of the stop.
-      await page.waitForTimeout(80_000);
       await picture('13-hall-at-rest');
       await toTheBottom();
       await picture('14-gallery-at-rest');
@@ -282,7 +284,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       }
       const loud = [hall, pit, again, seams, well, deep, wide].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['mine', 'drill', 'belt', 'crusher', 'cable', 'compressor', 'separator', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      for (const clip of ['mine', 'drill', 'belt', 'crusher', 'cable', 'compressor', 'separator', 'bottle', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
       // 10. Nobody serves: dark, still, silent and empty.
       await unfold();

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { roomCrewSize } from '@atg/shared';
@@ -237,6 +239,22 @@ describe('a fuel cell plant that nobody serves', () => {
 });
 
 describe('the sound of the fuel cell plant', () => {
+  it('lands six plates, three contacts and the two bells together once per lap', () => {
+    const { heard, tick } = sceneOf(3, 1);
+    const times = (hit: string) => strikes.filter(s => s.hit === hit).map(s => s.phase);
+    const strikes: { hit: string; phase: number }[] = [];
+    for (let frame = 1; frame <= 320; frame++) {
+      tick(0.05, all);
+      const phase = (3 + frame * 0.05 * 0.75) % 12;
+      for (const { hit } of heard!.strikes) strikes.push({ hit, phase });
+    }
+    for (const [hit, targets] of Object.entries({
+      plate: [3.95, 4.95, 5.95, 6.95, 7.95, 8.95], contact: [3.2, 6.1, 9], bell: [3.7], coil: [11.04],
+    })) {
+      expect(times(hit), hit).toHaveLength(targets.length);
+      times(hit).forEach((time, i) => expect(Math.abs(time - targets[i]!)).toBeLessThan(0.04));
+    }
+  });
   const listen = (level: number, options: Options, seconds: number) => {
     const { heard, tick } = sceneOf(level, 1, options), clips = new Set<string>(), hits = new Set<string>();
     for (let i = 0; i < seconds * 10; i++) {
@@ -248,16 +266,17 @@ describe('the sound of the fuel cell plant', () => {
   };
   it('comes from the saw, the press, the banks, the turret and the crew', () => {
     const { clips, hits } = listen(1, {}, 90);
-    for (const clip of ['saw', 'slide', 'belt', 'pump', 'transformer', 'platform', 'fan', 'wheel']) expect(clips, clip).toContain(clip);
-    expect(hits).not.toContain('discharge');
-    for (const hit of ['press', 'coupling', 'release', 'rest', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
+    for (const clip of ['saw', 'slide', 'belt', 'pump', 'room/charge', 'platform', 'fan', 'wheel']) expect(clips, clip).toContain(clip);
+    expect(hits).not.toContain('coil');
+    for (const hit of ['press', 'plate', 'contact', 'coupling', 'release', 'bell', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
     // The page loads these recordings and no other: one that is missing there would be silent.
     for (const hit of hits) expect(FUELCELL_HITS, hit).toContain(hit);
   });
   it('adds the discharge of the coil, once a lap', () => {
     const { clips, hits } = listen(3, { item: 'cell_cracker' }, 40);
     expect(clips).toContain('transformer');
-    expect(hits).toContain('discharge');
+    expect(clips).toContain('room/finish');
+    expect(hits).toContain('coil');
     for (const hit of hits) expect(FUELCELL_HITS, hit).toContain(hit);
   });
   it('winds down when the plant is paused, and changes side with the view', () => {
@@ -266,7 +285,7 @@ describe('the sound of the fuel cell plant', () => {
     read!(sampleFuelcell(1, 0));
     run(6);
     const walk = run(60);
-    for (const clip of ['belt', 'saw', 'pump', 'transformer', 'fan', 'platform']) expect(walk, clip).not.toContain(clip);
+    for (const clip of ['belt', 'saw', 'pump', 'transformer', 'room/charge', 'fan', 'platform']) expect(walk, clip).not.toContain(clip);
     expect([...run(20)]).toEqual([]);
     const { room, start, narrow } = rooms.fuelcell_plant.place(1), view = new SideView(room, start, narrow);
     view.resize(1440, 780);

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { aimMix } from '../../../audio/aimMix';
@@ -105,6 +107,17 @@ describe('limits and silence', () => {
     expect(s.points()).toHaveLength(8);
     expect(s.points()[0]!.id).toBe('store');
     expect(s.mix().size).toBe(8);
+  });
+  it('shares those eight voices across room motors and drops missing takes before choosing', () => {
+    const s = studio(file => file !== 'room/servo');
+    const clips = ['room/servo', 'room/cage', 'room/jars', 'room/rail', 'room/beam', 'room/charge', 'room/finish', 'room/stir', 'room/bath'] as const;
+    const many = clips.map(clip => voice({ id: clip, clip, power: clip === 'room/servo' ? 1 : 0.6 }));
+    s.mic.hear(heard(many), shot(), room, 0.1);
+    expect(s.points()).toHaveLength(8);
+    expect(s.points().map(p => p.id)).not.toContain('room/servo');
+    expect(s.points()[0]!.id).toBe('store');
+    s.mic.hear(heard([]), shot(), room, 0.1);
+    expect(s.points().map(p => p.id)).toEqual(['store']);
   });
   it('gives no place to a recording that does not exist yet', () => {
     const s = studio((f) => !f.startsWith('room/'));

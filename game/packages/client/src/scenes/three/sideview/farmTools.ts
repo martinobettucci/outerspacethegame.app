@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Chorus } from './chorus';
@@ -31,7 +32,7 @@ export function sickle(m: Matter, root: T.Group, heard: Chorus, post: Post): Too
     move(since, rest): Hands {
       const { yaw } = cutting(since, rest), turn = new T.Quaternion().setFromEuler(new T.Euler(slope, yaw, 0, 'YXZ'));
       tool.rotation.set(slope, post.face + yaw, 0);
-      heard.motor('sickle', 'rake', placeOf(post, ASIDE + tip * Math.sin(yaw), height - tip * Math.sin(slope), ahead + tip * Math.cos(yaw)), heard.speed('sickle', yaw), 0.7, 0.16);
+      heard.motor('sickle', 'room/sickle', placeOf(post, ASIDE + tip * Math.sin(yaw), height - tip * Math.sin(slope), ahead + tip * Math.cos(yaw)), heard.speed('sickle', yaw), 0.7, 0.16);
       const on = (d: number) => new T.Vector3(0, 0, d).applyQuaternion(turn).add(new T.Vector3(ASIDE, height, ahead));
       return { ...barGrip(on(-back + 0.12), on(-back + 0.36)), hold: since > 0.3 && since < rest - 0.8 ? 1 : 0 };
     },

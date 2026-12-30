@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
@@ -196,8 +198,14 @@ describe('the file of a spoken line', () => {
 describe('sounds of the rooms', () => {
   it('names each recording once, in the family of the rooms, and the crane uses what exists', () => {
     expect(new Set(ROOM_FILES).size).toBe(ROOM_FILES.length);
-    expect(ROOM_FILES).toHaveLength(ROOM_LOOPS.length + 24);
-    expect(ROOM_LOOPS).toContain('rollers');
+    expect(ROOM_FILES).toHaveLength(ROOM_LOOPS.length + 39);
+    expect(ROOM_LOOPS).toHaveLength(25);
+    for (const clip of ROOM_LOOPS) {
+      expect(LOOP_LOUDNESS[`room/${clip}`][1]).toBeLessThan(0);
+      expect(loopTrim(`room/${clip}`)).toBe(1);
+    }
+    for (const clip of ['rollers', 'cage', 'jars', 'servo', 'beam', 'rail', 'liquor', 'charge'])
+      expect(ROOM_LOOPS).toContain(clip);
     expect(ROOM_HITS.scale.files).toEqual(['room/scale-1','room/scale-2','room/scale-3']);
     for (const hit of ['tip', 'coupling', 'dip'] as const) {
       expect(ROOM_HITS[hit].files).toEqual([1, 2, 3].map(n => 'machine/' + hit + '-' + n));
