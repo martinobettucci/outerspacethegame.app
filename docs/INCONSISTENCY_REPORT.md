@@ -83,3 +83,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur la carte ouverte d’une construction à trois coûts et un avertissement, la phrase recouvre la dernière puce de coût. Les deux sont illisibles.
 - Mesure : vu sur le terraformeur à 1280×800, « One per planet: this world already has it. » sur « 250 Virid crystal », dans la visite `civil` du 30 décembre.
 - Issue retenue : la phrase garde sa propre ligne et les puces se rangent au-dessus, à toutes les tailles, avec un essai de recouvrement sur toutes les cartes.
+
+### Une salle devient noire un instant quand son équipe part ou revient
+
+- Status: open
+- Constat : quand l’équipe d’un bâtiment passe à zéro, ou revient de zéro, la salle est reconstruite et reste vide avant de réapparaître.
+- Mesure : entre une demi-seconde et une seconde, vu dans les films de `telescopeRoom` et `obsRoom` le 30 décembre. Les autres salles suivent la même voie et restent à mesurer.
+- Issue retenue : garder l’image précédente jusqu’à ce que la nouvelle salle soit prête.
