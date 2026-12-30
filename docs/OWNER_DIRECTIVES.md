@@ -587,6 +587,14 @@ any goods at the fair value, dearer than keeping people alive; built after the
 water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
 for it.
 
+### 12 h 47 — Integrate finished work while the last one runs
+
+« why dont you start integrating the finished jobs while waiting the last running
+so we can finally go suspends once everything over? »
+
+Applied: every finished delivery is published at once. The extra screen sizes of
+the three new interiors are played after the pause. They do not hold it back.
+
 ### 10 h 45 — Pause of all development
 
 « dont run any new mission up until new order, let the current ones finish and
