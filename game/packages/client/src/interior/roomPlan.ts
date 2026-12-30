@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -33,6 +34,7 @@ import {
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
+import { clinicFacts, type ClinicFacts } from './clinic';
 import { crystalFacts, type CrystalFacts } from './crystal';
 import { farmFacts, type FarmFacts, type FarmLineState } from './farm';
 import { homesFacts, type HomeFacts, type Vital } from './homes';
@@ -48,6 +50,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'crystal_extractor',
   'fuelcell_plant',
   'workshop',
+  'clinic',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -90,7 +93,10 @@ export type Content =
   | { kind: 'bench'; item: string | null; making: boolean }
   /** A couch of the Forged bay, and a bench of the same workshop. `more` articles have no bench of their own. */
   | { kind: 'couch'; n: number; job: CouchJob | null; going: boolean }
-  | { kind: 'workbench'; n: number; item: string | null; going: boolean; more: number };
+  | { kind: 'workbench'; n: number; item: string | null; going: boolean; more: number }
+  /** Where the ill are looked after. Without a count: the picture shows a sample. */
+  | { kind: 'care'; place: CareRoom };
+export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
 
@@ -117,6 +123,7 @@ export type RoomNote =
   | { say: 'cellsWorks' | 'cellsRefit' | 'cellsRepair' | 'cellsPaused' | 'cellsDamaged' }
   | { say: 'workshopWorks' | 'workshopRepair' | 'workshopDamaged' | 'workshopRoom' | 'workshopSuspended' | 'workshopQueued' | 'workshopIdle' }
   | { say: 'workshopMissing'; goods: ResourceId[] }
+  | { say: 'clinicWorks' | 'clinicRepair' | 'clinicDamaged' | 'clinicMissing' | 'clinicShort' }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -157,6 +164,7 @@ export interface RoomPlan {
   cells?: FuelcellFacts;
   smelter?: SmelterFacts;
   workshop?: WorkshopFacts;
+  clinic?: ClinicFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -165,7 +173,8 @@ export interface RoomState {
   planet: Pick<PlanetDetail, 'buildings' | 'vehicles'> & Partial<Pick<PlanetDetail,
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
-    | 'deposits' | 'orders' | 'machining'>>;
+    | 'deposits' | 'orders' | 'machining'
+    | 'illness' | 'ledger'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -209,6 +218,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   fuelcell_plant: ['shift', 'banks', 'control', 'level'],
   smelter: ['shift', 'furnace', 'burner', 'control', 'level'],
   workshop: ['shift', 'level'],
+  clinic: ['shift', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -496,14 +506,28 @@ function workshopHall(state: RoomState): Reading {
   return { workshop, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const clinicNotes = { works: 'clinicWorks', repair: 'clinicRepair', closed: 'closed', unstaffed: 'unstaffed', missing: 'clinicMissing', short: 'clinicShort' } as const;
+/** The places of the ill, which lead to the statistics where their illness is, and the three medicines. */
+function clinicHall(state: RoomState): Reading {
+  const { open, crew, folk } = onDuty(state), clinic = clinicFacts(state, open, crew), notes: RoomNote[] = [];
+  if (clinic.state !== 'running') notes.push({ say: clinicNotes[clinic.state] });
+  if (clinic.damaged) notes.push({ say: 'clinicDamaged' });
+  const objects = deskObjects('clinic', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  if (open) for (const place of ['seats', 'consult', 'ward'] as const) objects.push({ id: 'care-' + place, kind: 'care', place, action: { open: 'people' } });
+  for (const { resource } of clinic.shelves)
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, state.planet.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { clinic, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
   crystal_extractor: extractor,
   fuelcell_plant: plant,
   workshop: workshopHall,
+  clinic: clinicHall,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

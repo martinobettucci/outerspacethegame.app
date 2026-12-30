@@ -804,7 +804,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/clinic` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -934,6 +934,14 @@ strikes. `workshop.test.ts` ties each sound to its part, `workshopRoom.play.ts`
 films the visit. Recordings of its own that the workshop would gain: a soft servo,
 a small plate that clips on a shell, a plate laid in a bin, a cushioned hood that
 closes, and a fine tool on metal.
+
+The clinic is the quietest room. `room/talk` is the doctor and the patient,
+`room/step` the crew, `room/lift` and `room/case` a box taken and set down, and the
+samples of level three turn on `machine/slide`, very low. A stop leaves only what
+still moves. `clinic.test.ts` ties each sound to its part, `clinicRoom.play.ts` films
+the visit. Recordings of its own that the clinic would gain: quiet air with a soft
+monitor, a glass door that slides, low voices in a waiting room, and the hum of an
+analysis drum.
 
 
 Reference mix before adding the 28 room recordings, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,

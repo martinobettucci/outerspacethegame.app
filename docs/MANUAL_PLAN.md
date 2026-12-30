@@ -1737,3 +1737,15 @@ way, what a dark place means and which object opens which control.
 The number of couches, the level that opens the benches and the days that a full
 stock holds are read from `@atg/shared`. The passage lists no article and no level that the reader has not
 met, and gives no share of what comes back: the panel says it.
+
+## 10.190 — Inside the clinic (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212
+
+The chapter of the buildings says, in one passage, what the inside of a clinic shows:
+the seats, the consulting room, the pharmacy and the ward, who may be ill there, what
+empty shelves and a closed bed mean, and which object opens which control.
+
+The days that a full set of shelves holds are read from `@atg/shared`. The passage says
+that the picture gives no count of the ill, gives no share of what a level removes,
+because the statistics say it, and names no medicine that the reader has not met.

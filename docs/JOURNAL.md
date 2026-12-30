@@ -14107,3 +14107,38 @@ their berth.
   that open the same crew number would say it twice.
 - An idle bench is dark while the bay works, so each place has its own clock and
   its own lamp.
+
+## 2026-12-30 — Inside the clinic (O1.59)
+
+**Read in the source.** `popv2.ts` lowers illness by 10, 20 or 35 % at the three
+levels (`CLINIC_REDUCTION`), times the service rate of the crew. Only Humans and
+Vess fall ill and die of illness: a clinic never treats a Forged. The clinic burns
+no medicine. The residents do, in the order field, clinical, advanced. On a
+crowded world illness grows twice as fast once their need is not covered. Empty
+shelves therefore never stop a clinic. With a short crew it goes on, and lowers
+illness less. The owner already reads the illness of the world, the residents by
+people and age, the need for medicine and the three stocks.
+
+**Decisions.**
+
+- The shelves hold the medicine of the world, and the sentence of an empty
+  pharmacy says what the rule says: illness rises faster on a crowded world. A
+  sentence that the clinic has stopped would be false.
+- A clinic has no pace. The hall is lit as soon as somebody serves there, also
+  without medicine and without patients.
+- The number of patients follows the illness that the statistics show. No sign and
+  no sentence gives that number, because it is a picture and not a count.
+- With a short crew, beds close: bare mattress, folded blanket, lamp out. The first
+  bed closes first, because it is the one in the first view. One bed is always open.
+- A complete crew of several peoples gives a little less on its first day
+  (`NEW_TEAM_LOSS`). That is not a lack of people: no bed closes and no sentence says
+  so. The heading still gives the rate.
+- Without medicine the seats fill before the beds.
+- The pharmacy stands between the consulting room and the ward. Its shelves say the
+  main stop, so they must be in the first view at every level, and the ward grows to
+  the right. A patient also gets their medicine before they lie down.
+- No Forged patient, and a Forged in the crew keeps their usual proportion.
+- A child sits only next to an adult. No child lies in the ward: they would be alone
+  there. No drip, no syringe, no wound, everybody in their clothes under a blanket.
+- No control desk and no column of lamps, which belong to a hall that makes
+  something.
