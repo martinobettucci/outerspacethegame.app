@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex renouvelé | `.tmp/claude/forged-world-u/MISSION.md` | `forged-world` (O2.57, O2.58, jeunes et anciens meurent d’abord, monde de Forgés seuls) ; demande du responsable ; 90 min prévues | livrée le 30/12 à 05:09, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | livrée le 30/12 à 05:36, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/trade-parts-u/MISSION.md` | `trade-parts` (O1.91, O1.94, deuxième lot des pièces : laboratoire, centre de recherche, clinique, marché, quartier commercial) ; 120 min prévues | livrée le 30/12 à 05:57, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | lancée le 30/12 à 06:30, base a5c2ed37 (lots 1 et 2) |
@@ -372,6 +371,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `career-repair` (O6.95) | Sonnet 5.6 | forfait Claude | non relevé | 0 $ | acceptée ; le monde « civil » arrive au bout, huit mondes restent sous 10 % de marge |
 | 30/12 | `good-sources` (O1.121) | Astra 6.3 persistant | forfait Codex | 74 min | 0 $ | retouchée : production annoncée comme un maximum, petits poids en kilos ; treize visites réussies |
 | 30/12 | `clinic-room` (O1.59) | Opus 5.6 | forfait Claude | 75 min | 0 $ | retouchée ; six visites réussies, sons propres à la salle à enregistrer |
+| 30/12 | `forged-world` (O2.57, O2.58) | Astra 6.3 persistant | forfait Codex | 154 min | 0 $ | acceptée ; 13 conflits de fusion réglés à l’intégration |
 
 ## Preuves du coordinateur
 
