@@ -17,8 +17,20 @@ describe('what the adults do', () => {
     const world = statsWorld();
     world.peoples.trades!.training = {};
     world.worksStore.freeWorkers = 41;
-    world.pyramid = { ...world.pyramid, actives: 214.6 };
+    const { human } = world.ageForecast.points[0]!.residents;
+    human.actives -= 0.4;
+    expect(sum(adultParts(world))).toBe(215);
     expect(adultParts(world)).toMatchObject({ training: 0 });
+  });
+  it('shows no spare hand when every Forged sleeps on a world that rounds up', () => {
+    const world = statsWorld(), none = { children: 0, actives: 0, seniors: 0 };
+    const forged = { children: 0, actives: 6.809, seniors: 47.186 };
+    world.ageForecast.points[0]!.residents = { human: none, vess: none, forged };
+    world.pyramid = { children: 0, actives: 7, seniors: 47 };
+    world.demographics = { ...world.demographics, employedActives: 0, onShift: 0, onWorks: 0, waitingOnWorks: 0 };
+    world.peoples = { ...world.peoples, trades: undefined, counts: { human: none, vess: none, forged },
+      forged: { ...world.peoples.forged, awakeShare: 0 } };
+    expect(adultParts(world)).toEqual({ posts: 0, standby: 6.809, works: 0, training: 0, free: 0 });
   });
   it('rounds the parts together, finer on a small world', () => {
     expect(sum(roundedParts({ a: 33.4, b: 33.4, c: 33.4 }))).toBeCloseTo(100, 9);
