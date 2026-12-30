@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
@@ -288,4 +290,15 @@ it('starts each Forged visit on a fresh world and keeps both workshop readings i
   assert.equal(entry.timeScale, 1200);
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('visits the same prepared mine and converter on fresh worlds in both languages and all four frames', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['goodSources.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.sql, ['proof/onePanel.sql', 'proof/goodSources.sql']);
+  assert.ok(!entry.keeps);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['desk en', 'desk fr', 'phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });

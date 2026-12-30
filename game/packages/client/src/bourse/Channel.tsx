@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/AUDIO_PLAN.md §11 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
@@ -34,11 +35,12 @@ interface Props {
   guide: () => void;
   /** The good and the port a stock led here for. */
   give?: ResourceId;
+  get?: ResourceId;
   world?: string;
 }
 
 /** The Exchange station of the bridge, mounted in the main view. */
-export function BourseStation({ lang, viewer, guide, give, world }: Props) {
+export function BourseStation({ lang, viewer, guide, give, get, world }: Props) {
   const api = useMemo(() => bourseApi(viewer), [viewer]);
   const { awake, revision, refresh } = useReception();
   const reading = useReading(awake ? api.desk : null, revision);
@@ -72,12 +74,12 @@ export function BourseStation({ lang, viewer, guide, give, world }: Props) {
       <Signal error={reading.state === 'error' ? reading.error : new Refusal('unavailable')} lang={lang} retry={refresh} /> :
       reading.state === 'loading' ? <Signal lang={lang} text={t.loading} /> :
         <Desk key={viewer} lang={lang} api={api} desk={reading.data} received={reading.received}
-          revision={revision} refresh={refresh} give={give} world={world} />}
+          revision={revision} refresh={refresh} give={give} get={get} world={world} />}
   </section>;
 }
 
-function Desk({ desk: stated, api, lang, refresh, revision, received, give, world }: {
-  give?: ResourceId; world?: string;
+function Desk({ desk: stated, api, lang, refresh, revision, received, give, get, world }: {
+  give?: ResourceId; get?: ResourceId; world?: string;
   desk: BourseDesk; api: BourseApi; lang: Language; refresh: () => void; revision: number; received: number;
 }) {
   const t = copy[lang];
@@ -87,8 +89,9 @@ function Desk({ desk: stated, api, lang, refresh, revision, received, give, worl
   const [item, review] = useState<Review | null>(null);
   const [selection, set] = useState<Selection>(() => ({
     bodyId: (desk.places.find(p => p.bodyId === world) ?? desk.places.find(tradable) ?? desk.places[0])?.bodyId ?? '',
-    // The good asked for from a stock is the one given; the other side differs from it.
-    query: '', give: give ?? 'water', get: give === 'ore' ? 'water' : 'ore', quantity: '1', limit: '', hours: BOURSE_ORDER_HOURS[0],
+    // Whichever side the stock chose, start with a different good opposite.
+    query: '', give: give ?? (get === 'water' ? 'ore' : 'water'), get: get ?? (give === 'ore' ? 'water' : 'ore'),
+    quantity: '1', limit: '', hours: BOURSE_ORDER_HOURS[0],
     depot: '', shipId: desk.ships[0]?.id ?? '',
   }));
   const counts = {
@@ -119,7 +122,7 @@ function Desk({ desk: stated, api, lang, refresh, revision, received, give, worl
         <ChoiceBar<Page> label={t.sections} value={page} onChange={turn}
           options={(Object.keys(pages) as Page[]).map(id => ({ id, icon: pages[id], title: t[id], count: counts[id] }))}>
           {(page === 'book' || page === 'compare') &&
-            <PairStrip {...editor} comparing={page === 'compare'} compare={() => jump('compare')} />}
+            <PairStrip {...editor} receiving={!!get} comparing={page === 'compare'} compare={() => jump('compare')} />}
           {page === 'book' && <Book {...editor} />}
           {page === 'compare' && <Comparison {...editor} open={open} />}
           {page === 'orders' && <Orders />}

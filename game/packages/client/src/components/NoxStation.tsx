@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -120,7 +121,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
     }
   }
   return (
-    <section className="nox-console" aria-label={legends.noxExtraction}>
+    <section className="nox-console" aria-label={legends.noxExtraction} data-use-target="nox">
       <header>
         <span>
           <Indicator on={!!work} /> {legends.noxWinch}
@@ -234,7 +235,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
           ) : (
             <p>{legends.noStationaryHomeInRange}</p>
           )}
-          <button type="button" className="nox-handle" onClick={() => void send()} disabled={pending}>
+          <button type="button" className="nox-handle" data-use-key onClick={() => void send()} disabled={pending}>
             {pending ? legends.transmitting : work ? legends.raiseWinch : legends.lowerWinch}
           </button>
           <p>

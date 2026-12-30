@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /** The block of the stock inspection, and the board of icons it opens. */
 import { useContext, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { LayoutGrid, TriangleAlert, X } from 'lucide-react';
+import { LayoutGrid, LockKeyhole, MapPin, TriangleAlert, X, type LucideIcon } from 'lucide-react';
 import type { Assembly, ResourceId } from '@atg/shared';
 import { api, call } from '../api';
 import { useDialogFocus } from '../components/useDialogFocus';
@@ -10,7 +11,8 @@ import { useLanguage } from '../i18n/session';
 import { resourceName } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
 import { StockUsesContext, type StockUsesSource } from './context';
-import { groupUses, stockUses, type StockUse, type UsesReading } from './stockUses';
+import { groupTiles, groupUses, stockUses, type StockTile, type UsesReading } from './stockUses';
+import { goodSources, SOURCE_GROUPS } from './goodSources';
 import { stockUseLabels } from '../i18n/stockUseLabels';
 import '../styles/station-windows.css';
 import './stockUses.css';
@@ -33,8 +35,25 @@ function useLateReadings() {
   return late;
 }
 
-function Board({ good, uses, dismiss, go }: {
-  good: ResourceId; uses: StockUse[]; dismiss: () => void; go: (use: StockUse) => void;
+type Choice = 'sources' | 'uses';
+
+function StockKey({ kind, icon: Icon, label, count, empty, open, onOpen }: {
+  kind: Choice; icon: LucideIcon; label: string; count: number; empty?: string; open: boolean; onOpen: () => void;
+}) {
+  if (!count) return empty ? <p className="uses-none">{empty}</p> : null;
+  return (
+    <button type="button" className="sample-key uses-key" data-stock={kind} aria-haspopup="dialog"
+      aria-expanded={open} onClick={onOpen}>
+      <Icon size={18} aria-hidden />
+      <span>{label}</span>
+      <b>{count}</b>
+    </button>
+  );
+}
+
+function Board({ good, title, groups, dismiss, go }: {
+  good: ResourceId; title: string; groups: { label: string; group: string; uses: StockTile[] }[];
+  dismiss: () => void; go: (use: StockTile) => void;
 }) {
   const lang = useLanguage(), words = stockUseLabels[lang];
   const heading = useId();
@@ -47,23 +66,28 @@ function Board({ good, uses, dismiss, go }: {
         <header className="hw-window__header">
           <img data-resource-picture={good} src={'/generated/models/resource-' + good + '.webp'} width={40} height={40} alt="" />
           <div className="hw-window__name">
-            <h2 id={heading}>{words.block} · {resourceName(lang, good)}</h2>
+            <h2 id={heading}>{title} · {resourceName(lang, good)}</h2>
           </div>
           <button type="button" className="hw-key" aria-label={words.close} title={words.close} onClick={dismiss}>
             <X size={18} aria-hidden />
           </button>
         </header>
         <div className="hw-window__glass">
-          {groupUses(uses).map(({ group, uses: list }) => (
+          {groups.map(({ group, label, uses: list }) => (
             <section key={group} className="uses-group" aria-labelledby={heading + group}>
-              <h3 id={heading + group}>{words.groups[group]}</h3>
+              <h3 id={heading + group}>{label}</h3>
               <ul className="uses-board">
                 {list.map((use) => (
                   <li key={use.id}>
                     <button type="button" className="uses-tile" data-use={use.id} data-short={use.short || undefined}
-                      onClick={() => go(use)}>
+                      data-locked={use.lock ? true : undefined} onClick={() => go(use)}>
                       <img src={use.picture} width={56} height={56} alt="" loading="lazy" decoding="async" />
                       <span className="uses-name">{use.name}</span>
+                      {use.lock && <span className="uses-lock">
+                        <LockKeyhole size={14} aria-hidden />
+                        <span className="uses-spoken">{words.locked}. </span>
+                        {use.lock}
+                      </span>}
                       {use.amount !== null && <span className="uses-amount">
                         {use.short && <TriangleAlert size={12} aria-hidden />}
                         {tonnes(use.amount, lang)}{use.per === 'day' ? words.perDay : use.per === 'shot' ? words.perShot : ''}
@@ -85,21 +109,23 @@ function Board({ good, uses, dismiss, go }: {
 function Uses({ good, source, leave }: { good: ResourceId; source: StockUsesSource; leave: () => void }) {
   const lang = useLanguage(), words = stockUseLabels[lang];
   const { pods, assembly, read } = useLateReadings();
-  const [shown, show] = useState(false);
+  const [shown, show] = useState<Choice | null>(null);
   const uses = stockUses(good, { ...source.reading, pods, assembly }, lang);
+  const sources = goodSources(good, source.reading, lang);
+  const groups = shown === 'sources'
+    ? groupTiles(SOURCE_GROUPS, sources).map((g) => ({ ...g, label: words.sourceGroups[g.group] }))
+    : shown === 'uses' ? groupUses(uses).map((g) => ({ ...g, label: words.groups[g.group] })) : [];
   // Another product behind: its board is asked for again.
-  useEffect(() => show(false), [good]);
+  useEffect(() => show(null), [good]);
+  useEffect(() => { if (!groups.length) show(null); }, [groups.length]);
   return (
     <div className="uses-block">
-      {uses.length > 0 ? (
-        <button type="button" className="sample-key uses-key" aria-haspopup="dialog" aria-expanded={shown}
-          onClick={() => show(true)}>
-          <LayoutGrid size={18} aria-hidden />
-          <span>{words.block}</span>
-          <b>{uses.length}</b>
-        </button>
-      ) : read ? <p className="uses-none">{words.none}</p> : null}
-      {shown && uses.length > 0 && <Board good={good} uses={uses} dismiss={() => show(false)}
+      <StockKey kind="sources" icon={MapPin} label={words.sources} count={sources.length} empty={words.noSource}
+        open={shown === 'sources'} onOpen={() => show('sources')} />
+      <StockKey kind="uses" icon={LayoutGrid} label={words.block} count={uses.length} empty={read ? words.none : undefined}
+        open={shown === 'uses'} onOpen={() => show('uses')} />
+      {shown && groups.length > 0 && <Board good={good} title={shown === 'sources' ? words.sources : words.block}
+        groups={groups} dismiss={() => show(null)}
         go={(use) => { source.go(use.place); leave(); }} />}
     </div>
   );

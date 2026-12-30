@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -65,7 +66,7 @@ export function GeneratorPanel({ site, lang, onRun }: {
   const halted = stop === 'paused';
   const Switch = halted ? Play : Pause;
   return (
-    <PanelBlock id="power" icon={Icon} open help="power" warn={!!stop && !halted}
+    <PanelBlock id="power" icon={Icon} open help="power" target="power" warn={!!stop && !halted}
       figure={powerNumber(site.reading.now, lang) + ' ' + copy.unit}>
       <div className="sky-machine" data-generator={key}>
       <Comparison sites={rows} lang={lang} />
@@ -77,7 +78,7 @@ export function GeneratorPanel({ site, lang, onRun }: {
         ))}
       </dl>
       <small>{copy.units(powerNumber(UNIT_UPKEEP_CELLS_PER_DAY, lang))}</small>
-      {onRun && <button type="button" className="ls-button ls-button--block" onClick={() => onRun(halted ? 100 : 0)}>
+      {onRun && <button type="button" className="ls-button ls-button--block" data-use-key onClick={() => onRun(halted ? 100 : 0)}>
         <Switch size={14} aria-hidden />{halted ? copy.start : copy.stop}
       </button>}
       </div>

@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /**
  * The conditions of the order keys, read by the key itself and by the list of
  * the places where a stock can be spent. One rule, two readers.
  */
 import {
-  accessoryNode, BUILDINGS, type Archetype, type BuildingKey, type GearDef, type TechNodeKey,
+  accessoryNode, BUILDINGS, COLONIZER_ITEM_KEY, recycleForecast, recycleLimit, type Archetype, type BuildingKey, type GearDef, type TechNodeKey,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView, StargateView } from '../api';
 
@@ -88,3 +89,27 @@ export const storedHull = (ship: ShipView) => ship.status === 'warehoused' && !s
 
 /** A stored hull that waits for an accessory. */
 export const canFitStored = (ship: ShipView) => storedHull(ship) && !ship.installingItem;
+
+/** Only the owner of the dock gets the hold-to-world controls. */
+export const canUnload = (ship: ShipView, own: (id: string) => boolean): ship is ShipView & { dockedBodyId: string } =>
+  ship.containers > 0 && ship.status === 'docked' && !!ship.dockedBodyId && own(ship.dockedBodyId);
+
+export const canDisassemble = (piece: GearDef) => !piece.design && piece.key !== COLONIZER_ITEM_KEY;
+
+/** The workshop opens with this many Forged in its order field. */
+export const RECYCLE_DEFAULT = 10;
+export const canRecycle = (capacity: number, forged: Parameters<typeof recycleLimit>[0], population: number) =>
+  capacity > 0 && recycleLimit(forged, population) > 0;
+
+/** Stock inspection and the order review count the same days of wear. */
+export function recyclingPlan(planet: PlanetDetail, count: number, forged: Parameters<typeof recycleLimit>[0]) {
+  const { workshop, forged: state } = planet.peoples;
+  return recycleForecast({ count, forged, population: planet.population, capacity: workshop.capacity,
+    awake: state.awakeShare ?? 1, maintained: state.maintained });
+}
+
+export const hasMerchants = (powers: readonly Archetype[]) =>
+  powers.length > 0 && powers.every((a) => a === 'mercantile');
+
+export const canScoopHere = (ship: ShipView) =>
+  ship.junkCollector && !ship.followShipId && ['hovering', 'idle'].includes(ship.status);

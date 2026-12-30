@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -7,7 +9,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { GEAR, type BuildingKey, type CombatBoard, type GroundWorld, type ResourceId } from '@atg/shared';
+import { GEAR, powerSummary, type BuildingKey, type CombatBoard, type GroundWorld, type ResourceId } from '@atg/shared';
+import { BourseStation } from '../bourse/Channel';
+import { resourceName } from '../i18n/terms';
 import { CombatScreen } from '../combat/CombatScreen';
 import { ProbeRack } from '../components/ProbeRack';
 import { WorkshopDesk } from '../components/WorkshopDesk';
@@ -27,9 +31,13 @@ import { statsWorld } from '../testkit/statsWorld';
 import { podList } from '../testkit/pods';
 import type { View } from '../state';
 import { arriveAt } from './arrive';
+import { screenOf } from './go';
 import { building, unlocked, world } from './world.fixture';
 
 const bridge = vi.hoisted(() => ({ view: { kind: 'galaxy' } as unknown }));
+vi.mock('../scenes/three/VesselStage', async (original) => ({
+  ...await original<typeof import('../scenes/three/VesselStage')>(), ObjectStage: () => null,
+}));
 vi.mock('../state.tsx', () => ({
   useAppState: () => ({ me: { ...pilot, planets: [{ id: 'w', name: 'Ryne' }] }, view: bridge.view as View,
     setView: () => {}, refreshMe: async () => {}, groundEntries: new Map() }),
@@ -42,7 +50,7 @@ vi.mock('../scenes/three/orrery', async () => {
     rig: { view: {}, set: still, focus: still, width: 900, height: 600, project: (x: number, y: number) => ({ x, y }) } }) };
 });
 const quiet = vi.hoisted(() => ({
-  manager: { playEffect: () => {}, playSelection: () => {}, listener: { field: () => {}, clear: () => {}, register: () => {} } },
+  manager: { openExchange: () => {}, closeExchange: () => {}, playEffect: () => {}, playSelection: () => {}, listener: { field: () => {}, clear: () => {}, register: () => {} } },
 }));
 vi.mock('../audio/useAudio.tsx', () => ({ useAudio: () => quiet }));
 
@@ -84,6 +92,50 @@ const one = (key: BuildingKey, changes: Partial<PlanetBuilding> = {}, more: Reco
 const marketSlots = [null, null, null] as unknown as PlanetBuilding['marketSlots'];
 
 describe('the building panel', () => {
+  it('reaches the exact piece in the warehouse without asking for dismantling', async () => {
+    const item = 'arc_furnace', onDisassemble = vi.fn();
+    screen = await one('warehouse', { visibility: 'private' }, { storedAsked: item, onDisassemble,
+      gearInventory: { items: [{ itemKey: 'cargo_l1', count: 1 }, { itemKey: item, count: 2 }],
+        capacity: 50, privateFree: 47, fabricating: [] } });
+    const key = await onKey('disassemble:' + item);
+    expect(key.closest('.cmd-warehouse-modal')).not.toBeNull();
+    expect(onDisassemble).not.toHaveBeenCalled();
+    await screen.press(key);
+    expect(onDisassemble).toHaveBeenCalledWith(item);
+  });
+
+  it('opens the actual switch of a sky generator', async () => {
+    const site = building('solar_field');
+    const power = powerSummary({ sites: [{ buildingId: site.id, key: 'solar_field', level: 1, stop: null }],
+      placementStop: null, day: [{ fromMinute: 0, toMinute: 1440, sunMinutes: 600, weather: 'clear', windSpeed: 0 }] });
+    screen = await panel(world({ buildings: [site], planet: { power } }), site);
+    expect((await onKey('power')).closest('[data-generator="solar_field"]')).not.toBeNull();
+  });
+
+  it('reads the posted buying slot that supplied the tile', async () => {
+    const save = vi.fn();
+    const post = { give: 'water', get: 'ore', rate: 4, dailyLimitT: 10, absoluteLimitT: 120,
+      whitelist: ['11111111-1111-4111-8111-111111111111'] };
+    const slots = [{ ...post, give: 'ore', get: 'water', rate: 1, rateUpdatedAtMs: 200 }, { ...post, rateUpdatedAtMs: 300 }];
+    screen = await one('market', { level: 2, marketSlots: slots },
+      { goodAsked: 'water', slotAsked: 1, onSaveMarketSlot: save });
+    const key = await onKey('market');
+    expect(save).not.toHaveBeenCalled();
+    await screen.press(key);
+    expect(save).toHaveBeenCalledWith({ slotIndex: 1, ...post });
+  });
+
+  it('fills only the unused post and keeps the goods of a new purchase different', async () => {
+    const save = vi.fn();
+    const slots = [{ give: 'ore', get: 'water', rate: 1, dailyLimitT: 4 }, null];
+    screen = await one('market', { level: 2, marketSlots: slots as never },
+      { goodAsked: 'water', slotAsked: 1, onSaveMarketSlot: save });
+    const key = await onKey('market');
+    expect(save).not.toHaveBeenCalled();
+    await screen.press(key);
+    expect(save).toHaveBeenCalledWith({ slotIndex: 1, give: 'water', get: 'ore', rate: 0.5, dailyLimitT: 0 });
+  });
+
   it('the level key and the retool key', async () => {
     screen = await one('mine', { recipe: 'extract:ore' });
     await onKey('level');
@@ -150,7 +202,7 @@ describe('the building panel', () => {
   it('the lines of a farm, and the line to add', async () => {
     screen = await one('farm', { level: 3, lines: [{ recipe: 'food_1', on: true }] as never });
     await onKey('line:food_1');
-    await onKey('line-change');
+    expect((await onKey('line-change')).textContent).toContain('Change');
     await onKey('line-add');
   });
 });
@@ -170,16 +222,35 @@ describe('the other screens of the colony', () => {
     expect(held.textContent).not.toBe('');
   });
 
+  it('gives the plan review the keyboard when the plan alone teaches this design', async () => {
+    const readPlan = vi.fn();
+    const planet = world({ tech: { available: ['mine'], ...unlocked('mine'), plans: { smelter: 1 } } });
+    screen = await mountScreen(<TechTree planet={planet} lang="en" readPlan={readPlan}
+      focusNode="smelter" onUnlock={idle} onClose={idle} />);
+    expect((await onKey('tech:smelter')).matches('.plan-reader__button')).toBe(true);
+    expect(readPlan).not.toHaveBeenCalled();
+  });
+
+  it('keeps focus in the locked accessory file even without a study key', async () => {
+    const unlock = vi.fn();
+    screen = await mountScreen(<TechTree planet={world({ tech: { available: [] } })} lang="fr"
+      focusNode="gear_arc_furnace" onUnlock={unlock} onClose={idle} />);
+    expect((await arrive('tech:gear_arc_furnace')).getAttribute('tabindex')).toBe('-1');
+    expect(unlock).not.toHaveBeenCalled();
+    expect(screen.orders()).toEqual([]);
+  });
+
   it('the training of Planet stats', async () => {
     screen = await mountScreen(<PlanetStats planet={statsWorld()} lang="en" onClose={idle} first="population" />);
     await onKey('training');
   });
 });
 
-const service = (ships: unknown[]) => (r: Request) => {
-  if (r.path === '/galaxy') return { body: { bodies: [{ ...sun() }, home], junkFields: [], derelicts: [],
+const service = (ships: unknown[], junkFields: unknown[] = []) => (r: Request) => {
+  if (r.path === '/galaxy') return { body: { bodies: [{ ...sun() }, home], junkFields, derelicts: [],
     stargates: [], starfall: [] } };
   if (r.path === '/fleet') return { body: { ships } };
+  if (r.method === 'POST' && r.path.endsWith('/cargo')) return { body: { cargo: {} } };
   if (r.path.endsWith('/items')) return { body: { items: [{ itemKey: 'hull_patch_kit', count: 1 }], capacity: 50,
     privateFree: 49, fabricating: [] } };
   return undefined;
@@ -204,9 +275,60 @@ describe('the craft on the chart', () => {
     screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([stored]));
     await onKey('fit');
   });
+
+  it('the chosen cargo on Unload, on the Hold tab', async () => {
+    bridge.view = screenOf({ at: 'ship', shipId: ship.id, mark: 'unload', good: 'steel_l' }, 'w');
+    screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([{ ...ship, cargo: { steel_l: 4 } }]));
+    const key = await onKey('unload');
+    expect(key.closest('[data-bank=Hold]')).not.toBeNull();
+    expect(key.textContent).toContain('Unload');
+    // The test surface has no native select. Check the actual choice when
+    // the captain deliberately presses the key, after the order-free arrival.
+    await screen.press(key);
+    expect(screen.orders()).toEqual([{ method: 'POST', path: '/ships/' + ship.id + '/cargo',
+      body: { resource: 'steel_l', tons: 1, direction: 'unload' } }]);
+  });
+
+  it.each(['smelting_run', 'arc_furnace', 'electrolyzer_l2'])('the actual control for %s on Systems', async (item) => {
+    bridge.view = screenOf({ at: 'ship', shipId: ship.id, mark: `convert:${item}`, reverse: item === 'electrolyzer_l2' }, 'w');
+    screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([{ ...ship, accessories: ['vivarium', item] }]));
+    const key = await onKey('convert:' + item);
+    expect(key.closest('[data-bank=Systems]')).not.toBeNull();
+    if (item === 'electrolyzer_l2') expect(screen.all('[data-use-target="convert:electrolyzer_l2"] input')[0]!.checked).toBe(true);
+  });
+
+  it('the debris collector above a visible field', async () => {
+    const collector = { ...ship, status: 'hovering', dockedBodyId: null, hoverBodyId: home.id,
+      accessories: ['junk_collector'], junkCollector: true };
+    bridge.view = screenOf({ at: 'ship', shipId: ship.id, mark: 'scoop' }, 'w');
+    screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([collector],
+      [{ id: '22222222-2222-4222-8222-222222222222', amountT: 12, x: ship.x, y: ship.y }]));
+    expect((await onKey('scoop')).closest('[data-bank=Systems]')).not.toBeNull();
+  });
+
+  it('the Nox winch on a hovering ship', async () => {
+    const rig = { ...ship, status: 'hovering', dockedBodyId: null, hoverBodyId: home.id, harvestRig: true,
+      accessories: ['harvest_rig'], noxSource: { id: home.id, name: home.name } };
+    bridge.view = screenOf({ at: 'ship', shipId: ship.id, mark: 'nox' }, 'w');
+    screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([rig]));
+    expect((await onKey('nox')).closest('.nox-console')).not.toBeNull();
+  });
 });
 
 describe('the market', () => {
+  it.each(['steel_l', 'water'] as const)('opens the exchange on the receiving side for %s', async (good) => {
+    vi.stubGlobal('navigator', { onLine: true });
+    const desk = { places: [], positions: [], orders: [], options: [], trips: [], carrierOffers: [], depots: [], ships: [],
+      serverNow: '2035-02-04T09:30:00Z', timeScale: 1 };
+    screen = await mountScreen(<BourseStation lang="en" guide={idle} viewer="pilot" get={good} world="w" />,
+      (request) => request.path === '/bourse' ? { body: desk } : undefined);
+    const held = await onKey('bourse');
+    const [give, get] = screen.all('.b4-pair select');
+    expect(held).toBe(get);
+    expect(get!.getAttribute('title')).toBe(resourceName('en', good));
+    expect(give!.getAttribute('title')).not.toBe(get!.getAttribute('title'));
+  });
+
   it('the recruit pod, paid with the good asked for', async () => {
     bridge.view = { kind: 'market', tab: 'recruit', bodyId: 'w', pay: 'water' as ResourceId };
     screen = await mountScreen(<MarketScreen />, (r) => r.path === '/pods/prices'
@@ -232,6 +354,16 @@ describe('the desks of a building', () => {
         recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } } } } });
     screen = await mountScreen(<WorkshopDesk planet={planet} lang="en" />);
     await onKey('workshop');
+  });
+
+  it('the recycling key of the workshop, separate from the construction key', async () => {
+    const planet = world({ buildings: [building('workshop')], planet: { peoples: {
+      counts: { forged: { ...NOBODY, seniors: 3 } },
+      workshop: { capacity: 2, order: 0, overhauls: 0, hold: null, crew: { state: 'best' }, recycle: { order: 0 } },
+    } } });
+    screen = await mountScreen(<WorkshopDesk planet={planet} lang="en" />);
+    expect((await onKey('recycle')).closest('[data-testid="recycle-order"]')).not.toBeNull();
+    expect(screen.all('[role=dialog]')).toHaveLength(0);
   });
 
   it('the hull of an artificial world', async () => {

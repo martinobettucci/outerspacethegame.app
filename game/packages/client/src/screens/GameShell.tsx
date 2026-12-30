@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -409,7 +410,7 @@ function CrewedBridge({me}:{me:Me}) {
           <StationGate station={bridgeStations.market} lang={lang}>{(Market)=><Market />}</StationGate>
         ) : view.kind === 'bourse' ? (
           <StationGate station={bridgeStations.bourse} lang={lang}>
-            {(Bourse)=><Bourse key={me.player.id} viewer={me.player.id} give={view.give} world={view.bodyId} lang={lang} guide={()=>openCodex({section:'bourse'})}/>}
+            {(Bourse)=><Bourse key={me.player.id} viewer={me.player.id} give={view.give} get={view.get} world={view.bodyId} lang={lang} guide={()=>openCodex({section:'bourse'})}/>}
           </StationGate>
         ) : (
           view.kind==='planet' && (
