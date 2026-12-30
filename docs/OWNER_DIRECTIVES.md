@@ -550,3 +550,21 @@ Found in the live world, read only (real time, Paris; ×60, so one game day is
   waterworks runs on an oxygen store about to end. Unit O2.59.
 
 Nothing is changed in the owner's world before their answer.
+
+### 10 h — Buying people after a world has died: to discuss, no code
+
+Asked: how to repair Kala (bring the people back, return to the save of 29
+December 14 h 10, or leave it). Verbatim answer: « There should be a way, only
+once per real day (like the recruitment pods) to "buy" people. People arrives
+with a civilian cargo that arrives and land, the mechanics is exactly like a
+foreigner sovrains dropping some colons. basically you will receive a CPU
+commanded meeting point near to you were you trade people to restore your
+world. this only happens if all your biologicals dies on a planet and only once
+per 24 real hours. dont code it yet, I am not even sure about this, let's
+discuss the feature if how and when. »
+
+Status: under discussion. No unit, no code. Kala stays as it is; none of the
+proposed repairs was chosen.
+
+Asked: should the test world pause while nobody plays. Answer: « Keep it
+running ». The clock of the live version is not touched.
