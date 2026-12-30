@@ -24,15 +24,13 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | livrée le 30/12, à relire et intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus | lancée le 30/12 à 3 h 28 ; base : la branche avec l’atelier ; 90 min prévues |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | livrée le 30/12, à relire et intégrer |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; refusée par DeepSeek à 0 h 57 (limite) | `.tmp/claude/farm-preview-u/MISSION.md` | `farm-preview` (O5.47, la prévision d’une ferme à court de soufre) ; défaut signalé par le responsable ; base 28e71d05 ; 45 min prévues, 0 $ | livrée le 30/12, à relire et intégrer |
-| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; DeepSeek à sa limite, Gemini au quota | `.tmp/claude/good-sources-u/MISSION.md` | `good-sources` (O1.121, où trouver une ressource, depuis la fenêtre du stock) ; demande du responsable ; 70 min prévues, 0 $ | lancée le 30/12 à 2 h 35 par Codex, Astra 6.3 persistant, forfait renouvelé |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex renouvelé | `.tmp/claude/forged-world-u/MISSION.md` | `forged-world` (O2.57, O2.58, jeunes et anciens meurent d’abord, monde de Forgés seuls) ; demande du responsable ; 90 min prévues | lancée le 30/12 à 2 h 35 |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait Codex (son) | `.tmp/claude/room-sounds-u/MISSION.md` | `room-sounds` (O1.59, sons manquants des salles) ; seul ce forfait fabrique les bruitages ; 60 min prévues | livrée le 30/12 à 3 h 08, à intégrer après l’atelier |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/room-slits-u/MISSION.md` | `room-slits` (O1.59, fentes de jour des salles) ; 60 min prévues | lancée le 30/12 à 2 h 35 |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | lancée le 30/12 à 3 h 12 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus | livrée le 30/12 à 04:39, à intégrer sur la version des salles ; jamais vue à l’écran |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; DeepSeek à sa limite, Gemini au quota | `.tmp/claude/good-sources-u/MISSION.md` | `good-sources` (O1.121, où trouver une ressource, depuis la fenêtre du stock) ; demande du responsable ; 70 min prévues, 0 $ | livrée le 30/12 à 03:47, contrôles et parcours technique verts, visites en file |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex renouvelé | `.tmp/claude/forged-world-u/MISSION.md` | `forged-world` (O2.57, O2.58, jeunes et anciens meurent d’abord, monde de Forgés seuls) ; demande du responsable ; 90 min prévues | livrée le 30/12 à 05:09, à intégrer |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | livrée le 30/12 à 05:36, à intégrer |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/trade-parts-u/MISSION.md` | `trade-parts` (O1.91, O1.94, deuxième lot des pièces : laboratoire, centre de recherche, clinique, marché, quartier commercial) ; 120 min prévues | livrée le 30/12 à 05:57, à intégrer |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | lancée le 30/12 à 06:30, base a5c2ed37 (lots 1 et 2) |
+| `scripts/opencode-sandbox`, DeepSeek, gratuit | `.tmp/claude/ds-order-host-u/MISSION.md` | `ds-order-host` (registre : une commande d’équipement nomme son bâtiment) ; 15 min prévues ; essai de retour de DeepSeek | refusée par DeepSeek à 04:25, limite gratuite ; prête pour Gemini Flash Lite dès 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -366,6 +364,11 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `ds-gate-facts` (O1.59) | Qwen 3.6 | OpenCode | 26 min | 0 $ | acceptée ; références justes sur l’échantillon relu, une erreur corrigée : le nombre de portes par niveau du chantier (`CORRECTIONS.md`) |
 | 30/12 | `gm-civic-facts` (O1.59) | Qwen 3.6 | OpenCode | 44 min | 0 $ | retouchée ; extraits de code inventés (coût du district, règle des niveaux) et niveaux du district faux, justes dans `CORRECTIONS.md` ; relire chaque ligne de Qwen avant usage |
 | 30/12 | `workshop-room` (O1.59) | Opus 5.6 | forfait Claude | 83 min | 0 $ | acceptée, visite retouchée (bruit de la colonie), six visites passées |
+| 30/12 | `room-sounds` (O1.59, O1.90) | Astra 6.3 élevé | forfait Codex | 35 min | 0 $ | acceptée ; 32 sons des sept salles de travail, 14 visites réussies dont 3 rejouées après correction des essais, à écouter par le responsable |
+| 30/12 | `room-slits` (O1.59) | Astra 6.3 élevé | forfait Codex | 55 min | 0 $ | acceptée ; plus de fente sous le sol, vu aux deux bouts dans les visites |
+| 30/12 | `farm-preview` (O5.47) | Sonnet 5.6 | forfait Claude | 38 min | 0 $ | retouchée : colonne renommée « Sans blocage » ; neuf visites réussies |
+| 30/12 | `hail-wait` (O1.119, O1.120) | Sonnet 5.6 | forfait Claude | 70 min | 0 $ | acceptée ; quatre visites réussies |
+| 30/12 | `career-repair` (O6.95) | Sonnet 5.6 | forfait Claude | non relevé | 0 $ | acceptée ; le monde « civil » arrive au bout, huit mondes restent sous 10 % de marge |
 
 ## Preuves du coordinateur
 

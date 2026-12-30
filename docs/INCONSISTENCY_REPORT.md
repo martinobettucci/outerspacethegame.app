@@ -70,16 +70,30 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans le code pendant O3.16, 28 décembre. La table d’échange vérifie ces vivres sans les prendre.
 - Issue retenue : à convertir en unité avec un tour d’équilibrage, car la règle change le coût de chaque voyage habité.
 
-### La partie préparée « civil » n’arrive plus au bout
-
-- Status: open
-- Constat : la préparation du parcours joué `civil.play.ts` s’arrête avec « Exceeded the civil preparation window ». Le monde n’a pas encore réuni l’uranium et le silicium de sa recherche. Le scénario date d’avant les règles actuelles de naissances et de production ; aucun écran n’est en cause.
-- Mesure : 29 décembre, version `f66b95a20c`, arrêt au jour de jeu 1 476, 509 habitants, 0 T d’uranium, 0 T de silicium, 11 bâtiments.
-- Issue retenue : dans `server/src/db/civilProof.ts`, revoir l’ordre des productions et la taille de la ville, sans allonger la fenêtre, puis rejouer `civil`.
-
 ### Aucun monde de départ ne peut porter un extracteur de cristal Nox
 
 - Status: open
 - Constat : un monde toxique naît sans aucune case de construction (`rolls.ts`). Le cristal Nox s’obtient par le treuil d’une coque, mais l’extracteur qui l’accepte n’a pas de terrain. La salle le dessine tout de même.
 - Mesure : lu dans le code par la mission `extractor-room`, 29 décembre. Aucun chemin de jeu trouvé.
 - Issue retenue : vérifier que la terre artificielle ouvre ce chemin. Sinon, retirer Nox des recettes de l’extracteur.
+
+### L’avertissement de la carte de construction couvre le troisième coût
+
+- Status: open
+- Constat : sur la carte ouverte d’une construction à trois coûts et un avertissement, la phrase recouvre la dernière puce de coût. Les deux sont illisibles.
+- Mesure : vu sur le terraformeur à 1280×800, « One per planet: this world already has it. » sur « 250 Virid crystal », dans la visite `civil` du 30 décembre.
+- Issue retenue : la phrase garde sa propre ligne et les puces se rangent au-dessus, à toutes les tailles, avec un essai de recouvrement sur toutes les cartes.
+
+### La partie préparée des fondateurs arrive sans vivres
+
+- Status: open
+- Constat : la carrière `gate founders` laisse 0 T de repas et 0 T d’eau à Ormir au jour 970. La revue du départ demande 9,7 T de chaque et refuse le lancement, à juste titre. La visite `colonyNews` ne peut plus partir.
+- Mesure : visite `colonyNews#desk` du 30 décembre, ligne « Founding supplies missing ». Entre les jours 824 et 970 la carrière attend la date de fin et consomme ses réserves.
+- Issue retenue : la préparation garde de quoi fonder la colonie, plus la marge de la carrière, ou s’arrête en disant ce qui manque. `landfall` part de la même carrière et se rejoue avec elle.
+
+### Une commande d’équipement annonce « Workshop » quel que soit le bâtiment
+
+- Status: open
+- Constat : la bande des travaux en cours écrit « Workshop · cargo netting » pour un filet fabriqué au dépôt (`orderWorks.ts`, mot `item`). Le joueur cherche la commande dans le mauvais bâtiment. Le Codex dit encore de la suivre « sous En fabrication ici », alors qu’elle est dans les travaux en cours.
+- Mesure : vu dans la visite `cargoGrades#desk` du 30 décembre, commande passée au dépôt d’Ornev.
+- Issue retenue : la bande nomme le bâtiment qui fabrique, et le Codex renvoie aux travaux en cours, dans les deux langues.

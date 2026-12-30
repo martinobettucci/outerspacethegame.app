@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 import type pg from 'pg';
 import {
@@ -9,6 +10,7 @@ import {
 import { notices } from '../messages/catalogue.js';
 import { gameNow, wallAt } from '../sim/devClock.js';
 import { lockSovereigns } from './diplomacyCore.js';
+import { awaitedHails } from './awaitedHails.js';
 import { exchangeTransaction, iso, missing, unavailable } from './exchangeBase.js';
 import { knownAuthors, reachableAuthors } from './announcementReach.js';
 
@@ -91,10 +93,12 @@ export async function readAnnouncements(
   const known = filters.known && await knownAuthors(c, reader, authors, at);
   const reachable = filters.reachable && await reachableAuthors(c, reader,
     authors.filter(id => id !== reader && (!known || known.has(id))), at);
+  const awaited = await awaitedHails(c, reader);
   const entries = page.flatMap((row): Announcement[] => {
     if ((known && !known.has(row.author_id)) || (reachable && !reachable.has(row.author_id))) return [];
     return [{
       ...quote(row), id: row.id, own: row.author_id === reader,
+      ...(awaited.captain(row.author_id) && { hailAwaits: true as const }),
       faction: row.tag ? { tag: row.tag, name: row.faction } : null,
     }];
   });

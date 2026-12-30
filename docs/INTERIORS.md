@@ -39,7 +39,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
 | 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy proved on a database, played in both languages on three screens and filmed (2026-12-30); listening and full campaign open |
 | 13 | `market` | Market | O1.59 | to do |
-| 14 | `clinic` | Clinic: reception and seats, consulting room, three sets of medicine shelves, ward, recovery dome, analysis tower | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; privacy on a database, visit played and filmed, listening and full campaign open |
+| 14 | `clinic` | Clinic: reception and seats, consulting room, three sets of medicine shelves, ward, recovery dome, analysis tower | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; privacy proved on a database, six visits played and filmed (30 December), listening and full campaign open |
 | 15 | `lab` | Lab | O1.59 | to do |
 | 16 | `research_center` | Research center | O1.59 | to do |
 | 17 | `obs_station` | Obs station | O1.59 | to do |

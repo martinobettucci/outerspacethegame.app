@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -37,6 +38,7 @@ import { evalShipHull, evalShipSurvival, readCrews, rebaseShipDrain, rebaseShipH
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { bodyIntel, visibleBodies } from './world.js';
+import { awaitedHails } from './awaitedHails.js';
 import { isSanctuary, assertOffSiege, assertShipFree, deferSiegeEvent, gameHoursMs, shipBusy } from './combatRules.js';
 import { visitorRule, visitorRules } from './diplomacyAccess.js';
 import { privilegesAt, type Db } from './diplomacyCore.js';
@@ -193,9 +195,17 @@ export async function portBrief(db: Db, actor: string, bodyId: string): Promise<
   const intel = await bodyIntel(db, actor, bodyId, gameNow(), { liveOnly: true });
   const detailed = intel.tier >= INTEL_TIER_DEVELOPMENT || visitor.ally;
   const { neutralGround } = await privilegesAt(db, bodyId, body.ownerId);
-  const charter = body.banner
-    ? (await db.query('SELECT charter FROM factions WHERE id=$1 AND minted_at IS NOT NULL', [body.banner.id])).rows[0]?.charter ?? null
+  const faction = body.banner
+    ? (await db.query('SELECT charter,owner_id FROM factions WHERE id=$1 AND minted_at IS NOT NULL', [body.banner.id])).rows[0]
     : null;
+  // The owner of the world is named on its card, the founder of its banner is not.
+  const awaited = await awaitedHails(db, actor);
+  const factionAwaits = !!faction && awaited.faction(faction.owner_id);
+  const hail: PortBrief['hail'] = {
+    world: !awaited.captain(body.ownerId) ? 'open'
+      : factionAwaits && faction.owner_id === body.ownerId ? 'said' : 'waiting',
+    faction: factionAwaits,
+  };
   const guestParking = visitor.parking && !!(await db.query(
     `SELECT 1 FROM buildings WHERE body_id=$1 AND key='warehouse' AND status='active'
        AND config->>'visibility' IS DISTINCT FROM 'public'
@@ -208,7 +218,7 @@ export async function portBrief(db: Db, actor: string, bodyId: string): Promise<
     guestPlaces = { s: place('s'), m: place('m'), l: place('l') };
   }
   return {
-    banner: body.banner, charter, guestParking, guestPlaces, ally: visitor.ally, excluded: visitor.excluded,
+    banner: body.banner, charter: faction?.charter ?? null, hail, guestParking, guestPlaces, ally: visitor.ally, excluded: visitor.excluded,
     neutralGround, sanctuary: await isSanctuary(db, bodyId),
     mayInstall: visitor.garrison, combatGrant: visitor.combat,
     policies: detailed ? [...new Set(ports.map((p) => p.mode))] : [],

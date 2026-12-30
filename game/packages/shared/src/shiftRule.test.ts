@@ -7,7 +7,8 @@
 /** The forecast of a team is the rule of the server, run on what Apply will leave. */
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, ALL_BUILDING_KEYS, type BuildingKey } from './buildings.js';
-import { computeRates, type IndustryState, type RatesInput } from './production.js';
+import { computeRates, type IndustryState, type RatesInput, type RatesResult } from './production.js';
+import { GENERIC_MINE } from './genericMine.js';
 import { efficiency } from './formulas.js';
 import { jobsOptimal } from './popv2.js';
 import { recipesForBuilding } from './recipes.js';
@@ -15,7 +16,7 @@ import { emptyResidents } from './residents.js';
 import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
 import { chassisCapacity, workshopCrew } from './chassis.js';
 import { articleRate, lineCrew, siteRate } from './serviceCrew.js';
-import { draftShift, settleShift, type ShiftInput } from './shiftRule.js';
+import { draftShift, settleShift, suppliedRates, type ShiftInput } from './shiftRule.js';
 
 const plenty = Object.fromEntries(ALL_RESOURCE_IDS.map((r) => [r, 10_000])) as Record<ResourceId, number>;
 const residents = { ...emptyResidents(), human: { children: 0, actives: 40_000, seniors: 0 } };
@@ -243,5 +244,73 @@ describe('An industry needs a team (O5.38)', () => {
     expect(entries.every(f => f.tPerDay === 0)).toBe(true);
     const lines = settleShift({ ...input, attending: 0 }).rates.industries[0]!.lines!;
     expect(lines.map(l => l.effBatchesPerDay > 0)).toEqual([true, true, false]);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 */
+describe('What an order is worth once supplied (§14.216)', () => {
+  const crewed = (line: IndustryState, workforce = 35, runPct = 90) => ({ ...line, workforce, runPct });
+  const farm = (more: Partial<IndustryState> = {}): IndustryState => ({ ...crewed(post('farm', 1, 'food_2')), ...more });
+  /** A world that lacks these goods: none in store, none arriving. */
+  const lacking = (goods: ResourceId[]) => ({ stocks: { ...plenty, ...Object.fromEntries(goods.map((r) => [r, 0])) }, deposits: {} });
+  const of = (rates: RatesResult, resource: ResourceId, id = 'b') => rates.flows
+    .filter((f) => f.resource === resource && f.source.kind === 'building' && f.source.id === id)
+    .reduce((sum, f) => sum + f.tPerDay, 0);
+  /** The same order on a world that lacks nothing. */
+  const full = (line: IndustryState) => settleShift(world([line])).rates;
+
+  it.each([[35, 90], [50, 100], [5, 5]])('gives what %i hands at %i %% make of a good that is missing', (workforce, runPct) => {
+    const line = farm({ workforce, runPct });
+    const input = world([line], {}, lacking(['sulfur']));
+    expect(of(settleShift(input).rates, 'food_2')).toBe(0);
+    const supplied = suppliedRates(input, 'b');
+    for (const good of ['food_2', 'sulfur', 'carbon', 'water'] as const)
+      expect(of(supplied, good)).toBeCloseTo(of(full(line), good), 9);
+  });
+
+  it('supplies every missing good, of every line that runs, and of no stopped line', () => {
+    const two = post('farm', 2, 'food_1');
+    const lines = [{ recipe: 'food_1' as const, on: true }, { recipe: 'food_2' as const, on: true }];
+    const line = { ...two, lines };
+    const input = world([line], {}, lacking(['sulfur', 'phosphor', 'carbon']));
+    const supplied = suppliedRates(input, 'b');
+    expect(of(supplied, 'food_1')).toBeGreaterThan(0);
+    expect(of(supplied, 'food_2')).toBeCloseTo(of(supplied, 'food_1'), 9);
+    const half = { ...line, lines: [lines[0]!, { ...lines[1]!, on: false }] };
+    const stopped = suppliedRates(world([half], {}, lacking(['sulfur', 'phosphor'])), 'b');
+    expect(of(stopped, 'food_2')).toBe(0);
+    expect(of(stopped, 'sulfur')).toBe(0);
+    expect(of(stopped, 'food_1')).toBeCloseTo(of(full(half), 'food_1'), 9);
+  });
+
+  it.each([[1], [0.9]])('has room for what it makes in a store filled to %f', (share) => {
+    const line = crewed(post('smelter', 1, 'steel_l'), 50, 100);
+    const input = world([line], { storageBaseT: 100 }, { stocks: { ore: 50 * share, carbon: 50 * share } });
+    expect(of(settleShift(input).rates, 'steel_l')).toBeLessThan(of(full(line), 'steel_l'));
+    expect(of(suppliedRates(input, 'b'), 'steel_l')).toBeCloseTo(of(full(line), 'steel_l'), 9);
+    const ring = { ...post('mine', 3, GENERIC_MINE.recipe), workforce: 100 };
+    expect(suppliedRates(world([ring], { storageBaseT: 100 }, { stocks: { ore: 100 }, deposits: {} }), 'b')
+      .industries[0]!.effBatchesPerDay).toBeGreaterThan(0);
+  });
+
+  it('changes nothing of what an order or the ground holds itself', () => {
+    const none = (line: IndustryState, deposits = {}) =>
+      suppliedRates(world([line], {}, { ...lacking(['sulfur']), deposits }), 'b').industries[0]!;
+    expect(none(farm({ workforce: 0 }))).toMatchObject({ effBatchesPerDay: 0, limiting: 'no_team' });
+    expect(none(farm({ runPct: 0 }))).toMatchObject({ effBatchesPerDay: 0 });
+    expect(none(post('mine', 1, 'extract:ore'), { ore: 0 })).toMatchObject({ effBatchesPerDay: 0, limiting: 'deposit_dry' });
+    expect(suppliedRates(world([]), 'b').industries).toEqual([]);
+  });
+
+  it('leaves the hands, the spare parts of the Forged and the given world as they are', () => {
+    const forged = { ...residents, forged: { ...residents.forged, actives: 40_000 }, human: { children: 0, actives: 0, seniors: 0 } };
+    const line = crewed(post('farm', 1, 'food_3'), 50, 100);
+    const input = world([line], {}, { ...lacking(['silicon']), residents: forged });
+    const before = structuredClone(input);
+    const real = settleShift(input);
+    expect(real.maintained).toBeLessThan(1);
+    const expected = computeRates({ ...real.rateInput, stocks: plenty, storageCapT: Infinity });
+    expect(suppliedRates(input, 'b').industries[0]!.effBatchesPerDay).toBeCloseTo(expected.industries[0]!.effBatchesPerDay, 9);
+    expect(input).toEqual(before);
   });
 });
