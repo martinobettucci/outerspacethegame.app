@@ -34,6 +34,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex renouvelé | `.tmp/claude/forged-world-u/MISSION.md` | `forged-world` (O2.57, O2.58, jeunes et anciens meurent d’abord, monde de Forgés seuls) ; demande du responsable ; 90 min prévues | lancée le 30/12 à 2 h 35 |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait Codex (son) | `.tmp/claude/room-sounds-u/MISSION.md` | `room-sounds` (O1.59, sons manquants des salles) ; seul ce forfait fabrique les bruitages ; 60 min prévues | lancée le 30/12 à 2 h 35 |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/room-slits-u/MISSION.md` | `room-slits` (O1.59, fentes de jour des salles) ; 60 min prévues | lancée le 30/12 à 2 h 35 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | prête, en attente d’une place Codex (quatre en cours) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
