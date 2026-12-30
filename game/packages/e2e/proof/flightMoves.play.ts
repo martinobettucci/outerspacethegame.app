@@ -76,7 +76,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('01-yard');
       const berth = (await places(page)).find(p => p.clip === 'spaceport')!;
       await approach(page, berth.id, press);
-      recorded(await hear('02-at-quay', 8000), berth.id, ['wheel']);
+      recorded(await hear('02-at-quay', 8000), berth.id, ['vent']);
       for (let i = 0; i < 8; i++) await press(out);
 
       const ids = new Map<string, string>();
