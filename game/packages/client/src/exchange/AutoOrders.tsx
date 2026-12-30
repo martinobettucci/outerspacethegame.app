@@ -128,7 +128,7 @@ export function ShipOrders({
               back={() => review(undefined)}
               complete={(d) => {
                 stop();
-                feedback(tellChart('port', d.done));
+                if (d.done) feedback(tellChart('port', d.done));
                 void reload();
               }}
             />

@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 import * as T from 'three';
+import { bankAtHorizon } from './frame';
 import type { RoomPlan } from '../../../interior/roomPlan';
 import { ENDS, FLIGHTS, flightsAt, FLOORS, HOUSE, LANE, LIFT_AT, roofAt, ROOFS, RUN, SLABS, STEP, type Flight } from './homesPlan';
 import { tone } from './homesRooms';
@@ -179,11 +181,12 @@ export function shaft(k: Kit) {
 }
 
 /** Ground round the house, its neighbours and the way to them. */
-export function yard(k: Kit, L: number, climate: RoomPlan['climate'], lights: number) {
+export function yard(k: Kit, L: number, climate: RoomPlan['climate'], lights: number, side = 46) {
   const ground = { temperate: 0x5d6b45, cold: 0x9fabb0, hot: 0x9c7a50, poison: 0x66683f }[climate as string] ?? 0x6b6a5a;
   k.part('yard', () => {
-    k.box('rock', ground, [L / 2, -0.12, -D - 37.2], [L + 92, 0.12, 74], { bevel: 0 });
-    for (const [x0, x1] of [[-46, -0.25], [L + 0.25, L + 46]] as const) k.box('rock', ground, [(x0 + x1) / 2, -0.12, -D / 2 - 0.15], [x1 - x0, 0.12, D + 0.2], { bevel: 0 });
+    if (side > 46) bankAtHorizon(k, L, D, side, ground);
+    k.box('rock', ground, [L / 2, -0.12, -D - 37.2], [L + 2 * side, 0.12, 74], { bevel: 0 });
+    for (const [x0, x1] of [[-46, 0], [L, L + 46]] as const) k.box('rock', ground, [(x0 + x1) / 2, -0.12, -D / 2 - 0.15], [x1 - x0, 0.12, D + 0.2], { bevel: 0 });
     k.box('concrete', 0x8b8272, [L / 2, -0.08, -D - 6], [L + 90, 0.06, 2.4], { bevel: 0 });
     for (let i = 0; i < 9; i++) {
       const x = -36 + i * 13 + ((i * 7) % 5), z = -D - 15 - ((i * 11) % 23), w = 5 + ((i * 3) % 4), h = 2.6 + ((i * 5) % 3);

@@ -1,8 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with refineryRoom.sql, at
  * normal speed and with the development dial enabled. The dial of the time
  * window uses up the last silicon. Every title is filmed with its sound. */
+import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { term } from '../../client/src/i18n/catalogue';
 import { resourceName } from '../../client/src/i18n/terms';
@@ -115,7 +120,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(apply).toHaveAttribute('data-preview', 'false');
       };
       const clips = (reading: { sources: { clip: string }[] }) => reading.sources.map(s => s.clip).join(' ');
-      const machines = ['belt', 'cable', 'slide', 'pump', 'bottle', 'return'];
+      const machines = ['belt', 'cable', 'slide', 'room/bath', 'room/liquor', 'room/fill', 'return'];
       const COLUMN = say(/^Twin columns/, /^Colonnes jumelles/), BENCH = say(/^Accessory bench/, /^Établi des accessoires/), DESK = say(/^Control desk/, /^Pupitre de commande/);
       const stockOf = (resource: 'crystal_hot' | 'silicon' | 'fuel_cells') => new RegExp(`^${resourceName(lang, resource)} ·`, 'i');
 
@@ -128,6 +133,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const bath = await hear('04-bath-and-columns', 26_000);
       await bring(stockOf('fuel_cells'));
@@ -256,7 +262,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const four = await hear('26-four-cells', 16_000);
       const loud = [bath, filling, bench, cooled, wide, four].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['refinery', 'belt', 'cable', 'pump', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      for (const clip of ['refinery', 'belt', 'cable', 'room/bath', 'room/liquor', 'room/fill', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
       // 9. The hours go by and the last silicon is used up: the silo is empty inside its red frame.
       const title = say('Durations', 'Durées'), dial = page.getByRole('dialog', { name: title, exact: true });

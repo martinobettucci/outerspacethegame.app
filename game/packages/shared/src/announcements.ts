@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 import { validExchangeQuantity } from './exchange.js';
 import { GEAR } from './items.js';
@@ -53,6 +54,8 @@ export interface Announcement extends AnnouncementQuote {
   id: string;
   own: boolean;
   faction: { name: string; tag: string } | null;
+  /** A hail of the reader to this author awaits their reply (DESIGN_SYSTEM_APP §14.214). */
+  hailAwaits?: true;
 }
 export interface AnnouncementFilters {
   kind?: AnnouncementKind;

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1/§3 | docs/EXCHANGE.md §7 | docs/COMBAT.md §1 | docs/MANUAL_PLAN.md §5 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1/§3 | docs/EXCHANGE.md §7 | docs/COMBAT.md §1 | docs/MANUAL_PLAN.md §5 */
 /** Shared gestures of the trade and treaty journeys. Every one of them is a
  * visible control used with the mouse or the keyboard. */
@@ -131,10 +132,13 @@ export async function world(page: Page, name: string) {
   return card;
 }
 
+export const awaitingReply = 'A hail is already awaiting their reply.';
+
 export async function hail(page: Page, name: string) {
   const card = await world(page, name);
   await button(card, 'Ping').click();
-  await told(page, /Hail sent/);
+  // The sentence takes the place of the key until the captain answers.
+  await expect(card.getByText(awaitingReply)).toBeVisible();
 }
 
 export async function answer(page: Page, from: string) {

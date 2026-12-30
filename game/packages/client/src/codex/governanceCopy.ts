@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 | docs/MANUAL_PLAN.md §10.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
@@ -9,7 +10,7 @@ export const governanceCopy = {
     title: 'Governance',
     lead: 'Open one of your planets and find Governance. It shows the governors appointed against the seats required, and G, the factor on what the world produces.',
     seats: (medium: number, large: number) =>
-      `Small worlds have no seat and need no governor. A medium world needs ${medium}, a large one ${large}.`,
+      `Small worlds have no seat and need no governor, yet your landed ship still brings your voice there. A medium world needs ${medium}, a large one ${large}.`,
     short: (medium: string, large: string) =>
       `With a required seat empty, a medium world runs at ${medium} and a large one at ${large}.`,
     grade: (step: string) =>
@@ -60,7 +61,7 @@ export const governanceCopy = {
     title: 'Gouvernance',
     lead: 'Ouvrez une de vos planètes et repérez Gouvernance. Le panneau montre les gouverneurs nommés face aux sièges requis, et G, le facteur appliqué à ce que produit le monde.',
     seats: (medium: number, large: number) =>
-      `Les petits mondes n’ont aucun siège et se passent de gouverneur. Un monde moyen en exige ${medium}, un grand ${large}.`,
+      `Les petits mondes n’ont aucun siège et se passent de gouverneur ; votre vaisseau posé y apporte pourtant votre voix. Un monde moyen en exige ${medium}, un grand ${large}.`,
     short: (medium: string, large: string) =>
       `Tant qu’un siège requis reste vide, un monde moyen tourne à ${medium} et un grand à ${large}.`,
     grade: (step: string) =>

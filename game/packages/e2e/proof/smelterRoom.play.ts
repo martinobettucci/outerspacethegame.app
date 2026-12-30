@@ -1,9 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O5-45 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O5-45 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with smelterRoom.sql, at
  * normal speed and with the development dial enabled. The dial of the time
  * window uses up the last carbon. The captain orders the burning on screen.
  * Every title is filmed with its sound. */
+import { roomCut } from '../tests/roomCut';
 import { resourceName } from '@atg/shared';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { burnLabels } from '../../client/src/i18n/burnLabels';
@@ -121,7 +126,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(apply).toHaveAttribute('data-preview', 'false');
       };
       const clips = (reading: { sources: { clip: string }[] }) => reading.sources.map(s => s.clip).join(' ');
-      const machines = ['furnace', 'pour', 'cable', 'belt', 'fan', 'rolling', 'flare'];
+      const machines = ['furnace', 'pour', 'room/rail', 'belt', 'fan', 'rolling', 'room/steam', 'room/lance', 'room/drums', 'flare'];
       const FURNACE = say(/^Furnace/, /^Haut fourneau/), CONTROL = say(/^Control desk/, /^Pupitre/);
 
       // 1. Light steel at level one: the charge, the furnace, the line.
@@ -133,6 +138,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const front = await hear('04-furnace', 40_000);
       for (let i = 0; i < 3; i++) await move(right);
@@ -275,7 +281,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await goOut();
       const loud = [front, casting, out, again, second, large, lines].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['smelter', 'furnace', 'pour', 'cable', 'belt', 'fan', 'rolling', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      for (const clip of ['smelter', 'furnace', 'pour', 'room/rail', 'belt', 'fan', 'rolling', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
       expect(loud).not.toContain('flare');
 
       // 9. The captain burns a surplus in that smelter, from the window of the stock.
@@ -308,7 +314,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.waitForTimeout(60_000);
       const burning = await hear('27-burning', 20_000);
       expect(clips(burning)).toContain('flare');
-      for (const clip of ['furnace', 'pour', 'cable', 'fan', 'rolling']) expect(clips(burning), clip).not.toContain(clip);
+      expect(clips(burning)).toContain('room/drums');
+      for (const clip of ['furnace', 'pour', 'room/rail', 'fan', 'rolling']) expect(clips(burning), clip).not.toContain(clip);
       for (let i = 0; i < 3; i++) await move(right);
       await picture('28-still-lines');
       const words = burnLabels[lang];

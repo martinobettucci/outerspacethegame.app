@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @spec docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92, §14.156 | docs/SCHEMA.md §150 */
 /** @verifies docs/BACKLOG.md#O1-102 | docs/BACKLOG.md#O1-103 | docs/DESIGN_SYSTEM_APP.md §14.97, §14.160 | docs/MANUAL_PLAN.md §10.79, §10.137 */
 /** Each bridge starts at the login page on the same fresh exploreChain.sql sky.
@@ -279,7 +280,7 @@ async function visit(page: Page, owner: Page, point: Point, shot: Shot) {
   await shot(page, '14-hauler-under-way');
   const card = await inspectWorld(page);
   await press(button(card, fr ? 'Appeler' : 'Ping'));
-  await expect(page.locator('.galaxy-notice')).toContainText(fr ? 'Appel envoyé' : 'Hail sent');
+  await expect(card).toContainText(fr ? 'Un appel attend déjà sa réponse.' : 'A hail is already awaiting their reply.');
   await shot(page, '15-hail');
 
   const comms = fr ? 'Communications' : 'Comms';

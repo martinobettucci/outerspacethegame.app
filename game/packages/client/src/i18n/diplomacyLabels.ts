@@ -10,7 +10,6 @@ import { NEIGHBOUR_PC } from '@atg/shared';
 const en = {
     checkSignals:'Check signal connection',
     fetchingSignals:'Checking signals',
-    sentSignal:'Hail sent. Watch Signals for a reply.',
     signalCount:(h:number,i:number)=>h+' incoming hail'+(h===1?'':'s')+' · '+i+' charter invitation'+(i===1?'':'s'),
   openCount: 'open',
   waitingCount: 'waiting',
@@ -192,7 +191,6 @@ const en = {
   enterToSendShiftEnter: 'Enter to send · Shift + Enter for a new line',
   retired: 'retired',
   calling: 'Calling…',
-  hailSent: 'Hail sent',
   hailFaction: 'Hail faction',
   hailShip: 'Hail ship',
   refreshPort: 'Refresh port',
@@ -458,7 +456,6 @@ const en = {
 const fr: typeof en = {
     checkSignals:'Vérifiez la réception des signaux',
     fetchingSignals:'Vérification des signaux',
-    sentSignal:'Appel envoyé. Surveillez la réponse dans Signaux.',
     signalCount:(h,i)=>h+' appel'+(h>1?'s reçus':' reçu')+' · '+i+' invitation'+(i>1?'s':'')+' à signer une charte',
   openCount: 'ouverts',
   waitingCount: 'en attente',
@@ -643,7 +640,6 @@ const fr: typeof en = {
   enterToSendShiftEnter: 'Entrée pour envoyer · Maj + Entrée pour changer de ligne',
   retired: 'retiré',
   calling: 'Appel…',
-  hailSent: 'Appel envoyé',
   hailFaction: 'Appeler la faction',
   hailShip: 'Appeler le vaisseau',
   refreshPort: 'Actualiser le port',

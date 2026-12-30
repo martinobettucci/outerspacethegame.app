@@ -29,7 +29,6 @@ export const marketFr = {
   noticeGone: 'Cette annonce a quitté le marché.',
   announced: 'Annonce publiée.',
   noticeWithdrawn: 'Annonce retirée.',
-  noticeHailed: 'Appel envoyé. Une réponse ouvre la conversation.',
   trading: 'Échanges',
   auctions: 'Enchères',
   port: 'Port marchand',

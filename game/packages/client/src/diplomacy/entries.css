@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 .dip-card, .dip-hail {
@@ -76,6 +77,20 @@
 :is(.dip-card, .dip-hail) button:not(:disabled):hover { filter: brightness(1.25); }
 :is(.dip-card, .dip-hail) button:not(:disabled):active { box-shadow: var(--well); }
 :is(.dip-card, .dip-hail) :is(button, summary):focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+/* The sentence that stands where a hail key was. Empty, the line stays in the
+ * page for screen readers and takes no room. */
+.hail-line {
+  margin: 0;
+  max-width: 34ch;
+  color: #c0d2d8;
+  font: 600 13px/1.4 var(--font-body);
+  text-wrap: pretty;
+}
+.hail-line:empty { position: absolute; }
+.hail-line:focus-visible {
   outline: 2px solid #ffe691;
   outline-offset: 2px;
 }

@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 import * as T from 'three';
-import type { Gap } from './frame';
+import { trim, type Gap } from './frame';
 import { Kit } from './kit';
 import { hue, lamp } from './machines';
 import { vista } from './port';
@@ -40,6 +41,7 @@ export function yard(stage: Stage, root: T.Group, level: number) {
 export function openings(k: Kit, level: number, lit: boolean) {
   const gate = gateOf(level), { depth: D } = refineryRoom(level);
   k.part('gate frame', () => {
+    trim(k, gate, -D, 0x4d5558, 0.91);
     for (const s of [-1, 1]) {
       const x = gate.x + s * (gate.width / 2 + 0.14);
       k.box('machine', 0x4d5558, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);
@@ -51,8 +53,9 @@ export function openings(k: Kit, level: number, lit: boolean) {
   glassOf(level).forEach((g, i) => k.part('glass wall ' + (i + 1), () => glazing(k, g, -D + 0.12, lit)));
 }
 function glazing(k: Kit, { x, width: w, height: h }: Gap, z: number, lit: boolean) {
+  trim(k, { x, width: w, height: h }, z - 0.12, tone.iron);
   const n = Math.round(w / 1.65);
   for (let i = 0; i <= n; i++) k.box('paint', tone.iron, [x - w / 2 + 0.08 + (i * (w - 0.16)) / n, h / 2, z], [0.13, h - 0.01, 0.16]);
   for (const y of [0.1, 2.2, 4.4, 6.6, h - 0.07]) k.box('paint', tone.iron, [x, y, z], [w - 0.02, 0.12, 0.13]);
-  for (let i = 0; i < n; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xbfe5ef : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / n, h / 2, z - 0.02], [w / n - 0.02, h - 0.2, 0.02], { bevel: 0 });
+  for (let i = 0; i < n; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xbfe5ef : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / n, h / 2, z - 0.02], [w / n, h, 0.02], { bevel: 0 });
 }

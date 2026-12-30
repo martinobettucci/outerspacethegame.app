@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
@@ -5060,8 +5061,7 @@ control. `minePlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.mine.test.ts` the volumes: each level with the five looks, every
 recipe, the generic mine, stops and starts, each state. `mine.test.ts` the
 marks, the picture against the facts, the lamps and the sounds. `mineSky.test.ts`
-the sky, the ground and the rock behind every point of the widest screen, and no
-slit between two walls.
+the joints between the rock walls. The whole view follows §14.206.
 `codex/mineInside.test.ts` the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/mineRoom.play.ts` the visit on its own
 seeded world (`mineRoom.sql`).
@@ -5131,8 +5131,8 @@ room, its marks and its clock.
 control. `refineryPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.refinery.test.ts` the volumes: each level with the four crystals, the
 bench, stops and starts, each state. `refinery.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `refinerySky.test.ts` the sky and
-the ground of the widest screen. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
+against the facts, the lamps and the sounds. `refinerySky.test.ts` the jambs and
+lintels of each shut window up close. The whole view follows §14.206. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
 the budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
 `proof/refineryRoom.play.ts` the visit on its own seeded world
 (`refineryRoom.sql`).
@@ -5284,8 +5284,8 @@ lamps and the props of each state, `crystalTools.ts` the sight of an arm,
 control. `crystalPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.extractor.test.ts` the volumes of each level with the four crystals,
 `roomCheck.extractorStates.test.ts` those of stops, starts and each state. `extractor.test.ts` the marks, the picture against
-the facts, the lamps and the sounds. `extractorSky.test.ts` the picture behind
-every point of the widest screen. `codex/extractorInside.test.ts` the passage of
+the facts, the lamps and the sounds. `extractorSky.test.ts` the height of
+the spires. The whole view follows §14.206. `codex/extractorInside.test.ts` the passage of
 the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
 stay with the owner. `proof/extractorRoom.play.ts` the visit on its own seeded
 worlds (`extractorRoom.sql`).
@@ -5331,27 +5331,110 @@ always at the right end. The bench and the rack of cells are those of the
 refinery: the same trade and the same product have the same furniture
 (`refineryLines.ts`).
 
-**Under the floor.** `underside()` in `fuelcellShell.ts` closes the service void
-of the cut behind its pipes: no sky shows through it.
-
 **Files.** `interior/fuelcell.ts` the facts. In `scenes/three/sideview/`:
 `fuelcellPlan.ts` the places and the pure motions, `fuelcellLooks.ts` the plates,
 the crystals and the three articles, `fuelcellLines.ts` the machines that stand,
 `fuelcellMoves.ts` those that move, `fuelcellWorks.ts` the lamps and the props of
-each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` what is seen outside
-and under the floor, `fuelcell.ts` the room and its marks.
+each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` the yard and its openings, `fuelcell.ts` the room and its marks.
 
 **Checks.** `interior/fuelcell.test.tsx` the facts, the words and the way to each
 control. `fuelcellPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.fuelcell.test.ts` the volumes: each level with the four crystals, the
 bench, stops and starts, each state. `fuelcell.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the sky and the
-ground of the widest screen, also under the floor, and no daylight in the joints
-of a closed plant. `codex/fuelcellInside.test.ts` the passage of the manual.
+against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the joints
+of a closed plant. The whole view follows §14.206. `codex/fuelcellInside.test.ts` the passage of the manual.
 `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with the
 owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
 (`fuelcellRoom.sql`).
 See DESIGN_SYSTEM_APP §14.210 and MANUAL_PLAN §10.188.
+
+## 14.207 — Hails that await a reply (O1.119)
+
+<!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 -->
+
+`awaitedHails(db, sender)` (`services/awaitedHails.ts`) reads in one query the
+pending rows of `pings` of one sender. `sendHail` tests it, and three readings
+publish it:
+
+| Reading | Field |
+|---|---|
+| Combat board, ship contacts | `ShipContact.hailAwaits` |
+| Announcement page | `Announcement.hailAwaits` |
+| `/diplomacy/brief/:bodyId` | `PortBrief.hail`: `world` is `open`, `waiting` or `said` (the faction place says it); `faction` |
+
+A player mints one faction for life (`factions.owner_id` is unique) and never
+leaves it, so a pending hail of kind `faction` to that captain names that
+faction. No table, rule or refusal changes, and there is no migration. On the
+client, `diplomacy/HailPlace.tsx` holds what a place has just learned between a
+press and the next reading; a reading that follows the press then decides.
+
+## 14.198 — Prepared careers arrive (O6.95)
+
+<!-- @spec docs/BACKLOG.md#O6-95 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 -->
+
+**What a prepared career is.** `db/prepareCareer.ts` builds a played world
+through the services of the game, inside a window of past days that ends at the
+present. Production, births and demolitions follow the rules of a player. The
+absolute date of the window moves with the hour of the preparation, so the
+seasons, and therefore the harvests, differ from one run to the next: a career
+needs time to spare, never an exact day.
+
+**The shift plan** (`industryShifts`, `db/proofIndustry.ts`).
+
+- A mine on traces (no deposit) gives its flat rate with one hand, nothing with
+  none, and no more with a full team. Each running mine of traces takes one hand
+  before anything else; a stopped one takes none.
+- A long production calls the story back before every shift, so a mayor opens or
+  closes the homes while the goods come.
+- The last works of a career place their lines stopped (run 0 %): the reserve is
+  already bought, and a waterworks that runs while the other sites rise spends
+  its hydrogen and oxygen.
+
+**Room in the stores.** Above 70 % of the capacity the stores brake every line,
+and full depots take the hands the mines need. The civil career holds its heavy
+steel, cells and crystal together on twelve tiles: it keeps only the food, water
+and carbon that carry the town to the end. The carrier hires its crew before its
+heavy foundry, while the stores are light.
+
+**The town.** `keepTown` is the mayor of a long story: homes close above the high
+size and open again below the low one. A town left without homes only ages, and
+its foundry slows; the carrier and the home link keep 500 to 800 residents
+(`gateTown`). `gate founders`, `freight` and `lost` pay more than the home link
+from the same home and keep 720 to 1050; with the home link they harvest 65 t
+more meals. `gate lost` also keeps 18 days, not 12, for its last voyage
+(`gateVoyageDays`): the landing, the link and the collector at the old sun did
+not always fit in twelve. The radio history of `nox radio` is a carrier one; its last wait
+opens no home, for no carbon is left to pay it. A gate history stores, with the
+carbon of its second harvest, the carbon of the home opened for it
+(`gateCarbon`): the leftover of earlier stocks varies from one run to the next.
+The commerce career with its great rooms keeps 370 to 575 while its works are
+financed (`town` of its captain): its third levels take long, and a town past a
+thousand eats the meals before the opening.
+
+**A long list of goods.** The ground desk asks for much more than the other
+ground careers. It raises its ore mine to the third level before its foundry,
+and its foundry to the second once the uranium is mined (`raiseOreMine`,
+`raiseFoundry`). Its depots are crewed for the stores and the next 150 t only
+(`aheadT` of its story): crewing them for the whole list takes the hands of the
+ore mine. One extractor works each deposit and no plot is left for a fourth
+depot.
+
+**A short window.** The occupation doubles the silicon on traces of Rysh and
+raises its hydrogen well at once (`harvestRysh(story, true)`): the fields and
+the waterworks would otherwise wait for them, far below the works. It stops the
+two depots of Rysh at their second level: the third takes about forty days of ore
+and steel, and the reserve of the visit, some 400 T, sits far below the second.
+
+**The margin line.** At the end, the preparation prints one line per window:
+`{"stage":"margin","career":…,"windowDays":…,"readyDay":…,"fixedDays":…,"daysLeft":…,"margin":"… %"}`.
+`readyDay` is the day from which the story only waits (`host.arrived()`, or a
+written jump to the end of the window or past it). `fixedDays` are the written steps that
+still follow that wait. `daysLeft` is the time the story may slip before it
+stops; `margin` is that time over the window. A story that joins a career later
+is measured over its own window, from the day it joins; the line shows the
+tightest story. A margin under 10 % marks a story close to its window. A written
+date inside a story, before its last steps, counts as time used. A new holding
+loop calls `arrived` (`db/careerMargin.ts`).
 
 ## 14.203 — Inside the workshop (O1.59)
 
@@ -5414,9 +5497,40 @@ room, its marks and its clock.
 control. `workshopPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.workshop.test.ts` the volumes: each level with its jobs, its articles,
 stops and starts, each state. `workshop.test.ts` the marks, the picture against
-the facts, the lamps and the sounds. `workshopSky.test.ts` the sky, the ground
-and the edges of the openings on the widest screen. `codex/workshopInside.test.ts`
+the facts, the lamps and the sounds. `workshopSky.test.ts` the edges of
+the openings and the slab up close. The whole view follows §14.206. `codex/workshopInside.test.ts`
 the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/workshopRoom.play.ts` the visit on its
 own seeded worlds (`workshopRoom.sql`).
 See DESIGN_SYSTEM_APP §14.211 and MANUAL_PLAN §10.189.
+
+## 14.206 — Daylight at the cut (O1.59)
+
+`roomSky.test.ts` takes each builder in `rooms.ts` through the real room plan at
+each level. At minimum zoom it checks both ends of the slide at 1920×1080,
+1152×720 and 915×412, plus five canvas sizes from 915×330 to 2560×860.
+It projects the triangles of the shell at pixel centres.
+The sky and the yard can fill an opening, never the space under the floor.
+An empty pixel also fails, even a single one. A shut hall must stand on its
+own without the view outside. A house and a pit keep their open sides.
+The common frame owns its joints so that the next hall needs no extra screen
+behind the pipes. See DESIGN_SYSTEM_APP §14.115 and INTERIORS.md.
+
+`cutFrame` fits the backs of the service runs into the slabs and the rock.
+The concrete sides reach the cut and meet the rear sheet. The roof sheet sits
+on the walls. The mine has its own rock cut, with the bottom slab down to the
+first bed of rock. The surface landing covers the lip of the shaft when
+seen from below. No line of sight crosses the sky more than 20 cm below
+the surface in the cut. In `frame.ts`, `trim` joins the sides and head of a bay to
+its pane or shutter. The panes meet behind the bars. At the end of a yard
+`bankAtHorizon` brings the ground up to the sky. A wider sky keeps its original
+texture coordinates over the doors. Above the homes the picture reaches
+past the roof.
+
+The check uses the wall openings passed to `hall`. It counts the yard and
+sky separately from the solid shell, leaving out transparent panes, foreground
+props and moving copies. It checks the stopping point `walls` except for the
+port and warehouse, which fit their doors later and are checked without cargo.
+The played room visits use `tests/roomCut.ts` for the two pictures at minimum
+zoom. The browser test `interiors.spec.ts` also crosses the empty warehouse.
+The opening and drawing limits of §14.96 apply throughout.

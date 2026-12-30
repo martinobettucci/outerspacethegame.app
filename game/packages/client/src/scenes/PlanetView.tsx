@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -53,7 +54,6 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
-import { meetingWords } from '../i18n/meetings';
 import { formatDeadline } from '../i18n/devClock';
 import { scheduleCalendar, wallDeadline } from '../hooks/devClock';
 import { OrderAccount } from '../components/OrderAccount';
@@ -125,7 +125,6 @@ import {
   FlaskConical,
   Network,
   Clock3,
-  Landmark,
 } from 'lucide-react';
 import type { BuildingKey } from '@atg/shared';
 import { type JunkFieldView, type StargateView, api, type ApiError, type PlanetDetail, type ShipView } from '../api.js';
@@ -135,6 +134,7 @@ import {describeNotice,type SiteNotice} from './siteNotice';
 import { term, localeFor, levelMark } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import { GovernanceMask } from '../components/GovernanceMask';
+import { GovernanceStanding } from '../components/GovernanceStanding';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, GENERIC_MINE, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
@@ -1206,33 +1206,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           {/* Gouvernance (GB §11) : exigence par taille, G, installation
               PERMANENTE avec préview canon-obligatoire + confirmation typée. */}
           <section data-desk="government" tabIndex={-1} aria-label={t.planet.governanceTitle} className="hw-block">
-            <span className="hw-block__title">
-              <Landmark size={14} aria-hidden />
-              {t.planet.governanceTitle}
-              <HelpMark topic="governors" />
-              <span
-                data-testid="governance-g"
-                className="insp-reading"
-                data-tone={planet.governance.fullyGoverned ? 'good' : 'bad'}
-              >
-                {planet.governance.governors.length}/{planet.governance.required}{' '}
-                {t.planet.governanceSeats} · G ×{routeValue(planet.governance.g, lang)}
-              </span>
-            </span>
-            {planet.governance.meetingAway && (
-              <span className="insp-note" data-tone="warm">{meetingWords[lang].absence}</span>
-            )}
-            {planet.governance.personalShipParked && (
-              <span className="insp-note" data-tone="warm">
-                {planet.governance.governors.length < planet.governance.required
-                  ? t.planet.governanceShipActing : t.planet.governanceShipParked}
-              </span>
-            )}
-            {!planet.governance.fullyGoverned && (
-              <span className="insp-note" data-tone="bad">
-                {t.planet.governanceUnderstaffed(new Intl.NumberFormat(localeFor(lang), { style: 'percent' }).format(planet.governance.g))}
-              </span>
-            )}
+            <GovernanceStanding governance={planet.governance} />
             {planet.governance.governors.map((g) => (
               <span key={g.id} data-testid="governor" className="insp-governor">
                 <span aria-hidden="true"><CrewPortrait {...g} size={40} /></span>

@@ -57,7 +57,7 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
   };
 
   const review = page.getByRole('dialog', { name: 'Research delivery · Terraformer' });
-  const control = page.getByRole('region', { name: 'Terraformer control' });
+  const control = blockOf(page, 'climate');
   const tech = button(/Technology DNA/);
   const node = button(/^Terraformer, tier 4,/);
   const hand = page.getByRole('article', { name: /^terraformer · /i });
@@ -149,7 +149,9 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
     await shot('08-site');
   }
   await openBlock(page, 'climate');
-  await expect(button('Review cycle', control)).toBeVisible({ timeout: 35500 });
+  await expect(control).toBeVisible({ timeout: 35500 });
+  await openBlock(page, 'climate');
+  await expect(button('Review cycle', control)).toBeVisible();
   await expect(control).toContainText('20,400k → 26,400k');
   await shot('09-machine');
   // A work lasts 24 game hours divided by the service of the machine (DESIGN_GUIDE

@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O3-5 | docs/DESIGN_SYSTEM_APP.md §14.108 */
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 | docs/MANUAL_PLAN.md §10.192 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -8,13 +9,16 @@
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { useText } from '../i18n/language';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { sound } from '../audio/effects';
-import { Antenna, BadgeCheck, Flag, Globe2, KeyRound, Radio, ScrollText, Waypoints } from 'lucide-react';
-import type { HailKind, HailSummary, PortBrief } from '@atg/shared';
+import { Antenna, BadgeCheck, Flag, Globe2, KeyRound, Radar, Radio, ScrollText, Waypoints } from 'lucide-react';
+import type { HailKind, HailSummary, PortBrief, ShipContact } from '@atg/shared';
+import { api } from '../api.js';
 import { useAppState } from '../state.tsx';
 import { Banner } from './Pieces.js';
+import { HailPlace, useHail, type Hailing } from './HailPlace.js';
 import { explain, post, requestUpdate, useFeed } from './orders.js';
 import './entries.css';
 
@@ -48,44 +52,106 @@ export function HailIndicator() {
   );
 }
 
-function Hail({ kind, id }: { kind: HailKind; id: string }) {
+/** The key that opens a hail to a ship or a faction, or the sentence in its
+ * place while one awaits. Another refusal keeps the key and says why. */
+function Hail({ kind, id, state, after }: { kind: HailKind; id: string; state: Hailing; after?: () => void }) {
   const lang = usePanelLanguage();
   const legends = diplomacyLabels[lang];
-  const [feedback, setFeedback] = useState<{ ok: true } | { ok: false; error: unknown } | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | null>(null);
   const [busy, setBusy] = useState(false);
   async function send() {
     if (busy) return;
     setBusy(true);
-    setFeedback(null);
+    setFailure(null);
     try {
       await post({ kind: 'hail', target: kind, id });
-      setFeedback({ ok: true });
-      requestUpdate();
+      state.sent();
     } catch (error) {
-      setFeedback({ ok: false, error });
-    } finally {
-      setBusy(false);
+      if (!state.refused(error)) { setFailure({ error }); setBusy(false); return; }
     }
+    setBusy(false);
+    requestUpdate();
+    after?.();
   }
   return (
     <div className="dip-hail">
-      <button type="button" disabled={busy || feedback?.ok} onClick={() => void send()}>
-        <Radio size={16} aria-hidden />
-        {busy ? legends.calling : feedback?.ok ? legends.hailSent : kind === 'faction' ? legends.hailFaction : legends.hailShip}
-      </button>
-      {feedback && <span aria-live="polite" data-error={!feedback.ok || undefined}>{feedback.ok ? legends.sentSignal : explain(feedback.error, lang, true)}</span>}
+      <HailPlace state={state}>{key =>
+        <button ref={key} type="button" disabled={busy} onClick={() => void send()}>
+          <Radio size={16} aria-hidden />
+          {busy ? legends.calling : kind === 'faction' ? legends.hailFaction : legends.hailShip}
+        </button>}
+      </HailPlace>
+      {failure && !state.awaits && <span aria-live="polite" data-error>{explain(failure.error, lang, true)}</span>}
     </div>
   );
 }
 
-export function ShipHail({ shipId }: { shipId: string }) {
-  return <Hail key={shipId} id={shipId} kind="ship" />;
+function ContactHail({ ship, reload }: { ship: ShipContact; reload?: () => void }) {
+  const state = useHail(!!ship.hailAwaits, ship);
+  return <Hail id={ship.id} kind="ship" state={state} after={reload} />;
 }
 
-export function DiplomacyCard({ bodyId }: { bodyId: string }) {
+export function ShipHail({ ship, reload }: { ship: ShipContact; reload?: () => void }) {
+  return <ContactHail key={ship.id} ship={ship} reload={reload} />;
+}
+
+/** The charter names no captain: a refusal it cannot explain keeps the line
+ * until the card is opened again. The fold opens by itself over a hail that waits. */
+function CharterHail({ bodyId, brief }: { bodyId: string; brief: PortBrief }) {
+  const state = useHail(brief.hail.faction, brief, false);
+  const fold = useRef<HTMLDetailsElement>(null);
+  const legends = diplomacyLabels[usePanelLanguage()];
+  useLayoutEffect(() => {
+    if (brief.hail.faction && fold.current) fold.current.open = true;
+  }, [brief.hail.faction]);
+  return (
+    <details ref={fold}>
+      <summary><ScrollText size={14} aria-hidden /> {legends.publicCharter}</summary>
+      <p className="dip-charter-copy">{brief.charter || legends.theCharterHasNoWritten}</p>
+      {!brief.banner!.retiredUntil && <Hail id={bodyId} kind="faction" state={state} />}
+    </details>
+  );
+}
+
+/** The hail of a foreign world, under its card. */
+function PlanetHail({ bodyId, brief, failed }: {
+  bodyId: string; brief: PortBrief | undefined; failed: (error: unknown) => void;
+}) {
+  const t = useText();
+  const state = useHail(brief?.hail.world === 'waiting', brief);
+  // The faction's own founder: the sentence of the charter covers this world.
+  if (brief?.hail.world === 'said') return null;
+  async function send() {
+    try {
+      await api.ping(bodyId);
+      state.sent();
+    } catch (error) {
+      if (!state.refused(error)) return failed(error);
+    }
+    requestUpdate();
+  }
+  return (
+    <HailPlace state={state}>{key =>
+      <button ref={key} type="button" className="chart-key chart-key--hot" onClick={() => void send()}>
+        <Radar size={14} aria-hidden /> {t.galaxy.ping}
+      </button>}
+    </HailPlace>
+  );
+}
+
+export function DiplomacyCard({ bodyId, failed }: { bodyId: string; failed: (error: unknown) => void }) {
+  const { data, error, retry } = useFeed<PortBrief>('/diplomacy/brief/' + bodyId, 12_000);
+  return <>
+    <PortCard bodyId={bodyId} data={data} error={error} retry={retry} />
+    {(data || error) && <PlanetHail bodyId={bodyId} brief={data} failed={failed} />}
+  </>;
+}
+
+function PortCard({ bodyId, data, error, retry }: {
+  bodyId: string; data: PortBrief | undefined; error: string | undefined | null | false; retry: () => void;
+}) {
   const lang = usePanelLanguage();
   const legends = diplomacyLabels[lang], words = berthLabels[lang];
-  const { data, error, retry } = useFeed<PortBrief>('/diplomacy/brief/' + bodyId, 12_000);
   const { setView } = useAppState();
   if (error) return (
     <div className="dip-card">
@@ -127,14 +193,7 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
         </dl>
       )}
       {!free && <p>{legends.betterObservationRevealsPortRules}</p>}
-      {data.banner && (
-        <details>
-          <summary><ScrollText size={14} aria-hidden /> {legends.publicCharter}</summary>
-          <p className="dip-charter-copy">{data.charter || legends.theCharterHasNoWritten}</p>
-          {!data.banner.retiredUntil &&
-            <Hail key={data.banner.id} id={bodyId} kind="faction" />}
-        </details>
-      )}
+      {data.banner && <CharterHail key={data.banner.id} bodyId={bodyId} brief={data} />}
       <button type="button" onClick={() => setView({ kind: 'comms', tab: 'signals' })}>
         <Antenna size={15} aria-hidden /> {legends.openSignals}
       </button>

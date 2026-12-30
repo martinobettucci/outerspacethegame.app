@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198 */
 /** @spec docs/BACKLOG.md#O6-93 | docs/DAT.md §14.1 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
@@ -34,6 +35,10 @@ const greatRooms = {
   email: 'exchange-428@atg.local',
   facilities: careers.commerce.facilities.map((site): typeof site =>
     site[0] === 'spaceport' || site[0] === 'warehouse' ? [site[0], 3] : site),
+  // The third levels take twice the usual months. Without a mayor the town
+  // passes a thousand and eats its meals before the opening (O6.95, DAT
+  // §14.198): it keeps the sizes of the last wait.
+  town: { low: 370, high: 575 },
 };
 
 export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {

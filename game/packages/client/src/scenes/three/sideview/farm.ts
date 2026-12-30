@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
@@ -11,7 +12,7 @@ import {
 } from './farmPlan';
 import { sickle } from './farmTools';
 import { farmLamps, refitSite, siteProps } from './farmWorks';
-import { cutFrame, hall, highBay, markings, Plates } from './frame';
+import { bankAtHorizon, cutFrame, hall, highBay, markings, Plates, trim } from './frame';
 import { ladle, spout, wateringCan } from './homeTools';
 import { Kit, settle, type V3 } from './kit';
 import { hue, lamp, shadeless, sparks, tug } from './machines';
@@ -38,6 +39,7 @@ export const FIELDS = 125;
 function yard(stage: Stage, root: T.Group, x: number, length: number, depth: number) {
   const k = new Kit(), side = FIELDS, mid = length / 2;
   k.part('yard', () => {
+    bankAtHorizon(k, length, depth, side, 0x6a6a58);
     k.box('concrete', 0x6a6a58, [mid, -0.09, -depth - 37], [length + side * 2, 0.12, 74], { bevel: 0 });
     k.box('concrete', 0x7c7c74, [x, -0.02, -depth - 20], [6.4, 0.06, 40], { bevel: 0 });
     for (let i = 0; i < 9; i++) k.box('rock', i % 2 ? 0x4c6b34 : 0x7f7a38, [mid, 0.1, -depth - 9 - i * 6.2], [length + side * 2 - 8, 0.3, 3], { bevel: 0 });
@@ -53,6 +55,7 @@ function yard(stage: Stage, root: T.Group, x: number, length: number, depth: num
 function openings(k: Kit, level: number, lit: boolean) {
   const gate = gateOf(level), { depth: D } = farmRoom(level);
   k.part('gate frame', () => {
+    trim(k, gate, -D, 0x4d5d5c, 0.91);
     for (const s of [-1, 1]) {
       const x = gate.x + s * (gate.width / 2 + 0.14);
       k.box('machine', 0x4d5d5c, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);
@@ -62,10 +65,11 @@ function openings(k: Kit, level: number, lit: boolean) {
     if (!lit) k.ribs('steel', 0x59666a, [gate.x, gate.height / 2, -D + 0.9], gate.width, gate.height, 0.24, 0.075);
   });
   k.part('glazed wall', () => {
+    trim(k, GLAZED, -D, paintOf.enamel);
     const { x, width: w, height: h } = GLAZED, z = -D + 0.12;
     for (let i = 0; i <= 6; i++) k.box('paint', paintOf.enamel, [x - w / 2 + 0.08 + (i * (w - 0.16)) / 6, h / 2, z], [0.14, h - 0.01, 0.16]);
     for (const y of [0.1, 2.6, 5.2, h - 0.07]) k.box('paint', paintOf.enamel, [x, y, z], [w - 0.02, 0.14, 0.13]);
-    for (let i = 0; i < 6; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xbfe5ef : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / 6, h / 2, z - 0.02], [w / 6 - 0.14, h - 0.2, 0.02], { bevel: 0 });
+    for (let i = 0; i < 6; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xbfe5ef : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / 6, h / 2, z - 0.02], [w / 6, h, 0.02], { bevel: 0 });
   });
 }
 

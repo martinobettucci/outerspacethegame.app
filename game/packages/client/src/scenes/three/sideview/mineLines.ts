@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import type { ResourceId } from '@atg/shared';
 import * as T from 'three';
@@ -335,6 +336,10 @@ export function moving(m: Matter, root: T.Group, heard: Chorus, level: number, s
       p.set(at.x, S + at.y, ways.z + (chance(i, 2) - 0.5) * 0.3);
       return 1;
     });
+    if (gas && now > 0) heard.voice({
+      id: 'riser', clip: 'bottle', at: [solid ? 5.24 : SHAFT.x, 0.7 + (S - 0.2) / 2, solid ? -6.8 : SKIP.z],
+      power: 0.32 * Math.sqrt(now),
+    });
     gas?.set((i, p, q) => {
       q.identity();
       const u = (chance(i, 1) + clock * 0.16 * (0.8 + 0.4 * chance(i, 2))) % 1, a = chance(i, 3) * 6.28, r = solid ? 0.09 : 0.17;
@@ -377,8 +382,8 @@ export function cage(m: Matter, root: T.Group, heard: Chorus, level: number) {
       open[i] = dt > 0 ? open[i]! + T.MathUtils.clamp(goal - open[i]!, -dt / 1.1, dt / 1.1) : goal;
       const slide = T.MathUtils.smootherstep(open[i]!, 0, 1) * (half - 0.08);
       gates[i]!.forEach((d, k) => { d.position.x = x + (k ? 1 : -1) * (half / 2 + slide); });
-      heard.motor('gate-' + i, 'gate', [x, y + 1.2, front], heard.speed('gate-' + i, slide), 0.7, 0.25);
+      heard.motor('gate-' + i, 'room/cage', [x, y + 1.2, front], heard.speed('gate-' + i, slide), 0.7, 0.25);
     });
-    heard.motor('cage', 'platform', [x, high + 1.2, z], heard.speed('cage', high), 1.4, 0.3);
+    heard.motor('cage', 'cable', [x, high + 1.2, z], heard.speed('cage', high), 1.4, 0.3);
   };
 }

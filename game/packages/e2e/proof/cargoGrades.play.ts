@@ -40,6 +40,8 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   const tiles = page.getByRole('group', { name: 'Planet surface tiles' });
   const panel = page.getByRole('region', { name: 'Building settings' });
   const shop = blockOf(panel, 'gear');
+  // A paid order runs in the list of the works, not in the block that took it.
+  const works = page.getByLabel('Active works');
   const open = async (label: RegExp) => {
     const tile = button(label, tiles).first();
     // The projected tile buttons appear when the surface has finished loading.
@@ -52,16 +54,16 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
   await expect(button('Fabricate cargo netting enhanced', shop)).toBeDisabled();
   await button('Fabricate cargo netting', shop).click();
   await confirmSpend(page);
-  await expect(shop).toContainText('Fabricating');
+  await expect(works).toContainText(/cargo netting/i);
   await shot('01-warehouse');
   await key('Escape');
   await open(/Tile .*shipyard/i);
   await button('Fabricate cargo L1', shop).click();
   await confirmSpend(page);
-  await expect(shop).toContainText('Fabricating');
+  await expect(works).toContainText(/cargo L1/i);
   await button('Fabricate cargo L2', shop).click();
   await confirmSpend(page);
-  await expect(shop).toContainText('cargo L2');
+  await expect(works).toContainText(/cargo L2/i);
   await shot('02-shipyard');
   await key('Escape');
 

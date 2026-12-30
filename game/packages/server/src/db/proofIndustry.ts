@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198 */
 /** @spec docs/BACKLOG.md#O6-93 | docs/DAT.md §14.1 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -34,6 +35,7 @@ import { config } from '../config.js';
 import { enqueue, processDueEvents, type EventHandler, type EventKind } from '../sim/events.js';
 import { baseHandlers, censusRun, survivalLow } from '../sim/handlers.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
+import { openCareerWindow } from './careerMargin.js';
 import {
   demolishBuilding, levelUpBuilding, placeBuilding, planetDetail, retoolBuilding, setBuildingSettings,
   unlockNode, type PlanetDetail,
@@ -112,6 +114,10 @@ export interface IndustryHost extends RegisterResult {
   readonly nowMs: number;
   tick: (untilMs: number) => Promise<void>;
   detail: () => Promise<PlanetDetail>;
+  /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198
+   * Says that the story has what it needs and only waits from here, apart
+   * from `fixedMs` of written steps; `sinceMs` when it joined the clock late. */
+  arrived?: (fixedMs?: number, sinceMs?: number) => void;
 }
 
 async function ensureFreshLocalDatabase(pool: pg.Pool) {
@@ -160,7 +166,7 @@ export class MissingLine extends Error {
 /** Work backwards from the remaining delivered goods. Food consumes
  * water, so include its demand before scheduling hydrogen and oxygen.
  * Existing inputs count once, including at a continuous-flow boundary. */
-export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDays: number) {
+export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDays: number, aheadT = Infinity) {
   const needs = { ...goals };
   const lines = world.buildings.filter((b) => b.status === 'active' && b.recipe);
   for (const recipe of ['food_1', 'food_3', 'water', 'steel_l', 'steel_h', 'cells_from_temperate'] as const) {
@@ -201,20 +207,32 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
     return {
       site, runPct, workforce: 0,
       producing: !!run && !traces.has(site.id),
-      ideal: Math.round(.7 * site.workforceOptimal),
+      // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198. A mine on traces
+      // gives its flat rate with one hand, nothing with none, and no more with
+      // a full team (DG §§3.3, 3.4.1).
+      ideal: traces.has(site.id) ? +!!run : Math.round(.7 * site.workforceOptimal),
     };
   });
 
-  // Homes first, because births follow their staff, with the few hands that keep
-  // the depots large enough for the goods to come. Then the running lines, then
-  // the services and the trace mines, then the idle lines.
+  // One hand on every mine of traces that runs, before anyone else: a mine
+  // without it brings nothing. Then the homes, because births follow their
+  // staff, with the few hands that keep the depots large enough for the goods to
+  // come. Then the running lines, then the services, then the idle lines.
   // Round down before distributing residual seats. No assignment can
   // exceed the real number of employed-age residents.
   // A site under construction may already hold its crew.
   const elsewhere = world.buildings.reduce((n, b) => n + (b.status === 'active' ? 0 : b.workforce), 0);
   let free = Math.max(0, world.workforceAssignable - elsewhere - 1);
+  const shared = plan.filter((p) => !traces.has(p.site.id));
+  for (const p of plan.filter((p) => traces.has(p.site.id))) {
+    p.workforce = Math.min(free, p.ideal);
+    free -= p.workforce;
+  }
   const depots = plan.filter((p) => p.site.key === 'depot');
-  const coming = Object.entries(needs).reduce((n, [key, t]) => n + Math.max(0, t - amount(world, key)), 0);
+  // A story with a long list keeps its hands on the lines: it crews the depots
+  // for the stores and the next `aheadT` tonnes only (O6.95, DAT §14.198).
+  const coming = Math.min(aheadT,
+    Object.entries(needs).reduce((n, [key, t]) => n + Math.max(0, t - amount(world, key)), 0));
   const base = BASE_STORAGE_ALLOWANCE_T[world.size];
   const room = depots.reduce((n, p) => n + 200 * p.site.level, 0);
   const share = ((world.storageUsedT + coming) / STORAGE_EDGE_FRACTIONS[0] - base) / Math.max(1, room);
@@ -222,9 +240,9 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
   while (crew < 1 && serviceRate(crew, 1) < share) crew += .05;
   for (const p of depots) p.ideal = Math.ceil(p.ideal * Math.min(1, crew));
   const rank = (p: (typeof plan)[number]) => p.site.key === 'residential' || p.site.key === 'depot' ? 0
-    : p.producing ? 1 : traces.has(p.site.id) || isService(p.site.key) ? 2 : 3;
+    : p.producing ? 1 : isService(p.site.key) ? 2 : 3;
   for (const turn of [0, 1, 2, 3]) {
-    const jobs = plan.filter((p) => rank(p) === turn);
+    const jobs = shared.filter((p) => rank(p) === turn);
     const total = jobs.reduce((n, p) => n + p.ideal, 0);
     const fraction = Math.min(1, free / Math.max(1, total));
     for (const p of jobs) {
@@ -233,7 +251,7 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
     }
   }
   for (const fraction of [.8, .9, 1]) {
-    for (const p of plan.filter((p) => !p.producing)) {
+    for (const p of shared.filter((p) => !p.producing)) {
       const extras = Math.max(0, Math.min(free, Math.floor(fraction * p.site.workforceOptimal) - p.workforce));
       p.workforce += extras;
       free -= extras;
@@ -319,6 +337,9 @@ function supervisedEvents(): Partial<Record<EventKind, EventHandler>> {
 const HARVEST_T: Partial<Record<Profile, number>> = { combat: 260, gate: 260 };
 
 export class Settlement {
+  /** How far ahead the depots are crewed, in tonnes to come. */
+  aheadT = Infinity;
+
   constructor(
     readonly pool: pg.Pool, readonly host: IndustryHost, readonly career: Profile,
     readonly end: number, readonly logName: string = career,
@@ -375,7 +396,14 @@ export class Settlement {
   }
 
   /** Queue free tiles at the same instant, settle the longest build. */
-  async build(...facilities: Facility[]) {
+  build(...facilities: Facility[]) {
+    return this.raise(facilities, 'running');
+  }
+
+  /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198
+   * A line can be placed stopped: it then draws nothing on the stores while
+   * the other works rise. */
+  private async raise(facilities: Facility[], lines: 'running' | 'stopped') {
     const world = await this.world;
     const known = new Set(world.tech.unlocked);
     const free = Array.from({ length: world.tiles }, (_v, i) => i)
@@ -388,7 +416,10 @@ export class Settlement {
       }
       const tile = free.shift();
       if (tile === undefined) throw new Error(`No free tile to build ${key}.`);
-      await placeBuilding(this.pool, playerId, bodyId, key, tile, { ...this.opts, recipe });
+      const { buildingId } = await placeBuilding(this.pool, playerId, bodyId, key, tile, { ...this.opts, recipe });
+      if (recipe && lines === 'stopped') {
+        await setBuildingSettings(this.pool, playerId, bodyId, buildingId, { runPct: 0 }, nowMs);
+      }
     }
     await this.finished();
     await this.settleLine();
@@ -396,6 +427,22 @@ export class Settlement {
       const keys = facilities.filter(([, target]) => (target ?? 1) >= grade).map(([key]) => key);
       if (keys.length) await this.upgrade((s) => keys.includes(s.key) && s.level === grade - 1);
     }
+  }
+
+  /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198
+   * The long bills of the works are mostly ore. The third level of the ore
+   * mine is stocked first, then built. */
+  async raiseOreMine() {
+    await this.produce(BUILDINGS.mine.levelUpCost[1]);
+    await this.upgrade((b) => b.recipe === 'extract:ore' && b.level === 2);
+  }
+
+  /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198
+   * A foundry gives twice the steel at its second level. The ore and uranium of
+   * the works are stocked first. */
+  async raiseFoundry() {
+    await this.produce(BUILDINGS.smelter.levelUpCost[0]!);
+    await this.upgrade((b) => b.key === 'smelter' && b.level === 1);
   }
 
   async upgrade(match: (site: Site) => boolean) {
@@ -418,7 +465,7 @@ export class Settlement {
   }
 
   async run(world: PlanetDetail, goals: ResourceBundle, maxDays: number) {
-    const { days, plan } = industryShifts(world, goals, maxDays);
+    const { days, plan } = industryShifts(world, goals, maxDays, this.aheadT);
     for (const { site, workforce, runPct } of plan) {
       if (workforce === site.workforce && runPct === site.runPct) continue;
       await setBuildingSettings(this.pool, this.host.playerId, this.host.bodyId, site.id,
@@ -428,10 +475,13 @@ export class Settlement {
   }
 
   /** Research as soon as both the stock and prerequisite chain allow.
-   * This frees depot space before accumulating the next construction bill. */
-  async produce(reserve: ResourceBundle, research: TechNodeKey[] = []) {
+   * This frees depot space before accumulating the next construction bill.
+   * A long production leaves time for the town to change: `everyShift` lets the
+   * story look after it before each shift (O6.95, DAT §14.198). */
+  async produce(reserve: ResourceBundle, research: TechNodeKey[] = [], everyShift?: () => Promise<void>) {
     const outstanding = new Set(research);
     for (let shift = 0; shift < 100; shift++) {
+      await everyShift?.();
       let world = await this.world;
       for (const key of outstanding) {
         const card = TECH_NODES[key];
@@ -534,7 +584,7 @@ export class Settlement {
     );
   }
 
-  async finance(extra: ResourceBundle = {}) {
+  async finance(extra: ResourceBundle = {}, everyShift?: () => Promise<void>, foundry = false) {
     const {reserve}=careers[this.career], facilities=this.facilities;
     const budget = { ...reserve };
     add(budget, extra);
@@ -555,6 +605,8 @@ export class Settlement {
       // Two trace crews can work in parallel on a world with no uranium
       // deposit. Save the heavy steel bill for the retooled smelter.
       await this.build(['mine', 1, 'extract:uranium'], ['mine', 1, 'extract:uranium']);
+      // A long plan asks for much steel: the foundry is raised first (O6.95).
+      if (foundry) await this.raiseFoundry();
       await this.produce({
         ...budget, steel_h: 0, uranium: 240, ore: 410,
         fuel_cells: (budget.fuel_cells ?? 0) + 100,
@@ -566,13 +618,15 @@ export class Settlement {
       if (completesAt) await this.pass(completesAt.getTime() - this.host.nowMs);
       await this.produce(budget, ['military_district']);
     } else {
-      await this.produce(budget, learn);
+      await this.produce(budget, learn, everyShift);
     }
     await this.mark('research paid and construction funded');
   }
 
   async present() {
     const {reserve}=careers[this.career], facilities=this.facilities;
+    // The last works and the opening take the final eight days.
+    this.host.arrived?.(gameDays(8));
     // Hold until the common opening date. Settle the ordinary population,
     // employment and survival events throughout this period. Extra housing
     // can stop, then restart if the workforce is ageing out.
@@ -602,7 +656,8 @@ export class Settlement {
       if (this.career === 'commerce' && site.recipe === 'extract:carbon') return false;
       return this.career === 'diplomacy' || site.key !== 'smelter';
     });
-    await this.build(...facilities);
+    // The reserve is already bought: the lines of the last works stay stopped.
+    await this.raise(facilities, 'stopped');
     const prepared = await this.world;
     await this.run(prepared, {}, 1);
     await this.pass(this.end - this.host.nowMs);
@@ -618,6 +673,22 @@ export class Settlement {
     }
     await this.mark('open to players');
   }
+}
+
+/** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198
+ * The mayor of a long story: the homes close above the high size of the town
+ * and open again below the low one, so births go on without outgrowing the
+ * stores. */
+export function keepTown(
+  story: Pick<Settlement, 'world' | 'close' | 'build'>, town: () => { low: number; high: number },
+) {
+  return async () => {
+    const { low, high } = town();
+    const world = await story.world;
+    const housed = world.buildings.some((b) => b.key === 'residential');
+    if (housed && world.population > high) await story.close((b) => b.key === 'residential');
+    if (!housed && world.population < low) await story.build(['residential']);
+  };
 }
 
 /** One ordinary historical registration, shared by the measured opening
@@ -645,9 +716,11 @@ export async function beginLocalCareer(
   await enqueue(pool, 'census_run', new Date(registeredAtMs));
   const bodyId = identity.spawn.starterPlanetId;
   let clock = registeredAtMs;
+  const window = openCareerWindow(career.displayName, registeredAtMs, endingMs, dayMs);
   const host: IndustryHost = {
     ...identity, bodyId, registeredAtMs,
     get nowMs() { return clock; },
+    arrived: (fixedMs, sinceMs) => window.arrived(fixedMs, sinceMs),
     async tick(untilMs) {
       if (!Number.isFinite(untilMs) || untilMs < clock || untilMs > Date.now()) {
         throw new Error('A development career can only move forward through elapsed time.');
@@ -656,6 +729,7 @@ export async function beginLocalCareer(
       // already-pending event. Keep chronological order during catch-up.
       const result = await processDueEvents(pool, supervisedEvents(), { nowMs: untilMs, batchSize: 48 });
       if (result.failed) throw new Error(`Unsettled events in ${career.displayName} history.`);
+      window.reach(untilMs);
       clock = untilMs;
     },
     detail: () => planetDetail(pool, identity.playerId, bodyId, clock),
@@ -698,7 +772,10 @@ export async function seedIndustry(
   history: 'fresh' | 'returning-local' = 'fresh',
   demoInput?: string,
   /** Another captain on the same plan, other studies or higher levels before the opening. */
-  captain: Pick<Career, 'email' | 'displayName' | 'politics' | 'studies'> & Partial<Pick<Career, 'facilities'>> = careers[profile],
+  // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198. `town`: a mayor keeps
+  // this size while a long plan is financed.
+  captain: Pick<Career, 'email' | 'displayName' | 'politics' | 'studies'> & Partial<Pick<Career, 'facilities'>>
+    & { town?: { low: number; high: number } } = careers[profile],
 ): Promise<IndustryHost> {
   endingMs = Math.trunc(endingMs);
   const host = await beginLocalCareer(pool, captain, endingMs, 345, history, demoInput);
@@ -706,7 +783,7 @@ export async function seedIndustry(
   try {
     await story.mark('registered');
     await story.start();
-    await story.finance();
+    await story.finance({}, captain.town && keepTown(story, () => captain.town!));
     await story.present();
   } catch (reason) {
     await story.mark('career stopped');

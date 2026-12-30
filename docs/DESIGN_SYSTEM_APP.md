@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -2021,6 +2022,7 @@ The inside of a building is a room cut open and seen from the side. This is the 
 
 - **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
+- **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
 - **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
 - **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays and articles their count over their capacity, control desks an icon. A place repeated along the room keeps one sign, on the copy nearest to the middle of the picture. An article and a vehicle have no permanent sign: aiming at one shows its name, and amber corners around every place that it fills.
@@ -2088,7 +2090,7 @@ The times are those of the built client on the machine of DAT §14.96, median of
 7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`. A place to live has no stop (§14.187): name its people with `Role`, give each one a seat, a bed or a way of their own (`Shift.apart`), and let `byDay` follow the sky.
 8. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
 9. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
-10. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
+10. Check its empty shell in `roomSky.test.ts` (DAT §14.206). Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
 
 A picture comes from `recipes` in `matter.ts`, with the size of its tile. The register of the painted pictures is ASSET_PIPELINE §10.15. A picture that a part must tint is light grey. The sky follows the climate of the world and the name of the building: half of them look out on the day, half on the evening, always the same ones. The four painted faces of each people lie on the modelled head: the picture gives the skin, the shape gives the light.
 
@@ -2441,7 +2443,7 @@ A building that a world holds once says « one per planet » beside its price, b
 
 As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.
 
-The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
+The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced; when the world holds the order back, that figure stands under After Apply, and « If unblocked » is what follows once supplied (§14.216).
 
 On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero stays in the order, with no staffed example beside it (§14.174).
 
@@ -3179,7 +3181,8 @@ filter, reset, change page, refresh and reach the market guide.
 
 Each row pairs the picture with the full name and grade, request or offer,
 amount, author, faction and one real countdown. No chart action or
-location. The author sees Withdraw, other readers see Hail. Use one market
+location. The author sees Withdraw, other readers see Hail, or the sentence of
+§14.214 while a hail to the author awaits. Use one market
 dialog for review, correction, signature and refusal. Keep a previous
 reading on a failed refresh, mark it and offer a retry. Distinguish an
 empty board from an empty filtered page. Remove expired entries without
@@ -3876,7 +3879,7 @@ kept for a warning. The plan press gives its duration to the tenth of an hour.
 
 **Once only.** A figure on a closed line leaves it when the block opens. The head,
 a line and a neighbour block never give the same fact. The forecast has one column
-as long as nothing would change. A duration reads once when game time and real
+as long as nothing would change and nothing outside holds the order (§14.216). A duration reads once when game time and real
 time are equal.
 The private places of a store have their own line only when they differ from the
 free places that the count already gives (rooms open to visitors, places promised).
@@ -4624,12 +4627,21 @@ The rule is that of DESIGN_GUIDE §4.4: one class a game day, at most 5 % of the
 
 <!-- @spec docs/BACKLOG.md#O1-119 | docs/MANUAL_PLAN.md §10.192 -->
 
-While a hail to a captain awaits their reply, every place that offers a hail to that captain (ship, faction, planet, announcement) shows « A hail is already awaiting their reply. » where the button was. The player never presses to read a refusal. The button comes back when the hail is answered or dismissed.
+While a hail to a captain awaits their reply, every place that offers a hail to that captain (ship, faction, planet, announcement and its review) shows « A hail is already awaiting their reply. » where the button was. The player never presses to read a refusal. The button comes back when the hail is answered or dismissed.
 
-- Right after a press, the same text replaces the button: no greyed « Hail sent » key beside a second sentence.
-- The reading that feeds each place says whether a hail awaits. Where the screen does not name the captain, it says so only for the object that was hailed: the text must not reveal that two unnamed objects have the same owner.
-- If the state changes between the reading and the press, the server still refuses and the text takes the place of the button.
-- The text is announced once to a screen reader, and the focus stays on it when it replaces the pressed button.
+- Right after a press, the same text replaces the button: no greyed « Hail sent » key, no second line, no notice.
+- Each reading says whether a hail awaits. What the screen names decides it. Where the screen does not name the captain, it says so only for the object that was hailed: the text never reveals that two unnamed objects have the same owner.
+
+| Place | What the screen names | The text stands when |
+|---|---|---|
+| Ship contact | the captain | a hail to that captain awaits |
+| Announcement, its row and its review | the author | a hail to the author awaits |
+| Planet key of the chart | the owner | a hail to that owner awaits |
+| Faction, in its charter | a banner, no captain | a hail of that faction awaits |
+
+- On a world of the founder, a hail of the faction concerns both places of the same panel. The sentence stands once, in the charter, which opens by itself, and the planet key leaves without a second sentence.
+- If the state changes between the reading and the press, the server still refuses and the text takes the place of the button. On the faction, whose captain no reading names, it stays until the panel is opened again.
+- The text takes the focus when it replaces a button that was pressed or had the focus, so a screen reader reads it once. Otherwise it is announced politely, once. Nothing is announced on arrival.
 
 ### 14.215 A small world needs no governor (O1.120)
 
@@ -4643,14 +4655,15 @@ On a small world the Governance block shows one sentence, « A small world needs
 
 The forecast of a production setting (§14.140) never disappears and never freezes. When the order shown would be held by the world and not by its own setting (an input that runs short, a store that is full or nearly so), the real output is the same for many settings. The table then says what the order itself is worth.
 
-- **Now**: what the building makes and uses today, held back as it is.
-- **At this setting**: what the crew and the pace shown make and use once supplied, with room in the store. It follows both sliders over their whole range, and stands even before a change.
-- **After Apply** stands between the two only when it differs from Now. The « Change » column leaves: three figures on a line are enough.
-- The need of the missing good reads on its own line (« Sulfur, used: 1.81 now, 2.52 at this setting »). No sentence repeats it. The reason is said once, by the head of the panel or by « Held back: », as in §14.196.
-- An order that nothing outside holds keeps the table of §14.140. No crew, a pause, a dry seam and works keep their own reading.
+- **Now**: what the building makes and uses today, held back as it is. On a farm, its lines give these figures just above (§14.190): the table has no Now column.
+- **If unblocked**: what the crew and the pace shown make and use once supplied, with room in the store. It follows both sliders over their whole range, and stands even before a change.
+- **After Apply** stands before If unblocked only when it differs from Now. The « Change » column leaves: three figures on a line are enough.
+- The need of the missing good reads on its own line (« Sulfur, used »: 2.52 at this setting, beside the 1.81 of today, in the table or on the line of the farm). No sentence repeats it. The reason is said once, by the head of the panel or by « Held back: », as in §14.196.
+- An order that nothing outside holds keeps the table of §14.140; a farm has no Now column there either.
+- No crew reads zero, and a dry seam makes nothing, supplied or not. A pause and works keep their sentence and « Would give », which is what the crew makes once supplied.
 - Every crew and every pace can be applied. The engine slows or stops the building by itself and starts it again when the good arrives.
 
-The rule is the one of the server, run on the same world with the missing good and the room supplied for this building only. It applies to every industry, the farm and its lines included.
+The rule is the one of the server, run on the same world with the missing good and the room supplied for this building only (`suppliedRates`, `shared/src/shiftRule.ts`): the hands, the mix of the teams and the spare parts of the Forged stay those of the whole world, so nothing is taken from another building or from the residents. It applies to every industry, the farm and its lines included.
 
 ### 14.217 Where a good comes from (O1.121)
 
