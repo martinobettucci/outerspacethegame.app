@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -15,6 +16,7 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { ARTIFICIAL_LAND, GENERIC_MINE, landPlots, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
 import { flightTools } from '../../../i18n/flightTools';
+import { yardMachines } from '../../../i18n/yardTools';
 import { tradeMachines } from '../../../i18n/tradeTools';
 import { tradeMechanisms } from '../../../tradeSites';
 import { unattended } from '../architecture/tradeCrew';
@@ -29,6 +31,7 @@ import { quayPlots } from '../quay';
 import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
 import type { ColonyCraft } from '../../colonyCraft';
+import type { YardReading } from '../architecture/yardOrders';
 import type { FlightReading } from '../architecture/flightService';
 import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
 import { plantRecipe, siteActivity } from '../siteActivity';
@@ -47,7 +50,6 @@ export const mechanismLabels = {
   coolingIntake: ['Air intake', 'Prise d’air'],
   groundHandler: [flightTools.en.terminal, flightTools.fr.terminal],
   sweepArray: [flightTools.en.receiver, flightTools.fr.receiver],
-  defenseTrack: ['Defence turret', 'Tourelle de défense'],
   supplySilo: [serviceTools.en.bulk, serviceTools.fr.bulk],
   homeStation: [serviceTools.en.homes, serviceTools.fr.homes],
   itemStation: [serviceTools.en.store, serviceTools.fr.store],
@@ -55,8 +57,7 @@ export const mechanismLabels = {
   sunRack: ['Solar collectors', 'Capteurs solaires'],
   ...powerMachines,
   ...tradeMachines,
-  yardTrolley: ['Gantry crane', 'Pont roulant'],
-  trainingRing: ['Flight trainer', 'Simulateur de vol'],
+  ...yardMachines,
   civicLift: ['Passenger lift', 'Ascenseur'],
   probeDispatch: [flightTools.en.bench, flightTools.fr.bench],
   aimTable: [flightTools.en.bearing, flightTools.fr.bearing],
@@ -75,23 +76,23 @@ export const mechanisms = {
   waterworks: 'waterStation',
   refinery: 'crystalStills',
   depot: 'supplySilo',
-  shipyard: 'yardTrolley',
+  shipyard: 'keelLine',
+  stargate_yard: 'arcLine',
+  military_district: 'provingLine',
+  weapon_foundry: 'gaugeLine',
   diplomatic_district: 'microwaveField',
   mine: 'pitHoist',
   crystal_extractor: 'gemBench',
   warehouse: 'itemStation',
   probe_pad: 'probeDispatch',
   terraformer: 'coolingIntake',
-  military_district: 'trainingRing',
   workshop: 'repairBay',
   fuelcell_plant: 'coreHall',
-  weapon_foundry: 'defenseTrack',
   faction_hq: 'microwaveField',
   casino: 'civicLift',
   telescope: 'sweepArray',
   solar_field: 'sunTracker',
   wind_turbine: 'windRotor',
-  stargate_yard: 'yardTrolley',
   artificial_planet_yard: 'sunRack',
   artificial_land: 'landStation',
 } as const satisfies Record<BuildingKey, Mechanism>;
@@ -114,6 +115,7 @@ export interface SiteReading {
   power?: PowerSiteSummary;
   load: number;
   flight?: FlightReading;
+  yard?: YardReading;
   craft?: ColonyCraft;
   works?: number;
   /** Why a workshop holds nothing. */
@@ -154,6 +156,7 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     plot: plotOf(world, b.tileIndex),
     drives,
     flight: activity.flight,
+    yard: activity.yard,
     craft: b.key === 'spaceport' ? craft ?? undefined : undefined,
     climate: world.climate,
     orbital: !!world.civil?.artificial,

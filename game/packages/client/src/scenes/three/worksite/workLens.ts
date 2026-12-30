@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -25,10 +26,11 @@ export class WorkLens {
     private top: number,
     key?: BuildingKey,
   ) {
-    // At the back of the plot the radar and the highest aerial project
-    // above their measured roof as they turn or rise. Leave that sweep
-    // in the establishing view. The open machine keeps its own scale.
-    if (key === 'spaceport' || key === 'obs_station') this.roof += .1;
+    // Leave room above the rear of the plot for the radar, aerial,
+    // travelling crane and exhaust stack in the establishing view.
+    // The open machine keeps its own scale.
+    if (key === 'spaceport' || key === 'obs_station' || key === 'shipyard' || key === 'weapon_foundry')
+      this.roof += .1;
     this.select(this.angle);
   }
   get machineHeight() {

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
@@ -14453,3 +14454,57 @@ and the workspace builds.
 The paired boards use the actual geometry outside the game. The two
 service speeds, the six visits from login, the review of the pictures
 and stereo recordings in play and timing on a phone remain open.
+
+## 2026-12-30 — The two yards, weapon foundry and military district (O1.91, O1.94)
+
+**Decision.** Show only work assigned to the host. The server assigns
+hull repairs to a workshop and gear changes to the ship. The shipyard
+changes its tooling. The foundry accepts the two weapon upgrades and
+the salvo router. District grades depend on the unit and the district.
+Active gate yards contribute their levels to the common allowance.
+The work register identifies the host of the local share. ANIMATION
+§30, DAT §14.210, DESIGN_SYSTEM_APP §14.221 and MANUAL_PLAN §10.199
+give the contract for the open floors, drives, key and guide.
+
+**Implementation.** Four distinct floors retain the lower stages and
+add their own tools. The slip takes nine hulls and three engine settings.
+The saddle carries only the local gate section. The gauge takes the two
+weapon grades or a routing board. The test bed takes six unit designs in
+fifteen combinations of design and grade. The three benches take 24
+equipment designs. The key names the workpiece and the article on
+separate faces in both languages. The two drives keep separate times.
+The medium rolls and high reader retain their own last positions when
+a different size takes the slip. Only existing recordings play.
+
+**Checks and corrections.** The first register run found the four keys
+missing in both languages. It now finds 26 of 32. The 96 machine stages
+include 84 distinct stages, two shared stages and ten still to make.
+The comparison covers 199 pairs with 184 on the 27 fully staged sites.
+The checks lower a tool into a guard on each pad, shorten a stroke, lift
+and bury a product and detach a fitting. They exposed a loose hoop on
+the stabiliser and an unsupported armour plate. Continuous swept bounds
+cover both seats. The marks on the gate rollers return after 120 seconds.
+The combined volumes of all main orders and all bench orders are
+separate on both pads. Releasing a medium or a large hull left a jump
+at its idle tool. A change of size now preserves the pose and the sound
+follows the same head.
+
+The cost check opens 1,373 fittings one at a time. It covers the mixed
+map and forty copies of each building. A simpler wheel rim brings the
+largest transfer down to 3,319,680 bytes in 240 ranges. The mixed map
+drops from 465,320 to 393,200 colour triangles and from 363 to 230
+colour calls. Local processor time at the 95th percentile rises from
+0.032 to 0.734 ms. MOVEMENTS gives the method and all opening costs.
+
+The complete client suite passes 15,074 tests in 716 files, including
+323 in the ten new suites. The 113 configuration checks cover the
+languages and screen sizes scheduled for the six visits, plot order,
+level limits on the starter world, production times, costs and supplies.
+All four packages pass type checking. The workspace builds and the
+inspection loads four separate machine modules.
+
+The nine boards use the actual solids with lighting outside the game.
+The integration checks at ×1 and ×3600 and the six visits at ×120
+have not run.
+Inspect the in-game pictures and stereo and time the render on a phone.
+Six keys and five sets of higher stages remain in O1.94.

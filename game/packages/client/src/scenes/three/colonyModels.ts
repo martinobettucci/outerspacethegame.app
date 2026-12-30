@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -19,6 +20,7 @@ import { build as buildWaterworks } from './architecture/waterworks';
 import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
 import { build as buildFarm } from './architecture/farm';
+import { isYard, type YardFit } from './architecture/yardOrders';
 import { isFlight } from './architecture/flightService';
 import { hasDrive } from './architecture/buildingDrive';
 import { packPlot } from './jointSkin';
@@ -150,7 +152,8 @@ function shelter(a: Atelier, climate: string, water = false) {
 }
 
 /** Lays the plan of a building on a kit, its moving part on another. */
-function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier, crops?: readonly Crop[]) {
+function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier, crops?: readonly Crop[], fit?: YardFit) {
+  if (isYard(key)) return architecture[key](level, a, recipe, fit);
   if (key === 'waterworks') return buildWaterworks(level, a, recipe);
   if (key === 'mine' && recipe === GENERIC_MINE.recipe) return buildSeparator(a, rotor);
   if (key === 'mine') {
@@ -182,7 +185,7 @@ const plans = new Map<string, Plan>();
 /** The sorted pieces of a design. They do not depend on the climate. */
 export function surveyed(key: BuildingKey, level: number, recipe?: string | null, crops?: readonly Crop[]) {
   if (key === 'farm') crops ??= cropsOf({ key, recipe: recipe ?? null });
-  const id = [key, level, key === 'mine' || key === 'waterworks' || key === 'lab' || isFactory(key) ? recipe : cropPlan(crops)].join('/');
+  const id = [key, level, key === 'mine' || key === 'waterworks' || key === 'lab' || isFactory(key) || key === 'shipyard' ? recipe : cropPlan(crops)].join('/');
   let plan = plans.get(id);
   if (!plan) {
     const kit = new Survey(16, 3.55);
@@ -199,7 +202,7 @@ export function surveyed(key: BuildingKey, level: number, recipe?: string | null
   return plan;
 }
 function buildWorks(key: BuildingKey, level: number, climate: string, status: string, recipe: string | null | undefined, look: WorksLook, crops?: readonly Crop[]) {
-  const stage = look.stage as Exclude<WorksStage, 'finished'>, a = new Atelier(16, 3.55, climate);
+  const stage = look.stage as Exclude<WorksStage, 'finished'>, a = new Atelier(16, 3.55, climate, undefined, isYard(key));
   const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
@@ -226,12 +229,13 @@ export function buildStructure(
   look?: WorksLook,
   /** The foods of a farm. */
   crops?: readonly Crop[],
+  fit?: YardFit,
 ) {
   if (key === 'farm') crops ??= cropsOf({ key, recipe: recipe ?? null });
   const stage = look?.stage ?? (status === 'constructing' || status === 'demolishing' ? 'semi' : 'finished');
   if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage }, crops);
   const panels = key === 'residential' ? 'habitat-ceramic' : key === 'warehouse' ? 'freight-steel' : undefined;
-  const a = new Atelier(16, 3.55, climate, panels, isFlight(key)),
+  const a = new Atelier(16, 3.55, climate, panels, isFlight(key) || isYard(key)),
     rotor = new Atelier(16, 3.55, climate);
   const accent =
     status === 'demolishing'
@@ -245,9 +249,7 @@ export function buildStructure(
             : p.blue;
   if (hasDrive(key)) a.mark('foundation', () => pad(a, accent, level, ownDeck(key), ownDeck(key) && key !== 'waterworks'));
   else pad(a, accent, level);
-  const line = layPlan(key, level, recipe, a, rotor, crops);
-  const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
-  const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
+  const line = layPlan(key, level, recipe, a, rotor, crops, fit);
   if (hasDrive(key)) a.mark('climate', () => shelter(a, climate, ownDeck(key)));
   else shelter(a, climate);
   const model = a.finish(key + '-L' + level);
@@ -260,14 +262,12 @@ export function buildStructure(
   }
   // The frame already casts the shadow of each recessed window. Keep
   // the glass reflective without making the whole aperture opaque.
-  if (isFlight(key)) for (const batch of model.children)
+  if (isFlight(key) || isYard(key)) for (const batch of model.children)
     if (batch.userData.skin === 'glass') batch.castShadow = false;
   const mobile = rotor.finish('pivot', recipe === GENERIC_MINE.recipe || isFlight(key));
   if (mobile.children.length) {
-    for (const part of mobile.children) part.position.y -= pivot[1];
-    mobile.position.set(...pivot);
-    mobile.userData.angularSpeed = status === 'active' ? speed : 0;
-    mobile.userData.axis = key === 'stargate_yard' ? 'z' : 'y';
+    mobile.userData.angularSpeed = status === 'active' ? (key === 'telescope' ? 0.17 : 0.26) : 0;
+    mobile.userData.axis = 'y';
     model.add(mobile);
   }
   if (line) {

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -1777,3 +1778,14 @@ In the inspection chapter use the names from the Parts list. Tell the player how
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 
 On the building models page, list the same names as the Parts key by stage, including the three pairs of medicine fittings. Give the common desk and floor once. Explain how the medicine line changes its pack with the recipe, why study samples help with local costs, why the clinic can work with an empty medicine store, when the market can offer reserves and sealed bids and how the commerce district changes a daily limit. Give the meaning of the three positions of a market light. Separate equipment from evidence of a sale or a patient. Read the study discount, the auction threshold and the daily limit bonus from the shared rules. Keep the names and sentences in the language files.
+
+## 10.199 — Follow an assembly order (O1.91, O1.94)
+
+Name the parts of the four floors from the same words as the key.
+Teach the separate choice of a mounted piece and its support.
+Explain the bare seat, the engine setting and where to take a hull
+for repairs or a change of gear. Trace an assigned gate share, the
+two weapon grades and the router, and the distinction between the
+grade of a unit and the level of its district. Explain why a second
+bench can work alone and what stays still when the crew leaves.
+Read any quantities from the shared catalogue.

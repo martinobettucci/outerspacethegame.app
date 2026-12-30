@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -8,6 +9,7 @@
 import { Mesh, type Object3D, type Raycaster } from 'three';
 import { isFood } from '@atg/shared';
 import { flightPart } from '../../../i18n/flightTools';
+import { yardPart } from '../../../i18n/yardTools';
 import { tradePart } from '../../../i18n/tradeTools';
 import { factoryPart } from '../../../i18n/factoryTools';
 import { generatorPart } from '../../../i18n/generatorTools';
@@ -36,6 +38,7 @@ export function machinePartAt(root: Object3D, ray: Raycaster): MachinePart | und
   // A line of matter carries the name of its machine and its own number.
   const line = id?.replace(/-\d+$/, '');
   if (line && (factoryPart(line) || flightPart(line))) return line;
+  if (id && yardPart(id)) return next === 'part' ? 'yardWork' : next === 'article' ? 'benchWork' : id;
   if (id && (tradePart(id) || servicePart(id) || generatorPart(id))) return id;
   if (id === 'crop') return food;
   if (id === 'bins' && next?.startsWith('stream')) return 'outlet';

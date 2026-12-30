@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -13,6 +14,7 @@ import type { Group } from 'three';
 import type { SkyPicture } from '@atg/shared';
 import type { Crop } from '../crops';
 import type { DriveFrame } from '../architecture/buildingDrive';
+import type { YardFit } from '../architecture/yardOrders';
 import type { Mechanism } from './site';
 
 export interface Actuator {
@@ -22,7 +24,7 @@ export interface Actuator {
   serve?(crops: readonly Crop[]): void;
   dispose(): void;
 }
-type Factory = (seed: number, crops?: readonly Crop[], level?: number, climate?: string, recipe?: string | null) => Actuator;
+type Factory = (seed: number, crops?: readonly Crop[], level?: number, climate?: string, recipe?: string | null, fit?: YardFit) => Actuator;
 
 // Ship only the chosen mechanism to the inspection monitor.
 export const equipment: Record<Mechanism, () => Promise<Factory>> = {
@@ -37,7 +39,6 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   coolingIntake: async () => (await import('../machinery/coolingIntake')).createCoolingIntake,
   groundHandler: async () => (await import('../machinery/terminalSection')).createTerminal,
   sweepArray: async () => (await import('../machinery/receiverSection')).createReceiver,
-  defenseTrack: async () => (await import('../machinery/defenseTrack')).createDefenseTrack,
   waterStation: async () => (await import('../machinery/waterStation')).createWaterStation,
   supplySilo: async () => (await import('../machinery/vaultSection')).createDepot,
   homeStation: async () => (await import('../machinery/roomSection')).createHomes,
@@ -50,8 +51,10 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   careBay: async () => (await import('../machinery/careBay')).createCareBay,
   priceHall: async () => (await import('../machinery/priceHall')).createPriceHall,
   limitOffice: async () => (await import('../machinery/limitOffice')).createLimitOffice,
-  yardTrolley: async () => (await import('../machinery/yardTrolley')).createYardTrolley,
-  trainingRing: async () => (await import('../machinery/trainingRing')).createTrainingRing,
+  keelLine: async () => (await import('../machinery/keelLine')).createKeelLine,
+  arcLine: async () => (await import('../machinery/arcLine')).createArcLine,
+  gaugeLine: async () => (await import('../machinery/gaugeLine')).createGaugeLine,
+  provingLine: async () => (await import('../machinery/provingLine')).createProvingLine,
   civicLift: async () => (await import('../machinery/civicLift')).createCivicLift,
   probeDispatch: async () => (await import('../machinery/probeSection')).createProbeBench,
   ionWell: async () => (await import('../machinery/extractionStation')).createWell,

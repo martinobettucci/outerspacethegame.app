@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -35,7 +36,7 @@ import { build as factionHq } from './factionHq';
 import { build as casino } from './casino';
 import { build as telescope } from './telescope';
 import { build as commerceDistrict } from './commerceDistrict';
-import { build as stargateYard, buildRotor as stargateYardRotor } from './stargateYard';
+import { build as stargateYard } from './stargateYard';
 import {
   build as artificialPlanetYard,
   buildRotor as artificialPlanetYardRotor,
@@ -78,6 +79,5 @@ export const architecture = {
   artificial_land: artificialLand,
 } satisfies Record<BuildingKey, Plan>;
 export const drives: Partial<Record<BuildingKey, Plan>> = {
-  stargate_yard: stargateYardRotor,
   artificial_planet_yard: artificialPlanetYardRotor,
 };
