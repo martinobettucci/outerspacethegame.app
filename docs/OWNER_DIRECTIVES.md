@@ -586,3 +586,16 @@ people, mostly adults; they bring a few days of water, food and oxygen; paid in
 any goods at the fair value, dearer than keeping people alive; built after the
 water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
 for it.
+
+### 10 h 30 — A service with too many people
+
+Verbatim: « also the spaceport if over recommended workforce is assigned, it
+says all action becomes none but the text says assigning more have no effect.
+The rule is, over employing a service have no effect, it only serves as a
+manouver to avoid unemployment, it should not gives advantages to a service
+structure when over employed. on a production site this slash (the courbe) but
+is a service is only adds nothing. »
+
+Rule confirmed: above the recommended crew, a service keeps exactly the figures
+it has at the recommended crew, no gain and no loss. The extra people count as
+employed. A production site keeps its curve and loses output.
