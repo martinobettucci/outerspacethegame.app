@@ -27,8 +27,6 @@ prochain ordre.** Les missions en cours finissent et sont intégrées, puis tout
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | livrée le 30/12 à 12:24, fusionnée sur la version d’ensemble, essais de service réussis aux deux vitesses, visites en file |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/supply-alarm-u/MISSION.md` | `supply-alarm` (O2.59, l’alarme d’un vivre voit la fin de ce qui le fabrique ; textes DAT §14.216, DESIGN_SYSTEM_APP §14.227, MANUAL_PLAN §10.205) ; 100 min prévues, 3 Go | livrée le 30/12 à 13:01, en cours de fusion et d’essais |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -384,6 +382,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `telescope-room` (O1.59) | Opus 5.6 | forfait Claude | 74 min | 0 $ | acceptée |
 | 30/12 | `obs-room` (O1.59) | Opus 5.6 | forfait Claude | 88 min | 0 $ | acceptée ; noms accordés avec le télescope à la fusion |
 | 30/12 | `forged-work` (O2.60) | Astra 6.3 high | forfait Codex | 61 min | 0 $ | retouchée ; bras libres inventés par un arrondi corrigés, une touche du parcours reprise |
+| 30/12 | `civic-parts` (O1.91, O1.94) | Astra 6.3 persistant | forfait Codex | 157 min | 0 $ | acceptée ; une vérification de parcours corrigée, visite au téléphone réussie |
+| 30/12 | `supply-alarm` (O2.59) | Astra 6.3 persistant | forfait Codex | 161 min | 0 $ | acceptée ; un arrondi du parcours corrigé, essais en base réussis aux deux vitesses |
 
 ## Preuves du coordinateur
 
