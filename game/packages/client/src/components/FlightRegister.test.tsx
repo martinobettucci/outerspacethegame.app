@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 import { readFileSync } from 'node:fs';
@@ -11,7 +13,7 @@ import { MachineTools } from './WaterTools';
 
 const remaining = [
   'artificial_land', 'artificial_planet_yard', 'casino', 'diplomatic_district', 'faction_hq',
-  'military_district', 'shipyard', 'stargate_yard', 'terraformer', 'weapon_foundry',
+  'terraformer',
 ];
 
 // Count the actual key, even for a plant without a selected recipe. A new
@@ -26,7 +28,7 @@ it.each(['en', 'fr'] as const)('counts the Parts keys and names every workshop s
     }).sort();
     expect(absent, 'L' + level).toEqual(remaining);
     const total = ALL_BUILDING_KEYS.length;
-    expect(total - absent.length).toBe(22);
+    expect(total - absent.length).toBe(26);
     expect(register).toContain('**Parts key.** ' + (total - absent.length) + ' of ' + total + ' buildings have it. ' + absent.length + ' lack it.');
     const table = register.split('| Building | Recipes')[1]!.split('\n\n')[0]!.split('\n').slice(2);
     expect(table).toHaveLength(total);

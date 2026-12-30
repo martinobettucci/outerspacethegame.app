@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
@@ -23,7 +24,7 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, five factories, homes, stores, laboratory, research center, clinic, market, commerce district and four flight services await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, five factories, homes, stores, laboratory, research center, clinic, market, commerce district, four flight services and four assembly floors await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 32 types, three levels, 96 variants
 
@@ -37,7 +38,9 @@ Inside the homes the plant room serves the kitchen by lift, stair and risers. Th
 
 The laboratory changes both the mineral inlet and the pack at the dosing head, with a sample lift and then a filtered outlet. The research center opens a carousel, then its drawers and high scanner. The clinic opens the scanning bay, recovery bed and exhaust. The market adds a desk for each slot, the reserves and bid box at level two and a fee dial at level three. The commerce district checks daily limits on a register, a second register and a totaliser.
 
-**Parts key.** 22 of 32 buildings have it. 10 lack it. Artificial land has all its stages. The other nine need distinct upper stages. Four of them share two machines in pairs. `FlightRegister.test.tsx` compares this table to the rendered key at every level in both languages.
+The shipyard fits the engine tool and holds the ordered hull between the keel gauge and the upper bridge. The gate yard presents a curved sector. The foundry gauges weapon fittings and reads the salvo router. The military district tests the ordered unit at its own grade. Equipment has a separate bench in both yards and the district. Empty supports remain visible.
+
+**Parts key.** 26 of 32 buildings have it. 6 lack it. Artificial land has all its stages. The other five need distinct upper stages. The diplomatic district and faction HQ share the radio link. `FlightRegister.test.tsx` compares this table to the rendered key at every level in both languages.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 | Parts |
 |---|---|---|---|---|---|---|---|---|
@@ -59,22 +62,22 @@ The laboratory changes both the mineral inlet and the pack at the dosing head, w
 | lab | field medicine, clinical medicine, advanced medicine | own | Dosing line, sample lift, hood and outlet guard | — | own | own | own | fitted |
 | clinic | — | own | Care bay, recovery bed and high filter | — | own | own | own | fitted |
 | OBS station | — | own | Aiming table, baseline, upper relay | — | own | own | own | fitted |
-| shipyard | — | own | Gantry crane | stargate yard | shared | to do | to do | missing |
-| military district | — | own | Flight trainer | — | own | to do | to do | missing |
-| weapon foundry | — | own | Defence turret | — | own | to do | to do | missing |
+| shipyard | cold, hot or gas tooling | own | Keel supports, forming rolls and high bridge | — | own | own | own | fitted |
+| military district | — | own | Assembly pit, sight checker and clearance frame | — | own | own | own | fitted |
+| weapon foundry | — | own | Weapon gauge, alignment light and extractor fan | — | own | own | own | fitted |
 | research center | — | own | Sample reader, archive drawers and three-way scanner | — | own | own | own | fitted |
 | diplomatic district | — | own | Radio link | faction HQ | shared | to do | to do | missing |
 | casino | — | own | Passenger lift | — | own | to do | to do | missing |
 | commerce district | — | own | Daily limits office with readers, drums and totaliser | — | own | own | own | fitted |
 | faction HQ | — | own | Radio link | diplomatic district | shared | to do | to do | missing |
-| stargate yard | — | own | Gantry crane | shipyard | shared | to do | to do | missing |
+| stargate yard | — | own | Curved saddle, feed tower and rim sight | — | own | own | own | fitted |
 | terraformer | — | own | Air intake | — | own | to do | to do | missing |
 | artificial planet yard | — | own | Solar collectors | — | own | to do | to do | missing |
 | solar field | — | own | Inverter hall | — | own | own | own | fitted |
 | wind turbine | — | own | Nacelle drive | — | own | own | own | fitted |
 | artificial land | — | own | Pump gallery | — | own | own | own | missing |
 
-**Map and machine check (O1.94, O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 193 pairs over all 32 buildings, including recipes, levels and ordered combinations of foods. The twenty-three buildings with all their stages account for 166 pairs (water 6, mine 37, farm 27, solar 3, wind 3, smelter 6, refinery 12, crystal extractor 12, fuel cell plant 12, workshop 3, homes 3, depot 3, warehouse 3, spaceport 3, probe pad 3, telescope 3, OBS station 3, lab 9, research center 3, clinic 3, market 3, commerce district 3, artificial land 3). The other nine account for 27 pairs. No machine copies a plot. For the five factories, four flight services and five stations of medicine, study, care and trade the comparison also refuses two levels with the same shape and two buildings with the same machine. The picture rating remains **own** until the played review.
+**Map and machine check (O1.94, O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 199 pairs over all 32 buildings, including recipes, levels and ordered combinations of foods. The twenty-seven buildings with all their stages account for 184 pairs (water 6, mine 37, farm 27, solar 3, wind 3, smelter 6, refinery 12, crystal extractor 12, fuel cell plant 12, workshop 3, homes 3, depot 3, warehouse 3, spaceport 3, probe pad 3, telescope 3, OBS station 3, lab 9, research center 3, clinic 3, market 3, commerce district 3, shipyard 9, stargate yard 3, weapon foundry 3, military district 3, artificial land 3). The other five account for 15 pairs. No machine copies a plot. For the five factories, four flight services, five stations of medicine, study, care and trade and the four assembly floors the comparison also refuses two levels with the same shape and two buildings with the same machine. The picture rating remains **own** until the played review.
 
 ## Hulls: nine, with their slots
 
@@ -192,7 +195,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 96 | 74 | 4 | 18 |
+| Machines of the buildings | 96 | 84 | 2 | 10 |
 | Accessories | 90 | 9 | 81 | 0 |
 
 ## The upper decks of a Crusader (O1.70)

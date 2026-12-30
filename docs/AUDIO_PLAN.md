@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
@@ -1327,3 +1328,38 @@ The five site loops keep their place. In each view `tradeVoices.ts` puts existin
 | Commerce district | `wheel` at the globe, `sampler` under the train and `cable` at the lift. The courier stays on deck. | Both readers use `sampler`. Each counting drum and the totaliser use `wheel`. |
 
 There is no dedicated recording of a paddle in liquid, a specimen index and optics, an examination arch, a bed lift, a suspended balance, a small bid cover, a globe or aerial bearing, the office train or a register drive. These uses of the library require listening in both views. No new recording is part of this set.
+
+## 19. Hulls, gate sectors, weapons and ground units (O1.91, O1.94)
+
+Keep one existing ambience loop per staffed site. The faster of the
+two live drives sets the level of that loop. A detail source reads
+the speed of its own drive. The two drives can stop separately. The
+plot and the open machine share one clock for each. Hear the selected
+view once. Use the existing loops below at their actual bearings
+in [MOVEMENTS](MOVEMENTS.md#assembly-floors).
+
+| Site | On the plot | On the open floor |
+|---|---|---|
+| Shipyard | `slide` on the portal and each trolley, `rolling` at each medium feed and `sampler` on the large gauge. | `sampler` at the keel gauge and high reader. `rolling` at both forming rolls. |
+| Gate yard | `wheel` at the former, `sampler` on the crown feed, `wheel` at the rim tracker. | `wheel` on the bending wheel and sight, `slide` on the setting head and `cable` on the lift. |
+| Weapon foundry | `sampler` on the caliper, one `vent` per pair of leaves, `wheel` on the optical station and `fan` at the extractor. | `sampler` on the reader, `wheel` on the alignment light and `fan` at the exhaust. |
+| Military district | `sampler` on the inspection head, `wheel` at the sight and radar, `slide` on the high gauge and `fan` at each cooler. | `sampler` on the side probe, `wheel` on the sight checker and `slide` on the clearance frame. |
+
+Use `wheel` for the equipment spindle in each yard and the district,
+only on a bench order. A slide is quiet when reversing. On the gate
+the four following rollers share the sound of the driven rim. On
+the foundry each upper leaf shares the lower leaf's linkage. The
+operator stays at the controls. The lamps, steel, crystals and
+clamped workpiece have no moving contact. No shot, launch, gate
+transit or arrival plays. The bed and the tools go quiet together
+when the last local drive loses its order, supplies or crew. A hold
+alone keeps the real load audible. The supply deadlines apply even
+between two pictures. Repairs and fire have their own sources.
+
+There is no dedicated recording for the heavy portal wheels, trolley
+ropes, keel reader, forming die, gate rim and its idlers, alignment
+optics, high clearance yoke or small bench spindle. Listen to the
+borrowed bearings on approach, open and with a crew sent away.
+`audio/yardVoices.test.ts` checks positions, gain selection, fitting
+and silence within the voice budget. The six `yardMoves` visits
+record the samples that reach the listener for review.

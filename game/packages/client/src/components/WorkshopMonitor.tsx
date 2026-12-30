@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -41,6 +42,7 @@ import { siteName } from '../i18n/genericMine';
 import { powerLabels, powerNumber } from '../i18n/powerLabels';
 import { formatPeople } from '../i18n/displayUnits';
 import { MotionHold } from '../access/MotionHold';
+import { gameNow, scheduleCalendar } from '../hooks/devClock';
 import { useGameClock } from '../hooks/useGameClock';
 import { worksLabels } from '../i18n/worksLabels';
 import { useReducedMotion } from '../access/useReducedMotion';
@@ -69,6 +71,8 @@ import { factoryTools } from '../i18n/factoryTools';
 import { crewWords } from '../i18n/construction';
 import { routeValue } from '../i18n/issuedNames';
 import type { MachinePart } from '../i18n/productionTools';
+import { isYard, yardAt } from '../scenes/three/architecture/yardOrders';
+import { yardReason } from '../i18n/yardTools';
 import { MachineTools } from './WaterTools';
 interface Feed {
   listener?: ListeningDesk;
@@ -97,6 +101,7 @@ function status({ lang, site, reason }: Feed, now: number, duty: number) {
   if (stop) return powerLabels[lang].reasons[stop];
   if (duty > 0 && site.flight?.waiting)
     return flightTools[lang].waiting[site.flight.grade === 1 ? 'optics' : 'fuel'][site.flight.waiting];
+  if (site.yard && site.staffed) return yardReason(lang, yardAt(site.yard, now));
   if (duty > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
   if (site.flight?.stop) return flightTools[lang].stops[site.flight.stop];
@@ -159,19 +164,28 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
   const feed = useRef({ site, angle, still, reduced, listener, selectPart });
   feed.current = { site, angle, still, reduced, listener, selectPart };
   useEffect(() => selectPart(undefined), [signature, angle]);
+  useEffect(() => {
+    if ((part === 'yardWork' && !site.yard?.fit.part) || (part === 'benchWork' && !site.yard?.fit.article))
+      selectPart(undefined);
+  }, [part, site.yard]);
   const online = connection === 'on',
     fallback = connection === 'off';
   const fr = lang === 'fr';
   const word = (en: string, frText: string) => (fr ? frText : en);
   const label = siteName(lang, b);
   const detail = mechanismLabels[mechanismFor(b)][fr ? 1 : 0];
-  const now = useGameClock();
+  const time = useGameClock(), now = site.yard ? gameNow() : time;
+  const yard = site.yard && yardAt(site.yard, now);
+  const [, wake] = useState(0);
+  // A checkpoint can fall between countdown ticks, including on a still.
+  const due = yard?.next;
+  useEffect(() => due === undefined ? undefined : scheduleCalendar(due, () => wake(n => n + 1)), [due]);
   const current = angle !== 'machine' ? label : equipped(site, now) ? detail : worksLabels[lang].stores;
   // A staffed store can wait a long time for the next real movement.
-  const duty = site.works ?? (isStore(b.key) ? site.drives?.get(b.id)?.activity ?? 0 : site.load);
+  const duty = site.works ?? (yard ? yard.load : isStore(b.key) ? site.drives?.get(b.id)?.activity ?? 0 : site.load);
   const state = status(props, now, duty);
-  const flight = isFlight(b.key);
-  const headcount = !flight || b.workforce > 0 || b.works?.workers != null || b.condition?.repairOre || site.power;
+  const interlocked = isFlight(b.key) || isYard(b.key);
+  const headcount = !interlocked || b.workforce > 0 || b.works?.workers != null || b.condition?.repairOre || site.power;
   // A photograph shows a building that stands. A bare site has none.
   const works = progressOf(site, now), bare = works.stage !== 'finished' && !works.goal;
   const paused = still || reduced;
@@ -275,7 +289,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
             </h2>
           </div>
           <div className="work-duty" data-on={duty > 0}>
-            <strong aria-live={flight || isTradeSite(b.key) ? 'polite' : undefined} aria-atomic={flight || undefined}>
+            <strong aria-live={interlocked || isTradeSite(b.key) ? 'polite' : undefined} aria-atomic={interlocked || undefined}>
               <i />
               {state}
             </strong>
@@ -357,10 +371,10 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
                 {paused ? word('Still', 'Fixe') : word('Live', 'Direct')}
               </div>
               {angle === 'machine' && equipped(site, now) && (
-                <MachineTools key={signature} lang={lang} building={b}
+                <MachineTools key={signature} lang={lang} building={b} fit={site.yard?.fit}
                   selected={part} choose={selectPart} />
               )}
-              {(!flight || angle === 'machine') && (
+              {(!interlocked || angle === 'machine') && (
                 <div className="work-index" aria-live="polite">{current}</div>
               )}
             </>

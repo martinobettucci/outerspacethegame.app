@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -28,6 +29,7 @@ import { DUST, dustBurst } from '../works/dust';
 import { siteMachinery } from '../works/machinery';
 import { siteStores } from '../works/stores';
 import { OVERHEAD, type Machines } from '../works/stages';
+import { yardAt } from '../architecture/yardOrders';
 import { plantRecipe } from '../siteActivity';
 import { cropsOf } from '../crops';
 import { dressCondition } from '../dressCondition';
@@ -212,10 +214,11 @@ export async function inspectWorksite(
     try {
       if (motor) {
         motor.still = frame.still;
-        motor.sample(now * .001, frame.site.load, frame.reduced, frame.site.building, frame.site.flight);
+        motor.sample(now * .001, frame.site.load, frame.reduced, frame.site.building, frame.site.flight,
+          frame.site.yard && yardAt(frame.site.yard, gameNow()));
       }
       render(now);
-      ear?.place(frame.site, camera, Date.now(), motor);
+      ear?.place(frame.site, camera, frame.site.yard ? gameNow() : Date.now(), motor);
       if (first) {
         first = false;
         ready();
@@ -229,7 +232,8 @@ export async function inspectWorksite(
     // which follows the device clock, whichever comes first.
     alarm?.();
     const calm = frame.reduced && !frame.still;
-    const due = calm ? progressOf(frame.site, gameNow()).turnsAt : null;
+    const stop = frozen && frame.site.yard ? yardAt(frame.site.yard, gameNow()).next : undefined;
+    const due = stop ?? (calm ? progressOf(frame.site, gameNow()).turnsAt : null);
     const stage = due === null ? undefined : scheduleCalendar(due, invalidate, 20);
     const sky = outside && calm ? setTimeout(invalidate, CALM_MS - (Date.now() % CALM_MS) + 20) : undefined;
     alarm = () => { stage?.(); clearTimeout(sky); };
@@ -270,7 +274,7 @@ export async function inspectWorksite(
       const idle = now.key === ARTIFICIAL_LAND && now.status === 'active' ? reading.load ? 'active' : 'unpowered'
         : now.status === 'active' && !motor && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
       const next = buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
-        stage === 'finished' ? undefined : { stage, goal, live: true, suspended: now.works?.state === 'suspended' }, cropsOf(now));
+        stage === 'finished' ? undefined : { stage, goal, live: true, suspended: now.works?.state === 'suspended' }, cropsOf(now), reading.yard?.fit);
       const machines: Machines | undefined = next.userData.machines;
       const tall = new T.Box3().setFromObject(next, true).max.y;
       next.position.set(houseX, 0.061, 0);
@@ -333,7 +337,8 @@ export async function inspectWorksite(
       }
     };
     let cover = 0, elapsed = 0;
-    actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b));
+    let seat = JSON.stringify(site.yard?.fit);
+    actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b), site.yard?.fit);
     berth = dockMachine(actor);
     // Size the generator in its service position. The first steering
     // step belongs to both pads, after the surfaces are ready.
@@ -348,7 +353,7 @@ export async function inspectWorksite(
     if (sea) scene.add(sea.sea);
     if (platform) scene.add(platform.root);
     const yard = serviceYard(climate);
-    const drive = machineDrive(actor, yard);
+    let drive = machineDrive(actor, yard);
     const yardLights = motor || generator ? siteLamps(yard, true) : undefined;
     scene.add(yard, berth);
     picture = new Picture(
@@ -463,6 +468,20 @@ export async function inspectWorksite(
         if (next.still !== frame.still || next.reduced !== frame.reduced) previous = undefined;
         if (next.site.craft !== frame.site.craft) dock?.read(next.site);
         frame = next;
+        // A delivery replaces the stock in both views without moving
+        // the camera, reopening the key or starting a construction effect.
+        const fit = next.site.yard?.fit;
+        if (seat !== JSON.stringify(fit)) {
+          seat = JSON.stringify(fit);
+          berth?.removeFromParent();
+          actor?.dispose();
+          actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b), fit);
+          berth = dockMachine(actor);
+          drive = machineDrive(actor, yard);
+          scene.add(berth);
+          library?.finish(berth);
+          raise(gameNow());
+        }
         if (motor) motor.still = frame.still;
         invalidate();
       },

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
@@ -12,6 +14,8 @@ import { colonyCraft } from '../colonyCraft';
 import { isFlight } from './architecture/flightService';
 import type { PlanetDetail, ShipView } from '../../api';
 import { sections, sectionKeys } from './frontCases';
+import { isYard } from './architecture/yardOrders';
+import { loaded } from './yardCases';
 import { mechanismFor } from './worksite/site';
 import { sectionReading } from './sectionReading';
 
@@ -50,6 +54,9 @@ it.each([1, 3600])('reads both real lamp circuits, service and brake at ×%i', a
         // Only an order gives a workshop something to do.
         machining: b.key === 'workshop' ? [{ status: 'running', hostId: b.id, kind: 'ship' }] : [],
       } as PlanetDetail;
+      if (isYard(b.key)) world.orders = loaded(b).map(job => ({
+        ...job, asOf: new Date(world.serverNowMs).toISOString(),
+      }));
       if (isFlight(b.key)) Object.assign(world, {
         probes: { built: 0, capacity: 15, maxLevel: 3, materialDiscount: 0 },
         stock: { ore: { amount: 120 }, silicon: { amount: 130 } },

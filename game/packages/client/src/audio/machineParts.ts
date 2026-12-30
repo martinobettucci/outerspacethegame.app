@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -25,6 +27,8 @@ import { rounds, walk } from '../scenes/three/architecture/waterShift';
 import { isFlight } from '../scenes/three/architecture/flightService';
 import { flightVoices } from './flightVoices';
 import { isTradeSite } from '../tradeSites';
+import { isYard } from '../scenes/three/architecture/yardOrders';
+import { yardVoices } from './yardVoices';
 import { tradeVoices } from './tradeVoices';
 import { factoryVoices } from './factoryVoices';
 import type { Contact } from './machineContacts';
@@ -77,7 +81,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
   const { level } = b;
   const pose = processPose(frame), { time } = pose, t = time % 16;
   function loop(clip: PartSound, at: Place, motion: number, share: number,
-    name: string = clip, shaft = frame, pitch = 1, steady = false) {
+    name: string = clip, shaft: Pick<DriveFrame, 'activity'> = frame, pitch = 1, steady = false) {
     if (!(motion > 1e-5 && shaft.activity > 0)) return;
     const motor = shaft.activity, rate = pitch * (.74 + .26 * motion * motor);
     sources.push({ ...camera.project(...at), selected, clip, id: b.id + '.' + name,
@@ -86,7 +90,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
   // A part that turns or blows for as long as its line runs. The others
   // move in strokes, and share the voices that these leave.
   function run(clip: PartSound, at: Place, motion: number, share: number,
-    name: string = clip, shaft = frame, pitch = 1) {
+    name: string = clip, shaft: Pick<DriveFrame, 'activity'> = frame, pitch = 1) {
     loop(clip, at, motion, share, name, shaft, pitch, true);
   }
   // Also submit the previous side of a contact, so opening the lens on a
@@ -224,6 +228,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
       else if (/^extract:(hydrogen|oxygen|deuterium)$/.test(b.recipe ?? '')) well();
       else pit();
     } else if (isFlight(b.key)) flightVoices(b, pose, camera.inspect, { loop, run });
+    else if (isYard(b.key)) yardVoices(b, frame, camera.inspect, { loop, run });
     else if (isTradeSite(b.key)) tradeVoices(b, time, camera.inspect, { loop, run, strike });
     else factoryVoices(b, frame, time, camera.inspect, { loop, run, strike });
   }

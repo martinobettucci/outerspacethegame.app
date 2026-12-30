@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -5971,3 +5972,48 @@ pause, damage or a recipe limit ahead of a crew limit. The setting and
 With no site workers, `assignableAdults` counts all adults including standby.
 A site with workers also imposes the awake ceiling. The next settlement
 uses the stored order as soon as supplies allow. No migration.
+
+
+## 14.210 — Orders on the four assembly floors (O1.91, O1.94)
+
+Read the planet's work register by world store, host id and kind.
+For a machining reading, the host owns the job. A factory id identifies
+a material line and grants no right to display its product. Prefer the
+work register on duplicate ids. Use hull category and size, unit key
+and grade, or the exact article key. A hull name is free text. Read
+the shipyard's engine setting from its recipe or the natal engine.
+An engine order changes that fitting under a lock. A structural repair
+uses the building's existing repair state. Hull repairs at a workshop
+and fitting or stripping a stored ship never occupy the stocks.
+
+One main fixture shows the first working job on the host. A queued
+successor cannot hide it. All local gates have the same section. The
+world's active yard levels add to the simultaneous gate allowance.
+An unassigned share at the other end has no fixture. A completed
+local share waits for the partner. The foundry's serial line takes
+its three entries from the gear catalogue. Other article orders
+take a separate fixture on their own host. Keep independent clocks
+and locks when both run. Remember the medium rolls and large gauge
+positions separately across changes of hull, including a bare slip.
+Reject grades and products the site cannot
+make. A material stop comes from the order reading. Never charge the
+price again by comparing a paid order with current stores.
+
+A present crew is required even where a service has a minimum rate.
+Respect local attendance, standby and supplies, elapsed work, seal,
+power, damage, abandonment, repair, works and machine availability.
+Use delivered rates once. A stop cuts the appropriate head, working
+light and source at the reading. Freeze time across a gap, a still
+view or reduced motion. Keep the drive on the plot across a change
+of view, load, level or order. Replace only fittings that change shape.
+Expose the fitted groups through triangle marks in the finished mesh.
+Keep a mounted job and a bench article individually selectable with
+their current catalogue names. Neither can leave a stale key behind.
+
+Keep the existing packet, balance and clocks. Verify both clock speeds
+with live orders. At accelerated time allow for up to two retirements
+between assignment and the next reading. Recheck the phone budgets
+of MOVEMENTS for forty plots and one open building. Test a mixed
+colony and forty of each type separately. For each fitted product,
+follow the contacts from each solid down to the stationary support.
+Reject a detached fitting as well as a displaced or buried product.

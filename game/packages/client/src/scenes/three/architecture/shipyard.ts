@@ -1,7 +1,17 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { recipeEngine } from '@atg/shared';
+import { bench } from './yardBench';
+import { axial, pulley, YardLine } from './yardLine';
+import { hull } from './yardStock';
+import { slipMetres } from './yardTravel';
+import type { YardFit } from './yardOrders';
+
+export function build(level: number, a: Kit, recipe?: string | null, fit: YardFit = {}) {
+  const line = new YardLine(a, level), engine = recipeEngine(recipe) ?? fit.engine;
+  const piece = fit.part?.kind === 'hull' ? fit.part : undefined;
   const P = paint;
   const sides = [-1, 1];
   const mix = (p: V, q: V, t: number): V => [
@@ -9,12 +19,6 @@ export function build(level: number, a: Kit): void {
     p[1] + (q[1] - p[1]) * t,
     p[2] + (q[2] - p[2]) * t,
   ];
-  // Flat plank between two points of equal height.
-  const slab = (c: number, p: V, q: V, w: number, t: number) => {
-    const dx = q[0] - p[0],
-      dz = q[2] - p[2];
-    a.box(c, mix(p, q, 0.5), [Math.hypot(dx, dz), t, w], [0, Math.atan2(-dz, dx), 0]);
-  };
   // Triangular lattice: three chords plus zigzag lacing on every face.
   const truss = (p: V, q: V, w: number, n: number, r: number) => {
     const dx = q[0] - p[0],
@@ -63,149 +67,125 @@ export function build(level: number, a: Kit): void {
     a.beam(P.joint, at(0, h + 0.082), at(-0.07, h + 0.016), 0.002);
     a.box(P.slate, at(-0.045, h + 0.012), [0.09, 0.012, 0.03], yaw);
     a.box(P.carbon, at(-0.075, h - 0.002), [0.034, 0.045, 0.04], yaw);
-    a.box(P.ochre, at(grab, h + 0.002), [0.04, 0.012, 0.044], yaw);
-    a.box(P.brass, at(grab, drop), [0.036, 0.016, 0.014], yaw);
-    for (const e of sides) {
-      a.beam(P.joint, at(grab + e * 0.012, h), at(grab + e * 0.012, drop), 0.0016);
-      a.beam(P.joint, at(grab, drop), at(grab + e * 0.036, drop - 0.04), 0.0016);
-    }
-    if (s > 0) a.box(P.pearl, at(grab, drop - 0.043), [0.11, 0.008, 0.07], yaw);
-    else a.beam(P.frost, at(grab - 0.042, drop - 0.055), at(grab + 0.042, drop - 0.055), 0.018, 0.025);
-  };
-  crane(-0.37, 0.8, 0.58, 0.38, 0.41, 6);
-  crane(0.37, 0.68, 0.44, 0.36, 0.43, 5);
-
-  // Rails, spurs and the orange travelling gantry.
-  a.box(P.steel, [0, 0.086, -0.41], [0.5, 0.012, 0.012]);
-  for (const s of sides) {
-    const x = s * 0.25;
-    a.box(P.steel, [x, 0.089, 0], [0.014, 0.018, 0.86]);
-    slab(P.steel, [x, 0.087, 0.28], [s * 0.43, 0.087, 0.42], 0.012, 0.014);
-    a.box(P.terra, [s * 0.43, 0.1, 0.42], [0.024, 0.04, 0.03], [0, -s * 0.66, 0]);
-    a.box(P.carbon, [x, 0.128, 0.08], [0.036, 0.026, 0.17]);
-    for (const e of sides) {
-      a.beam(P.brass, [x - 0.022, 0.11, 0.08 + e * 0.06], [x + 0.022, 0.11, 0.08 + e * 0.06], 0.012);
-      a.beam(P.ochre, [x, 0.135, 0.08 + e * 0.065], [x, 0.55, 0.08 + e * 0.022], 0.011, 0.009);
-    }
-    a.beam(P.ochre, [x, 0.32, 0.034], [x, 0.32, 0.126], 0.007);
-    a.beam(P.slate, [x, 0.14, 0.144], [x, 0.32, 0.034], 0.005);
-    a.box(P.ochre, [0, 0.565, 0.08 + s * 0.026], [0.56, 0.04, 0.016]);
-    a.box(P.carbon, [s * 0.272, 0.565, 0.08], [0.02, 0.046, 0.075]);
-    a.lamp(P.amber, [s * 0.12, 0.543, 0.106], [0.05, 0.004, 0.008]);
-  }
-  for (const x of [-0.2, 0, 0.2]) a.box(P.joint, [x, 0.565, 0.1145], [0.02, 0.036, 0.002]);
-  a.box(P.pearl, [0.03, 0.598, 0.08], [0.075, 0.03, 0.08]);
-  a.beam(P.brass, [0.002, 0.622, 0.08], [0.058, 0.622, 0.08], 0.014);
-  a.beam(P.frost, [0.03, 0.59, 0.08], [0.03, 0.375, 0.08], 0.011);
-  a.box(P.carbon, [0.03, 0.365, 0.08], [0.04, 0.03, 0.04]);
-  a.beam(P.brass, [0.03, 0.355, 0.08], [0.015, 0.272, 0.08], 0.007, 0.002);
-  a.lamp(P.ice, [0.015, 0.271, 0.08], [0.008, 0.006, 0.008]);
-
-  // Build jig.
-  for (const s of sides) {
-    a.box(P.carbon, [s * 0.05, 0.092, -0.02], [0.022, 0.024, 0.56]);
-    for (const z of [-0.24, -0.08, 0.1])
-      a.beam(P.steel, [s * 0.05, 0.1, z], [s * 0.035, 0.195, z], 0.008, 0.006);
-  }
-  for (const z of [-0.24, -0.08, 0.1]) a.box(P.cobalt, [0, 0.197, z], [0.1, 0.014, 0.022]);
-
-  // Starship: finished nose and tail, open midsection, bare starboard wing.
-  const flat: V = [Math.PI / 2, 0, 0];
-  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — no ship lies in a dock that is not finished.
-  a.as('detail', () => {
-    a.box(P.joint, [0, 0.235, -0.06], [0.05, 0.045, 0.3]);
-    for (let i = 0; i < 5; i++) a.drum(P.brass, [0, 0.235, 0.005 - i * 0.04], 0.042, 0.006, 0.042, 20, flat);
-    a.drum(P.frost, [0, 0.235, 0.045], 0.042, 0.05, 0.042, 20, flat);
-    a.ball(P.pearl, [0, 0.235, 0.16], [0.05, 0.038, 0.18]);
-    a.ball(P.glass, [0, 0.259, 0.2], [0.02, 0.02, 0.055]);
-    a.box(P.pearl, [0, 0.236, -0.225], [0.11, 0.068, 0.11]);
-    a.box(P.slate, [0, 0.274, -0.225], [0.06, 0.012, 0.09]);
-  });
-  const plank = (s: number, i: number) =>
-    a.as('detail', () => slab(
-      i === 3 ? P.frost : P.pearl,
-      [s * 0.025, 0.236 + i * 0.0015, 0.02 - 0.0475 * (i + 0.5)],
-      [s * 0.2, 0.236 + i * 0.0015, -0.19 - 0.01125 * (i + 0.5)],
-      0.05,
-      0.012,
-    ));
-  const pod = (s: number) =>
-    a.as('detail', () => a.beam(P.slate, [s * 0.205, 0.236, -0.16], [s * 0.205, 0.236, -0.27], 0.008, 0.004));
-  a.as('detail', () => {
-    for (const s of sides) {
-      const lead: V = [s * 0.02, 0.232, 0.02],
-        leadTip: V = [s * 0.205, 0.232, -0.19];
-      const trail: V = [s * 0.02, 0.232, -0.17],
-        trailTip: V = [s * 0.205, 0.232, -0.235];
+    // The trolleys run below the chords. Their empty slings cannot
+    // collect a fictitious plate while an equipment order runs alone.
+    line.slide(s > 0 ? 'portHoist' : 'starboardHoist', () => {
+      a.box(P.ochre, at(grab, h-.025), [.051,.021,.05], yaw);
+      a.box(P.brass, at(grab, drop), [.044,.014,.024], yaw);
       for (const e of sides)
-        a.beam(P.frost, [s * 0.03, 0.235 + e * 0.027, 0.03], [s * 0.03, 0.235 + e * 0.027, -0.175], 0.003);
-      a.beam(P.brass, lead, leadTip, 0.007, 0.005);
-      a.beam(P.brass, trail, trailTip, 0.006, 0.004);
-      if (s > 0)
-        for (let i = 1; i <= 5; i++)
-          a.beam(P.steel, mix(lead, leadTip, i / 5), mix(trail, trailTip, i / 5), 0.004);
-      slab(P.frost, [s * 0.03, 0.232, 0.2], [s * 0.085, 0.232, 0.13], 0.03, 0.008);
-      a.beam(P.carbon, [s * 0.052, 0.236, -0.26], [s * 0.052, 0.236, -0.33], 0.026, 0.03);
-      a.beam(P.brass, [s * 0.052, 0.236, -0.325], [s * 0.052, 0.236, -0.355], 0.03, 0.022);
-    }
-  });
-  for (let i = 0; i < 4; i++) plank(-1, i);
-  pod(-1);
-
-  // Floor-mounted robotic welders.
-  const welder = (s: number, z: number) => {
-    const elbow: V = [s * 0.165, 0.27, z],
-      wrist: V = [s * 0.085, 0.305, z],
-      tip: V = [s * 0.041, 0.252, z];
-    a.drum(P.carbon, [s * 0.15, 0.1, z], 0.024, 0.04, 0.018);
-    a.beam(P.ochre, [s * 0.15, 0.115, z], elbow, 0.011, 0.008);
-    a.beam(P.pearl, elbow, wrist, 0.008, 0.006);
-    a.beam(P.brass, wrist, tip, 0.005, 0.0018);
-    a.lamp(P.ice, tip, [0.007, 0.007, 0.007]);
-  };
-  welder(1, 0.24);
-
-  // Control booth.
-  a.box(P.carbon, [-0.365, 0.13, 0.08], [0.11, 0.1, 0.17]);
-  a.box(P.glass, [-0.365, 0.215, 0.08], [0.1, 0.07, 0.155]);
-  a.box(P.pearl, [-0.365, 0.258, 0.08], [0.12, 0.018, 0.18]);
-  a.box(P.pearl, [-0.316, 0.215, 0.156], [0.01, 0.07, 0.01]);
-  a.box(P.brass, [-0.309, 0.165, 0.08], [0.004, 0.01, 0.17]);
-  for (const z of [0.045, 0.11]) a.lamp(P.amber, [-0.314, 0.215, z], [0.004, 0.04, 0.045]);
-  a.lamp(P.amber, [-0.365, 0.215, 0.1585], [0.06, 0.04, 0.004]);
-
-  // Dry dock pipes and pressure tanks.
-  a.beam(P.mint, [0.34, 0.093, -0.28], [0.34, 0.093, 0.24], 0.013);
-  a.beam(P.brass, [0.374, 0.09, -0.28], [0.374, 0.09, 0.24], 0.01);
-  for (const z of [-0.24, -0.16]) a.beam(P.frost, [0.34, 0.105, z], [0.055, 0.1, z], 0.006);
-  const tank = (z: number) => {
-    a.drum(P.pearl, [0.415, 0.145, z], 0.034, 0.13);
-    a.ball(P.brass, [0.415, 0.21, z], [0.034, 0.018, 0.034]);
-    a.beam(P.steel, [0.415, 0.095, z], [0.34, 0.095, z], 0.007);
-  };
-  tank(0.02);
-
-  if (level >= 2) {
-    plank(1, 2);
-    plank(1, 3);
-    a.as('detail', () => {
-      a.box(P.pearl, [0, 0.281, -0.08], [0.045, 0.012, 0.16]);
-      for (const s of sides)
-        a.box(P.pearl, [s * 0.045, 0.303, -0.245], [0.007, 0.075, 0.06], [-0.35, 0, -s * 0.3]);
+        a.beam(P.joint, at(grab + e*.014,h-.035), at(grab + e*.014,drop),.002);
+      a.beam(P.steel,at(grab,drop-.005),at(grab,drop-.035),.006);
+      a.box(P.frost,at(grab,drop-.035),[.043,.009,.009],yaw);
     });
-    welder(-1, 0.04);
-    tank(0.13);
-    a.box(P.pearl, [-0.375, 0.292, 0.07], [0.08, 0.05, 0.1]);
-    a.lamp(P.amber, [-0.334, 0.295, 0.07], [0.004, 0.018, 0.07]);
+  };
+  crane(-.356,.799,.511,.241,.614,6);
+  crane(.356,.699,.457,.252,.6,5);
+
+  // The slip lies between two flush rails. The bridge and both columns
+  // form one rigid machine. Its gauge reads the same stroke as the floor.
+  for (const s of sides) {
+    const z = .248*s;
+    a.box(P.steel,[0,.091,z],[.855,.014,.032]);
+    for (const d of sides) {
+      a.box(P.terra,[d*.403,.121,z],[.04,.046,.062]);
+      a.lamp(P.amber,[d*.403,.146,z],[.029,.004,.046]);
+    }
+    a.box(P.carbon,[0,.104,s*.045],[.738,.04,.027]);
+  }
+  for (let j = -3; j <= 3; j++) {
+    const x = j*.099;
+    for (const s of sides) a.beam(P.steel,[x,.124,s*.047],[x,.18,s*.02],.011,.008);
+    a.box(P.cobalt,[x,.186,0],[.039,.012,.097]);
+  }
+  if (piece) line.seat('slip/part', () => hull(a,[0,.192,0],piece,false));
+  line.slide('bridge', () => {
+    const x = -.283;
+    for (const s of sides) {
+      const z = s*.248;
+      a.box(P.carbon,[x,.115,z],[.162,.034,.042]);
+      for (const d of sides) {
+        a.beam(P.ochre,[x+d*.069,.128,z],[x+d*.02,.49,z],.013,.009);
+        a.box(P.steel,[x+d*.06,.115,z+s*.023],[.029,.025,.004]);
+      }
+      a.box(P.ochre,[x,.275,z],[.098,.013,.028]);
+      a.beam(P.steel,[x-.062,.134,z],[x+.048,.275,z],.006);
+      a.box(P.ochre,[x+s*.021,.498,0],[.019,.043,.561]);
+      a.box(P.slate,[x,.498,z],[.073,.048,.048]);
+    }
+    a.box(P.pearl,[x,.534,0],[.082,.031,.102]);
+    a.drum(P.brass,[x,.464,0],.023,.053,.023,12);
+    a.box(P.steel,[x,.426,0],[.063,.023,.114]);
+    a.box(P.glass,[x,.41,0],[.045,.009,.088]);
+  });
+  line.indicator('slip',[-.403,.124,.214],[.035,.021,.006]);
+  // Control booth.
+  a.box(P.carbon, [-0.365, 0.134, 0.352], [0.11, 0.1, 0.142]);
+  a.box(P.glass, [-0.365, 0.215, 0.352], [0.1, 0.07, 0.142]);
+  a.box(P.pearl, [-0.365, 0.258, 0.352], [0.12, 0.018, 0.15]);
+  a.box(P.pearl, [-0.316, 0.215, 0.428], [0.01, 0.07, 0.01]);
+  a.box(P.brass, [-0.309, 0.165, 0.352], [0.004, 0.01, 0.146]);
+  for (const z of [.317,.382]) a.lamp(P.amber, [-0.314, 0.215, z], [0.004, 0.04, 0.045]);
+  a.lamp(P.amber, [-0.365, 0.215, 0.4305], [0.06, 0.04, 0.004]);
+
+  bench(line,'fittingBench',[.338,.084,.368],fit.article,15/slipMetres,false);
+  // A fin bank, refractory bell or paired gas receivers. Each service
+  // train mates with the existing pipe below the dock.
+  a.box(P.slate,[-.186,.104,-.349],[.211,.04,.143]);
+  a.beam(P.mint,[-.175,.101,-.29],[-.175,.101,-.279],.011);
+  if (engine === 'cold') {
+    for (let i = 0; i < 6; i++) {
+      const x = -.272+i*.031;
+      a.box(P.cobalt,[x,.279,-.347],[.022,.31,.095]);
+      a.box(P.frost,[x,.281,-.297],[.014,.263,.005]);
+      a.box(P.ice,[x,.432,-.347],[.025,.012,.102]);
+    }
+    for (const y of [.152,.387]) a.beam(P.steel,[-.284,y,-.398],[-.09,y,-.398],.01);
+  } else if (engine === 'hot') {
+    a.drum(P.carbon,[-.186,.294,-.352],.061,.34,.058,12);
+    for (let i = 0; i < 7; i++)
+      a.drum(P.brass,[-.186,.158+i*.043,-.352],.069,.016,.069,14);
+    a.drum(P.terra,[-.186,.511,-.372],.058,.096,.077,14);
+    a.drum(P.pearl,[-.186,.564,-.372],.079,.01,.079,14);
+    a.drum(P.joint,[-.186,.571,-.372],.066,.004,.066,14);
+  } else if (engine === 'gas') {
+    for (const s of sides) {
+      const x = -.186+s*.052;
+      a.drum(P.mint,[x,.224,-.354],.044,.2,.044);
+      a.ball(P.frost,[x,.324,-.354],[.044,.036,.044]);
+      for (let i = 0; i < 4; i++) a.drum(P.brass,[x,.155+i*.043,-.354],.048,.013,.048,12);
+      a.beam(P.pearl,[x,.354,-.354],[-.186,.38,-.354],.012);
+    }
+  }
+  if (level >= 2) {
+    // Bulk medium plates run through the external feed wheels.
+    a.box(P.cobalt,[.161,.221,-.376],[.223,.274,.097]);
+    for (const s of sides) {
+      const x = .161+s*.053;
+      a.drum(P.steel,[x,.271,-.318],.028,.019,.028,10,axial);
+      pulley(line,s < 0 ? 'feedA' : 'feedB',[x,.271,-.299],.049,.019,s*4,'medium');
+      a.drum(P.frost,[x,.445,-.371],.042,.174,.042,12);
+      a.drum(P.ochre,[x,.539,-.371],.044,.014,.044,12);
+    }
+    for (let i = 0; i < 5; i++)
+      a.box(P.joint,[.161,.124+i*.018,-.324],[.189,.011,.007]);
   }
   if (level >= 3) {
-    plank(1, 1);
-    pod(1);
-    a.box(P.slate, [0, 0.548, 0.131], [0.5, 0.006, 0.036]);
-    a.beam(P.brass, [-0.24, 0.59, 0.146], [0.24, 0.59, 0.146], 0.0025);
-    for (const s of sides) a.beam(P.brass, [s * 0.24, 0.548, 0.146], [s * 0.24, 0.59, 0.146], 0.0025);
-    a.beam(P.frost, [-0.375, 0.315, 0.05], [-0.375, 0.43, 0.05], 0.004, 0.002);
-    a.drum(P.pearl, [-0.375, 0.4, 0.05], 0.008, 0.014, 0.03, 16, [0.7, 0, -0.7]);
-    a.lamp(P.red, [-0.37, 0.89, -0.37], [0.012, 0.012, 0.012]);
+    // A tall optical rail reaches across the front of the large slip.
+    for (const s of sides) {
+      const x = s*.231;
+      a.box(P.carbon,[x,.329,.365],[.047,.49,.068]);
+      a.box(P.frost,[x,.351,.365],[.052,.124,.076]);
+      a.box(P.brass,[x,.537,.365],[.065,.047,.09]);
+      a.beam(P.slate,[x,.296,.345],[x*.86,.559,.342],.01);
+    }
+    a.box(P.steel,[0,.594,.365],[.532,.04,.063]);
+    a.box(P.ochre,[0,.618,.365],[.521,.008,.072]);
+    for (let i = -4; i <= 4; i++) a.box(P.joint,[i*.055,.594,.399],[.017,.025,.005]);
+    line.slide('upperGauge', () => {
+      a.box(P.pearl,[-.1285,.549,.364],[.096,.05,.058]);
+      a.drum(P.glass,[-.1285,.548,.326],.021,.018,.021,12,axial);
+    }, 'large');
+    a.lamp(P.red,[-.356,.889,-.37],[.012,.012,.012]);
   }
+  return line;
 }

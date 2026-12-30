@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
@@ -13,12 +14,14 @@ import { presentAtStation } from './tradeCrew';
 import { delivered, type Row } from '../crops';
 import { isStore, StockReadings, StoreStroke, storeCrew, type StoreWorld, type Articles } from './stockReadings';
 import { FlightShafts, isFlight, type FlightReading } from './flightService';
+import { isYard, YardShafts, type YardReading } from './yardOrders';
 import { seedOf } from '../seedOf';
 import { workshopJob, type ShopWorld, type WorkshopJob } from './workshopJob';
 
 export type DriveFrame = Readonly<{
   phase: number;
   flight?: FlightShafts;
+  yard?: YardShafts;
   /** Two bits per counter. No public information about bids is inferred. */
   quotes?: number;
   /** The part on the fixture of a workshop. Null when no order needs it. */
@@ -90,7 +93,7 @@ const processes: Partial<Record<BuildingKey, Demand>> = {
   // An order advances with the hands on it. A crew without an order rests.
   workshop: (b, staffing, _, shift, job) => job ? Math.sqrt(staffing * storeCrew(b, shift)) : 0,
 };
-export const hasDrive = (key: BuildingKey) => isFlight(key) || !!processes[key];
+export const hasDrive = (key: BuildingKey) => isYard(key) || isFlight(key) || !!processes[key];
 
 export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = true, occupancy = 0,
   shift?: StoreWorld['shift'], job?: WorkshopJob | null) {
@@ -204,6 +207,7 @@ export class BuildingDrive extends Bearing {
   quotes?: number;
   store?: StoreStroke;
   flight?: FlightShafts;
+  yard?: YardShafts;
   job?: WorkshopJob | null;
   lines?: Partial<Record<FoodId, Bearing>>;
   revision = 0;
@@ -211,7 +215,7 @@ export class BuildingDrive extends Bearing {
   override get changing() {
     return super.changing || !!this.store?.busy || !!(this.lines?.food_1?.changing || this.lines?.food_2?.changing || this.lines?.food_3?.changing);
   }
-  sample(time: number, demand: number, reduced: boolean, b?: LineSupply, flight?: FlightReading): DriveFrame {
+  sample(time: number, demand: number, reduced: boolean, b?: LineSupply, flight?: FlightReading, yard?: YardReading): DriveFrame {
     const hold = reduced || this.still;
     // Allow slow frames, never a suspended computer's entire night. All
     // shafts read the same delta, including zero on the second camera.
@@ -221,7 +225,12 @@ export class BuildingDrive extends Bearing {
         bits | ((!slot ? 0 : 'mode' in slot && slot.mode === 'amm' ? 2 : 1) << (2 * i)), 0) ?? 0;
       if (this.quotes !== flags) { this.quotes = flags; this.revision++; }
     }
-    if (isFlight(b?.key)) {
+    if (isYard(b?.key)) {
+      const axes = this.yard ??= new YardShafts();
+      const work = demand > 0 ? yard : undefined;
+      this.interlock(dt, work?.load ?? 0, hold);
+      if (axes.advance(dt, hold, work)) this.revision++;
+    } else if (isFlight(b?.key)) {
       const axes = this.flight ??= new FlightShafts();
       const last = this.seconds;
       this.interlock(dt, demand, hold);

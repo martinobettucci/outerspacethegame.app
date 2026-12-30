@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
@@ -486,3 +487,29 @@ The five sections use the clock of their own plot. They show how the staff use t
 | 15 | Turn the globe, run the office train and lift the car where fitted. | Pass a reader along the daily register beside a bank of drums. | Cross-check a second register. | Turn a high totaliser. |
 
 A dressed operator gives the scale. The clinic shows no patient, wound, blood or needle. Its rescue vehicles stay docked. A study sample carries no discovery. Price comparisons, checking the lid of a sealed box and reading a daily allowance disclose no offer, bid, balance or shipment. No people or vehicles arrive on an invented event. The motions, bearings, stops and sounds are on sheets 08, 13–15 and 22 of MOVEMENTS. Only the marker on each market desk changes position with the terms of a slot. The service clock turns the globe on the plot and drives the balance in section. A change of terms keeps both at the same instant.
+
+## 30. A hull, a gate sector, a weapon or a ground unit (O1.91, O1.94)
+
+The empty support is the first pose. Bring in a workpiece only on a
+local order. In the yard, a travelling head reads the keel along the
+stocks. Medium hulls use the forming stand from level two. A high bridge
+clears the large hull at level three. When a hull leaves, the rollers
+and upper gauge hold their positions. Each resumes from that point
+on the next hull of the right size. A finned cold tool, flared hot tool
+or split gas feed stays with the current setting. A change of tooling
+locks the yard. A ship under repair at the port belongs to the workshop.
+
+The gate yard curves a sector in a saddle. Feed and sight the rim as
+the upper stages arrive. On the plot the open centre of the jig stays
+clear at every level. At the foundry a slide gauges the weapon or reads
+the routing board. Add an alignment station and then cooling. At the
+district, seat the ordered unit on the test bed. Add a sight and then
+a high checking frame. Keep the barrels cold. The other article orders
+have a separate fixture beside the main line.
+
+On both pads running heads, lights, the operator at the controls and
+local sound take the same reading. The last pose holds on a stop.
+Turning the camera, opening a key or entering a still view cannot
+start a job. Compare the whole sweep with each stop, worker, tool
+and fitted workpiece, including a deliberate fault in each family.
+See MOVEMENTS §§24–27 for bearings and AUDIO_PLAN §19 for sources.

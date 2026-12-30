@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -6,13 +8,15 @@
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 import type { DriveFrame } from '../architecture/buildingDrive';
 import type { ListeningDesk } from '../../../audio/listeningDesk';
+import { yardSound } from '../../../audio/yardVoices';
+import { yardAt } from '../architecture/yardOrders';
 import { project, siteVoices } from '../../../audio/locations';
 import { deckY, houseX, rigX, yardWidth } from './mount';
 import type { SiteReading } from './site';
 import type { WorkLens } from './workLens';
 
 export function monitorMix(
-  { building, staffed, load, flight, works, frozenAt, scale }: SiteReading,
+  { building, staffed, load, flight, yard, works, frozenAt, scale }: SiteReading,
   lens: WorkLens,
   ms: number,
   motor?: number | DriveFrame,
@@ -31,7 +35,7 @@ export function monitorMix(
     pitch(houseX, 0.26),
     ms,
     scale,
-    motor ?? flight?.load,
+    yard ? yardSound(yard, ms, motor) : motor ?? flight?.load,
     typeof motor === 'object' ? {
       inspect: true, selected: true, detail: 1, aim: { x: 0, y: 0 },
       project: (x, y, z, house) => project(house
@@ -54,6 +58,7 @@ export function sitePickup(desk: ListeningDesk, token: object) {
       const { x, z, yaw, tilt, zoom } = lens.rig.view;
       const key = [
         site.load,
+        site.yard && yardAt(site.yard, ms).next,
         typeof motor === 'object' ? motor.revision : motor,
         typeof motor === 'object' ? motor.activity : undefined,
         typeof motor === 'object' ? motor.seconds : undefined,

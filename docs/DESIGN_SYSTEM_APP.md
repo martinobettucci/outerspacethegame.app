@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -5208,3 +5209,23 @@ For a crew held back by standby, show the missing good by picture and name
 in the cause column and once at the head of the building panel. Water for
 Forged alone reads as coolant. Keep Crew for an empty post. The slider
 keeps the order, even while nobody works. Automatic sites have no crew.
+
+
+### 14.221 · Inside the shipyard, stargate yard, foundry and military district (O1.91, O1.94)
+
+Keep the actual plot behind the open floor. Make the long keel bed,
+curved saddle, weapon gauge and unit pit legible by outline. At each
+level keep all earlier equipment and add a distinct working stage.
+Match the job to its own seat. Keep the seat bare without an order.
+Use the same attendance and work reading in both views. The stopped
+pose has a single spoken reason. An independent bench can still work.
+Still and reduced motion hold the picture while facts remain live.
+
+Use the existing Parts list and the same nearest visible face on the
+model. Each fitted group gets a short name and one sentence about
+its physical role in each language. Touching a loaded piece names
+that product and a visible feature. Its support keeps its own key.
+Remove the product entry as soon as the seat is bare. Keep personal
+ship names, costs, crew figures, progress and stop details in their
+existing reading. A new fitting appears with its
+level. Check selection by touch, pointer and keyboard at phone size.
