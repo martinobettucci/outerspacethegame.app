@@ -28,12 +28,10 @@ prochain ordre.** Les missions en cours finissent et sont intégrées, puis tout
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | livrée le 30/12 à 09:20, fusionnée sur les deux premiers lots, service vérifié à ×1 et ×3600, visites jouées en attente |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/ds-order-host-u/MISSION.md` | `ds-order-host` (registre : une commande d’équipement nomme son bâtiment) ; 15 min prévues ; essai de retour de DeepSeek | livrée le 30/12 à 09:18, essais verts, intégrée avec l’intérieur du marché, à publier |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-room-u/MISSION.md` | `market-room` (O1.59, intérieur du marché) ; 80 min prévues | livrée le 30/12 à 09:13, fusionnée et vérifiée sur base, visites jouées en attente |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/lab-room-u/MISSION.md` | `lab-room` (O1.59, intérieur du laboratoire) ; 80 min prévues | livrée le 30/12 à 09:28, à intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait Claude (gratuits fermés) | `.tmp/claude/founder-stores-u/MISSION.md` | `founder-stores` (O6.95, registre : fondateurs sans provisions) ; 50 min prévues | livrée le 30/12 à 08:35, préparations et essais en base en cours dans repo5 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/telescope-room-u/MISSION.md` | `telescope-room` (O1.59, intérieur du télescope) ; 80 min prévues | livrée le 30/12 à 10:16, fusionnée sur le laboratoire, visites en attente |
-| `claude -p`, Opus, forfait | `.tmp/claude/obs-room-u/MISSION.md` | `obs-room` (O1.59, intérieur de la station d’observation) ; 80 min prévues ; textes DAT §14.214, DSA §14.225, MANUAL §10.203 | lancée le 30/12 à 09:25 |
+| `claude -p`, Opus, forfait | `.tmp/claude/obs-room-u/MISSION.md` | `obs-room` (O1.59, intérieur de la station d’observation) ; 80 min prévues ; textes DAT §14.214, DSA §14.225, MANUAL §10.203 | livrée le 30/12 à 10:52, fusionnée sur le télescope, essais et visites en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | lancée le 30/12 à 09:52 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/supply-alarm-u/MISSION.md` | `supply-alarm` (O2.59, l’alarme d’un vivre voit la fin de ce qui le fabrique ; textes DAT §14.216, DESIGN_SYSTEM_APP §14.227, MANUAL_PLAN §10.205) ; 100 min prévues, 3 Go | lancée le 30/12 à 10:25 |
 | `scripts/mission`, `codex exec`, Astra 6.3 high, forfait Codex | `.tmp/claude/forged-work-u/MISSION.md` | `forged-work` (O2.60, le travail des Forgés sur un monde de Forgés seuls) ; 60 min prévues, 3 Go | en cours depuis le 30/12 à 10:40 |
@@ -384,6 +382,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `gm-farm-intake` (O5.27) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée |
 | 30/12 | `gm-held-colon` (O5.47) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée |
 | 30/12 | `gm-service-full` (O5.48) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée |
+| 30/12 | `market-room` (O1.59) | Opus 5.6 | forfait Claude | environ 75 min | 0 $ | acceptée ; dix minutes de jeu vérifiées sans collision et six visites réussies ; sons propres à enregistrer |
+| 30/12 | `ds-order-host` (O5.29) | Gemini Flash Lite | OpenCode gratuit | environ 2 min | 0 $ | acceptée, prise par Gemini car DeepSeek était fermé |
 
 ## Preuves du coordinateur
 
