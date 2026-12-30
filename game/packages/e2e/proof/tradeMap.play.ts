@@ -357,8 +357,8 @@ async function emptyStore(page: Page, info: TestInfo, view: View, lang: keyof ty
   await expect(draft).toContainText(fr ? 'En plus par jour de jeu' : 'Extra per game day');
   await expect(draft).toContainText(fr ? 'Reste à prendre' : 'Left to take');
   await expect(draft.locator('time')).toContainText('UTC');
-  await expect(draft.getByTestId('trade-shortage')).toContainText(fr
-    ? /En attente de vivres · (.*UTC|maintenant)/ : /Waiting for food · (.*UTC|now)/);
+  // The state names the wait: the goods do not say it again.
+  await expect(draft.getByTestId('trade-shortage')).toHaveCount(0);
   await expect(school.getByTestId('trade-send')).toHaveAttribute('aria-disabled', 'false');
   await wheelTo(state);
   await shot('01-review');

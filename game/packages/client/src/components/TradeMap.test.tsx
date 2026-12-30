@@ -85,7 +85,8 @@ it.each(['en', 'fr'] as const)('keeps the warning on an empty order when the nex
   try {
     const state = page.all('[data-testid="trade-state"]')[0]!.textContent;
     expect(state).toContain(lang === 'fr' ? 'En attente de vivres' : 'Waiting for food');
-    expect(page.all('[data-testid="trade-shortage"]')[0]!.textContent).toContain(lang === 'fr' ? 'maintenant' : 'now');
+    // The state names the wait: the goods do not say it again.
+    expect(page.all('[data-testid="trade-shortage"]')).toHaveLength(0);
   } finally { await page.close(); }
 });
 

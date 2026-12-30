@@ -75,6 +75,8 @@ export function SchoolReview({ planet, plan, housed, draft, compact }: ReviewPro
   const goods = [...new Set([...Object.keys(plan.daily), ...(renewal ? [] : Object.keys(plan.total))])] as ResourceId[];
   const partly = (good: ResourceId) => (plan.charged[good] ?? 0) > 0 && massOf(plan.charged[good] ?? 0, lang) !== massOf(plan.total[good] ?? 0, lang);
   const warning = !housed || !!waiting || (!work && !!firstWait);
+  // The state above already names this wait.
+  const told = stage === 'idle' && !(draft && ordered) && !!stop && state === words.wait[lack(stop.goods)];
   // A draft over an order in force says nothing of today’s class.
   if (draft && ordered && !goods.length) return null;
   return (
@@ -113,7 +115,7 @@ export function SchoolReview({ planet, plan, housed, draft, compact }: ReviewPro
           ))}
         </dl>
         {!renewal && <p>{words.cover(durationPair(plan.coverDays * GAME_DAY_SECONDS * 1000, scale, lang))}</p>}
-        {(!renewal || stop) && <p className={stop ? 'trade-school__idle' : undefined} data-testid="trade-shortage">
+        {!told && (!renewal || stop) && <p className={stop ? 'trade-school__idle' : undefined} data-testid="trade-shortage">
           {stop ? words.short(words.wait[lack(stop.goods)],
             until == null || stop.atMs === 0 ? words.now : formatDeadline(lang, until, true))
             : !housed && pupils > 0 ? words.untilCount : words.enough}
