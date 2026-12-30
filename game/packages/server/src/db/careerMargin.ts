@@ -3,6 +3,10 @@
  * many of them were left once the story had what it needed, so a scenario that
  * drifts is seen before it stops. */
 
+/** Every scenario keeps at least this share to spare: of its window, and of the
+ * supplies it leaves for a departure. */
+export const CAREER_MARGIN = 0.1;
+
 export type CareerMargin = {
   career: string;
   windowDays: number;

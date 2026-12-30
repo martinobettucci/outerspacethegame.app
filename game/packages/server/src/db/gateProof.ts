@@ -19,6 +19,7 @@ import {
   COLONY_SEED_STOCK,
   MIN_CREW,
   minimumEmbarkation,
+  emptyResidents,
   COLONIZER_ITEM_KEY,
   BUILDINGS,
   TECH_NODES,
@@ -27,6 +28,10 @@ import {
   GAME_DAY_SECONDS,
   harvestYieldPerDay,
 } from '@atg/shared';
+import {
+  foundersCargo, larderGoals, needsLarder, openLarder, shortStores, storesOf, storesRefusal,
+  TABLE_DAYS, tableGoals,
+} from './careerStores.js';
 import { fitCollector } from './flareProof.js';
 import { lostGateWorld } from './lostGateWorld.js';
 import { buildStargate } from '../services/stargates.js';
@@ -507,13 +512,37 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     // Leave only the travel and establishment interval for the second
     // settlement. The parent world must survive the entire dated history.
     const voyage = days(gateVoyageDays(stage));
-    host.arrived?.(voyage);
+    // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198. A founding party takes
+    // its supplies from this world on the day it leaves, after the wait.
+    const cargo = founders ? foundersCargo(stage) : undefined;
+    let larder = !!cargo && needsLarder(await story.world, cargo, (end - host.nowMs) / day);
+    if (larder && !(await openLarder(story))) {
+      console.info(JSON.stringify({ stage: 'larder', refused: 'No free plot for the food works.' }));
+      larder = false;
+    }
+    // With a larder the story only waits once its stores are full.
+    let stocked = !larder;
+    if (stocked) host.arrived?.(voyage);
     while (end - host.nowMs > voyage) {
       await shiftHousing();
       const state = await story.world;
       if (Object.keys(state.clockDeadlines).length) throw Error('Life support during refitting.');
-      await story.run(state, {}, 1);
+      if (!stocked && !shortStores(storesOf(state), emptyResidents(), { cargo }).length) {
+        host.arrived?.(voyage);
+        stocked = true;
+      }
+      // A larder is planned over the days that pass before the next shift.
+      if (larder) await story.run(state, larderGoals(storesOf(state)), 4, 4);
+      else await story.run(state, {}, 1);
       await story.pass(Math.min(days(4), end - host.nowMs - voyage));
+    }
+    // Stores that never filled leave no day to spare: the margin says so.
+    if (!stocked) host.arrived?.(voyage);
+    // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198. From here the lines
+    // keep the table only, through the last steps and until the player comes.
+    if (larder) {
+      const table = await story.world;
+      await story.run(table, tableGoals(table, TABLE_DAYS), TABLE_DAYS, TABLE_DAYS);
     }
     if (!(await story.world).buildings.some((b) => b.key === 'residential'))
       await story.build(['residential']);
@@ -536,6 +565,10 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     if(founders){
       const ship=(await fleet(pool,playerId,host.nowMs)).find(v=>v.id===civil.id)
       if(!ship||ship.crewCount<MIN_CREW.m||ship.settlers!==passengers||Object.keys(launch.clockDeadlines).length)throw Error('Missing settlers or voyage supplies.')
+      // The sum of the departure review, on what the world holds once all are aboard.
+      const home = await story.world;
+      const short = shortStores(storesOf(home), ship.settlerPeoples, { cargo });
+      if (short.length) throw Error(storesRefusal('gate ' + stage, ship.name, home.name, short));
       await story.mark('Invitation ready with a founding party')
       console.log(JSON.stringify({name:ship.name,passengers,crew:ship.crewCount,from:launch.name,days:story.age,scale:config.TIME_SCALE}))
       return

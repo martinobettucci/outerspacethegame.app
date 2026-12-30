@@ -63,6 +63,7 @@ import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { careers, seedIndustry } from './proofIndustry.js';
 import { careerMargins } from './careerMargin.js';
+import { preparedStores } from './careerStores.js';
 
 // Every demonstration module is reached through this program: none creates an account on a deployment.
 refuseDeployedAccounts('prepareCareer');
@@ -229,6 +230,8 @@ try {
   // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198. The days left in each
   // window, so a story that drifts is seen before it stops.
   for (const margin of careerMargins()) console.info(JSON.stringify({ stage: 'margin', ...margin }));
+  // @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198. What each world keeps at the end.
+  for (const kept of await preparedStores(pool, Date.now())) console.info(JSON.stringify({ stage: 'stores', ...kept }));
   console.info(JSON.stringify({ career, prepared: true }));
 } finally {
   await pool.end();

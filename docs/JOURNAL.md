@@ -14360,3 +14360,47 @@ people and age, the need for medicine and the three stocks.
   there. No drip, no syringe, no wound, everybody in their clothes under a blanket.
 - No control desk and no column of lamps, which belong to a hall that makes
   something.
+
+## 2026-12-30 — The founding party leaves with its supplies (O6.95)
+
+**Problem.** `gate founders` ends on day 970 with no meals and no water at
+Ormir. The departure review asks for 9.7 t of each and rightly refuses the
+launch, so `colonyNews` and `landfall` cannot start. The story is ready about a
+hundred and fifty days before its date; during that wait no line makes meals or
+water, and the town eats the stores. `gate short-pier` and `gate supply` end the
+same way. The check at the end counted the crew and the settlers, not the
+stores.
+
+**Reproduced** in `founderStores.test.ts`, which runs the real history on a small
+world: 0.0 t of meals where 13.2 t are asked (all-human party), and the same for
+water.
+
+**Decisions.** The rules of the game and the review stay.
+
+- The career makes its supplies late: during the wait it keeps a waterworks and a
+  farm in work (DAT §14.198). A reserve stored before the wait would be eaten,
+  and a shorter window is ruled out by O6.95.
+- It adds these works only when its stores would not hold at the opening, so a
+  history with a short wait keeps its course.
+- A gate home has twelve plots. The works take the places of the shipyard, the
+  crystal extractor, the ore mine and depots, all done with by then. No plot, no
+  larder: the final sum then says what is missing.
+- The stored ore stays: the print of a mine plan and the freight run spend it.
+- The end of the history reads the review's own function, with a tenth more, and
+  stops with each missing good, its tonnes and the world.
+- Every preparation prints what each of its worlds keeps.
+
+**Seen while writing it.** A first larder failed on oxygen: a shift planned over
+two days ran four, and the last one kept running through the twelve days of the
+voyage, so the waterworks drank the oxygen store. Shifts are now planned over
+the days that pass, and the lines slow to the table before the last steps.
+
+**Verified.** `founderStores.test.ts`, 13 tests, on the small world. The server
+unit suite, 4232 tests, types and build. No database here: the three
+preparations, their margin lines, `preparedStores.test.ts` and the journeys
+have not run. `gate supply` is the tightest: two depots give their plots, and
+the stored goods must fit in what stays.
+
+**Left.** `voyage` and `evacuation watch` also send settlers away from a prepared
+world, and neither history checks its meals and water. Both are reported, not
+changed: their stores are not measured.
