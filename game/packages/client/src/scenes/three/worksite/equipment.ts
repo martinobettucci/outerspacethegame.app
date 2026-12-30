@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -44,10 +45,12 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   sunTracker: async () => (await import('../machinery/skyMachines')).createTracker,
   windRotor: async () => (await import('../machinery/skyMachines')).createRotor,
   sunRack: async () => (await import('../machinery/sunRack')).createSunRack,
-  medTransfer: async () => (await import('../machinery/medTransfer')).createMedTransfer,
-  vacuumBench: async () => (await import('../machinery/vacuumBench')).createVacuumBench,
+  doseBench: async () => (await import('../machinery/doseBench')).createDoseBench,
+  studyTable: async () => (await import('../machinery/studyTable')).createStudyTable,
+  careBay: async () => (await import('../machinery/careBay')).createCareBay,
+  priceHall: async () => (await import('../machinery/priceHall')).createPriceHall,
+  limitOffice: async () => (await import('../machinery/limitOffice')).createLimitOffice,
   yardTrolley: async () => (await import('../machinery/yardTrolley')).createYardTrolley,
-  customsArch: async () => (await import('../machinery/customsArch')).createCustomsArch,
   trainingRing: async () => (await import('../machinery/trainingRing')).createTrainingRing,
   civicLift: async () => (await import('../machinery/civicLift')).createCivicLift,
   probeDispatch: async () => (await import('../machinery/probeSection')).createProbeBench,

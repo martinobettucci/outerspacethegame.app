@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
@@ -1060,6 +1061,10 @@ section. Check the maximum number of voices and both channels after the trim.
 The same capture in `proof/storeMoves.play.ts` covers approach to the homes, a
 held lift, both stores at rest, a withdrawal, a receipt and a crew stop. Those
 recordings and their review are pending.
+The same meters in `proof/tradeMoves.play.ts` compare the first approach
+with the distant colony, record each of the five plots and a full stroke
+of each open machine and check the clinic with its team away and back.
+These recordings and their review are pending.
 The meter compares families with the ear weighting of loudness
 measurement (a high shelf at 1.7 kHz, a high-pass at 38 Hz) and prints the plain
 levels beside it: the score carries far more low energy than the loops.
@@ -1226,3 +1231,17 @@ Use the four site recordings for the continuous sound. A listener without a shaf
 | OBS | `wheel` for the sweeping table and the upper rotating feed, `vent` for elevation, `shutter` for the coupled leaves, `slide` for the first and last masts, `sampler` for the measuring rail and its mast. |
 
 The operator stands at the desk. Glass, the console strip, marks and lamps have no moving contact. No recording plays for a target, a cargo, a departing probe or a shot. The shafts stop where they are and their motors go quiet on loss of service. A held picture alone leaves them audible. A future recording session could distinguish a radar gearbox, a berth sleeve, a probe hinge, a fine focus motor and a telescoping aerial.
+
+### Bearings borrowed for medicine, study, care and trade (O1.91)
+
+The five site loops keep their place. In each view `tradeVoices.ts` puts existing recordings at the moving bearings, within eight simultaneous sources including the site. A slide is heard only in travel. Stationary structure, lights, fixed dials and an operator watching the controls add no voice. The positions and stops follow MOVEMENTS sheets 08, 13–15 and 22.
+
+| Site | On the plot | On the open bench |
+|---|---|---|
+| Laboratory | Three metering shoes use `dose`. The roof extractors use `fan`. A suspended sample and the points of light have no bearing. | `channel` for the mixture, `slide` then `dose` at the head. Packs ride the `tray`. The lift uses `cable`, hood `fan` and guard `shutter`. |
+| Research center | The file uses `tray`. The bands and the arc show light. | `wheel` for the indexed table and high scanner, `slide` for the lens and `tray` for the drawer. |
+| Clinic | Ward, recovery and bay air use `fan`, the aerial `wheel`. The vehicles stay parked. | `sampler` for the arch, `slide` for the bed and `fan` at both air paths. No patient or alarm is heard. |
+| Market | `wheel` at the globe. Each slot mark is a light. | Both pans hang from the beam and share its `wheel`. The bid cover uses `vent`. |
+| Commerce district | `wheel` at the globe, `sampler` under the train and `cable` at the lift. The courier stays on deck. | Both readers use `sampler`. Each counting drum and the totaliser use `wheel`. |
+
+There is no dedicated recording of a paddle in liquid, a specimen index and optics, an examination arch, a bed lift, a suspended balance, a small bid cover, a globe or aerial bearing, the office train or a register drive. These uses of the library require listening in both views. No new recording is part of this set.

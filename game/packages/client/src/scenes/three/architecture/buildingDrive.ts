@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -7,6 +8,8 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 import type { PlanetBuilding } from '../../../api';
 import { BUILDINGS, GENERIC_MINE, type BuildingKey, type FoodId } from '@atg/shared';
+import { isTradeService, medicine } from '../../../tradeSites';
+import { presentAtStation } from './tradeCrew';
 import { delivered, type Row } from '../crops';
 import { isStore, StockReadings, StoreStroke, storeCrew, type StoreWorld, type Articles } from './stockReadings';
 import { FlightShafts, isFlight, type FlightReading } from './flightService';
@@ -16,6 +19,8 @@ import { workshopJob, type ShopWorld, type WorkshopJob } from './workshopJob';
 export type DriveFrame = Readonly<{
   phase: number;
   flight?: FlightShafts;
+  /** Two bits per counter. No public information about bids is inferred. */
+  quotes?: number;
   /** The part on the fixture of a workshop. Null when no order needs it. */
   job?: WorkshopJob | null;
   store?: Pick<StoreStroke, 'levels' | 'elapsed' | 'revision' | 'call' | 'carrying' | 'picture'>;
@@ -43,7 +48,7 @@ function crewed(b: PlanetBuilding) {
   return Math.sqrt(unit((b.effBatchesPerDay ?? 0) / nominal));
 }
 
-export type LineSupply = { key?: BuildingKey; lines?: readonly Row[] | null };
+export type LineSupply = { key?: BuildingKey; marketSlots?: PlanetBuilding['marketSlots']; lines?: readonly Row[] | null };
 
 /** Shares of squared speed add up to the site's squared speed. A partially
  * supplied line can report an input limit and still deliver a positive rate. */
@@ -60,8 +65,14 @@ export function foodDemand(b: LineSupply, food: FoodId, load: number) {
 
 type Demand = (b: PlanetBuilding, staffing: number, occupancy: number, shift?: StoreWorld['shift'], job?: WorkshopJob | null) => number;
 const handling: Demand = (b, staffing, _, shift) => staffing * storeCrew(b, shift);
+const station: Demand = (b, staffing, _, shift) => {
+  if (!presentAtStation(b, shift)) return 0;
+  if (b.key === 'lab') return medicine(b.recipe) ? crewed(b) : 0;
+  return b.service?.effective ?? b.service?.rate ?? staffing;
+};
 const processes: Partial<Record<BuildingKey, Demand>> = {
   residential: (_, __, occupancy) => Math.sqrt(unit(occupancy)),
+  lab: station, research_center: station, clinic: station, market: station, commerce_district: station,
   depot: handling,
   warehouse: handling,
   waterworks: crewed,
@@ -87,7 +98,7 @@ export function driveDemand(b: PlanetBuilding, staffing: number, inhabited = tru
   if (!reading) return;
   const health = b.condition;
   // A burning does not follow the run setting of the recipe it replaces.
-  const recipe = b.key !== 'residential' && !b.burn;
+  const recipe = b.key !== 'residential' && !b.burn && !isTradeService(b.key);
   if (!inhabited || b.status !== 'active' || b.works || (recipe && !(b.runPct > 0)) ||
       (recipe && (b.limiting === 'paused' || b.limiting === 'storage_full' || b.limiting === 'stopped')) ||
       health?.abandoned || health?.repairDueAt != null || health?.hp === 0) return 0;
@@ -190,6 +201,7 @@ class Bearing implements DriveFrame {
 
 export class BuildingDrive extends Bearing {
   private clock = new VisibleClock();
+  quotes?: number;
   store?: StoreStroke;
   flight?: FlightShafts;
   job?: WorkshopJob | null;
@@ -204,6 +216,11 @@ export class BuildingDrive extends Bearing {
     // Allow slow frames, never a suspended computer's entire night. All
     // shafts read the same delta, including zero on the second camera.
     const dt = this.clock.step(time, false, 2), old = this.activity;
+    if (b?.key === 'market') {
+      const flags = b.marketSlots?.reduce((bits, slot, i) =>
+        bits | ((!slot ? 0 : 'mode' in slot && slot.mode === 'amm' ? 2 : 1) << (2 * i)), 0) ?? 0;
+      if (this.quotes !== flags) { this.quotes = flags; this.revision++; }
+    }
     if (isFlight(b?.key)) {
       const axes = this.flight ??= new FlightShafts();
       const last = this.seconds;

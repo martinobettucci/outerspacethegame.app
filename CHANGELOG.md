@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
@@ -63,6 +65,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Au laboratoire, au centre de recherche, à la clinique, au marché et dans le district commercial, découvrez les nouvelles pièces de chaque niveau et touchez une pièce pour savoir à quoi elle sert (O1.91, O1.94).
 
 - Au spatioport, sur la rampe de sondes, au télescope et à la station OBS, ouvrez Machines puis touchez une pièce pour découvrir son rôle et les ajouts de chaque niveau (O1.91, O1.94).
 

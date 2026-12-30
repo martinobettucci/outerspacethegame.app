@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14118,3 +14119,57 @@ The first checks caught repeated levels, a shared front and running posts withou
 The 14,314 client checks pass, including the 100 in the nine new files. The saved-world checks at both clock speeds, six played visits, listening and device measurements await separate runs.
 
 The register finds 17 of 32 buildings with Parts. O1.94 keeps three batches for the other 15, including artificial land which already has all three sections. O1.91 retains the remaining moving sets and the checks on devices.
+
+## 2026-12-30 — Medicine, study, care and trade (O1.91, O1.94)
+
+**What the five buildings do.** A laboratory uses water with lithium,
+sulfur or phosphor. Only the medicine rate tells how much reaches the
+tray. The research center lowers the local cost of studies. The clinic
+provides care even when the medicine store is empty. The market has one
+counter per slot. At the second level it opens pools and sealed bids and
+at the third its pool fee falls. The commerce district raises the daily
+allowances. These decisions follow the shared recipes, service crews,
+levels and exchange rules and the readings sent for each building.
+
+**Decisions.**
+
+- The front reveals the operation hidden by the walls. The dose carrier,
+  sample carousel, padded couch, hanging pans and register each have their
+  own outline. A stage adds equipment to the previous one. At the lab the
+  inlet and carrier identify the recipe even in the dark.
+- The service floor can stay positive with an empty roster, and another
+  team can supply a shared service. Check the post itself before using
+  the effective rate. The same shaft turns the plot and the open machine,
+  drives the lamps and locates the sounds. One live line gives the reason
+  for a stop. A reduced or held picture keeps its pose.
+- Care needs no scene of an injury. The visitor sees the instruments and
+  an empty bed. Only the crew at the controls provides a human scale.
+  A moving balance shows a comparison. Only the owner's price and pool
+  settings move the counter lights. The box keeps the bids out of sight.
+- A part has one name on its faces, in the list and in the book. The
+  chapter separates added stages and matches each medicine to its hopper
+  and pack. It reads the levels and rule values from the shared catalogue.
+
+**Checks and corrections.** The first count found all five keys missing
+in both languages. The key and the pick cover all 21 cases. A missed
+phone target led to a longer plate on the reading table. The first
+laboratory fittings looked alike on the plot. A shallow hatch, twin
+bins and a high sleeve now distinguish them. Swept checks found a hand
+against a post. The clearances include both faces of the balance pins,
+the lifted guard, every selector position and the guides of the train.
+Fifteen deliberate faults exercise the checks, including a declared
+stroke shorter than the movement. On forty plots the colour calls
+fall from 283 to 240 and the triangle count rises from 448,096 to
+459,128. The local update takes 0.448 ms at the 95th percentile, up
+from 0.038 ms. MOVEMENTS gives the method and the cost per inspection.
+
+The camera study checks the registered mechanisms by name. Both
+languages use the local format for the study and daily limit figures.
+The complete client suite passes 14,643 checks across 697 files,
+including 306 checks for these stations. All 110 configuration checks
+and seven catalogue checks pass. The four packages pass type checking
+and the workspace builds.
+
+The paired boards use the actual geometry outside the game. The two
+service speeds, the six visits from login, the review of the pictures
+and stereo recordings in play and timing on a phone remain open.

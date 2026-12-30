@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -10,6 +11,7 @@ import type { PlanetBuilding } from '../api';
 import { cropsOf } from '../scenes/three/crops';
 import { plantRecipe } from '../scenes/three/siteActivity';
 import { flightParts, flightTools, type FlightPart } from '../i18n/flightTools';
+import { tradeParts, tradeTools, type TradePart } from '../i18n/tradeTools';
 import { factoryParts, factoryTools, type FactoryPart } from '../i18n/factoryTools';
 import { generatorParts, generatorTools, type GeneratorPart } from '../i18n/generatorTools';
 import { serviceParts, serviceTools, type ServicePart } from '../i18n/serviceTools';
@@ -34,6 +36,9 @@ export function MachineTools({ building, lang, choose, selected }: Choice & { bu
   const flight = flightParts(key, level);
   if (flight) return <PartList<FlightPart> lang={lang} selected={selected} choose={choose}
     words={flightTools[lang]} parts={flight} />;
+  const trade = tradeParts(key, level, recipe);
+  if (trade) return <PartList<TradePart> lang={lang} selected={selected} choose={choose}
+    words={tradeTools[lang]} parts={trade} />;
   const factory = factoryParts(key, level);
   if (factory) return <PartList<FactoryPart> lang={lang} selected={selected} choose={choose}
     words={factoryTools[lang]} parts={factory} />;

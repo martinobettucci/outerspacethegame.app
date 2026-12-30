@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
@@ -156,6 +157,7 @@ import { mineWords } from '../i18n/genericMine';
 import { generatorTools } from '../i18n/generatorTools';
 import { BUILDING_LEVELS } from '@atg/shared';
 import { flightFittings, flightTools } from '../i18n/flightTools';
+import { TradeStations } from './TradeStations';
 import { factoryTools } from '../i18n/factoryTools';
 import { serviceTools } from '../i18n/serviceTools';
 import { productionTools } from '../i18n/productionTools';
@@ -656,6 +658,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
           </div>
         ))}
       </section>
+      <TradeStations lang={lang} />
       <BurnRule lang={lang} />
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (

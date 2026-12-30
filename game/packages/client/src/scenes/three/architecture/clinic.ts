@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { stationFan } from './stationFan';
+import { up } from './motionPlan';
+import { ProductionLine } from './stroke';
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+export function build(level: number, a: Kit) {
+  const line = new ProductionLine(a, level);
   const { pearl, frost, steel, slate, carbon, glass, ochre, terra, mint, amber, blue, red, ice, brass } =
     paint;
   const PI = Math.PI,
@@ -59,8 +64,11 @@ export function build(level: number, a: Kit): void {
   // Main facade, lower two tiers, with rooftop air handlers
   crescent(hub, hub, 0.2, 0.33, 0.08, 0.13, 9, PI / 1.8, true, true);
   crescent(hub, hub, 0.232, 0.325, 0.21, 0.12, 7, PI / 2.4, false, false);
-  for (const s of [-1, 1])
-    a.box(steel, at(hub, hub, 0.285, back + s * 1.1, 0.343), [0.04, 0.028, 0.05], yaw(back + s * 1.1));
+  for (const s of [-1, 1]) {
+    const t = back + s * 1.1;
+    a.box(steel, at(hub, hub, .285, t, .343), [.057, .028, .062], yaw(t));
+    stationFan(line, 'ward-' + s, at(hub, hub, .285, t, .367), .026, 2, .357, 4);
+  }
 
   // Sterile entrance
   a.box(glass, at(hub, hub, 0.19, back, 0.122), [0.012, 0.08, 0.052], yaw(back));
@@ -141,8 +149,11 @@ export function build(level: number, a: Kit): void {
   if (level >= 2) {
     // Third tier and linked ward crescent with a recovery dome
     crescent(hub, hub, 0.262, 0.32, 0.33, 0.11, 5, PI / 3.6, false, false);
-    for (const s of [-0.4, 0.4])
-      a.box(steel, at(hub, hub, 0.29, back + s, 0.452), [0.032, 0.024, 0.055], yaw(back + s));
+    for (const s of [-1, 1]) {
+      const t = back + .4 * s;
+      a.box(steel, at(hub, hub, .29, t, .452), [.046, .024, .055], yaw(t));
+      stationFan(line, 'recovery-' + s, at(hub, hub, .29, t, .474), .021, 2, .464, 4);
+    }
     a.beam(frost, at(hub, hub, 0.29, back, 0.44), at(hub, hub, 0.29, back, 0.54), 0.005, 0.002);
     const wx = -0.22,
       wz = 0.3;
@@ -162,9 +173,12 @@ export function build(level: number, a: Kit): void {
     a.drum(pearl, [q, 0.71, q], 0.122, 0.03, 0.075, 36);
     a.drum(brass, [q, 0.73, q], 0.064, 0.01, 0.064, 28);
     a.ball(glass, [q, 0.73, q], [0.058, 0.048, 0.058]);
-    a.beam(steel, [q, 0.77, q], [q, 0.886, q], 0.006, 0.003);
-    a.drum(brass, [q, 0.83, q], 0.035, 0.004, 0.035, 28, [0.35, 0, 0.2]);
-    a.lamp(red, [q, 0.89, q], [0.01, 0.012, 0.01]);
+    a.beam(steel, [q, .77, q], [q, .802, q], .008, .006);
+    line.turn('watch', [q, .802, q], up, 0, 2 * PI, pose => pose.time * PI / 8, () => {
+      a.beam(steel, [q, .802, q], [q, .886, q], .006, .003);
+      a.drum(brass, [q, .83, q], .035, .004, .035, 28, [.35, 0, .2]);
+      a.lamp(red, [q, .89, q], [.01, .012, .01]);
+    });
     for (let i = 0; i < 4; i++) {
       const t = front + ((i - 1.5) * PI) / 4;
       a.beam(pearl, at(q, q, 0.1, t, 0.3), at(q, q, 0.122, t, 0.602), 0.007);
@@ -180,6 +194,7 @@ export function build(level: number, a: Kit): void {
     a.lamp(amber, [bx + 0.077, 0.15, 0.02], [0.006, 0.03, 0.1]);
     a.box(steel, [bx, 0.231, 0], [0.06, 0.018, 0.05]);
     for (const s of [-0.07, 0.07]) a.box(pearl, [bx + s, 0.141, 0.108], [0.014, 0.122, 0.022]);
+    stationFan(line, 'bayVent', [bx, .25, 0], .022, 1, .24, 4);
     // Ambulance rover
     a.box(pearl, [bx, 0.126, 0.21], [0.058, 0.042, 0.1]);
     a.box(glass, [bx, 0.136, 0.264], [0.05, 0.022, 0.03]);
@@ -190,4 +205,5 @@ export function build(level: number, a: Kit): void {
       for (const z of [0.18, 0.242])
         a.drum(carbon, [bx + s, 0.096, z], 0.014, 0.012, 0.014, 16, [0, 0, PI / 2]);
   }
+  return line;
 }

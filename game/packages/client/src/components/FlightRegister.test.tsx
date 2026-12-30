@@ -10,9 +10,8 @@ import { frontCases } from '../scenes/three/frontCases';
 import { MachineTools } from './WaterTools';
 
 const remaining = [
-  'artificial_land', 'artificial_planet_yard', 'casino', 'clinic', 'commerce_district',
-  'diplomatic_district', 'faction_hq', 'lab', 'market', 'military_district',
-  'research_center', 'shipyard', 'stargate_yard', 'terraformer', 'weapon_foundry',
+  'artificial_land', 'artificial_planet_yard', 'casino', 'diplomatic_district', 'faction_hq',
+  'military_district', 'shipyard', 'stargate_yard', 'terraformer', 'weapon_foundry',
 ];
 
 // Count the actual key, even for a plant without a selected recipe. A new
@@ -27,7 +26,7 @@ it.each(['en', 'fr'] as const)('counts the Parts keys and names every workshop s
     }).sort();
     expect(absent, 'L' + level).toEqual(remaining);
     const total = ALL_BUILDING_KEYS.length;
-    expect(total - absent.length).toBe(17);
+    expect(total - absent.length).toBe(22);
     expect(register).toContain('**Parts key.** ' + (total - absent.length) + ' of ' + total + ' buildings have it. ' + absent.length + ' lack it.');
     const table = register.split('| Building | Recipes')[1]!.split('\n\n')[0]!.split('\n').slice(2);
     expect(table).toHaveLength(total);
