@@ -34,6 +34,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/room-slits-u/MISSION.md` | `room-slits` (O1.59, fentes de jour des salles) ; 60 min prévues | livrée le 30/12 à 3 h 28, fusionnée avec les sons, essais en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | lancée le 30/12 à 3 h 12 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/trade-parts-u/MISSION.md` | `trade-parts` (O1.91, O1.94, deuxième lot des pièces : laboratoire, centre de recherche, clinique, marché, quartier commercial) ; 120 min prévues | lancée le 30/12 à 3 h 32 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | lancée le 30/12 à 3 h 58 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
