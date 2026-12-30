@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -5721,3 +5722,62 @@ of MOVEMENTS for forty plots and one open building. Test a mixed
 colony and forty of each type separately. For each fitted product,
 follow the contacts from each solid down to the stationary support.
 Reject a detached fitting as well as a displaced or buried product.
+
+## 14.215 — Civic services and the two projects (O1.91, O1.94)
+
+The map, the rear pad, the foreground, the single status line and the ear
+read one local site. A visible clock advances each bearing once. The game
+clock supplies the project and its next boundary even in a still picture.
+Other buildings, windows and ship stores cannot put work on this seat.
+
+- The diplomatic district follows its served shift. The casino and faction
+  HQ have no production rate. Read their assigned fraction and the presence
+  of that shift. The drive shows readiness. It grants no right, transaction,
+  signature or communication. A damaged mechanism loses speed with its
+  remaining integrity. This changes no rule of pay, service or delivery.
+- A climate cycle needs the same host, natural ground and a time inside
+  the interval from start up to, excluding, due. The paid research is
+  separate. The commissioning rate is already in the dates.
+- The habitat uses the local world order, its earned work, the next supply
+  stop and the fitted cores. Hold at the next physical limit until the
+  service confirms the fitting. A projected finish cannot override a stop.
+  Only a timed hull without such an order can use its start and finish.
+  Waiting retains the work already on the bench. Funding alone, launch or
+  completion leaves the seat empty.
+- With no hands, no served shift, works, occupation, repair, abandonment,
+  destruction, sealed colony or cut power, stop the manned plant, including
+  its lights and sound, at the reading. Construction has its own crew.
+  The automatic deck follows the powered plots kept in service through a
+  change of level. Waves still move the floats during a cut.
+
+See MOVEMENTS §§16–18, 28–29 and 32, ANIMATION §31 and AUDIO_PLAN §20.
+
+### Calendars, inspection and cost
+
+`civicWork` exposes the delivered shift, integrity, local piece and next
+stop. `civicAt` projects only as far as the order allows. For an assembly
+use `builtMs` and the saved `subject.parts.fitted` including prior fittings.
+Never divide the elapsed time by a putative module duration. Give the
+first shortage once and hold at the fitting point, even when the last
+module is late. Expiry clears the chamber. A powered shore can lose a plot
+while the other plots retain power. Use the same `landPlots` count for
+the fitted list, the wheel positions, sound sources and the ballast room.
+During works the site crane and its crew have a separate duty.
+
+Measure the front including lamps, people, its supports and every seat
+at ten colour calls and 20,000 triangles at most. In the forty-site
+comparison include the working strips, bearing strokes, lights and one
+sun shadow. The ceilings are 287 colour calls, 167 shadow calls, 756,740
+colour triangles, 724,408 shadow triangles, 61 placement writes, 300
+buffer ranges and less than 4,400,000 bytes per step. Count point clouds
+and the instance buffers of the two high projects separately. Keep the
+earlier and current readings together in MOVEMENTS, Assembly and cost.
+An offline update time cannot establish frame time on the device.
+
+Use a separate migrated proof career per speed. `civicMoves.integration.ts`
+keeps the first contribution apart from the assembly order, then reads
+the two projects and the crew and level changes at ×1 and ×3600. The
+six ×120 visits of `civicMoves.play.ts` start from login. Only those visits
+start with the long projects under way. Check both choices of part,
+the upgrade, the staff leaving and returning and the sound of the
+visible bearings.

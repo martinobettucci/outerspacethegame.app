@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
@@ -24,7 +25,7 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code. The waterworks, mine, farm, solar field, turbine, five factories, homes, stores, laboratory, research center, clinic, market, commerce district, four flight services and four assembly floors await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code. The machine stages await side-by-side review in the game. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 32 types, three levels, 96 variants
 
@@ -40,44 +41,46 @@ The laboratory changes both the mineral inlet and the pack at the dosing head, w
 
 The shipyard fits the engine tool and holds the ordered hull between the keel gauge and the upper bridge. The gate yard presents a curved sector. The foundry gauges weapon fittings and reads the salvo router. The military district tests the ordered unit at its own grade. Equipment has a separate bench in both yards and the district. Empty supports remain visible.
 
-**Parts key.** 26 of 32 buildings have it. 6 lack it. Artificial land has all its stages. The other five need distinct upper stages. The diplomatic district and faction HQ share the radio link. `FlightRegister.test.tsx` compares this table to the rendered key at every level in both languages.
+The diplomatic exchange has sockets and sharing keys, then shutters and a high relay. The casino has a fee drum, side wheel and checking scale. The faction table has a reader, seal stand and archive lift. The climate chamber gains a return circuit and a nozzle. The habitat bed gains a height gauge and a bridge. Its frame, fitted colonizers and reactor cradle follow assembly. The platform gains one jack and pump per plot.
 
-| Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 | Parts |
-|---|---|---|---|---|---|---|---|---|
-| telescope | — | own | Receiver and focus, filter wheel, scan reader | — | own | own | own | fitted |
-| probe pad | — | own | Wing test, probe optics, anchoring coupling | — | own | own | own | fitted |
-| depot | — | own | Bulk storage gallery | — | own | own | own | fitted |
-| warehouse | — | own | Automated aisle | — | own | own | own | fitted |
-| mine | each mined resource and the generic mine at L3 | own | Underground haulage and rolls, cut gas column or sorting drum | — | own | own | own | fitted |
-| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Roots and vats, one tray per fitted food | — | own | own | own | fitted |
-| waterworks | water, heavy water | own | Filter and beam pump, opposed pump, meter and extra sample | — | own | own | own | fitted |
-| smelter | light steel, heavy steel | own | Cut furnace, casting line, rolls and filter tower | — | own | own | own | fitted |
-| crystal extractor | each crystal | own | Shaking bed, cutting discs, bridge saw and sorting comb | — | own | own | own | fitted |
-| refinery | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Stirred vessel, cut columns, condenser and flare | — | own | own | own | fitted |
-| fuel cell plant | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Three open cores, turntable, transformer bridge and high coil | — | own | own | own | fitted |
-| spaceport | — | own | Terminal with small, medium and large berth guides | — | own | own | own | fitted |
-| workshop | — | own | Turning fixture, welders, press and hoist | — | own | own | own | fitted |
-| market | — | own | Trading floor with balance, reserves, bid box and fee dial | — | own | own | own | fitted |
-| residential | — | own | Inside the homes | — | own | own | own | fitted |
-| lab | field medicine, clinical medicine, advanced medicine | own | Dosing line, sample lift, hood and outlet guard | — | own | own | own | fitted |
-| clinic | — | own | Care bay, recovery bed and high filter | — | own | own | own | fitted |
-| OBS station | — | own | Aiming table, baseline, upper relay | — | own | own | own | fitted |
-| shipyard | cold, hot or gas tooling | own | Keel supports, forming rolls and high bridge | — | own | own | own | fitted |
-| military district | — | own | Assembly pit, sight checker and clearance frame | — | own | own | own | fitted |
-| weapon foundry | — | own | Weapon gauge, alignment light and extractor fan | — | own | own | own | fitted |
-| research center | — | own | Sample reader, archive drawers and three-way scanner | — | own | own | own | fitted |
-| diplomatic district | — | own | Radio link | faction HQ | shared | to do | to do | missing |
-| casino | — | own | Passenger lift | — | own | to do | to do | missing |
-| commerce district | — | own | Daily limits office with readers, drums and totaliser | — | own | own | own | fitted |
-| faction HQ | — | own | Radio link | diplomatic district | shared | to do | to do | missing |
-| stargate yard | — | own | Curved saddle, feed tower and rim sight | — | own | own | own | fitted |
-| terraformer | — | own | Air intake | — | own | to do | to do | missing |
-| artificial planet yard | — | own | Solar collectors | — | own | to do | to do | missing |
-| solar field | — | own | Inverter hall | — | own | own | own | fitted |
-| wind turbine | — | own | Nacelle drive | — | own | own | own | fitted |
-| artificial land | — | own | Pump gallery | — | own | own | own | missing |
+**Parts key.** 32 of 32 buildings have it. `FlightRegister.test.tsx` compares the table with the rendered key at every level in both languages. Each machine column counts a level once. Pairs count the actual map and machine comparisons, including different recipes and ordered food lines.
 
-**Map and machine check (O1.94, O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 199 pairs over all 32 buildings, including recipes, levels and ordered combinations of foods. The twenty-seven buildings with all their stages account for 184 pairs (water 6, mine 37, farm 27, solar 3, wind 3, smelter 6, refinery 12, crystal extractor 12, fuel cell plant 12, workshop 3, homes 3, depot 3, warehouse 3, spaceport 3, probe pad 3, telescope 3, OBS station 3, lab 9, research center 3, clinic 3, market 3, commerce district 3, shipyard 9, stargate yard 3, weapon foundry 3, military district 3, artificial land 3). The other five account for 15 pairs. No machine copies a plot. For the five factories, four flight services, five stations of medicine, study, care and trade and the four assembly floors the comparison also refuses two levels with the same shape and two buildings with the same machine. The picture rating remains **own** until the played review.
+| Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 | Pairs | Parts |
+|---|---|---|---|---|---|---|---|---|---|
+| telescope | — | own | Receiver and focus, filter wheel, scan reader | — | own | own | own | 3 | fitted |
+| probe pad | — | own | Wing test, probe optics, anchoring coupling | — | own | own | own | 3 | fitted |
+| depot | — | own | Bulk storage gallery | — | own | own | own | 3 | fitted |
+| warehouse | — | own | Automated aisle | — | own | own | own | 3 | fitted |
+| mine | each mined resource and the generic mine at L3 | own | Underground haulage and rolls, cut gas column or sorting drum | — | own | own | own | 37 | fitted |
+| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Roots and vats, one tray per fitted food | — | own | own | own | 27 | fitted |
+| waterworks | water, heavy water | own | Filter and beam pump, opposed pump, meter and extra sample | — | own | own | own | 6 | fitted |
+| smelter | light steel, heavy steel | own | Cut furnace, casting line, rolls and filter tower | — | own | own | own | 6 | fitted |
+| crystal extractor | each crystal | own | Shaking bed, cutting discs, bridge saw and sorting comb | — | own | own | own | 12 | fitted |
+| refinery | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Stirred vessel, cut columns, condenser and flare | — | own | own | own | 12 | fitted |
+| fuel cell plant | fuel cells from Ignis crystal, fuel cells from Glace crystal, fuel cells from Virid crystal, fuel cells from Nox crystal | own | Three open cores, turntable, transformer bridge and high coil | — | own | own | own | 12 | fitted |
+| spaceport | — | own | Terminal with small, medium and large berth guides | — | own | own | own | 3 | fitted |
+| workshop | — | own | Turning fixture, welders, press and hoist | — | own | own | own | 3 | fitted |
+| market | — | own | Trading floor with balance, reserves, bid box and fee dial | — | own | own | own | 3 | fitted |
+| residential | — | own | Inside the homes | — | own | own | own | 3 | fitted |
+| lab | field medicine, clinical medicine, advanced medicine | own | Dosing line, sample lift, hood and outlet guard | — | own | own | own | 9 | fitted |
+| clinic | — | own | Care bay, recovery bed and high filter | — | own | own | own | 3 | fitted |
+| OBS station | — | own | Aiming table, baseline, upper relay | — | own | own | own | 3 | fitted |
+| shipyard | cold, hot or gas tooling | own | Keel supports, forming rolls and high bridge | — | own | own | own | 9 | fitted |
+| military district | — | own | Assembly pit, sight checker and clearance frame | — | own | own | own | 3 | fitted |
+| weapon foundry | — | own | Weapon gauge, alignment light and extractor fan | — | own | own | own | 3 | fitted |
+| research center | — | own | Sample reader, archive drawers and three-way scanner | — | own | own | own | 3 | fitted |
+| diplomatic district | — | own | Hail sockets, relay cabinet and high relay | — | own | own | own | 3 | fitted |
+| casino | — | own | Fee drum, side wheel and checking scale | — | own | own | own | 3 | fitted |
+| commerce district | — | own | Daily limits office with readers, drums and totaliser | — | own | own | own | 3 | fitted |
+| faction HQ | — | own | Charter reader, seal stand and archive lift | — | own | own | own | 3 | fitted |
+| stargate yard | — | own | Curved saddle, feed tower and rim sight | — | own | own | own | 3 | fitted |
+| terraformer | — | own | Vanes, return circuit and upper nozzle | — | own | own | own | 3 | fitted |
+| artificial planet yard | — | own | Hull supports, height gauge and overhead bridge | — | own | own | own | 3 | fitted |
+| solar field | — | own | Inverter hall | — | own | own | own | 3 | fitted |
+| wind turbine | — | own | Nacelle drive | — | own | own | own | 3 | fitted |
+| artificial land | — | own | Jack and ballast pump per plot, cell rack | — | own | own | own | 3 | fitted |
+
+**Map and machine check (O1.94, O1.105).** The [comparison](MOVEMENTS.md#the-front-machines) covers 199 pairs over all 32 buildings. It rejects a copy of the plot. For the five factories, four flight services, five stations of medicine, study, care and trade, four assembly floors and six civic or civil sites it also rejects a shared front or a repeated stage. The picture rating remains **own** until the played review.
 
 ## Hulls: nine, with their slots
 
@@ -195,7 +198,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 | Family | Variants | Own in the large view | Shared | To do |
 |---|---|---|---|---|
-| Machines of the buildings | 96 | 84 | 2 | 10 |
+| Machines of the buildings | 96 | 96 | 0 | 0 |
 | Accessories | 90 | 9 | 81 | 0 |
 
 ## The upper decks of a Crusader (O1.70)

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 */
@@ -28,6 +29,8 @@ import { isFlight } from '../scenes/three/architecture/flightService';
 import { flightVoices } from './flightVoices';
 import { isTradeSite } from '../tradeSites';
 import { isYard } from '../scenes/three/architecture/yardOrders';
+import { isCivic } from '../scenes/three/architecture/civicWork';
+import { civicVoices } from './civicVoices';
 import { yardVoices } from './yardVoices';
 import { tradeVoices } from './tradeVoices';
 import { factoryVoices } from './factoryVoices';
@@ -228,6 +231,7 @@ export function machineParts(b: PlanetBuilding, frame: DriveFrame, camera: PartC
       else if (/^extract:(hydrogen|oxygen|deuterium)$/.test(b.recipe ?? '')) well();
       else pit();
     } else if (isFlight(b.key)) flightVoices(b, pose, camera.inspect, { loop, run });
+    else if (isCivic(b.key)) civicVoices(b, time, camera.inspect, { loop, run, travel });
     else if (isYard(b.key)) yardVoices(b, frame, camera.inspect, { loop, run });
     else if (isTradeSite(b.key)) tradeVoices(b, time, camera.inspect, { loop, run, strike });
     else factoryVoices(b, frame, time, camera.inspect, { loop, run, strike });

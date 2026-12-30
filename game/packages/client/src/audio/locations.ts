@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 */
@@ -9,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import { GENERIC_MINE, winchProgress } from '@atg/shared';
+import { ARTIFICIAL_LAND, GENERIC_MINE, winchProgress } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { conditionAt, isActorSound, UNIT_WATCH, type ActorSound, type UnitKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
@@ -21,6 +22,7 @@ import type { Projected } from '../scenes/three/surfaceRuntime';
 import type { Burn } from '../scenes/three/burn';
 import { detailAt } from './aimMix';
 import type { Contact } from './machineContacts';
+import { civicAt, isCivic, type CivicReading } from '../scenes/three/architecture/civicWork';
 import { yardSound } from './yardVoices';
 import { isYard } from '../scenes/three/architecture/yardOrders';
 import { isFlight } from '../scenes/three/architecture/flightService';
@@ -76,6 +78,7 @@ export function siteVoices(
   scale: number,
   motor?: number | DriveFrame,
   camera?: PartCamera,
+  civic?: CivicReading,
 ) {
   const sources: Emission[] = [], contacts: Contact[] = [];
   const health = b.condition ? conditionAt(b.condition, ms, scale) : null;
@@ -90,11 +93,22 @@ export function siteVoices(
   const power = open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0;
   // A listener without a shaft supplies the service level before damage.
   // On both mounted machines the drive already accounts for the damage.
-  const interlocked = isFlight(b.key) || isYard(b.key);
+  // A checkpoint can precede the next paint. Keep the last joint positions
+  // but cut their sound on the calendar edge, also on a held picture.
+  const current = civic && civicAt(civic, ms);
+  if (current) {
+    if (!current.load || motor === undefined) motor = current.load;
+    else if (typeof motor === 'number') motor = Math.min(motor, current.load);
+    else if (motor.activity > current.load) motor = { ...motor, activity: current.load };
+  }
+  // Standing plots have their own cell supply through an extension.
+  // The crew and its work noise still belong to the separate works.
+  const deck = b.key === ARTIFICIAL_LAND && !!current?.load;
+  const interlocked = isCivic(b.key) || isFlight(b.key) || isYard(b.key);
   if (hasDrive(b.key) && (!interlocked || motor !== undefined)) {
     // Fire and maintenance do not power the line. The motor already
     // includes the damage term and its last fraction of a turn on a stop.
-    const cut = interlocked && (!open || !(duty > 0));
+    const cut = interlocked && !deck && (!open || !((current?.load ?? duty) > 0));
     const a = cut ? 0 : typeof motor === 'number' ? motor : motor?.activity ?? (open ? duty : 0);
     if (b.key === 'farm' && b.lines?.length) {
       for (const { recipe } of b.lines) {
@@ -110,7 +124,7 @@ export function siteVoices(
       if (!camera) sources.push({ ...at, id: b.id + '.sorter', clip: 'separator',
         power: .88 * a * .6, rate: .96 + .18 * a, motor: a });
     } else sources.push({ ...at, id: b.id, clip: b.key, power: .88 * a, rate: .86 + .16 * a, motor: a });
-    if (camera && camera.detail > 0 && typeof motor === 'object' && a > 0 && b.status === 'active') {
+    if (camera && camera.detail > 0 && typeof motor === 'object' && a > 0 && (b.status === 'active' || deck)) {
       const parts = machineParts(b, motor, camera);
       const weight = 1 - camera.detail * (b.key === 'farm' ? .3 : .43);
       // The general loop of the building aimed at keeps its voice as its running parts do.
@@ -177,6 +191,7 @@ export function localIndustry(
         aim: b === aimed ? location : undefined,
         project: (x, y, z) => project(camera.project(index, x, y, z) ?? pin, width, height),
       },
+      activity.civic,
     );
     sources.push(...view.sources);
     contacts.push(...view.contacts);

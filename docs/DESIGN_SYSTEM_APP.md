@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
@@ -4925,3 +4926,23 @@ Remove the product entry as soon as the seat is bare. Keep personal
 ship names, costs, crew figures, progress and stop details in their
 existing reading. A new fitting appears with its
 level. Check selection by touch, pointer and keyboard at phone size.
+
+### 14.226 · Parts in every building (O1.91, O1.94)
+
+Keep the colony building behind each open section. Distinguish the hail
+circuits, fee mechanism, charter desk, climate chamber, habitat assembly
+and ballast gallery by silhouette. Every higher level keeps the lower
+equipment and adds a visible stage. Keep the scale of a standing person
+beside the controls. The automatic gallery has no attendant.
+
+The same Parts control, list and tap select every fitted assembly. Remove
+an absent piece from the list, hit test and selection together. Keep the
+list available with keyboard, reduced motion and a lost picture. Give a
+part a name and a single sentence about its visible job. Give the stop
+reason once. The manual uses the same names (MANUAL_PLAN §10.204).
+
+When the shore changes, keep the controls of the plots still in service.
+Show the work on the next cell on the rear pad. Losing the supply stops
+the existing pumps without removing their names. Keep the climate vane
+and the orbital lift on the same phase as on the map. A new stage or a
+power cut leaves the camera where the player put it.

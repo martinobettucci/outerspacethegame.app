@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -29,6 +30,9 @@ import { DUST, dustBurst } from '../works/dust';
 import { siteMachinery } from '../works/machinery';
 import { siteStores } from '../works/stores';
 import { OVERHEAD, type Machines } from '../works/stages';
+import { inspectionProject } from '../civicEffects';
+import { quayInspection } from './civicQuay';
+import { civicAt, civicLevel } from '../architecture/civicWork';
 import { yardAt } from '../architecture/yardOrders';
 import { plantRecipe } from '../siteActivity';
 import { cropsOf } from '../crops';
@@ -124,6 +128,7 @@ export async function inspectWorksite(
   let observer: ResizeObserver | undefined, detach: (() => void) | undefined;
   let render: (now: number) => void;
   let house: T.Group | undefined, shown = '', dress: ReturnType<typeof dressCondition> = null;
+  let project: ReturnType<typeof inspectionProject>;
   let signal: ReturnType<typeof utilitySignals> = () => {};
   let lamps: ReturnType<typeof siteLamps> | undefined;
   const machinery = siteMachinery(true);
@@ -215,10 +220,10 @@ export async function inspectWorksite(
       if (motor) {
         motor.still = frame.still;
         motor.sample(now * .001, frame.site.load, frame.reduced, frame.site.building, frame.site.flight,
-          frame.site.yard && yardAt(frame.site.yard, gameNow()));
+          frame.site.yard && yardAt(frame.site.yard, gameNow()), frame.site.civic && civicAt(frame.site.civic, gameNow()));
       }
       render(now);
-      ear?.place(frame.site, camera, frame.site.yard ? gameNow() : Date.now(), motor);
+      ear?.place(frame.site, camera, frame.site.yard || frame.site.civic ? gameNow() : Date.now(), motor);
       if (first) {
         first = false;
         ready();
@@ -232,8 +237,10 @@ export async function inspectWorksite(
     // which follows the device clock, whichever comes first.
     alarm?.();
     const calm = frame.reduced && !frame.still;
-    const stop = frozen && frame.site.yard ? yardAt(frame.site.yard, gameNow()).next : undefined;
-    const due = stop ?? (calm ? progressOf(frame.site, gameNow()).turnsAt : null);
+    const stop = frozen && frame.site.civic ? civicAt(frame.site.civic, gameNow()).next
+      : frozen && frame.site.yard ? yardAt(frame.site.yard, gameNow()).next : undefined;
+    const page = calm ? progressOf(frame.site, gameNow()).turnsAt : null;
+    const due = stop === undefined ? page : Math.min(stop, page ?? Infinity);
     const stage = due === null ? undefined : scheduleCalendar(due, invalidate, 20);
     const sky = outside && calm ? setTimeout(invalidate, CALM_MS - (Date.now() % CALM_MS) + 20) : undefined;
     alarm = () => { stage?.(); clearTimeout(sky); };
@@ -273,19 +280,22 @@ export async function inspectWorksite(
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
       const idle = now.key === ARTIFICIAL_LAND && now.status === 'active' ? reading.load ? 'active' : 'unpowered'
         : now.status === 'active' && !motor && !isGenerator(now.key) && reading.load === 0 ? 'idle' : now.status;
-      const next = buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
+      const quay = quayInspection(now, stage, climate);
+      const next = quay?.root ?? buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
         stage === 'finished' ? undefined : { stage, goal, live: true, suspended: now.works?.state === 'suspended' }, cropsOf(now), reading.yard?.fit);
-      const machines: Machines | undefined = next.userData.machines;
-      const tall = new T.Box3().setFromObject(next, true).max.y;
+      const support = quay?.frame ?? next;
+      const machines: Machines | undefined = support.userData.machines;
+      project = stage === 'finished' ? inspectionProject(next, coastSeed + (now.tileIndex ?? 0), now.key) : undefined;
+      const tall = Math.max(new T.Box3().setFromObject(next, true).max.y, project?.height ?? 0);
       next.position.set(houseX, 0.061, 0);
       dress = dressCondition(next, now, reading.frozenAt, reading.staffed, 0);
-      signal = utilitySignals(next, now, reading.load > 0);
+      signal = quay?.tick ?? utilitySignals(next, now, reading.load > 0);
       lamps = next.userData.skyMachine || next.userData.poweredPlant ? siteLamps(next) : undefined;
       if (house) disposeTree(house);
       scene.add((house = next));
       next.updateMatrixWorld();
       const fresh = machinery.reconcile(machines
-        ? [{ id: now.id, machines, stage, running: !!reading.works && reading.staffed, at: next.matrixWorld.clone(), seed }] : []);
+        ? [{ id: now.id, machines, stage, running: !!reading.works && reading.staffed, at: support.matrixWorld.clone(), seed }] : []);
       library?.finish(next);
       if (fresh) library?.finish(machinery.root);
       const ready = equipped(reading, at);
@@ -338,7 +348,7 @@ export async function inspectWorksite(
     };
     let cover = 0, elapsed = 0;
     let seat = JSON.stringify(site.yard?.fit);
-    actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b), site.yard?.fit);
+    actor = create(seed, cropsOf(b), civicLevel(b), climate, plantRecipe(b), site.yard?.fit);
     berth = dockMachine(actor);
     // Size the generator in its service position. The first steering
     // step belongs to both pads, after the surfaces are ready.
@@ -412,6 +422,7 @@ export async function inspectWorksite(
         drive(seconds, load, still, frame.site.building, weather, motor);
         turnPage(still ? gameNow() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
+        project?.tick(motor, still);
         signal(seconds, weather, still, load, motor);
         const night = frame.site.building.key === 'residential' ? 1 - dayShare(weather?.sun.height ?? .4)
           : Math.max(0, -(weather?.sun.height ?? 0));
@@ -475,7 +486,7 @@ export async function inspectWorksite(
           seat = JSON.stringify(fit);
           berth?.removeFromParent();
           actor?.dispose();
-          actor = create(seed, cropsOf(b), b.level, climate, plantRecipe(b), fit);
+          actor = create(seed, cropsOf(b), civicLevel(b), climate, plantRecipe(b), fit);
           berth = dockMachine(actor);
           drive = machineDrive(actor, yard);
           scene.add(berth);

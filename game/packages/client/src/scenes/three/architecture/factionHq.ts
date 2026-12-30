@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit } from '../atelier';
 
-export function build(level: number, a: Kit): void {
+import { FlagLine, cycle } from './civicMotion';
+import { up } from './motionPlan';
+
+export function build(level: number, a: Kit) {
+  const line = new FlagLine(a, level);
   const { pearl, frost, steel, slate, carbon, black } = paint;
   const { glass, cobalt, mint, amber, blue, brass } = paint;
   const Q = Math.PI / 4,
@@ -116,9 +121,13 @@ export function build(level: number, a: Kit): void {
 
     // Ceremonial pennon on a bronze boom
     a.beam(brass, [tx - 0.042, 0.505, -0.06], [tx + 0.042, 0.505, -0.06], 0.0035);
-    a.box(cobalt, [tx, 0.445, -0.06], [0.066, 0.112, 0.005]);
-    a.box(cobalt, [tx, 0.39, -0.06], [0.0466, 0.0466, 0.0045], [0, 0, Q]);
-    a.box(brass, [tx, 0.455, -0.06], [0.021, 0.021, 0.009], [0, 0, Q]);
+    line.turn('standard/' + m, [tx,.505,-.06], [1,0,0], -.07, .07,
+      q => .07 * line.breeze * Math.sin(cycle(q.time, 5, m * .1)), () => {
+        a.box(cobalt, [tx, .445, -.06], [.064, .112, .005]);
+        a.box(cobalt, [tx, .39, -.06], [.045, .045, .0045], [0, 0, Q]);
+        a.box(brass, [tx, .455, -.06], [.021, .021, .009], [0, 0, Q]);
+        for (const u of [-1, 1]) a.box(brass, [tx + u * .029, .445, -.06], [.003, .11, .0065]);
+      });
     for (const u of [-1, 1]) {
       a.beam(
         brass,
@@ -126,7 +135,6 @@ export function build(level: number, a: Kit): void {
         [tx + u * 0.036, 0.505, -0.06],
         0.003,
       );
-      a.box(brass, [tx + u * 0.029, 0.445, -0.06], [0.003, 0.11, 0.0065]);
     }
 
     if (level >= 2) {
@@ -136,7 +144,13 @@ export function build(level: number, a: Kit): void {
         a.ball(mint, [m * 0.395, 0.109, 0.21 + i * 0.045], [0.016, 0.022, 0.016]);
         a.ball(mint, [m * (0.21 + i * 0.18), 0.106, 0.395], [0.018, 0.012, 0.012]);
         a.box(pearl, [m * 0.435, 0.124, TZ + (i * 2 - 1) * 0.098], [0.03, 0.088, 0.024]);
-        a.drum(steel, [m * 0.385, 0.203, -0.34 + i * 0.08], 0.026, 0.026, 0.02, 16);
+        const x = m * .385, z = -.323 + i * .073;
+        a.drum(steel, [x, .203, z], .026, .026, .02, 16);
+        line.turn('exchanger/' + m + '/' + i, [x,.22,z], up, -Math.PI, Math.PI,
+          q => m * cycle(q.time, 1), () => {
+            a.drum(brass, [x,.22,z], .006,.008,.006,8);
+            for (const t of [0,Q * 2]) a.box(frost, [x,.22,z], [.042,.004,.006], [0,t,0]);
+          });
       }
       a.box(black, [m * 0.421, 0.12, TZ], [0.006, 0.07, 0.17]);
       a.box(frost, [m * 0.435, 0.16, TZ], [0.036, 0.018, 0.22]);
@@ -146,9 +160,12 @@ export function build(level: number, a: Kit): void {
       // Point defence, honor pylons, tower finials
       const gx = m * 0.385;
       a.drum(slate, [gx, 0.2, 0.12], 0.026, 0.02, 0.022, 12);
-      a.ball(frost, [gx, 0.218, 0.12], [0.02, 0.016, 0.02]);
-      for (const u of [-0.007, 0.007])
-        a.beam(steel, [gx + u, 0.221, 0.13], [gx + u, 0.228, 0.172], 0.004, 0.003);
+      line.turn('watch/' + m, [gx,.226,.12], up, -.44, .44,
+        q => .44 * Math.sin(cycle(q.time, 10, m * .12)), () => {
+          a.ball(frost, [gx,.226,.12], [.02,.016,.02]);
+          for (const u of [-.007, .007])
+            a.beam(steel, [gx + u,.229,.13], [gx + u,.236,.172], .004, .003);
+        });
       a.drum(pearl, [m * 0.155, 0.2275, 0.145], 0.022, 0.075, 0.012, 4, [0, Q, 0]);
       a.lamp(blue, [m * 0.155, 0.27, 0.145], [0.01, 0.01, 0.01]);
       a.beam(brass, [tx, top + 0.055, TZ], [tx, 0.9, TZ], 0.005, 0.002);
@@ -160,4 +177,5 @@ export function build(level: number, a: Kit): void {
     a.box(frost, [0, 0.68, TZ], [0.27, 0.014, 0.036]);
     a.lamp(amber, [0, 0.68, TZ + 0.0185], [0.22, 0.004, 0.003]);
   }
+  return line;
 }

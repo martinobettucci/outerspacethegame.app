@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -106,7 +108,10 @@ describe('Three-dimensional artwork', () => {
         const model = buildStructure(key, 3, climate);
         try {
           const pivot = model.getObjectByName('pivot');
-          if (key === 'stargate_yard') {
+          if (key === 'artificial_planet_yard') {
+            expect(pivot).toBeUndefined();
+            expect(machineSweeps(model)?.get('shell')).toMatchObject({ kind: 'turn', axis: [0,1,0] });
+          } else if (key === 'stargate_yard') {
             expect(pivot).toBeUndefined();
             expect(machineSweeps(model)?.get('former')).toMatchObject({ kind: 'turn', axis: [0, 0, 1] });
           } else {
@@ -115,7 +120,10 @@ describe('Three-dimensional artwork', () => {
           }
           for (const angle of [0, 0.9, 1.63, 3.8]) {
             if (pivot) pivot.rotation.y = angle;
-            else {
+            else if (key === 'artificial_planet_yard') {
+              machineMotion(model)!({ phase: 0, seconds: angle / .26, activity: 1, pressure: 1, engaged: 1,
+                civic: { load: 1, piece: 'lift' } }, 0, false);
+            } else {
               const yard = new YardShafts();
               yard.mainOn = 1;
               yard.main = angle * 12 / (2 * Math.PI);

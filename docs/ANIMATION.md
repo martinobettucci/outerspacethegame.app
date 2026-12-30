@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
@@ -484,3 +485,45 @@ Turning the camera, opening a key or entering a still view cannot
 start a job. Compare the whole sweep with each stop, worker, tool
 and fitted workpiece, including a deliberate fault in each family.
 See MOVEMENTS §§24–27 for bearings and AUDIO_PLAN §19 for sources.
+
+## 31. The three civic desks, climate cycle, habitat and ballast (O1.91, O1.94)
+
+Swing the cloth on its fixed edge, turn the casino sign in its inclined
+plane and let the heads scan without firing. Show the inside separately.
+The district tests its hail and sharing circuits, the casino checks the
+market fee and the headquarters checks a charter. A sweep signals a crew
+at work. Keep names, private exchanges and outcomes out of the picture.
+
+Fit the chamber only for the local climate cycle. Follow the habitat order
+from frame to fittings and lift. Keep both seats bare without a project.
+A stopped order keeps its unfinished assembly. The outer and inner
+mechanisms read the same phase and interlock (DAT §14.215). On the coast
+hold powered equipment separately from the waves. Reduced motion holds
+the bearings without delaying a change of state.
+
+Sweep the actual solids across each stroke including stops, introduce
+collisions and test all three levels. Measure the complete inspection and
+forty plots with both passes and moving buffers. The side-by-side boards
+and these measurements complement the played review and device timing.
+
+The sockets, fee bands and glass reader have separate shapes. Add the
+relay cabinet, side wheel and seal stand at level two, then the relay
+head, checking scale and file lift at level three. The chamber gains its
+return circuit, then a moving nozzle. The assembly gains a height gauge,
+then a travelling bridge. Each shore plot has a pump and its own jack.
+Use the dimensions, speeds and attachment points on the six MOVEMENTS
+sheets. Keep the operator clear of the strokes.
+
+The colony and the rear pad share the vane and orbital rig. The spreading
+cloud belongs to the whole colony. Keep the vane on its four bearing
+seats. Project each triangle onto the horizontal plane and bound the
+nearest point of each chord over a full revolution. Keep the high truss
+and its sparks within the plot and above the upper meridian. At scale
+0.4 and height 1 their computed lower bound is 0.9124. The tallest part
+of the yard is below 0.903. Allow for the rise of the far end of the
+truss in the opening view. Reserve its headroom even on a bare pad so
+that starting the work leaves the framing unchanged.
+
+Compare the packed beams against their individual poses on a forward
+and a backward seek. Only changed spans go to the renderer. The same halted pose keeps the load on its seat and
+extinguishes the sparks.

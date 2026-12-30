@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -36,10 +37,10 @@ import {boardPlan,moorings,pierAt,pierDeck,placeParcel} from './parcelLayout';
 import { bridgeAt, offRect, QUAY, quayFloor, quayPlots, quayRects, quayState, type Rect } from './quay';
 import { quayDeck, type QuayDeck } from './quayDeck';
 import { orbitalPlatform, deckScale } from './orbitalPlatform';
-import { lattice } from './lattice';
-import { reactorHoist } from './reactorHoist';
+import { civicAt, civicWork, type CivicReading } from './architecture/civicWork';
+import { projectEffects } from './civicEffects';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { ARTIFICIAL_LAND, climateProgress, isGenerator, type WorksStage } from '@atg/shared';
+import { ARTIFICIAL_LAND, isGenerator, type WorksStage } from '@atg/shared';
 import { airPass } from './sky/airPass';
 import { sceneSky } from './sky/sceneSky';
 import { siteLamps } from './sky/siteLamps';
@@ -49,8 +50,6 @@ import { lightWeather } from './sky/wind';
 import { weathering } from './sky/weathering';
 import { windPennants } from './windPennants';
 import { cityWindows } from './cityWindows';
-import { weatherTower } from './weatherTower';
-import { scrubCloud } from './scrubCloud';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
@@ -132,6 +131,7 @@ type Placed = {
   heard?: number;
   flight?: FlightReading;
   yard?: YardReading;
+  civic?: CivicReading;
   load: number;
 };
 /** Nobody is left in a ruin to light a window or a pier. */
@@ -164,7 +164,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   surface.tabIndex = 0;
   mount.append(surface);
   const movement = motionSignal();
-  let changing = false, yardDue = Infinity;
+  let changing = false, nextStop = Infinity;
   let stopped = false,
     resting = false,
     dirty = true,
@@ -244,7 +244,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   /** The structure on the shore: its open plots, then all its cells. */
   const berths = quayPlots(grid), crossing = bridgeAt(grid);
   let shore: { plots: number; cells: number; rects: Rect[] } = { plots: 0, cells: 0, rects: [] };
-  let marks: ReturnType<typeof surveySite>[] = [], quay: { slot: number; deck: QuayDeck; power: number } | undefined;
+  let marks: ReturnType<typeof surveySite>[] = [], quay: { slot: number; deck: QuayDeck } | undefined;
   const structures = new Map<number, Placed>();
   const machinery = siteMachinery(), dust = new Map<number, ReturnType<typeof dustBurst>>();
   scene.add(machinery.root);
@@ -439,21 +439,18 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     loads.fill(0);
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
-      const { load, flight, yard } = siteActivity(b, reading, craft?.plan);
+      const { load, flight, yard, civic } = siteActivity(b, reading, craft?.plan);
       if (i < loads.length) loads[i] = load;
       const works = siteProgress(b, reading, gameNow());
       if (b === land) {
         changing ||= works.turnsAt !== null || !!(b.condition?.repairDueAt || b.condition?.incidentAt);
-        raiseQuay(i, b, works, load, pausedAt, emergencyStaff);
+        raiseQuay(i, b, works, load, pausedAt, emergencyStaff, civic ?? civicWork(b, reading));
         continue;
       }
       changing ||= works.turnsAt !== null;
-      const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
-      const hull =
-        !held && b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
-      changing ||= !!cycle || !!hull?.startedAt;
+      changing ||= !!civic?.piece;
       const liveLoad = b.status === 'active' && (isGenerator(b.key) || !!drives.get(b.id));
-      const active = b.status === 'active' && !liveLoad && !cycle && load === 0 ? 'idle' : b.status;
+      const active = b.status === 'active' && !liveLoad && load === 0 ? 'idle' : b.status;
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
       const plot = placeOf(i)!;
       const accessFace = responseHeading(plot.x, plot.z);
@@ -472,9 +469,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         b.condition?.repairDueAt,
         pausedAt,
         emergencyStaff,
-        cycle?.dueAt,
-        hull?.id,
-        hull?.readyAt,
+        !!civic?.piece,
         works.stage,
         works.goal,
       ].join('/');
@@ -486,6 +481,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         current.load = load;
         current.flight = flight;
         current.yard = yard;
+        current.civic = civic;
         continue;
       }
       const suspended = b.works?.state === 'suspended';
@@ -503,49 +499,18 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       placeParcel(mesh,grid,piers,i,!!platform,berths.slice(0,shore.plots));
       if (reading.ruins) darken(mesh);
       const utility = utilitySignals(mesh, b, load > 0);
-      const reactor = cycle ? weatherTower(seed + i) : null;
-      const front = cycle ? scrubCloud(seed + i) : null;
-      if (reactor && front) {
-        front.root.position.set(-mesh.position.x, 0, -mesh.position.z);
-        front.root.traverse((o) => {
-          o.raycast = () => {};
-        });
-        reactor.root.traverse((o) => {
-          o.raycast = () => {};
-        });
-        mesh.add(reactor.root, front.root);
-      }
-      const jig = hull?.startedAt ? lattice(seed + i) : null;
-      const lift = hull?.startedAt ? reactorHoist(seed + i) : null;
-      if (jig && lift) {
-        const cradle = new T.Group();
-        cradle.add(jig.root, lift.root);
-        cradle.position.y = 0.95;
-        cradle.scale.setScalar(0.52);
-        mesh.add(cradle);
-      }
+      const effects = civic?.piece ? projectEffects(mesh, seed + i, civic.piece) : undefined;
       const step = (t: number, utc: number, sky: ReturnType<typeof skyNow>, activity: number, motor?: DriveFrame) => {
-        if (jig && lift && hull?.readyAt && hull.startedAt) {
-          const start = Date.parse(hull.startedAt),
-            duration = Math.max(1, Date.parse(hull.readyAt) - start);
-          const progress = Math.min(1, Math.max(0, (utc - start) / duration));
-          jig.tick(t, progress, movement.matches);
-          lift.tick(t, progress, movement.matches);
-        }
+        effects?.(motor, movement.matches);
         utility(t, sky, movement.matches, activity, motor);
         condition?.(t, utc, events.speed(), movement.matches);
-        if (cycle && reactor && front) {
-          const p = climateProgress(cycle, utc);
-          reactor.tick(t, p, movement.matches);
-          front.tick(t, p, movement.matches);
-        }
       };
       mesh.traverse((obj) => {
         obj.userData.parcel = i;
       });
       scene.add(mesh);
       library.finish(mesh);
-      structures.set(i, { signature, mesh, step, building: b, flight, yard, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
+      structures.set(i, { signature, mesh, step, building: b, flight, yard, civic, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, lamps: siteLamps(mesh), load });
     }
     if (helmWas !== quay?.slot) layout();
     awake = !held && reading.population > 0 ? 1 : 0;
@@ -561,13 +526,13 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   }
   /** The deck on the water. It turns its page like any building, but it carries
    * plots, so it stands at full size and never on a plot of its own. */
-  function raiseQuay(i: number, b: PlanetBuilding, works: ReturnType<typeof siteProgress>, load: number, pausedAt: number | null, staffed: boolean) {
+  function raiseQuay(i: number, b: PlanetBuilding, works: ReturnType<typeof siteProgress>, load: number, pausedAt: number | null, staffed: boolean, civic: CivicReading) {
     const suspended = b.works?.state === 'suspended';
     const signature = [i, b.id, b.level, b.status, shore.plots, shore.cells, works.stage, suspended, b.condition?.revision, b.condition?.repairDueAt, pausedAt, staffed].join('/');
     const current = structures.get(i);
     if (current?.signature === signature) {
       Object.assign(current, { building: b, turnsAt: works.turnsAt, running: load > 0, load });
-      if (quay) quay.power = load;
+      current.civic = civic;
       return;
     }
     if (current) {
@@ -590,13 +555,14 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     deck.group.traverse((o) => { o.userData.parcel = i; });
     scene.add(deck.group);
     library.finish(deck.group);
-    quay = { slot: i, deck, power: load };
+    quay = { slot: i, deck };
     structures.set(i, {
-      signature, mesh: deck.group, building: b, accessFace: 0, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, load,
+      signature, mesh: deck.group, building: b, civic, accessFace: 0, stage: works.stage, turnsAt: works.turnsAt, running: load > 0, load,
       lamps: () => {},
-      step: (t, utc) => {
-        const lit = shore.plots ? quay!.power : 0;
-        deck.tick(over.seconds, { still: movement.matches, night: dusk, power: lit, sea: water?.surface });
+      step: (t, utc, _sky, _load, motor) => {
+        const lit = shore.plots ? motor?.activity ?? 0 : 0;
+        deck.tick(over.seconds, { still: movement.matches || !!motor?.still, night: dusk, power: lit,
+          shaft: motor?.seconds, sea: water?.surface });
         condition?.(t, utc, events.speed(), movement.matches);
       },
     });
@@ -609,7 +575,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       document.hidden ||
       resting ||
       // A calm picture still follows the hour, by one still picture after another.
-      (!dirty && (yardDue === Infinity || gameNow() < yardDue) && now - last < (movement.matches && !coasting ? (changing ? 500 : 2000) : 1000 / 35))
+      (!dirty && (nextStop === Infinity || gameNow() < nextStop) && now - last < (movement.matches && !coasting ? (changing ? 500 : 2000) : 1000 / 35))
     )
       return;
     dirty = false;
@@ -643,13 +609,14 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     turnStages(utc, lapse);
     let changed = false;
     coasting = false;
-    yardDue = Infinity;
+    nextStop = Infinity;
     for (const s of structures.values()) {
       const motor = drives.get(s.building.id);
       if (motor) {
         const yard = s.yard && yardAt(s.yard, utc);
-        if (yard?.next !== undefined) yardDue = Math.min(yardDue, yard.next);
-        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building, s.flight, yard);
+        const work = s.civic && civicAt(s.civic, utc);
+        nextStop = Math.min(nextStop, yard?.next ?? work?.next ?? Infinity);
+        motor.sample(now * .001, s.building.status === 'active' ? s.load : 0, movement.matches, s.building, s.flight, yard, work);
         // The inspection may have advanced the very same frame already.
         changed ||= s.heard !== motor.revision;
         s.heard = motor.revision;

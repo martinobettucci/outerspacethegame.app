@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -236,12 +237,26 @@ export class Joint {
         position[i + 2] = position[i + 2]! + dz;
       }
   }
+  /** Remove a workpiece from its rotating seat. Invalidate the cached
+   * angle so a new piece fitted on a held clock gets its full size back. */
+  unseat([x, y, z]: XYZ) {
+    this.rotation = NaN;
+    this.transform(x, y, z, 0);
+  }
+  /** A turn about a coordinate axis only writes two coordinates.
+   * Restore the third one too when a rotating workpiece returns. */
+  seat(pivot: XYZ, axis: XYZ, angle: number) {
+    if (this.scale === 0)
+      for (const { position, rest } of this.ranges) position.set(rest);
+    this.turn(pivot, axis, angle);
+  }
   /** Rotate about a fixed unit axis. */
   turn(pivot: XYZ, axis: XYZ, angle: number) {
     // A joint has one pivot and one axis throughout its life. The windlass
     // and the belt rollers dwell for a large part of each loading cycle.
     if (this.rotation === angle) return;
     this.rotation = angle;
+    this.scale = NaN;
     this.dirty = 3;
     const x = pivot[0], y = pivot[1], z = pivot[2], u = axis[0], v = axis[1], w = axis[2];
     const c = Math.cos(angle), s = Math.sin(angle), k = 1 - c;

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 -->
@@ -1324,3 +1325,40 @@ borrowed bearings on approach, open and with a crew sent away.
 `audio/yardVoices.test.ts` checks positions, gain selection, fitting
 and silence within the voice budget. The six `yardMoves` visits
 record the samples that reach the listener for review.
+
+## 20. Civic desks, projects and ballast (O1.91, O1.94)
+
+Use the existing recordings at the working part. Respect distance, frame,
+voice limit and the single listener when changing views. A still picture
+keeps the sound of the actual work. Cut it with the interlock, including
+at a deadline between two readings. The automatic deck has its pump
+bearing even with no workers. See DAT §14.215 and MOVEMENTS §§16–18,
+28–29 and 32 for the bearings and silent members.
+
+| Site | Outside | At the machinery |
+|---|---|---|
+| Diplomatic district | `shutter` at each consulate, `wheel` at each beacon | `wheel` at each horn and the relay head, `sampler` on the test bar, `shutter` at the two link doors |
+| Casino | `wheel` at the sign, `fan` at each roof vent | `rolling` at the drum, `wheel` at the upper gear, `sampler` on the rule |
+| Faction HQ | `fan` at each exchanger, `wheel` under each lookout | `sampler` on the reader, `wheel` at the dies, `cable` on the file lift |
+| Terraformer | `compressor` around the vessel, `fan` at each duct | `compressor` at the vanes, `fan` at both inlets, `slide` on the nozzle |
+| Artificial planet yard | `orbital` at the shell, `slide` at each sight | `sampler` on the seam guide, `slide` on the gauge, `cable` on the bridge |
+| Artificial land | `pump` at each wheel of the retained plots | `pump` at each wheel and `slide` on its jack |
+
+The worker stands at the desk. The flags follow the wind, the vane
+follows the treatment cycle and the floats follow the waves. None has a
+separate motor. A lamp, the pressure reading, the field and its mist add
+no mechanical source. The frame, fitted cores and pod rest
+on the stocks. Each pair of rods travels with its yoke. The pointer and
+the water follow the pump. The high lattice, sheaves and lift share the
+orbital bearing. The buoy light and welding sparks add no hit. Keep the
+site recording under the bearings. Give the building crew its own works
+sound when a shore cell changes. No call, crowd, wager or speech is implied.
+
+The library lacks distinct close takes of the horn pivots, link doors,
+fee drum, seal carousel, file carrier, air injector, orbital sight,
+habitat bridge and ballast jack. Use the existing loops above. The
+contactless readers share the travelling sampler. Its gain falls to
+zero at each reversal. `audio/civicVoices.test.ts` checks the fitted
+joints, positions, silent companions, screen edges and eight-voice
+limit. Review the real stereo samples, including cuts and returns, in
+the six `civicMoves` visits.

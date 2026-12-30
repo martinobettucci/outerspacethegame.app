@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
@@ -25,7 +26,8 @@ import { isFlight } from './architecture/flightService';
 import { hasDrive } from './architecture/buildingDrive';
 import { packPlot } from './jointSkin';
 import { cropPlan, cropsOf, type Crop } from './crops';
-import { architecture, drives } from './architecture';
+import { isCivic } from './architecture/civicWork';
+import { architecture } from './architecture';
 import * as solar from './architecture/solarField';
 import * as wind from './architecture/windTurbine';
 import type { BuildingKey, UnitKey, WorksStage } from '@atg/shared';
@@ -166,8 +168,7 @@ function layPlan(key: BuildingKey, level: number, recipe: string | null | undefi
   if (key === 'telescope' || key === 'obs_station') return architecture[key](level, a, rotor);
   if (key === 'spaceport' || key === 'probe_pad') return architecture[key](level, a);
   if (isFactory(key) || isTradeSite(key)) return architecture[key](level, a, recipe);
-  architecture[key](level, a);
-  drives[key]?.(level, rotor);
+  return architecture[key](level, a);
 }
 
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142
@@ -202,12 +203,16 @@ export function surveyed(key: BuildingKey, level: number, recipe?: string | null
   return plan;
 }
 function buildWorks(key: BuildingKey, level: number, climate: string, status: string, recipe: string | null | undefined, look: WorksLook, crops?: readonly Crop[]) {
-  const stage = look.stage as Exclude<WorksStage, 'finished'>, a = new Atelier(16, 3.55, climate, undefined, isYard(key));
+  const stage = look.stage as Exclude<WorksStage, 'finished'>, a = new Atelier(16, 3.55, climate, undefined, isYard(key) || isCivic(key));
   const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
-    pad(a, p.amber, level, ownDeck(key), ownDeck(key) && key !== 'waterworks');
-    shelter(a, climate, ownDeck(key));
+    // Keep the installed base under the new frame. Its service
+    // lamps come back with the plant, never with the works crew.
+    const base = isCivic(key) ? new Survey(16) : a;
+    pad(base, p.amber, level, ownDeck(key), ownDeck(key) && key !== 'waterworks');
+    shelter(base, climate, ownDeck(key));
+    if (base instanceof Survey) for (const piece of base.pieces) if (!piece.lit) piece.lay(a);
   }
   for (const piece of site.pieces) piece.lay(a);
   if (!look.live) for (const piece of parkedMachines(site.machines, stage)) piece.lay(a);
@@ -235,7 +240,7 @@ export function buildStructure(
   const stage = look?.stage ?? (status === 'constructing' || status === 'demolishing' ? 'semi' : 'finished');
   if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage }, crops);
   const panels = key === 'residential' ? 'habitat-ceramic' : key === 'warehouse' ? 'freight-steel' : undefined;
-  const a = new Atelier(16, 3.55, climate, panels, isFlight(key) || isYard(key)),
+  const a = new Atelier(16, 3.55, climate, panels, isFlight(key) || isYard(key) || isCivic(key)),
     rotor = new Atelier(16, 3.55, climate);
   const accent =
     status === 'demolishing'
@@ -262,7 +267,7 @@ export function buildStructure(
   }
   // The frame already casts the shadow of each recessed window. Keep
   // the glass reflective without making the whole aperture opaque.
-  if (isFlight(key) || isYard(key)) for (const batch of model.children)
+  if (isFlight(key) || isYard(key) || isCivic(key)) for (const batch of model.children)
     if (batch.userData.skin === 'glass') batch.castShadow = false;
   const mobile = rotor.finish('pivot', recipe === GENERIC_MINE.recipe || isFlight(key));
   if (mobile.children.length) {
