@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with homesRoom.sql, at
  * normal speed and with the development dial enabled. The dial of the time
  * window brings each part of the day. Every title is filmed with its sound. */
+import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { blockOf, openBlock } from '../tests/panelBlocks';
 import { button } from './channelSteps';
@@ -115,6 +118,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('03-first-view');
       await until('evening');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const table = await hear('04-evening', 26_000);
       expect(clips(table)).toContain('room/step');

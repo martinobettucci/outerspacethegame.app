@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14136,3 +14137,19 @@ local child processes. Both pass on their own with those processes enabled,
 
 The browser decode test and the seven recorded visits await execution.
 Listening for repetition, balance and material remains open.
+
+## 2026-12-30 — O1.59 · Daylight at the cut
+
+The first measurement finds missing surfaces in 33 of the 36 room levels
+on the three requested screens. Nine rooms show openings below the floor.
+An empty ray and a ray reaching the yard through what should be solid both
+count, even for one pixel. This catches the common corner even when a sky
+picture hides it. Another five canvas sizes expose the lowest joint of the mine
+and steep views beside the shutters. Checking the mine up to its surface
+also catches daylight under the top landing at level three. The landing
+extends down to cover the lip. The shared frame, opening returns and
+the far edge of the ground close the joints (DAT §14.206). The workshop
+and fuel cell plant use the shared cut without their own backing.
+The geometric check passes at both ends of all eight sizes. Played pictures
+and opening times still need a browser.
+

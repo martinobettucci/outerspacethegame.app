@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
@@ -12,7 +13,7 @@ import { bay, boards, cabin, dutyLamps, jetPost, racked } from './crystalPosts';
 import { sight, sightStand } from './crystalTools';
 import { lineLamps, siteProps } from './crystalWorks';
 import { vessel } from './depotVessels';
-import { cutFrame, hall, highBay, markings, Plates } from './frame';
+import { cutFrame, hall, highBay, markings, Plates, trim } from './frame';
 import { yard } from './homesShell';
 import { Kit, settle, type V3 } from './kit';
 import { hue } from './machines';
@@ -47,6 +48,7 @@ export function* buildExtractor(stage: Stage, plan: RoomPlan, root: T.Group): Bu
   yield* cutFrame(root, m, room, [17.4, ...bays, L - 6.4], lit, 29, true);
   const shell = new Kit();
   shell.part('gate frame', () => {
+    trim(shell, gate, -D, 0x4d5d5c, 0.91);
     for (const s of [-1, 1]) {
       const x = gate.x + s * (gate.width / 2 + 0.14);
       shell.box('machine', 0x4d5d5c, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);
@@ -58,7 +60,7 @@ export function* buildExtractor(stage: Stage, plan: RoomPlan, root: T.Group): Bu
   root.add(m.mesh(shell, 'Gate'));
   if (lit) {
     const out = new Kit();
-    yard(out, L, stage.climate, stage.evening ? 1 : 0.15);
+    yard(out, L, stage.climate, stage.evening ? 1 : 0.15, 130);
     // Far hills close the view where the ground ends and the sky begins.
     out.part('yard', () => { for (let i = 0; i < 12; i++) out.box('rock', i % 2 ? 0x59606a : 0x656b70, [L / 2 + (i - 5.5) * (L + 110) / 11, 0.9, -D - 71 + (i % 3)], [(L + 110) / 9, 4.2 + 1.3 * ((i * 5) % 3), 2.4], { bevel: 0.4 }); });
     const ground = m.mesh(out, 'Yard');

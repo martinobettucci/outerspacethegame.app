@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { ROOM_CREW_STEPS } from '@atg/shared';
 import * as T from 'three';
@@ -8,7 +9,7 @@ import { depotShift, walkHeight } from './depotCrew';
 import { gantry, weighLine } from './depotLine';
 import { depotRoom, DOOR, gauges, HALL, LEVEL, ROSTER, SCALES, vesselsAt, WEIGH, WING } from './depotPlan';
 import { column, vessel } from './depotVessels';
-import { cutFrame, hall, highBay, markings, Plates } from './frame';
+import { bankAtHorizon, cutFrame, hall, highBay, markings, Plates, trim } from './frame';
 import { Kit, settle, type V3 } from './kit';
 import { hue, lamp, screen } from './machines';
 import { vista } from './port';
@@ -57,6 +58,7 @@ function dispatch(k: Kit, plates: Plates, level: number, on: number, canUpgrade:
 function dock(k: Kit, depth: number, lit: boolean) {
   const { x, width, height } = DOOR, z = -depth + 0.9;
   k.part('loading gate', () => {
+    trim(k, DOOR, -depth, 0x4d565d, 0.91);
     for (const s of [-1, 1]) {
       const rail = x + s * (width / 2 + 0.12);
       k.box('machine', 0x4d565d, [rail, height / 2, z], [0.29, height, 0.36]);
@@ -73,7 +75,8 @@ function dock(k: Kit, depth: number, lit: boolean) {
 function apron(stage: Stage, root: T.Group, length: number, depth: number) {
   const yard = new Kit();
   yard.part('apron', () => {
-    yard.box('concrete', 0x797977, [0, -0.09, -depth - 37], [100, 0.12, 74], { bevel: 0 });
+    bankAtHorizon(yard, length, depth, 130, 0x797977);
+    yard.box('concrete', 0x797977, [length / 2, -0.09, -depth - 37], [length + 260, 0.12, 74], { bevel: 0 });
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++)
       lamp(yard, s > 0 ? hue.cool : hue.warm, 5, [DOOR.x + s * 2.4, 0.11, -depth - 5 * i - 3], [0.22, 0.19, 0.24]);
     for (let i = 0; i < 8; i++) {

@@ -1,4 +1,7 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
 
@@ -61,6 +64,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans les salles, le jour ne passe plus sous le sol, dans les angles des murs ni autour des fenêtres (O1.59).
 
 - Dans sept bâtiments, vous entendez les machines au rythme de leurs gestes, des portes de la cage de mine aux plaques que l’atelier fixe sur les coques.
 

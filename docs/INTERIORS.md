@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Interiors
 
@@ -15,6 +16,7 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 5. **Its own.** One composition for each row below, not a room with other furniture.
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
 7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until the room opens, a single line says so there.
+8. **A continuous cut.** Daylight enters through openings and open sides. No sky shows between the pipes under the floor, along the roof or at a corner. The entry in `rooms.ts` puts every level in `roomSky.test.ts` (DAT §14.206).
 
 How to build one, step by step: [« To add a room »](DESIGN_SYSTEM_APP.md#to-add-a-room) in DESIGN_SYSTEM_APP §14.115. The first two rooms, `spaceport` and `warehouse`, were made that way.
 
