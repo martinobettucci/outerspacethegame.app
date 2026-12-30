@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus | livrée le 30/12 à 04:39, à intégrer sur la version des salles ; jamais vue à l’écran |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex renouvelé | `.tmp/claude/forged-world-u/MISSION.md` | `forged-world` (O2.57, O2.58, jeunes et anciens meurent d’abord, monde de Forgés seuls) ; demande du responsable ; 90 min prévues | livrée le 30/12 à 05:09, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | livrée le 30/12 à 05:36, à intégrer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/trade-parts-u/MISSION.md` | `trade-parts` (O1.91, O1.94, deuxième lot des pièces : laboratoire, centre de recherche, clinique, marché, quartier commercial) ; 120 min prévues | livrée le 30/12 à 05:57, à intégrer |
@@ -369,6 +368,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `hail-wait` (O1.119, O1.120) | Sonnet 5.6 | forfait Claude | 70 min | 0 $ | acceptée ; quatre visites réussies |
 | 30/12 | `career-repair` (O6.95) | Sonnet 5.6 | forfait Claude | non relevé | 0 $ | acceptée ; le monde « civil » arrive au bout, huit mondes restent sous 10 % de marge |
 | 30/12 | `good-sources` (O1.121) | Astra 6.3 persistant | forfait Codex | 74 min | 0 $ | retouchée : production annoncée comme un maximum, petits poids en kilos ; treize visites réussies |
+| 30/12 | `clinic-room` (O1.59) | Opus 5.6 | forfait Claude | 75 min | 0 $ | retouchée ; six visites réussies, sons propres à la salle à enregistrer |
 
 ## Preuves du coordinateur
 
