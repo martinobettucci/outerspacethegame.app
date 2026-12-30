@@ -22,6 +22,9 @@ Sessions principales : `outerspacethegame-app-1b` (ex `atg coordinateur`, sessio
 intégrées par la session du jeu. Travail inachevé remis avec elles :
 `.tmp/claude/relais-jeu/RELAIS.md`.
 
+**Pause demandée par le responsable le 30/12 à 10 h 45 : aucune nouvelle mission avant son
+prochain ordre.** Les missions en cours finissent et sont intégrées, puis tout s'arrête.
+
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | livrée le 30/12 à 09:20, fusionnée sur les deux premiers lots, service vérifié à ×1 et ×3600, visites jouées en attente |

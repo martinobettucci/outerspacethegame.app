@@ -587,6 +587,17 @@ any goods at the fair value, dearer than keeping people alive; built after the
 water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
 for it.
 
+### 10 h 45 — Pause of all development
+
+« dont run any new mission up until new order, let the current ones finish and
+integrate fix correctly them then suspend all development activity. I need to
+suspends this server for a few hours and you are to be at idle when suspended. »
+
+Applied: no new mission until the owner's next order. The four missions running
+at that hour end by themselves (`obs-room`, `civic-parts`, `supply-alarm`,
+`forged-work`). Every delivery is checked, integrated and published. Then all
+campaigns stop, the state is written in `MISSIONS.md`, and the session stays idle.
+
 ### 10 h 30 — A service with too many people
 
 Verbatim: « also the spaceport if over recommended workforce is assigned, it
