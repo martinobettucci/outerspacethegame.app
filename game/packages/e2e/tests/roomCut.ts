@@ -11,7 +11,7 @@ export async function roomCut(room: Locator, lang: 'en' | 'fr', picture: (name: 
   const higher = camera.getByRole('button', { name: words.move.up, exact: true });
   await expect(canvas).toBeVisible();
   // Back from the door or fold key, the picture is before the plate in the Tab order.
-  for (let i = 0; i < 12 && !(await canvas.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Shift+Tab');
+  for (let i = 0; i < 40 && !(await canvas.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Shift+Tab');
   await expect(canvas).toBeFocused();
   await page.keyboard.press('Home');
   for (let i = 0; i < 16 && await higher.isEnabled(); i++) await page.keyboard.press('-');

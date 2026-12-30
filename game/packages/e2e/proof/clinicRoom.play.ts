@@ -10,6 +10,7 @@ import { routeValue } from '../../client/src/i18n/issuedNames';
 import { statsLabels } from '../../client/src/i18n/statsLabels';
 import { resourceName } from '../../client/src/i18n/terms';
 import { blockOf, openBlock } from '../tests/panelBlocks';
+import { roomCut } from '../tests/roomCut';
 import { button } from './channelSteps';
 import { places } from './earGauge';
 import { plantFilm } from './plantFilm';
@@ -154,6 +155,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
       await fold();
+      await roomCut(room, lang, picture);
       await first();
       const calm = await hear('04-consulting', 20_000);
       await toTheEnd();

@@ -79,9 +79,8 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     await pool.query("INSERT INTO events(due_at,kind,payload) VALUES (now() + interval '901 days','item_fabricated',$1)",
       [JSON.stringify({ bodyId: world, itemKey: 'harvest_rig', hostId: workshop, foundry: false })]);
     await pool.query('UPDATE bodies SET chassis_order=417.25, chassis_recycle=283.5 WHERE id=$1', [world]);
-    // A clinic, and an illness that changes once a day only: its beds and its seats are drawn from both.
+    // A clinic, and an illness that changes once a day only: its beds and its seats are drawn from both. Its crew goes later too.
     const clinic = await s.building(world, 'clinic', 2);
-    await pool.query('UPDATE buildings SET workforce=0 WHERE id=$1', [clinic]);
     await pool.query('UPDATE bodies SET illness=0.1734 WHERE id=$1', [world]);
     // Gold has no flow. The clock cannot change either reading while the captain visits.
     await s.stock(world, 'gold', 123.5);
@@ -93,7 +92,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     await pool.query('UPDATE buildings SET config=$2 WHERE id=$1', [
       market, { slots: [reserve] },
     ]);
-    await pool.query('UPDATE buildings SET workforce=0 WHERE id=$1', [workshop]);
+    await pool.query('UPDATE buildings SET workforce=0 WHERE id=ANY($1)', [[workshop, clinic]]);
     await setBuildingSettings(pool, owner.id, world, store, { visibility: 'private' }, s.now);
     const berthed = await s.ship(owner.id, 'Quiet Berth', { dock: world, category: 'cargo', size: 's' });
     const kept = await s.ship(owner.id, 'Hidden Hull', { dock: world, category: 'civil', size: 'm', status: 'warehoused' });
