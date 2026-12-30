@@ -5456,6 +5456,8 @@ stored before it.
 - Before the last steps the lines slow to what the residents eat and drink,
   planned over a hundred days (`tableGoals`), so the stores hold through these
   steps and until the player comes.
+- `gate founders` also stores the ore of its mine, extractor and refinery before
+  it orders them: works that wait for ore hold the whole story.
 - The history ends with the review's own sum (`shortStores`). A short world
   stops the preparation and names each good, its tonnes and the world. No store
   is written by hand.

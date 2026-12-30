@@ -14424,6 +14424,11 @@ two days ran four, and the last one kept running through the twelve days of the
 voyage, so the waterworks drank the oxygen store. Shifts are now planned over
 the days that pass, and the lines slow to the table before the last steps.
 
+**On a database.** The first run of `gate founders` stopped sooner: its two
+building bills ask for 51 T of ore, 42 T were kept and the ore mine was at rest.
+The scenario now stores that ore before it builds. The preparation then ends with
+13.0 % left; Ormir keeps 35.5 T of meals, 46.1 T of water and 22 T of oxygen.
+
 **Verified.** `founderStores.test.ts`, 13 tests, on the small world. The server
 unit suite, 4232 tests, types and build. No database here: the three
 preparations, their margin lines, `preparedStores.test.ts` and the journeys
