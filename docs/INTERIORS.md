@@ -34,7 +34,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 9 | `crystal_extractor` | Crystal extractor: living spires in a shaking bed, one arm for each level, washing, sorting, padded racks | O1.59 | served, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at on three screens, privacy proved on a database; listening and full campaign open |
 | 10 | `fuelcell_plant` | Fuel cell plant: crystal saw, press, three charging banks, turret of cells, transformers and discharge coil | O1.59 | served, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at on three screens, privacy proved on a database; listening and full campaign open |
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
-| 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy on a database, played and filmed visit, listening and full campaign open |
+| 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy proved on a database, played in both languages on three screens and filmed (2026-12-30); listening and full campaign open |
 | 13 | `market` | Market | O1.59 | to do |
 | 14 | `clinic` | Clinic | O1.59 | to do |
 | 15 | `lab` | Lab | O1.59 | to do |

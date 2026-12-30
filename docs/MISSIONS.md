@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/career-repair-u/MISSION.md` | `career-repair` (O6.95, les mondes préparés arrivent au bout) ; pas de gratuit : base de données et longues préparations ; base du commit de cette ligne | livrée le 30/12, à relire et intégrer |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/workshop-room-u/MISSION.md` | `workshop-room` (O1.59, douzième salle : l’atelier, ses Forgés et ses établis) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | livrée à 1 h 28, en intégration dans repo2 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en attente du renouvellement de 22 h 20 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | livrée le 30/12, à relire et intégrer |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; refusée par DeepSeek à 0 h 57 (limite) | `.tmp/claude/farm-preview-u/MISSION.md` | `farm-preview` (O5.47, la prévision d’une ferme à court de soufre) ; défaut signalé par le responsable ; base 28e71d05 ; 45 min prévues, 0 $ | livrée le 30/12, à relire et intégrer |
@@ -366,6 +365,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `qw-sun-facts` (O1.59) | Qwen 3.6 | OpenCode, gratuit | 44 min | 0 $ | acceptée ; 16 lignes et 6 fichiers contrôlés, tous exacts |
 | 30/12 | `ds-gate-facts` (O1.59) | Qwen 3.6 | OpenCode | 26 min | 0 $ | acceptée ; références justes sur l’échantillon relu, une erreur corrigée : le nombre de portes par niveau du chantier (`CORRECTIONS.md`) |
 | 30/12 | `gm-civic-facts` (O1.59) | Qwen 3.6 | OpenCode | 44 min | 0 $ | retouchée ; extraits de code inventés (coût du district, règle des niveaux) et niveaux du district faux, justes dans `CORRECTIONS.md` ; relire chaque ligne de Qwen avant usage |
+| 30/12 | `workshop-room` (O1.59) | Opus 5.6 | forfait Claude | 83 min | 0 $ | acceptée, visite retouchée (bruit de la colonie), six visites passées |
 
 ## Preuves du coordinateur
 
