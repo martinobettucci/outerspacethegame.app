@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/MANUAL_PLAN.md §10.192 */
-/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 | docs/MANUAL_PLAN.md §10.192 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 | docs/MANUAL_PLAN.md §10.192 */
 /** Fresh migrated and seeded proof database at ×1 per visit. Apply
  * hailWaiting.sql just before launch. The captain never presses Refresh. */
 import { expect as check, test, type Locator, type Page } from '@playwright/test';

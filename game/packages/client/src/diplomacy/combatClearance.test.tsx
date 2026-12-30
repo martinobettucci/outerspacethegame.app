@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §3 | docs/DESIGN_SYSTEM_APP.md §14.108 */
-/** @verifies docs/BACKLOG.md#O1-119 | docs/DAT.md §14.203 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DAT.md §14.207 */
 /** @verifies docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §3 | docs/DESIGN_SYSTEM_APP.md §14.108 | docs/MANUAL_PLAN.md §10.92 | CLAUDE.md §18 */
 /** The server sends a combat clearance at every observation level. The card of
  * the world shows it at once, before the port rules can be read. */

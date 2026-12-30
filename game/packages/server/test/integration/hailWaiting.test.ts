@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 | docs/DIPLOMACY.md §1 */
-/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 | docs/DIPLOMACY.md §1 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** Each reading that feeds a hail says whether one awaits, and never more than
  * its screen names. Two objects of one captain, one of them hailed. */
 import { randomUUID } from 'node:crypto';

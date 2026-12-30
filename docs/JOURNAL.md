@@ -14103,7 +14103,7 @@ two colons in both languages.
 
 ## 2026-12-30 — A hail awaiting its reply takes the place of its button (O1.119)
 
-<!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 -->
+<!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 -->
 
 **Problem.** The player pressed Hail and read a refusal. The rule of one pending
 hail for each pair of captains is right and stays; only the screens change.
@@ -14144,3 +14144,78 @@ that the three sizes can be proved without the colony scene. A world without a
 seat (`max` 0) takes the sentence, not a list of sizes held by the client.
 Both notes of the small world are neutral: nothing there is missing or acting
 for someone else. No journey read the count on a small world; none changes.
+
+## 2026-12-29 — The prepared worlds reach their end again (O6.95)
+
+**Problem.** Scenarios of `db/prepareCareer.ts` stop before the end of their
+window: `civil` without uranium or silicon at day 1476, `flight cargo` short of
+hydrogen and oxygen, `carrier` and `gate link` at the very limit or past it.
+
+**Causes, all decided rules that stay.**
+
+- A mine on traces gives nothing without a hand (O5.41). The shift plan gave it
+  the crew of an ordinary mine, or none; it now takes one hand on each running
+  one before anyone else.
+- A line placed while the last works rise draws on the reserve: the farm and the
+  waterworks spent the hydrogen and the oxygen of the cargo flight. They are
+  placed stopped.
+- Above 70 % of the stores every line slows, and the depots take the hands of
+  the mines. The carrier hired its pods after its heavy foundry, when its mine
+  had 80 hands of 175 and a pod cost twice the days.
+- A town without homes only ages, then its foundry slows; a long production
+  never opened them again. Its mayor now acts before every shift.
+- Two runs of one version differ because the dated window ends at the present:
+  the seasons, and so the harvests, move with the hour of the preparation. A
+  career therefore needs time to spare, not an exact day.
+
+**Decisions.** Each scenario keeps its window and what its journey needs. It
+changes the order of its production, the size of its town or its number of works.
+Raising the civil stores by a fifth depot was tried and refused: five depots,
+the four uranium mines and the home do not fit on twelve tiles. The civil career
+keeps less food, water and carbon beside its heavy goods. The home link keeps a
+town of 500 to 800 and so stores more meals, with their carbon and silicon and
+the carbon of two late homes. The occupation doubles the silicon on traces,
+raises the hydrogen well at once and stops the depots of Rysh at their second
+level.
+
+**Tried and dropped for the occupation**, each played once or twice: an earlier
+home, an earlier second level of the farm, of the foundry or of the carbon mine,
+homes open through the harvest (2,081 residents to feed, the run stops), and
+goods of later bills produced beside earlier ones (every running line takes its
+share of the hands, and the ore mine of level three needs 175: up to 40 days
+lost). Two runs of one version differ by up to nine days, so a change is kept
+only when its gain stands above that.
+
+**Stops older than these rules.** `commerce rooms` and the ground desk stop on
+the base of this work too. The rooms town passes a thousand during the long
+third levels and eats its meals: a mayor keeps it between 370 and 575 while the
+works are financed. The desk asks for more than its window holds: it gets a
+third-level ore mine and a second-level foundry, and crews its depots 150 t
+ahead. A second ore mine is refused by the game (one extractor per deposit), a
+fourth depot has no plot, and a third-level foundry gains nothing: the ore is
+the limit.
+
+**Measures of the ground desk**, one run each, ready day in a window of 371 with
+34 written days at the end: 331 before; 313 with the ore mine; 311 with the
+foundry; 286 with the lighter depot crews (13.9 %).
+
+**The margin line** reads a jump past the end as a wait, because real time runs
+on while a story is prepared at high speed; the clearing house and the orbital
+career mark their last wait.
+
+**The radio history** (`nox radio`) stopped twice while this work was proved:
+on a home its mayor opened in the last wait, with no carbon left, and on 0.21 t
+of carbon missing for its second harvest, whose home had been paid from the
+same stock. It now opens no home in that wait and stores the carbon of that
+home: ready on day 639 of 760.
+
+**The lost gate** passed once with 3 % left and stopped on the next run: its
+crew was ready at day 942 of 980 and the last voyage needed more than the twelve
+days kept for it. With a town of 720 to 1050, the larger harvest of the home
+link and 18 days for the voyage it is ready at day 856. Hiring its crew before
+the two construction bills gained nothing. The same town gives `gate founders`
+13.4 % (6.8 % before) and `gate freight` 9.5 % (2.0 %); it gains almost nothing
+for `gate supply` and makes `gate short-pier` miss its supplies, so both keep
+their own.
+
+**No defect of the game was found** in these stops.

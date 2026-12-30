@@ -69,13 +69,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans le code pendant O3.16, 28 décembre. La table d’échange vérifie ces vivres sans les prendre.
 - Issue retenue : à convertir en unité avec un tour d’équilibrage, car la règle change le coût de chaque voyage habité.
 
-### La partie préparée « civil » n’arrive plus au bout
-
-- Status: open
-- Constat : la préparation du parcours joué `civil.play.ts` s’arrête avec « Exceeded the civil preparation window ». Le monde n’a pas encore réuni l’uranium et le silicium de sa recherche. Le scénario date d’avant les règles actuelles de naissances et de production ; aucun écran n’est en cause.
-- Mesure : 29 décembre, version `f66b95a20c`, arrêt au jour de jeu 1 476, 509 habitants, 0 T d’uranium, 0 T de silicium, 11 bâtiments.
-- Issue retenue : dans `server/src/db/civilProof.ts`, revoir l’ordre des productions et la taille de la ville, sans allonger la fenêtre, puis rejouer `civil`.
-
 ### Des fentes claires sous le sol des salles
 
 - Status: open

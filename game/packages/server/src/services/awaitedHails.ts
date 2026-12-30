@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-119 | docs/DIPLOMACY.md §1 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 */
+/** @spec docs/BACKLOG.md#O1-119 | docs/DIPLOMACY.md §1 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 import type { HailKind } from '@atg/shared';
 import type { Db } from './diplomacyCore.js';
 
