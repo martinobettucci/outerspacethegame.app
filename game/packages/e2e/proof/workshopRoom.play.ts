@@ -28,13 +28,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     test.setTimeout(1_500_000);
     const say = <T>(en: T, fr: T) => (lang === 'fr' ? fr : en);
     await plantFilm(info, 'workshop-room', size, lang, options, async page => {
-      // The arms of the workshop at work on the home world.
-      // They reach the seam for a moment only, a few times in each cycle of sixteen seconds.
-      const heard = new Set<string>();
-      await expect.poll(async () => {
-        for (const p of await places(page)) if (p.power > 0) heard.add(p.clip);
-        return [...heard];
-      }, { timeout: 60_000, intervals: [150] }).toContain('slide');
+      // The workshop at work on the home world: its own hum, as the parts are heard from near only.
+      await expect.poll(async () => (await places(page)).filter(p => p.clip === 'workshop' && p.power > 0).length).toBeGreaterThan(0);
     }, async ({ page, press, picture, hear, panel, marker, openPlot, closePanel, fits }) => {
       const errors: string[] = [];
       page.on('pageerror', e => errors.push(e.message));
