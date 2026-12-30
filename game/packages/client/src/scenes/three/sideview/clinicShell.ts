@@ -69,7 +69,7 @@ export function openings(k: Kit, level: number, lit: boolean) {
   });
   // A stopped clinic has no garden behind its glass: a dark sheet closes each opening past its edges.
   if (!lit) k.part('dark openings', () => {
-    for (const g of level > 2 ? [ENTRANCE, GARDEN, WARD_VIEW, BAY] : [ENTRANCE, GARDEN, WARD_VIEW]) k.box('shade', 0x101a20, [g.x, g.height / 2, -D - 0.38], [g.width + 0.6, g.height + 0.6, 0.02], { bevel: 0 });
+    for (const g of level > 2 ? [ENTRANCE, GARDEN, WARD_VIEW, BAY] : [ENTRANCE, GARDEN, WARD_VIEW]) k.box('shade', 0x101a20, [g.x, g.height / 2 + 0.15, -D - 0.38], [g.width + 0.6, g.height + 0.3, 0.02], { bevel: 0 });
   });
   // The view must not find the light of the sky under the slab.
   k.part('underside', () => k.box('shade', 0x0a0d10, [L / 2, -1.3, -1.72], [L + SIDE * 2, 2.36, 0.06], { bevel: 0 }));
