@@ -1766,3 +1766,16 @@ empty shelves and a closed bed mean, and which object opens which control.
 The days that a full set of shelves holds are read from `@atg/shared`. The passage says
 that the picture gives no count of the ill, gives no share of what a level removes,
 because the statistics say it, and names no medicine that the reader has not met.
+
+## 10.203 — Inside the observation station (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225
+
+The chapter of the buildings says, in one passage, what the inside of a station shows:
+the dome and its sight, what each mark of the guidance table means, what changes during
+an attack, the bench, and which object opens which control.
+
+The reach of each level is read from `@atg/shared`. The passage says whom a station
+helps, and that a garrison fires as well without it. It names no accessory, no faction
+and no kind of ship that the reader has not met, and says nothing of what a table might
+show later. The page of the building gives the same rule in its first line.

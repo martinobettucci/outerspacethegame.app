@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -1062,7 +1063,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
         {inside && (
           <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room} site={readWorksite(planet, inside, me?.timeScale ?? 1)}
-            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')} />
+            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')}
+            defend={() => setView({ kind: 'combat', bodyId: planet.id, tab: 'garrison' })} />
         )}
 
         {/* Panneau stats (droite) */}

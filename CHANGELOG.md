@@ -68,6 +68,7 @@
 
 ## [Non publié]
 
+- La station OBS se visite : sa lunette sous le dôme, la table de guidage qui montre vos garnisons et les vaisseaux que vous voyez, l’établi de ses accessoires, et la salle en alerte pendant un combat au-dessus de votre monde (O1.59).
 - La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
 - Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 

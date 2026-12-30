@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -15,6 +16,7 @@ import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import { mined } from '../../../interior/mine';
 import type { RefineryRecipe } from '../../../interior/refinery';
+import type { ObsFacts } from '../../../interior/obs';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 
@@ -49,6 +51,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'workshop') return sampleWorkshop(level, fill, { id, active, workforce });
   if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
+  if (key === 'obs_station') return sampleObs(level, { id, active, workforce, ships: Math.round(4 * fill) });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -256,4 +259,33 @@ export function sampleClinic(level: number, illness: number, { id = 'a', active 
       stock: Object.fromEntries(MEDICINE_RESOURCES.map((r, i) => [r, { amount: needs.medicine * days[i]!, ratePerDay: 0 }])), ...planet,
     } as unknown as RoomState['planet'],
   });
+}
+
+/** An observation station on the world `here`. `ships` own hulls fly in range, `hostile` gives the offset of an
+ * enemy in parsecs, `battle` makes it a true fight, `shot` names its last exchange. */
+export function sampleObs(level: number, { id = 'a', active = true, workforce = 100, rate = 1, garrison = ['turret_light', 'turret_heavy', 'tank_antiair'], ships = 2, hostile, battle = false, shot = '', item = '', done = 0.4, running = true, sky, contacts = [], own = [], patch = {}, planet = {}, board = {} }: {
+  id?: string; active?: boolean; workforce?: number; rate?: number; garrison?: readonly UnitKey[]; ships?: number; hostile?: readonly [number, number]; battle?: boolean; shot?: string;
+  item?: string; done?: number; running?: boolean; sky?: RoomState['sky']; contacts?: object[]; own?: object[]; patch?: object; planet?: object; board?: object;
+} = {}): RoomPlan & { obs: ObsFacts } {
+  const here = { x: 40, y: 25 }, crew = active ? workforce : 0;
+  const building = { id, key: 'obs_station', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, service: { rate, present: crew, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
+  const units = garrison.map((key, i) => ({ id: 'unit-' + i, key, level: 1 + (i % 3), powered: true }));
+  const flying = Array.from({ length: ships }, (_, i) => ({
+    id: 'own-' + i, name: 'Lark ' + (i + 1), x: here.x + Math.cos(i * 2.1 + 0.4) * (1.6 + i * 0.8), y: here.y + Math.sin(i * 2.1 + 0.4) * (1.6 + i * 0.8),
+    category: i % 2 ? 'cargo' : 'combat', size: i % 2 ? 'm' : 's', status: 'flying', stats: { externalObs: i % 2 === 0 },
+  }));
+  const enemy = hostile && { id: 'foe', name: 'Grey Tern', x: here.x + hostile[0], y: here.y + hostile[1], category: 'combat', size: 'm', status: 'hovering', protected: false, tier: 1, ownerName: 'Other', ...(!battle && { hostile: { sightingId: 's', observedAt: 1, victim: 'x' } }) };
+  const last = shot && { id: shot, round: 1, kind: 'raid', hits: [{ source: 'G1', target: 'Grey Tern', damage: 9, replay: { from: { kind: 'unit', key: units[0]?.key, level: 1, ownId: units[0]?.id }, to: { kind: 'ship', category: 'combat', size: 'm' }, returnDamage: 0, sourceLost: false, targetLost: false } }] };
+  return roomPlan({
+    building, craft: null, vehicles: null, sky,
+    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: running ? 'running' : 'queued', stepsDone: done * 1000, stepsTotal: 1000 } }] : [] } as unknown as RoomState['gear'],
+    planet: {
+      id: 'here', buildings: [building], groundUnits: units, population: 300,
+      peoples: { counts: { human: folk([70, 110, 40]), forged: folk([0, 90, 0]), vess: folk([20, 60, 12]) }, forged: { awake: 90, standby: 0 } }, ...planet,
+    } as unknown as RoomState['planet'],
+    board: {
+      nowMs: 0, worlds: [{ id: 'here', name: 'Here', own: true, siege: battle, ...here }], ships: [...flying, ...own], contacts: [...(enemy ? [enemy] : []), ...contacts],
+      battles: battle ? [{ id: 'battle', mode: 'raid', side: 'defense', round: 1, nextAt: 0, world: { id: 'here', name: 'Here' }, ships: [], contacts: enemy ? ['foe'] : [], targets: [], ground: units.map((u) => ({ ...u, hp: 100, ready: true })), ...(last && { last }) }] : [], ...board,
+    } as unknown as RoomState['board'],
+  }) as RoomPlan & { obs: ObsFacts };
 }

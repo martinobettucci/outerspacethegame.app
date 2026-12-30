@@ -61,7 +61,7 @@ describe('the way in', () => {
     expect(hasInterior(site('refinery', { status: 'constructing' }))).toBe(false);
     expect(hasInterior(site('fuelcell_plant', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('fuelcell_plant', { status: 'constructing' }))).toBe(false);
-    expect(hasInterior(site('market'))).toBe(false);
+    expect(hasInterior(site('probe_pad'))).toBe(false);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing' }))).toBe(false);
   });

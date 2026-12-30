@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -21,7 +22,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic } from './sampleRoom';
+import { sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleObs } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -52,6 +53,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every seat and bed taken, every shelf full, and a split pipe its barrier.
   if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
+  // A battle seen by a full table, an accessory on the bench, and a broken petal its barrier.
+  if (key === 'obs_station') return sampleObs(level, { hostile: [1.5, 1], battle: true, item: 'flare_dampers_enhanced', garrison: ['turret_light', 'turret_heavy', 'tank_antiair', 'tank_ground', 'turret_light', 'turret_heavy'], ships: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
   // A Forged on each couch, the heaviest articles on the benches, every rack full, and a split pipe its barrier.
   if (key === 'workshop') return sampleWorkshop(level, 1, { items: ['salvage_grapnel_enhanced', 'hull_patch_kit_enhanced', 'electrolysis_vat_enhanced'], patch: { condition: { hp: 50, maxHp: 100 } }, stock: { steel_l: 1e4, silicon: 1e4, fuel_cells: 1e4 } });
   // Four cells on each tray, an article on the bench, and a split pipe its barrier.

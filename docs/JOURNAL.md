@@ -14387,3 +14387,55 @@ people and age, the need for medicine and the three stocks.
   there. No drip, no syringe, no wound, everybody in their clothes under a blanket.
 - No control desk and no column of lamps, which belong to a hall that makes
   something.
+
+## 2026-12-30 — Inside the observation station (O1.59)
+
+**Read in the source.** `supportFor` (`combatHulls.ts`) gives the help of a station to
+small combat hulls alone, those of the captain and of the allies of the world, within
+the radius of the level times the service rate. A garrison aims the same with or without
+one (`combatRound.ts` never asks for a station). Two lines of the Codex said that a
+station makes orbital defence more accurate. The purpose shown on its card was right.
+The colony view shows no fight: only the combat console does, with the moments of
+`exchangeFrame`. The model of the colony stands still today: its clocks are those of
+MOVEMENTS §20, 32 s for the turntable and 16 s for the tube.
+
+**Decisions.**
+
+- The table shows the garrisons, the ships that the captain already reads and the fire
+  as facts. No word and no picture says that the station helps a garrison. The two lines
+  of the Codex now say what the rule says.
+- The reading of the table is `GET /combat`, which the defence console already uses. A
+  second route would have to repeat its rules of sight, and could tell more than it.
+- The edge of the table is the reach of the level and the lit ring is the reach of the
+  crew on duty. Too few people are seen on the table itself.
+- A ship outside the edge is not drawn, and no sentence says so: the chart shows it.
+- The table opens the defence console on the garrisons. The panel of a station has no
+  garrison block, and a second one would say the same thing twice.
+- The room is cut in the open air, like the homes. In a closed hall the dome, the sky and
+  the spires could not be seen together, and the building would not be recognised.
+- The crown of the dome is open under clear panes, as the model has no petal there. The
+  sight can then follow a target on every bearing without looking at a wall.
+- The table leans forward. Flat, it would be a line from the eye of the player.
+- A station has no pace. A calm watch is its normal work: the lights stay on.
+- The petal that is missing says the damage. A leaking pipe belongs to other halls.
+- The start and the end of a fight build the crew again. People who run to a post would
+  cross each other's ways, and the state must be read at the first look.
+- A battle that a garrison of the world opened counts like an attack from orbit. The board
+  gives it the side `attack`, so the room looks at the world of the battle, not at its side.
+
+**Two defects found by the checks.** The room first read only the battles of side
+`defense`: a garrison that opened fire left it calm. Then thirteen faults were put in
+the code one at a time. One of them changes nothing on the screen. Three were not seen at
+first: the trace of a shot from the wrong garrison, the desks of the second level, and a
+dark sight that goes on turning. The last one showed a true defect. `settle` freezes the place of every part that exists, and it ran
+after the sight, the ring of the receiver and the arm of the bench were made: they had the
+right angles and never moved on the screen. The tests read those angles. They now read
+the place that is drawn, and the room is in `spared.test.ts`, which compares both for
+every part. The other rooms make their moving parts after `settle`, or free them again.
+
+**Proof.** Ten game minutes at each level, on a calm watch, in two kinds of battle, with
+an article and with damage: nobody and nothing goes through anything, with the sight
+turning. The facts, places, sky, sounds and drawings are tested in `obs.test.tsx`,
+`obsPlan.test.ts`, `obsSky.test.ts`, `obs.test.ts` and `roomCheck.obs.test.ts`. The
+database test of the privacy, the visit `obsRoom.play.ts`, the pictures and the sound in
+the ear are still to be done.
