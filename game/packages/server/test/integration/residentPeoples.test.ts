@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
+/** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @verifies docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -14,7 +16,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import {
-  forgedPace, forgedParts, SCHOOL_WORK, tradeFactor, tradeTotal, usedGrams, workPerDay, AGE_KEYS, CLOCK_DAYS, COLONIZER_ITEM_KEY, headcount, mealDays, worldTable, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
+  ageResidents, tradeSeats, VESS_DAYS, forgedPace, forgedParts, SCHOOL_WORK, tradeFactor, tradeTotal, usedGrams, workPerDay, AGE_KEYS, CLOCK_DAYS, COLONIZER_ITEM_KEY, headcount, mealDays, worldTable, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
   type OtherPeoples, type Pyramid, type Residents,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
@@ -757,5 +759,196 @@ describe('the class at the daily count', () => {
     expect(body.trades.active).toEqual(end === 'conquest' ? before.trades.active : undefined);
     expect(body.owner_id).toBe(end === 'conquest' ? victor.playerId : null);
     expect((await rebase(home, now))!.rates.flows.some(f => f.source.kind === 'training')).toBe(false);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-58 | docs/DAT.md §14.205
+ * One game day is DAY at either server speed. Event times never follow the duration of a query. */
+describe.each(['water', 'food'] as const)('Order of losses without %s', family => {
+  const dry = { ...plenty, ...(family === 'water' ? { water: 0 } : { food_1: 0, food_3: 0 }) };
+  const roll = { active: { engineer: 60 }, senior: { soldier: 30 } };
+  const start = { children: 20, actives: 60, seniors: 30 };
+
+  it('keeps every post on the first day and thins the two crews only when adults are lost', async () => {
+    const { home } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, start, {}, dry);
+    await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config) VALUES
+      ($1,'depot',1,0,'active',15,'{}'), ($1,'warehouse',1,1,'active',45,'{}')`, [home]);
+    const at = Date.now();
+    await pool.query('UPDATE bodies SET trades=$2, colonized_at=$3, pop_as_of=$3 WHERE id=$1', [home, roll, new Date(at)]);
+    const deadline = at + CLOCK_DAYS[family] * DAY;
+    const snap = (await rebase(home, at))!;
+    expect(Date.parse(snap.clockDeadlines[family]!)).toBe(deadline);
+    const read = async () => (await pool.query(`SELECT population,pop_children,pop_seniors,trades,demo_counters,
+      (SELECT sum(workforce)::int FROM buildings WHERE body_id=$1) AS staff FROM bodies WHERE id=$1`, [home])).rows[0];
+    const cross = family === 'water' ? 2 : 6;
+    for (let day = 1; day <= cross; day++) {
+      await run1('pop_daily', { bodyId: home }, at + day * DAY);
+      const b = await read();
+      const adults = b.population - b.pop_children - b.pop_seniors;
+      expect(b.staff).toBeLessThanOrEqual(adults + 1e-6);
+      expect(tradeTotal(b.trades.active)).toBeLessThanOrEqual(tradeSeats(adults));
+      expect(tradeTotal(b.trades.senior)).toBeLessThanOrEqual(tradeSeats(b.pop_seniors));
+      if (day === 1) {
+        expect(b.staff).toBe(60);
+        expect(b.trades.active.engineer).toBe(59);
+        expect(b.demo_counters.deaths.actives).toBe(0);
+        // After ageing 19 children and 30 seniors share the fixed loss.
+        const fraction = 109 / CLOCK_DAYS[family] / 49;
+        expect(b.demo_counters.deaths.children).toBeCloseTo(19 * fraction, 7);
+        expect(b.demo_counters.deaths.seniors).toBeCloseTo(1 + 30 * fraction, 7);
+      }
+    }
+    const last = await read();
+    expect(last.demo_counters.deaths.actives).toBeGreaterThan(0);
+    expect(last.pop_children + last.pop_seniors).toBe(0);
+    expect(last.staff).toBeLessThan(60);
+    await run1('pop_clock', { bodyId: home, family }, deadline);
+    expect((await read()).population).toBe(0);
+  });
+
+  it('charges the mobile census for a whole dry day before taking any adult', async () => {
+    const { home, playerId } = await player();
+    const aboard = { ...start, actives: 80, peoples: { forged: { actives: 20 } }, trades: roll };
+    const { rows: [ship] } = await pool.query(
+      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,engine_type,crusader_stock,crusader_pop,crusader_infra)
+       SELECT $1,'combat','l','Watch',x,y,'idle','{"cold":100}','cold',$3,$4,'{"residential":3}' FROM bodies WHERE id=$2 RETURNING id`,
+      [playerId, home, dry, aboard]);
+    const at = Date.now(), deadline = at + CLOCK_DAYS[family] * DAY;
+    let lostAdults = false, priorDeaths = 0;
+    let prior = residentsOf(aboard, aboard.peoples);
+    for (let day = 1; day <= CLOCK_DAYS[family]; day++) {
+      await run1('crusader_daily', { shipId: ship.id }, at + day * DAY);
+      const { rows: [{ p }] } = await pool.query('SELECT crusader_pop AS p FROM ships WHERE id=$1', [ship.id]);
+      const r = residentsOf(p, p.peoples), deaths = p.demo_counters.deaths;
+      expect(headcount(r.forged)).toBeCloseTo(20, 3);
+      expect(p.clock_deadlines[family]).toBe(deadline);
+      const charge = headcount(prior.human) / (CLOCK_DAYS[family] - day + 1);
+      expect(headcount(deaths) - priorDeaths - ageResidents(prior).deaths).toBeCloseTo(charge, 8);
+      priorDeaths = headcount(deaths);
+      prior = r;
+      expect(tradeTotal(p.trades.active)).toBeLessThanOrEqual(tradeSeats(p.actives));
+      expect(tradeTotal(p.trades.senior)).toBeLessThanOrEqual(tradeSeats(p.seniors));
+      if (day === 1) {
+        expect(deaths.actives).toBe(0);
+        expect(r.human.actives).toBeCloseTo(60, 3);
+        expect(deaths.children + deaths.seniors - 1).toBeCloseTo(110 / CLOCK_DAYS[family], 7);
+      }
+      if (!lostAdults && deaths.actives > 0) {
+        lostAdults = true;
+        expect(r.human.children + r.human.seniors).toBeCloseTo(0, 3);
+      }
+    }
+    expect(lostAdults).toBe(true);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-57 | docs/DAT.md §14.205 */
+describe('The last living resident', () => {
+  const target = { civilian: 0, engineer: 100, medic: 0, official: 0, soldier: 0 };
+  const read = async (id: string) => (await pool.query(`SELECT population,pop_children,pop_seniors,
+    trades,config->'school' AS course,clock_deadlines,owner_id FROM bodies WHERE id=$1`, [id])).rows[0];
+  const cells = async (id: string) => (await pool.query(
+    "SELECT amount_t,rate_t_per_day FROM planet_stock WHERE body_id=$1 AND resource='fuel_cells'", [id])).rows[0];
+
+  it('stores the new trades with the order and gives them to the new workshop hands without a school', async () => {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, { children: 0, actives: 100, seniors: 0 }, { forged: { actives: 100 } },
+      { water: 100, fuel_cells: 100, silicon: 100, steel_l: 100 }, 'cold');
+    await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+      VALUES($1,'workshop',1,0,'active',28,'{}')`, [home]);
+    const at = Date.now();
+    await rebase(home, at);
+    const original = await cells(home);
+    await orderTrades(pool, playerId, home, target, at);
+    // Inspect the committed row before any second rebase or detail request can repair it.
+    const applied = await read(home);
+    expect(applied.trades).toMatchObject({ target, active: { engineer: 100 } });
+    expect(applied.trades.training).toBeUndefined();
+    expect(applied.course).toBeNull();
+    expect(await cells(home)).toEqual(original);
+    const first = await planetDetail(pool, playerId, home, at);
+    expect(first.survivalForecasts).toMatchObject({ oxygen: null, food: null, water: { deathAt: null } });
+    expect(first.peoples.school?.plan).toBeUndefined();
+    expect(first.worksStore.queue.some(w => w.id === SCHOOL_WORK)).toBe(false);
+    await orderChassis(pool, playerId, home, 2, at);
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    const built = await read(home);
+    expect(built.population).toBe(102);
+    expect(built.trades.active.engineer).toBe(102);
+    expect(built.course).toBeNull();
+    expect(built.clock_deadlines).toEqual({});
+    await pool.query("UPDATE planet_stock SET amount_t=0 WHERE body_id=$1 AND resource='water'", [home]);
+    await rebase(home, at + DAY);
+    const dry = await planetDetail(pool, playerId, home, at + DAY);
+    expect(dry.peoples.forged.standby).toBe(102);
+    expect(dry.peoples.next).toMatchObject({ supply: 'water', now: true });
+    expect(dry.survivalForecasts.water?.deathAt).toBeNull();
+    expect(dry.clockDeadlines).toEqual({});
+  });
+
+  async function mixedClass() {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    const seniors = VESS_DAYS.seniors;
+    await settle(home, { children: 0, actives: 100, seniors }, { forged: { actives: 100 }, vess: { seniors } }, plenty, 'cold');
+    await port(home);
+    await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+      VALUES($1,'residential',1,1,'active',30,'{}')`, [home]);
+    const at = Date.now();
+    await pool.query('UPDATE bodies SET pop_as_of=$2,colonized_at=$2 WHERE id=$1', [home, new Date(at)]);
+    await orderTrades(pool, playerId, home, target, at);
+    expect(tradeTotal((await read(home)).trades.active)).toBe(0);
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    const opening = (await rebase(home, at + DAY))!;
+    expect(opening.works.school).toMatchObject({ state: 'running', totalMs: DAY, doneMs: 0 });
+    expect(opening.rates.flows.some(f => f.source.kind === 'training')).toBe(true);
+    const when = at + DAY + DAY / 2;
+    const lesson = (await rebase(home, when))!.works.school!;
+    expect(lesson.doneMs).toBe(DAY / 2);
+    return { home, playerId, when, seniors: seniors - 1 };
+  }
+
+  it('stops the bill at boarding, and restores the one-day class on the next order after return', async () => {
+    const { home, playerId, when, seniors } = await mixedClass();
+    const ship = await ark(playerId, home);
+    const group = { children: 0, actives: 0, seniors, peoples: { vess: { seniors } } };
+    const old = await cells(home);
+    await transferSettlers(pool, playerId, ship, { ...group, direction: 'embark' }, { nowMs: when });
+    const alone = await read(home);
+    expect(alone.trades.active.engineer).toBe(99);
+    expect(alone.trades.training).toBeUndefined();
+    expect(alone.course).toBeNull();
+    expect((await cells(home)).rate_t_per_day).toBeGreaterThan(old.rate_t_per_day);
+    await transferSettlers(pool, playerId, ship, { ...group, direction: 'disembark' }, { nowMs: when });
+    const changed = { ...target, engineer: 0, medic: 100 };
+    await orderTrades(pool, playerId, home, changed, when);
+    expect((await read(home)).trades.active.engineer).toBe(99);
+    await run1('pop_daily', { bodyId: home }, when + DAY);
+    const returned = (await rebase(home, when + DAY))!;
+    expect(returned.works.school).toMatchObject({ state: 'running', totalMs: DAY, doneMs: 0 });
+    expect(returned.trades.training?.medic).toBeGreaterThan(0);
+    expect(returned.works.school!.price.fuel_cells).toBeGreaterThan(0);
+  });
+
+  it.each(['oxygen', 'food'] as const)('ends a class on the last %s loss with the owner and chassis intact', async good => {
+    const { home, playerId, when } = await mixedClass();
+    const keys = good === 'oxygen' ? ['oxygen'] : ['food_1', 'food_2', 'food_3'];
+    await pool.query('UPDATE planet_stock SET amount_t=0 WHERE body_id=$1 AND resource=ANY($2::text[])', [home, keys]);
+    await run1('stock_edge', { bodyId: home }, when);
+    if (good === 'food') {
+      const due = Date.parse((await read(home)).clock_deadlines.food);
+      expect(due).toBe(when + CLOCK_DAYS.food * DAY);
+      await run1('pop_clock', { bodyId: home, family: 'food' }, due);
+    }
+    const alone = await read(home);
+    expect(alone.owner_id).toBe(playerId);
+    expect(alone.population).toBe(100);
+    expect(alone.trades.active.engineer).toBe(99);
+    expect(alone.trades.training).toBeUndefined();
+    expect(alone.course).toBeNull();
+    expect(alone.clock_deadlines).toEqual({});
   });
 });

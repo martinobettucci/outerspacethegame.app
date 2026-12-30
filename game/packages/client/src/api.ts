@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
@@ -376,7 +377,7 @@ export interface PlanetDetail extends StorageReading {
   /** Local clock at receipt, to count down from the server reading. */
   receivedAtMs?: number;
   hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
-  foundingStock?:{water:number;foods:import('@atg/shared').FoodStock;oxygen:number;orbitOxygen:number};
+  foundingStock?:{water:number;foods:import('@atg/shared').FoodStock;oxygen:number;orbitOxygen:number;cells?:number;parts?:number};
   awaitingFounders?:boolean;
   civil:import('@atg/shared').Engineering;
   orbital?:import('@atg/shared').OrbitalDesk|null;
@@ -406,7 +407,8 @@ export interface PlanetDetail extends StorageReading {
   peoples: {
     counts: Residents;
     boardable: Residents;
-    forged: { awake: number; standby: number; awakeShare?: number; maintained: number };
+    forged: { awake: number; standby: number; awakeShare?: number; maintained: number;
+      shortages?: { supply: 'water' | 'cells' | 'parts'; at: string; now: boolean }[] };
     /** What each people eats: real meals a day, and the tonnes of each food. */
     table: { served: Meals; eaten: Plates };
     needs: ResidentNeeds;

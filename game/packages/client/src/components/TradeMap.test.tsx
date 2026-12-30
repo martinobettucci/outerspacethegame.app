@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @verifies docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 | docs/MANUAL_PLAN.md §10.191 */
 /** @verifies docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 | docs/MANUAL_PLAN.md §10.191 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -121,12 +123,13 @@ it.each(['en', 'fr'] as const)('keeps the active lesson visible until the count 
 });
 
 it.each(['en', 'fr'] as const)('shows a real class, its saved progress, a precise cell weight and the next count (%s)', async (lang) => {
-  const members = { ...emptyResidents(), forged: { ...adults, actives: 20 } };
+  // One child keeps the class. Every adult in it still runs on fuel cells.
+  const members = { ...emptyResidents(), human: { ...adults, children: 1, actives: 0 }, forged: { ...adults, actives: 20 } };
   const needs = residentNeeds(members, false, 0), dayMs = 86400000;
   const target = { ...accepted, civilian: 95, engineer: 5 };
   const planet = desk(target);
-  planet.pyramid = { ...planet.pyramid, actives: 20 };
-  planet.population = 20;
+  planet.pyramid = { ...planet.pyramid, children: 1, actives: 20 };
+  planet.population = 21;
   planet.peoples = { ...planet.peoples, counts: members, needs, trades: { target, training: { engineer: 1 } },
     school: { asOfMs: Date.UTC(2035, 1, 3), nextCountMs: Date.UTC(2035, 1, 4) } };
   const course = { ...schoolWork(members, 1, dayMs), doneMs: dayMs / 2 };

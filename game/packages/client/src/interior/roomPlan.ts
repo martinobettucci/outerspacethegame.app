@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -154,7 +155,7 @@ export interface RoomState {
   building: Site;
   planet: Pick<PlanetDetail, 'buildings' | 'vehicles'> & Partial<Pick<PlanetDetail,
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
-    | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
+    | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;

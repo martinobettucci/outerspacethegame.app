@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/ARTIFICIAL_WORLDS.md §3 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -13,7 +14,7 @@ import { popCap } from './formulas.js';
 import { breathesFromStock, type Pyramid } from './popv2.js';
 import { packProvisions, type SupplyLine } from './founding.js';
 import { DINERS, flowingPantry, FOODS, serveMeals, type FoodId, type FoodStock, type Meals } from './meals.js';
-import { afterDeparture, apportionPeoples, emptyResidents, headcount, residentNeeds, residentsOf, serveResidents,
+import { afterDeparture, apportionPeoples, emptyResidents, hasLivingResidents, headcount, residentNeeds, residentsOf, serveResidents,
   type Residents } from './residents.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
 import { PEOPLES, type Climate, type People, type PlanetSize, type Quality } from './types.js';
@@ -143,8 +144,8 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
   // The drive has its own cells: the Forged only take what is left of them.
   const spare = { ...stock, fuel_cells: Math.max(0, (stock.fuel_cells ?? 0) - HABITAT.cells) };
   const packed = packProvisions(spare, [travellers], { food: HABITAT.food, water: HABITAT.water, oxygen: 0 });
-  supplies = { ...packed.draw, fuel_cells: HABITAT.cells + (packed.draw.fuel_cells ?? 0),
-    water: packed.lines.find((line) => line.key === 'water')!.tons };
+  const water = packed.lines.find((line) => line.key === 'water')!;
+  supplies = { ...packed.draw, fuel_cells: HABITAT.cells + (packed.draw.fuel_cells ?? 0), water: water.tons };
   const short = (key: SupplyLine['key']) =>
     packed.lines.some((line) => line.key === key && line.missing > 0 && !line.optional);
   const day = residentNeeds(afterDeparture(home, travellers), breathesFromStock(climate), 0);
@@ -160,7 +161,8 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
   });
   if (short('food') || table.food < day.food - 1e-9)
     return stop(refusals.checks.food);
-  if (short('water') || table.water < day.water - 1e-9) return stop(refusals.checks.water);
+  if (short('water') || table.water < day.water - 1e-9) return stop(hasLivingResidents(home)
+    ? refusals.checks.water : refusals.notices.foundingCoolantShort(Math.ceil(water.missing * 10) / 10));
   if (table.oxygen < day.oxygen - 1e-9) return stop(refusals.checks.air);
   if ((stock.fuel_cells ?? 0) < HABITAT.cells) return stop(refusals.checks.cells(HABITAT.cells));
   return stop(null);

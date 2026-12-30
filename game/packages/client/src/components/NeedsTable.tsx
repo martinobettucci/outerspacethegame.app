@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** What each people receives of each good against its need for a game day. */
-import { breathesFromStock, emptyResidents, headcount, PEOPLES, residentNeeds, type Climate, type People, type ResourceId } from '@atg/shared';
-import { UtensilsCrossed } from 'lucide-react';
+import { breathesFromStock, emptyResidents, hasLivingResidents, headcount, PEOPLES, residentNeeds, type Climate, type People, type ResourceId } from '@atg/shared';
+import { Droplets, UtensilsCrossed } from 'lucide-react';
 import type { PlanetDetail } from '../api';
 import { weight } from '../i18n/displayUnits';
 import { needsLabels } from '../i18n/needsLabels';
@@ -42,16 +43,20 @@ export function NeedsTable({ planet, lang }: { planet: PlanetDetail; lang: 'en' 
   const words = needsLabels[lang], census = censusOf(planet);
   const rows = PEOPLES.filter(who => headcount(census[who]) > 0).map(who => ({ who, cells: needCells(planet, who) }));
   const columns = (Object.keys(GOODS) as Column[]).filter(column => rows.some(row => row.cells[column]));
-  if (!rows.length) return null;
+  if (!columns.length) return null;
+  const living = hasLivingResidents(census), Symbol = living ? UtensilsCrossed : Droplets;
+  // A stopped chassis draws less of every good. Mark only what ran out.
+  const shortages = !living ? planet.peoples.forged.shortages : undefined;
+  const label = (column: Column) => !living && column === 'water' ? words.coolant : words.goods[column];
   return (
     <section className="hw-block needs" data-testid="needs">
-      <h4 className="hw-block__title"><UtensilsCrossed size={14} aria-hidden /> {words.title}</h4>
+      <h4 className="hw-block__title"><Symbol size={14} aria-hidden /> {living ? words.title : words.chassis}</h4>
       <p className="ls-window-note">{words.note}</p>
       <table className="stack-table">
         <thead><tr><th scope="col">{words.people}</th>
           {columns.map(column => <th key={column} scope="col">
             {GOODS[column] ? <ResourceIcon resource={GOODS[column]} size={20} decorative /> : <UtensilsCrossed size={18} aria-hidden />}{' '}
-            {words.goods[column]}
+            {label(column)}
           </th>)}
         </tr></thead>
         <tbody>{rows.map(({ who, cells }) => {
@@ -60,9 +65,9 @@ export function NeedsTable({ planet, lang }: { planet: PlanetDetail; lang: 'en' 
             <th scope="row"><Icon size={15} aria-hidden /> {peopleLabels[lang].names[who]}</th>
             {columns.map(column => {
               const cell = cells[column];
-              if (!cell) return <td key={column} data-label={words.goods[column]} data-none><span>—</span></td>;
-              const short = isShort(cell);
-              return <td key={column} data-need={column} data-label={words.goods[column]} data-short={short || undefined}>
+              if (!cell) return <td key={column} data-label={label(column)} data-none><span>—</span></td>;
+              const short = isShort(cell) && (!shortages || shortages.some(s => s.now && s.supply === column));
+              return <td key={column} data-need={column} data-label={label(column)} data-short={short || undefined}>
                 <span><b>{cell.got === null ? '—' : weight(lang, Math.min(cell.got, cell.need))}</b> / {weight(lang, cell.need)}
                   {short && <small> {words.short}</small>}</span>
               </td>;

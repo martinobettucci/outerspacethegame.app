@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @verifies docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 */
@@ -277,6 +279,17 @@ it('gives every visit to the attack at a meeting two escorted fleets and the sha
   assert.deepEqual(entry.sql, ['proof/meeting.sql']);
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('gives each visit to the Forged settlement and its hungry neighbour a fresh pair at ×1', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['forgedWorld.play.ts'];
+  assert.deepEqual(entry.prepare, { database: 'migrated', seed: true });
+  assert.deepEqual(entry.sql, ['proof/forgedWorld.sql']);
+  assert.ok(!entry.keeps);
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.views, ['wide', 'small', 'phone'].flatMap(view => ['en', 'fr'].map(lang =>
+    ({ name: view + '-' + lang, grep: 'Forged settlement ' + view + ' ' + lang }))));
 });
 
 it('starts each Forged visit on a fresh world and keeps both workshop readings in one visit', () => {

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @verifies docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 import * as shared from '@atg/shared';
@@ -285,4 +287,13 @@ describe('only what this world can order now', () => {
     expect(plans.length).toBeGreaterThan(0);
     expect(new Set(plans.map((use) => use.group))).toEqual(new Set(['print']));
   });
+});
+
+it('offers cells for teaching only if a living resident needs a school', () => {
+  const counts = shared.emptyResidents();
+  counts.forged.actives = 100;
+  const uses = () => ids('fuel_cells', at({ buildings: [building('residential')], planet: { peoples: { counts } } })());
+  expect(uses()).not.toContain('training');
+  counts.human.children = 1;
+  expect(uses()).toContain('training');
 });

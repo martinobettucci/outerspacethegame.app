@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
@@ -14,6 +15,10 @@ import { resourceName } from '../i18n/terms';
 import { forecastOrder } from '../unlock/worksForecast';
 import { OrderQuote } from '../unlock/OrderQuote';
 import { OrderAccount } from '../components/OrderAccount';
+import { hasLivingResidents } from '@atg/shared';
+import { censusOf } from '../components/colonyCensus';
+import { Shortages } from '../components/Shortages';
+import { NeedsTable } from '../components/NeedsTable';
 import { crewWords } from '../i18n/construction';
 import { accountLabels } from '../i18n/accountLabels';
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
@@ -86,6 +91,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
   // The header reads a position as the panels of the chart do.
   const fix = (p: Plot) => routeValue(p.x, lang, 2) + ' · ' + routeValue(p.y, lang, 2);
   const desk = world.orbital!;
+  const forgedOnly = world.peoples?.counts && !hasLivingResidents(censusOf(world));
   const deploy = !!yard;
   const live = deploy ? null : desk.course;
   const job = live && world.orders?.find(w => w.kind === 'course');
@@ -467,7 +473,10 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                 </dl>
                 {hulls && !flight && <p>{legends.noStationedShip(world.name)}</p>}
                 <small>{legends.homeSuppliesCurrentRates}</small>
-                <Instrument kind="life" world={world} />
+                {forgedOnly ? world.peoples.next
+                  ? <Shortages planet={world} lang={lang} />
+                  : <NeedsTable planet={world} lang={lang} />
+                  : <Instrument kind="life" world={world} />}
               </>
             ) : (
               <>

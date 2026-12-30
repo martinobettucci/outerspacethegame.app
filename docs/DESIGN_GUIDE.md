@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -430,21 +431,28 @@ by level [TUNE], floor 0; tier 2, politics-free [TUNE]. Illness deaths:
 `0.03 × I × P`/day [TUNE], on the reduced index.
 
 #### i) Planet death clocks (survival stocks)
-When a survival stock hits **zero** and local net flow is negative:
+When a survival stock hits **zero** and arrivals fall short of the ration:
 - **water = 0 → every human and Vess dies in 3 days**;
 - **no food left, of any of the three kinds → the Humans and the Vess die in 10 days**: both eat all three (§4.2), so one clock counts for both;
 - **oxygen = 0 (where consumed) → every human and Vess dies at once.** The Forged remain.
 Deaths are **linear to a FIXED deadline** set when the stock empties
-(`deaths/day = P / daysLeft`): *everyone* dies. Each
-daily count charges only the time elapsed since the reserve emptied or
+(`deaths/day = P / daysLeft`). P counts the humans and Vess short of this
+ration. A people fed in full by the harvest is safe from hunger.
+On a planet or a Crusader, take each day's loss first from all the children
+and seniors of those peoples in proportion to their numbers in one pool.
+Only the excess falls on their adults, again in proportion. The Forged
+are outside both pools. Crowding, illness and unemployment still strike
+all living ages in proportion.
+Each daily count charges only the time elapsed since the reserve emptied or
 since the previous count, so the last residents die at the deadline and
 never before it. The clock starts at the stock-out itself. It lifts as
 soon as rations are fully served by a steady flow or by a reserve that
 covers a game day. A smaller delivery feeds people without moving the
-date, even when some of it is left at the deadline. A Crusader settles its ration for the day that just ended. A ration
-it cannot serve starts the clock at the beginning of that day.
-Projected dry dates + loud alarms are mandatory UI. Oxygen being binary, its alarm must
-fire far in advance.
+date, even when some of it is left at the deadline. A Crusader settles
+its ration for the day that just ended. A ration it cannot serve starts
+the clock at the beginning of that day.
+Show the projected dry dates and warn in advance, especially for oxygen.
+With no humans or Vess, only the needs of the Forged raise resident alarms (§n).
 
 #### j) Settlers by category, reputation via intel
 Embarkation picks **C / A / S counts explicitly** (extends §12; route
@@ -514,7 +522,9 @@ Findings that stay true:
 | Births | yes | yes | built in a workshop |
 | Share of a starting world | the rest | 12 to 24 % | 8 to 16 % |
 
-A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A workshop at its best crew, 70 % of its posts, finishes 4, 10 or 20 a day by level, built, overhauled or recycled. With fewer or more workers it does less, never nothing while somebody works there. The work is counted to the inhabitant, so a day can finish a part of a thousand, and it pays exactly that part.
+A Forged in service needs 0.3 kg of cooling water and 0.25 kg of fuel cells
+a day. A shortage of either puts the unserved share on standby. Each awake
+Forged also needs 0.4 kg of silicon parts a day. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A workshop at its best crew, 70 % of its posts, finishes 4, 10 or 20 a day by level, built, overhauled or recycled. With fewer or more workers it does less, never nothing while somebody works there. The work is counted to the inhabitant, so a day can finish a part of a thousand, and it pays exactly that part.
 
 **Recycling (O5.44).** The workshop takes apart the number its owner orders, worn Forged first, then those in service. The day's work goes to recycling, then to overhauls, then to new Forged: an overhaul before it would repair the Forged that were to leave. A Forged in service gives back 50 % of the light steel and silicon of a new one, a worn one 25 % [TUNE], never the cells (`RECYCLE_SHARE`, BALANCE_LOG Round 87). The goods enter the store at the daily count, whole even when it is full, as after a demolition, and the workshop does not spend them that day. Free adults absorb the loss first; only the posts that the adults left cannot hold are emptied, shared between the teams. A world keeps at least one inhabitant. The order closes when nothing more can be taken, returns to zero when the world changes hands, and stopping it loses nothing already done.
 
@@ -904,12 +914,21 @@ When a supply runs out the benefit stops until the colony has it again.
 
 ### 4.4 Trades of the population [TUNE]
 O2.48. Whole seats by age, rounded like the census. Civilians fill the remainder.
-Children entering work and new chassis start civilian. Trades are pooled across peoples.
+New adults and chassis enter as civilians before the order is applied. Trades are pooled across peoples.
 Retirement and wear move seats to the senior roll; overhauls restore them. Deaths and
 journeys take proportional shares within each age by largest remainder. A pupil leaves
 as a civilian. Sale and conquest preserve both rolls but cancel orders and classes.
 
-All classes meet in active housing: an existing neighbourhood needs no new industry.
+**Forged alone (O2.57).** As soon as no human or Vess remains, including
+children and seniors, the class ends. Apply the standing shares to everyone
+in service, including those on standby. A new order takes effect in the
+order itself, for free, without housing, a lesson or an absence. Each
+specialist trade gets its share of the rounded seats, rounded down, and
+civilians get the rest. The daily count does this again after workshop work.
+Worn chassis keep their roll. Without a target, existing skills stay.
+
+**With any human or Vess**, including one who just arrived, the next change
+uses the common class for everyone. Classes meet in active housing.
 At the daily count, graduate the class if its course is complete, release excess specialists to civilian
 work and enrol up to 5% of adults (floor, at least one if possible), in table order,
 against whole percentage targets totalling 100. No order means keep existing skills.
@@ -947,7 +966,7 @@ either outcome, with their own people and trade.
   without practising it.
 - A trade is a bonus, never a key: a building always runs with civilians. No
   existing world may stop because of this rule.
-- Training takes time, a job left empty and food. No new resource, never a material.
+- A class takes time, a job left empty and an extra ration. Reprogramming costs nothing.
 - Trades cross peoples (O2.39): every people can learn every trade.
 - Settlers and landing parties leave with their trades and keep them.
 - One reading on the planet screen: numbers per trade, training under way, one

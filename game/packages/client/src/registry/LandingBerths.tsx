@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -33,10 +34,10 @@ export interface LandingBerthsProps {
   ships: readonly Tender[];
   minimum: number;
   oxygenKg: number | null;
-  stock?: { water: number; foods: FoodStock; oxygen: number; orbitOxygen: number };
+  stock?: { water: number; foods: FoodStock; oxygen: number; orbitOxygen: number; cells?: number; parts?: number };
   weighted: (p: Pyramid, aboard: readonly Tender[]) => number;
   /** Tonnes the landing party takes each day, according to its peoples. */
-  daily: (aboard: readonly Tender[]) => { waterT: number; foodT: number; oxygenT: number; mealsIn: (foods: FoodStock) => number };
+  daily: (aboard: readonly Tender[]) => { forgedOnly?: boolean; cellsT?: number; partsT?: number; waterT: number; foodT: number; oxygenT: number; mealsIn: (foods: FoodStock) => number };
   dailyOxygenPerHeadKg: number;
   busy: boolean;
   submit: (loaded: Manifest[]) => void;
@@ -225,7 +226,7 @@ function CompanionBerth({
   );
 }
 
-function Tally({ lang, plan }: { lang: Lang; plan: LandingPlan }) {
+function Tally({ lang, plan, forgedOnly }: { lang: Lang; plan: LandingPlan; forgedOnly?: boolean }) {
   const words = WORDS[lang];
   const { air } = plan;
   const fill = plan.minimum === 0 ? 1 : Math.min(1, plan.people / plan.minimum);
@@ -250,7 +251,7 @@ function Tally({ lang, plan }: { lang: Lang; plan: LandingPlan }) {
         style={{ '--pier-fill': fill } as CSSProperties}
         aria-hidden="true"
       />
-      <h4 className="pier-subtitle">{words.oxygen}</h4>
+      {!forgedOnly && <><h4 className="pier-subtitle">{words.oxygen}</h4>
       <dl className="pier-readings" data-short={airShort}>
         <div className="pier-reading">
           <dt>{words.surface}</dt>
@@ -280,7 +281,7 @@ function Tally({ lang, plan }: { lang: Lang; plan: LandingPlan }) {
             </dd>
           </div>
         )}
-      </dl>
+      </dl></>}
     </div>
   );
 }
@@ -307,6 +308,7 @@ function BerthConsole({ lang, busy, submit, stock, daily, ...survey }: LandingBe
 
   const reviewing = desk.authorized !== null;
   const ready = plan.ok && plan.value.ready;
+  const day = plan.ok ? daily(plan.value.aboard) : null;
   const { notice } = desk;
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -404,17 +406,19 @@ function BerthConsole({ lang, busy, submit, stock, daily, ...survey }: LandingBe
 
       {plan.ok ? (
         <>
-          <Tally lang={lang} plan={plan.value} />
-          {stock && (
+          <Tally lang={lang} plan={plan.value} forgedOnly={day?.forgedOnly} />
+          {stock && day && (
             <SustainPanel
               lang={lang}
               residents={plan.value.people}
               hostile={survey.oxygenKg !== null}
               waterT={stock.water}
-              foodT={daily(plan.value.aboard).mealsIn(stock.foods)}
+              cellsT={stock.cells}
+              partsT={stock.parts}
+              foodT={day.mealsIn(stock.foods)}
               oxygenT={stock.oxygen}
               overheadT={stock.orbitOxygen}
-              day={daily(plan.value.aboard)}
+              day={day}
             />
           )}
           <p

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
@@ -1699,7 +1700,7 @@ names those of the plant.
 
 <!-- @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 -->
 
-In the passage on trades, both languages, read from `@atg/shared`: a class lasts one game day and its pupils keep their trade for good; the next day opens another one; only the last shares set count; once they are reached, a class goes on for the children who become adults, and a share of civilians makes it smaller. Correct the sentences that say it another way, never add a second telling.
+For a world with humans or Vess, the passage on trades in both languages reads the figures from `@atg/shared`. A class lasts one game day and its pupils keep their trade for good; the next day opens another one; only the last shares set count; once they are reached, a class goes on for the children who become adults, and a share of civilians makes it smaller. Correct the sentences that say it another way, never add a second telling.
 
 ### 10.192 One hail at a time (O1.119)
 
@@ -1724,3 +1725,17 @@ The passage on the forecast of a team (§10.123) adds: when a good is missing or
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM_APP.md §14.217 -->
 
 In the passage on the stock window, beside « Can be spent » (§10.177), in both languages: the key « Where to get it », its groups under the names on the screen, that a tile with a lock says what is missing and opens its file, that a press goes to the place and orders nothing. It names no good, building or accessory.
+
+## 10.196 — Hunger, thirst and Forged alone (O2.57, O2.58)
+
+In Population and the passages about survival, explain the two deadlines,
+who lacks the ration and how losses reach adults only after children and
+seniors. Distinguish instant loss of air. In the existing Crusader chapter
+apply the same order aboard, behind its visibility rule. Explain the
+forecast and why only service and wear remain for Forged alone.
+
+At the trade map explain the free, immediate change, new chassis at the
+count and the end and return of classes. At supply warnings, including
+departure and first supplies, distinguish cooling water and cells for
+work from silicon to slow wear. Use both languages. Read figures from
+`@atg/shared`. No new discovery or search hint.

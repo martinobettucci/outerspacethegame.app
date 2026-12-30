@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/ARTIFICIAL_WORLDS.md §3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
@@ -19,6 +20,7 @@ export function CabinSupplies({ lines, lang, duration }: {
 }) {
   if (!lines.length) return null;
   const words = peopleLabels[lang], legends = industryLabels[lang];
+  const goods = lines.every(line => line.people === 'forged') ? { ...words.goods, water: words.goods.coolant } : words.goods;
   return (
     <>
       <ul className="orbit-peoples" aria-label={legends.suppliesByPeople}>
@@ -40,14 +42,14 @@ export function CabinSupplies({ lines, lang, duration }: {
                 <Icon size={14} aria-hidden /> {words.names[people]}
               </span>
               <span className="orbit-takes">
-                {[...takes].map(([good, tons]) => <span key={good}>{isFood(good) ? resourceName(lang, good) : words.goods[good]} <b>{weight(lang, tons)}</b> </span>)}
+                {[...takes].map(([good, tons]) => <span key={good}>{isFood(good) ? resourceName(lang, good) : goods[good]} <b>{weight(lang, tons)}</b> </span>)}
               </span>
               {together && Number.isFinite(water.days) && <span className="orbit-lasts">{legends.lasts(duration(water.days))}</span>}
               {!together && Number.isFinite(ration.days) && (
                 <span className="orbit-lasts">{legends.supplyLasts(words.goods[kind], duration(ration.days))}</span>
               )}
               {!together && Number.isFinite(water.days) && (
-                <span className="orbit-lasts">{legends.supplyLasts(words.goods.water, duration(water.days))}</span>
+                <span className="orbit-lasts">{legends.supplyLasts(goods.water, duration(water.days))}</span>
               )}
             </li>
           );

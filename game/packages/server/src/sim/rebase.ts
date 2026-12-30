@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
@@ -21,7 +22,7 @@ import { bringWorks, dayMs, finishSite, openWorks, paceSites, serveSites, workQu
   type SchoolClock, type ServedWorks, type SiteWork } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
-import { GENERIC_MINE, schoolWork, tradeFactor, tradeTotal, workDone, type PacedWork, type Trades } from '@atg/shared';
+import { GENERIC_MINE, schoolWork, tradeFactor, tradesForResidents, tradeTotal, workDone, type PacedWork, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
@@ -458,7 +459,7 @@ export async function loadProductionSnapshot(
   // instant first: they have their part in the store that the rates read.
   const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
   const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0));
-  const trades: Trades = body.trades ?? {};
+  const savedTrades: Trades = body.trades ?? {};
   const old: SchoolClock | undefined = body.config?.school;
   const queue = workQueue(await openWorks(client, bodyId, opts.forUpdate),
     old && { ...old, wasRunning: old.state === 'running' });
@@ -589,6 +590,12 @@ export async function loadProductionSnapshot(
 
   // Settling comes before a possible departure or transfer of title. The
   // former class has paid up to this instant, never for the following one.
+  // Every trade order, boarding and loss comes through this same locked rebase.
+  // Read-only previews see the same roll without writing it or changing the old course.
+  const trades = body.owner_id && !body.awaiting_founders && !stopped
+    ? tradesForResidents(savedTrades, residents) : savedTrades;
+  if (opts.settleServices && trades !== savedTrades)
+    await client.query('UPDATE bodies SET trades=$2 WHERE id=$1', [bodyId, trades]);
   const pupils = tradeTotal(trades.training);
   const homes = buildingRows.filter(b => b.key === 'residential').map(b => b.status);
   const closedSchool = homes.includes('occupied') || (homes.includes('unpowered') && !homes.includes('active'));

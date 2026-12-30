@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
@@ -487,8 +488,8 @@ feed growth) → over-capacity parabola (illness + deaths, clinic hook) →
 death clocks. Death clocks are FIXED deadlines stored in
 `bodies.clock_deadlines` with a `pop_clock` event at the deadline
 (re-checks the famine; stale = silent): water 3 d, food 10 d, with
-linear daily deaths in between; oxygen (breathed from stock on hostile
-climates only, temperate = ambient) is an INSTANT total death, checked
+linear daily deaths in between (§14.205). Loss of oxygen from stock on
+hostile climates kills humans and Vess instantly. This is checked
 at the exact `stock_edge` zero-crossing AND daily. Per-category
 death/exodus counters persist in `bodies.demo_counters` and are read through
 the strict tier-3 intel whitelist. Colony kits carry 20 T oxygen.
@@ -2310,7 +2311,7 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Dates of the table.** `foodDates` reads the dates of the ration and the store from `mealOutlook`. The parts have their own date. If the Forged already lack parts, it is now. Otherwise `partsDate` projects the end of the silicon store at today's net rate and checks the share delivered with that store empty. If arrivals still cover the parts, there is no parts alarm. Neither forecast runs on a sealed world.
 
-**What « stable » means.** It holds for the three alarms. A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): without humans or Vess to water, the water alarm dates the stock-out alone, and so does the food alarm on a world of Forged alone. The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
+**What « stable » means.** It holds for the three alarms. A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): a world of Forged alone has only their own alerts (§14.205). The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
 
 **One clock of hunger.** The family `food` counts for the Humans and the Vess. When it ends, only the peoples whose ration is not served die (`clockVictims`): a people that a harvest feeds in full does not die of a store that is empty.
 
@@ -2723,7 +2724,7 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 ## 14.136 — Trades of the population (O2.48)
 
-`GET /planets/:id` adds `peoples.trades` for the owner: specialist counts by `active`, `senior` and `training` (a subset of civilians), with optional `target`. Missing rolls and entries mean zero. Subtract specialists from the rounded age totals for civilians. `POST /planets/:id/trades` accepts exactly `civilian`, `engineer`, `medic`, `official`, `soldier` in the body as integer percentages totalling 100; 400 invalid, 403 foreign, 409 packing or sealed. It returns `{ok:true}`. A new order supersedes the old one at the next count.
+`GET /planets/:id` adds `peoples.trades` for the owner: specialist counts by `active`, `senior` and `training` (a subset of civilians), with optional `target`. Missing rolls and entries mean zero. Subtract specialists from the rounded age totals for civilians. `POST /planets/:id/trades` accepts exactly `civilian`, `engineer`, `medic`, `official`, `soldier` in the body as integer percentages totalling 100; 400 invalid, 403 foreign, 409 packing or sealed. It returns `{ok:true}`. With humans or Vess present a new order supersedes the old one at the next count. Forged alone change immediately (§14.205).
 
 `shared/src/trades.ts` apportions fixed-size rolls. At `pop_daily`, reconcile the rolls, graduate a completed class, release excess specialists and enrol the next class (§14.159). `rebase.ts` shares absences over assigned posts and adjusts normal batches before the existing input and stock limits. Boarding, journeys and founding move both rolls with the age manifest, independently of people. No lessons on mobile worlds. See SCHEMA §133.
 
@@ -3342,7 +3343,7 @@ and the replacement stock flows and events commit together.
 
 ## 14.159 — Rations for a class (O2.54)
 
-The order in §14.136 accepts an empty store. Only the active roll earns a gain.
+The order in §14.136 accepts an empty store. Only the active roll earns a gain. The class below applies to worlds with humans or Vess (§14.205).
 A class has one clock. Its seats are shared by largest remainder over the adult
 census, irrespective of trade. Apply `residentNeeds` to those adults alone and
 keep the real meals and cells. `SCHOOL.kg` scales the ordinary Human ration.
@@ -4568,14 +4569,17 @@ planet reading, the sky that the world view already follows and the frame of
   hour (5.5, 8, 17 and 22 h [TUNE]). A world without a sky reading takes its day.
 - `daylight`, `food`, `water`: from 0 to 1. The light follows the sun. Food and water are full at
   `FEED_DAYS` of what the world eats and drinks.
-- `short`: food, water or both, when the survival clock of the good is dated or
-  the last table served less than its needs.
-- `cradles`: from the births of the day, three at most [TUNE].
+- `living`: humans or Vess are present in the census (§14.205), even when
+  none appears in the sample.
+- `short`: food, water or both, when a living resident depends on the
+  dated survival clock or the last table served less than its needs.
+- `cradles`: from the births of the day, three at most [TUNE]. Without
+  living residents the cradles stay empty and the crew tends the linen.
 
 The people in the sample are drawn from the counts, never from a list of
 persons: no person of the game has a name or a file here.
 
-**Live and rebuilt.** Level, works, damage, crew, sample, cradles, part of the
+**Live and rebuilt.** Level, works, damage, crew, sample, living residents, cradles, part of the
 day and dusk build the room again. Daylight, stores, shortages and the counts
 of the signs go through `read()`: they move the jars, the plates on the table,
 the tank glass, the lamps and the windows in place, and `contentSignature`
@@ -5352,3 +5356,39 @@ of a closed plant. `codex/fuelcellInside.test.ts` the passage of the manual.
 owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
 (`fuelcellRoom.sql`).
 See DESIGN_SYSTEM_APP §14.210 and MANUAL_PLAN §10.188.
+
+## 14.205 — Survival clocks and worlds of Forged alone (O2.57, O2.58)
+
+**Losses.** `clockDeaths` gives the quantity and `clockPeoples` the exposed
+peoples. In shared `residents.ts`, `buryClock` shares this quantity first
+across the combined child and senior cells of those humans and Vess,
+then across their adult cells. It returns the remaining census and the
+loss by age. Only the census rounds. The planet day, including the age
+forecast, the daily Crusader event and the starter study use this rule.
+The final planet event still takes everyone exposed. Other losses retain
+`bury`. The trade rolls and crews read the surviving age totals.
+
+**Presence.** `hasLivingResidents` reads the actual human and Vess
+census, including dependants and fractions below a whole seat. When both
+are empty, remove their deadlines, even if industry draws down the stock.
+No food, drinking water or air alarm remains for residents. The owner
+still sees shortages of coolant, cells and parts. Read each cause of
+standby from the table and test what arrivals can serve when a store
+runs dry. On a world of Forged alone, the dated shortages on the census
+cover water, cells and parts together. With very few chassis in service
+a reserve may last beyond the last date the calendar can show. Omit
+that projection and keep every nearer warning. Delivery to stopped
+chassis can be zero even when the tank is full. The first landing also reads the
+fuel cells and silicon held on the ground, without a new condition on
+the order. A missing part increases wear. Stocks, visiting crews and
+industrial orders keep their own readings.
+
+**Trades.** Under the existing body lock, the trade order and every
+change of census settle the old rates to the instant of change. Before
+calculating the new rates, a world of Forged alone ends any class,
+drops its pupils and applies its target to the active roll with
+`tradeSeats` and `tradeGoal`. The daily count does this after wear
+and workshop work. The senior roll and any skills without an order
+survive. No lesson enters the queue, reserves a hand or pays a ration.
+The next human or Vess restores §14.159 for future classes. The same
+columns and order endpoint serve both rules. No migration.

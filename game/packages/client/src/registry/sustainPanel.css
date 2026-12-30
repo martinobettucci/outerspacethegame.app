@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /*
  * Vital reserves panel: late 1990s naval instrument.
@@ -124,6 +125,23 @@
   border: 1px solid var(--sust-line);
   border-radius: 2px;
   background-color: rgb(7 16 20 / 55%);
+}
+
+/* The words for coolant and spare parts need more space than the short
+ * names on a mixed landing. Keep the gauge and the unloading order together. */
+.sust-panel[data-supplies="forged"] .sust-row {
+  grid-template-columns: 132px minmax(0, 1fr) 88px;
+}
+
+@container (max-width: 459px) {
+  .sust-panel[data-supplies="forged"] .sust-row {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    row-gap: 3px;
+  }
+
+  .sust-panel[data-supplies="forged"] .sust-name {
+    grid-column: 1 / -1;
+  }
 }
 
 .sust-row--short {

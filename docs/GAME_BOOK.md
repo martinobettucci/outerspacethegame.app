@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
@@ -413,9 +414,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   affairs of the world. It takes no plot, costs nothing and has no effect on
   any rule. It falls derelict when the world loses its people and stands as
   new once the world is settled again.
-- **Population is three ages** — children, actives, seniors — aging on
+- **Humans and Vess have three ages** — children, actives, seniors — aging on
   fixed epochs; only actives work; children and seniors eat smaller
-  rations but produce nothing. The ages of each people are on the stats page.
+  rations but produce nothing. The stats page shows ages for these peoples
+  and service and wear for the Forged.
 - **The solar field and wind turbine employ nobody.** One of each per world, on a plot, supplies a few fuel cells without crystals. Sunlight over the day and the current sky govern the field. Wind governs the turbine, which needs a world with weather. The pair supplements the store and helps pay a small garrison (DESIGN_GUIDE §§6.1–6.3).
 - **Artificial land employs nobody.** One per world, on the shore and outside the plots. Each level opens one more plot, up to one, two or three by the size of the world. It uses fuel cells every day. Without them the buildings on its plots stop and lose nothing. Poison worlds and artificial worlds cannot have it (DESIGN_GUIDE §6.4).
 - **Other buildings employ.** A building's optimal staffing **scales with
@@ -459,13 +461,15 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Over-capacity is allowed** but illness and mortality grow
   **parabolically** past the cap; **clinics** (a dedicated building)
   push illness down.
-- **Survival stocks are death clocks**: water out = every human and Vess dies in 3 days; no meal left for a people =
-  that people dies in 10 days; oxygen out = instant for every human and Vess.
-  Hunger and thirst take the children and the seniors first, then the adults
-  (owner, 2026-12-30; O2.58, not built yet: today all ages die alike).
-  The Forged never starve: without cells or coolant they go on standby — and oxygen is only
-  breathed from stock on hostile climates (temperate worlds have ambient
-  air).
+- **Hunger and thirst.** Humans and Vess die over 3 days without drinking
+  water or 10 days without food. On a planet and aboard a Crusader, each
+  day's losses come from children and seniors together, in proportion to
+  their numbers among the peoples short of that ration. Only the rest
+  comes from adults. Running out of oxygen where the air cannot be breathed
+  kills every human and Vess at once.
+- **A world of Forged alone** keeps its owner. Only their own needs raise
+  supply warnings. Without cooling water or fuel cells they go on standby.
+  Without silicon parts they wear out faster.
 - **Medicine is optional, never a survival clock.** Its burn follows the
   demographic pyramid (children and seniors consume more medicine than an
   active). A supplied population receives the illness mitigation; the bonus
@@ -480,13 +484,13 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   sovereign's conduct is legible to the neighbourhood.
 - **Required UI:** viewing a resource/unit shows its exact curve and
   current position. Each planet's **stats page** lists every building with
-  its goods, its crew, its service level and what holds it back, the ages of
-  each people, what the adults do, illness, natality factors, and the
-  projected dry date of every survival stock that runs out.
+  its goods, its crew, its service level and what holds it back. It shows
+  the peoples present, their work and the supplies they risk losing.
+  Births and health appear only where humans or Vess live.
 
 ---
 
-**Trades (O2.48).** Every people can learn every trade. Housing teaches working adults, a class at each daily count. Civilians can run every building. Specialists speed one family of batches; settlers carry their trades and seniors retain them without giving a bonus. See DESIGN_GUIDE §4.4 for the targets, bill and ceilings.
+**Trades (O2.48).** Every people can learn every trade. With any humans or Vess present, housing teaches working adults, a class at each daily count. Forged alone change trades at once for free, even without housing. Civilians can run every building. Specialists speed one family of batches; settlers carry their trades and seniors retain them without giving a bonus. See DESIGN_GUIDE §4.4 for the targets, bill and ceilings.
 
 ## 11. Governance
 

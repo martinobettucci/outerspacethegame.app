@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14072,3 +14073,29 @@ shows progress.
 renewal from its first class, with « new adults » who are not new. The renewal
 also asks that no more than a tenth of the specialists wanted be missing. The
 state still keeps no memory of the shares having been reached.
+
+## 2026-12-30 — Hunger, thirst and worlds of Forged alone (O2.57, O2.58)
+
+**Losses.** Water and food keep their clocks. The world, the forecast,
+the starting study and the Crusader divide each day's loss between the
+children and seniors of the exposed peoples together, then the adults.
+In Round 90, one day without water on the world of 500 leaves 272 posts
+filled against 181 for the same population. After two days no child
+remains. Keeping adults at work does not restore a generation.
+
+**Forged alone.** The actual census decides whether residents eat and
+breathe, including a child smaller than a whole post. The readings keep
+coolant, fuel cells and spare parts. A stopped chassis no longer draws
+all three. Launch and arrival warnings name the supplies of the party.
+The first landing keeps the air of actual crews overhead.
+The target shares apply on the order under the world lock, and on the
+daily count for new hands. Once the last human or Vess leaves or dies,
+the class ends. The next arrival restores training for new orders.
+
+**Checks.** All four packages pass their type checks and the three builds
+succeed. The unit suites pass 3,428 shared, 4,226 server and 14,247 client
+tests. Both clock speeds give the same Round 90 readings. For mixed
+worlds, 504 server cases and 48 bilingual readings agree with the
+previous rules before the daily losses. All 108 campaign configuration
+checks pass. The database runs at both speeds, the six visits to Nacre
+and Mira and the review of the pictures remain open in BACKLOG.

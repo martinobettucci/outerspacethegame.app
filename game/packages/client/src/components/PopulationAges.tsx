@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
@@ -37,7 +38,7 @@ export function PopulationAges({ forecast, lang }: { forecast: AgeForecast; lang
         {groups.map(who => <AgeColumns key={who} who={who} points={points} maximum={maximum} lang={lang} />)}
       </div>
       <ul className="ages-key">
-        {ages.map(age => <li key={age}>
+        {ages.filter(age => groups.some(who => bandsOf(who).includes(age))).map(age => <li key={age}>
           {groups.filter(who => bandsOf(who).includes(age)).map(who => <i key={who} data-folk={who} data-age={age} />)}
           {[...new Set(groups.filter(who => bandsOf(who).includes(age)).map(who => bandNames(lang, who)[age]))].join(' · ')}
         </li>)}

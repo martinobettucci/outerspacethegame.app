@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/GAME_BOOK.md §10 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10.4 */
 import {
-  CLOCK_DAYS, CLOCK_FAMILIES, clockPeoples, FOOD_RESOURCES, mealDays, worldTable,
+  CLOCK_DAYS, CLOCK_FAMILIES, clockPeoples, FOOD_RESOURCES, hasLivingResidents, mealDays, worldTable,
   type ClockFamily, type People, type ResourceId,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -62,14 +63,16 @@ export function clockVictims(snap: Pick<ProductionSnapshot, 'rateInput'>, family
 export async function settleDeathClocks(client: pg.PoolClient, snap: ProductionSnapshot, nowMs: number): Promise<void> {
   if (!snap.ownerId || snap.awaitingFounders || snap.sealedMs != null || snap.population <= 0) return;
   const clocks = { ...snap.clockDeadlines };
+  // Cooling and industry can still drain a store after the last drinker leaves.
+  const living = hasLivingResidents(snap.residents);
   let changed = false;
   for (const family of CLOCK_FAMILIES) {
-    if (!clocks[family] && isStarving(snap, family)) {
+    if (living && !clocks[family] && isStarving(snap, family)) {
       const deadline = new Date(nowMs + gameDaysToRealMs(CLOCK_DAYS[family], config.TIME_SCALE));
       clocks[family] = deadline.toISOString();
       await enqueue(client, 'pop_clock', deadline, { bodyId: snap.bodyId, family });
       changed = true;
-    } else if (clocks[family] && isRelieved(snap, family)) {
+    } else if (clocks[family] && (!living || isRelieved(snap, family))) {
       delete clocks[family];
       await client.query(
         `DELETE FROM events WHERE processed_at IS NULL AND kind = 'pop_clock'

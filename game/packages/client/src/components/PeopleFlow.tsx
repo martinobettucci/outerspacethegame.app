@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /**
@@ -60,7 +61,9 @@ export function flowLines(residents: Residents, moves?: AgeMovements, marks?: Pa
     .map((who) => ({ who: [who], counts: residents[who], moves: moves?.[who], marks: marks?.[who] }));
 }
 
-export function PeopleFlow({ lines, lang, label }: { lines: readonly FlowLine[]; lang: L; label?: string }) {
+export function PeopleFlow({ lines, lang, label, totals: showTotals = true }: {
+  lines: readonly FlowLine[]; lang: L; label?: string; totals?: boolean;
+}) {
   const words = flowLabels[lang], { names } = peopleLabels[lang];
   const arrow = (moves: Moves, pass: Pass, back = false) => {
     const amount = moves[pass] ?? 0, Arrow = back ? ArrowLeft : ArrowRight;
@@ -79,7 +82,7 @@ export function PeopleFlow({ lines, lang, label }: { lines: readonly FlowLine[];
               {who.map((one) => {
                 const Icon = PEOPLE_ICONS[one];
                 return <span key={one}><Icon size={16} aria-hidden /> {names[one]}{' '}
-                  <strong>{formatPeople(lang, totals?.[one] ?? total, 3)}</strong></span>;
+                  {showTotals && <strong>{formatPeople(lang, totals?.[one] ?? total, 3)}</strong>}</span>;
               })}
               {marks}
             </div>

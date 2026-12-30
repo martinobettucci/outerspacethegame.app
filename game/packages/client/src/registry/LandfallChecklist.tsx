@@ -1,7 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { needsLabels } from '../i18n/needsLabels';
+import { statsLabels } from '../i18n/statsLabels';
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import {
   LANDFALL_COPY,
+  ADVISED_DAYS,
+  assessStore,
   assessLandfall,
   describeNextStep,
   describeSettlers,
@@ -31,6 +36,10 @@ export interface LandfallChecklistProps {
   oxygenKg: number;
   foodKg: number;
   /** Total daily demands at first landing. Pass NaN for any missing reading. */
+  forgedOnly?: boolean;
+  /** Optional advice, in tonnes, only for a party of Forged alone. */
+  cells?: { stock: number; day: number };
+  parts?: { stock: number; day: number };
   dayWaterKg: number;
   dayOxygenKg: number;
   dayFoodKg: number;
@@ -174,7 +183,12 @@ export function LandfallChecklist(props: LandfallChecklistProps): ReactElement {
   const transportState: CheckState = transportLanded ? 'met' : 'unmet';
   const oxygenShortfall = oxygen === null ? null : describeShortfall(oxygen, lang);
   // Offered beside the advice only when the next step is not already freight.
-  const adviseFreight = next.action !== 'freight' && (water.state === 'unmet' || food.state === 'unmet');
+  const coolant = props.forgedOnly && props.dayWaterKg !== 0;
+  const reserve = (line: LandfallChecklistProps['cells']) => coolant && line && line.day > 0
+    ? assessStore(line.stock * 1000, line.day * 1000, ADVISED_DAYS) : null;
+  const cells = reserve(props.cells), parts = reserve(props.parts);
+  const adviseFreight = next.action !== 'freight' && (water.state === 'unmet' || cells?.state === 'unmet' ||
+    parts?.state === 'unmet' || (!props.forgedOnly && food.state === 'unmet'));
 
   return (
     <section
@@ -242,14 +256,17 @@ export function LandfallChecklist(props: LandfallChecklistProps): ReactElement {
           )}
         </ul>
 
-        <div className="landfall-advised">
+        {(!props.forgedOnly || coolant) && <div className="landfall-advised">
           <h4 className="landfall-subtitle">{copy.adviceTitle}</h4>
-          <p className="landfall-detail">{copy.adviceNote}</p>
+          <p className="landfall-detail">{coolant ? needsLabels[lang].standby : copy.adviceNote}</p>
           <ul className="landfall-reserves" role="list">
-            <Reserve name={copy.water} store={water} lang={lang} />
-            <Reserve name={copy.food} store={food} lang={lang} />
+            <Reserve name={coolant ? needsLabels[lang].coolant : copy.water} store={water} lang={lang} />
+            {cells && <Reserve name={statsLabels[lang].supply.cells} store={cells} lang={lang} />}
+            {parts && <Reserve name={statsLabels[lang].supply.parts} store={parts} lang={lang} />}
+            {!props.forgedOnly && <Reserve name={copy.food} store={food} lang={lang} />}
           </ul>
-        </div>
+          {parts && <p className="landfall-detail">{needsLabels[lang].parts}</p>}
+        </div>}
 
         {(adviseFreight || next.action !== 'help') && (
           <div className="landfall-footer">
