@@ -69,12 +69,17 @@ test('The news names the people who landed on a new colony', async ({ page }, in
   const settlers = helm.getByRole('region', { name: 'Settlers' });
 
   // The mix the player sees aboard, before anyone lands.
-  const aboard = settlers.getByRole('list', { name: 'Who travels' }).getByRole('listitem');
+  // One line per people. Its age bands are listed inside, without a total.
+  const aboard = settlers
+    .getByRole('list', { name: 'Who travels' })
+    .getByRole('listitem')
+    .filter({ has: page.locator('strong') });
   await expect(aboard.first()).toBeVisible();
   const mix = (await aboard.allInnerTexts()).map((text) => {
-    const match = text.match(/(Human|Forged|Vess)\D*([\d.,]+)/);
+    const match = text.match(/(Human|Forged|Vess)\D*([\d.,]+)(k?)/);
     if (!match) throw Error('Unreadable manifest line: ' + text);
-    return { people: match[1]!, size: Number(match[2]!.replace(',', '')) };
+    const size = Number(match[2]!.replace(',', '')) * (match[3] ? 1000 : 1);
+    return { people: match[1]!, size };
   });
   const order = [...mix].sort((a, b) => b.size - a.size).map((line) => line.people);
   console.info('Aboard:', JSON.stringify(mix), '-> expected order', order.join(', '));
