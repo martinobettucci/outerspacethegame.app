@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
@@ -805,7 +806,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -915,6 +916,15 @@ still moves. `clinic.test.ts` ties each sound to its part, `clinicRoom.play.ts` 
 the visit. Recordings of its own that the clinic would gain: quiet air with a soft
 monitor, a glass door that slides, low voices in a waiting room, and the hum of an
 analysis drum.
+
+The market sounds with its trades. `room/hoist` follows the two lifts of a counter and
+the panoramic lift, `slide` a good on its rollers, `room/rest` the good that lands on its
+pan, `room/scale` the beam and `room/release` the good that leaves. `room/talk` is a
+customer and whoever serves them, `room/step`, `room/lift` and `room/case` are the crew. A
+day without a trade leaves the voices, the steps and the cases. `market.test.ts` ties each sound
+to its part, `marketRoom.play.ts` films the visit. Recordings of its own that the market
+would gain: a hall with many low voices in several rooms at once, the brass bell of the
+auction floor, a shutter that comes down, and bags and drums set on a metal pan.
 
 
 ## 14. A working place is heard (O1.90)

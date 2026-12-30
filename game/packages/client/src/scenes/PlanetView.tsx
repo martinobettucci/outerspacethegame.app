@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -1061,7 +1062,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
         {inside && (
           <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room} site={readWorksite(planet, inside, me?.timeScale ?? 1)}
-            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')} />
+            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')}
+            sales={() => setView({ kind: 'market', tab: 'auctions', sale: 'live', bodyId: planet.id })} />
         )}
 
         {/* Panneau stats (droite) */}

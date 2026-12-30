@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -19,8 +20,9 @@ import {
   Flame, Pickaxe, UtensilsCrossed,
   Gem, Recycle,
   Stethoscope,
+  Gavel, Store,
 } from 'lucide-react';
-import type { FreightDeck, ResourceId } from '@atg/shared';
+import type { ExchangeBoard, FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { useDefenseFeed } from '../combat/useDefense';
 import { StockMonitor } from '../components/InventoryVisuals';
@@ -53,7 +55,8 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   banks: Waypoints,
   furnace: Waypoints, burner: Flame,
   spires: Gem, beams: Gauge,
-  forged: BedDouble, recycle: Recycle };
+  forged: BedDouble, recycle: Recycle,
+  slot: Store, pool: Waypoints };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 const careIcons: Record<CareRoom, LucideIcon> = { seats: Armchair, consult: Stethoscope, ward: BedDouble };
 function SignIcon({ o }: { o: RoomObject }) {
@@ -63,6 +66,7 @@ function SignIcon({ o }: { o: RoomObject }) {
     : o.kind === 'bench' || o.kind === 'workbench' ? deskIcons.bench
     : o.kind === 'couch' ? (o.job === 'apart' ? deskIcons.recycle : deskIcons.forged)
     : o.kind === 'care' ? careIcons[o.place]
+    : o.kind === 'counter' ? (o.of.kind === 'sale' ? Gavel : o.of.kind === 'pool' ? deskIcons.pool : deskIcons.slot)
     : o.kind === 'place' ? placeIcons[o.place]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
     : o.kind === 'bulk' ? Cylinder
@@ -75,7 +79,7 @@ const moves = [['left', 'ArrowLeft', ChevronLeft], ['up', 'ArrowUp', ChevronUp],
 const SIGN = { height: 24, top: 74 };
 const signWidth = (text: string) => (text ? 32 + text.length * 7.4 : 30);
 
-export function InteriorView({ building, planet, craft, gear, room, site, command, people }: {
+export function InteriorView({ building, planet, craft, gear, room, site, command, people, sales }: {
   building: PlanetBuilding;
   planet: PlanetDetail;
   craft: ColonyCraft | null;
@@ -87,19 +91,24 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   command: (ship: ShipView) => void;
   /** Opens the statistics of the world on its people. */
   people: () => void;
+  /** Opens the sales and auctions of this world. */
+  sales: () => void;
 }) {
   const lang = useLanguage(), t = interiorLabels[lang];
   // The same private reading as the reserve window. Only the owner receives it.
   const feed = useDefenseFeed<FreightDeck>(
     building.key === 'warehouse' ? '/planets/' + planet.id + '/vehicles' : null, 0, 4000,
   );
-  const vehicles = feed.value?.vehicles ?? null, unread = !!feed.error;
+  // The board that the panel of a market leads to, read by the same owner.
+  const board = useDefenseFeed<ExchangeBoard>(building.key === 'market' ? '/exchange?bodyId=' + planet.id : null, 0, 4000);
+  const market = board.value?.selected ?? null;
+  const vehicles = feed.value?.vehicles ?? null, unread = !!(feed.error ?? board.error);
   // The homes live by the hour of their world, in steps that an eye would notice.
   const readSky = () => { const now = building.key === 'residential' ? latestSky(planet.id) : undefined; return now ? skyStep(now.hour, now.sun.height) : ''; };
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, unread, load: site.load, sky: skyOf(seen) }),
-    [building, planet, craft, gear, vehicles, unread, site.load, seen],
+    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, sky: skyOf(seen) }),
+    [building, planet, craft, gear, vehicles, market, unread, site.load, seen],
   );
   const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -113,6 +122,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     if (action?.open === 'ship') command(action.ship);
     else if (action?.open === 'stock') inspect(action.resource);
     else if (action?.open === 'people') people();
+    else if (action?.open === 'sales') sales();
     else if (action) room.order(action.desk, action.item, action.vehicle);
   };
   const keys = useRef<HTMLDivElement>(null), plate = useRef<HTMLElement>(null);
@@ -186,7 +196,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'refinery' || plan.key === 'smelter'
     || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant'
     || plan.key === 'workshop'
-    || plan.key === 'clinic';
+    || plan.key === 'clinic'
+    || plan.key === 'market';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;
@@ -215,7 +226,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         {t.overflow(note.hulls.length + note.visitors)}{' '}
         {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
         {note.visitors > 0 && t.visitors(note.visitors)}
-      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
+      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'marketBare' ? t.marketBare(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
     </p>)}
   </div>;
   const Fold = room.folded ? PanelRightOpen : PanelRightClose;

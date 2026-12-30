@@ -243,6 +243,16 @@ it('starts each visit of the clinics on its own seeded worlds at the ordinary cl
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });
 
+it('starts each visit of the markets on its own seeded worlds at the ordinary clock', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['marketRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.sql, ['proof/marketRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
 it('starts each visit of the workshops on its own seeded worlds at the ordinary clock', () => {
   const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
   const entry = book.played['workshopRoom.play.ts'];

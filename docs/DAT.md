@@ -2192,10 +2192,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5589,3 +5589,63 @@ passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` tha
 facts stay with the owner. `proof/clinicRoom.play.ts` the visit on its own seeded
 worlds (`clinicRoom.sql`).
 See DESIGN_SYSTEM_APP §14.212 and MANUAL_PLAN §10.190.
+
+## 14.211 — Inside the market (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Readings.** The slots come with the world (`marketSlots` of its building). What each
+slot traded today, its limits and the sales come from `GET /exchange?bodyId=`, the board
+that the owner already opens from the panel. `InteriorView` reads it every four seconds
+for a market only. Until it has come, the counters stand still. No route, no migration.
+
+**Facts.** `marketFacts()` in `interior/market.ts` is pure and gives `plan.market`:
+
+- `state`: one of `works`, `repair`, `closed`, `unstaffed`, `bare`, `limit`, `running`,
+  read in that order. `bare` and `limit` name the first counter that stands.
+- `counters`: one entry for each slot of the level. `free`, `pair`, `pool` or `sale`. A
+  pair or a pool has a `stop` (`limit`, or `bare` when the store holds none of what the
+  slot hands out) and a `pace`. The limit is the one of `remainingInputs()`. A pool has
+  the two `shares` of its reserves, in tonnes, each against the larger one.
+- `floor`: the index of the counter whose sealed auction ends first, from the level that
+  opens auctions, or null.
+- `customers`: a sample of people. Its count follows the hulls that `ColonyCraft` places on
+  the berths and beside them, own and visiting. Their people are the workers of the world, to the
+  nearest eighth.
+
+**Pace.** `pace` is 0 without a trade today, then rises with the share of the daily limit
+that is used. `[TUNE]`
+
+**Live and rebuilt.** Level, state, counters, lots, customers and crew build the room
+again. `pace`, `shares` and the stocks go through `read()`.
+
+**Standing by.** A market without a trade is lit and staffed, so `paceOf()` gives nothing
+and `standby.ts` never darkens it while somebody serves.
+
+**Goods.** A good is the model of the stock window (`stock/specimen.ts`), at the size its
+own parts have, with its pieces joined by `bake()`. `marketCrate.ts` stands in for it in the
+tests that run without a picture, at the size of the largest good. Each good runs one closed way through both lifts and
+under the floor: it never appears or disappears. The beam swings only while both goods lie
+on their pans. A clock that stops brings the goods to the pans first.
+
+**Files.** `interior/market.ts` the facts. In `scenes/three/sideview/`: `marketPlan.ts`
+the places and the way of a good, `marketCrew.ts` the work and the customers,
+`marketShell.ts` the hall and the plaza, `marketCounter.ts` the scales, the lifts, the
+goods and the columns, `marketFloor.ts` the lectern, the auction floor, the lots and the
+panoramic lift, `marketWorks.ts` the lamps of a stop and the props of each state,
+`market.ts` the room, its marks and its clock.
+
+**Way to a sale.** The market screen opens its auctions on the list of objects to sell, for
+whoever comes from a stock. A lot of the room asks for the open sales with
+`view.sale: 'live'`.
+
+**Checks.** `interior/market.test.tsx` the facts, the words and the way to each control.
+`screens/openSales.test.tsx` the panel of the auctions that a lot opens.
+`marketPlan.test.ts` the places, the way of a good and the ways of people.
+`roomCheck.market.test.ts` the volumes at each level and in each state. `market.test.ts`
+the marks, the picture against the facts and the sounds. `marketSky.test.ts` the edges of
+the openings. `codex/marketInside.test.ts` the passage of the manual. `rooms.test.ts` the
+budget and `roomSky.test.ts` the widest screen. `interiorPrivacy.test.ts` that the facts
+stay with the owner. `proof/marketRoom.play.ts` the visit on its own seeded worlds
+(`marketRoom.sql`).
+See DESIGN_SYSTEM_APP §14.222 and MANUAL_PLAN §10.200.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
@@ -244,6 +245,12 @@ order waits, and its tip stops above it. The crane moves only while a bench work
 and share one conversation, each in turn. The people at the counter, at the foot of a
 bed and at the analysis tower rest both hands flat on the top in front of them. The
 samples of the tower turn once in 48 s. No lamp changes with the clock.
+
+**In the market (O1.59).** A good goes round its counter in 44 s at the full pace: up one
+lift, along its rollers, onto its pan, off again and down the other lift. The beam moves
+only while both goods lie on their pans, leans to one side, then to the other, and comes to
+rest level. When the trades stop, the goods finish their way to the pans first. The
+panoramic lift moves only while a counter trades. Customers stand or sit where they are.
 
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 

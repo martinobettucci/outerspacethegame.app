@@ -652,6 +652,17 @@ its sound is in `clinic-room/`. Look at the pictures against the table of
 DESIGN_SYSTEM_APP §14.212. Works and repair are not in this visit: `clinic.test.ts`
 proves them.
 
+For the inside of the market (O1.59), use `proof/marketRoom.sql` and
+`proof/marketRoom.play.ts` with `TIME_SCALE=1`, one title per database. Four worlds
+have one market each: level one at home, which trades close to its limit, a damaged
+level two on Sarn with one slot at its limit and one free, level three on Ilmar with a
+trade, a sealed auction and a pool, and one on Tovik with nothing left to hand out.
+Hulls stand at home and on Ilmar only. Each title sets a limit below the trades of the
+day, then gives it back, sends a crew away and calls it again, and opens the auction
+from its lot. The film with its sound is in `market-room/`. Look at the pictures against
+the tables of DESIGN_SYSTEM_APP §14.222. Works and repair are not in this visit:
+`market.test.ts` proves them.
+
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

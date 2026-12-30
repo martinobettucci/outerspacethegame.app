@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -120,6 +121,12 @@ export function BuildingPanel(props: PanelProps) {
     if (order.desk === 'store') setWarehouseOpen(true);
     else showDesk(panel.current, order.desk, order.item);
   }, [order]);
+  // A counter of the market brings its own slot into the offers.
+  // It stays there when another object comes next: a draft of that slot is not lost.
+  const chosen = useRef({ led: props.slotAsked, order: null as typeof order, slot: props.slotAsked });
+  if (chosen.current.led !== props.slotAsked) Object.assign(chosen.current, { led: props.slotAsked, slot: props.slotAsked });
+  if (order?.desk === 'slot' && chosen.current.order !== order) Object.assign(chosen.current, { order, slot: Number(order.item) });
+  const slotAsked = chosen.current.slot;
   const [choices] = useState(() => new Map<PanelBlockId, boolean>());
 
   const [workforce, setWorkforce] = useSavedDraft(building.workforce);
@@ -177,8 +184,8 @@ export function BuildingPanel(props: PanelProps) {
           <ProbesBlock building={building} probes={props.probes} lang={lang} openChart={props.openChart} />}
         {props.civilTools}
         {key === 'market' && building.marketSlots && props.onSaveMarketSlot &&
-          <OfferBlock key={props.slotAsked ?? 0} building={building} goodAsked={props.goodAsked}
-            slotAsked={props.slotAsked} lang={lang} onSaveMarketSlot={props.onSaveMarketSlot} />}
+          <OfferBlock key={slotAsked ?? 0} building={building} goodAsked={props.goodAsked}
+            slotAsked={slotAsked} lang={lang} onSaveMarketSlot={props.onSaveMarketSlot} />}
         {key === 'market' && building.marketSlots && level >= 2 && props.onSeedAmm && props.onAmmLiquidity &&
           <PoolBlock building={building} world={world} goodAsked={props.goodAsked} triadNudge={props.triadNudge} lang={lang}
             onSeedAmm={props.onSeedAmm} onAmmLiquidity={props.onAmmLiquidity} />}

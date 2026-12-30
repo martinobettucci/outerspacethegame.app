@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
@@ -38,7 +39,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 10 | `fuelcell_plant` | Fuel cell plant: crystal saw, press, three charging banks, turret of cells, transformers and discharge coil | O1.59 | served, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at on three screens, privacy proved on a database; listening and full campaign open |
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
 | 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy proved on a database, played in both languages on three screens and filmed (2026-12-30); listening and full campaign open |
-| 13 | `market` | Market | O1.59 | to do |
+| 13 | `market` | Market: one pair of great scales for each slot, two lifts at each, pool columns, auction floor with its bell, panoramic lift | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; the database test of its privacy and the six visits are written and not run yet; listening and full campaign open |
 | 14 | `clinic` | Clinic: reception and seats, consulting room, three sets of medicine shelves, ward, recovery dome, analysis tower | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; privacy proved on a database, six visits played and filmed (30 December), listening and full campaign open |
 | 15 | `lab` | Lab | O1.59 | to do |
 | 16 | `research_center` | Research center | O1.59 | to do |
@@ -102,6 +103,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 13 served, 43 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+56 interiors: 14 served, 42 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

@@ -1751,3 +1751,16 @@ empty shelves and a closed bed mean, and which object opens which control.
 The days that a full set of shelves holds are read from `@atg/shared`. The passage says
 that the picture gives no count of the ill, gives no share of what a level removes,
 because the statistics say it, and names no medicine that the reader has not met.
+
+## 10.200 — Inside the market (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222
+
+The chapter of the buildings says, in one passage, what the inside of a market shows: the
+scales of a counter, which way a good moves when the market buys or sells it, what a
+shutter, amber lamps and a bare pan mean, who the customers are, and which object opens
+which control.
+
+The level that opens the pools and the auction floor is read from `@atg/shared`. The
+passage gives no limit, no price and no name of a good, because the panel says them, and
+says that the picture never shows a bid.

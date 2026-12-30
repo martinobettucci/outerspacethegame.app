@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -10,9 +11,10 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, MEDICINE_RESOURCES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, MEDICINE_RESOURCES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
+import type { MarketBoard } from '../../../interior/market';
 import { mined } from '../../../interior/mine';
 import type { RefineryRecipe } from '../../../interior/refinery';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
@@ -49,6 +51,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'workshop') return sampleWorkshop(level, fill, { id, active, workforce });
   if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
+  if (key === 'market') return sampleMarket(level, busySlots(level), { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -257,3 +260,41 @@ export function sampleClinic(level: number, illness: number, { id = 'a', active 
     } as unknown as RoomState['planet'],
   });
 }
+/** One slot of a sampled market: a pair with what it traded today, a pool, or a sale. */
+export type SampleSlot = null
+  | { give: ResourceId; get: ResourceId; dailyT?: number; dailyLimitT?: number; absoluteLimitT?: number; lifetimeT?: number }
+  | { x: ResourceId; y: ResourceId; rx: number; ry: number; dailyT?: number; dailyLimitT?: number }
+  | { lot: ExchangeLot; endsAt?: string };
+export const sampleLots = {
+  item: { kind: 'item', id: 'i1', key: ALL_GEAR_KEYS[0], name: ALL_GEAR_KEYS[0] },
+  unit: { kind: 'unit', id: 'u1', key: 'turret_light', name: 'turret_light', level: 1, size: 's' },
+  ship: { kind: 'ship', id: 's1', key: 'cargo', name: 'Aube', size: 'm', hull: { hullCategory: 'cargo', hullSize: 'm', engineType: 'hot', probeLevel: 0, upgrades: {}, accessories: [] } },
+  planet: { kind: 'planet', id: 'p1', key: 'planet', name: 'Ketra' },
+  npc: { kind: 'npc', id: 'n1', key: 'trader', name: 'Ilan' },
+} as unknown as Record<ExchangeLot['kind'], ExchangeLot>;
+/** A market with these slots. `hulls` are docked here, own or not. `stock` is empty for a good that is not named. */
+export function sampleMarket(level: number, slots: readonly SampleSlot[], { id = 'a', active = true, workforce = 100, hulls = ['m', 's'], stock, workers = [120, 60, 60], board = true, patch = {}, unread }: {
+  id?: string; active?: boolean; workforce?: number; hulls?: readonly HullSize[]; stock?: Partial<Record<ResourceId, number>>; workers?: readonly [number, number, number]; board?: boolean; patch?: object; unread?: boolean;
+} = {}): RoomPlan {
+  const terms = (s: object) => ({ dailyLimitT: 100, absoluteLimitT: 0, whitelist: [], dailyT: 0, lifetimeT: 0, ...s }), crew = active ? workforce : 0;
+  const raw = slots.map((s) => (!s || 'lot' in s ? null : 'x' in s ? { mode: 'amm', pool: { x: s.x, y: s.y, rx: s.rx, ry: s.ry, seededAtMs: 0 }, ...terms({}) } : { give: s.give, get: s.get, rate: 1, rateUpdatedAtMs: 0, ...terms({}) }));
+  const building = { id, key: 'market', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, marketSlots: raw, ...patch } as unknown as RoomState['building'];
+  const market: MarketBoard = {
+    dailyMultiplier: 1,
+    markets: [{ id, name: 'Market', level, slots: slots.map((s, index) => (!s ? null : 'lot' in s ? { mode: 'listing', index } : { ...terms(s), index, available: true, ...('x' in s ? { mode: 'amm' } : { mode: 'fixed', rate: 1, stockT: 1 }) } as unknown as ExchangePair)) }],
+    listings: slots.flatMap((s, slotIndex) => (s && 'lot' in s ? [{ id: 'l' + slotIndex, marketId: id, slotIndex, lot: s.lot, endsAt: s.endsAt ?? null, status: 'open' } as unknown as ExchangeListing] : [])),
+  };
+  const goods = slots.flatMap((s) => (s && 'give' in s ? [s.give, s.get] : []));
+  const berths = hulls.map((size, index) => ({ portId: 'port', index, size, guest: { id: 'h' + index, size, visitor: index % 2 === 1 } }));
+  return roomPlan({
+    building, gear: null, vehicles: null, market: board ? market : null, unread,
+    craft: { docked: [], ground: [], stored: [], ports: [], plan: { berths, overflow: [] } } as unknown as RoomState['craft'],
+    planet: {
+      buildings: [building], population: 500,
+      peoples: { counts: { human: folk([0, workers[0], 0]), forged: folk([0, workers[1], 0]), vess: folk([0, workers[2], 0]) }, forged: { awake: workers[1], standby: 0 } },
+      stock: Object.fromEntries(Object.entries(stock ?? Object.fromEntries(goods.map((r) => [r, 500]))).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])),
+    } as unknown as RoomState['planet'],
+  });
+}
+/** The slots that show the most: a pair that trades, a pool and an auction, as many as the level has. */
+export const busySlots = (level: number): SampleSlot[] => ([{ give: 'water', get: 'steel_l', dailyT: 60 }, { lot: sampleLots.item, endsAt: '2030-01-01T00:00:00Z' }, { x: 'gold', y: 'fuel_hot', rx: 90, ry: 60, dailyT: 40 }] as SampleSlot[]).slice(0, level);

@@ -14360,3 +14360,48 @@ people and age, the need for medicine and the three stocks.
   there. No drip, no syringe, no wound, everybody in their clothes under a blanket.
 - No control desk and no column of lamps, which belong to a hall that makes
   something.
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 -->
+
+## 2026-12-30 — Inside the market (O1.59)
+
+**What the source says.** A market has one, two or three slots. Each slot is free, holds a
+pair at a fixed rate, a pool of two goods (level two and up) or a sale. A pair always
+takes one good in and hands another one out, so there is no slot that only sells. A slot
+stops at its daily limit, at its limit for good, or when the store holds none of the good
+that it hands out. The reserve that an owner keeps (`keepFloorT`) belongs to the sales
+from orbit and not to a slot. The owner reads on the panel what each slot traded today.
+The panel gives a visiting hull as a size, and nothing about its crew.
+
+**Decisions.**
+
+- A counter is a pair of scales. Buying and selling read from the way each good moves,
+  without a word or an arrow. A shop front, a till or a price board was refused: it would
+  be a shop of today, and a price board would repeat the panel.
+- Goods leave through the floor at both ends of the scales. A trolley would cross the ways
+  of the customers, and a good that fades in would break the rule of §14.115.
+- A market without a trade today stays lit and staffed. It is a service that waits for
+  customers, not a line that stopped, so the common rule of rest does not apply.
+- A shutter that is down with empty pans is a free counter. A shutter that is down over
+  goods is a limit. An open counter with a bare pan in a red frame is an empty store. The
+  three differ without colour.
+- The reserve kept is not shown, because no slot has one.
+- The great bell of the auction floor holds the sealed auction that ends first. Every
+  other sale keeps its lot at its own counter, so no lot is seen twice.
+- A character for sale is a sealed contract. Nobody stands under glass.
+- Customers follow the hulls on the berths and beside them, two to four for each. Their
+  people are the mix of the world, because the owner has no reading of a foreign crew.
+- A counter for a sale leads to the auctions of the world, a pool to its own block.
+
+**Left aside.** A new route for the auctions of one building: the board of the world has
+them. A mark on the customers of a visiting hull: the owner would learn who visits.
+
+**Found on the way.** The market screen opened its auctions on the list of objects to
+sell, whoever asked. A lot under glass therefore led to the wrong panel. The view now
+names the open sales, and `openSales.test.tsx` holds both ways in.
+
+**Verified.** 33 checks of the volumes: ten game minutes of the three levels with eight
+sets of counters each, then nine states. The shutter of a counter went through the lamps
+of its hood, and it now comes down under them. The facts, the ways to each control, the
+marks, the picture, the sounds, the sky and the Codex have their own tests. The database
+test of the privacy and the six played visits are written and have not run yet.
