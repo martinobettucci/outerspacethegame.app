@@ -454,3 +454,24 @@ Finding for the design: nothing in the game shows that one plot is enough when
 the buildings follow one another, nor how many cells separate a small world
 from its first colony. O1.121 (« Where to get it ») shows the first half: its
 fuel cell entry must name both buildings, the extractor before the refinery.
+
+### 01 h 45 — Dying of air, water and food, and a world of Forged only
+
+Verbatim: « Missing oxigen is instant death for vess and humans in a planet
+where the air can't be breathed but forged survives. Missing water is
+progressive death of vess and humans, I think seniors and children's dies firsts
+then adults starts to fall. Again forged can work without water. Missing food is
+like water but slower, starved population have a progressive death rate amongst
+seniors and children's at firsts then adults starts to die. In a planet without
+biological beings, the warning on oxigen water and food makes no sense as well.
+This is how I remember it was conceived, how is it actually done the starving
+water and food scenario? how good or wrong am I? »
+
+« I also thought of something a bit more evil: starve to death all living being
+and replace all population with forged. BTW if there are living beings, I can
+get rid of water and food production entirely and build a workshop for forged.
+with no living beings there should be no more birth and death rates and stats
+and retraining the forged one is instant as they are simply reprogrammed. »
+(« if there are living beings » is read as « if there are no living beings ».)
+
+Status: rules being compared with the code; the decisions follow here.
