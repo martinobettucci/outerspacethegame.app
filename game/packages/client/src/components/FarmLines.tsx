@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
@@ -88,13 +89,13 @@ export function FarmLines({ building, levelCap, lang, orders, timedAbove, known 
               </dl>
               <FoodValue food={line.recipe} lang={lang} />
               {open && !line.readyAt && (
-                <div className="farm-line__keys" data-use-target="line-change">
+                <div className="farm-line__keys">
                   <button type="button" className="ls-button" data-use-key aria-label={line.on ? words.stopName(food) : words.startName(food)}
                     onClick={() => orders.switchLine(i, !line.on)}>
                     {line.on ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />} {line.on ? words.stop : words.start}
                   </button>
                   {spare && (
-                    <button type="button" className="ls-button" data-use-key aria-label={words.changeName(food)} onClick={() => orders.choose(i, true)}>
+                    <button type="button" className="ls-button" data-use-target="line-change" data-use-key aria-label={words.changeName(food)} onClick={() => orders.choose(i, true)}>
                       <Repeat2 size={14} aria-hidden /> {words.change}
                     </button>
                   )}

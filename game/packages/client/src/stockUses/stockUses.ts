@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /**
  * Every order of a captain that takes one good out of the store of one world.
@@ -15,13 +16,13 @@ import {
   type Assembly, type BuildingKey, type CostBundle, type HullCategory, type HullSize, type RecipeId,
   type ResourceId, type TechNodeKey, type UnitKey,
 } from '@atg/shared';
-import type { ManualOfferView, PlanetBuilding, PlanetDetail, ShipView, StargateView } from '../api';
+import type { JunkFieldView, ManualOfferView, PlanetBuilding, PlanetDetail, ShipView, StargateView } from '../api';
 import { computeCardStates, legalSurface } from '../components/CardHand';
 import { fittingAdvice } from '../components/fittingAdvice';
 import { gearPicture } from '../components/gearPicture';
 import {
   canFitStored, canLevelUp, canProvision, canRefuel, canRepair, canRetool, freeMarketSlot, gateChoices, gearLimit,
-  governmentRefuses, levelCapOf, studyOf,
+  governmentRefuses, hasMerchants, levelCapOf, studyOf,
 } from '../components/orderRules';
 import { nodeState } from '../components/TechTree';
 import { productionBlock } from '../combat/productionBlock';
@@ -40,28 +41,36 @@ export type UseGroup = (typeof USE_GROUPS)[number];
 export type UsePlace =
   | { at: 'card'; building: BuildingKey }
   | { at: 'panel'; buildingId: string; mark: string; hull?: { category: HullCategory; size: HullSize }; item?: string;
-    good?: ResourceId }
+    good?: ResourceId; slot?: number }
   | { at: 'tech'; node: TechNodeKey }
   | { at: 'stats'; mark: 'training' }
-  | { at: 'inspector'; mark: string; good?: ResourceId }
+  | { at: 'inspector'; mark: string; good?: ResourceId; want?: ResourceId }
   | { at: 'ship'; shipId: string; mark: 'refuel' | 'provision' | 'fit'; item?: string }
+  | { at: 'ship'; shipId: string; mark: 'unload'; good: ResourceId }
+  | { at: 'ship'; shipId: string; mark: `convert:${string}` | 'scoop' | 'nox'; reverse?: boolean }
   | { at: 'chart'; bodyId: string; mark: 'probe'; level: 1 | 2 | 3 }
   | { at: 'defense'; bodyId: string; mark: 'garrison' | 'production'; unit?: UnitKey; level?: number; vehicle?: string }
   | { at: 'market'; tab: 'recruit' | 'auctions'; mark: string; bodyId: string; pay?: ResourceId }
-  | { at: 'bourse'; mark: 'bourse'; bodyId: string; give: ResourceId }
+  | { at: 'bourse'; mark: 'bourse'; bodyId: string; give: ResourceId; get?: never }
+  | { at: 'bourse'; mark: 'bourse'; bodyId: string; get: ResourceId; give?: never }
   | { at: 'charters'; mark: 'charter' };
 
-export interface StockUse {
+export interface StockTile {
   id: string;
-  group: UseGroup;
   name: string;
   picture: string;
   /** Null when the captain chooses the quantity. */
   amount: number | null;
   per?: 'day' | 'shot';
+  place: UsePlace;
+  lock?: string;
+  short?: boolean;
+}
+
+export interface StockUse extends StockTile {
+  group: UseGroup;
   /** The store holds less than the amount. The use stays listed. */
   short: boolean;
-  place: UsePlace;
 }
 
 export interface UsesReading {
@@ -69,6 +78,8 @@ export interface UsesReading {
   gear: { items: readonly { itemKey: string; count: number }[]; privateFree?: number;
     fabricating: readonly { itemKey: string; hostId?: string | null }[] } | null;
   ships: readonly ShipView[];
+  /** Only fields already visible to this captain on the chart. */
+  junkFields?: readonly JunkFieldView[];
   gates: readonly StargateView[];
   ownWorlds: readonly { id: string; name: string }[];
   foreignWorlds: readonly { id: string; name: string }[];
@@ -81,7 +92,7 @@ export interface UsesReading {
 
 const model = (name: string) => '/generated/models/' + name + '.webp';
 export const buildingPicture = (key: BuildingKey) => model('building-' + key + '-1');
-const shipPicture = (ship: ShipView) => model('hull-' + (ship.hullCategory === 'probe' ? 'probe_' + (ship.probeLevel || 1)
+export const shipPicture = (ship: ShipView) => model('hull-' + (ship.hullCategory === 'probe' ? 'probe_' + (ship.probeLevel || 1)
   : ship.hullCategory === 'personal' ? 'personal' : ship.hullCategory + '_' + ship.hullSize));
 
 export function techPicture(node: TechNodeKey): string {
@@ -350,7 +361,7 @@ export function stockUses(good: ResourceId, reading: UsesReading, lang: Language
         place: { at: 'market', tab: 'auctions', mark: 'auction', bodyId: planet.id } });
     }
   }
-  if (merchants.length && merchants.every((a) => a === 'mercantile') && (INNATE_TRADABLE as readonly string[]).includes(good)) {
+  if (hasMerchants(merchants) && (INNATE_TRADABLE as readonly string[]).includes(good)) {
     add({ id: 'hospitality', group: 'sell', name: words.hospitality, amount: null,
       picture: buildingPicture('commerce_district'), place: { at: 'inspector', mark: 'hospitality', good } });
   }
@@ -372,10 +383,14 @@ export function stockUses(good: ResourceId, reading: UsesReading, lang: Language
 
 /** The groups that have a use, in the order of the window. What takes the most
  * stands first; what the captain sizes stands last. */
-export function groupUses(uses: readonly StockUse[]) {
-  return USE_GROUPS.map((group) => ({
+export function groupTiles<G extends string, T extends StockTile & { group: G }>(groups: readonly G[], uses: readonly T[]) {
+  return groups.map((group) => ({
     group,
-    uses: uses.filter((use) => use.group === group)
-      .sort((a, b) => (b.amount ?? -1) - (a.amount ?? -1) || a.name.localeCompare(b.name)),
+    uses: uses.filter((use) => use.group === group),
   })).filter((section) => section.uses.length);
+}
+
+export function groupUses(uses: readonly StockUse[]) {
+  return groupTiles(USE_GROUPS, [...uses].sort((a, b) =>
+    (b.amount ?? -1) - (a.amount ?? -1) || a.name.localeCompare(b.name)));
 }

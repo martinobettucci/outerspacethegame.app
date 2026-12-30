@@ -1,4 +1,7 @@
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
 
 <!-- @spec docs/BACKLOG.md#O1-116 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
@@ -61,6 +64,7 @@
 
 ## [Non publié]
 
+- Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 - La formation se lit comme une classe d’un jour : une barre des spécialistes formés sur ceux que vous voulez, la classe du jour avec sa date de fin, puis, une fois vos parts atteintes, le renouvellement quotidien des nouveaux actifs et ce qu’il mange par jour (O2.56).
 - Un déblocage appartient à sa planète, et le jeu le dit : la fenêtre de déblocage nomme la seule planète qui apprend, la fiche d’un accessoire ne parle plus de « un de vos mondes », et le Codex explique ce qui reste sur la planète et ce qui voyage (O1.118).
 - **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, mine générique, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).

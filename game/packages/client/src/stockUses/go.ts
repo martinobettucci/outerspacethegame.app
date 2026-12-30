@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** Which screen a place is on, and the mark the keyboard looks for there. */
 import type { View } from '../state.tsx';
@@ -10,8 +11,11 @@ export const markOf = (place: UsePlace): string =>
 export function screenOf(place: UsePlace, planetId: string): View | null {
   switch (place.at) {
     case 'ship':
-      return { kind: 'galaxy', shipId: place.shipId, bank: place.mark === 'fit' ? 'Hold' : 'Berth',
-        ...(place.item && { fit: place.item }) };
+      if (place.mark === 'unload') return { kind: 'galaxy', shipId: place.shipId, bank: 'Hold', unload: place.good };
+      if (place.mark === 'fit') return { kind: 'galaxy', shipId: place.shipId, bank: 'Hold', ...(place.item && { fit: place.item }) };
+      if (place.mark === 'refuel' || place.mark === 'provision') return { kind: 'galaxy', shipId: place.shipId, bank: 'Berth' };
+      return { kind: 'galaxy', shipId: place.shipId, bank: 'Systems',
+        ...('reverse' in place && place.reverse && { reverse: place.mark.slice('convert:'.length) }) };
     case 'chart':
       return { kind: 'galaxy', bodyId: place.bodyId, probe: place.level };
     case 'defense':
@@ -22,7 +26,7 @@ export function screenOf(place: UsePlace, planetId: string): View | null {
     case 'market':
       return { kind: 'market', tab: place.tab, bodyId: place.bodyId, ...(place.pay && { pay: place.pay }) };
     case 'bourse':
-      return { kind: 'bourse', bodyId: place.bodyId, give: place.give };
+      return { kind: 'bourse', bodyId: place.bodyId, ...(place.get ? { get: place.get } : { give: place.give }) };
     case 'charters':
       return { kind: 'comms', tab: 'charters', bodyId: planetId };
     default:

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** What the colony gives to a building panel, and the orders that the panel sends back. */
 import type { ReactNode } from 'react';
@@ -28,6 +29,10 @@ export interface PanelProps {
   hullAsked?: { category: HullCategory; size: HullSize };
   /** The good of the stock window that sent the captain to this panel. */
   goodAsked?: string;
+  /** A particular buying post, or a particular piece in store. */
+  slotAsked?: number;
+  storedAsked?: string;
+  onStoredClose?: () => void;
   probes?: PlanetDetail['probes'];
   openDefense?: ()=>void;
   openChart?: ()=>void;
@@ -80,6 +85,8 @@ export interface PanelProps {
     get: string;
     rate: number;
     dailyLimitT: number;
+    absoluteLimitT?: number;
+    whitelist?: string[];
   }) => void;
   onSeedAmm?: (input: {
     slotIndex: number;

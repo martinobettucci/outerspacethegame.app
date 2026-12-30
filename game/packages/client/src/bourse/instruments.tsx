@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -123,15 +124,15 @@ export function Material({ id, mt }: { id: string; mt?: number }) {
   </span>;
 }
 
-export function ResourceField({ label, value, change }: {
-  label: string; value: string; change: (id: string) => void;
+export function ResourceField({ label, value, change, stockKey }: {
+  label: string; value: string; change: (id: string) => void; stockKey?: boolean;
 }) {
   const { f } = useMarket();
   return <label className="b4-field">
     <span>{label}</span>
     <span className="b4-choice" data-wide={f.resource(value).length > 15}>
       <span aria-hidden><ResourceIcon resource={value} size={32} /></span>
-      <select data-ls-focus="inset" value={value} title={f.resource(value)} onChange={event => change(event.target.value)}>
+      <select data-use-key={stockKey || undefined} data-ls-focus="inset" value={value} title={f.resource(value)} onChange={event => change(event.target.value)}>
         {ALL_RESOURCE_IDS.map(id => <option key={id} value={id}>{f.resource(id)}</option>)}
       </select>
     </span>

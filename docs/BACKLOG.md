@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O5-43 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 -->
 <!-- @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O1-108 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
@@ -852,7 +853,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O1.119 · A hail awaiting its reply takes the place of its button. DESIGN_SYSTEM_APP §14.214, MANUAL_PLAN §10.192. Owner request, 2026-12-30: while a hail to a captain awaits their reply, the button is gone and the text stands in its place, everywhere a hail is offered. The server keeps its refusal. Proofs: a unit test for each place, a played visit in both languages.
 
 <a id="O1-121"></a>
-- [ ] O1.121 · Where a good comes from. Owner request, 2026-12-30: in the stock window, a second key beside « Can be spent » lists every way to obtain the good and goes to the place itself. Sources that are not open yet are listed too, with what they lack. DESIGN_SYSTEM_APP §14.217, MANUAL_PLAN §10.195. Proof: a rule test over every good of the game, the window tests, and a played journey (mouse, keys, finger, both languages) that goes from ore to the mine, from light steel to the smelter and to an accessory, and from a locked source to its file.
+- [~] O1.121 · Where a good comes from. Owner request, 2026-12-30. In the stock window, « Where to get it » beside « Can be spent » lists the sources of a good and goes to the place itself. Locked sources say what they lack. DESIGN_SYSTEM_APP §14.217, MANUAL_PLAN §10.195. Unit tests cover every good, both keys and the destinations. Left to verify on a new colony at ×1 and ×3600, then to play and inspect in both languages on the three desks and a phone held sideways, with mouse, keyboard and touch — ore to the mine, light steel to the smelter and to an accessory, a locked source to its file.
 <a id="O1-120"></a>
 - [ ] O1.120 · The Governance block of a small world says that it needs no governor, in place of « 0/0 seats · G ×1 ». DESIGN_SYSTEM_APP §14.215, MANUAL_PLAN §10.193. Owner question, 2026-12-30. Proofs: unit tests for the three sizes with and without the landed personal ship, a played look in both languages.
 
