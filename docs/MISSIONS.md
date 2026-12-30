@@ -32,10 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/telescope-room-u/MISSION.md` | `telescope-room` (O1.59, intérieur du télescope) ; 80 min prévues | livrée le 30/12 à 10:16, fusionnée sur le laboratoire, visites en attente |
 | `claude -p`, Opus, forfait | `.tmp/claude/obs-room-u/MISSION.md` | `obs-room` (O1.59, intérieur de la station d’observation) ; 80 min prévues ; textes DAT §14.214, DSA §14.225, MANUAL §10.203 | lancée le 30/12 à 09:25 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | lancée le 30/12 à 09:52 |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-held-colon-u/MISSION.md` | `gm-held-colon` (O5.47 : deux « : » de suite dans la prévision) ; 3 min prévues | livrée le 30/12 à 10:00, relue, à intégrer |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-farm-intake-u/MISSION.md` | `gm-farm-intake` (O5.27 : ce que prend une ligne de ferme compte l’économie de son équipe) ; 5 min prévues | lancée le 30/12 à 10:03 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/supply-alarm-u/MISSION.md` | `supply-alarm` (O2.59, l’alarme d’un vivre voit la fin de ce qui le fabrique ; textes DAT §14.216, DESIGN_SYSTEM_APP §14.227, MANUAL_PLAN §10.205) ; 100 min prévues, 3 Go | lancée le 30/12 à 10:25 |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-service-full-u/MISSION.md` | `gm-service-full` (O5.48, un service en sureffectif ne montre plus « None ») ; 5 min prévues | en cours depuis le 30/12 à 10:40 |
 | `scripts/mission`, `codex exec`, Astra 6.3 high, forfait Codex | `.tmp/claude/forged-work-u/MISSION.md` | `forged-work` (O2.60, le travail des Forgés sur un monde de Forgés seuls) ; 60 min prévues, 3 Go | en cours depuis le 30/12 à 10:40 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -381,6 +378,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `flight-parts` (O1.91, O1.94) | Astra 6.3 persistant | forfait Codex | 144 min | 0 $ | acceptée, visite jouée retouchée |
 | 30/12 | `trade-parts` (O1.91, O1.94) | Astra 6.3 persistant | forfait Codex | 145 min | 0 $ | acceptée |
 | 30/12 | `ds-farm-intake` (O5.27) | DeepSeek 4.1 Flash | gratuit | 1 min | 0 $ | non partie : limite gratuite atteinte, passée à Gemini |
+| 30/12 | `gm-farm-intake` (O5.27) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée |
+| 30/12 | `gm-held-colon` (O5.47) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée |
+| 30/12 | `gm-service-full` (O5.48) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée |
 
 ## Preuves du coordinateur
 
