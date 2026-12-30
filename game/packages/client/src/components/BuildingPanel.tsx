@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -56,6 +57,7 @@ import { colonyLabels } from '../i18n/colonyLabels';
 import { textFor, useLanguage } from '../i18n/language';
 import type { PanelBlockId } from '../i18n/panelBlocks';
 import { showDesk } from '../interior/useInterior';
+import { crewShares } from './serviceLevel';
 import { shiftBudget } from './CrewSlider';
 import { FirstMineNotice } from './FirstMineNotice';
 import { MineOrder } from './GenericMine';
@@ -138,29 +140,32 @@ export function BuildingPanel(props: PanelProps) {
   // The yard fits the engine of its tooling, or the one of its star.
   const yardEngine = recipeEngine(building.recipe) ?? props.launchWorld?.natalEngine;
   const { service } = building;
-  const shared = (service?.standby ?? 0) >= 0.05
+  const team = active && building.workforce > 0 && world?.peoples?.forged && world.demographics
+    ? crewShares(world) : undefined;
+  const sleeping = (team?.standby ?? 0) * building.workforce;
+  const shared = sleeping > 0 || (service?.standby ?? 0) >= 0.05
     || (world?.buildings.filter((b) => b.key === key && b.status === 'active').length ?? 1) > 1;
   const units = world?.groundUnits?.length ?? 0;
 
   return (
     <BlockChoices.Provider value={choices}>
       <section ref={panel} aria-label={textFor(lang).planet.buildingSettings} className="ls-command-panel ls-building-panel">
-        <PanelHead building={building} site={site} world={world} lang={lang} crewLimit={crewLimit} closeKey={closeKey}
+        <PanelHead team={team} building={building} site={site} world={world} lang={lang} crewLimit={crewLimit} closeKey={closeKey}
           onClose={onClose} showCrew={() => focusCrew(panel.current)} openSite={props.openSite} interior={interior} />
 
         <WorksBlock building={building} site={site} world={world} lang={lang} scale={props.scale} refresh={refresh}
           onWork={props.onWork} onAbandon={props.onAbandon} workBusy={props.workBusy} />
 
         {isIndustry &&
-          <ProductionBlock building={building} world={world} lang={lang} levelCap={levelCap} assigned={assigned} adults={adults}
+          <ProductionBlock sleeping={sleeping > 0} building={building} world={world} lang={lang} levelCap={levelCap} assigned={assigned} adults={adults}
             farmOrders={props.farmOrders} onApply={onApply} />}
         {!isIndustry && !runsAlone(key) && active &&
           <ServiceShift current={building.workforce} optimal={building.workforceOptimal} rule={serviceRule(key)} pooled={shared}
             help={key === 'telescope' ? 'telescope' : isService(key) ? 'service' : 'shift'}
             assigned={assigned} adults={adults} value={workforce} edit={setWorkforce} commit={() => onApply({ workforce })}
-            warning={service ? service.rate < 1 && building.workforce < service.needed : building.limiting === 'understaffed'}
+            warning={service ? service.rate < 1 && (sleeping > 0 || building.workforce < service.needed) : building.limiting === 'understaffed'}
             reading={<>
-              <ServiceReading building={building} world={world} />
+              <ServiceReading building={building} world={world} postedStandby={team && sleeping} />
               {key === 'telescope' && props.openChart && <button className="ls-button" type="button" onClick={props.openChart}>
                 <Orbit size={14} aria-hidden /> {legends.openOrbitalChart}</button>}
             </>} />}

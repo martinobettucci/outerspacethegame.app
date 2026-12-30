@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** The words of the Work and Industry tabs of Planet stats. */
 import type { Employer, Hold } from '../components/serviceLevel';
@@ -9,6 +10,8 @@ const en = {
     training: 'In training', free: 'Free' },
   waiting: (n: string) => `${n} waiting for goods`,
   idle: 'Free (too many)',
+  asleep: (n: string) => `On standby · ${n}`,
+  working: 'At work',
   where: 'Where they work',
   employers: { extraction: 'Extraction', food: 'Food and water', industry: 'Industry', energy: 'Energy', services: 'Services',
     defense: 'Defense', sites: 'Construction sites' } satisfies Record<Employer | 'sites', string>,
@@ -34,6 +37,8 @@ const fr: typeof en = {
     training: 'En formation', free: 'Libres' },
   waiting: (n) => `dont ${n} en attente de matières`,
   idle: 'Libres (trop nombreux)',
+  asleep: (n) => `En veille · ${n}`,
+  working: 'Au travail',
   where: 'Où ils travaillent',
   employers: { extraction: 'Extraction', food: 'Vivres et eau', industry: 'Industrie', energy: 'Énergie', services: 'Services',
     defense: 'Défense', sites: 'Chantiers' },

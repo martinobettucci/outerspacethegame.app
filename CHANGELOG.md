@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
@@ -75,6 +77,8 @@
 ## [Non publié]
 
 - La station OBS se visite : sa lunette sous le dôme, la table de guidage qui montre vos garnisons et les vaisseaux que vous voyez, l’établi de ses accessoires, et la salle en alerte pendant un combat au-dessus de votre monde (O1.59).
+
+- Le bilan montre les postes des Forgés en veille. Le bâtiment indique ce qui leur manque pour reprendre le travail (O2.60).
 
 - Un service dont l’équipe dépasse le nombre conseillé garde tous ses effets, sans rien gagner de plus. Son panneau ne montre plus « Aucune » à la place d’une attente ou d’une limite : ces lignes ne paraissent que si l’équipe est incomplète (O5.48).
 - La ferme montre pour chaque aliment ce que son équipe prend vraiment, économie comprise. Une prévision retenue se lit « Retenu · Il manque : … » (O5.27, O5.47).

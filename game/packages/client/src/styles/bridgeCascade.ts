@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-117 | docs/DESIGN_SYSTEM_APP.md §14.208 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -113,6 +114,7 @@ import '../components/peopleFlow.css';
 import '../components/stackTable.css';
 import '../components/shortages.css';
 import '../components/industryReading.css';
+import '../components/standby.css';
 import '../components/workReading.css';
 import '../components/workshopDesk.css';
 import '../components/foodValue.css';

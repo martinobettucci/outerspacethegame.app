@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -1830,3 +1831,12 @@ The reach of each level is read from `@atg/shared`. The passage says whom a stat
 helps, and that a garrison fires as well without it. It names no accessory, no faction
 and no kind of ship that the reader has not met, and says nothing of what a table might
 show later. The page of the building gives the same rule in its first line.
+
+
+## 10.206 — A crew on standby (O2.60)
+
+In both languages, explain the hatching in Work, the mark beside the
+crew in Industry and the good that wakes it. Distinguish a class from
+standby. At the building explain how to post a crew before the delivery.
+Keep the actual service and the order distinct. No new discovery or
+fixed figures.
