@@ -14072,3 +14072,31 @@ shows progress.
 renewal from its first class, with « new adults » who are not new. The renewal
 also asks that no more than a tenth of the specialists wanted be missing. The
 state still keeps no memory of the shares having been reached.
+
+## 2026-12-30 — The forecast of a building that lacks a good (O5.47)
+
+<!-- @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 | docs/MANUAL_PLAN.md §10.194 -->
+
+**Problem.** A farm at 90 % with no sulfur in store and 1.81 T a day arriving
+makes the same output at every higher setting. The forecast saw no difference
+and left the panel; on the other industries the table froze on one column.
+
+**Decided.**
+
+- What an order is worth once supplied is the rule of the server
+  (`computeRates`) on the settled world of the order, for this building alone,
+  with its inputs in store and unlimited room. The other buildings and the
+  residents keep their figures, and the hands, the mix of the teams and the
+  spare parts of the Forged are those of the whole world. A second formula in
+  the client is set aside: it would drift from the server.
+- « At this setting » appears only when supplying the building changes a
+  figure. An order that nothing outside holds keeps the table it had.
+- A farm has no Now column: its lines give the present figures in the same
+  block (§14.190), and a new column above the sliders would move them.
+- A pause and works keep their sentence and « Would give », whose figure is the
+  supplied one, so it follows the crew.
+
+**Seen, not changed.** The line of a farm gives what it takes from the recipe
+alone, without the saving of Vess teams; on a world with such a team it can
+differ from the used figure of the table. « Held back: Missing: … » reads with
+two colons in both languages.
