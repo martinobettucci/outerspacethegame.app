@@ -35,7 +35,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/flight-parts-u/MISSION.md` | `flight-parts` (O1.91, O1.94, premier lot des pièces : port spatial, aire à sondes, télescope, station OBS) ; demande du responsable ; 110 min prévues | lancée le 30/12 à 3 h 12 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/trade-parts-u/MISSION.md` | `trade-parts` (O1.91, O1.94, deuxième lot des pièces : laboratoire, centre de recherche, clinique, marché, quartier commercial) ; 120 min prévues | lancée le 30/12 à 3 h 32 |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/yard-parts-u/MISSION.md` | `yard-parts` (O1.91, O1.94, troisième lot des pièces : chantier naval, chantier de portes, fonderie d’armes, quartier militaire) ; 120 min prévues | prête, pas encore lancée : départ dès que la publication des salles libère une place Codex |
-| `scripts/opencode-sandbox`, DeepSeek, gratuit | `.tmp/claude/ds-order-host-u/MISSION.md` | `ds-order-host` (registre : une commande d’équipement nomme son bâtiment) ; 15 min prévues ; essai de retour de DeepSeek | lancée |
+| `scripts/opencode-sandbox`, DeepSeek, gratuit | `.tmp/claude/ds-order-host-u/MISSION.md` | `ds-order-host` (registre : une commande d’équipement nomme son bâtiment) ; 15 min prévues ; essai de retour de DeepSeek | refusée par DeepSeek à 04:25, limite gratuite ; prête pour Gemini Flash Lite dès 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
