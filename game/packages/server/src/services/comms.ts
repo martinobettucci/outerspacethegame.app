@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
@@ -10,6 +11,7 @@ import { announcementLine, exchangeFor, type AnnouncementQuote, MESSAGE_HISTORY,
 import type pg from 'pg';
 import { CommandError } from './planets.js';
 import { visibleBodies } from './world.js';
+import { awaitedHails } from './awaitedHails.js';
 import { asBanner, currentBanner, diplomaticCommand, lockSovereigns, signalBudget, type Db } from './diplomacyCore.js';
 
 export { MESSAGE_MAX_CHARS, PINGS_PER_DAY } from '@atg/shared';
@@ -84,11 +86,9 @@ export function sendHail(pool: pg.Pool, playerId: string, kind: HailKind, target
     if (pings >= maxPings) {
       throw new CommandError('not_available', notices.dailyHailLimit(maxPings));
     }
-    const { rowCount } = await client.query(
-      "SELECT 1 FROM pings WHERE from_player=$1 AND to_player=$2 AND status='sent'",
-      [playerId, toPlayer],
-    );
-    if (rowCount) throw new CommandError('not_available', notices.hailAlreadyAwaitingTheirReply);
+    if ((await awaitedHails(client, playerId)).captain(toPlayer)) {
+      throw new CommandError('not_available', notices.hailAlreadyAwaitingTheirReply);
+    }
     const { rows } = await client.query(
       `INSERT INTO pings(from_player,to_player,body_id,target_kind,target_label,announcement)
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,

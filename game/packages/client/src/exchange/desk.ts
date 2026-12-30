@@ -39,8 +39,9 @@ export interface Decision {
   worldName?: string;
   confirm: string;
   execute: () => Promise<unknown>;
-  /** Key of the confirmation. The deck builds the sentence when it is displayed. */
-  done: PortLine;
+  /** Key of the confirmation. The deck builds the sentence when it is displayed.
+   * Absent when the control that was used says it in its place. */
+  done?: PortLine;
   /** For a confirmation that announces an offer awaiting another player: false once a
    * fresh board shows that the offer is over. The confirmation then leaves. */
   standing?: (board: ExchangeBoard, answer: unknown) => boolean;

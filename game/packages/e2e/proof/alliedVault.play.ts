@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /**
  * Two bridges, one port. The host opens a room to its allies and the guest
@@ -64,8 +65,9 @@ test('an ally opens a room and a visitor stores its ship there', async ({ browse
     // First contact, then a chart: the visitor has to see the port.
     await login(host, '1123');
     await choose(field(host, 'Galaxy contact index'), 'Nulath');
-    await button(host.getByRole('complementary', { name: 'Nulath', exact: true }), 'Ping').click();
-    await notice(host, /Hail sent/);
+    const approach = host.getByRole('complementary', { name: 'Nulath', exact: true });
+    await button(approach, 'Ping').click();
+    await expect(approach.getByText('A hail is already awaiting their reply.')).toBeVisible();
     await login(guest, 'north');
     await button(dock(guest), 'Comms').click();
     await button(guest.getByRole('region', { name: 'Incoming hails' }), 'Ping back').click();

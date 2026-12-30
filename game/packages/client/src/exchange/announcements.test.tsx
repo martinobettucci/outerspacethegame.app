@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 */
 import { afterEach, expect, it, vi } from 'vitest';
 import { ANNOUNCEMENT_LIMIT, ANNOUNCEMENT_GOODS, announcementName, type Announcement } from '@atg/shared';
@@ -102,7 +103,7 @@ it('reviews a French decimal in kg, keeps edits on going back and posts only the
   expect(screen.all('dialog')).toHaveLength(0);
 });
 
-it('signs a hail by announcement id only and links to the ordinary signals desk', async () => {
+it('signs a hail by announcement id only, and the row says it awaits a reply', async () => {
   await open(r => r.method === 'POST' ? { body: { ok: true } } : reply([listing()]));
   await screen.press(button('Hail'));
   await screen.wait(1000);
@@ -110,11 +111,10 @@ it('signs a hail by announcement id only and links to the ordinary signals desk'
   await sign();
   expect(screen.orders()).toEqual([{ method: 'POST', path: '/diplomacy/orders',
     body: { kind: 'hail', target: 'announcement', id: 'first' } }]);
-  button('Open Comms').focus();
-  await screen.wait(12_000);
-  expect(screen.focused()).toBe(button('Open Comms'));
-  await screen.press(button('Open Comms'));
-  expect(changeView).toHaveBeenCalledWith({ kind: 'comms', tab: 'signals' });
+  const line = screen.focused();
+  expect(line.textContent).toBe('A hail is already awaiting their reply.');
+  expect(screen.all('[role="status"]').map(e => e.textContent).join()).not.toContain('Hail sent');
+  expect(changeView).not.toHaveBeenCalled();
 });
 
 it('shows the limit and withdraws only an own row after review', async () => {

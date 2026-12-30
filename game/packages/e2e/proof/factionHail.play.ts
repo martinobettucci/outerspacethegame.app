@@ -1,9 +1,10 @@
 /** @spec docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1 | docs/GAME_BOOK.md §11 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1 | docs/GAME_BOOK.md §11 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** Career: prepareCareer.ts diplomacy court, with TIME_SCALE=1440. */
 import { test, type Page } from '@playwright/test';
 import {
-  answer, button, camera, choose, confirm, expect, field, hail, inFrench, listen, login, open, refresh, screen,
+  answer, awaitingReply, button, camera, choose, confirm, expect, field, hail, inFrench, listen, login, open, refresh, screen,
   seat, told, view, wheel, world, write,
 } from './courtSteps';
 
@@ -77,7 +78,8 @@ test('Hail a faction from a member world until its banner retires', async ({ pag
       await local.getByText('Public charter').click();
       await expect(local).toContainText('Every crew finds a dock and a hearing here.');
       await button(local, 'Hail faction').click();
-      await expect(button(local, 'Hail sent')).toBeVisible();
+      await expect(local.getByText(awaitingReply)).toBeVisible();
+      await expect(button(local, 'Hail faction')).toHaveCount(0);
       await shot(east, '02-faction-hail');
       await refresh(host);
       await view(host, 'Signals');

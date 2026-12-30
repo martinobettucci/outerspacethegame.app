@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -479,12 +480,13 @@ test('la Silence se brise : télescope → ping → ping-back → canal (GB §5)
   await expect(panel.getByText('Sovereign Neighbor')).toBeVisible();
   await shot(page, '20-neighbor-in-scope');
 
-  // Ping — premier geste du protocole. Rerun : un hail peut déjà attendre.
-  await panel.getByRole('button', { name: 'Ping' }).click();
-  await expect(page.locator('.galaxy-notice')).toContainText(
-    /Hail sent|A hail is already awaiting their reply/,
-    { timeout: 10_000 },
-  );
+  // Ping — premier geste du protocole. Rerun : un hail peut déjà attendre,
+  // et sa phrase tient alors la place du bouton.
+  const ping = panel.getByRole('button', { name: 'Ping' });
+  const waiting = panel.getByText('A hail is already awaiting their reply.');
+  await expect(ping.or(waiting)).toBeVisible({ timeout: 10_000 });
+  if (await ping.isVisible()) await ping.click();
+  await expect(waiting).toBeVisible({ timeout: 10_000 });
   await shot(page, '21-ping-sent');
 
   // Second navigateur : le voisin voit le hail entrant et répond.

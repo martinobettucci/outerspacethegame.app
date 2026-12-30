@@ -25,7 +25,6 @@ export const exchangeText = {
   noticeGone: 'This announcement has left the board.',
   announced: 'Announcement published.',
   noticeWithdrawn: 'Announcement withdrawn.',
-  noticeHailed: 'Hail sent. A reply opens the conversation.',
   trading: 'Trading',
   auctions: 'Auctions',
   port: 'Trading port',

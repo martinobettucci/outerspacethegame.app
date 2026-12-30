@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
 /** @verifies docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 */
+/** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 */
 import type pg from 'pg';
 import { describe, expect, it } from 'vitest';
 import { ANNOUNCEMENT_PAGE } from '@atg/shared';
@@ -51,6 +52,7 @@ function crowd(count: number, shipsPerCaptain: number) {
   }));
   const cache = new Map<string, { day: number; reachable: boolean }>();
   const costs = { queries: 0, claims: 0, shipReads: 0, maxOwners: 0 };
+  const hails: { to_player: string; target_kind: string }[] = [];
   function answer(sql: string, args: unknown[]) {
     costs.queries++;
     const [reader, peers, date] = args as [string, string[], number];
@@ -80,12 +82,24 @@ function crowd(count: number, shipsPerCaptain: number) {
       costs.shipReads++;
       return ships.filter(s => owners.includes(s.owner_id));
     }
+    if (sql.includes('FROM pings WHERE from_player')) return hails;
     if (sql.includes('fleet_members') || sql.includes('FROM bodies') || sql.includes('JOIN bodies')) return [];
     throw new Error('Unexpected query ' + sql);
   }
   const db = { query: async (sql: string, args: unknown[] = []) => ({ rows: answer(sql, args) }) } as unknown as pg.PoolClient;
-  return { db, costs, cache, notices, ships };
+  return { db, costs, cache, notices, ships, hails };
 }
+
+describe('a hail that awaits a reply', () => {
+  it('marks only the notices of the captain who has not answered', async () => {
+    const { db, hails } = crowd(2, 1);
+    const marked = async () => (await readAnnouncements(db, captain(1), {}, now)).entries
+      .filter(entry => entry.hailAwaits).map(entry => entry.author);
+    expect(await marked()).toEqual([]);
+    hails.push({ to_player: captain(0), target_kind: 'announcement' });
+    expect(new Set(await marked())).toEqual(new Set(['Captain 0']));
+  });
+});
 
 describe('one answer per pair', () => {
   it('keeps a small, symmetric, pair-specific distance error', () => {
@@ -156,9 +170,10 @@ describe('one answer per pair', () => {
     expect(cache.has(pair(reader, captain(0)))).toBe(false);
     expect(cache.has(pair(reader, captain(ANNOUNCEMENT_PAGE)))).toBe(false);
     const cold = costs.queries;
-    expect(cold).toBeLessThanOrEqual(13);
+    // One of these, per page and whatever its size, reads the hails awaiting a reply.
+    expect(cold).toBeLessThanOrEqual(14);
     expect(await combined()).toEqual(first);
-    expect(costs.queries - cold).toBeLessThanOrEqual(8);
+    expect(costs.queries - cold).toBeLessThanOrEqual(9);
     expect(costs.claims).toBe(ANNOUNCEMENT_PAGE - 1);
   });
   it('guards a full page and all pages of 2,000 notices, 500 captains and 3,000 ships', async () => {
@@ -187,7 +202,7 @@ describe('one answer per pair', () => {
     console.info('Announcement service, in-memory rows', { first, elapsed, maxQueries, pages, ...costs });
     expect([pages, seen.size, costs.claims]).toEqual([100, 1996, 499]);
     expect(costs.maxOwners).toBeLessThanOrEqual(ANNOUNCEMENT_PAGE + 1);
-    expect(maxQueries).toBeLessThanOrEqual(10);
+    expect(maxQueries).toBeLessThanOrEqual(11);
     expect(elapsed).toBeLessThan(4000);
   });
 });

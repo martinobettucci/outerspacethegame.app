@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
@@ -207,7 +208,6 @@ export const t = {
     departed: 'Course plotted.',
     probeLaunched: 'Probe away.',
     ping: 'Ping',
-    pingSent: 'Hail sent. Whether they answer is the whole history of diplomacy.',
     land: 'Land',
     colonizer: 'Colonizer',
     loadColonizer: 'Load colonizer',
@@ -557,6 +557,8 @@ export const t = {
     warehousePublic: 'Public',
     governanceTitle: 'Governance',
     governanceSeats: 'seats',
+    governanceNotNeeded: 'A small world needs no governor',
+    governanceShipVoice: 'Personal ship docked · your voice counts while it stays',
     governanceShipParked: 'Personal ship docked · all required posts covered without it',
     governanceShipActing: 'Personal ship parked — acting governor',
     governanceUnderstaffed: (rate: string) => `Under-governed — world produces at ${rate}`,

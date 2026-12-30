@@ -415,7 +415,7 @@ html[data-picture="crt"] .ex-port__vessel::before {
 .ex-check>input {accent-color:var(--ex-cyan);width:18px;height:18px;flex:none;cursor:pointer}
 .ex-submit {padding-top:15px;border-top:1px solid var(--ex-line)}
 .ex-submit>.ex-action {min-width:140px;padding-inline:16px}
-.ex-submit>.ex-primary,.ex-submit>.ex-danger {margin-left:auto}
+.ex-submit>.ex-primary,.ex-submit>.ex-danger,.ex-submit>.hail-line:not(:empty) {margin-left:auto}
 .ex-validation,.ex-warning,.ex-error {
   display:flex;align-items:flex-start;gap:8px;min-width:0;
 }
@@ -581,18 +581,19 @@ button.ex-armed>span:last-child{margin-inline-start:auto;color:var(--light-blue)
 .ex-announcement .ex-announcement-quantity {font:550 14px/1.5 var(--font-mono);color:var(--ex-cyan)}
 .ex-announcement .ex-time {color:var(--ex-copy)}
 .ex-row.ex-announcement>button {max-width:100%;justify-content:center;min-width:108px}
+.ex-announcement>.hail-line {max-width:18ch;min-width:108px;text-align:center}
 @container announcement-board (max-width:740px) {
   .ex-announcement-terms {grid-template-columns:repeat(2,minmax(0,1fr))}
   .ex-goods {grid-column:1/-1}
   .ex-announcements .ex-announcement {grid-template-columns:52px minmax(0,1fr) auto;gap:9px}
   .ex-announcement>div:nth-of-type(2) {grid-column:2}
   .ex-announcement .ex-time {grid-column:1/-1;grid-row:3}
-  .ex-row.ex-announcement>button {grid-column:3;grid-row:1/3}
+  .ex-row.ex-announcement>:is(button,.hail-line:not(:empty)) {grid-column:3;grid-row:1/3}
 }
 @container announcement-board (max-width:470px) {
   .ex-announcements .ex-announcement-terms {grid-template-columns:minmax(0,1fr)}
   .ex-announcements .ex-announcement {grid-template-columns:52px minmax(0,1fr);padding:12px}
-  .ex-row.ex-announcement>button {grid-column:1/-1;grid-row:4;width:100%}
+  .ex-row.ex-announcement>:is(button,.hail-line:not(:empty)) {grid-column:1/-1;grid-row:4;width:100%;max-width:none}
   .ex-announcement .ex-chip {margin-inline:0}
 }
 @media (max-width:980px) {

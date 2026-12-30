@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.203 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -62,6 +63,7 @@ import { recentSalvo } from './combatReports.js';
 import { ammoStore, ammoView } from './garrisonAmmo.js';
 
 import { contactTier,instruments,paintHostiles,type Scope } from './fleetRadar.js';
+import { awaitedHails } from './awaitedHails.js';
 
 export async function visibleShipOwner(
   c: CombatReader, playerId: string, shipId: string, nowMs = gameNow(),
@@ -78,6 +80,8 @@ export async function chartContacts(c: CombatReader, player: string, now: number
 
 async function scopedContacts(
   c: CombatReader, playerId: string, nowMs: number, scopes: Scope[], bodyId?: string,
+  /** Given by the reading whose contacts offer a hail. */
+  awaited?: Awaited<ReturnType<typeof awaitedHails>>,
 ): Promise<ShipContact[]> {
   if (!scopes.length) return [];
   // Bound stationary candidates by instrument and indexed grid. A route
@@ -119,6 +123,7 @@ async function scopedContacts(
       id: row.id, name: row.name, category: row.hull_category, size: row.hull_size, status: row.status,
       ...(row.hull_category === 'probe' && tier === 3 && { probeLevel: Number(row.probe_level ?? 1) }),
       ...point, ownerName: row.display_name, tier,
+      ...(awaited?.captain(row.owner_id) && { hailAwaits: true as const }),
       protected: (!row.berth_exposed && shieldCovers(shields.get(row.owner_id), point, nowMs)) || sanctuary.has(row.id),
     };
     const flight = row.leader ?? row;
@@ -303,7 +308,7 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = gam
   const wingSupport=unlisted.length?(await c.query<{id:string;name:string;category:'personal'}>(
     "SELECT id,name,hull_category AS category FROM ships WHERE id=ANY($1::uuid[]) AND owner_id=$2 AND hull_category='personal'",
     [unlisted,playerId])).rows:[]
-  const contacts=await scopedContacts(c,playerId,nowMs,scopes)
+  const contacts=await scopedContacts(c,playerId,nowMs,scopes,undefined,await awaitedHails(c,playerId))
   const seen=new Set(contacts.map(c=>c.id))
   for(const ship of ships){
     if(ship.station?.plan?.targetId&&!seen.has(ship.station.plan.targetId))delete ship.station.plan.targetId

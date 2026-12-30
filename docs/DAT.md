@@ -5347,3 +5347,23 @@ of a closed plant. `codex/fuelcellInside.test.ts` the passage of the manual.
 owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
 (`fuelcellRoom.sql`).
 See DESIGN_SYSTEM_APP §14.210 and MANUAL_PLAN §10.188.
+
+## 14.203 — Hails that await a reply (O1.119)
+
+<!-- @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 -->
+
+`awaitedHails(db, sender)` (`services/awaitedHails.ts`) reads in one query the
+pending rows of `pings` of one sender. `sendHail` tests it, and three readings
+publish it:
+
+| Reading | Field |
+|---|---|
+| Combat board, ship contacts | `ShipContact.hailAwaits` |
+| Announcement page | `Announcement.hailAwaits` |
+| `/diplomacy/brief/:bodyId` | `PortBrief.hail`: `world` is `open`, `waiting` or `said` (the faction place says it); `faction` |
+
+A player mints one faction for life (`factions.owner_id` is unique) and never
+leaves it, so a pending hail of kind `faction` to that captain names that
+faction. No table, rule or refusal changes, and there is no migration. On the
+client, `diplomacy/HailPlace.tsx` holds what a place has just learned between a
+press and the next reading; a reading that follows the press then decides.
