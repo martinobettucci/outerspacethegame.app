@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -10,9 +11,10 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, FEED_DAYS, MEDICINE_RESOURCES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
+import type { LabRecipe } from '../../../interior/lab';
 import { mined } from '../../../interior/mine';
 import type { RefineryRecipe } from '../../../interior/refinery';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
@@ -48,6 +50,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'fuelcell_plant') return sampleFuelcell(level, fill, { id, active, workforce });
   if (key === 'refinery') return sampleRefinery(level, fill, { id, active, workforce });
   if (key === 'workshop') return sampleWorkshop(level, fill, { id, active, workforce });
+  if (key === 'lab') return sampleLab(level, fill, { id, active, workforce });
   if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
@@ -109,6 +112,27 @@ export function sampleRefinery(level: number, pace: number, { id = 'a', active =
   return roomPlan({
     building, craft: null, vehicles: null, load: pace,
     gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: 'running' } }] : [] } as unknown as RoomState['gear'],
+    planet: {
+      buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
+      peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  });
+}
+
+/** A lab at a pace, its stores half full. `item` is the ship accessory on its bench, `done` the share of its work. */
+export function sampleLab(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'med_1', item = '', done = 0.4, waits = false, stock = {}, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: LabRecipe; item?: string; done?: number; waits?: boolean; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+} = {}): RoomPlan {
+  const building = {
+    id, key: 'lab', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
+    recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
+  } as RoomState['building'];
+  const goods = Object.keys(RECIPES[recipe].inputs) as ResourceId[], days = BUILDINGS.lab.batchesPerDayByLevel![level - 1]! * FEED_DAYS;
+  const held = { ...Object.fromEntries(goods.map((r) => [r, days * RECIPES[recipe].inputs[r]! * 0.6])), [recipe]: 200, ...stock };
+  const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  return roomPlan({
+    building, craft: null, vehicles: null, load: pace,
+    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: waits ? 'queued' : 'running', stepsDone: Math.round(done * 20), stepsTotal: 20 } }] : [] } as unknown as RoomState['gear'],
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,

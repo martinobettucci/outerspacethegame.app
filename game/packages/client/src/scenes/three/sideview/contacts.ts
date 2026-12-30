@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -52,6 +53,7 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['*link upper', '*link fore', 7, 'an arm turns on the pin of its elbow'],
   ['*link fore', '*link head', 7, 'an arm turns on the pin of its wrist'],
   ['*coolant', 'coolant tank', 80, 'the coolant fills its tank'],
+  ['Capsule/capsule', 'pack tube', 8, 'a capsule leaves and reaches its tube inside a closed joint'],
   // Somebody lies or sits there: soft under them.
   ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
   ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],

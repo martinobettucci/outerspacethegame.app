@@ -652,6 +652,16 @@ its sound is in `clinic-room/`. Look at the pictures against the table of
 DESIGN_SYSTEM_APP §14.212. Works and repair are not in this visit: `clinic.test.ts`
 proves them.
 
+For the inside of the lab (O1.59), use `proof/labRoom.sql` and
+`proof/labRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has one
+lab and one lab makes one medicine, so five worlds have one each: level one at home on
+the first medicine, a damaged level two on Sarn on the second, level three on Ilmar on
+the third, one on Orsa whose colony has a full store and one on Tovik without sulfur.
+Each title orders an accessory, pauses the lab and changes its medicine at home, visits
+the four others, then sends the last crew away. The film with its sound is in
+`lab-room/`. Look at the pictures against the tables of DESIGN_SYSTEM_APP §14.223. Works
+and repair are not in this visit: `lab.test.ts` proves them.
+
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

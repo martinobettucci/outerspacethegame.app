@@ -40,7 +40,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy proved on a database, played in both languages on three screens and filmed (2026-12-30); listening and full campaign open |
 | 13 | `market` | Market | O1.59 | to do |
 | 14 | `clinic` | Clinic: reception and seats, consulting room, three sets of medicine shelves, ward, recovery dome, analysis tower | O1.59 | served, volumes checked over ten game minutes at the three levels and in each state; privacy proved on a database, six visits played and filmed (30 December), listening and full campaign open |
-| 15 | `lab` | Lab | O1.59 | to do |
+| 15 | `lab` | Lab: water tank and jars of ingredient, core of the building, one line for each level with its dosing cabin, reactor and filling table, packing, rack of medicine, accessory bench | O1.59 | served, volumes checked over ten game minutes at the three levels, for each medicine and in each state; privacy test and visit written, not run yet; listening and full campaign open |
 | 16 | `research_center` | Research center | O1.59 | to do |
 | 17 | `obs_station` | Obs station | O1.59 | to do |
 | 18 | `telescope` | Telescope | O1.59 | to do |
@@ -102,6 +102,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 13 served, 43 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+56 interiors: 14 served, 42 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

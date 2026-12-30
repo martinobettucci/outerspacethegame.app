@@ -14360,3 +14360,41 @@ people and age, the need for medicine and the three stocks.
   there. No drip, no syringe, no wound, everybody in their clothes under a blanket.
 - No control desk and no column of lamps, which belong to a hall that makes
   something.
+
+## 2026-12-30 — Inside the lab (O1.59)
+
+**Read in the source.** `recipes.ts` gives the lab three recipes, each from one water
+and one ingredient to one medicine: lithium for field medicine, sulfur for clinical
+medicine, phosphor for advanced medicine. Cultured food belongs to the farm. A lab has
+one recipe at a time for the whole building (`building.recipe`): only a farm has a
+recipe for each line. It makes 10, 20 or 40 batches a day by level. One lab a world.
+At level three any plant can also machine hulls and equipment, which is an order of
+the shipyard and no second medicine. The four accessories of the lab are the cryogenic
+larder, the medical synthesiser, the medical still and the cryostasis pod.
+
+**Decisions.**
+
+- One working line for each level: one, two, then three glass reactors, each with its
+  own dosing cabin and its own filling table. All of them follow the one recipe of the
+  building, because the game has no second one. They share the recipe and the stock,
+  so they stop together. A line that stops alone would say something false.
+- The reactors climb from left to right around the idea of the building outside: its
+  dark core with pearl armour and brass spiral, and its glazed rooms at rising heights.
+  The core carries the blue cradle from level two and the crystal crown at level three.
+- Blue-grey walls, dark steel and glass, cool light. The clinic is warm pearl with beds
+  and seats. Nothing of it stands here, except the packs of medicine: the same
+  medicine has the same pack in both places.
+- A recipe is told by three things that do not need colour alone: the ingredient in its
+  jars, the shape of the glass reactor (a wide cylinder, a sphere in its coil, three
+  slim columns) and the pack (bottles, sachets in a box, a cold box).
+- The packs turn on a round table that goes through a closed housing, where a finished
+  pack leaves and an empty one comes in. No belt runs along the hall as in a refinery.
+- The accessory stands on a low plinth in its own shape and size, and a row of ten
+  lamps above it fills with the work done on the order. The panel gives the figure.
+- Water has a tank and the ingredient has jars. A full tank or rack is `FEED_DAYS` days
+  of work, as in the other plants.
+
+**Found while checking.** Whoever turned a wheel came to it from the side, a few
+centimetres away. Their body still turned when their hands took the rim, and a sleeve
+went into the chest for one tenth of a second, in four crews out of twelve. They now
+stay one step straight behind the wheel between two turns: none out of twelve.

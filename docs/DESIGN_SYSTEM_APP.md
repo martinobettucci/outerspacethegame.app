@@ -1733,7 +1733,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop and clinic, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic and lab, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2020,7 +2020,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, lab, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -4853,3 +4853,74 @@ the floor.
 Check a clinic with little and with much illness, empty shelves, a closed bed and
 damage on 1440, 1152 and a phone held sideways, in both languages, against the table
 above.
+
+### 14.223 · Inside the lab (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/MANUAL_PLAN.md §10.201
+
+A clean production hall, precise and calm: blue-grey walls, dark steel, glass and brass
+in a cool light. It never looks like the clinic: no bed, no seat, no warm pearl hall.
+Read it from left to right.
+
+1. **The stocks.** The water tank with its glass, then the rack of sealed jars: silver
+   lithium, yellow sulfur or pale phosphor.
+2. **The core** that the building wears on the colony: dark shaft, pearl armour, lit
+   slots and a brass spiral.
+3. **The lines.** In each one, a glass dosing cabin weighs the ingredient in a cup, the
+   cup climbs its mast and empties into the closed head of a glass reactor. Behind each
+   reactor, a tall window with its plants. In front, a round table brings each pack
+   under the filling head, then under the press that closes it.
+4. **The control table**, with its samples and its two screens.
+5. **The packing**, which sends trays of packs to the rack of the finished medicine.
+6. **The bench** of the accessories, and the gate.
+
+**Levels.** One: one reactor. Two: a second one, higher, the extractors on their roofs
+and the blue cradle on the core. Three: a third one, higher again, and the crystal
+crown with its three blue lights. Nothing grows, and what a level had stays.
+
+**Recipes.** Never by colour alone.
+
+| Medicine | Ingredient | Reactor | Pack |
+|---|---|---|---|
+| Field | Silver bars in jars | A wide glass cylinder with its paddles, mint liquor | Two bottles, mint band |
+| Clinical | Yellow lumps in jars | A glass sphere in a copper coil, amber liquor | A box of sachets, terracotta band |
+| Advanced | Pale sticks in jars | Three slim columns with their screws, blue liquor | A cold box with its handle, blue band |
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Working | Lights on, paddles, cups and tables at the pace of the building |
+| Ingredient missing | Lights out, a red frame round the tank or the jars that are short, the crew under its duty lamps |
+| Store full | The same rest, an amber frame round the rack of the finished medicine |
+| Paused | The same rest, the blue lamp of the desk |
+| Another recipe being fitted | A reactor glass on its trestle behind a barrier, work lamps |
+| Works | Scaffold, blocks on a pallet and a barrier, work lamps |
+| Damage | A split pipe behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+
+**The bench.** The article stands in its own shape and size. A light hoop goes along it
+while it is made. Ten lamps above it fill with the work done. An order does not wait
+for the lines: its maker works on when they stop.
+
+**Glass and gas behave.** Every vessel is closed, nothing spills or smokes, no needle,
+no animal, nobody tested on.
+
+**Words.** The heading gives the medicine and its pace. One short sentence names a stop,
+and nothing repeats it.
+
+**Selecting.** The tank, the jars and the rack open their stock. A reactor opens the
+recipe, the desk and the filling tables the production rate, the bench the accessory,
+the duty board the number of the crew, the plate the level. The block that holds the
+control unfolds (§14.196). Nothing is ordered by a click on the picture. The keyboard,
+the list and the screen reader have the same objects and names. Under reduced motion
+the picture stands and still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
+the floor.
+
+Check the three medicines, a missing ingredient, a full store, damage and an accessory
+under way on 1440, 1152 and a phone held sideways, in both languages, against the
+tables above.

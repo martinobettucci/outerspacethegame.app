@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -18,6 +19,7 @@ import { buildExtractor, extractorPlace } from './extractor';
 import { buildFarm, farmPlace } from './farm';
 import { buildFuelcell, plantPlace } from './fuelcell';
 import { buildHomes, homesPlace } from './homes';
+import { buildLab, labPlace } from './lab';
 import { buildMine, minePlace } from './mine';
 import { buildPort, portPlace } from './port';
 import { buildRefinery, refineryPlace } from './refinery';
@@ -41,6 +43,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   smelter: { place: smelterPlace, build: buildSmelter, mood: { key: 2.35, keyColor: 0xffdcb4, rim: 1.4, fill: 0.76, haze: 0.018, dust: 0.022, exposure: 1.0, low: 0x5a4234, high: 0x2a2f38 } },
   workshop: { place: workshopPlace, build: buildWorkshop, mood: { key: 2.4, keyColor: 0xffeed8, rim: 1.4, fill: 0.84, haze: 0.012, dust: 0.01, exposure: 1.0, low: 0x46525c, high: 0x26303c } },
   clinic: { place: clinicPlace, build: buildClinic, mood: { key: 2.5, keyColor: 0xfff0dc, rim: 1.2, fill: 0.95, haze: 0.008, dust: 0.005, exposure: 1.02, low: 0x59605c, high: 0x2c363c } },
+  lab: { place: labPlace, build: buildLab, mood: { key: 2.45, keyColor: 0xf2f6ff, rim: 1.45, fill: 0.84, haze: 0.009, dust: 0.004, exposure: 1.0, low: 0x3f5260, high: 0x1e2b38 } },
 };
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.

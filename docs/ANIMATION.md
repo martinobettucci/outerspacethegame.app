@@ -245,6 +245,14 @@ and share one conversation, each in turn. The people at the counter, at the foot
 bed and at the analysis tower rest both hands flat on the top in front of them. The
 samples of the tower turn once in 48 s. No lamp changes with the clock.
 
+**In the lab (O1.59).** One lap of a line is one batch, and every line keeps its own
+beat a little behind the one before it. The cup is full before it climbs and empties
+only inside the closed head of the reactor. The table stops before a filling head comes
+down, and turns on only once it is up again. A pack changes only at the back of its
+closed housing. The liquor goes down as the packs fill. A light hoop goes along the
+accessory while it is made. On a stop everything glides to rest where it is, and the
+bench goes on with its order. No lamp changes with the clock.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.
