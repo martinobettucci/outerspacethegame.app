@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -30,7 +32,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop and a clinic to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop, a clinic and a market to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -92,6 +94,10 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     await pool.query('UPDATE buildings SET config=$2 WHERE id=$1', [
       market, { slots: [reserve] },
     ]);
+    // What its pool took today: the picture moves with it. No price and no trader is drawn.
+    // The date is far ahead, so the trade stays within the day of the board at any speed of the clock.
+    await pool.query(`INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,got_resource,got_t,created_at)
+      VALUES ($1,$2,$3,0,'gold',7.125,'steel_h',4.5,$4)`, [market, world, guest.id, new Date(s.now + 900 * 86_400_000)]);
     await pool.query('UPDATE buildings SET workforce=0 WHERE id=ANY($1)', [[workshop, clinic]]);
     await setBuildingSettings(pool, owner.id, world, store, { visibility: 'private' }, s.now);
     const berthed = await s.ship(owner.id, 'Quiet Berth', { dock: world, category: 'cargo', size: 's' });
@@ -178,6 +184,22 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     for (const word of [workshop, 'harvest_rig', 'peoples', 'machining', 'overhauls', 'recycle', '417.25', '283.5']) expect(seen, word).toContain(word);
 
     for (const word of [clinic, 'illness', 'effectiveIllness', 'clinicReduction']) expect(seen, word).toContain(word);
+
+    // What the counters of a market are drawn from: its slots with the world, their trades of the day with the board.
+    expect(detail.buildings.find((b: { id: string }) => b.id === market)).toMatchObject({ key: 'market', level: 2, marketSlots: [{ mode: 'amm', pool: { x: 'gold', y: 'steel_h', rx: 60, ry: 40 } }] });
+    const trading = '/exchange?bodyId=' + world, board = await app.inject({ method: 'GET', url: trading, headers: owner.headers });
+    expect(board.statusCode).toBe(200);
+    expect(board.json().selected.markets).toEqual([expect.objectContaining({ id: market, level: 2, slots: [expect.objectContaining({ mode: 'amm', dailyT: 7.125 }), null] })]);
+    // A stranger reads no board of this world, and somebody without an account none at all.
+    const far = await app.inject({ method: 'GET', url: trading, headers: stranger.headers });
+    expect(far.statusCode).toBe(200);
+    expect(far.json().selected).toBeNull();
+    for (const word of [market, world, '7.125']) expect(far.body, word).not.toContain(word);
+    expect((await app.inject({ method: 'GET', url: trading })).statusCode).toBe(401);
+    // A captain at the quay reads the offers that are open to trade, and nothing of the store or of the crews.
+    const quay = await app.inject({ method: 'GET', url: trading, headers: guest.headers });
+    expect(quay.statusCode).toBe(200);
+    for (const word of ['123.5', berthed, kept, 'Quiet Berth', 'Hidden Hull', 'workforce', 'listingTerms']) expect(quay.body, word).not.toContain(word);
 
     // The guest at the dock has no more rights on the inside than a stranger.
     for (const [who, headers] of [['guest', guest.headers], ['stranger', stranger.headers], ['nobody', {}]] as const) {

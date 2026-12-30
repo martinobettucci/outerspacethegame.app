@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 import { Group } from 'three';
 import { Atelier, disposeTree, paint as p, type XYZ } from '../atelier';
@@ -43,8 +44,8 @@ export const station = (key: 'residential' | 'depot' | 'warehouse', build: Secti
 
 // Each section is held above the service deck by two isolation beams,
 // cut through at the front. One local unit represents fifteen metres.
-export function sleepers(a: Atelier, back: number, front: number) {
-  a.mark('foundation', () => {
+export function sleepers(a: Atelier, back: number, front: number, name = 'foundation') {
+  a.mark(name, () => {
     for (const x of [-.361,.361]) {
       for (const z of [back+.055,front-.055]) {
         a.box(p.joint, [x,.013,z], [.118,.026,.103]);

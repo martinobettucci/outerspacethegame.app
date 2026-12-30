@@ -366,6 +366,9 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     const required = book.placementCost.steel_h! + STARGATE_COST.steel_h!;
     await heavy(required + 8);
     await story.mark('two construction bills smelted');
+    // The foundry left the ore mine at rest. The three sites below are paid from
+    // the store as they rise: their ore comes first, as a player would do.
+    await story.produce({ ore: 60 }, [], shiftHousing);
     await shiftHousing();
     const retire = new Set(
       (await story.world).buildings

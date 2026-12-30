@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -50,7 +51,7 @@ export type View =
   | { kind:'registry'; world?:string; custody?:boolean; subject?:string; drawer?:'ship'|'unit'|'world' }
   | { kind: 'comms'; tab?: 'signals' | 'tables' | 'charters' | 'charts' | 'access'; bodyId?: string; meetingChannel?: string }
   | { kind: 'combat'; contactId?: string; unitId?:string; shipId?: string; bodyId?: string; tab?: 'contacts' | 'radar' | 'garrison' | 'reports' | 'battles' | 'assaults'; battleId?:string; make?: { key: import('@atg/shared').UnitKey; level: number } }
-  | { kind: 'market'; tab?: 'recruit' | 'auctions'; returnShipId?: string; bodyId?: string; pay?: import('@atg/shared').ResourceId }
+  | { kind: 'market'; tab?: 'recruit' | 'auctions'; sale?: 'live'; returnShipId?: string; bodyId?: string; pay?: import('@atg/shared').ResourceId }
   | { kind: 'bourse'; give?: import('@atg/shared').ResourceId; get?: import('@atg/shared').ResourceId; bodyId?: string }
   /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 — a free world and its ruins, read only. */
   | { kind: 'ruins'; bodyId: string };

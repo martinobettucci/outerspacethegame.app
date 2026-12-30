@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
@@ -100,6 +101,8 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['*/probe', 'bed water', 60, 'the probe goes down into the water'],
   ['*/cup', 'bath liquor', 60, 'the cup goes down into the liquor of its bath'],
   ['*/bath crystal', 'bath liquor', 60, 'the crystal is dipped into the liquor and dissolves'],
+  ['*lift plate', 'Floor', 13, 'the plate of a lift goes down through its well'],
+  ['Good*', 'Floor', 5, 'a good goes down through the well of its lift'],
   ['person/hand *', 'Torch', 4, 'the fingers close round the grip'],
   ['person/hand *', 'Small case*', 3, 'the fingers hold the edges of the case'],
   ['person/forearm *', 'Small case*', 2.2, 'the sleeves lie against the case'],

@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
@@ -245,6 +247,12 @@ and share one conversation, each in turn. The people at the counter, at the foot
 bed and at the analysis tower rest both hands flat on the top in front of them. The
 samples of the tower turn once in 48 s. No lamp changes with the clock.
 
+**In the market (O1.59).** A good goes round its counter in 44 s at the full pace: up one
+lift, along its rollers, onto its pan, off again and down the other lift. The beam moves
+only while both goods lie on their pans, leans to one side, then to the other, and comes to
+rest level. When the trades stop, the goods finish their way to the pans first. The
+panoramic lift moves only while a counter trades. Customers stand or sit where they are.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.
@@ -423,3 +431,36 @@ The smelter, refinery, crystal extractor, fuel cell plant and workshop use the s
 **Contacts.** Every tool rests before it changes direction or hands over a load. Light and sparks appear only while the tool is seated. A gate opens before its product passes and closes after it. No solid enters another during the whole cycle. Two parts of one crystal may touch until the cut parts them. The check reads the posed triangles of both views, bounds the travel between two readings, and refuses faults put there on purpose.
 
 **Sound.** The operator, gauges and indicator lights share their machine’s sound. The flame, the stream, the cutting and welding sparks and the flash of the coil mark the audible part of each stroke. See AUDIO_PLAN §16 and DAT §14.188.
+
+## 28. The port, probe pad, telescope and OBS station (O1.91, O1.94)
+
+Use the site bearing of §21 for the equipment on both pads. Keep the operator at the controls and a clear aisle to the edge. A standing operator measures 1.74 m at fifteen metres per unit in the section. Small goods and instruments have their own seats. The open views follow [sheets 11, 19, 20 and 21](MOVEMENTS.md#11--spaceport).
+
+| Site | Outside | First open stage | Next addition | Last addition |
+|---|---|---|---|---|
+| Spaceport | Turn the radar on watch. Serve only the occupied berths. | A cut through the terminal shows the watch and a pair of small berth mechanisms. | A higher pair serves medium berths. | A high pair serves large berths. |
+| Probe pad | Test the wings and the service gear on the pier. The fixture stays captive. | The cradle holds the body while the wing joints are tested. | Test the probe telescope on its optical bench. | Check the anchoring and fuel transfer coupling. |
+| Telescope | The main reflector follows the sky. Each fitted side dish turns at its own post. | The open receiver exposes the drive and the focus of the instrument. | A filter wheel separates the weather readings. | A travelling reader examines the detail of a scan. |
+| OBS station | Sweep the dome and sight together above the ring. | The aiming table relates the direction of the sight to the bearing sent to friendly fighters. | A guide measures a longer baseline. | An upper relay carries the correction farther. |
+
+A working port with empty berths keeps watch. Its berth mechanisms wait. Never cycle a passenger, a package or a launch for which there is no event. The probe pad checks what the available stock and rolling allowance permit. Each higher test can stop independently while a less expensive probe is still possible. Neither instrument reveals a contact. No extra ship, flight, shot, price or benefit follows a movement.
+
+Reduce and Still hold the pose while the lamps and ear read the service. Losing the shift locks the drive, cuts its working lights and silences its tools. Fire, repair and construction still have their own clocks. A partial loss of integrity affects the display once. Preserve the service rules. Prove the whole travel of the mounted solids, including the clearances between independent tools. Give a deliberate obstruction the same check.
+
+The row of small lamps at a working console reports the first running accessory order at this host. It follows the fraction received from the world, also on the outside panel. An idle line, a waiting order or a different host leaves it dark. This indicator cannot power a service, turn an empty berth or start a probe test. The marks on a moving head distinguish an engaged tool from one that waits for a hull or a more expensive test.
+
+## 29. Medicine, study, care and trade (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+The five sections use the clock of their own plot. They show how the staff use the equipment. A turn of a wheel is neither a day of production nor a sale. The movements repeat in sixteen seconds at full duty. The display can hold a stroke anywhere, including in the middle of a lift. On release the clock continues at the same position. Run the tests on the joints in the model, with the hard stops and the operator in place.
+
+| Sheet | At street level | Behind the walls | Added at the second level | Added at the third |
+|---|---|---|---|---|
+| 08 | Show the mineral intake as a low hatch, two bins or a tall sleeve. Meter the feed on the growing decks, drive the roof fans and lift the specimen where fitted. | Mix water and the chosen mineral. Keep the pack under the dosing head until the head clears it. | Lift a sample for inspection. | Filter the air over the outlet and open the guard before the tray passes. |
+| 22 | Read along the sloping panes and draw a file from the archive where fitted. | Turn reference samples below an optical head. | Draw out an archive file. | Compare the reading under three heads. |
+| 13 | Ventilate the wards and turn the watch aerial where fitted. | Pass the reader over a padded couch. | Raise a recovery bed in its own bay. | Draw air through a high filter. |
+| 14 | Turn the globe at the lectern inside its fixed ring. | Balance the pans at a price counter. | Add a counter, a pair of reserves and a closed bid box. | Add a counter and a fee dial. |
+| 15 | Turn the globe, run the office train and lift the car where fitted. | Pass a reader along the daily register beside a bank of drums. | Cross-check a second register. | Turn a high totaliser. |
+
+A dressed operator gives the scale. The clinic shows no patient, wound, blood or needle. Its rescue vehicles stay docked. A study sample carries no discovery. Price comparisons, checking the lid of a sealed box and reading a daily allowance disclose no offer, bid, balance or shipment. No people or vehicles arrive on an invented event. The motions, bearings, stops and sounds are on sheets 08, 13–15 and 22 of MOVEMENTS. Only the marker on each market desk changes position with the terms of a slot. The service clock turns the globe on the plot and drives the balance in section. A change of terms keeps both at the same instant.

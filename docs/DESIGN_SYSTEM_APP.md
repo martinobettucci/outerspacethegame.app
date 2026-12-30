@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -1734,7 +1735,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop and clinic, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic and market, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2021,7 +2022,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -2263,6 +2264,7 @@ Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 
 ## 14.125 — The service of a building (O5.23)
 
 - **One reading, the same on every panel.** `ServiceReading` opens the block « Service crew » (§14.196), above the slider, in each active building without a recipe. Its title names the effect in words (Watch range, Quay work, Births…). The first line is the service in percent, rounded down so that 99.8 % never reads 100. The next lines are the figures that this service changes, in their own unit, read with the rules of `@atg/shared`.
+- **No row for what is not lost (O5.48).** The waits of a port and the daily limit that a market draws from its crew are what a short crew costs. They show only under the recommended crew. With it, or with more people, they are absent: never « None », which reads as an action gone.
 - **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage is always written: color is never the only sign. Red is not used, because a service never stops.
 - **A complete team on its first day is never flagged.** It can read 99 %. The reading stays quiet, gives the crew with one decimal and says why in one sentence.
 - **Forged on standby are named.** When some of the building's crew are on standby, one sentence says how many and whether they lack fuel cells, water or both. A service under 100 % then takes the amber, a complete team included.
@@ -4890,3 +4892,96 @@ the floor.
 Check a clinic with little and with much illness, empty shelves, a closed bed and
 damage on 1440, 1152 and a phone held sideways, in both languages, against the table
 above.
+
+### 14.222 · Inside the market (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200
+
+A covered trading hall in pearl, cobalt and brass, warm and busy. Read it from left to
+right, as a crew walks in from the quay.
+
+1. **The way in.** The black portal of the colony, with its ice lamp and its amber jambs,
+   on the round plaza.
+2. **The lectern.** The mint globe with its brass continents, where somebody answers.
+3. **The counters**, one for each slot of the level. A counter is a great pair of brass
+   scales. Behind the cobalt counter a column carries a beam and two pans, under a
+   horseshoe arch and its coloured awning. A lift at the front and one at the back bring
+   the goods to the pans and take them away.
+
+**The goods.** The left pan holds what the slot takes, the right pan what it hands out,
+in the containers of the stock window and at their size. What comes in rises at the front, is
+weighed and goes down at the back. What goes out does the reverse. A slot always does
+both, so the direction of each pan tells what the market buys and what it sells.
+
+**Levels.** One: one counter. Two: a second counter, two glass columns at every counter
+for the pools, and the auction floor with its lectern, its benches and its glass bell.
+Three: a third counter and the panoramic lift under the crescent. Nothing grows, and what
+a level had stays where it was.
+
+**Counters at first sight.** Never by colour alone.
+
+| Counter | What is seen |
+|---|---|
+| Trades today | Goods come, are weighed and go. The more the slot has traded of its limit, the quicker |
+| No trade today | Open and staffed, a good on each pan, still |
+| Free | Shutter down, pans empty, lamp out |
+| Limit reached | Shutter down, the goods still on the pans, two amber lamps |
+| Nothing left to hand out | Open, the right pan bare in a red frame, the other good waits at the front |
+| Pool | The two columns are lit and filled as the two reserves. The goods come and go in turn |
+| Sale at a fixed price | The lot under a small glass bell on the counter, pans empty |
+| Sealed auction | The lot under the great bell of the auction floor, the ring of lamps lit, somebody at the lectern. Its counter keeps an empty bell |
+
+A second auction at the same time keeps its lot at its own counter. A slot has no reserve
+that its owner keeps: that belongs to the sales from orbit, so nothing shows it here.
+
+**What a lot looks like.** An article, a unit or a hull is its own model, reduced only when
+the bell is too small. A world is a globe. A person is a sealed contract, never somebody
+under glass. No price, bid or bidder is drawn, and no sign gives one.
+
+**Customers.** A sample of the crews of the hulls docked on this world, two for a small
+hull and up to four for a large one, as long as there is a place to stand. No hull, no
+customer. The owner reads the people of no visiting crew, so the sample wears the mix of
+this world, and nothing tells from which hull somebody comes.
+
+**The hall at first sight.**
+
+| State | What is seen |
+|---|---|
+| Served | Lights on, the crew at the counters, also on a day without a trade |
+| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Works | Scaffold, a new arch in its wrapping and a barrier, work lamps |
+| Damage | A split air pipe behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+**Words.** The heading counts the counters in use. One short sentence names the first stop
+of a counter. The figures stay in the panel.
+
+**Selecting.** A free counter or one with a pair opens its slot in the offers, a pool its
+own block, a sale the open sales of this world. A good opens its stock, the duty board the
+number of the crew, the plate the level. The block that holds the control unfolds
+(§14.196). Nothing is ordered by a click on the picture. The keyboard, the list and the
+screen reader have the same objects and names. Under reduced motion the picture stands
+and still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
+the floor.
+
+Check a counter that trades, one that is free, one at its limit and one with nothing left,
+a pool, an auction, a market without a hull on its world and a damaged one, in both
+languages, on a wide screen, a small one and a phone held sideways.
+
+
+### 14.219 From the berth to the watch (O1.91, O1.94)
+
+In the inspection of a spaceport, probe pad, telescope or OBS station keep the placed building behind the exposed mechanism. Follow the three successive fittings of [ANIMATION §28](ANIMATION.md#28-the-port-probe-pad-telescope-and-obs-station-o191-o194). Each new stage has its own outline in a still picture. The port shows real berth use, the pad checks the probes it can prepare, the telescope reads the sky and the OBS station supplies aiming corrections. A watch never announces an encounter.
+
+In Machinery, touch the visible surface or use Parts with the keyboard. Give the same name and one short sentence about the part in either case. Offer only the fitted parts. Keep the selection through a change in load. Show one reason for a stop in the duty line and announce its change once. Leave each fact in one place (§14.190). A shortage of people slows a staffed service. When the last worker leaves, its tools lock and go dark. A held picture keeps live lamps and sound.
+
+### 14.220 · Inside the laboratory, research center, clinic, market and commerce district (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+The laboratory has a low intake hatch for lithium, two bins for sulfur or a high sleeve for phosphor. The large view opens the dosing line. Its flat packs, bottles and sealed cartridges distinguish the three medicines with the power off. The research center has a circular reading table, the clinic an open couch under a moving arch, the market a balance with one counter per slot and the commerce district a long register with graduated counting drums. Each added stage in ANIMATION §29 has its own outline. Keep the earlier stages in view. Use a worker in clothes at the controls and keep the path of every part clear. The clinic protects the dignity of its visitors, including when the player turns the model over.
+
+The Parts key shows just what is fitted. Pick a surface or choose the same part in the list. Give its name and a single sentence on its use in either language. Leave rates, stocks and the reason for a stop in their existing places. With nobody on duty the station falls silent and dark. Holding motion leaves the actual service visible. At a trading desk a point of light on the left shows fixed terms and one on the right shows a pool. A point in the middle makes no claim about the use of the slot. The balance can move as the clerk compares terms before any sale. Check the five sites from login with a mouse, keys and touch on the three screen sizes in both languages, including an upgrade and sending the crew away.

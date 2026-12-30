@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
@@ -2193,10 +2194,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5663,3 +5664,110 @@ passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` tha
 facts stay with the owner. `proof/clinicRoom.play.ts` the visit on its own seeded
 worlds (`clinicRoom.sql`).
 See DESIGN_SYSTEM_APP §14.212 and MANUAL_PLAN §10.190.
+
+## 14.211 — Inside the market (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**Readings.** The slots come with the world (`marketSlots` of its building). What each
+slot traded today, its limits and the sales come from `GET /exchange?bodyId=`, the board
+that the owner already opens from the panel. `InteriorView` reads it every four seconds
+for a market only. Until it has come, the counters stand still. No route, no migration.
+
+**Facts.** `marketFacts()` in `interior/market.ts` is pure and gives `plan.market`:
+
+- `state`: one of `works`, `repair`, `closed`, `unstaffed`, `bare`, `limit`, `running`,
+  read in that order. `bare` and `limit` name the first counter that stands.
+- `counters`: one entry for each slot of the level. `free`, `pair`, `pool` or `sale`. A
+  pair or a pool has a `stop` (`limit`, or `bare` when the store holds none of what the
+  slot hands out) and a `pace`. The limit is the one of `remainingInputs()`. A pool has
+  the two `shares` of its reserves, in tonnes, each against the larger one.
+- `floor`: the index of the counter whose sealed auction ends first, from the level that
+  opens auctions, or null.
+- `customers`: a sample of people. Its count follows the hulls that `ColonyCraft` places on
+  the berths and beside them, own and visiting. Their people are the workers of the world, to the
+  nearest eighth.
+
+**Pace.** `pace` is 0 without a trade today, then rises with the share of the daily limit
+that is used. `[TUNE]`
+
+**Live and rebuilt.** Level, state, counters, lots, customers and crew build the room
+again. `pace`, `shares` and the stocks go through `read()`.
+
+**Standing by.** A market without a trade is lit and staffed, so `paceOf()` gives nothing
+and `standby.ts` never darkens it while somebody serves.
+
+**Goods.** A good is the model of the stock window (`stock/specimen.ts`), at the size its
+own parts have, with its pieces joined by `bake()`. `marketCrate.ts` stands in for it in the
+tests that run without a picture, at the size of the largest good. Each good runs one closed way through both lifts and
+under the floor: it never appears or disappears. The beam swings only while both goods lie
+on their pans. A clock that stops brings the goods to the pans first.
+
+**Files.** `interior/market.ts` the facts. In `scenes/three/sideview/`: `marketPlan.ts`
+the places and the way of a good, `marketCrew.ts` the work and the customers,
+`marketShell.ts` the hall and the plaza, `marketCounter.ts` the scales, the lifts, the
+goods and the columns, `marketFloor.ts` the lectern, the auction floor, the lots and the
+panoramic lift, `marketWorks.ts` the lamps of a stop and the props of each state,
+`market.ts` the room, its marks and its clock.
+
+**Way to a sale.** The market screen opens its auctions on the list of objects to sell, for
+whoever comes from a stock. A lot of the room asks for the open sales with
+`view.sale: 'live'`.
+
+**Checks.** `interior/market.test.tsx` the facts, the words and the way to each control.
+`screens/openSales.test.tsx` the panel of the auctions that a lot opens.
+`marketPlan.test.ts` the places, the way of a good and the ways of people.
+`roomCheck.market.test.ts` the volumes at each level and in each state. `market.test.ts`
+the marks, the picture against the facts and the sounds. `marketSky.test.ts` the edges of
+the openings. `codex/marketInside.test.ts` the passage of the manual. `rooms.test.ts` the
+budget and `roomSky.test.ts` the widest screen. `interiorPrivacy.test.ts` that the facts
+stay with the owner. `proof/marketRoom.play.ts` the visit on its own seeded worlds
+(`marketRoom.sql`).
+See DESIGN_SYSTEM_APP §14.222 and MANUAL_PLAN §10.200.
+
+
+## 14.208 Flight equipment in both views (O1.91, O1.94)
+
+Use the site clocks and listener of §§14.165 and 14.170, the service readings of §14.172 and the two mounts of §14.175. The four processes have their own sections and their own fitted parts. Use the same named bearings for picking, sound, swept solids and mounted shapes. A new level replaces the geometry, a poll changes only the readings. The elapsed time used for movements is independent of the speed of the game clock.
+
+The owner reading gives the assigned and present team, the shift, the service rate, condition and works. A pooled service never supplies a worker to an empty post. A craft order cannot turn the service on by itself. Reject sealed, empty, unpowered, unfinished, occupied, abandoned, repairing and destroyed sites. Keep the server’s minimum service separate from the motion. One cause supplies the spoken stop. Read the actual world and building once per accepted change, with no request for a machine.
+
+Use the berth plan that places the ships on the colony. A larger berth can serve a smaller hull. Keep a covered visitor anonymous. Reservations, overflow and ground craft never move a berth mechanism. The pad reads the served quota and the ready ore and silicon against `probeBuildCost`, including the discount. A planet supplies birth fuel up to the amount available. It has no minimum fuel gate for this order. A pad test is a readiness check. The telescope follows sight and the OBS station follows combat support. The client never tests for a hidden hull or a target.
+
+Require the shape checks of §§14.175 and 14.184, including the shared-machine and identical-level controls. Compare all four with their plots and one another. Cross-check the register against the Parts button rendered for each catalogue entry at every level. Count the colour and shadow geometry and warm update costs of forty plots, one open machine and its yard. Check the same saved services at both clock speeds and visit them from login in both languages on the three screen sizes.
+
+The console reads only the first running item whose host matches this site. Its strip follows `stepsDone / stepsTotal` on each accepted reading. A production line allocated elsewhere, a waiting ticket and the completion time of an old order are no evidence of work at this post. Keep that strip and the lamps of the individual tools in their original colour buffer. Hold the geometry independently.
+
+For a busy map join the stationary docked hulls by finish when the ship detail drops. Positions, sizes, covers, attached equipment and the overlay coordinates come from the same plan. Each port keeps one independent circuit of marker lights. The ground apron stays separate. Check the phone ceiling again with sixty occupied berths, including the actual hull meshes.
+
+**Cost on the colony.** `flightCost.test.ts` compares the same forty plots at `5e3975ae` and with their working equipment. Ten of each service include ten marine foundations. For this stress test even the single-site instruments repeat. The mixed reading cycles through the levels of each family. The reference pays for the fixed buildings and their previous moving pieces. The fitted cases also pay for the new drives, condition, lamps and moving surfaces. Measure the warm processor update over 360 steps after 80 warm steps at 35 steps per second. Count one colour pass and one sun shadow with every building in frame.
+
+| Forty plots | Colour calls | Shadow calls | Colour triangles | Shadow triangles | Median ms | p95 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Mixed levels, reference | 390 | 250 | 359,336 | 337,948 | 0.010 | 0.025 |
+| Mixed levels, fitted | 270 | 130 | 376,884 | 335,540 | 1.633 | 2.034 |
+| L3, reference | 390 | 250 | 417,680 | 392,080 | 0.013 | 0.018 |
+| L3, fitted | 270 | 130 | 458,920 | 407,960 | 1.363 | 1.920 |
+| L3, all berths engaged, buildings only | 270 | 130 | 458,920 | 407,960 | 1.834 | 2.159 |
+| L3, all berths engaged, including sixty hulls | 281 | 131 | 558,840 | 476,800 | 1.857 | 2.224 |
+| Phone ceiling in this check | 287 | 167 | 756,740 | 724,408 | — | — |
+
+The forty working buildings change 50 matrices against a limit of 61. The full load requests up to 2,852,880 bytes in 260 ranges per step. Held and stopped bearings write nothing after settling. The [front readings](MOVEMENTS.md#assembly-and-cost-tune) include an independent test of the six detailed ships behind the terminal. The phone limits cover assembled meshes and update requests. Device frame times, memory, actual uploads and extra rendering passes need a device check.
+
+**Checks.** `flightDrive` and `flightMotion` read the running, idle and failed states in both views. `flightSweep` bounds a continuous turn or slide in its parent frame, including a slide on a turning head. It tries deliberate obstructions and verifies the berth space against the standard hulls and covers. `flightShapes` compares mounted geometry. `flightPick`, `FlightTools` and `FlightRegister` connect the triangles, the fitted names and the catalogue. `flightVoices` checks the sources of [AUDIO_PLAN §17](AUDIO_PLAN.md#17-port-pad-and-instruments-o191-o194) with the current bearing. `machineSections.integration.ts` reads the saved crew, the starter hauler, a real clamp order, a telescope upgrade and successive probe purchases at both clock speeds. `proof/flightMoves.play.ts` takes the same route through the controls in both languages on three screens.
+
+## 14.209 — Drives for medicine, research, care and trade (O1.91, O1.94)
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+The machine and the plot take the same building drive. For a known medicine the laboratory reads the square root of the effective batch rate divided by nominal capacity, with the ratio bounded between zero and one. A partial supply can give a partial rate. A full store or a missing input with zero output stops the line. The four services use the effective service reading, falling back to the reported rate and finally to staffing when the reading is absent. Full duty is the upper bound. Staff assigned to this building and present on the shift are required in all five cases, including when a service has a minimum game effect. Standby, works, repairs, ruin and a closed site leave no running equipment. Partial damage uses the existing condition dressing and the actual reading. It imposes no second loss. An accessory order has a separate clock. It cannot run these lines.
+
+One stop reason goes to the live status. Lights and sound follow duty even with movement held. A stopped clock retains the whole pose. Only a rebuild for a new level or recipe changes the set of selectable solids. The section, part names and actual picking use the same identifiers. The first segment of a solid's name is its part, the rest identifies the moving group for the clearance check.
+
+The clock in `buildingDrive.ts` advances once for a visible instant shared by two views. The speed ramps up in 0.45 s and down in 0.8 s. The sixteen-second movements in `stationCycles.ts` feed both poses and the microphones in `tradeVoices.ts`. On the market drive two bits per slot distinguish a fixed term, a pool and no reported terms. A change to that reading invalidates the pose even at the same time. Neither a sale nor a private bid is inferred. The three observed positions are the only readings on the front and plot.
+
+The floor has its own identifier on these five sections. The shared picker keeps the correspondence with the metal faces after mounting. The list comes from `tradeParts`. It includes the chosen feed and pack only on the equipped lab. `TradeStations` reads the whole vocabulary, with the shared rule values, on the building models page.
+
+**Checks.** `tradeShapes` compares the actual plot and front at all levels and recipes. It rejects repeated levels, a borrowed front and a disguised copy. `tradeClearance` checks the swept solids with deliberate faults. `tradeEnvelope` encloses each turn between readings with an arc bound and subdivides ambiguous intervals. Any unresolved pair fails. `tradeScale` measures physical contacts and proportions. `tradeDrive`, `tradeVoices`, `TradeTools` and `tradePick` cover stops, sound, both languages, parts and finger targets. `tradeCost` counts faces and submissions and times updates of one open station and forty plots after warm-up. These CPU figures leave the phone measurement open.
+
+The local service comparison `tradeMoves.integration.ts` uses each saved response at ×1 and ×3600. The visit `proof/tradeMoves.play.ts` uses a fresh `proof/tradeMoves.sql` at ×120 for each screen size and language. The two checks have separate worlds. See the run instructions in README.

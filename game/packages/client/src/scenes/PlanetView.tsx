@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM_APP.md §14.194 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -894,7 +896,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             const b = planet.buildings.find((x) => x.id === selectedBuildingId);
             if (!b) return null;
             return (
-              <BuildingPanel lang={lang} bodyId={planet.id} refresh={refreshOrders} site={readWorksite(planet,b,me?.timeScale??1,drives)}
+              <BuildingPanel lang={lang} bodyId={planet.id} refresh={refreshOrders} site={readWorksite(planet,b,me?.timeScale??1,drives,craft)}
                 // Remonte le panneau à CHAQUE bâtiment sélectionné : sans
                 // cette clé, l'instance est réutilisée et les états locaux
                 // (workforce, run %, slot marché, confirmation) initialisés
@@ -1062,7 +1064,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
         {inside && (
           <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room} site={readWorksite(planet, inside, me?.timeScale ?? 1)}
-            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')} />
+            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')}
+            sales={() => setView({ kind: 'market', tab: 'auctions', sale: 'live', bodyId: planet.id })} />
         )}
 
         {/* Panneau stats (droite) */}

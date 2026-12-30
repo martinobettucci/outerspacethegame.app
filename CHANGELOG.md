@@ -1,8 +1,14 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
+
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
+
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
+
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
 
@@ -68,6 +74,8 @@
 
 ## [Non publié]
 
+- Un service dont l’équipe dépasse le nombre conseillé garde tous ses effets, sans rien gagner de plus. Son panneau ne montre plus « Aucune » à la place d’une attente ou d’une limite : ces lignes ne paraissent que si l’équipe est incomplète (O5.48).
+- La ferme montre pour chaque aliment ce que son équipe prend vraiment, économie comprise. Une prévision retenue se lit « Retenu · Il manque : … » (O5.27, O5.47).
 - La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
 - Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 
@@ -78,6 +86,9 @@
 - Dans les salles, le jour ne passe plus sous le sol, dans les angles des murs ni autour des fenêtres (O1.59).
 
 - Dans sept bâtiments, vous entendez les machines au rythme de leurs gestes, des portes de la cage de mine aux plaques que l’atelier fixe sur les coques.
+- Au laboratoire, au centre de recherche, à la clinique, au marché et dans le district commercial, découvrez les nouvelles pièces de chaque niveau et touchez une pièce pour savoir à quoi elle sert (O1.91, O1.94).
+
+- Au spatioport, sur la rampe de sondes, au télescope et à la station OBS, ouvrez Machines puis touchez une pièce pour découvrir son rôle et les ajouts de chaque niveau (O1.91, O1.94).
 
 - La formation se lit comme une classe d’un jour : une barre des spécialistes formés sur ceux que vous voulez, la classe du jour avec sa date de fin, puis, une fois vos parts atteintes, le renouvellement quotidien des nouveaux actifs et ce qu’il mange par jour (O2.56).
 
@@ -86,6 +97,8 @@
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
 - **Entrez dans l’atelier.** Un Forgé au repos sur sa couchette reçoit ses plaques une à une, une autre couchette en révise un, une troisième range ses pièces dans deux bacs, et les établis montrent l’article commandé avec sa vraie forme. Chaque place s’éteint quand son travail s’arrête (O1.59).
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 -->
+- Une commande d’équipement porte le nom du bâtiment qui la fabrique dans les travaux en cours, au lieu de « Atelier » partout. Le Codex renvoie au même endroit (O5.29).
+- **Entrez dans le marché.** Une grande balance pour chaque emplacement : ce que vous prenez arrive d’un côté, ce que vous donnez part de l’autre, au rythme de vos échanges du jour. Un comptoir libre, une limite atteinte ou un stock vide se voient d’un coup d’œil, et l’objet mis aux enchères attend sous sa cloche (O1.59).
 - **Entrez dans la clinique.** L’accueil et ses sièges, le cabinet du médecin, les trois rayons de médicaments aussi remplis que vos stocks, puis les lits. Plus la maladie est forte sur la planète, plus il y a de patients, et l’on voit d’un coup d’œil un rayon vide ou un lit fermé faute d’équipe (O1.59).
 
 - **Entrez dans l’usine de piles.** Le cristal est tranché, empilé avec le silicium, chargé banc après banc, puis les piles tournent sur leur carrousel avant de rejoindre le râtelier. Chaque niveau ajoute ses machines, et l’on voit d’un coup d’œil le cristal employé, ce qui manque et ce qui s’arrête (O1.59).

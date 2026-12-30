@@ -39,7 +39,7 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const { rate, present, needed } = service;
   const effective = service.effective ?? rate;
   // One reading per line: the game, then the wall clock.
-  const hours = (h: number) => (h > 0 ? durationPair(h * 3_600_000, scale, lang).replace(' · ', '\n') : legends.quayOpen);
+  const hours = (h: number) => durationPair(h * 3_600_000, scale, lang).replace(' · ', '\n');
   const standing = world?.buildings.filter((b) => b.key === building.key && b.status === 'active').length ?? 1;
   // Too little to print is nobody.
   const asleep = service.standby >= 0.05 ? service.standby : 0;
@@ -53,9 +53,10 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   const rows: [string, string][] =
     effect === 'range' ? [[legends.scopeRange, formatMetric(lang, telescopeRangePc(building.level, effective), 'pc', effective === rate ? 0 : 2)]]
     : effect === 'starts' ? [[legends.probeStarts, String(probeStartsPerDay(building.level, rate))]]
-    : effect === 'quay' ? HULL_SIZES.map((size) => [legends.quayWait(size.toUpperCase()), hours(quayWaitHours(size, rate))])
+    // A wait and a limit are what a short crew costs: a complete one has neither.
+    : effect === 'quay' ? (rate < 1 - 1e-9 ? HULL_SIZES : []).map((size) => [legends.quayWait(size.toUpperCase()), hours(quayWaitHours(size, rate))])
     : effect === 'retrieval' ? HULL_SIZES.map((size) => [legends.hullOut(size.toUpperCase()), hours(SHIP_RETRIEVE_HOURS[size] / effective)])
-    : building.key === 'market' ? [[legends.pairDay, limit ? formatMetric(lang, limit, 'T', 0) : legends.noCrewLimit]]
+    : building.key === 'market' ? (limit ? [[legends.pairDay, formatMetric(lang, limit, 'T', 0)]] : [])
     : effect === 'births' && living && world?.ageForecast ? births(world.ageForecast.movements)
     : effect === 'works' ? [[legends.workTime, '× ' + formatMetric(lang, 1 / effective, '', 2)]]
     : [];

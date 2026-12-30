@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM_APP.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
@@ -8,10 +9,12 @@ import type { HullSize } from '@atg/shared';
 import type { ShipView } from '../../api';
 import type { ColonyCraft } from '../colonyCraft';
 import { Atelier, disposeTree, paint as p } from './atelier';
+import { joined, measured } from './corners';
 import { BERTH_DECK, berthSpots } from './berths';
 import type { Field } from './planetRelief';
 import type { Standing } from './settlementPlot';
 import { clearOf, type Rect } from './quay';
+import { siteLamps } from './sky/siteLamps';
 import { buildVessel, hullSignature } from './vessels';
 
 type Point = { x: number; z: number };
@@ -95,6 +98,38 @@ export interface PortPlot extends Point {
   id: string;
   level: number;
 }
+type Circuit = { port: string; power: ReturnType<typeof siteLamps> };
+
+/** A busy map has stationary, low-detail hulls. Join their actual corners
+ * once per reading, with one lamp batch per port. Leave the detailed ships
+ * of the inspection yard and the separate ground aprons alone. */
+function dockBatches(root: T.Group, docked: { model: T.Group; port: string }[], lights: Circuit[]) {
+  const finishes = new Map<string, { first: T.Mesh; port: string; faces: Parameters<typeof joined>[0][number][] }>();
+  for (const { model, port } of docked) {
+    model.updateMatrixWorld(true);
+    model.traverse(o => {
+      if (!(o instanceof T.Mesh)) return;
+      const key = o.name === 'lamps' ? 'lamps/' + port : (o.userData.skin ?? 'bare');
+      let group = finishes.get(key);
+      if (!group) finishes.set(key, group = { first: o, port, faces: [] });
+      group.faces.push({ geometry: o.geometry, matrix: o.matrixWorld });
+    });
+  }
+  for (const { first, port, faces } of finishes.values()) {
+    // At this detail the hull and its fittings use the same uncoated
+    // metal. Covers keep their own surface. All retain vertex colour.
+    const finish = first.material;
+    const mesh = new T.Mesh(measured(joined(faces)), Array.isArray(finish) ? finish.map(m => m.clone()) : finish.clone());
+    mesh.name = first.name;
+    mesh.userData = { ...first.userData };
+    mesh.castShadow = first.castShadow;
+    mesh.receiveShadow = first.receiveShadow;
+    if (mesh.name === 'lamps') lights.push({ port, power: siteLamps(mesh, true) });
+    root.add(mesh);
+  }
+  for (const { model } of docked) disposeTree(model);
+}
+
 export function groundCraft(
   scene: T.Object3D,
   grid: Field,
@@ -105,12 +140,17 @@ export function groundCraft(
     signature = '',
     aprons: Apron[] = [],
     moored: (Point & { id: string; y: number })[] = [];
+  const lights: Circuit[] = [];
   function clear() {
+    lights.length = 0;
     if (root) disposeTree(root);
     root = undefined;
   }
   return {
     aprons: () => aprons,
+    light(night: number, load: (port: string) => number) {
+      for (const { port, power } of lights) power(night, load(port));
+    },
     /** Where each hull of the player stands: what is heard of it starts there. */
     moored: () => moored,
     /** Returns true when a place moved and the overlay has to follow. */
@@ -140,7 +180,7 @@ export function groundCraft(
       moored = [
         ...next.map(({ id, x, z }) => ({ id, x, z, y: APRON_DECK })),
         ...berthed.flatMap(({ plot, spot, guest }) =>
-          hulls.has(guest.id) ? [{ id: guest.id, x: plot.x + spot.x, z: plot.z + spot.z, y: BERTH_DECK }] : []),
+          !guest.visitor && hulls.has(guest.id) ? [{ id: guest.id, x: plot.x + spot.x, z: plot.z + spot.z, y: BERTH_DECK }] : []),
       ];
       clear();
       if (!next.length && !berthed.length) return true;
@@ -181,12 +221,18 @@ export function groundCraft(
           apron.yaw,
           apron.radius,
         );
+      const stationary: { model: T.Group; port: string }[] = [];
       for (const { plot, spot, guest } of berthed) {
-        const ship = hulls.get(guest.id);
+        const ship = guest.visitor ? undefined : hulls.get(guest.id);
         // A small hull keeps its own size on a larger berth.
         const own = berthSpots(3).find((s) => s.size === guest.size)!.radius;
+        const model = ship ? buildVessel(ship, fine) : shrouded(guest.size);
+        // A docked ship has no exhaust. The berth feeds its marker lights.
+        model.traverse(o => { if (o instanceof T.Sprite && o.name === 'radiance') o.visible = false; });
+        if (fine) lights.push({ port: plot.id, power: siteLamps(model, true) });
+        else stationary.push({ model, port: plot.id });
         stand(
-          ship ? buildVessel(ship, fine) : shrouded(guest.size),
+          model,
           plot.x + spot.x,
           BERTH_DECK,
           plot.z + spot.z,
@@ -194,6 +240,7 @@ export function groundCraft(
           own,
         );
       }
+      if (stationary.length) dockBatches(root,stationary,lights);
       root.traverse((part) => {
         part.raycast = () => {};
       });

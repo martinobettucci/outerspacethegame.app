@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -8,6 +10,8 @@ import { sectionScene, study } from '../../../studies/yard/sectionScenes';
 import { sections } from './frontCases';
 import { machine, placed, titleOf } from './productionCases';
 import { productionVolumes } from './productionCheck';
+import { flightBoxes } from './flightSweep';
+import { isFlight } from './architecture/flightService';
 import { factoryBoxes } from './factoryCheck';
 import { waterVolumes } from './waterCheck';
 import { machineSweeps } from './architecture/motionPlan';
@@ -28,8 +32,9 @@ it('opens each fitted section directly from the development catalogue', () => {
     expect(titleOf(building)).toBe(titleOf(b));
     links.add(path);
   }
-  expect(links.size).toBe(121);
+  expect(links.size).toBe(133);
   for (const invalid of [null, '', 'farm-1-food_2-food_3', 'farm-2-food_2-food_2', 'farm-3-food_4',
+    'probe_pad-3-ore', 'obs_station-4', 'spaceport-2-fuel', 'telescope-0',
     'wind_turbine-1-ore', 'waterworks-1-oxygen', 'mine-2-generic_mine', 'mine-1', 'mine-03-ore', 'solar_field-4',
     'smelter-1', 'smelter-2-cells_from_hot', 'refinery-3-steel_l', 'fuelcell_plant-2', 'crystal_extractor-1-ore', 'workshop-2-steel_l'])
     expect(sectionScene(invalid)).toBeUndefined();
@@ -56,15 +61,17 @@ it.each([1, 2, 3])('keeps the working sweep in the photographed views at level %
       if (machineSweeps(plot)) {
         const travel = b.key === 'waterworks'
           ? [...waterVolumes(plot)].flatMap(([part, boxes]) => part.mobile ? boxes : [])
+          : isFlight(b.key) ? flightBoxes(plot).filter(v => v.mobile).map(v => v.box)
           : isFactory(b.key) ? factoryBoxes(plot).filter(v => v.mobile).map(v => v.box)
           : productionVolumes(plot).filter(v => v.part.mobile).map(v => v.box);
         for (const { min, max } of travel)
           for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z])
             outline.push(new Vector3(x, y, z).applyMatrix4(plot.matrixWorld));
       }
-      const lens = new WorkLens(roof, machineTop(berth));
+      const lens = new WorkLens(roof, machineTop(berth), b.key);
       const base = actor.group.children[0]!;
       const boxes = b.key === 'waterworks' ? [...waterVolumes(base).values()].flat()
+        : isFlight(b.key) ? flightBoxes(base).map(v => v.box)
         : isFactory(b.key) ? factoryBoxes(base).map(v => v.box)
         : productionVolumes(machineSweeps(actor.group) ? actor.group : base).map(v => v.box);
       const points: Vector3[] = [];
@@ -92,7 +99,7 @@ it.each([1, 2, 3])('keeps the working sweep in the photographed views at level %
           if (shot === 'pair') outline.forEach(project);
           else expect(camera.position.x).toBeGreaterThan(rigX);
           points.forEach(project);
-          expect(edge, b.key + ' ' + titleOf(b) + ' ' + w + ' ' + shot).toBeLessThan(1);
+          expect.soft(edge, b.key + ' ' + titleOf(b) + ' ' + w + ' ' + shot).toBeLessThan(1);
         }
       }
     } finally { disposeTree(plot); actor.dispose(); }

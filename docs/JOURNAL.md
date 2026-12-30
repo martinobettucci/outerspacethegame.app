@@ -2,6 +2,8 @@
 <!-- @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14431,3 +14433,114 @@ the stored goods must fit in what stays.
 **Left.** `voyage` and `evacuation watch` also send settlers away from a prepared
 world, and neither history checks its meals and water. Both are reported, not
 changed: their stores are not measured.
+
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 -->
+
+## 2026-12-30 — Inside the market (O1.59)
+
+**What the source says.** A market has one, two or three slots. Each slot is free, holds a
+pair at a fixed rate, a pool of two goods (level two and up) or a sale. A pair always
+takes one good in and hands another one out, so there is no slot that only sells. A slot
+stops at its daily limit, at its limit for good, or when the store holds none of the good
+that it hands out. The reserve that an owner keeps (`keepFloorT`) belongs to the sales
+from orbit and not to a slot. The owner reads on the panel what each slot traded today.
+The panel gives a visiting hull as a size, and nothing about its crew.
+
+**Decisions.**
+
+- A counter is a pair of scales. Buying and selling read from the way each good moves,
+  without a word or an arrow. A shop front, a till or a price board was refused: it would
+  be a shop of today, and a price board would repeat the panel.
+- Goods leave through the floor at both ends of the scales. A trolley would cross the ways
+  of the customers, and a good that fades in would break the rule of §14.115.
+- A market without a trade today stays lit and staffed. It is a service that waits for
+  customers, not a line that stopped, so the common rule of rest does not apply.
+- A shutter that is down with empty pans is a free counter. A shutter that is down over
+  goods is a limit. An open counter with a bare pan in a red frame is an empty store. The
+  three differ without colour.
+- The reserve kept is not shown, because no slot has one.
+- The great bell of the auction floor holds the sealed auction that ends first. Every
+  other sale keeps its lot at its own counter, so no lot is seen twice.
+- A character for sale is a sealed contract. Nobody stands under glass.
+- Customers follow the hulls on the berths and beside them, two to four for each. Their
+  people are the mix of the world, because the owner has no reading of a foreign crew.
+- A counter for a sale leads to the auctions of the world, a pool to its own block.
+
+**Left aside.** A new route for the auctions of one building: the board of the world has
+them. A mark on the customers of a visiting hull: the owner would learn who visits.
+
+**Found on the way.** The market screen opened its auctions on the list of objects to
+sell, whoever asked. A lot under glass therefore led to the wrong panel. The view now
+names the open sales, and `openSales.test.tsx` holds both ways in.
+
+**Verified.** 33 checks of the volumes: ten game minutes of the three levels with eight
+sets of counters each, then nine states. The shutter of a counter went through the lamps
+of its hood, and it now comes down under them. The facts, the ways to each control, the
+marks, the picture, the sounds, the sky and the Codex have their own tests. The database
+test of the privacy and the six played visits are written and have not run yet.
+
+
+## 2026-12-30 — At the berths, on the pier and under the instruments (O1.91, O1.94)
+
+The four buildings have twelve open sections. The terminal serves the actual berths, including covered visitors. The captive probe checks only the stages the allowance and stock can pay for. The telescope opens on the drive and receiver. The OBS station has its own bearing table, measuring rail and relay. The same shift, damage, service, work and order govern the plot, the section and their sounds. An empty post goes dark while its basic service follows the existing rules. The names in both languages serve the model, the Parts list and the manual.
+
+The first checks caught repeated levels, a shared front and running posts without a crew. The clearances caught a shutter and a fork. The contact checks caught two missing guides. All twenty-four mounts reject a deliberate obstruction. The forty L3 plots take 270 colour and 130 shadow calls against 390 and 250 on the reference. With sixty ships they take 281 and 131. See DAT §14.208 and MOVEMENTS for the triangles and processor times. The four comparison boards show the actual posed meshes under offline lighting. The full client checks also caught a dome deck waiting for the roof and two wing spars arriving ahead of their panels. The ring now carries the dome from the frame stage and the wings arrive as assemblies. The service recording follows damage even when a listener has no shaft reading.
+
+The 14,314 client checks pass, including the 100 in the nine new files. The saved-world checks at both clock speeds, six played visits, listening and device measurements await separate runs.
+
+The register finds 17 of 32 buildings with Parts. O1.94 keeps three batches for the other 15, including artificial land which already has all three sections. O1.91 retains the remaining moving sets and the checks on devices.
+
+## 2026-12-30 — Medicine, study, care and trade (O1.91, O1.94)
+
+**What the five buildings do.** A laboratory uses water with lithium,
+sulfur or phosphor. Only the medicine rate tells how much reaches the
+tray. The research center lowers the local cost of studies. The clinic
+provides care even when the medicine store is empty. The market has one
+counter per slot. At the second level it opens pools and sealed bids and
+at the third its pool fee falls. The commerce district raises the daily
+allowances. These decisions follow the shared recipes, service crews,
+levels and exchange rules and the readings sent for each building.
+
+**Decisions.**
+
+- The front reveals the operation hidden by the walls. The dose carrier,
+  sample carousel, padded couch, hanging pans and register each have their
+  own outline. A stage adds equipment to the previous one. At the lab the
+  inlet and carrier identify the recipe even in the dark.
+- The service floor can stay positive with an empty roster, and another
+  team can supply a shared service. Check the post itself before using
+  the effective rate. The same shaft turns the plot and the open machine,
+  drives the lamps and locates the sounds. One live line gives the reason
+  for a stop. A reduced or held picture keeps its pose.
+- Care needs no scene of an injury. The visitor sees the instruments and
+  an empty bed. Only the crew at the controls provides a human scale.
+  A moving balance shows a comparison. Only the owner's price and pool
+  settings move the counter lights. The box keeps the bids out of sight.
+- A part has one name on its faces, in the list and in the book. The
+  chapter separates added stages and matches each medicine to its hopper
+  and pack. It reads the levels and rule values from the shared catalogue.
+
+**Checks and corrections.** The first count found all five keys missing
+in both languages. The key and the pick cover all 21 cases. A missed
+phone target led to a longer plate on the reading table. The first
+laboratory fittings looked alike on the plot. A shallow hatch, twin
+bins and a high sleeve now distinguish them. Swept checks found a hand
+against a post. The clearances include both faces of the balance pins,
+the lifted guard, every selector position and the guides of the train.
+Fifteen deliberate faults exercise the checks, including a declared
+stroke shorter than the movement. On forty plots the colour calls
+fall from 283 to 240 and the triangle count rises from 448,096 to
+459,128. The local update takes 0.448 ms at the 95th percentile, up
+from 0.038 ms. MOVEMENTS gives the method and the cost per inspection.
+
+The camera study checks the registered mechanisms by name. Both
+languages use the local format for the study and daily limit figures.
+The complete client suite passes 14,643 checks across 697 files,
+including 306 checks for these stations. All 110 configuration checks
+and seven catalogue checks pass. The four packages pass type checking
+and the workspace builds.
+
+The paired boards use the actual geometry outside the game. The two
+service speeds, the six visits from login, the review of the pictures
+and stereo recordings in play and timing on a phone remain open.

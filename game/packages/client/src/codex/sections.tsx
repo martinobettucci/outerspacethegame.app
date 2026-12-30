@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §10.190 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §14.209 | docs/MANUAL_PLAN.md §10.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
@@ -88,7 +91,7 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { panelWords } from '../i18n/panelBlocks';
 import { landCopy } from './landCopy';
-import { cradleCapacity } from '@atg/shared';
+import { AUCTION_MARKET_LEVEL, cradleCapacity } from '@atg/shared';
 import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
 import { meetingGuide } from '../i18n/meetingGuide';
 import { radarGuide } from '../i18n/radarGuide';
@@ -155,6 +158,9 @@ import { HELP_TOPICS, Passage, PassageLink } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { mineWords } from '../i18n/genericMine';
 import { generatorTools } from '../i18n/generatorTools';
+import { BUILDING_LEVELS } from '@atg/shared';
+import { flightFittings, flightTools } from '../i18n/flightTools';
+import { TradeStations } from './TradeStations';
 import { factoryTools } from '../i18n/factoryTools';
 import { serviceTools } from '../i18n/serviceTools';
 import { productionTools } from '../i18n/productionTools';
@@ -643,6 +649,19 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
         <h4>{(['smelter', 'refinery', 'crystal_extractor', 'fuelcell_plant', 'workshop'] as const).map(key => titleTerm(lang, key)).join(' · ')}</h4>
         {factoryTools[lang].guide.map(text => <p key={text}>{text}</p>)}
       </section>
+      <section data-part="flight">
+        <h4>{flightTools[lang].page}</h4>
+        <p>{flightTools[lang].guide}</p>
+        {(Object.keys(flightFittings) as (keyof typeof flightFittings)[]).map(key => (
+          <div key={key}>
+            <p><strong>{titleTerm(lang, key)}</strong> {flightTools[lang].lessons[key]}</p>
+            <ul>{BUILDING_LEVELS.map(level => (
+              <li key={level}>{levelMark(lang, level)} · {flightFittings[key][level - 1]!.map(id => flightTools[lang][id][0]).join(', ')}</li>
+            ))}</ul>
+          </div>
+        ))}
+      </section>
+      <TradeStations lang={lang} />
       <BurnRule lang={lang} />
       <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (
@@ -656,6 +675,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       {c.buildings.insideExtractor(CODEX_FACTS.extractorArms).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideWorkshop(CODEX_FACTS.workshopCouches, CODEX_FACTS.workshopBenchLevel, FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideClinic(FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideMarket(AUCTION_MARKET_LEVEL).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>
