@@ -89,6 +89,7 @@
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
 - **Entrez dans l’atelier.** Un Forgé au repos sur sa couchette reçoit ses plaques une à une, une autre couchette en révise un, une troisième range ses pièces dans deux bacs, et les établis montrent l’article commandé avec sa vraie forme. Chaque place s’éteint quand son travail s’arrête (O1.59).
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 -->
+- Une commande d’équipement porte le nom du bâtiment qui la fabrique dans les travaux en cours, au lieu de « Atelier » partout. Le Codex renvoie au même endroit (O5.29).
 - **Entrez dans le marché.** Une grande balance pour chaque emplacement : ce que vous prenez arrive d’un côté, ce que vous donnez part de l’autre, au rythme de vos échanges du jour. Un comptoir libre, une limite atteinte ou un stock vide se voient d’un coup d’œil, et l’objet mis aux enchères attend sous sa cloche (O1.59).
 - **Entrez dans la clinique.** L’accueil et ses sièges, le cabinet du médecin, les trois rayons de médicaments aussi remplis que vos stocks, puis les lits. Plus la maladie est forte sur la planète, plus il y a de patients, et l’on voit d’un coup d’œil un rayon vide ou un lit fermé faute d’équipe (O1.59).
 

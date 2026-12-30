@@ -9,12 +9,14 @@ import { hull } from '../testkit/fixtures';
 import { ProductionGrid } from '../combat/Production';
 import type { GroundLine, GroundWorld } from '@atg/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { newWork, ORDER_KINDS, type OrderKind } from '@atg/shared';
+import { GEAR, newWork, ORDER_KINDS, type OrderKind } from '@atg/shared';
 import type { PlanetDetail, WorkReading } from '../api';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { accountLabels } from '../i18n/accountLabels';
 import { crewWords } from '../i18n/construction';
 import { orderWords } from '../i18n/orderWorks';
+import { titleTerm } from '../i18n/catalogue';
+import { workTitle } from '../i18n/workTitle';
 import { OrderAccount, returnLines } from './OrderAccount';
 
 const owner = { id: 'home', name: 'Yard' };
@@ -43,6 +45,13 @@ describe.each(['fr', 'en'] as const)('controls for an accepted order in %s', lan
     expect(screen.orders()).toHaveLength(0);
   });
 
+  it('formats work title for world equipment vs ship items', () => {
+    const work = workOf('item');
+    expect(workTitle(work, lang)).toBe(titleTerm(lang, GEAR.cargo_netting!.fabricator) + ' · ' + titleTerm(lang, 'cargo_netting'));
+    work.subject!.store = 'ship';
+    expect(workTitle(work, lang).startsWith(orderWords[lang].name.item)).toBe(true);
+  });
+
   // O5.45: a burning is only stopped and returns nothing; `burn/burn.test.tsx` proves its account.
   it.each(ORDER_KINDS.filter(kind => kind !== 'burn'))('%s keeps focus and quotes the refund before giving up', async kind => {
     const work = workOf(kind);
@@ -50,7 +59,7 @@ describe.each(['fr', 'en'] as const)('controls for an accepted order in %s', lan
     screen = await mountScreen(() => <OrderAccount work={work} owner={owner} refresh={refresh} />,
       () => ({ body: { returned: { ore: 0.25 } } }), lang);
     const card = screen.all('.order-account')[0]!;
-    expect(card.textContent).toContain(orderWords[lang].name[kind]);
+    expect(card.textContent).toContain(kind === 'item' ? titleTerm(lang, GEAR.cargo_netting!.fabricator) : orderWords[lang].name[kind]);
     expect(card.textContent).toMatch(lang === 'fr' ? /Minerai/ : /Ore/);
     const toggle = screen.all('[data-testid=work-toggle]')[0]!;
     await screen.press(toggle);
