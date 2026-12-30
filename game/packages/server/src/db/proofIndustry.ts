@@ -165,8 +165,10 @@ export class MissingLine extends Error {
 
 /** Work backwards from the remaining delivered goods. Food consumes
  * water, so include its demand before scheduling hydrogen and oxygen.
- * Existing inputs count once, including at a continuous-flow boundary. */
-export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDays: number, aheadT = Infinity) {
+ * Existing inputs count once, including at a continuous-flow boundary.
+ * A story that leaves its lines alone for `minDays` plans them over that time,
+ * or they draw their inputs down (O6.95, DAT §14.198). */
+export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDays: number, aheadT = Infinity, minDays = .5) {
   const needs = { ...goals };
   const lines = world.buildings.filter((b) => b.status === 'active' && b.recipe);
   for (const recipe of ['food_1', 'food_3', 'water', 'steel_l', 'steel_h', 'cells_from_temperate'] as const) {
@@ -190,7 +192,7 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
   }
 
   const duty: ResourceBundle = {};
-  let days = .5;
+  let days = minDays;
   for (const [resource, wanted] of Object.entries(needs)) {
     const key = resource as ResourceId;
     const short = wanted - amount(world, key);
@@ -464,8 +466,8 @@ export class Settlement {
     if (done > nowMs) await this.pass(done - nowMs);
   }
 
-  async run(world: PlanetDetail, goals: ResourceBundle, maxDays: number) {
-    const { days, plan } = industryShifts(world, goals, maxDays, this.aheadT);
+  async run(world: PlanetDetail, goals: ResourceBundle, maxDays: number, minDays?: number) {
+    const { days, plan } = industryShifts(world, goals, maxDays, this.aheadT, minDays);
     for (const { site, workforce, runPct } of plan) {
       if (workforce === site.workforce && runPct === site.runPct) continue;
       await setBuildingSettings(this.pool, this.host.playerId, this.host.bodyId, site.id,

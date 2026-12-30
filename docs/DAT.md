@@ -5374,7 +5374,7 @@ press and the next reading; a reading that follows the press then decides.
 
 ## 14.198 — Prepared careers arrive (O6.95)
 
-<!-- @spec docs/BACKLOG.md#O6-95 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 -->
+<!-- @spec docs/BACKLOG.md#O6-95 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1, 4.2, 12 -->
 
 **What a prepared career is.** `db/prepareCareer.ts` builds a played world
 through the services of the game, inside a window of past days that ends at the
@@ -5428,6 +5428,40 @@ raises its hydrogen well at once (`harvestRysh(story, true)`): the fields and
 the waterworks would otherwise wait for them, far below the works. It stops the
 two depots of Rysh at their second level: the third takes about forty days of ore
 and steel, and the reserve of the visit, some 400 T, sits far below the second.
+
+**The stores of a founding world** (`db/careerStores.ts`). `gate founders`,
+`short-pier` and `supply` end with a party in port that the player sends away, so
+their home must hold what the departure review takes. The wait before the
+opening can last a hundred days and more, and the town eats through any reserve
+stored before it.
+
+- When the story is ready, the career reads whether the stores still hold at the
+  opening: the founding supplies of the party with the margin of the careers
+  (`CAREER_MARGIN`, 10 %), what the played journeys load at home
+  (`foundersCargo`), and the table of the residents until two weeks after the
+  opening (`HOME_RESERVE_WARNING_DAYS`).
+- If not, it opens a larder (`openLarder`): hydrogen, oxygen, carbon and silicon
+  mines, a waterworks and a farm, with the hydrogen well at its second level. A
+  gate home has twelve plots, so works that have served give theirs, in this
+  order: shipyard, crystal extractor, refinery, smelter, uranium and ore mines,
+  then depots beyond two when the stores fit without them. The ore of these
+  works is mined on top of the stored ore, which the played journeys spend. With
+  no plot to give, the career opens nothing and the final sum speaks.
+- During the wait the lines keep 80 t of cultured meals and 60 t of water
+  (`larderGoals`). The fields wait under 40 t of water, so they never empty the
+  drinking supply. Each shift is planned over the four days that pass before the
+  next one (`minDays` of `industryShifts`), or a line draws its input down. The
+  story is ready once its stores are full.
+- Before the last steps the lines slow to what the residents eat and drink,
+  planned over a hundred days (`tableGoals`), so the stores hold through these
+  steps and until the player comes.
+- The history ends with the review's own sum (`shortStores`). A short world
+  stops the preparation and names each good, its tonnes and the world. No store
+  is written by hand.
+
+Every preparation also prints what each owned world keeps
+(`{"stage":"stores",…}`): the world, real meals, water, oxygen, and whether one
+founding party could leave it with the margin.
 
 **The margin line.** At the end, the preparation prints one line per window:
 `{"stage":"margin","career":…,"windowDays":…,"readyDay":…,"fixedDays":…,"daysLeft":…,"margin":"… %"}`.
