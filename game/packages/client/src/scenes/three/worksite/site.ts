@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
@@ -12,6 +13,7 @@
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { ARTIFICIAL_LAND, GENERIC_MINE, landPlots, isGenerator, type BuildingKey, type PowerSiteSummary } from '@atg/shared';
+import { flightTools } from '../../../i18n/flightTools';
 import { factoryTools } from '../../../i18n/factoryTools';
 import { serviceTools } from '../../../i18n/serviceTools';
 import { productionTools } from '../../../i18n/productionTools';
@@ -22,6 +24,8 @@ import { colonyGrid } from '../planetRelief';
 import { quayPlots } from '../quay';
 import { cropPlan, cropsOf } from '../crops';
 import { mineWords } from '../../../i18n/genericMine';
+import type { ColonyCraft } from '../../colonyCraft';
+import type { FlightReading } from '../architecture/flightService';
 import { hasDrive, type BuildingDrives } from '../architecture/buildingDrive';
 import { plantRecipe, siteActivity } from '../siteActivity';
 import { shopStop, type ShopStop } from '../architecture/workshopJob';
@@ -37,8 +41,8 @@ export const mechanismLabels = {
   repairBay: [factoryTools.en.workshop, factoryTools.fr.workshop],
   glassOrchard: [productionTools.en.farm, productionTools.fr.farm],
   coolingIntake: ['Air intake', 'Prise d’air'],
-  groundHandler: ['Freight apron', 'Aire de manutention'],
-  sweepArray: ['Tracking array', 'Antenne de poursuite'],
+  groundHandler: [flightTools.en.terminal, flightTools.fr.terminal],
+  sweepArray: [flightTools.en.receiver, flightTools.fr.receiver],
   defenseTrack: ['Defence turret', 'Tourelle de défense'],
   supplySilo: [serviceTools.en.bulk, serviceTools.fr.bulk],
   homeStation: [serviceTools.en.homes, serviceTools.fr.homes],
@@ -52,7 +56,8 @@ export const mechanismLabels = {
   customsArch: ['Customs barrier', 'Portique douanier'],
   trainingRing: ['Flight trainer', 'Simulateur de vol'],
   civicLift: ['Passenger lift', 'Ascenseur'],
-  probeDispatch: ['Probe cradle', 'Berceau de sonde'],
+  probeDispatch: [flightTools.en.bench, flightTools.fr.bench],
+  aimTable: [flightTools.en.bearing, flightTools.fr.bearing],
   ionWell: [productionTools.en.well, productionTools.fr.well],
   microwaveField: ['Radio link', 'Liaison radio'],
   landStation: ['Jacks and ballast pumps', 'Vérins et pompes de ballast'],
@@ -61,7 +66,7 @@ export type Mechanism = keyof typeof mechanismLabels;
 export const mechanisms = {
   residential: 'homeStation',
   smelter: 'castHouse',
-  obs_station: 'microwaveField',
+  obs_station: 'aimTable',
   farm: 'glassOrchard',
   spaceport: 'groundHandler',
   clinic: 'medTransfer',
@@ -110,6 +115,8 @@ export interface SiteReading {
   building: PlanetBuilding;
   power?: PowerSiteSummary;
   load: number;
+  flight?: FlightReading;
+  craft?: ColonyCraft;
   works?: number;
   /** Why a workshop holds nothing. */
   idle?: ShopStop | null;
@@ -138,15 +145,17 @@ function plotOf(world: PlanetDetail, index: number | null) {
   return index < world.tiles ? grid.sites[index] : quayPlots(grid)[index - world.tiles];
 }
 
-export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: number, drives?: BuildingDrives): SiteReading {
+export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: number, drives?: BuildingDrives, craft?: ColonyCraft | null): SiteReading {
   const lock = world.hibernation;
-  const activity = siteActivity(b, world);
+  const activity = siteActivity(b, world, craft?.plan);
   const frozenAt = lock?.mode === 'sealed' ? (lock.sealedMs ?? lock.dueMs) : null;
   return {
     name: world.name,
     worldId: world.id,
     plot: plotOf(world, b.tileIndex),
     drives,
+    flight: activity.flight,
+    craft: b.key === 'spaceport' ? craft ?? undefined : undefined,
     climate: world.climate,
     orbital: !!world.civil?.artificial,
     building: b,

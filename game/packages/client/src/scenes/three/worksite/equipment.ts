@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -33,8 +34,8 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   repairBay: async () => (await import('../machinery/repairSection')).createRepairBay,
   glassOrchard: async () => (await import('../machinery/extractionStation')).createFarm,
   coolingIntake: async () => (await import('../machinery/coolingIntake')).createCoolingIntake,
-  groundHandler: async () => (await import('../machinery/groundHandler')).createGroundHandler,
-  sweepArray: async () => (await import('../machinery/sweepArray')).createSweepArray,
+  groundHandler: async () => (await import('../machinery/terminalSection')).createTerminal,
+  sweepArray: async () => (await import('../machinery/receiverSection')).createReceiver,
   defenseTrack: async () => (await import('../machinery/defenseTrack')).createDefenseTrack,
   waterStation: async () => (await import('../machinery/waterStation')).createWaterStation,
   supplySilo: async () => (await import('../machinery/vaultSection')).createDepot,
@@ -49,8 +50,9 @@ export const equipment: Record<Mechanism, () => Promise<Factory>> = {
   customsArch: async () => (await import('../machinery/customsArch')).createCustomsArch,
   trainingRing: async () => (await import('../machinery/trainingRing')).createTrainingRing,
   civicLift: async () => (await import('../machinery/civicLift')).createCivicLift,
-  probeDispatch: async () => (await import('../machinery/probeDispatch')).createProbeDispatch,
+  probeDispatch: async () => (await import('../machinery/probeSection')).createProbeBench,
   ionWell: async () => (await import('../machinery/extractionStation')).createWell,
   landStation: async () => (await import('../machinery/jackHouse')).createJackHouse,
+  aimTable: async () => (await import('../machinery/guidanceSection')).createGuidance,
   microwaveField: async () => (await import('../machinery/microwaveField')).createMicrowaveField,
 };

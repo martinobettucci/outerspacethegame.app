@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
@@ -11,6 +12,8 @@
 import { ARTIFICIAL_LAND, BUILDINGS, GENERIC_MINE, isGenerator, type MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
 import type { Point, Site } from './streetTypes';
+import type { BerthPlan } from '../berthPlan';
+import { flightService, isFlight, type FlightReading } from './architecture/flightService';
 import { isStore } from './architecture/stockReadings';
 import { workshopJob, type ShopWorld } from './architecture/workshopJob';
 import { driveDemand, hasDrive, unit } from './architecture/buildingDrive';
@@ -32,11 +35,12 @@ export function sitePicture(site: Pick<PlanetBuilding, 'key' | 'level' | 'recipe
 type Telemetry = Pick<
   PlanetDetail,
   'power' | 'population' | 'planetEfficiency' | 'popCap' | 'machining' | 'buildings'|'hibernation'|'shift'
-> & Partial<Pick<PlanetDetail, 'land'>> & ShopWorld;
+> & Partial<Pick<PlanetDetail, 'land' | 'probes' | 'stock'>> & ShopWorld;
 
 /** Authority comes from the current colony reading. Both a job and its
  * material line may be working, but an unpaid site never animates. */
-export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, 'load' | 'use'> {
+export function siteActivity(b: PlanetBuilding, planet: Telemetry, plan?: BerthPlan):
+    Pick<Site, 'load' | 'use'> & { flight?: FlightReading } {
   // A retool has a deadline but no construction crew, welding or traffic.
   if (b.status === 'retooling') return { use: 'industry', load: 0 };
   if(planet.hibernation?.mode==='sealed')return {load:0,use:b.status==='active'?'service':'works'};
@@ -52,6 +56,10 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
     // Works that wait for a good stand still, crane and people included.
     const moving = b.works ? b.works.state === 'running' : b.completesAt !== null;
     return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
+  }
+  if (isFlight(b.key)) {
+    const flight = flightService(b, planet, plan);
+    return { use: 'service', load: flight.load, flight };
   }
   // A paid job keeps its clock but cannot power an empty production line.
   if (b.limiting === 'no_team') return { use: 'industry', load: 0 };

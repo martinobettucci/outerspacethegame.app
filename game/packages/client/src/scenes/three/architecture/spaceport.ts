@@ -1,9 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§9, 14, 17 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 import { coat, paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { orderPanel } from './flightPanel';
+import { flightCycles as drive, FlightLine, rail } from './flightCycles';
+import { up } from './motionPlan';
 import { BERTH_DECK, berthSpots } from '../berths';
 
-export function build(level: number, a: Kit): void {
+export function build(level: number, a: Kit) {
+  const line = new FlightLine(a, level);
   const M = paint;
   const Q = Math.PI / 4;
   // Local frame: r = right, h = up, f = forward, yawed about Y and uniformly scaled by k.
@@ -53,15 +58,35 @@ export function build(level: number, a: Kit): void {
   };
   const T = frame(0, 0, 0, Q); // terminal axes: r along the hypotenuse, f toward the camera
 
-  const jet = (u: number, end: number): void => {
-    // enclosed passenger jetway
-    const len = end + 0.02,
-      mid = (end - 0.02) / 2;
-    T.box(M.pearl, u, 0.178, mid, 0.036, 0.032, len);
-    T.box(M.steel, u, 0.197, mid, 0.028, 0.006, len);
-    for (const d of [-1, 1]) T.lamp(M.amber, u + d * 0.0185, 0.181, mid, 0.003, 0.012, len - 0.04);
-    T.box(M.joint, u, 0.178, end, 0.044, 0.04, 0.016);
-    for (const f of [0.01, end - 0.03]) T.rod(M.steel, [u, 0.08, f], [u, 0.165, f], 0.008);
+  // Guides stand behind the hulls. A sleeve runs on the top face, never
+  // through the passenger tunnel. Height leaves the whole berth free.
+  const jet = (index: number, u: number, large: boolean): void => {
+    const sign = Math.sign(u), y = large ? .481 : .349;
+    const reach = large ? .146 : .103, width = large ? .076 : .054;
+    const tint = large ? M.terra : M.cobalt;
+    line.fixed('jetway-' + index, () => {
+      T.box(M.carbon, u, (.17+y)/2, -.089, width, y-.17, .087);
+      for (const side of [-1, 1]) {
+        const r = u + side * (width/2 + .002);
+        T.rod(M.brass, [r, .176, -.122], [r, y, -.043], .006);
+        T.rod(M.frost, [r, y-.085, -.05], [r, y-.022, .021], .005);
+      }
+      T.box(tint, u, y-.015, .001, width+.009, .03, reach+.124);
+      T.box(M.glass, u, y+.034, -.083, width+.016, .068, .059);
+      T.box(M.pearl, u, y+.074, -.083, width+.026, .012, .073);
+      T.lamp(M.ice, u, y+.031, -.052, width, .022, .004);
+      for (let j = 0; j < (large ? 3 : 2); j++)
+        T.lamp(M.amber, u+sign*(width/2 + .002), y-.043-j*.039, -.09, .004, .018, .053);
+    });
+    rail(line, 'bridge-' + index, T.p(0,0,.033), q => drive.gate(q,index), () => {
+      const centre = reach/2-.022;
+      T.box(M.pearl, u, y+.019, centre, width, .038, reach);
+      T.box(tint, u, y+.042, centre, width-.014, .008, reach);
+      T.box(M.carbon, u, y+.028, reach-.017, width+.01, .056, .019);
+      T.lamp(M.amber, u, y+.031, reach-.006, width-.012, .021, .004);
+      for (const side of [-1, 1])
+        T.box(M.glass, u+side*(width/2), y+.021, centre, .004, .016, reach-.025);
+    });
   };
   const skybridge = (d: number): void => {
     a.drum(M.slate, T.p(d * 0.25, 0.36, -0.27), 0.026, 0.18, 0.02);
@@ -105,6 +130,7 @@ export function build(level: number, a: Kit): void {
     if (Math.abs(j) < 3) T.box(M.glass, u, (y + 0.184) / 2, -0.045, 0.06, y - 0.184, 0.006);
   }
 
+  orderPanel(a, [-.24,.237,-.415]);
   // Control tower and radar superstructure
   const [tx, , tz] = T.p(0, 0, -0.36),
     K = frame(tx, 0, tz, Q);
@@ -124,19 +150,28 @@ export function build(level: number, a: Kit): void {
   a.drum(M.brass, [tx, 0.71, tz], 0.11, 0.006, 0.11, 24);
   a.drum(M.pearl, [tx, 0.722, tz], 0.108, 0.02, 0.085, 24);
   a.drum(M.carbon, [tx, 0.743, tz], 0.04, 0.026, 0.03);
-  K.rod(M.steel, [0, 0.75, 0], [0, 0.882, 0], 0.008, 0.004);
-  frame(tx, 0, tz, Q + 0.3).box(M.frost, 0, 0.815, 0.008, 0.14, 0.024, 0.012, -0.2);
-  a.lamp(M.red, [tx, 0.886, tz], [0.012, 0.012, 0.012]);
+  K.rod(M.steel, [0, .75, 0], [0, .843, 0], .008, .004);
   for (const d of [-1, 1])
-    K.rod(M.brass, [d * 0.03, 0.725, -0.05], [d * 0.036, 0.845, -0.055], 0.003, 0.001);
-  const dish = (u: number): void => {
-    a.drum(M.pearl, K.p(u, 0.775, 0.03), 0.008, 0.02, 0.035, 20, K.e(1));
-    K.rod(M.brass, [u, 0.73, 0.005], [u, 0.794, 0.06], 0.003);
+    K.rod(M.brass, [d * .03, .725, -.05], [d * .036, .827, -.055], .003, .001);
+  line.turn('watch', [tx,.843,tz], up, 0, 2*Math.PI, drive.watch, () => {
+    a.drum(M.brass, [tx,.854,tz], .023, .022, .023, 12);
+    K.box(M.cobalt, 0, .877, 0, .215, .029, .023);
+    for (let j = -4; j <= 4; j++) K.box(M.frost, j*.023, .88, .014, .018, .028, .009);
+    a.lamp(M.red, [tx,.9,tz], [.012,.018,.012]);
+  });
+  const dish = (u: number) => {
+    const pin = K.p(u,.77,.033);
+    K.rod(M.brass, [u,.73,.021], [u,.77,.033], .003);
+    line.turn('portDish-' + Math.sign(u), pin, up, -.12, .12,
+      q => .12 * Math.sin(drive.weather(q)), () => {
+        a.drum(M.pearl, K.p(u,.803,.05), .008,.02,.031,20,K.e(1));
+        K.rod(M.carbon, [u,.771,.033], [u,.803,.05], .003);
+      });
   };
-  dish(-0.055);
+  dish(-.064);
 
   // One marked pad per real berth. Every hull on them belongs to someone.
-  for (const { x, z, r: u, f, radius, size } of berthSpots(level)) {
+  for (const { x, z, r: u, index, radius, size } of berthSpots(level)) {
     const top = BERTH_DECK;
     a.drum(M.carbon, [x, top - 0.026, z], radius + 0.006, 0.03, radius + 0.004, 40);
     a.drum(M.ochre, [x, top - 0.008, z], radius, 0.006, radius, 40);
@@ -154,19 +189,25 @@ export function build(level: number, a: Kit): void {
         0.008,
       );
     // Medium and large berths have a jetway. Small ones share a taxi line.
-    if (size !== 's') jet(u, f - radius + 0.012);
+    if (size !== 's') jet(index, u, size === 'l');
+    else {
+      const d = Math.sign(u), post = .215*d, hub = T.p(post,.245,.35);
+      T.rod(M.steel, [post,.084,.35], [post,.245,.35], .009);
+      T.box(M.ochre, post,.227,.35,.024,.021,.024);
+      line.turn('smallArm-' + index, hub, up, -.143, .143, q => d*.143*(2*drive.gate(q,index)-1), () => {
+        T.rod(M.slate, [post,.253,.35], [.154*d,.253,.4], .008);
+        T.box(M.frost, post,.254,.35,.022,.018,.022);
+        T.rod(M.joint, [.154*d,.253,.4], [.154*d,.21,.4], .004);
+        T.lamp(M.ice, .154*d,.207,.4, .012,.008,.012);
+      });
+    }
   }
   T.box(M.ochre, 0, 0.0965, 0.21, 0.01, 0.004, 0.42);
   for (const d of [-1, 1]) T.box(M.ochre, d * 0.022, 0.0965, 0.42, 0.044, 0.004, 0.01);
 
-  // Fuelling arm beside the small berths
-  T.rod(M.steel, [0.222, 0.09, 0.36], [0.222, 0.235, 0.36], 0.007);
-  T.rod(M.slate, [0.222, 0.235, 0.36], [0.16, 0.235, 0.4], 0.006);
-  T.box(M.ochre, 0.222, 0.238, 0.36, 0.024, 0.018, 0.024);
-  T.rod(M.joint, [0.16, 0.235, 0.4], [0.155, 0.185, 0.405], 0.0035);
-  T.lamp(M.ice, 0.19, 0.243, 0.381, 0.01, 0.005, 0.01);
   skybridge(-1);
 
   if (level >= 2) skybridge(1);
-  if (level >= 3) dish(0.055);
+  if (level >= 3) dish(.064);
+  return line;
 }

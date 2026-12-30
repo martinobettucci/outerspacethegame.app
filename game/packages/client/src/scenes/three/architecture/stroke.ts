@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import type { Group } from 'three';
 import type { FoodId } from '@atg/shared';
@@ -33,7 +34,7 @@ export function reach(track: Track) {
 // seat, the vents every sixth and the cooling fan every fifth.
 export const processPose = (frame: DriveFrame) => ({
   seconds: frame.seconds, phase: frame.phase, pressure: frame.pressure, engaged: frame.engaged,
-  time: frame.seconds + 15.7 * frame.phase, job: frame.job,
+  time: frame.seconds + 15.7 * frame.phase, job: frame.job, flight: frame.flight,
 });
 export type ProcessPose = ReturnType<typeof processPose>;
 

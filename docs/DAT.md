@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.204 -->
 <!-- @spec docs/BACKLOG.md#O1-113 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.200 | docs/MANUAL_PLAN.md §10.178 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/SCHEMA.md §171 -->
@@ -5420,3 +5421,33 @@ the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
 that the facts stay with the owner. `proof/workshopRoom.play.ts` the visit on its
 own seeded worlds (`workshopRoom.sql`).
 See DESIGN_SYSTEM_APP §14.211 and MANUAL_PLAN §10.189.
+
+## 14.208 Flight equipment in both views (O1.91, O1.94)
+
+Use the site clocks and listener of §§14.165 and 14.170, the service readings of §14.172 and the two mounts of §14.175. The four processes have their own sections and their own fitted parts. Use the same named bearings for picking, sound, swept solids and mounted shapes. A new level replaces the geometry, a poll changes only the readings. The elapsed time used for movements is independent of the speed of the game clock.
+
+The owner reading gives the assigned and present team, the shift, the service rate, condition and works. A pooled service never supplies a worker to an empty post. A craft order cannot turn the service on by itself. Reject sealed, empty, unpowered, unfinished, occupied, abandoned, repairing and destroyed sites. Keep the server’s minimum service separate from the motion. One cause supplies the spoken stop. Read the actual world and building once per accepted change, with no request for a machine.
+
+Use the berth plan that places the ships on the colony. A larger berth can serve a smaller hull. Keep a covered visitor anonymous. Reservations, overflow and ground craft never move a berth mechanism. The pad reads the served quota and the ready ore and silicon against `probeBuildCost`, including the discount. A planet supplies birth fuel up to the amount available. It has no minimum fuel gate for this order. A pad test is a readiness check. The telescope follows sight and the OBS station follows combat support. The client never tests for a hidden hull or a target.
+
+Require the shape checks of §§14.175 and 14.184, including the shared-machine and identical-level controls. Compare all four with their plots and one another. Cross-check the register against the Parts button rendered for each catalogue entry at every level. Count the colour and shadow geometry and warm update costs of forty plots, one open machine and its yard. Check the same saved services at both clock speeds and visit them from login in both languages on the three screen sizes.
+
+The console reads only the first running item whose host matches this site. Its strip follows `stepsDone / stepsTotal` on each accepted reading. A production line allocated elsewhere, a waiting ticket and the completion time of an old order are no evidence of work at this post. Keep that strip and the lamps of the individual tools in their original colour buffer. Hold the geometry independently.
+
+For a busy map join the stationary docked hulls by finish when the ship detail drops. Positions, sizes, covers, attached equipment and the overlay coordinates come from the same plan. Each port keeps one independent circuit of marker lights. The ground apron stays separate. Check the phone ceiling again with sixty occupied berths, including the actual hull meshes.
+
+**Cost on the colony.** `flightCost.test.ts` compares the same forty plots at `5e3975ae` and with their working equipment. Ten of each service include ten marine foundations. For this stress test even the single-site instruments repeat. The mixed reading cycles through the levels of each family. The reference pays for the fixed buildings and their previous moving pieces. The fitted cases also pay for the new drives, condition, lamps and moving surfaces. Measure the warm processor update over 360 steps after 80 warm steps at 35 steps per second. Count one colour pass and one sun shadow with every building in frame.
+
+| Forty plots | Colour calls | Shadow calls | Colour triangles | Shadow triangles | Median ms | p95 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Mixed levels, reference | 390 | 250 | 359,336 | 337,948 | 0.010 | 0.025 |
+| Mixed levels, fitted | 270 | 130 | 376,884 | 335,540 | 1.633 | 2.034 |
+| L3, reference | 390 | 250 | 417,680 | 392,080 | 0.013 | 0.018 |
+| L3, fitted | 270 | 130 | 458,920 | 407,960 | 1.363 | 1.920 |
+| L3, all berths engaged, buildings only | 270 | 130 | 458,920 | 407,960 | 1.834 | 2.159 |
+| L3, all berths engaged, including sixty hulls | 281 | 131 | 558,840 | 476,800 | 1.857 | 2.224 |
+| Phone ceiling in this check | 287 | 167 | 756,740 | 724,408 | — | — |
+
+The forty working buildings change 50 matrices against a limit of 61. The full load requests up to 2,852,880 bytes in 260 ranges per step. Held and stopped bearings write nothing after settling. The [front readings](MOVEMENTS.md#assembly-and-cost-tune) include an independent test of the six detailed ships behind the terminal. The phone limits cover assembled meshes and update requests. Device frame times, memory, actual uploads and extra rendering passes need a device check.
+
+**Checks.** `flightDrive` and `flightMotion` read the running, idle and failed states in both views. `flightSweep` bounds a continuous turn or slide in its parent frame, including a slide on a turning head. It tries deliberate obstructions and verifies the berth space against the standard hulls and covers. `flightShapes` compares mounted geometry. `flightPick`, `FlightTools` and `FlightRegister` connect the triangles, the fitted names and the catalogue. `flightVoices` checks the sources of [AUDIO_PLAN §17](AUDIO_PLAN.md#17-port-pad-and-instruments-o191-o194) with the current bearing. `machineSections.integration.ts` reads the saved crew, the starter hauler, a real clamp order, a telescope upgrade and successive probe purchases at both clock speeds. `proof/flightMoves.play.ts` takes the same route through the controls in both languages on three screens.

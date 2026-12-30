@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
+/** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -6,7 +8,9 @@
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 import { expect, it } from 'vitest';
 import { GENERIC_MINE, isGenerator, powerSummary, worldSky } from '@atg/shared';
-import type { PlanetDetail } from '../../api';
+import { colonyCraft } from '../colonyCraft';
+import { isFlight } from './architecture/flightService';
+import type { PlanetDetail, ShipView } from '../../api';
 import { sections, sectionKeys } from './frontCases';
 import { mechanismFor } from './worksite/site';
 import { sectionReading } from './sectionReading';
@@ -31,6 +35,10 @@ it.each([1, 3600])('reads both real lamp circuits, service and brake at ×%i', a
         b.workforceU = 0;
         b.limiting = 'no_team';
       }
+      if (isFlight(b.key) && !active) {
+        b.runPct = 100;
+        b.workforce = 0;
+      }
       const power = isGenerator(b.key) ? powerSummary({
         placementStop: null,
         day: [{ sunMinutes: 144, weather: 'cloudy', windSpeed: sky.wind.speed, fromMinute: 0, toMinute: 1440 }],
@@ -42,7 +50,25 @@ it.each([1, 3600])('reads both real lamp circuits, service and brake at ×%i', a
         // Only an order gives a workshop something to do.
         machining: b.key === 'workshop' ? [{ status: 'running', hostId: b.id, kind: 'ship' }] : [],
       } as PlanetDetail;
-      const reading = await sectionReading(world, b, scale, sky);
+      if (isFlight(b.key)) Object.assign(world, {
+        probes: { built: 0, capacity: 15, maxLevel: 3, materialDiscount: 0 },
+        stock: { ore: { amount: 120 }, silicon: { amount: 130 } },
+      });
+      const craft = b.key === 'spaceport' ? colonyCraft(world, [{
+        id: 'freighter', name: 'S', status: 'docked', hullCategory: 'cargo', hullSize: 's', dockedBodyId: world.id,
+      } as ShipView]) : undefined;
+      const reading = await sectionReading(world, b, scale, sky, craft);
+      if (isFlight(b.key)) {
+        if (!active) {
+          expect(reading.flight?.stop).toBe('crew');
+          expect(reading.sounds).toEqual([]);
+        } else if (b.key === 'probe_pad') expect(reading.flight?.grade).toBe(b.level);
+        if (craft) {
+          expect(reading.flight?.occupied).toBe(1);
+          expect(reading.shafts!.berths.map(n => n > 0)).toEqual([active, false, false, false, false, false]);
+          expect(reading.sounds!.filter(s => s.startsWith(b.id + '.berth-'))).toEqual(active ? [b.id + '.berth-0'] : []);
+        }
+      }
       expect(reading, mechanism).toMatchObject({
         mechanism, equipped: true, match: { copy: false }, faults: [], working: active, held: true,
         mapLights: active, machineLights: active, inspection: reading.load, shaft: reading.load,

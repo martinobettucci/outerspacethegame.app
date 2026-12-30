@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/DAT.md §14.192 -->
@@ -1737,3 +1738,7 @@ way, what a dark place means and which object opens which control.
 The number of couches, the level that opens the benches and the days that a full
 stock holds are read from `@atg/shared`. The passage lists no article and no level that the reader has not
 met, and gives no share of what comes back: the panel says it.
+
+## 10.197 — Inspect the port, pad and instruments (O1.91, O1.94)
+
+In the inspection chapter use the names from the Parts list. Tell the player how to recognise an occupied berth, follow the checks of a probe, find the focus and read the aiming table. Describe the added stages conditionally, without disclosing unseen contacts or promising a delivery. Explain what the stopped tools, the duty line and a held picture mean. Keep the service that remains without a team distinct from the moving tools.

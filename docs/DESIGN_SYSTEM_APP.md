@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.172 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 -->
@@ -4767,3 +4768,9 @@ shows at the edge of an opening or under the floor.
 Check the three jobs at each level, a bench with a long article, and every stop
 on 1440, 1152 and a phone held sideways, in both languages, against the tables
 above.
+
+### 14.219 From the berth to the watch (O1.91, O1.94)
+
+In the inspection of a spaceport, probe pad, telescope or OBS station keep the placed building behind the exposed mechanism. Follow the three successive fittings of [ANIMATION §28](ANIMATION.md#28-the-port-probe-pad-telescope-and-obs-station-o191-o194). Each new stage has its own outline in a still picture. The port shows real berth use, the pad checks the probes it can prepare, the telescope reads the sky and the OBS station supplies aiming corrections. A watch never announces an encounter.
+
+In Machinery, touch the visible surface or use Parts with the keyboard. Give the same name and one short sentence about the part in either case. Offer only the fitted parts. Keep the selection through a change in load. Show one reason for a stop in the duty line and announce its change once. Leave each fact in one place (§14.190). A shortage of people slows a staffed service. When the last worker leaves, its tools lock and go dark. A held picture keeps live lamps and sound.

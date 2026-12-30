@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14107,3 +14108,13 @@ their berth.
   that open the same crew number would say it twice.
 - An idle bench is dark while the bay works, so each place has its own clock and
   its own lamp.
+
+## 2026-12-30 — At the berths, on the pier and under the instruments (O1.91, O1.94)
+
+The four buildings have twelve open sections. The terminal serves the actual berths, including covered visitors. The captive probe checks only the stages the allowance and stock can pay for. The telescope opens on the drive and receiver. The OBS station has its own bearing table, measuring rail and relay. The same shift, damage, service, work and order govern the plot, the section and their sounds. An empty post goes dark while its basic service follows the existing rules. The names in both languages serve the model, the Parts list and the manual.
+
+The first checks caught repeated levels, a shared front and running posts without a crew. The clearances caught a shutter and a fork. The contact checks caught two missing guides. All twenty-four mounts reject a deliberate obstruction. The forty L3 plots take 270 colour and 130 shadow calls against 390 and 250 on the reference. With sixty ships they take 281 and 131. See DAT §14.208 and MOVEMENTS for the triangles and processor times. The four comparison boards show the actual posed meshes under offline lighting. The full client checks also caught a dome deck waiting for the roof and two wing spars arriving ahead of their panels. The ring now carries the dome from the frame stage and the wings arrive as assemblies. The service recording follows damage even when a listener has no shaft reading.
+
+The 14,314 client checks pass, including the 100 in the nine new files. The saved-world checks at both clock speeds, six played visits, listening and device measurements await separate runs.
+
+The register finds 17 of 32 buildings with Parts. O1.94 keeps three batches for the other 15, including artificial land which already has all three sections. O1.91 retains the remaining moving sets and the checks on devices.

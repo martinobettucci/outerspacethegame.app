@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
@@ -418,3 +419,20 @@ The smelter, refinery, crystal extractor, fuel cell plant and workshop use the s
 **Contacts.** Every tool rests before it changes direction or hands over a load. Light and sparks appear only while the tool is seated. A gate opens before its product passes and closes after it. No solid enters another during the whole cycle. Two parts of one crystal may touch until the cut parts them. The check reads the posed triangles of both views, bounds the travel between two readings, and refuses faults put there on purpose.
 
 **Sound.** The operator, gauges and indicator lights share their machine’s sound. The flame, the stream, the cutting and welding sparks and the flash of the coil mark the audible part of each stroke. See AUDIO_PLAN §16 and DAT §14.188.
+
+## 28. The port, probe pad, telescope and OBS station (O1.91, O1.94)
+
+Use the site bearing of §21 for the equipment on both pads. Keep the operator at the controls and a clear aisle to the edge. A standing operator measures 1.74 m at fifteen metres per unit in the section. Small goods and instruments have their own seats. The open views follow [sheets 11, 19, 20 and 21](MOVEMENTS.md#11--spaceport).
+
+| Site | Outside | First open stage | Next addition | Last addition |
+|---|---|---|---|---|
+| Spaceport | Turn the radar on watch. Serve only the occupied berths. | A cut through the terminal shows the watch and a pair of small berth mechanisms. | A higher pair serves medium berths. | A high pair serves large berths. |
+| Probe pad | Test the wings and the service gear on the pier. The fixture stays captive. | The cradle holds the body while the wing joints are tested. | Test the probe telescope on its optical bench. | Check the anchoring and fuel transfer coupling. |
+| Telescope | The main reflector follows the sky. Each fitted side dish turns at its own post. | The open receiver exposes the drive and the focus of the instrument. | A filter wheel separates the weather readings. | A travelling reader examines the detail of a scan. |
+| OBS station | Sweep the dome and sight together above the ring. | The aiming table relates the direction of the sight to the bearing sent to friendly fighters. | A guide measures a longer baseline. | An upper relay carries the correction farther. |
+
+A working port with empty berths keeps watch. Its berth mechanisms wait. Never cycle a passenger, a package or a launch for which there is no event. The probe pad checks what the available stock and rolling allowance permit. Each higher test can stop independently while a less expensive probe is still possible. Neither instrument reveals a contact. No extra ship, flight, shot, price or benefit follows a movement.
+
+Reduce and Still hold the pose while the lamps and ear read the service. Losing the shift locks the drive, cuts its working lights and silences its tools. Fire, repair and construction still have their own clocks. A partial loss of integrity affects the display once. Preserve the service rules. Prove the whole travel of the mounted solids, including the clearances between independent tools. Give a deliberate obstruction the same check.
+
+The row of small lamps at a working console reports the first running accessory order at this host. It follows the fraction received from the world, also on the outside panel. An idle line, a waiting order or a different host leaves it dark. This indicator cannot power a service, turn an empty berth or start a probe test. The marks on a moving head distinguish an engaged tool from one that waits for a hull or a more expensive test.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §17 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -18,6 +19,7 @@ import type { Projected } from '../scenes/three/surfaceRuntime';
 import type { Burn } from '../scenes/three/burn';
 import { detailAt } from './aimMix';
 import type { Contact } from './machineContacts';
+import { isFlight } from '../scenes/three/architecture/flightService';
 import { machineParts, type PartCamera } from './machineParts';
 import type { Emission } from './listeningDesk';
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 | docs/DESIGN_SYSTEM_APP.md §14.143 */
@@ -82,10 +84,14 @@ export function siteVoices(
   // No activity, no sound (AUDIO_PLAN §14.2). The separator has a lower
   // motor and a lighter, quicker feed at the same spot. Equal total power.
   const power = open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0;
-  if (hasDrive(b.key)) {
+  // A listener without a shaft supplies the service level before damage.
+  // On both mounted machines the drive already accounts for the damage.
+  const flight = isFlight(b.key);
+  if (hasDrive(b.key) && (!flight || motor !== undefined)) {
     // Fire and maintenance do not power the line. The motor already
     // includes the damage term and its last fraction of a turn on a stop.
-    const a = typeof motor === 'number' ? motor : motor?.activity ?? (open ? duty : 0);
+    const cut = flight && (!open || !(duty > 0));
+    const a = cut ? 0 : typeof motor === 'number' ? motor : motor?.activity ?? (open ? duty : 0);
     if (b.key === 'farm' && b.lines?.length) {
       for (const { recipe } of b.lines) {
         const part = typeof motor === 'object' ? motor.lines?.[recipe] : undefined;
@@ -147,7 +153,7 @@ export function localIndustry(
   for (const { b, index, pin, location } of plots) {
     const common = { ...location, selected: selectedId === b.id };
     const activity = siteActivity(b, world);
-    const shaft = motor?.(b.id);
+    const shaft = motor?.(b.id) ?? activity.flight?.load;
     const detail = camera && hasDrive(b.key) ? detailAt(common.x, common.y, camera.zoom) : 0;
     follow ||= detail > 0 && typeof shaft === 'object' && shaft.activity > 0 && !shaft.still;
     const view = siteVoices(
