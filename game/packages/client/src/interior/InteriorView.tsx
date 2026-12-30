@@ -16,7 +16,7 @@ import {
   Armchair, Baby, BedDouble, ChevronsUp, Gauge, Scale, Cylinder, Waypoints, UsersRound, Warehouse, type LucideIcon,
   Wrench,
   Flame, Pickaxe, UtensilsCrossed,
-  Gem,
+  Gem, Recycle,
 } from 'lucide-react';
 import type { FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -50,13 +50,15 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   column: Waypoints, bench: Wrench,
   banks: Waypoints,
   furnace: Waypoints, burner: Flame,
-  spires: Gem, beams: Gauge };
+  spires: Gem, beams: Gauge,
+  forged: BedDouble, recycle: Recycle };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
     : o.kind === 'line' ? deskIcons.line
     : o.kind === 'free' ? deskIcons.add
-    : o.kind === 'bench' ? deskIcons.bench
+    : o.kind === 'bench' || o.kind === 'workbench' ? deskIcons.bench
+    : o.kind === 'couch' ? (o.job === 'apart' ? deskIcons.recycle : deskIcons.forged)
     : o.kind === 'place' ? placeIcons[o.place]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
     : o.kind === 'bulk' ? Cylinder
@@ -178,7 +180,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const inPlate = plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential'
     || plan.key === 'mine' || plan.key === 'farm'
     || plan.key === 'refinery' || plan.key === 'smelter'
-    || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant';
+    || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant'
+    || plan.key === 'workshop';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;
@@ -207,7 +210,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         {t.overflow(note.hulls.length + note.visitors)}{' '}
         {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
         {note.visitors > 0 && t.visitors(note.visitors)}
-      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
+      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
     </p>)}
   </div>;
   const Fold = room.folded ? PanelRightOpen : PanelRightClose;

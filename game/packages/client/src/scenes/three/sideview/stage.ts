@@ -113,16 +113,19 @@ export const contentSignature = (plan: RoomPlan) =>
   JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes,
     plan.mine, plan.crystal,
     // A farm that has its crew keeps its hall, whatever stops it. Its lines say which of them is being changed.
-    plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells], (key, value) =>
+    plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
     || ((plan.mine || plan.crystal) && ['amount', 'share', 'left', 'pace'].includes(key))
     || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    // A workshop: a job that waits keeps its body on the couch, and an article its bench.
+    : plan.workshop && ['amount', 'share', 'pace', 'short', 'missing', 'going', 'more'].includes(key) ? undefined
     // Lamps are lit at dusk, once.
     : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.
     : (plan.water || plan.refinery || plan.cells) && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
+    : plan.workshop && key === 'state' && ['missing', 'room', 'suspended', 'queued', 'idle'].includes(value as string) ? 'running'
     : plan.smelter && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
     : (plan.mine || plan.crystal) && key === 'state' && ['paused', 'dry', 'full'].includes(value as string) ? 'running'
     // So does a farm, and each of its lines. Another food or a refit needs another machine.

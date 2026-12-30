@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
@@ -278,6 +279,9 @@ export const CODEX_FACTS = {
   castingLines: BUILDINGS.smelter.batchesPerDayByLevel!.length,
   /** One arm for each level (O1.59). */
   extractorArms: BUILDINGS.crystal_extractor.batchesPerDayByLevel!.length,
+  /** One couch for each level, and the first level whose workshop makes an article (O1.59). */
+  workshopCouches: WORKSHOP_CHASSIS_PER_DAY.length,
+  workshopBenchLevel: Math.min(...Object.values(GEAR).filter(i => i.fabricator === 'workshop').map(i => i.fabricatorMinLevel ?? 1)),
   workedSeam: BUILDINGS.mine.batchesPerDayByLevel![GENERIC_MINE.level - 1]!,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,

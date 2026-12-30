@@ -14072,3 +14072,38 @@ shows progress.
 renewal from its first class, with « new adults » who are not new. The renewal
 also asks that no more than a tenth of the specialists wanted be missing. The
 state still keeps no memory of the shares having been reached.
+
+## 2026-12-30 — Inside the workshop (O1.59)
+
+**Read in the source.** `chassis.ts` gives the day of a workshop: taking apart
+first, then overhauls, then new chassis. `items.ts` gives twenty articles to the
+workshop: thirteen from level 2, seven reinforced ones at level 3, none at level
+1. Each has its own model in the store, about 1.8 m by 1.3 m, at one unit for a
+metre. A building plan has `fabricator: 'spaceport'`: the server refuses the
+workshop, and only the spaceport panel has a plan press. Repairs of hulls run at
+their berth.
+
+**Decisions.**
+
+- No plan press in the hall. It would show work that this building never does.
+  The table of the screens in DESIGN_SYSTEM_APP named the workshop: corrected.
+- The article on a bench is the model of the store, not a family shape: all twenty
+  exist, so nothing has to stand for another.
+- A person is never opened up. The body stays whole on its pad and only shell
+  plates move. A split body or hanging limbs would read as violence, and would lie
+  about the rule: a chassis is overhauled, its Forged goes on.
+- Eight pieces, six of steel and two of silicon, because the cost is three parts
+  of steel for one of silicon. The overhaul moves three pieces, two and one, for
+  the same reason: its cost is two parts for one.
+- The hood hides the change of body. A body that appears or goes in plain sight
+  would be a jump, and one carried by a crane would be a load.
+- One couch for each level, though the rule makes 4, 10 or 20 bodies a day: a
+  level adds machines, and three jobs of one day fit at level 3.
+- With fewer couches than jobs, the largest jobs under way are shown. In the order
+  of the day alone, the couch of level one would show an overhaul on every world
+  that has Forged, since a hundredth of them wears out each day, and never the
+  order that fills the rest of the day.
+- The control desk is not selectable. A workshop has no rate, and two objects
+  that open the same crew number would say it twice.
+- An idle bench is dark while the bay works, so each place has its own clock and
+  its own lamp.
