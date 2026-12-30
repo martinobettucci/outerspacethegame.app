@@ -587,6 +587,12 @@ any goods at the fair value, dearer than keeping people alive; built after the
 water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
 for it.
 
+### 13 h 21 — The last two jobs, then stop
+
+Verbatim: « last two finished jobs to be integrated and we should be over, right? »
+
+Confirmed: `civic-parts` and `supply-alarm` were the last two. Both published at 13 h 21.
+
 ### 12 h 47 — Integrate finished work while the last one runs
 
 « why dont you start integrating the finished jobs while waiting the last running
