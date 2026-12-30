@@ -28,9 +28,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, DeepSeek, gratuit (Gemini épuisé jusqu’à 9 h) | `.tmp/claude/gm-civic-facts-u/MISSION.md` | `gm-civic-facts` (O1.59, relevé des faits du district diplomatique et du casino avant leurs intérieurs) ; lecture seule | en attente : DeepSeek refusé à 21 h 30, Gemini rouvre à 9 h le 30 décembre |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/workshop-room-u/MISSION.md` | `workshop-room` (O1.59, douzième salle : l’atelier, ses Forgés et ses établis) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | livrée à 1 h 28, en intégration dans repo2 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait | `.tmp/claude/clinic-room-u/MISSION.md` | `clinic-room` (O1.59, quatorzième salle : la clinique) ; 3D et composition, donc Opus ; base : la branche avec fonderie et extracteur | en attente du renouvellement de 22 h 20 |
-| `scripts/opencode-sandbox`, Gemini, gratuit | `.tmp/claude/ds-gate-facts-u/MISSION.md` | `ds-gate-facts` (O1.59, lecture : siège de faction et chantier de portes) ; refusée par DeepSeek à 0 h 18 | prête, après `gm-civic-facts`, Gemini rouvre à 9 h |
+| `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/ds-gate-facts-u/MISSION.md` | `ds-gate-facts` (O1.59, lecture : siège de faction et chantier de portes) ; 60 min prévues, 0 $, sans essai | lancée le 30/12 à 02 h |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait | `.tmp/claude/hail-wait-u/MISSION.md` | `hail-wait` (O1.119, un appel en attente remplace son bouton ; O1.120, un petit monde dit qu’il n’a pas besoin de gouverneur) ; quatre écrans et le serveur : gratuits fermés ou faibles en code | en cours, départ le 30/12 à 0 h 55, 90 min prévues |
-| `scripts/opencode-sandbox`, Qwen 3.6, gratuit | `.tmp/claude/qw-sun-facts-u/MISSION.md` | `qw-sun-facts` (O1.59, lecture : champ solaire, éolienne, sol artificiel) ; 30 min prévues, 0 $, sans essai | lancée le 30/12 à 00 h 54 |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; refusée par DeepSeek à 0 h 57 (limite) | `.tmp/claude/farm-preview-u/MISSION.md` | `farm-preview` (O5.47, la prévision d’une ferme à court de soufre) ; défaut signalé par le responsable ; base 28e71d05 ; 45 min prévues, 0 $ | en cours depuis le 30/12 01 h 20, 45 min prévues |
 | `scripts/mission`, `claude -p`, Sonnet 5.6, forfait ; DeepSeek à sa limite, Gemini au quota | `.tmp/claude/good-sources-u/MISSION.md` | `good-sources` (O1.121, où trouver une ressource, depuis la fenêtre du stock) ; demande du responsable ; 70 min prévues, 0 $ | prête, part après `farm-preview` et avant `clinic-room` |
 
@@ -362,6 +361,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 30/12 | `fuelcell-room` (O1.59, dixième salle) | Opus 5.6 | forfait Claude | 85 min, dont un arrêt mémoire | 0 $ | acceptée : un compte faux dans le parcours corrigé, le second monde s’arrête au niveau 1 |
 | 30/12 | `qw-terra-facts` (O1.59) | Qwen 3.6 | OpenCode, gratuit | 22 min | 0 $ | acceptée, deux corrections (segments des pinces, heures de jeu) |
 | 30/12 | `training-words` (O2.56) | Sonnet 5.6 | forfait Claude | 75 min | 0 $ | retouchée : première classe jamais dite renouvellement, attente dite une seule fois |
+| 30/12 | `qw-sun-facts` (O1.59) | Qwen 3.6 | OpenCode, gratuit | 75 min | 0 $ | acceptée ; 18 références contrôlées, toutes exactes |
 
 ## Preuves du coordinateur
 
