@@ -527,3 +527,26 @@ and lacks only the key. No mission covered them: the work waited in O1.94.
 
 Decided: the 19 leave in four batches, in the order written in O1.94. The
 first holds the spaceport and the probe pad, which stand on the owner's world.
+
+### 09 h 54 — A dead planet in the morning
+
+Verbatim: « I woke up to a dead planet, all people are dead in my game. what
+happened? »
+
+Found in the live world, read only (real time, Paris; ×60, so one game day is
+24 minutes). A dump of 09 h 54 is kept.
+
+- From 18 h to 06 h 40 the census of all worlds went from 1,379 to 2,667
+  people, almost all of the rise on Kala. The waterworks followed the demand.
+- Making water takes hydrogen and oxygen. No mine on
+  Kala was set to oxygen. Its store reached zero at about 05 h 17 and the waterworks stopped.
+- The 7 T of water left were gone at about 06 h 41. The three-day thirst clock
+  took the living at 07 h 02, 07 h 26 and 07 h 50, and the last by 07 h 58.
+- Only the 54 Forged remain. The death rules O2.57 and O2.58 went live at
+  08 h 16, after the last death: they did not cause this.
+- The coordinator had said at 01 h 37 that oxygen would last about 20 game
+  days. It lasted about 9: the estimate ignored the growth of the population.
+- Defect: the water alarm reads today's rate only. It stays silent while the
+  waterworks runs on an oxygen store about to end. Unit O2.59.
+
+Nothing is changed in the owner's world before their answer.
