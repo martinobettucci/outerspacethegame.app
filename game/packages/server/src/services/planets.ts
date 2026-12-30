@@ -244,6 +244,7 @@ function farmReading(
     startedAt: line.readyAt && line.worksMs
       ? new Date(refit(line.recipe) ?? toMs(line.readyAt) - line.worksMs).toISOString() : null,
     effBatchesPerDay: rate?.lines?.[i] ? Math.round(rate.lines[i]!.effBatchesPerDay * 100) / 100 : null,
+    ...(rate?.inputShare !== undefined && { inputShare: rate.inputShare }),
     limiting: rate?.lines?.[i]?.limiting ?? null,
   }));
 }

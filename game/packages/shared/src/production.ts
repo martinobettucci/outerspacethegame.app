@@ -101,6 +101,8 @@ export interface IndustryRate {
   limiting: LimitingFactor;
   /** What each line of a farm makes. `effBatchesPerDay` is their sum. */
   lines?: LineRate[];
+  /** Only on a farm whose team saves: the share of the recipe that a batch takes. */
+  inputShare?: number;
   /** Only on a burning site: the share of the burning rate of its level that
    * its team gives. */
   burnPace?: number;
@@ -210,6 +212,8 @@ interface Farm {
   capacity: number;
   /** What a batch of each running line takes. */
   perBatch: Partial<Record<ResourceId, number>>[];
+  /** The share of the recipe that the team takes, 1 without a saving. */
+  inputShare: number;
   workforceU: number;
   limiting: LimitingFactor;
 }
@@ -348,7 +352,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
       farms.push({
         buildingId: ind.buildingId, lines, running, capacity: batches,
         perBatch: running.map((i) => Object.fromEntries(Object.entries(RECIPES[lines[i]!.recipe].inputs)
-          .map(([r, q]) => [r, (q as number) * team.inputs]))),
+          .map(([r, q]) => [r, (q as number) * team.inputs]))), inputShare: team.inputs,
         workforceU, limiting,
       });
       continue;
@@ -559,6 +563,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     const held = rates.find((rate) => rate.limiting.startsWith('input:'));
     industries.push({
       buildingId: farm.buildingId, effBatchesPerDay: total, workforceU: farm.workforceU, lines: rates,
+      ...(farm.inputShare < 1 && { inputShare: farm.inputShare }),
       limiting: farm.limiting === 'storage_full' ? farm.limiting
         : !farm.running.length ? (rates.some((rate) => rate.limiting === 'retooling') ? 'retooling' : 'stopped')
           : held && total <= farm.capacity * (1 - 1e-6) ? held.limiting

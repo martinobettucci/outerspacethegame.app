@@ -71,6 +71,7 @@
 
 ## [Non publié]
 
+- Farm: each food now shows what its team really takes, saving included, and a held forecast reads « Held back · Missing: … » (O5.27, O5.47).
 - La faim et la soif emportent d’abord les enfants et les seniors. Quand les Forgés habitent seuls une planète, ils changent de métier aussitôt et sans frais. Le bilan signale ce qui leur manque pour travailler et limiter l’usure (O2.57 et O2.58).
 - Dans les stocks, « Où en trouver » vous mène à ce qui fournit la marchandise. Un cadenas indique ce qui vous manque pour y accéder (O1.121).
 
