@@ -435,3 +435,22 @@ with the owner.
 - **00:55 · The preview of a farm that lacks a good.** « In my game, look at the farm. It is stuck as the current producing region [recipe] cannot be covered (it uses more sulfur that produced and there is no stock). The behaviour is fine, the bug is in the production preview which does not work anymore unless you select a lower production ratio or change the workforce. You should be able to preview and select any production crew and ratio, the engine will eventually stop the building because it cannot be fulfilled like it does already. Thoughts? » Checked in the world of the owner: farm at 90 %, sulfur at 0 T with 1.81 T a day arriving. Any higher setting makes the same real output, so the panel sees no difference and hides the whole forecast. Decided by the coordinator: the preview always says what the chosen crew and pace make when supplied, beside what is made now, for every industry; Apply is never refused for it. Unit: BACKLOG O5.47, DESIGN_SYSTEM_APP §14.216.
 - **01:04 · Where a good comes from.** « Just like the button that list how can you spend a resource, I would like a button to easily go to the element that produces this. So for ore you will get the mine, for light steel there are numerous ways like building but also accessories… The idea is to guide the player to find with ease what they need to achieve, starting from the resource they need. Just like what it builds, this button is only available in the stock inspection modal. » Decided by the coordinator: unlike the uses, the board also lists the sources not open yet, because the player looks for the way to them. Unit: BACKLOG O1.121, DESIGN_SYSTEM_APP §14.217.
 - **01:09 · Where a good comes from, agreed.** « I agree with both choices, go ahead. » The two choices accepted: (1) the sources that are not open yet are listed, with a lock and a few words on what is missing, unlike in « Can be spent »; (2) demolishing a building is never suggested as a source, although it returns half its cost. Unit: BACKLOG O1.121, DESIGN_SYSTEM_APP §14.217.
+
+### 01 h 33 — « What would you do in my situation? »
+
+Request: look at the owner's live world and advise. The economy is almost
+stable, fuel cells are missing, trade is out of reach, and the small world has
+no plot to spare for the extractor and the refinery.
+
+Read on Kala (nothing changed there): 10 plots of 10 in use, a deposit of
+temperate crystal never touched, 165 T of silicon in stock and a silicon
+deposit, no captain selling cells, a free small world at 21 pc.
+
+Advice given: borrow a single plot, the telescope's, and use it in turn for the
+crystal extractor, the refinery and the shipyard; then found a second world
+(70 cells in all: 25 colony program, 15 shipyard, 30 medium civil hull).
+
+Finding for the design: nothing in the game shows that one plot is enough when
+the buildings follow one another, nor how many cells separate a small world
+from its first colony. O1.121 (« Where to get it ») shows the first half: its
+fuel cell entry must name both buildings, the extractor before the refinery.
