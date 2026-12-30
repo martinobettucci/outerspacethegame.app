@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 -->
 
@@ -60,6 +61,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans sept bâtiments, vous entendez les machines au rythme de leurs gestes, des portes de la cage de mine aux plaques que l’atelier fixe sur les coques.
 
 - La formation se lit comme une classe d’un jour : une barre des spécialistes formés sur ceux que vous voulez, la classe du jour avec sa date de fin, puis, une fois vos parts atteintes, le renouvellement quotidien des nouveaux actifs et ce qu’il mange par jour (O2.56).
 - Un déblocage appartient à sa planète, et le jeu le dit : la fenêtre de déblocage nomme la seule planète qui apprend, la fiche d’un accessoire ne parle plus de « un de vos mondes », et le Codex explique ce qui reste sur la planète et ce qui voyage (O1.118).

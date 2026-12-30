@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { FEED_DAYS, RECIPES, roomCrewSize, type FoodId } from '@atg/shared';
@@ -280,17 +282,19 @@ describe('the sound of the farm', () => {
     view.resize(1440, 780);
     const near = view.shot();
     for (let i = 0; i < 90 * 20; i++) {
-      const was = part('Water boom').position.x;
+      const was = part('Water boom').position.x, angle = part('Jar ring').rotation.y;
       tick(0.05, () => true);
       for (const v of heard!.voices) {
         clips.add(v.clip);
+        if (v.clip === 'room/jars' || v.clip === 'room/steam') expect(part('Jar ring').rotation.y).not.toBe(angle);
+        if (v.clip === 'rake') expect(v.id).toBe('rake');
         if (v.id === 'boom') expect(part('Water boom').position.x).not.toBe(was);
         if (v.id === 'vats-3') expect(v.at[0]).toBeGreaterThan(linesAt(3)[2]!);
       }
       for (const s of heard!.strikes) hits.add(s.hit);
     }
-    for (const clip of ['slide', 'compressor', 'crusher', 'irrigation', 'tray', 'belt', 'gate', 'dose', 'separator', 'sampler', 'wheel', 'rake', 'tap']) expect(clips, clip).toContain(clip);
-    for (const clip of ['pump', 'jet', 'repair', 'furnace']) expect(clips).not.toContain(clip);
+    for (const clip of ['slide', 'room/stir', 'room/wash', 'room/leaves', 'tray', 'belt', 'room/jars', 'dose', 'room/steam', 'flare', 'sampler', 'wheel', 'room/sickle', 'rake', 'tap']) expect(clips, clip).toContain(clip);
+    for (const clip of ['pump', 'jet', 'repair', 'furnace', 'gate', 'crusher', 'compressor']) expect(clips).not.toContain(clip);
     for (const hit of ['press', 'dip', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
     const drum = [(DRUM.from + DRUM.to) / 2, DRUM.y, DRUM.z] as const, first = hear(drum, near, room).x;
     for (let i = 0; i < 6; i++) view.key('ArrowRight');
@@ -302,7 +306,7 @@ describe('the sound of the farm', () => {
     read!(sampleFarm(1, 0));
     run(6);
     const walk = run(90), wait = run(30);
-    for (const clip of ['slide', 'compressor', 'crusher', 'belt', 'separator']) expect(walk.clips, clip).not.toContain(clip);
+    for (const clip of ['slide', 'room/stir', 'room/wash', 'belt', 'room/jars', 'room/leaves', 'room/steam', 'flare']) expect(walk.clips, clip).not.toContain(clip);
     expect(walk.hits).toContain('step');
     expect([...wait.clips, ...wait.hits]).toEqual([]);
     read!(sampleFarm(1, 1));

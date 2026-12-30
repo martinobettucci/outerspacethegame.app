@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 -->
 # Interiors
 
@@ -10,7 +11,7 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 1. **In scale.** A person is the measure. The room fits inside the outline of its model, and a bigger hull or a higher level has more room, not bigger furniture.
 2. **People at work.** Real staff, crew or residents of this place, by people and age, each with a job that can be read. Nobody at work when nobody serves.
 3. **Fully animated.** Machines, doors, loads and people move, in step with the real recipe, stock, level and condition. Nothing goes through anything. At zero output (paused, input missing, store full, nobody) an industry stops and its lights go out, as on the map (DESIGN_SYSTEM_APP §14.143). A crew on duty then waits under one duty lamp by the control desk. The lamp that names the cause and the red marks of the doors stay lit. A line starved but still turning keeps its lights. A place where people live keeps its residents and its lights without a crew: only its shared services are dim.
-4. **Heard.** Spatial sound that follows the screen.
+4. **Heard.** Spatial sound follows each visible movement and stops with it. AUDIO_PLAN §17 and ASSET_PIPELINE §10.20 cover the mine cage and gas line, the farm drum, jar table and tools, the two casting weights and drum feed, the refinery bath and lids, crystal breakage, the charging banks and the workshop plates. The seven mixes need another recorded visit and listening. The visit results below cover the pictures and the earlier mix.
 5. **Its own.** One composition for each row below, not a room with other furniture.
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
 7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until the room opens, a single line says so there.

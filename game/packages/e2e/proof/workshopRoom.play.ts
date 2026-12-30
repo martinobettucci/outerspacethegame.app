@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with workshopRoom.sql, at
@@ -118,7 +120,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         if (tag) await picture(tag);
       };
       const clips = (reading: { sources: { clip: string }[] }) => reading.sources.map(s => s.clip).join(' ');
-      const machines = ['slide', 'cable', 'arc', 'room/crane', 'room/hoist'];
+      const machines = ['room/servo', 'room/finish', 'room/crane', 'room/hoist'];
       const exactly = (name: string) => new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
       const couch = (n: number, job: Parameters<typeof words.couch>[1], going = true) => exactly(words.couch(n, job, going));
       const stockOf = (resource: 'steel_l' | 'silicon' | 'fuel_cells') => new RegExp(`^${resourceName(lang, resource)} ·`, 'i');
@@ -286,7 +288,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('27-suspended-article');
       const loud = [pieces, lap, pair, wide, benches].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['slide', 'cable', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      for (const clip of ['room/servo', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
       // 8. Nobody serves: dark, still, silent and empty.
       await unfold();

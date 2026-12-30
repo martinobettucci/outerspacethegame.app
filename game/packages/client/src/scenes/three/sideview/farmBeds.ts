@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import type { FoodId } from '@atg/shared';
 import * as T from 'three';
@@ -325,9 +326,9 @@ export function bedMotion(m: Matter, root: T.Group, heard: Chorus, level: number
     heard.motor('boom', 'slide', [x, boomY(-9.2), -9.2], heard.speed('boom', x), 0.42, 0.3);
     const spin = clock * 2.1, roll = clock * 0.62;
     for (const s of stirs) s.rotation.y = spin;
-    heard.motor('stirrers', 'compressor', [(MIXERS[0].x + MIXERS[1].x) / 2, 4.3, MIXERS[0].z], heard.speed('stirrers', spin), 2.1, 0.16);
+    heard.motor('stirrers', 'room/stir', [(MIXERS[0].x + MIXERS[1].x) / 2, 4.3, MIXERS[0].z], heard.speed('stirrers', spin), 2.1, 0.16);
     drum.rotation.x = -roll;
-    heard.motor('drum', 'crusher', [drum.position.x, DRUM.y, DRUM.z], heard.speed('drum', roll), 0.62, 0.34);
+    heard.motor('drum', 'room/wash', [drum.position.x, DRUM.y, DRUM.z], heard.speed('drum', roll), 0.62, 0.34);
     const h = headAt(clock);
     heads.forEach(({ x: at, mast, head }, i) => {
       mast.position.x = head.position.x = at - reach + 2 * reach * h.x;
@@ -337,7 +338,7 @@ export function bedMotion(m: Matter, root: T.Group, heard: Chorus, level: number
     const steps = beatAt(clock).steps;
     crates.position.x = shiftOf(steps) * CRATE.pitch;
     heard.motor('dispatch', 'belt', [(from + to) / 2, 0.8, -8.4], heard.speed('dispatch', steps * CRATE.pitch), 1.2, 0.3);
-    if (now > 0 && runs) heard.voice({ id: 'rain', clip: 'irrigation', at: [x, rowAt(1).rim, -9.2], power: 0.42 * Math.sqrt(now) });
+    if (now > 0 && runs) heard.voice({ id: 'rain', clip: 'room/leaves', at: [x, rowAt(1).rim, -9.2], power: 0.42 * Math.sqrt(now) });
     rain.set((i, p, q) => {
       q.copy(still);
       // Clear of the lamps in the middle of each step.

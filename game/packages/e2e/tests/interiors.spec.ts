@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -392,4 +394,25 @@ test('interiors: reading a depot does not spend, and a delivery updates the open
   await expect(key).toBeFocused();
   await expect.poll(() => living(page)).toBe(before);
   expect(await site()).toMatchObject({ status: 'active', level: 1 });
+});
+
+test('the browser decodes every room recording in either format without running a game clock', async ({ page }) => {
+  await page.goto('/');
+  const files = ROOM_FILES.flatMap(file => fileSources(file));
+  const failures = await page.evaluate(async paths => {
+    const decoder = new OfflineAudioContext(1, 1, 48000);
+    const failed: string[] = [];
+    for (const path of paths) {
+      try {
+        const response = await fetch(path);
+        if (!response.ok) throw new Error(String(response.status));
+        const clip = await decoder.decodeAudioData(await response.arrayBuffer());
+        if (!clip.length || !clip.getChannelData(0).some(sample => Math.abs(sample) > 0.0001)) failed.push(path);
+      } catch {
+        failed.push(path);
+      }
+    }
+    return failed;
+  }, files);
+  expect(failures).toEqual([]);
 });

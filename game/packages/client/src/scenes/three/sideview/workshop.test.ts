@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { ALL_GEAR_KEYS, GEAR, roomCrewSize } from '@atg/shared';
@@ -254,24 +256,29 @@ describe('the sound of the workshop', () => {
   };
   it('comes from the soft arms of the couch and from the crew, with no saw, drill or arc near a body', () => {
     const { clips, hits } = listen(1, {}, 130);
-    for (const clip of ['slide', 'cable']) expect(clips, clip).toContain(clip);
+    expect(clips).toContain('room/servo');
     for (const clip of ['saw', 'drill', 'arc', 'gate', 'crusher', 'room/crane']) expect(clips, clip).not.toContain(clip);
-    for (const hit of ['coupling', 'rest', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
+    for (const hit of ['coupling', 'clip', 'hood', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
     // The page loads these recordings and no other: one that is missing there would be silent.
     for (const hit of hits) expect(WORKSHOP_HITS, hit).toContain(hit);
   });
+  it('lays parts in bins only when taking a body apart', () => {
+    const { hits } = listen(1, { shop: apart }, 45);
+    expect(hits).toContain('bin');
+    expect(hits).not.toContain('clip');
+  });
   it('adds the benches and the crane where they are', () => {
     const { clips, hits } = listen(3, {}, 60);
-    for (const clip of ['arc', 'room/crane', 'room/hoist']) expect(clips, clip).toContain(clip);
+    for (const clip of ['room/finish', 'room/crane', 'room/hoist']) expect(clips, clip).toContain(clip);
     expect(hits).toContain('hook');
     for (const hit of hits) expect(WORKSHOP_HITS, hit).toContain(hit);
   });
   it('winds down when the workshop stops, and changes side with the view', () => {
     const { heard, tick, read } = sceneOf(1, 1), run = (seconds: number) => { const clips = new Set<string>(); for (let i = 0; i < seconds * 10; i++) { tick(0.1, all); for (const v of heard!.voices) clips.add(v.clip); } return clips; };
-    expect(run(20)).toContain('slide');
+    expect(run(20)).toContain('room/servo');
     read!(sampleWorkshop(1, 0));
     run(6);
-    expect(run(60)).not.toContain('slide');
+    expect(run(60)).not.toContain('room/servo');
     expect([...run(20)]).toEqual([]);
     const { room, start, narrow } = rooms.workshop.place(1), view = new SideView(room, start, narrow);
     view.resize(1440, 780);

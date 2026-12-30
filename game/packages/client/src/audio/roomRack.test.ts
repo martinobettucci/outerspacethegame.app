@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @verifies docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -104,7 +106,7 @@ describe('short sounds of a room', () => {
     const d = device();
     d.rack.prime(['tip']);
     expect(d.read.mock.calls.map(([p]) => p[0])).toEqual(ROOM_HITS.tip.files.map(file => '/audio/' + file + '.ogg'));
-    for (const hit of ['press', 'discharge', 'tip', 'scale', 'tread', 'coupling', 'step', 'dip', 'hook'] as const) await d.rack.play(hit, full);
+    for (const hit of ['plate', 'press', 'bar', 'step', 'hood', 'tip', 'seal', 'discharge', 'scale', 'tread', 'coupling', 'dip', 'hook'] as const) await d.rack.play(hit, full);
     expect(d.sources).toHaveLength(6);
   });
   it('ships both codecs for the rooms and the sky, with every room sound in the build', () => {
@@ -112,7 +114,7 @@ describe('short sounds of a room', () => {
       ...['temperate', 'cold', 'hot', 'poison'].flatMap(c => [c + '-day', c + '-night']),
       'rain', 'acid-rain', 'wind', 'snow-wind', 'sand', 'thunder-1', 'thunder-2', 'thunder-3',
     ];
-    expect(new Set(ROOM_FILES).size).toBe(32);
+    expect(new Set(ROOM_FILES).size).toBe(64);
     for (const file of [...ROOM_FILES, ...sky.map(name => 'sky/' + name)]) {
       for (const path of fileSources(file)) expect(existsSync(new URL('../../public' + path, import.meta.url)), path).toBe(true);
     }

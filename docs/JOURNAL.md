@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 -->
@@ -14107,3 +14108,31 @@ their berth.
   that open the same crew number would say it twice.
 - An idle bench is dark while the bay works, so each place has its own clock and
   its own lamp.
+
+## 2026-12-30 — The moving parts of seven rooms (O1.59, O1.90)
+
+The room table has 25 loops and 39 contacts. Of these, 17 loops and 15
+contacts serve the working parts listed in AUDIO_PLAN §17. Six machine
+recordings also fit. The arm and hood share the servo, the three kinds of
+bench share a finishing tool and the two steam vessels share a hiss.
+The cage doors and the jar table each have a drive of their own. The cage
+rope can still be heard as people leave. The winder stops with production.
+The smelter feed closes as a drum disappears inside. Its outside lid stays
+fixed. The two weights of steel strike separately.
+
+Both formats of the 32 cuts measure 7,140,634 bytes together. Measurements
+are in ASSET_PIPELINE §10.20. The room scenes use the same seven positions
+beside the building and the same six places for contacts. The tests cover
+the twelve served rooms, the phases of moving parts, missing files, stopping
+and the two limits. The catalogue check reads 4,472 files, including all
+128 room files. It still expects a separate ambience pair for artificial
+land, which uses the platform loop. The check and the platform stay unchanged.
+
+Types and build pass. The built room files match their sources byte for byte.
+The shared suite passes 3,410 tests and the visit configuration passes 108.
+The client suite passes 14,348 of 14,352 on the full run. Two files need
+local child processes. Both pass on their own with those processes enabled,
+13 of 13, including the four failures from the full run.
+
+The browser decode test and the seven recorded visits await execution.
+Listening for repetition, balance and material remains open.

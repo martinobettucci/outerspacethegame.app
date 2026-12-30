@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { Chorus } from './chorus';
@@ -14,7 +15,7 @@ export function drilling(since: number, rest: number) {
   return { on, yaw: 0.07 * Math.sin(t * 0.52) * on, pitch: 0.05 * Math.sin(t * 0.83) * on, push: 0.05 * on * (0.5 - 0.5 * Math.cos(t * 1.4)) };
 }
 /** A long drill on a stand. It stays there when its worker leaves. */
-export function drill(m: Matter, root: T.Group, heard: Chorus, id: string, post: Post, name = 'Drill', color: number = hue.hazard): Tool {
+export function drill(m: Matter, root: T.Group, heard: Chorus, id: string, post: Post, name = 'Drill', color: number = hue.hazard, clip: 'drill' | 'room/lance' = 'drill'): Tool {
   const { face } = post, { ahead, height, back, tip } = DRILL, k = new Kit(), bit = new Kit();
   k.part('handle', () => { k.rod('steel', 0x9aa3a6, [0, 0, -back], [0, 0, -0.16], 0.019, 0.019, 9); });
   k.part('drill body', () => {
@@ -42,7 +43,7 @@ export function drill(m: Matter, root: T.Group, heard: Chorus, id: string, post:
       tool.rotation.set(pitch, face + yaw, 0);
       const way = new T.Vector3(0, 0, 1).applyQuaternion(q);
       tool.position.set(...placeOf(post, ASIDE + way.x * push, height + way.y * push, ahead + way.z * push));
-      if (on > 0.05) heard.voice({ id, clip: 'drill', at: placeOf(post, ASIDE, height, ahead + tip), power: 0.42 * on });
+      if (on > 0.05) heard.voice({ id, clip, at: placeOf(post, ASIDE + way.x * (push + tip), height + way.y * (push + tip), ahead + way.z * (push + tip)), power: 0.42 * on });
       const hand = (d: number) => new T.Vector3(0, 0, d + push).applyQuaternion(q).add(new T.Vector3(ASIDE, height, ahead));
       return { ...barGrip(hand(-back + 0.13), hand(-back + 0.37)), hold: since > 0.3 && since < rest - 0.8 ? 1 : 0, push };
     },
