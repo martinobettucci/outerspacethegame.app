@@ -48,7 +48,7 @@ type Ready = (page: Page) => Promise<void>;
 
 /** Keep the same source under the lens as the player comes closer. On a
  * short screen the glass between the header and the cards is quite narrow. */
-export async function approach(page: Page, id: string, press: (key: Locator) => Promise<void>) {
+export async function approach(page: Page, id: string, press: (key: Locator) => Promise<void>, off = .24) {
   // A panel may stand open: the zoom keys are then one bar on a low screen.
   await cameraKeys(page.locator('.surface-console:not(.room-console)'), press);
   const view = page.getByTestId('planet-canvas').locator('canvas').first();
@@ -77,7 +77,7 @@ export async function approach(page: Page, id: string, press: (key: Locator) => 
   await expect.poll(async () => {
     const p = (await places(page)).find(one => one.id === id);
     return p ? Math.hypot(p.x, p.y) : Infinity;
-  }).toBeLessThan(.24);
+  }).toBeLessThan(off);
 }
 
 async function visit(page: Page, capture: () => Promise<Recording>, folder: string, info: TestInfo,

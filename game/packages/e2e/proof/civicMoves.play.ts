@@ -103,7 +103,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         const id = await source(one);
         ids.add(id);
         await expect.poll(() => live(id)).toBe(true);
-        await approach(page,id,press);
+        // The deck lies off the shore, where the camera stops before centring it.
+        await approach(page,id,press,one.key === 'artificial_land' ? .95 : undefined);
         await picture(tag + '-map');
         recorded(await hear(tag + '-approach', 6000),id,[one.key]);
         for (let i=0; i<10; i++) await press(out);
