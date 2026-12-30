@@ -2440,7 +2440,7 @@ A building that a world holds once says « one per planet » beside its price, b
 
 As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.
 
-The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced; when the world holds the order back, that figure stands under After Apply, and « At this setting » is what follows once supplied (§14.216).
+The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced; when the world holds the order back, that figure stands under After Apply, and « If unblocked » is what follows once supplied (§14.216).
 
 On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero stays in the order, with no staffed example beside it (§14.174).
 
@@ -4653,8 +4653,8 @@ On a small world the Governance block shows one sentence, « A small world needs
 The forecast of a production setting (§14.140) never disappears and never freezes. When the order shown would be held by the world and not by its own setting (an input that runs short, a store that is full or nearly so), the real output is the same for many settings. The table then says what the order itself is worth.
 
 - **Now**: what the building makes and uses today, held back as it is. On a farm, its lines give these figures just above (§14.190): the table has no Now column.
-- **At this setting**: what the crew and the pace shown make and use once supplied, with room in the store. It follows both sliders over their whole range, and stands even before a change.
-- **After Apply** stands before At this setting only when it differs from Now. The « Change » column leaves: three figures on a line are enough.
+- **If unblocked**: what the crew and the pace shown make and use once supplied, with room in the store. It follows both sliders over their whole range, and stands even before a change.
+- **After Apply** stands before If unblocked only when it differs from Now. The « Change » column leaves: three figures on a line are enough.
 - The need of the missing good reads on its own line (« Sulfur, used »: 2.52 at this setting, beside the 1.81 of today, in the table or on the line of the farm). No sentence repeats it. The reason is said once, by the head of the panel or by « Held back: », as in §14.196.
 - An order that nothing outside holds keeps the table of §14.140; a farm has no Now column there either.
 - No crew reads zero, and a dry seam makes nothing, supplied or not. A pause and works keep their sentence and « Would give », which is what the crew makes once supplied.

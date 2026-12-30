@@ -1717,7 +1717,7 @@ The chapter on governance already says that a small world has no seat. Add, if m
 
 <!-- @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 -->
 
-The passage on the forecast of a team (§10.123) adds: on a farm, the lines give what happens now; when a good is missing or the store is full, « At this setting » gives what the crew and the pace would make once supplied; any setting can be applied, and the building slows or stops by itself, then starts again. It names no resource the screen does not already show.
+The passage on the forecast of a team (§10.123) adds: on a farm, the lines give what happens now; when a good is missing or the store is full, « If unblocked » gives what the crew and the pace would make once supplied; any setting can be applied, and the building slows or stops by itself, then starts again. It names no resource the screen does not already show.
 
 ## 10.195 — Where a good comes from (O1.121)
 

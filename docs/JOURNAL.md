@@ -14089,7 +14089,7 @@ and left the panel; on the other industries the table froze on one column.
   residents keep their figures, and the hands, the mix of the teams and the
   spare parts of the Forged are those of the whole world. A second formula in
   the client is set aside: it would drift from the server.
-- « At this setting » appears only when supplying the building changes a
+- « If unblocked » appears only when supplying the building changes a
   figure. An order that nothing outside holds keeps the table it had.
 - A farm has no Now column: its lines give the present figures in the same
   block (§14.190), and a new column above the sliders would move them.
