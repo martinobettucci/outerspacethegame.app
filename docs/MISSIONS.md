@@ -34,6 +34,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/civic-parts-u/MISSION.md` | `civic-parts` (O1.91, O1.94, quatrième et dernier lot des pièces : district diplomatique, casino, quartier général de faction, terraformeur, chantier planétaire, terre artificielle) ; 140 min prévues, 3 Go | lancée le 30/12 à 09:52 |
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-held-colon-u/MISSION.md` | `gm-held-colon` (O5.47 : deux « : » de suite dans la prévision) ; 3 min prévues | livrée le 30/12 à 10:00, relue, à intégrer |
 | `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-farm-intake-u/MISSION.md` | `gm-farm-intake` (O5.27 : ce que prend une ligne de ferme compte l’économie de son équipe) ; 5 min prévues | lancée le 30/12 à 10:03 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/supply-alarm-u/MISSION.md` | `supply-alarm` (O2.59, l’alarme d’un vivre voit la fin de ce qui le fabrique ; textes DAT §14.216, DESIGN_SYSTEM_APP §14.227, MANUAL_PLAN §10.205) ; 100 min prévues, 3 Go | lancée le 30/12 à 10:25 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
