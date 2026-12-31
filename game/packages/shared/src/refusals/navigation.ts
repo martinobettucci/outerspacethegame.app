@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -229,6 +230,18 @@ export const navigation = {
   collectorNeeds24GameHours: pair(
     'The collector needs 24 game hours between scoops.',
     'Le collecteur exige 24 heures de jeu entre deux prises.',
+  ),
+  cargoDriftGone: pair(
+    'That cargo is gone. Check the field again.',
+    'Cette cargaison a disparu. Consultez à nouveau le champ.',
+  ),
+  cargoDriftBusy: pair(
+    'Use a free ship stopped or hovering in this field.',
+    'Choisissez un vaisseau libre, à l’arrêt ou en survol dans ce champ.',
+  ),
+  cargoDriftFull: pair(
+    'No room for this material. Free a container.',
+    'Cette matière ne tient plus en soute. Libérez un conteneur.',
   ),
   noJunkFieldHere: pair('No junk field here.', 'Aucun champ de débris ici.'),
   holdFullFreeContainerCollecting: pair(

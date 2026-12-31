@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -38,7 +39,7 @@ import {formation,arriveInFormation} from '../sim/convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10.2–§10.4 | docs/MANUAL_PLAN.md §6 */
 import {
-  ARTIFICIAL_LAND,
+  ARTIFICIAL_LAND, battleFragments, splitBattleCargo,
   BUILDINGS, COMBAT, GEAR, HULLS, PROBE, unitBuildCost, type BuildingKey, type CostBundle, type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -49,7 +50,7 @@ import { releaseWreck } from '../sim/claimLinks.js';
 import { voidExchangeBuilding } from './exchange.js';
 import { DEMOLISH_REFUND_RATIO } from '@atg/shared';
 import { closeAboard, closeProductionAt } from './workOrders.js';
-import { reportCombat } from './combatReports.js';
+import { reportCombat, type SalvoSubject } from './combatReports.js';
 
 export function physicalMass(bundle?: CostBundle | Record<string, number>) {
   return Object.values(bundle ?? {}).reduce<number>((mass, tons) => mass + Math.max(0, Number(tons ?? 0)), 0);
@@ -139,13 +140,18 @@ export async function damageHull(c: pg.PoolClient, shipId: string, remaining: nu
   if (kinetic) await scheduleLoss(c, ship, remaining, net, kinetic, nowMs);
 }
 
-export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'|'wear'='combat',aggressor?:{ship:string,owner:string}) {
-  if (ship.hull_category === 'personal') return 0;
-  await lockFleets(c, () => [ship.id]);
-  const { rows: stillHere } = await c.query(
-    "SELECT id FROM ships WHERE id=$1 AND status<>'cargo' FOR UPDATE", [ship.id],
+export async function destroyShip(
+  c: pg.PoolClient, target: ShipRow, point: Vec2, nowMs: number,
+  cause: 'combat' | 'nova' | 'wear' = 'combat', aggressor?: { ship: string; owner: string },
+  receipt?: Pick<SalvoSubject, 'floating'>,
+) {
+  if (target.hull_category === 'personal') return 0;
+  await lockFleets(c, () => [target.id]);
+  // The targeting fix may precede a repair, a breach or a transfer.
+  const { rows: [ship] } = await c.query<ShipRow>(
+    "SELECT * FROM ships WHERE id=$1 AND status<>'cargo' FOR UPDATE", [target.id],
   );
-  if (!stillHere.length) return 0;
+  if (!ship || ship.hull_category === 'personal') return 0;
   await settleStore(c, ship, nowMs);
   // One debris field at the carrier position. A packed hull cannot own
   // freight itself, and has no separate wreck or independent trajectory.
@@ -153,10 +159,11 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
     'SELECT * FROM ships WHERE freight_ship_id=$1 ORDER BY id FOR UPDATE', [ship.id],
   );
   // Only a battle leaves debris (GAME_BOOK §22).
-  let debris = cause === 'combat' ? (await hullMass(c, ship)) * COMBAT.salvageFraction : 0;
+  const { floating, separatedT } = splitBattleCargo(cause === 'combat' ? ship.cargo ?? {} : {});
+  let debris = cause === 'combat' ? battleFragments(await hullMass(c, ship), separatedT) : 0;
   for (const hull of packed) {
     const frame = HULLS[`${hull.hull_category}_${hull.hull_size}` as keyof typeof HULLS];
-    if (cause === 'combat') debris += physicalMass(frame.buildCost) * COMBAT.salvageFraction;
+    if (cause === 'combat') debris += battleFragments(physicalMass(frame.buildCost));
     await hullLoss(c, hull, nowMs, cause);
   }
   const { rows: holds } = await c.query(
@@ -193,7 +200,8 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   if (ship.status === 'derelict') await releaseWreck(c, ship.id);
   await c.query('DELETE FROM ships WHERE id=$1', [ship.id]);
   await refreshTracking(c,ship.owner_id,nowMs);
-  await depositJunkAt(c, point.x, point.y, debris, nowMs, aggressor);
+  await depositJunkAt(c, point.x, point.y, debris, nowMs, aggressor, floating);
+  if (receipt && Object.keys(floating).length) receipt.floating = floating;
   const supportWorld = ship.docked_body_id ?? ship.hover_body_id;
   if (supportWorld) await settleWorld(c, supportWorld, nowMs);
   return 1 + packed.length;

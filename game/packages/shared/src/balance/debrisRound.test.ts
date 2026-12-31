@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @verifies docs/BACKLOG.md#O4-26 | docs/BALANCE_LOG.md Round 86 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 */
 import { describe, expect, it } from 'vitest';
 import { junkHitHp } from '../junk.js';
@@ -7,6 +8,10 @@ import { debrisRound, fieldOver, HULL_SAMPLES, orbit, PLATINGS } from './debrisR
 
 const round = debrisRound();
 const { fields } = round;
+
+it('leaves 3.6 T of intact cargo out of the debris of a full large hauler', () => {
+  expect(round.wrecks.find(w => w.key === 'cargo_l')!.full).toBeCloseTo(70.56, 6);
+});
 
 describe('Round 86 · the fields that battles leave', () => {
   it('weighs one lost ship of each size, duels, fleets and a daily assault', () => {

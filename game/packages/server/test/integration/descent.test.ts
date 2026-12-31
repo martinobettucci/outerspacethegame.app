@@ -1,4 +1,6 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @verifies docs/BACKLOG.md#O4-21 | docs/COMBAT.md §§1,5,29.2,29.6 | docs/DAT.md §14.138 */
+import { COMBAT, junkCellOf } from '@atg/shared';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { combatBoard } from '../../src/services/combatIntel.js';
@@ -66,7 +68,7 @@ it('fires only in band, projects the replay once, and blocks transfer while the 
   expect(await s.row('SELECT owner_id FROM bodies WHERE id=$1',[bodyId])).toMatchObject({owner_id:b});
 });
 
-it('loses the entire manifest and the reservation on lethal fire', async () => {
+it('loses crew and reservation on lethal fire and reports the loose share once', async () => {
   const {s,a,b,bodyId,submit,hold,edge,shipId} = await approach(true,10);
   await s.npc(a,shipId,'ship','pilot');
   await s.npc(a,shipId,'ship','scientist');
@@ -76,7 +78,13 @@ it('loses the entire manifest and the reservation on lethal fire', async () => {
   expect(await s.count('SELECT id FROM ships WHERE id=$1',[shipId])).toBe(0);
   expect(await s.count('SELECT id FROM npcs WHERE bound_host_id=$1',[shipId])).toBe(0);
   expect(await hold()).toBeUndefined();
-  for (const player of [a,b]) expect((await combatReports(pool,player)).some(r => r.kind === 'lost')).toBe(true);
+  const field = await s.row('SELECT floating FROM junk_fields WHERE cell_x=$1 AND cell_y=$2',
+    [junkCellOf(s.x), junkCellOf(s.y)]);
+  expect(field?.floating).toEqual({ ore: 3 * COMBAT.cargoSurvival });
+  for (const player of [a,b]) {
+    const losses = (await combatReports(pool,player)).filter(r => r.kind === 'lost');
+    expect(losses.flatMap(r => r.hits.map(hit => hit.floating))).toEqual([field?.floating]);
+  }
 });
 
 it('serialises competing landings at one port', async () => {

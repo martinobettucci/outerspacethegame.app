@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -408,4 +409,14 @@ it('starts the water warning on its own new world for every screen and language'
   assert.ok(!entry.keeps);
   assert.deepEqual(entry.views, ['wide', 'small', 'phone'].flatMap(view => ['en', 'fr'].map(lang =>
     ({ name: view + '-' + lang, grep: 'Supply alarm ' + view + ' ' + lang }))));
+});
+
+it('plays a fresh cargo loss and collection in each bridge language and frame', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['battleCargo.play.ts'];
+  assert.deepEqual(entry?.prepare.career, ['conquest', 'cargo']);
+  assert.equal(entry.timeScale, 120);
+  const visits = entry.views.map(({ env }: { env: Record<string, string> }) =>
+    [env.ATG_PROOF_LANG, env.ATG_PHONE === '1' ? 'phone' : env.ATG_SMALL_VIEW === '1' ? 'small' : 'wide'].join('/'));
+  assert.deepEqual(visits.sort(), ['en/phone', 'en/small', 'en/wide', 'fr/phone', 'fr/small', 'fr/wide']);
 });

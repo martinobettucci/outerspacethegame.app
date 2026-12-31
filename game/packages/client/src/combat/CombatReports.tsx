@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -13,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, Camera, Clock3, FileText, Radar, ShieldAlert, Swords } from 'lucide-react';
 import type { CombatBoard, CombatReport } from '@atg/shared';
 import { call } from '../api';
+import { FloatingGoods } from '../components/FloatingGoods';
 import { useAppState } from '../state';
 import { lineWords } from '../i18n/lineStops';
 import { useLanguage } from '../i18n/session';
@@ -121,6 +123,8 @@ export function ReportDetail({ report, entries, choose, openShip, openGround, op
         </tbody>
       </table>
       </div>
+      {report.hits.map((hit, i) => hit.floating &&
+        <FloatingGoods key={i} goods={hit.floating} lost={hit.target} />)}
     </>}
     {events.length > 1 && <>
       <div className="def-actions">

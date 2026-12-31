@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
@@ -830,6 +831,8 @@ function FlightBody() {
         </li>
       </ul>
       <p>{copy.debris}</p>
+      <p>{copy.salvage(f.rescue.collectorLevel)}</p>
+      <p>{copy.floating(COMBAT.shieldDays, COMBAT.receiptLimitT)}</p>
       <p>{copy.recover}</p>
       <p>{copy.callsign}</p>
       <p>{copy.fleetWatch}</p>
@@ -837,7 +840,6 @@ function FlightBody() {
       <p>{meetingGuide[lang].fleet}</p>
       <p>{meetingGuide[lang].stores}</p>
       <p>{meetingGuide[lang].home}</p>
-      <p>{copy.salvage(f.rescue.collectorLevel)}</p>
       <ul>
         <li>
           {copy.near} · {f.rescue.radius} pc

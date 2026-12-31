@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
@@ -34,6 +35,8 @@ fungible amount received from other players may reach 100 T per UTC day
 until the account turns 14 days old, independent of losing its shield.
 Serialize receipts on the account and book both directions inside the
 trade transaction. A refused transfer consumes neither quota nor shield.
+Intact goods recovered from a battle also count towards this daily limit
+without breaking a shield (§32).
 Account age, binding and the UTC day use wall time, consistent with pods.
 All flight, combat, industry, impound and colony timers use TIME_SCALE.
 
@@ -133,10 +136,11 @@ Death consumes the ship and its bound crew. Kill linked fabrication,
 terminate anchors and harvest links, and return any surviving followers
 to independent flight. Building death kills its own occupants. Preserve
 the independent recruitment receipt when its NPC dies. A kill contributes
-15% of build mass and 15% of cargo mass to the existing junk cell at the
-actual site. One cell, decay, shielding, scoop limits and the recycling
-recipes are the same for every field. A path crossing a live field takes one
-hit per intersection, reduced by ballast shielding (DESIGN_GUIDE §10.4).
+15% of build mass and of destroyed cargo to the junk cell at the actual
+site, after separating intact goods (§32). One cell, decay, shielding,
+scoop limits and recycling recipes are the same for every field. A path
+through live fragments takes one hit per intersection, reduced by
+ballast shielding (DESIGN_GUIDE §10.4).
 Exposure to ordinary climate wear retains the existing nonlethal floor.
 
 ## 4. Ground operations
@@ -801,25 +805,45 @@ withdrawal, a loss and the end of contact keep their ordinary reports.
 
 ## 32. Cargo that survives a battle
 
-Owner decision, 2026-12-31 (BACKLOG O4.27). It holds for every battle in
-space, never for meetings alone.
+Owner decision, 2026-12-31 (BACKLOG O4.27). All values [TUNE], Round 92.
 
-**What stays.** When a ship is destroyed in a battle, one share of its loose
-resources stays at the place of the loss, whole and usable, under their own
-names. The rest is destroyed and gives debris by the ordinary rule
-(DESIGN_GUIDE §10.4). No tonne counts twice. People, characters, sealed or
-committed cargo and ships carried aboard keep their present fate. Cargo thrown
-out by its captain, wear, hunger and a supernova leave nothing.
+**Loss.** A ship destroyed in battle leaves **15 % of each loose resource**
+in its cell, under the resource's own name. Use the actual hold at that
+instant, after work and repairs. Only the remaining 85 % enters the debris
+calculation with the hull (§3). Thus 10 T of ore leaves 1.5 T of ore and
+1.275 T of fragments from the ore. Intact goods never hit a ship.
 
-**Who takes it.** Whoever comes first with room in the hold, the winner, the
-owner of the lost ship or a passer-by. Two captains at the same instant share
-nothing twice: the server serves one order after the other.
+- A hold shot on a surviving hull sends the torn load straight to debris
+  (§12). It is already gone at any later loss. A lethal shot uses the split
+  once. A successful boarding takes the ship with its remaining hold (§5).
+- Seals and commitments keep their own settlement. Crew stores, tanks,
+  colony stores, fittings, passengers, characters, units and packed ships
+  supply no intact goods. Items and hulls keep their ordinary fate.
+- The same rule covers mutual losses, a meeting, a ship killed by a
+  garrison and a transport shot down in descent. Only the lost ship's
+  loose hold counts. Ground losses, a wreck on the surface and a deserted
+  hull give no loose goods. A dump, wear, starvation and a nova leave none.
 
-**Who sees it.** The rules of sight of debris. Its content is read on the
-spot, never from afar.
+**One field.** Each material joins its own pile. Each pile and the fragments
+separately keep 98.5 % per game day, continuously. At 0.1 T or less a pile
+is gone, even at birth. A later loss cannot revive it. The field stays as
+long as anything remains. The ordinary collector handles fragments alone.
 
-**How long.** It fades like debris and is gone below the same mass.
+**Sight.** At a distance the ordinary sight rules show debris, even
+after the last fragments have been collected. Only a captain with an
+independent ship stopped or hovering in the cell sees the closed
+containers and their contents. A field names nobody. The readers
+of the battle report also see the goods that floated at the loss, once per
+ship. That receipt never tracks the field.
 
-**The limit.** Round 92 fixes the share. An ambush can pay against a rich hauler
-without an escort. On average it stays worse than hauling the same distance,
-and a new account keeps its shield. All values [TUNE].
+**Collection.** First come, first served, including a passer-by or the
+former owner. A free ship stopped or hovering in the cell picks one material
+and a maximum amount, up to what is left and what fits. No fitting, delay,
+priority, automatic award or reservation. Two orders can never take the
+same tonne. Ordinary debris keeps its collector and interval.
+
+**New accounts.** The field has no owner. Charge every intact tonne taken,
+including a captain's own and a return between two accounts, to the same
+gross 100 T per real UTC day for the first 14 real days (§1). Refuse a
+collection above the remaining allowance in full. Salvage alone leaves
+both shields as they are. Attacking still voids the attacker's shield.

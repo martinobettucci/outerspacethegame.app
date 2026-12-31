@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O6-72 */
@@ -326,6 +327,19 @@ describe('Defense · active engagements',()=>{
 })
 
 describe('Defense · reports', () => {
+  it.each(['en', 'fr'] as const)('shows the cargo of a lost ship only on a hit that carries it in %s', lang => {
+    const event: CombatReport = { id: '10', incident: 'one', eventAt: 100, kind: 'lost', title: 'Intercept',
+      detail: 'Hull lost', round: 2, hits: [{ source: 'Alpha', target: 'Omega', damage: 5 }] };
+    const read = (r: CombatReport) => render(<LanguageScope lang={lang}>
+      <ReportDetail report={r} entries={[r]} choose={noop} />
+    </LanguageScope>);
+    const sent = read({ ...event, hits: [{ ...event.hits[0]!, floating: { ore: 1.5 } }, ...event.hits] });
+    expect(sent).toContain(lang === 'fr' ? 'Minerai' : 'Ore');
+    expect(sent).toContain(lang === 'fr' ? '1,5 T' : '1.5 T');
+    expect(sent.match(/resource-ore.webp/g)).toHaveLength(1);
+    expect(sent).not.toContain('aria-pressed');
+    expect(read(event)).not.toContain('drift-goods');
+  });
   it('merges page boundaries without losing chronology or showing duplicate damage', () => {
     const event: CombatReport = { id:'10', incident:'one', eventAt:100, kind:'round', title:'Intercept',
       detail:'Hull hit', round: 2, hits:[{ source:'Alpha',target:'Omega',damage:7.25 }] };

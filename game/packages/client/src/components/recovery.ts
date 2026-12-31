@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, §15, §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, §9 | docs/DESIGN_SYSTEM_APP.md §14.100, §14.106 | docs/MANUAL_PLAN.md §10.82, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
@@ -17,6 +18,7 @@ import {
   fleeAlarmFraction,
   SURVIVAL_ALARM_FRACTION,
   junkCellOf,
+  ALL_RESOURCE_IDS, cargoIntake,
   type HullCategory,
   type HullSize,
 } from '@atg/shared';
@@ -89,17 +91,18 @@ export type HoldReason = 'flight' | 'escort' | 'stored' | 'fuel' | 'crew' | 'und
 export interface DebrisCraft {
   ship: ShipView;
   collector: boolean;
+  fits?: boolean;
   distance: number;
   /** Already in the cell of the field. */
   here: boolean;
   reason?: HoldReason;
 }
 
-/** Ships that a captain can send to a debris field. Those that carry the
- * collector come first. A ship that cannot leave keeps its row and says why.
+/** Ships that a captain can send to a debris field. For loose cargo
+ * prefer room in the cell. For fragments prefer a collector. A ship that cannot leave keeps its row and says why.
  * The course review and the server still decide.
  * @spec docs/BACKLOG.md#O1-67 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 */
-export function debrisCraft(field: { x: number; y: number }, fleet: readonly ShipView[]): DebrisCraft[] {
+export function debrisCraft(field: Pick<JunkFieldView, 'x' | 'y' | 'floating'>, fleet: readonly ShipView[]): DebrisCraft[] {
   return fleet
     .filter((s) => s.junkCollector || !['personal', 'probe'].includes(s.hullCategory))
     .map((ship) => {
@@ -125,6 +128,8 @@ export function debrisCraft(field: { x: number; y: number }, fleet: readonly Shi
       return {
         ship,
         collector: !!ship.junkCollector,
+        fits: field.floating && ALL_RESOURCE_IDS.some(key =>
+          !!ship.cargo && cargoIntake(key, field.floating![key] ?? 0, ship) > 0),
         distance: Math.hypot(ship.x - field.x, ship.y - field.y),
         here,
         reason,
@@ -132,6 +137,8 @@ export function debrisCraft(field: { x: number; y: number }, fleet: readonly Shi
     })
     .sort(
       (a, b) =>
+        Number(b.fits && b.here && !b.reason) - Number(a.fits && a.here && !a.reason) ||
+        Number(!!b.fits) - Number(!!a.fits) ||
         Number(b.collector) - Number(a.collector) ||
         Number(!!a.reason) - Number(!!b.reason) ||
         a.distance - b.distance ||

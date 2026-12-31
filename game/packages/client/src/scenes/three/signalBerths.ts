@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /**
@@ -12,7 +13,11 @@
 import type { FieldArc } from '../debrisField';
 
 export type Disc = { x: number; y: number; r: number };
-export type Contact = Disc & { id: string; kind: 'wreck' | 'junk' };
+export type Contact = Disc & {
+  id: string; kind: 'wreck' | 'junk';
+  containers?: boolean;
+  fragments?: boolean;
+};
 /** `x`/`y` is where the marker is drawn; the origin is where the signal is. */
 export type Plot = Contact & {
   originX: number;
