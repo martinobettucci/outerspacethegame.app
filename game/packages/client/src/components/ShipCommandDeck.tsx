@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §§14.128, 14.139 (the keys of an item stay in sight) */
@@ -269,7 +270,8 @@ export function ShipCommandDeck({
             {fittingAccount}
             <section className="cmd-hull-bay" aria-label={legends.installedShipEquipment}>
               <div className="cmd-hull-bay__visual">
-                <VesselStage ship={trial ?? ship} leader={formationLeader} compact />
+                <VesselStage ship={trial ? { ...trial, id: undefined, status: undefined } : ship}
+                  leader={formationLeader} compact />
                 {trial && (
                   <button className="cmd-hull-callout cmd-hull-trial" onClick={() => setPreview(false)}>
                     {legends.previewBackToFittedHull}

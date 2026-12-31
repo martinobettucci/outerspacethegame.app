@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 */
@@ -83,7 +85,7 @@ export async function approach(page: Page, id: string, press: (key: Locator) => 
 }
 
 async function visit(page: Page, capture: () => Promise<Recording>, folder: string, info: TestInfo,
-  size: string, lang: Lang, ready: Ready) {
+  size: string, lang: Lang, ready: Ready, fromLogin: boolean) {
   const fr = lang === 'fr';
   const press = (key: Locator) => size === 'phone' ? key.tap() : key.click();
   const picture = async (label: string) => {
@@ -99,6 +101,8 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
   const nav = page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ });
   await expect(nav).toBeVisible({ timeout: 60_000 });
   await press(button(page, /^(Bridge settings|Réglages de passerelle)$/));
+  // The first user gesture on the bridge opens the playback stream.
+  const early = fromLogin ? await capture() : undefined;
   await press(page.getByRole('radio', { name: fr ? 'Français' : 'English', exact: true }));
   await expect(nav).toHaveAccessibleName(fr ? 'Navigation principale' : 'Main');
   await page.keyboard.press('Escape');
@@ -107,7 +111,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
   await expect(map).toHaveAttribute('data-surface', 'geology', { timeout: 60_000 });
   await ready(page);
   await page.waitForTimeout(1800);
-  const sample = await capture();
+  const sample = early ?? await capture();
   const log: Record<string, Gauge & { from: number; seconds: number; stereoPeak: number }> = {};
   const hear = async (label: string, ms = 3200) => {
     await page.waitForTimeout(1800);
@@ -183,18 +187,21 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
  * movie per title. Keep all measurements alongside the original take. */
 export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'flight' | 'factories' | 'trade' | 'yards' | 'civic'
   | 'mine-room' | 'farm-room' | 'refinery-room' | 'fuelcell-room' | 'smelter-room' | 'extractor-room' | 'workshop-room' | 'clinic-room'
-  | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room' | 'research-room' | 'probe-room' | 'site-room', size: string, lang: Lang,
+  | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room' | 'research-room' | 'probe-room' | 'site-room' | 'hulls', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {
   const folder = info.outputPath(name);
+  const fromLogin = name === 'hulls';
   await studio(folder, async (page, capture) => {
-    await run(await visit(page, capture, folder, info, size, lang, ready));
+    await run(await visit(page, capture, folder, info, size, lang, ready, fromLogin));
   }, true, options);
   // Keep the original stereo take and its time reference alongside the
-  // synchronised film. The visit starts after the sign-in screen.
+  // synchronised film. For the whole journey, preserve sign-in and
+  // pad only the silence before playback was available.
   const take = JSON.parse(readFileSync(folder + '/film.json', 'utf8'));
   execFileSync('ffmpeg', [
-    '-nostdin', '-n', '-v', 'error', '-ss', String(take.soundAfterMs / 1000), '-i', take.film,
+    '-nostdin', '-n', '-v', 'error', ...(fromLogin ? [] : ['-ss', String(take.soundAfterMs / 1000)]), '-i', take.film,
     '-f', 'f32le', '-ar', '48000', '-ac', '2', '-i', folder + '/stream.f32le',
+    ...(fromLogin ? ['-af', 'adelay=' + take.soundAfterMs + ':all=1'] : []),
     '-map', '0:v:0', '-map', '1:a:0', '-shortest', '-c:v', 'libx264', '-preset', 'veryfast',
     '-crf', '18', '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', info.outputPath(`${name}-${size}-${lang}.mp4`),

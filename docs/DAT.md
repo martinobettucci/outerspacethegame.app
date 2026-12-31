@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
@@ -6620,3 +6621,60 @@ Owner decision, 2026-12-31. Decided from it:
   shown change.
 - The mine leaves every count of posts, needed crew and unemployment, and
   every « nobody at work » alert.
+
+
+## 14.221 — One reading for a hull (O1.92)
+
+[Study and permission table](MOVEMENTS.md#hull-sheets) · ANIMATION §32 ·
+DESIGN_SYSTEM_APP §14.232 · AUDIO_PLAN §21 · MANUAL_PLAN §10.210.
+
+Use the current fleet response without another service, timer or game
+rule. Keep the independent flight log and mechanical history by ship in
+the view that owns the model. The same sample supplies the painted pose,
+the service, watch, heat, beacon and receiver lights and the near voices. A layout rebuild does not
+confirm lading. A change of id, world, custody, or a gap between visits
+forgets old manifests. Port service can gate the port lights without
+feeding a dead ship. Do not copy the host's watch, fuel or repairs.
+
+1. Gate on status, custody, actual health, crew and service. Only a
+   positive maximum defines an integrity fraction. A pilot craft and
+   an automatic probe need no hired hands. Idle in space pays from the
+   tank. A supplied hover can draw from the world. The server takes
+   payment before flight. Keep an actual leg even when the tank reads
+   empty. The leg ends at `flightEndsAt` if present. A terminated flight
+   loses its future end. The encounter takes only the actor information
+   already known in that record. Carry a condition fraction, a known watch
+   and empty supply as optional signals. The tactical fleet can bind the
+   owner's roster by id. Do not fetch a ship to complete a report.
+   A working shift with active citizens or the active Defence station
+   can keep the upper deck alive. Bridge light still needs a watch.
+2. Keep the hull motion independent of simulation speed. Compare actual
+   deadlines with the game clock. A free probe only connects its hose on
+   the donor reading for a transfer. For flying berths read the occupied
+   count of each size. A collector takes an idle stellar order or a
+   dated Nox pull in hover. The recovery gear takes a live claim in
+   idle or hover up to its deadline. Ignore stale orders on a wreck.
+   A workpiece, a hull in sealed custody, a covered
+   visitor and an anonymous contact cannot supply another ship's state.
+3. Accept freight and people changes only in consecutive readings of
+   the same accessible ship at the same landing. Exclude ambiguous work
+   and rearrangements. Use a one-way change in stock, packed items
+   or vehicle containers for freight and a change of crew or settlers
+   for passage. Ignore reversals within one sample, a local job using
+   the hold, conversions and installation. One stroke for the change. The display never
+   predicts a move at a scheduled quay opening. A new monitor cannot
+   repeat the preceding stroke.
+4. Bind the real welded solids to local joints. Edit only the moving
+   spans and their normals from rest, and the light colours on a change
+   of circuit. The mobile chart and the distant dock can omit joints
+   below the scale of a window. The chart keeps full hulls through
+   eight entries. The ground does so through six field and port places
+   together. Above that limit, batch the docked metal and the lamp
+   ranges, retaining each ship's circuit. Inspection keeps full detail. Do not submit a jet for a cold berth.
+   Release the geometry, subscriptions and emitter ids with the view.
+
+Compare `hullMoves.integration.ts` at ×1 and ×3600. The played proof
+`hullMoves.play.ts` visits a field, port, chart flight and inspection in
+both languages on wide, small and phone. Keep its pictures and sound for
+review. Count actual geometry including instances and both drawing passes.
+Local update time excludes the display and graphics card.

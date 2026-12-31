@@ -87,14 +87,14 @@ export function umbilical(k: Kit, long: number, i: number, on: number) {
 
 /** The rack: three seats between posts, under a beam. A lamp burns over each place that is taken. */
 export function rack(k: Kit, taken: number, on: number) {
-  const { x: X, pitch, z, seat, side, head } = RACK, from = X[0] - pitch / 2, to = X[2] + pitch / 2;
+  const { x: X, pitch, z, rail, seat, side, head } = RACK, from = X[0] - pitch / 2, to = X[2] + pitch / 2;
   k.part('probe rack', () => {
     k.box('paint', tone.pearl, [(from + to) / 2, head, z], [to - from, 0.24, 0.3], { bevel: 0.03 }); k.box('steel', tone.brass, [(from + to) / 2, head - 0.14, z + 0.1], [to - from - 0.1, 0.04, 0.05], { bevel: 0 });
     for (let i = 0; i <= X.length; i++) { const x = from + i * pitch; k.girder('paint', tone.carbon, [x, 0, z], [x, head - 0.12, z], 0.16, 0.16); k.box('machine', tone.carbon, [x, 0.05, z], [0.4, 0.1, 0.9], { bevel: 0.02 }); }
     X.forEach((x, i) => {
       k.rod('machine', tone.carbon, [x, 0, z], [x, 0.22, z], 0.72, 0.62, 32); k.rod('machine', 0x3c474f, [x, 0.2, z], [x, seat - 0.1, z], 0.34, 0.3, 26); k.rod('rubber', 0x1d1f22, [x, seat - 0.1, z], [x, seat - 0.02, z], 0.28, 0.25, 26);
-      for (const s of [-1, 1]) k.rod('steel', tone.brass, [x + s * (side - 0.2), 0, z + 1.34], [x + s * (side - 0.2), 0.9, z + 1.34], 0.03, 0.03, 9);
-      k.rod('steel', tone.brass, [x - side + 0.2, 0.9, z + 1.34], [x + side - 0.2, 0.9, z + 1.34], 0.03, 0.03, 9);
+      for (const s of [-1, 1]) k.rod('steel', tone.brass, [x + s * (side - 0.2), 0, z + rail], [x + s * (side - 0.2), 0.9, z + rail], 0.03, 0.03, 9);
+      k.rod('steel', tone.brass, [x - side + 0.2, 0.9, z + rail], [x + side - 0.2, 0.9, z + rail], 0.03, 0.03, 9);
       lamp(k, i < taken ? tone.ice : 0x5a6265, i < taken ? 0.6 + 3 * on : 0.05, [x, head, z + 0.16], [0.7, 0.08, 0.02], 'gauge');
     });
   });

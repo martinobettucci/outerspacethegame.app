@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @verifies docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -67,7 +69,7 @@ const still = { heat: 0, thrust: 0, brake: 0, phase: 'hover' } as Burn;
 const hull = (key: string, status: string, monitor = false): Emission | undefined => {
   const [category, size] = key.includes('_') ? key.split('_') : [key, null];
   return engineNoise(
-    { id: key, hullCategory: category!, hullSize: size ?? null, status },
+    { id: key, hullCategory: category!, hullSize: size ?? null, status, crewCount: 2 },
     still,
     { x: 0, y: 0 },
     false,
@@ -149,6 +151,7 @@ describe('A working place is heard when one comes close', () => {
   });
 
   it('the Crusader answers with the recording of its hull', () => {
+    expect(hullSound({ hullCategory: 'combat', hullSize: 'l' })).toBe('combat_l');
     expect(hullSound({ hullCategory: 'civil', hullSize: 'l' })).toBe('civil_l');
   });
 
@@ -166,7 +169,7 @@ describe('A working place is heard when one comes close', () => {
   });
 
   it('a hull drawn on the colony hums where it stands', () => {
-    const ship = { id: 'a', hullCategory: 'cargo', hullSize: 'm', status: 'docked' };
+    const ship = { id: 'a', hullCategory: 'cargo', hullSize: 'm', status: 'docked', crewCount: 2 };
     const [point] = berthedNoise([ship], [{ id: 'a', x: 300, y: 300 }, { id: 'unknown', x: 0, y: 0 }], 600, 600);
     expect(point).toMatchObject({ id: 'a', clip: 'cargo_m', x: 0, y: 0 });
     expect(berthedNoise([{ ...ship, status: 'stranded' }], [{ id: 'a', x: 300, y: 300 }], 600, 600)).toEqual([]);

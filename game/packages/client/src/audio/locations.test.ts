@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -48,7 +50,7 @@ const pins = [
 const locate = (p: PlanetDetail, now = 0) => localIndustry(p, pins, 600, 600, 'one', now, 3600);
 const pose = (over: Partial<Burn> = {}) =>
   ({ heat: 0, thrust: 0, brake: 0, phase: 'hover', ...over }) as Burn;
-const ship = { id: 'crane', hullCategory: 'cargo', hullSize: 's', status: 'hovering' };
+const ship = { id: 'crane', hullCategory: 'cargo', hullSize: 's', status: 'hovering', crewCount: 2 };
 describe('The heard scene follows the public view', () => {
   it('resolves a unique pair of files for every building, ground unit, drive state and ship', () => {
     expect(machineSources('artificial_land')).toEqual(machineSources('platform'));
@@ -127,12 +129,13 @@ describe('The heard scene follows the public view', () => {
     expect(job('running').sources.map((s) => s.clip)).toEqual(['telescope', 'building']);
   });
   // @verifies docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143
-  it('drops hidden or stored ships, keeps the monitor of a docked one and drops the handover jets', () => {
+  it('keeps a world dock audible and silences a guest even in its own monitor', () => {
     const listen = (status: string, monitor = false) =>
       engineNoise({ ...ship, status, followShipId: 'host' }, pose(), { x: 0, y: 0 }, false, monitor);
     for (const status of ['docked', 'stranded', 'warehoused']) expect(listen(status)).toHaveLength(0);
     expect(listen('docked', true)[0]).toMatchObject({ clip: 'cargo_s' });
-    expect(listen('docked', true)[0]!.power).toBeGreaterThan(0);
+    expect(listen('docked', true)[0]!.power).toBe(0);
+    expect(engineNoise({ ...ship, status: 'docked' }, pose(), { x: 0, y: 0 }, false, true)[0]!.power).toBeGreaterThan(0);
     // Dark and silent: the monitor keeps the voice at zero, so that it winds down.
     for (const status of ['stranded', 'warehoused'])
       expect(listen(status, true)).toMatchObject([{ clip: 'cargo_s', power: 0 }]);
@@ -152,7 +155,8 @@ describe('The heard scene follows the public view', () => {
     const start=sound(5000).at(-1)
     expect(start).toMatchObject({clip:'crystal_extractor',x:-.43,y:.12,selected:true})
     expect(start!.rate!).toBeGreaterThan(sound(7500).at(-1)!.rate!)
-    expect(start).toEqual(sound(10000).at(-1))
+    expect(sound(9999).at(-1)!.rate!).toBeCloseTo(start!.rate!)
+    expect(sound(10000)).toHaveLength(1)
     expect(sound(7500,false)).toHaveLength(1)
     expect(receipt('/ships/wing/nox',{action:'lower'})).toEqual({id:'wing',mood:'work'})
   })

@@ -27,11 +27,12 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/yard-room-u/MISSION.md` | `yard-room` (O1.59, intérieur du chantier naval ; textes DAT §14.220, DSA §14.231, MANUAL §10.209) ; 100 min prévues, 3 Go | livré le 31/12 à 17:17, fusion sur le pas de tir en cours |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/hull-moves-u/MISSION.md` | `hull-moves` (O1.92, premier lot : toutes les coques bougent et s’entendent ; textes DAT §14.221, DSA §14.232, MANUAL §10.210, ANIMATION §32, AUDIO §21) ; 160 min prévues, 3 Go | livré le 31/12 à 18:26, visites et essai de service passés, suite client en cours (repo5) |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/people-rescue-u/MISSION.md` | `people-rescue` (O3.18, achat de population pour un monde mort ; migration 174, manche 93, textes DAT §14.225, DSA §14.236, MANUAL §10.213) ; 150 min prévues, 3 Go | en cours depuis le 31/12 à 11:57 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/people-rescue-u/MISSION.md` | `people-rescue` (O3.18, achat de population pour un monde mort ; migration 174, manche 93, textes DAT §14.225, DSA §14.236, MANUAL §10.213) ; 150 min prévues, 3 Go | livré le 31/12 à 19:54, en cours d’intégration (repo5) |
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/site-visit-u/MISSION.md` | `site-visit` (O1.123, visiter un chantier ; textes DAT §14.227, DSA §14.238, MANUAL §10.214, ANIMATION §34) ; 120 min prévues, 4 Go | livré le 31/12 à 19:07, intégration à faire |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `launchcx.sh`, Codex Astra persistant, forfait | `.tmp/claude/auto-mine-u/MISSION.md` | `auto-mine` (O5.51, mine générique autonome sans équipe ; migration 175, manche 94, textes DAT §14.229, DSA §14.240, MANUAL §10.215) ; 100 min prévues, 3 Go | livré à 17 h 56 (correctif d’étape), intégration en cours dans repo6 ; dernières suites encore en marche dans la mission |
+| `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude (dix écrans et un champ serveur, au-delà des modèles gratuits) | `.tmp/claude/landed-words-u/MISSION.md` | `landed-words` (O1.57, un vaisseau posé n’est plus dit à quai ; textes DAT §14.230, DSA §14.241, MANUAL §10.217) ; 60 min prévues, 3 Go | en cours, parti le 31/12 à 19:20 |
+| `launchcx.sh`, Codex Astra élevé, forfait (verrous en base, hors des modèles gratuits) | `.tmp/claude/meeting-lock-u/MISSION.md` | `meeting-lock` (O6.74, ordre des verrous d’une attaque en rencontre ; texte DAT §14.231) ; 60 min prévues, 3 Go | livré le 31/12 à 19:55, en cours d’intégration (repo2) ; essais en base aux deux vitesses en cours, contrôles lourds de la mission en file |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -406,6 +407,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `battle-leaflet` (O4.24) | Astra 6.3 persistant | forfait Codex | 11:08 à 16:41 | 0 $ | acceptée, fusionnée avec la cargaison, publiée |
 | 31/12 | `battle-cargo` (O4.27) | Astra 6.3 persistant | forfait Codex | 11:57 à 16:37 | 0 $ | acceptée, publiée |
 | 31/12 | `phone-desktop` (O1.126) | Opus | forfait Claude | 82 min | 0 $ | retouchée : l’essai des doigts passait la taille de l’écran par un réglage ignoré, et n’attendait pas le premier monde |
+| 31/12 | `hull-moves` (O1.92) | Astra 6.3 persistant | forfait Codex | 11:08 à 18:26 | 0 $ | retouchée ; la nouvelle parabole touchait la barre du râtelier et une tablette dans l’aire des sondes, corrigé à l’intégration, publiée |
 
 ## Preuves du coordinateur
 

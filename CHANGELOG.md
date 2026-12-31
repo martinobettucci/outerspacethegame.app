@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
+
 <!-- @spec docs/BACKLOG.md#O5-50 | docs/DESIGN_SYSTEM_APP.md §14.190 -->
 - When the crew of a farm saves on its supplies, the daily needs shown in the stock window and the stores of the farm room count it.
 
@@ -97,6 +99,8 @@
 ## [Non publié]
 
 - Un bâtiment en premier chantier se visite : vous voyez ses fondations, sa charpente puis ses murs monter au rythme réel des travaux, avec votre équipe, vos matières, le ciel de votre monde et ce qui arrête le chantier (O1.123).
+
+- Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
 
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 

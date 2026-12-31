@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
@@ -21,7 +22,7 @@ import { lights, disposeTree } from './atelier';
 import { buildStructure, buildUnit } from './colonyModels';
 import { buildGear } from './props';
 import { specimen } from './stock/specimen';
-import { buildVessel } from './vessels';
+import { exhibitVessel } from './vessels';
 import { createRenderer } from './renderer';
 
 export function modelCatalogue() {
@@ -46,15 +47,15 @@ export function modelCatalogue() {
   for (const key of ALL_GEAR_KEYS) if ((schemaLevel(key) ?? 1) === 1) designs.set('gear-' + key, () => buildGear(key));
   for (const key of ALL_HULL_KEYS)
     designs.set('hull-' + key, () =>
-      buildVessel({
+      exhibitVessel({
         hullCategory: HULLS[key].category,
         hullSize: HULLS[key].size,
       }),
     );
-  designs.set('hull-personal', () => buildVessel({ hullCategory: 'personal', hullSize: null }));
+  designs.set('hull-personal', () => exhibitVessel({ hullCategory: 'personal', hullSize: null }));
   for (let i = 1; i <= 3; i++)
     designs.set('hull-probe_' + i, () =>
-      buildVessel({
+      exhibitVessel({
         hullCategory: 'probe',
         hullSize: null,
         probeLevel: i,
@@ -99,7 +100,7 @@ export async function createStudio(inspection = false) {
       for (const grade of [2, 3]) {
         const hull = HULLS[key];
         designs.set('inspection-' + key + '-' + grade, () =>
-          buildVessel({
+          exhibitVessel({
             hullCategory: hull.category,
             hullSize: hull.size,
             upgrades: Object.fromEntries(

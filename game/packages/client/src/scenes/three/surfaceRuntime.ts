@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
@@ -577,7 +578,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       document.hidden ||
       resting ||
       // A calm picture still follows the hour, by one still picture after another.
-      (!dirty && (nextStop === Infinity || gameNow() < nextStop) && now - last < (movement.matches && !coasting ? (changing ? 500 : 2000) : 1000 / 35))
+      (!dirty && (nextStop === Infinity || gameNow() < nextStop) && now - last < (movement.matches && !coasting && !parked.changing ? (changing ? 500 : 2000) : 1000 / 35))
     )
       return;
     dirty = false;
@@ -628,8 +629,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       s.lamps(s.mesh.userData.evening ? 1 - dayShare(sky.sun.height) : look.lamps, load);
       s.step(t, utc, sky, load, motor);
     }
-    parked.light(look.lamps, dockPower);
-    if (changed || (!movement.matches && events.followsParts?.())) events.sound?.();
+    const hullsChanged = parked.light(look.lamps, dockPower, now * .001, movement.matches, utc);
+    if (hullsChanged || changed || (!movement.matches && events.followsParts?.())) events.sound?.();
     machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, !!placing?.has(i), t, look.lamps));
     marks.forEach((site, k) => { const i = tiles + k; site.paint(!structures.has(i), i === hover || i === selected, !!placing?.has(i), t, look.lamps); });
@@ -722,6 +723,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     reconcile,
     drives,
     deck: () => platform ? { demand, engines, centre: rig.project(0, 0) } : null,
+    dockSounds: (zoom: number) => parked.listen(rig.camera, zoom),
     projectPart(index: number, x: number, y: number, z: number) {
       const mesh = structures.get(index)?.mesh;
       if (!mesh) return;

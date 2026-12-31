@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
@@ -358,7 +359,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
       probeLevel: s.probeLevel,
       accessories: s.accessories,
       upgrades: s.upgrades,
-      crusader: s.crusader,
+      crusader: s.crusader && { docks: s.crusader.docks },
       status: s.status,
     },
   }));
@@ -507,6 +508,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                 state={{
                   still: reduced || still,
                   focus: inspected?.id ?? null,
+                  live: new Map(ships.map(s => [s.id, s])),
                   target: null,
                   shots: [],
                   elapsedMs: 0,

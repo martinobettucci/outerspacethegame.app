@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/DESIGN_SYSTEM_APP.md §14.143 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -7,7 +8,7 @@ import { pictureDensity } from '../desktopPage/density';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import type { ListeningDesk, Emission } from '../audio/listeningDesk';
-import { project, hullSound } from '../audio/locations';
+import { project } from '../audio/locations';
 import { UNIT_WATCH } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import { ownViewport } from '../scenes/three/viewport';
@@ -98,7 +99,7 @@ function sceneObjects(description: Encounter, weather: OrbitalWeather, field?: B
     forward?.update(frame, outgoing, rightLost);
     reverse?.update(frame, incoming, leftLost);
   }
-  return { root, pose, stands: [left.stand, right?.stand] };
+  return { root, pose, actors: [left, right] };
 }
 
 /** A local illustration clock is used only to replay a received shot.
@@ -170,17 +171,17 @@ export function createEncounterStage(
       const current = info;
       const points: Emission[] = [];
       if (!current.historical)
-        cluster.stands.forEach((stand, i) => {
+        cluster.actors.forEach((unit, i) => {
           const actor = (i ? current.right : current.left)?.figure;
-          if (!stand || !actor || (i && current.flash?.rightLost) || (!i && current.flash?.leftLost))
+          if (!unit || !actor || (i && current.flash?.rightLost) || (!i && current.flash?.leftLost))
             return;
-          const clip =
-            actor.kind === 'unit' ? actor.key : actor.kind === 'ship' ? hullSound(actor.model) : null;
-          if (!clip) return;
-          const p = stand.position;
+          if (actor.kind === 'ship' && 'sound' in unit)
+            points.push(...unit.sound('scope' + i, rig.camera, rig.view.zoom * 2, i === 0, !current.right));
+          if (actor.kind !== 'unit') return;
+          const p = unit.stand.position;
           const point = project(rig.project(p.x, p.z, p.y), rig.width, rig.height);
-          const power = actor.kind === 'unit' ? (actor.powered ? UNIT_WATCH : 0) : 0.6;
-          points.push({ ...point, clip, power, selected: i === 0, id: 'scope' + i });
+          const power = actor.powered ? UNIT_WATCH : 0;
+          points.push({ ...point, clip: actor.key, power, selected: i === 0, id: 'scope' + i });
         });
       // One actor alone is being inspected.
       listener?.field(canvas, points, rig.view.zoom * 2, 9, !current.right);

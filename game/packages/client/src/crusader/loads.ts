@@ -1,9 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import * as T from 'three';
 import { GEAR, UNITS } from '@atg/shared';
 import { buildUnit } from '../scenes/three/colonyModels';
 import { buildGear } from '../scenes/three/props';
 import { bake } from '../scenes/three/sideview/bake';
+import { HullDrive, jetSignal, type HullFrame } from '../scenes/three/hullDrive';
+import { dockBatches, type StandingHull } from '../scenes/three/hullBatches';
+import { plumeClock } from '../scenes/three/exhaust';
 import { buildVessel, hullSignature } from '../scenes/three/vessels';
 import { type Deck, drawn } from './manifest';
 import type { Place } from './layout';
@@ -32,7 +36,7 @@ function load({ kind, i }: Place, deck: Deck) {
     }
     case 'escort': {
       const s = deck.escorts[i]!;
-      return { form: buildVessel(s, false), length: s.hullSize === 's' ? 10 : s.hullSize === 'm' ? 15 : 21 };
+      return { form: buildVessel(s, false, true), length: s.hullSize === 's' ? 10 : s.hullSize === 'm' ? 15 : 21 };
     }
     case 'part': {
       const key = deck.fit[i]!;
@@ -51,7 +55,37 @@ function load({ kind, i }: Place, deck: Deck) {
   }
 }
 
-export function* populate(group: T.Group, deck: Deck, places: Place[], envelopes: Map<string, T.Box3>) {
+/** Guests and carried probes stay on the rack. Escorts have their own
+ * service but follow the host's confirmed leg. A loose probe has its own. */
+export type Companion = {
+  place: Place;
+  frame?: HullFrame;
+  update(deck: Deck, now: number, seconds: number, held: boolean): void;
+};
+
+function miniature(form: T.Group, place: Place, jets: T.Group, craft: StandingHull[]): Companion {
+  const { kind, i } = place;
+  const paint: ((frame: HullFrame) => void)[] = [];
+  craft.push({ model: form, port: 'deck', station: { paint } });
+  const drive = new HullDrive();
+  const exhaust = plumeClock(jets);
+  return {
+    place,
+    update(deck, now, seconds, held) {
+      const reading = kind === 'lock' ? deck.locks[i]?.guest : kind === 'escort' ? deck.escorts[i] :
+        kind === 'loose' ? deck.probes[i] : undefined;
+      const frame = drive.sample(reading ?? { hullCategory: 'probe' }, now, seconds, held,
+        kind === 'escort' ? deck.ship : undefined);
+      for (const set of paint) set(frame);
+      exhaust(frame.time, jetSignal(frame));
+      this.frame = frame;
+    },
+  };
+}
+
+export function* populate(group: T.Group, deck: Deck, places: Place[], envelopes: Map<string, T.Box3>,
+  companions: Companion[]) {
+  const craft: StandingHull[] = [], outlets: T.Group[] = [];
   for (const p of places) {
     const payload = load(p, deck);
     if (!payload) continue;
@@ -60,6 +94,9 @@ export function* populate(group: T.Group, deck: Deck, places: Place[], envelopes
     // The service strip casts a single shadow. Its removable parts keep
     // contact shading without submitting their threads to the sun as well.
     if (p.kind === 'part') form.traverse((part) => { part.castShadow = false; });
+    const vessel = p.kind === 'escort' || p.kind === 'lock' || p.kind === 'loose' || p.kind === 'carried';
+    const jets = new T.Group();
+    for (const outlet of form.children.filter(part => part.name === 'plume')) jets.add(outlet);
     form.rotation.y = yaw;
     const extent = new T.Box3().setFromObject(form, true);
     const size = extent.getSize(new T.Vector3()), mid = extent.getCenter(new T.Vector3());
@@ -70,8 +107,18 @@ export function* populate(group: T.Group, deck: Deck, places: Place[], envelopes
     // Exact vertex bounds before rigid batches share a draw. They also give
     // the frame and the clearance checker their independent silhouettes.
     envelopes.set(p.id, new T.Box3().setFromObject(form, true));
-    group.add(form);
+    if (vessel) {
+      if (jets.children.length) {
+        jets.position.copy(form.position);
+        jets.quaternion.copy(form.quaternion);
+        jets.scale.copy(form.scale);
+        outlets.push(jets);
+      }
+      companions.push(miniature(form, p, jets, craft));
+    } else group.add(form);
     yield;
   }
   yield* bake(group);
+  if (craft.length) dockBatches(group, craft);
+  for (const jets of outlets) group.add(jets);
 }

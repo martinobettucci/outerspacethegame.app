@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
@@ -24,7 +25,7 @@ import { winchProgress } from '@atg/shared';
 import { hangExtractor } from './ventral';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { gateNoise } from '../../audio/civicSound';
-import { engineNoise } from '../../audio/locations';
+import { hullNoise } from '../../audio/hullVoices';
 import { useAudio } from '../../audio/useAudio';
 import { jetMeter } from './jetMeter';
 import { particles } from './particles';
@@ -42,11 +43,13 @@ import { Move3d, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from 'lucide-react
 import * as T from 'three';
 import type { HullAppearance } from './vessels';
 type DisplayShip = HullAppearance &
-  DriveRecord & FitWatch & { name: string; noxWork?: import('@atg/shared').NoxWork | null };
+  HullReading & FitWatch & { name: string; noxWork?: import('@atg/shared').NoxWork | null };
 import { lights, disposeTree, randomFrom, rad } from './atelier';
 import { buildVessel, hullSignature } from './vessels';
 import { SurfaceLibrary } from './surfaces';
-import { plumeClock, EngineLog, type DriveRecord } from './exhaust';
+import type { DriveRecord } from './exhaust';
+import { HullDrive, type HullReading } from './hullDrive';
+import { mountHull } from './hullMechanism';
 import { Picture } from './picture';
 import { buildGear } from './props';
 import type { specimen } from './stock/specimen';
@@ -252,11 +255,11 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       relay = undefined;
       mode = undefined;
     }
-    const drive = new EngineLog();
+    const drive = new HullDrive();
     let lastListen = -Infinity;
     const layer = {};
     let ignitionAt = 0;
-    let tickPlumes: ReturnType<typeof plumeClock> | undefined;
+    let paintHull: ReturnType<typeof mountHull> | undefined;
     let active = true,
       dead = false,
       frame = 0,
@@ -285,30 +288,21 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       const distance =
         Math.max(
           (stock ? 2.36 : 3.21) / (camera.aspect * Math.tan(fovHalf)),
-          (sample ? 2.52 : stock ? 2.35 : 2.054) / Math.tan(fovHalf),
+          (sample ? 2.52 : stock ? 2.35 : winch ? Math.max(2.054, .5 * winch.depth + 1.013) : 2.054) / Math.tan(fovHalf),
         ) / zoom;
       camera.position
         .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
         .multiplyScalar(Math.max(3.21, distance));
       camera.lookAt(0, 0, 0);
       service.position.set(Math.sin(seconds * 0.652) * 2.65, -0.88, 1.97);
-      const flight = record.current && drive.sample(record.current, gameNow(), seconds, reduced.matches);
+      const at = gameNow();
+      const flight = record.current && drive.sample(record.current, at, performance.now() * 0.001, reduced.matches);
       const outside =
         !!record.current?.status &&
         ['idle', 'hovering', 'stranded', 'transit'].includes(record.current.status);
       specks.visible = !outside;
       passing.root.visible = outside;
       service.visible = !outside;
-      if (flight && record.current && (performance.now() - lastListen >= 75 || reduced.matches)) {
-        lastListen = performance.now();
-        manager.listener.field(
-          layer,
-          engineNoise(record.current, flight, { x: -Math.cos(yaw) * 0.29, y: 0 }, true, true),
-          zoom * 2.7,
-          10,
-          true,
-        );
-      }
       if (flight) {
         passing.tick(seconds, flight.thrust, reduced.matches);
         const state = (reduced.matches?256:0) | (Math.floor(flight.heat * 8) << 4) | Math.floor(flight.thrust * 8);
@@ -324,11 +318,11 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
           }[flight.phase];
           if (indicator.current.textContent !== caption) indicator.current.textContent = caption;
         }
-        thruster.intensity = 2.14 * flight.heat + 2.64 * flight.thrust;
+        thruster.intensity = flight.power * (2.14 * flight.heat + 2.64 * flight.thrust);
         vessel.position.x = flight.surge;
         vessel.position.y = 0.044 + flight.rise;
         vessel.rotation.set(flight.roll, flight.yaw, flight.pitch, 'YXZ');
-        tickPlumes?.(reduced.matches ? 0 : seconds, flight);
+        paintHull?.(flight);
       } else {
         thruster.intensity = 0;
         // Static cargo is supported by its feet. Only hulls and gate
@@ -337,11 +331,11 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         vessel.rotation.z = sample ? 0 : 0.013 * Math.sin(seconds * 0.822);
       }
       if (winch) {
-        vessel.position.y += 0.65;
-        const work = record.current?.noxWork;
-        const at = gameNow();
-        winch(at, seconds, reduced.matches, work);
-        if (work)
+        const work = flight?.power && record.current?.status === 'hovering' ? record.current.noxWork : null;
+        const activePull = winch(at, flight?.time ?? 0, reduced.matches, work);
+        if (clouds) clouds.root.visible = activePull;
+        if (activePull) vessel.position.y += Math.max(.65, .5 * winch.depth - .52);
+        if (work && activePull)
           clouds?.sample(
             seconds,
             winchProgress(work, at),
@@ -351,10 +345,15 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
             yaw,
           );
       }
+      if (flight && record.current && (performance.now() - lastListen >= 75 || reduced.matches || !flight.power)) {
+        lastListen = performance.now();
+        camera.updateMatrixWorld();
+        manager.listener.field(layer, hullNoise(record.current, flight, { x: 0, y: 0 }, true, true,
+          at, { model: vessel, camera, detail: 1 }), zoom * 2.7, 10, true);
+      }
       specks.rotation.y = seconds * 0.0197;
       // Only part of a fitting cycle, not tied to polling or travel time.
       drones?.tick(seconds,gameNow(),reduced.matches);
-      vessel.userData.pose?.(seconds, reduced.matches ? 1 : (seconds - ignitionAt) / 3.45);
       if (relay && mode) {
         const ignition = reduced.matches ? 1 : Math.min(1, (seconds - ignitionAt) / 1.4);
         relay.tick(seconds, ignition, reduced.matches);
@@ -429,8 +428,8 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
         vessel.scale.setScalar(0.888);
         if (orbit.current.auto) orbit.current = initialCamera(false, true);
       }
-      if(!cargo)drones=serviceTooling(vessel,next);
-      tickPlumes = cargo ? undefined : plumeClock(vessel);
+      paintHull = cargo ? undefined : mountHull(vessel);
+      if (!cargo) drones = serviceTooling(vessel, next);
       library.finish(vessel);
       clouds?.dispose();
       clouds = undefined;

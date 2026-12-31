@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -7,11 +8,13 @@ import {
   combatDistance, type OrbitalSite,type RaidWorld,type CombatHit, type CombatReport, type CombatShip,
   type CombatSilhouette, type GroundVehicle, type ShipContact, type UnitKey, type UnitState,
 } from '@atg/shared';
+import type { HullReading } from '../scenes/three/hullDrive';
 import type { HullAppearance } from '../scenes/three/vessels';
 import { format as englishFormat } from './copy';
 
+export type ContactModel = HullAppearance & HullReading;
 type Figure =
-  | { kind: 'ship'; model: HullAppearance }
+  | { kind: 'ship'; model: ContactModel }
   | { kind: 'unit'; key: UnitKey; level: number; status: UnitState | 'preview'; powered: boolean }
   | { kind: 'planet'; site: OrbitalSite; rate?: number }
   | { kind: 'screen' | 'structure' };
@@ -50,12 +53,24 @@ export function orbitalEncounter(ship:CombatShip,world?:RaidWorld,rate?:number):
  return {left,right:{name:world.name,figure:surfaceFigure(world,rate)}}
 }
 
-function vessel(ship: CombatShip | ShipContact): Actor {
+/** Only the supplied appearance and service indicators cross into the
+ * sight. No identity, cargo, itinerary or private numbers on the figure. */
+export function contactModel(ship: CombatShip | ShipContact): ContactModel {
   const hardware = 'stats' in ship ? ship : ship.manifest;
-  return { name: ship.name, figure: { kind: 'ship', model: {
+  const condition = hardware && hardware.maxHp > 0
+    ? Math.max(0, Math.min(1, hardware.hp / hardware.maxHp)) : undefined;
+  const sighting = 'stats' in ship
+    ? { condition, watch: ship.crew > 0, empty: ship.fuel <= 0 }
+    : { condition };
+  return {
+    sighting,
     hullCategory: ship.category, hullSize: ship.size, probeLevel: ship.probeLevel, status: ship.status,
     engineType: hardware?.engineType, accessories: hardware?.accessories, upgrades: hardware?.upgrades,
-  } } };
+  };
+}
+
+function vessel(ship: CombatShip | ShipContact): Actor {
+  return { name: ship.name, figure: { kind: 'ship', model: contactModel(ship) } };
 }
 
 function silhouette(shape: CombatSilhouette): Figure {

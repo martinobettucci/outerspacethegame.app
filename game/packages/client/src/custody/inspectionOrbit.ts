@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 import { Box3, Group, Vector3 } from 'three';
 import { HULLS, type UnitKey } from '@atg/shared';
 import { buildUnit } from '../scenes/three/colonyModels';
-import { buildVessel } from '../scenes/three/vessels';
+import { exhibitVessel } from '../scenes/three/vessels';
 import type { MobileCard } from './useCustody';
 
 export function exhibit(unit: MobileCard) {
@@ -11,7 +12,7 @@ export function exhibit(unit: MobileCard) {
   const model =
     unit.kind === 'unit'
       ? buildUnit(unit.key as UnitKey, v.level)
-      : buildVessel({
+      : exhibitVessel({
           hullCategory: hull.category,
           hullSize: hull.size,
           upgrades: v.upgrades,
