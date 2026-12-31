@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
@@ -127,6 +128,7 @@ export async function inspectWorksite(
   let library: SurfaceLibrary | undefined, picture: Picture | undefined;
   let observer: ResizeObserver | undefined, detach: (() => void) | undefined;
   let render: (now: number) => void;
+  let dock: ReturnType<typeof dockVisit> | undefined;
   let house: T.Group | undefined, shown = '', dress: ReturnType<typeof dressCondition> = null;
   let project: ReturnType<typeof inspectionProject>;
   let signal: ReturnType<typeof utilitySignals> = () => {};
@@ -223,7 +225,7 @@ export async function inspectWorksite(
           frame.site.yard && yardAt(frame.site.yard, gameNow()), frame.site.civic && civicAt(frame.site.civic, gameNow()));
       }
       render(now);
-      ear?.place(frame.site, camera, frame.site.yard || frame.site.civic ? gameNow() : Date.now(), motor);
+      ear?.place(frame.site, camera, frame.site.yard || frame.site.civic ? gameNow() : Date.now(), motor, dock);
       if (first) {
         first = false;
         ready();
@@ -232,7 +234,7 @@ export async function inspectWorksite(
       fail();
       return;
     }
-    if (!frozen || motor?.changing) invalidate();
+    if (!frozen || motor?.changing || dock?.changing) invalidate();
     // Wake on the next stage of the game calendar or the next still sky,
     // which follows the device clock, whichever comes first.
     alarm?.();
@@ -376,7 +378,7 @@ export async function inspectWorksite(
       invalidate();
     });
     outside?.dress(scene);
-    const dock = b.key === 'spaceport' ? dockVisit(scene, model => {
+    dock = b.key === 'spaceport' ? dockVisit(scene, model => {
       library?.finish(model);
       outside?.dress(model);
     }) : undefined;
@@ -405,7 +407,7 @@ export async function inspectWorksite(
       camera.resize(w, h);
       invalidate();
     }
-    render = () => {
+    render = now => {
       const still = frame.reduced || ((motor !== undefined || generator) && frame.still),
         load = motor?.activity ?? frame.site.load;
       const rig = camera.rig;
@@ -428,7 +430,7 @@ export async function inspectWorksite(
           : Math.max(0, -(weather?.sun.height ?? 0));
         lamps?.(night, load);
         yardLights?.(night, load);
-        dock?.light(night, load);
+        dock?.light(night, load, now * .001, still);
         dress?.(seconds, heldTime, frame.site.scale, still);
         machinery.tick(seconds, still);
         // The crew kneels at its tools and stands up to guide a load.

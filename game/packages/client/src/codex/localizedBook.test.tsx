@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
@@ -46,6 +48,9 @@ it.each(['en', 'fr'] as const)('teaches the course and the stop on the screens t
     return words(renderToStaticMarkup(<BookLanguage lang={lang}><item.Body lang={lang} planetId={null} /></BookLanguage>));
   };
   const fr = lang === 'fr', flight = page('flight');
+  const signs = fr ? ['patins', 'verrous', 'sas', 'hublots', 'bras de la sonde', 'Machines', 'Réduire']
+    : ['landing feet', 'locks', 'hatch', 'lit windows', 'probe arm', 'Machines', 'Reduce'];
+  for (const sign of signs) expect(flight.includes(sign), sign).toBe(true);
   expect(flight).toContain(LINE_RADIUS_PC + ' pc');
   expect(flight).toContain(LINE_STOP_DAYS + (fr ? ' jour de jeu au moins' : ' game day at least'));
   expect(flight).toContain(LINE_SPARE_DAYS + (fr ? ' jour de marge' : ' spare day'));

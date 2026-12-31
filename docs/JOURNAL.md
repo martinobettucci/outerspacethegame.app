@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -15074,3 +15075,52 @@ to end, on a wide window and a phone.
 - **Question.** The unit asked to remove the Nox recipe of the extractor, which can never run.
 - **Checked in the source.** No such recipe exists: `RecipePicker.tsx` offers the crystal of the climate when the ground holds it. A toxic world has no plot, so the extractor never stands there. The other mentions are samples of tests, `factoryMoves.sql` and the model catalogue.
 - **Decision.** No change. A special refusal would add a rule for a case that nobody can reach. If toxic worlds ever get a plot, the extractor will simply work.
+
+
+## 2026-12-31 — The ship at rest and at work (O1.92)
+
+[MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets) follows the nine sized
+hulls, the Sovereign and the three probe levels. The same reading
+drives fittings, lights and close sound in flight, on the ground, at
+the quay, in the inspection and at the battery. A visitor under cover
+keeps that cover. A report keeps the information of its own turn.
+The bridge needs a waking watch. The service of a paid leg continues
+with the last fuel already spent.
+
+The clearance check catches a blocked blade, a gun stop, a displaced
+pin, an overlong rail, a short foot and a jaw past its guide. On a
+probe it checks each hinge, the cover, dish and folded transfer boom.
+A first sweep exposed interference at the gun seats, reflectors and
+drums. The seats keep their plan positions. The bearings clear the
+other fittings, including the 89 accessories that can be mounted.
+The colonizer travels as freight. The full deck has 28 cooling leaves,
+the outside 19 turning hoods and 18 working places at the collars.
+
+For the comparison in [ANIMATION §32](ANIMATION.md), read each pair
+as colour and shadow. The reference is `3bd227fe`. The times are
+the median and 95th percentile of 360 local updates in milliseconds.
+Alternate the release and the candidate over three pairs, taking the
+median of the three results for each figure.
+
+| Ships | Calls before → after | Triangles before → after | Time before → after |
+|---|---:|---:|---:|
+| 52 on the chart | 524 / 200 → 329 / 52 | 68,328 / 57,120 → 68,528 / 57,856 | 0.541 / 0.651 → 0.590 / 0.980 |
+| 6 at a full port | 43 / 37 → 43 / 37 | 275,804 / 231,248 → 289,988 / 246,536 | 0.009 / 0.016 → 0.079 / 0.131 |
+| 60 in ten ports | 11 / 1 → 11 / 1 | 99,920 / 68,840 → 100,520 / 84,680 | 0.002 / 0.003 → 0.007 / 0.014 |
+
+The 390 × 844 check places all 52 centres on screen. Sharing the metal
+finish saves submissions on the chart. The median update takes 0.049 ms
+more on the chart and 0.070 ms more in the detailed port. Cold bells
+retain their clearance for the port. Otherwise extinguishing a glow
+changes the scale and puts the load through its stand. Joined ports
+retain per-ship light. The readings exclude painting and browser
+lettering. These times depend on the processor and its load. The
+offline boards show both sides at rest and in service, with details
+of handling, clamps and transfer.
+
+The client passes 16,385 tests across 776 files, including all eleven
+port arrangements. All 125 campaign configuration checks pass. The four
+packages pass type checking and the workspace builds. The service
+comparison at both speeds, the six visits from sign-in, review of
+the films and stereo recordings, timing on a physical phone and the
+full campaign remain open.

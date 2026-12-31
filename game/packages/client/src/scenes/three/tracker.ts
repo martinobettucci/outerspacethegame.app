@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import * as THREE from 'three';
@@ -61,7 +62,9 @@ class Kit {
   }
   build(parent: THREE.Object3D) {
     this.bins.forEach((list, m) => {
-      const merged = mergeGeometries(list);
+      // Keep primitive ranges for a swept-volume check. With a single
+      // material the renderer still submits the complete mesh once.
+      const merged = mergeGeometries(list, true);
       if (!merged) throw new Error('Dissimilar parts in probe assembly.');
       for (const source of list) source.dispose();
       const mesh = new THREE.Mesh(merged, m);
@@ -72,8 +75,7 @@ class Kit {
   }
 }
 
-/** Free-flight optical package, deployed once when the operator opens
- * its hangar view. All angles derive from absolute time and hinge travel. */
+/** The wings follow free service. The tanker has an independent coupling. */
 export function buildTracker(level: 1 | 2 | 3): THREE.Group {
   // L length, R tube radius, B bus half-size, W bus length, Z hinge offset, C chord, n panels/wing
   const { L, R, B, W, Z, C, n, nx, nz } = {
@@ -110,7 +112,7 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
 
   const root = new THREE.Group();
   root.name = `tracker-L${level}`;
-  const rigs: ((t: number, o: number) => void)[] = [];
+  const rigs: ((t: number, o: number, coupling: number) => void)[] = [];
   const pivot = (parent: THREE.Object3D, name: string, x = 0, y = 0, z = 0) => {
     const g = new THREE.Group();
     g.name = name;
@@ -253,17 +255,19 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
 
     // Aperture door, hinged on the lower lip
     for (const s of [-1, 1]) {
-      body.rod(alu, [xf - 0.04, -R, 0.05 * s], [xf + 0.014, -(R + 0.016), 0.05 * s], 0.014, 14);
+      const knee: V3 = [xf - 0.012, -(R + 0.043), 0.055 * s];
+      body.rod(alu, [xf - 0.04, -R, 0.055 * s], knee, 0.012, 14);
+      body.rod(alu, knee, [xf + 0.026, -(R + 0.043), 0.055 * s], 0.012, 14);
       body.rod(
         slate,
-        [xf + 0.014, -(R + 0.016), 0.039 * s],
-        [xf + 0.014, -(R + 0.016), 0.062 * s],
+        [xf + 0.026, -(R + 0.043), 0.039 * s],
+        [xf + 0.026, -(R + 0.043), 0.062 * s],
         0.019,
         16,
       );
     }
-    const door = pivot(root, 'aperture-door-hinge', xf + 0.014, -(R + 0.016), 0);
-    const at: V3 = [0, R + 0.016, 0];
+    const door = pivot(root, 'aperture-door-hinge', xf + 0.026, -(R + 0.043), 0);
+    const at: V3 = [0, R + 0.043, 0];
     new Kit()
       .axial(
         ivory,
@@ -285,7 +289,7 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
         at,
       )
       .box(slate, [0.023, 0.063, 0.071], [0, 0.021, 0])
-      .rod(alu, [0, 0, -0.07], [0, 0, 0.07], 0.012, 14)
+      .rod(alu, [0, 0, -0.039], [0, 0, 0.039], 0.012, 14)
       .rod(gold, [0, 0, -0.031], [0, 0, 0.031], 0.016, 14)
       .build(door);
     rigs.push((_, o) => {
@@ -294,15 +298,15 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
 
     // High-gain dish on a two-axis gimbal
     const dx = -0.3 * L,
-      dy = R + 0.21,
+      dy = R + 0.306,
       D = level === 3 ? 0.17 : 0.15;
-    body.rod(slate, [dx, R - 0.01, 0], [dx, dy, 0], 0.014, 12);
-    for (const s of [-1, 1]) body.rod(alu, [dx + 0.08, R - 0.01, s * 0.05], [dx, dy - 0.04, 0]);
+    body.rod(slate, [dx, R - 0.01, 0], [dx, dy - 0.036, 0], 0.014, 12);
+    for (const s of [-1, 1]) body.rod(alu, [dx + 0.08, R - 0.01, s * 0.05], [dx, dy - 0.2, 0]);
     const dish = pivot(root, 'dish-gimbal', dx, dy, 0),
       dk = new Kit();
     const bowl = (off: number) =>
       Array.from({ length: 13 }, (_, i): P2 => [0.025 + off + 0.05 * (i / 12) ** 2, (D * i) / 12]);
-    dk.axial(ivory, bowl(0).reverse(), undefined, true)
+    dk.add(slate, new THREE.SphereGeometry(0.036, 16, 10)).axial(ivory, bowl(0).reverse(), undefined, true)
       .axial(ivory, bowl(-0.007), undefined, true)
       .ring(alu, 0.072, 0.009, D - 0.003, D + 0.003)
       .ring(slate, 0.15, 0.035, 0, 0.016)
@@ -324,7 +328,7 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
 
   // Solar wings: accordion hinges, each axis lying on alternate panel faces
   const yoke = 0.16,
-    h = 0.02,
+    h = 0.026,
     Lp = (1.8 - Z - yoke) / n;
   const px = C / nx,
     d = Lp - 0.032,
@@ -341,8 +345,8 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
       z0 = yoke;
     const base = hinge;
     rigs.push((t, o) => {
-      base.rotation.x = (PI / 2) * (1 - ease(o, 0, 0.35));
-      drive.rotation.z = s * 0.16 * Math.sin(t * 0.25) * ease(o, 0.9, 1);
+      base.rotation.x = (PI / 2) * (1 - ease(o, 0, 0.3));
+      drive.rotation.z = s * 0.16 * Math.sin(t * 0.25) * ease(o, 0.93, 1);
     });
     for (let i = 0; i < n; i++) {
       const k = new Kit(),
@@ -351,15 +355,15 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
         zc = (a + b) / 2,
         e = C / 2;
       if (i === 0) {
-        const w = C * 0.36;
+        const w = C * 0.327;
         k.rod(alu, [-0.07, 0, 0], [0.07, 0, 0], 0.014, 14).rod(alu, [-w, 0, a], [w, 0, a], 0.008);
         for (const q of [-1, 1]) {
           k.rod(alu, [q * 0.05, 0, 0], [q * w, 0, a], 0.008);
           if (level > 1) k.rod(alu, [q * 0.05, 0, 0.01], [-q * w * 0.7, 0, a], 0.004);
           k.hose(slate, [
             [q * 0.03, 0.02, 0],
-            [q * 0.06, 0.035, a * 0.5],
-            [q * w * 0.8, 0.016, a],
+            [q * 0.06, 0.028, a * 0.5],
+            [q * w * 0.76, 0.012, a],
           ]);
         }
       } else
@@ -424,7 +428,7 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
           from = 0.3 + 0.3 * i;
         const next = pivot(hinge, `panel-hinge-${i + 1}`, 0, y + side * h, z0 + Lp);
         rigs.push((_, o) => {
-          next.rotation.x = -side * PI * (1 - ease(o, from, from + 0.35));
+          next.rotation.x = -side * PI * (1 - ease(o, from, from + 0.3));
         });
         hinge = next;
         y = -side * h;
@@ -486,8 +490,9 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
     // Pump unit and two-link cantilever; the forearm stows beside the upper arm
     body.box(slate, [0.2, 0.1, 0.17], [0.02, 0.34, 0]).box(ivory, [0.1, 0.02, 0.1], [-0.04, 0.395, 0]);
     const A = 0.42,
-      zo = 0.05;
-    const shoulder = pivot(root, 'boom-shoulder', 0.06, 0.42, 0);
+      zo = 0.078;
+    body.rod(alu, [0.06, 0.38, 0], [0.06, 0.531, 0], 0.025, 16);
+    const shoulder = pivot(root, 'boom-shoulder', 0.06, 0.56, 0);
     const elbow = pivot(shoulder, 'boom-elbow', A, 0, zo);
     for (const g of [shoulder, elbow]) {
       const k = new Kit().rod(slate, [0, 0, -0.024], [0, 0, 0.024], 0.028, 20);
@@ -516,18 +521,21 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
         ]);
       k.build(g);
     }
-    rigs.push((t, o) => {
-      const e = ease(o, 0.5, 1),
-        sway = 0.03 * Math.sin(t * 0.8) * e;
-      shoulder.rotation.z = 1.15 * e + sway;
-      elbow.rotation.z = mix(-PI, -1.3, e) - sway * 1.5;
+    new Kit().rod(alu, [A, 0, 0], [A, 0, zo - 0.024], 0.016, 14).build(shoulder);
+    rigs.push((t, _, coupling) => {
+      // Raise the folded truss first. Opening both links together would
+      // send the socket straight through the bus on the way out and back.
+      const lift = ease(coupling, 0, 0.5), extend = ease(coupling, 0.5, 1);
+      const sway = 0.03 * Math.sin(t * 0.8) * extend;
+      shoulder.rotation.z = 1.15 * lift + sway;
+      elbow.rotation.z = mix(-PI, -1.3, extend) - sway * 1.5;
     });
   }
 
   body.build(root);
-  root.userData.pose = (seconds: number, open = 1): void => {
+  root.userData.pose = (seconds: number, open = 1, coupling = 0): void => {
     const o = THREE.MathUtils.clamp(open, 0, 1);
-    rigs.forEach((f) => f(seconds, o));
+    rigs.forEach((f) => f(seconds, o, coupling));
   };
   root.userData.pose(0, 1);
   // Spin lights are part of the assembly. It must remain legible on
@@ -537,6 +545,7 @@ export function buildTracker(level: 1 | 2 | 3): THREE.Group {
       new THREE.SphereGeometry(0.014, 10, 7),
       new THREE.MeshBasicMaterial({ color: direction > 0 ? 0x62dbff : 0xff5d47 }),
     );
+    lamp.name = 'lamps';
     lamp.material.color.multiplyScalar(3.2);
     lamp.position.set(0.5 * W, B + 0.01, direction * B);
     root.add(lamp);

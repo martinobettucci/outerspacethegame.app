@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/MANUAL_PLAN.md §10.202 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/MANUAL_PLAN.md §10.208 */
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
@@ -527,6 +528,8 @@ The cradle is empty when no probe can be ordered. A row of dark lamps then means
     first:
       'Before placing a build order, check the shipyard readout for crew, hold, speed and base duration. A locked size names the yard level it needs, and says so when this world cannot raise it that far. Open Fleet to inspect a hull. First hauler launches with its pilot at the controls. You command Sovereign anchor yourself. The Governance chapter says where it can go. Cancel course leaves the review without spending anything. In your fleet these two starting names follow the bridge language. Names you choose at the yard stay as written. Check Crew manifest before ordering a departure. Other professions can occupy seats. The pilot contributes to passenger safety.',
     crew: 'Assign an available recruit at a permitted berth or from a warehouse. A stopped Crusader can also receive recruits for its docked ships and escorts. A vessel leaving during flight starts at the carrier’s current position. Return a ship to a warehouse to release its crew. Storing needs an active spaceport on that world. Stranded in open space? Bring an independent, crewed escort close to your stopped hull and use the manifest to ferry a recruit aboard. An unmanned scout cannot do this.',
+    workingHull:
+      'Zoom in or open Fleet. The landing feet support a ship on the ground. At a berth the locks also engage. A hatch opens briefly when people or cargo move aboard or ashore. The probe arm extends to transfer fuel. The lit windows show a crew on watch. The engine glow fades after braking. You can still hear the cooling system at rest while the ship is on duty. Stored ships and wrecks have no power and stay silent. Adjust Machines to hear the ship up close. Choose Reduce under Motion to hold the picture while the flight and its sound continue.',
     whereabouts:
       'The look of a hull on the chart tells what it is doing. A wake and a nose on its heading mean flight. A still hull with a white light is at anchor in open space. A hull turning slowly around a world is in orbit there. Craft that have landed leave the chart. The numbered mark on a world counts yours on the ground, at the dock and in the warehouse. Select the mark or the world to open the list, then pick a craft to command it. If your selected ship is on a world, the reticle rests on that world.',
     order:

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -1914,3 +1915,14 @@ The guide of the mine uses the new name, says that it works alone and that the
 former crew becomes free at the end of the works. It drops the recommended crew
 and the alert that led to Workforce. The crew that shortens the works stays
 explained. Both languages.
+
+## 10.210 — Read a working ship (O1.92)
+
+In the ship chapter describe how the feet and locks show the landing,
+the open hatch marks a change aboard, crew light differs from a hot
+engine, and a probe on a transfer extends its arm. At rest an on-duty
+ship can still be heard. Explain why a stored hull or wreck is silent,
+how to hear the machines up close and how to keep a steady picture.
+One short reading in both languages, with no second panel, timings,
+new control or hidden statistics. See DESIGN_SYSTEM_APP §14.232 and
+[MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets).

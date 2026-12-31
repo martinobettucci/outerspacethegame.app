@@ -1,14 +1,19 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import * as T from 'three';
 import { disposeTree, paint as p } from '../scenes/three/atelier';
-import { EngineLog, exhaust, plumeClock } from '../scenes/three/exhaust';
+import { HullDrive, jetSignal, type HullFrame, type HullReading } from '../scenes/three/hullDrive';
+import { mountHull } from '../scenes/three/hullMechanism';
+import { upperBearings } from './upperBearings';
+import { berthJaws, bridgeWindows } from './berthJaws';
+import { exhaust, plumeClock } from '../scenes/three/exhaust';
 import { Kit, settle } from '../scenes/three/sideview/kit';
 import { Matter } from '../scenes/three/sideview/matter';
 import { whole } from '../scenes/three/sideview/pace';
 import { Wardrobe, type Person } from '../scenes/three/sideview/people';
 import { Round, WALK, angle } from '../scenes/three/sideview/rounds';
 import { inPicture, register, type Place } from './layout';
-import { loadSignature, populate } from './loads';
+import { loadSignature, populate, type Companion } from './loads';
 import { drawn, type Deck } from './manifest';
 import { blank, hoist, lamps, scars, tool, turret, workLight, type Job } from './moving';
 import { bells, plating } from './plating';
@@ -34,7 +39,16 @@ export class UpperWorks {
   readonly walkers: Walk[] = [];
   private readonly shops: Shop[] = [];
   private readonly guns: Mount[] = [];
-  private readonly engine = new EngineLog();
+  private readonly engine = new HullDrive();
+  readonly companions: Companion[] = [];
+  private turn?: ReturnType<typeof mountHull>;
+  private jaws?: (frame: HullFrame) => void;
+  private windows?: (lit: boolean) => void;
+  private lamps = new Set<T.MeshBasicMaterial>();
+  private elapsed = 0;
+  private reading!: HullReading;
+  private frozen?: { start: string; frame: HullFrame };
+  signal!: HullFrame;
   private plumes?: ReturnType<typeof plumeClock>;
   private deck!: Deck;
   private plates?: T.Group;
@@ -46,7 +60,6 @@ export class UpperWorks {
   private fired?: { battle: string; round: number };
   private recoilAt = -Infinity;
   private held = false;
-  private fixedBurn?: { leg: string; burn: ReturnType<EngineLog['sample']> };
   clock = 0;
 
   constructor(readonly matter = new Matter(), private finish?: (group: T.Group) => void) {
@@ -66,6 +79,12 @@ export class UpperWorks {
     }
     const fixed = this.matter.mesh(steel, 'fixed');
     this.root.add(fixed);
+    const bridge = places.find(p => p.kind === 'bridge')!;
+    this.windows = bridgeWindows(fixed, bridge.box);
+    const bearings = upperBearings(bridge);
+    this.turn = mountHull(bearings);
+    this.root.add(bearings);
+    this.finish?.(bearings);
     settle(keel);
     settle(fixed);
     this.wounds = this.matter.mesh(scars(), 'scars');
@@ -132,7 +151,8 @@ export class UpperWorks {
       this.loads = new T.Group();
       this.loads.name = 'loads';
       this.root.add(this.loads);
-      yield* populate(this.loads, deck, places, this.envelopes);
+      this.companions.length = 0;
+      yield* populate(this.loads, deck, places, this.envelopes, this.companions);
       settle(this.loads);
       this.finish?.(this.loads);
       this.holdKey = hold;
@@ -149,6 +169,12 @@ export class UpperWorks {
       this.plates = this.matter.mesh(k, 'signals');
       settle(this.plates);
       this.root.add(this.plates);
+      this.jaws = berthJaws(this.plates, places, deck);
+      this.lamps.clear();
+      this.root.traverse(m => {
+        if (m instanceof T.Mesh && m.material instanceof T.MeshBasicMaterial && m.material.name === 'lamp')
+          this.lamps.add(m.material);
+      });
       this.lampKey = signals;
     }
     const workers = deck.crew.join();
@@ -168,6 +194,7 @@ export class UpperWorks {
     if (!shot || shot.battle !== this.fired?.battle) this.recoilAt = -Infinity;
     else if (shot.round > this.fired.round && !this.held) this.recoilAt = this.clock;
     this.fired = shot;
+    this.reading = station && engagement ? { ...deck.ship, activeStation: true } : deck.ship;
     this.deck = deck;
   }
 
@@ -183,17 +210,26 @@ export class UpperWorks {
     const { battle, ship, active } = this.deck;
     const step = still ? 0 : Math.min(dt, 0.1);
     this.held = still;
-    this.clock += step;
-    const t = this.clock;
-    const leg = ship.status + '/' + (ship.mission?.departedAt ?? '');
-    const burn = still && leg === this.fixedBurn?.leg
-      ? this.fixedBurn.burn : this.engine.sample(ship, now, t, still);
-    this.fixedBurn = still ? { leg, burn } : undefined;
-    this.plumes?.(t, burn);
+    this.elapsed += dt;
+    this.signal = this.engine.sample(this.reading, now, this.elapsed, still);
+    // §22 holds a burning plume on the plate. The listening desk keeps
+    // receiving the live speed. Never retain a cancelled or finished leg.
+    const start = still && this.signal.power && this.signal.flight ? ship.mission?.departedAt : undefined;
+    if (!start) this.frozen = undefined;
+    else if (start !== this.frozen?.start) this.frozen = { start, frame: this.signal };
+    const burn = this.frozen?.frame ?? this.signal;
+    const { power, time: t } = this.signal;
+    if (power) this.clock += step;
+    this.windows?.(this.signal.windows > 0);
+    this.jaws?.(this.signal);
+    this.turn?.(this.signal);
+    for (const material of this.lamps) material.color.setScalar(power);
+    this.plumes?.(t, jetSignal(burn, power));
+    for (const load of this.companions) load.update(this.deck, now, this.elapsed, still);
     for (const { kind, head, piece, lamp, x, y } of this.shops) {
       const job = active?.kind === tool[kind] ? active :
         ship.crusader.orders.find((o) => o.kind === tool[kind] && o.stepsDone > 0);
-      const running = !!job && job === active;
+      const running = !!power && !!job && job === active;
       lamp.visible = running;
       piece.visible = !!job && job.stepsDone > 0;
       piece.scale.x = job ? Math.min(1, job.stepsDone / Math.max(1, job.stepsTotal)) : 0;
@@ -202,19 +238,19 @@ export class UpperWorks {
         else head.position.y = y - 1.51 * Math.pow((1 - Math.cos(t * 2.74)) * 0.5, 2);
       }
     }
-    const live = battle?.engagement && this.deck.ready;
+    const live = power && battle?.engagement && this.deck.ready;
     // The volley just confirmed and the next ship's turn can arrive in the
     // same reading. Do not lose that recoil or replay it after a hold.
-    if (still) this.recoilAt = -Infinity;
-    const since = t - this.recoilAt;
+    if (still || !power) this.recoilAt = -Infinity;
+    const since = this.clock - this.recoilAt;
     this.guns.forEach(({ base, carriage, flash, fault }, i) => {
       if (live) base.rotation.y = Math.sin(t * 0.71 + i * 0.42) * 0.31;
       fault.visible = !!battle?.station?.guns;
       flash.visible = since < 0.12;
       carriage.position.x = 3.21 - (since < 0.58 ? 0.42 * Math.exp(-7 * since) : 0);
     });
-    if (step > 0) for (const walker of this.walkers) {
-      const beat = walker.route.at(t + walker.offset);
+    if (step > 0 && power) for (const walker of this.walkers) {
+      const beat = walker.route.at(this.clock + walker.offset);
       const turn = angle(walker.bearing, beat.yaw);
       walker.bearing += Math.sign(turn) * Math.min(Math.abs(turn), step * 3);
       beat.yaw = walker.bearing;

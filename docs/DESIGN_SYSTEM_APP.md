@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -5580,3 +5581,28 @@ goes on living until the new room is ready, then both change places at once
 - The placed model, the large model and the room run without people. The room
   has no worker, its lights are on and its machines move and sound while it
   produces.
+
+
+### 14.232 Hulls at work (O1.92)
+
+A visitor can see where a ship rests and what still runs aboard it. At
+the field the shoes take its weight. In port it also locks to the berth.
+A real change in the hold or in the people aboard moves the hatch once.
+Only a working watch lights occupied glass. A vessel with systems running
+keeps its cooler and lookout. An escort follows the flight. Its stowed
+neighbour stays dark. The last heat leaves a bell after braking. In
+orbit there is no trail of thrust. A stranded or stored ship and a wreck
+give no machine sound. Keep the external rescue sign visible.
+
+The same joints and lamps serve inspection, chart and colony at close
+range. Small marks can leave out the moving hardware. Keep the equipment
+on the selected hull, including the gun banks and flying berths. A probe
+tracks when working and lends fuel only on a real connection. A painted
+contact reveals only what was observed. A battle report can replay a
+confirmed action without suggesting another one.
+
+Working parts speak at their position through Machines. Hold keeps the
+picture steady while the clock, light and listening continue. Use the
+existing Reduce choice. Add no meter, legend or second status. Explain
+the signs once in the ship chapter. See MOVEMENTS H01–H13, ANIMATION §32,
+DAT §14.221, AUDIO_PLAN §21 and MANUAL_PLAN §10.210.
