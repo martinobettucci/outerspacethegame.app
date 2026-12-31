@@ -107,7 +107,7 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Building sites (32, three unfinished stages each)
 
-`@spec` docs/BACKLOG.md#O1-123, DESIGN_SYSTEM_APP §14.238, DAT §14.227. A building at its first works opens at the stage it has reached. Outline, frame and walls are those of its outside model. The table says what is its own in the yard. State of all 32: built, volumes checked at the three stages; visit to play and to listen to.
+`@spec` docs/BACKLOG.md#O1-123, DESIGN_SYSTEM_APP §14.238, DAT §14.227. A building at its first works opens at the stage it has reached. Outline, frame and walls are those of its outside model. The table says what is its own in the yard. State of all 32: built, volumes checked at the three stages, visit played in six views on 2026-12-31; listening left.
 
 | Key in the code | Made in its pit | Under covers | Beside it |
 |---|---|---|---|
