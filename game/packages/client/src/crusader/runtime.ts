@@ -185,7 +185,7 @@ function attach(
     });
   }
   const detach = rig.attach(canvas, paint, {
-    wheel: true, pinch: true, select: choose,
+    wheel: true, select: choose,
     hover: (x, y) => { if (drawing && !editing) hover(space.pick(x, y)); },
     leave: () => hover(),
   });

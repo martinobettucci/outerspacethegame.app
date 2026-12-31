@@ -6276,6 +6276,8 @@ What the frame keeps:
   shorter is the keyboard: the size stays. A turn is told by the sides or the
   orientation of the screen, because Android gives 980 px of width both ways up.
 - **Pinch.** The scenes receive their own fingers, elsewhere the browser enlarges.
+  `PlanCamera.attach` treats a second finger as a pinch for every scene, on any
+  touch screen. It was an option that only the decks used.
 
 **Pixels of the 3D scenes** (`desktopPage/density.ts`). Every scene takes its
 density from `pictureDensity(limit)`: the smaller of its limit and the density of

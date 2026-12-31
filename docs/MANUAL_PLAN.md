@@ -1891,3 +1891,10 @@ The passage says that the samples are for reference and announce no discovery, b
 study is unlocked at once. It takes the discount of a level and its cap from
 `@atg/shared`, names no technology and does not hint that something waits to be found.
 The card of the building says what the center does: cheaper studies on its own world.
+
+## 10.216 — Two fingers on a picture (O1.126)
+
+> @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM_APP.md §14.239
+
+The passages on the view of a world, on close contacts and on the inspection of a
+site say that two fingers zoom on a touch screen, beside the wheel and the keys.

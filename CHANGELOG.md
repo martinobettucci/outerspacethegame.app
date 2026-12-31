@@ -92,7 +92,7 @@
 
 ## [Non publié]
 
-- Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126).
+- Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 
 - Une salle ne devient plus noire un instant quand son équipe ou son niveau change. Sur les cartes de construction, plus rien ne recouvre les coûts : la description se raccourcit s’il le faut (O1.59, O1.114).
 

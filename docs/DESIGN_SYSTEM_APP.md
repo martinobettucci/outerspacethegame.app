@@ -5452,7 +5452,10 @@ goes on living until the new room is ready, then both change places at once
 - The page is never narrower than 1440 px nor lower than 800 px, so no layout of
   a narrow or low window applies. A phone of 412 × 915 px gives about 1778 × 800
   held sideways and 1440 × 3199 held upright. The page fills the glass both ways.
-- A tap, a drag and a pinch work on the picture as in the ordinary view.
+- A tap, a drag and a pinch work on the picture as in the ordinary view. Two
+  fingers move and enlarge the galaxy, the colony, the signal chart, a battle, a
+  construction site, a site plan, an inspected building and the decks, in both
+  views. The second finger never selects.
   Turning the phone keeps the screen, the scene and the text being typed.
 - 3D pictures draw as many pixels as in the ordinary view of the phone. Weather
   keeps its light form.
