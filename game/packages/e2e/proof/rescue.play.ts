@@ -89,6 +89,10 @@ for (const [view, viewport] of views) test.describe(view, () => {
     await press(call);
     await expect(canvas).toHaveAttribute('data-rescue', 'landing');
     await page.waitForTimeout(1250);
+    const field = (await page.locator('.planet-scene').boundingBox())!;
+    const picture = (await canvas.boundingBox())!;
+    for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(picture[side] - field[side]), `the landing fills the scene: ${side}`).toBeLessThanOrEqual(2);
+    await expect(page.locator('.planet-scene > .ls-card-dock')).toBeHidden();
     await photo('02-landing', page.getByTestId('rescue-landing'));
 
     await expect(table).toBeVisible();

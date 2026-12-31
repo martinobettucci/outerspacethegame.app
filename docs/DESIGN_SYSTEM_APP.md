@@ -5699,7 +5699,9 @@ after a purchase give the next real date here, also if they die again.
 Keep the call off the map, port, alerts and ordinary living worlds.
 
 On a call the Civil hull descends over the colony. Keep the existing
-scene, lighting and camera. With reduced motion show the landed hull.
+scene, lighting and camera. The landing fills the whole scene: the panel,
+the keys and the card dock step aside. On a phone it starts at the top
+and the reader then finds their place again. With reduced motion show the landed hull.
 The table remains usable without the scene. The two sides of §14.186
 are the captain's goods and the civilian's party with its stores. Use
 the same keys for mass and removal. Only goods on this world are within

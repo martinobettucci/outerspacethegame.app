@@ -111,7 +111,7 @@ import { StillWorks, worksName } from '../components/WorksAccount';
 import { WorkRow, type SiteCommand } from '../components/ConstructionPace';
 import {ShiftReadings} from '../school/shipLog.ts';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
-import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useId, useState } from 'react';
+import { lazy,Suspense,useCallback, useEffect, useLayoutEffect, useMemo, useRef, useId, useState } from 'react';
 import { ConfirmCheck } from '../components/ConfirmCheck';
 const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
@@ -280,6 +280,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const changingWork = useRef(false);
   const [statsOpen, setStatsOpen] = useState<StatsTab | false>(false);
   const [landing, setLanding] = useState(false);
+  /** @spec docs/BACKLOG.md#O3-18 | docs/DESIGN_SYSTEM_APP.md §14.236. On a phone the scene scrolls: the landing is shown from its top, then the reader finds their place again. */
+  useLayoutEffect(() => {
+    const view = scene.current;
+    if (!landing || !view) return;
+    const place = view.scrollTop;
+    view.scrollTop = 0;
+    return () => { view.scrollTop = place; };
+  }, [landing]);
   /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199. The place a stock led to: the screen that opens there reads it once. */
   const [led, setLed] = useState<UsePlace | null>(null);
   const [project, setProject] = useState<Programme | null>(null);

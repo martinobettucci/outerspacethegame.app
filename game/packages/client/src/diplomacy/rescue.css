@@ -115,9 +115,13 @@
   .rescue-state, .rescue-outlook[data-danger] { border-inline-start: 3px solid Mark; }
 }
 
-/* Keep the canvas in its usual place and remove the keys over the landing
- * pad for the duration of the approach. */
-.planet-scene[data-rescue] .planet-stage > :not(.planet-canvas, .rescue-fallback) { visibility: hidden; }
+/* The approach takes the whole scene: keys, panel and card dock step aside,
+ * and the picture fills the place they leave. Without its own position the
+ * stage lets the picture measure itself against the scene. */
+.planet-scene[data-rescue] .planet-stage { position: static; }
+.planet-scene[data-rescue] .planet-stage > .planet-canvas { inset: 0; }
+.planet-scene[data-rescue] .planet-stage > :not(.planet-canvas, .rescue-fallback),
+.planet-scene[data-rescue] > .ls-card-dock { visibility: hidden; }
 .planet-scene[data-rescue] .rescue-fallback {
   display: grid;
   place-items: center;
