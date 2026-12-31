@@ -1,9 +1,25 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/ANIMATION.md §35 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { angle } from './rounds';
 
 /** Stairs in the room: the middle of their lowest edge, the way up, their treads, and the floor they start from. */
-export interface Stairs { x: number; z: number; yaw: number; count: number; run: number; rise: number; y?: number }
+export interface Stairs { x: number; z: number; yaw: number; count: number; run: number; rise: number; y?: number; /** A flight that turns round a post, from floor to floor. */ bend?: Bend }
+/** `r` is the radius of the walking line, `way` is 1 when the walk up turns to the left. One floor is one
+ * whole turn of `lap` treads: the last two of them lie at the height of the floor above. */
+export interface Bend { r: number; way: 1 | -1; lap: number; floors: readonly number[] }
+const left = (yaw: number) => ({ x: Math.cos(yaw), z: -Math.sin(yaw) });
+const centre = ({ x, z, yaw, bend }: Stairs) => { const l = left(yaw), k = bend!.r * bend!.way; return { x: x + l.x * k, z: z + l.z * k }; };
+/** Height of tread `t` of a spiral stair. */
+const step = ({ bend }: Stairs, t: number) => {
+  const { lap, floors } = bend!, s = Math.min(floors.length - 2, Math.max(0, Math.floor(t / lap))), low = floors[s]!;
+  return low + (floors[s + 1]! - low) * (clamp(t - s * lap + 1, 0, lap - 1) / (lap - 1));
+};
+/** The body on the walking line of a spiral stair, `u` treads after its foot. */
+export const onSpiral = Object.assign((s: Stairs, u: number) => {
+  const { r, way } = s.bend!, yaw = s.yaw + (way * u * s.run) / r, l = left(yaw), c = centre(s);
+  return { x: c.x - way * r * l.x, y: step(s, u - 1), z: c.z - way * r * l.z, yaw };
+}, { centre });
 /** Where a body is, and how it moves. */
 export interface Body { x: number; y: number; z: number; yaw: number }
 /** Where a foot rests beside a body that stands, in the frame of the body. `tip` lifts the heel. */
@@ -174,6 +190,7 @@ export class Gait {
   }
   /** On stairs the ground is a row of treads: −1 and `count` are the floors below and above. */
   private tread(b: Body, s: Stairs) {
+    if (s.bend) return this.spiral(b, s, s.bend);
     const base = s.y ?? 0, ux = Math.sin(s.yaw), uz = Math.cos(s.yaw), up = this.vx * ux + this.vz * uz >= 0 ? 1 : -1, size = this.size;
     const along = (p: { x: number; z: number }) => ((p.x - s.x) * ux + (p.z - s.z) * uz) / s.run - 0.5;
     const inside = along(b), off = Math.abs((b.x - s.x) * uz - (b.z - s.z) * ux), beside = off > 0.6;
@@ -190,6 +207,27 @@ export class Gait {
       if (over > 0) { p.x -= ux * over * s.run * up; p.z -= uz * over * s.run * up; }
     } : undefined;
     return Object.assign(spot, { short, near: near && facing, last, up, floor, body: inside * up, at: (f: { x: number; z: number }) => Math.round(along(f)) * up });
+  }
+  /** The same on a flight that turns: treads are counted from the lowest floor to the highest one. */
+  private spiral(b: Body, s: Stairs, { r, way, lap, floors }: Bend) {
+    const c = centre(s), size = this.size, top = floors.at(-1)!;
+    /** Treads from the foot of the stairs, on the turn that is nearest to `by`. */
+    const along = (p: { x: number; z: number }, by: number) => {
+      const a = way * angle(s.yaw, Math.atan2(way * (p.z - c.z), -way * (p.x - c.x))), u = (a * r) / s.run - 0.5;
+      return u + lap * Math.round((by - u) / lap);
+    };
+    // The height tells on which turn the body is. On a landing two of them fit: the nearest height wins.
+    const u0 = along(b, 0), turns = Array.from({ length: floors.length + 1 }, (_, i) => u0 + (i - 1) * lap).filter((u) => u > -1.6 && u < s.count + 0.7);
+    const high = (u: number) => step(s, u - 0.5), inside = turns.sort((p, q) => Math.abs(high(p) - b.y) - Math.abs(high(q) - b.y))[0];
+    if (inside === undefined || Math.abs(high(inside) - b.y) > 0.6) return undefined;
+    const tangent = s.yaw + (way * (inside + 0.5) * s.run) / r, ux = Math.sin(tangent), uz = Math.cos(tangent), up = this.vx * ux + this.vz * uz >= 0 ? 1 : -1;
+    const beside = Math.abs(Math.hypot(b.x - c.x, b.z - c.z) - r) > 0.35, last = up > 0 ? -1 : -s.count;
+    const spot = (n: number, i: number) => {
+      const t = up > 0 ? n : -n, side = (i ? -0.1 : 0.1) * up * size, yaw = s.yaw + (way * ((t + 0.5) * s.run + (up > 0 ? 0.02 : -0.1))) / r, l = left(yaw), k = side - way * r;
+      return { x: c.x + l.x * k, y: t >= s.count ? top : step(s, t), z: c.z + l.z * k };
+    };
+    const facing = Math.cos(angle(b.yaw, tangent)) * up > 0.5, flat = floors.find((f) => Math.abs(f - b.y) < 0.02);
+    return Object.assign(spot, { short: undefined, near: !beside && facing, last, up, floor: flat, body: inside * up, at: (f: { x: number; z: number }) => Math.round(along(f, inside)) * up });
   }
 }
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/ANIMATION.md §35 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
@@ -456,7 +457,7 @@ export class Traffic {
     if (!this.resting) return;
     const b = p.round.at(p.clock), stop = p.round.stops[b.stop]!;
     if (b.moving) return;
-    if (b.stop === 0) { p.back = 0; this.detour(p, way.slice(1), 0, true); return; }
+    if (b.stop === 0 || stop.leaves) { p.back = 0; this.detour(p, way.slice(1), 0, true); return; }
     const rest = stop.rest ?? 0, plain = !stop.uses && !stop.touch && !stop.load, short = plain ? Math.min(rest, Math.max(b.since, 0) + 0.4) : letGo(stop, b.since);
     // A stop of a cabin stays whole: its doors need the time.
     if (p.cut || rest < 4 || short >= rest - 0.1 || b.since >= rest - 0.1) return;

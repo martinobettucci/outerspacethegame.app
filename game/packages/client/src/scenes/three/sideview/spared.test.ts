@@ -24,7 +24,7 @@ function placed(root: T.Object3D) {
   try { root.updateMatrixWorld(); return spy.mock.calls.length; } finally { spy.mockRestore(); }
 }
 
-describe.each(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad', 'shipyard'] as const)('%s: only what moves is placed again', (key) => {
+describe.each(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad', 'shipyard', 'lab'] as const)('%s: only what moves is placed again', (key) => {
   const scene = openRoom(rooms[key].build, sampleRoom(key, 3, 1)), { root } = scene;
   root.updateMatrixWorld(true);
   scene.tick(0.1, () => true);

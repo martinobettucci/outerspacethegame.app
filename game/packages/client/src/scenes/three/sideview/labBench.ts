@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import type { LabFacts } from '../../../interior/lab';
@@ -6,13 +7,13 @@ import { bake } from './bake';
 import type { Chorus } from './chorus';
 import { Kit } from './kit';
 import { shine, tone } from './labLooks';
-import { BENCH, endOf, hoopAt, shownOf } from './labPlan';
+import { BENCH, hoopAt, shownOf } from './labPlan';
 import { hue, shadeless } from './machines';
 import type { Stage } from './stage';
 
 /** The article in its own shape and size, the hoop of light that goes along it, and the ten lamps of its progress. */
-export function* workbench(stage: Stage, root: T.Group, heard: Chorus, level: number, bench: LabFacts['bench']) {
-  const { matter: m, library } = stage, x = endOf(level) + BENCH.dx, { z, top, rail, high } = BENCH, on = Number(!!bench?.making);
+export function* workbench(stage: Stage, root: T.Group, heard: Chorus, bench: LabFacts['bench']) {
+  const { matter: m, library } = stage, { x, z, top, rail, high } = BENCH, on = Number(!!bench?.making);
   if (bench) {
     // One unit of the model is one metre, as on the shelves of the warehouse.
     const g = buildGear(bench.item), box = new T.Box3().setFromObject(g), h = new T.Group();

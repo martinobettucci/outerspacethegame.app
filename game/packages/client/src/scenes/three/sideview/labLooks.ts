@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 import * as T from 'three';
 import type { LabRecipe } from '../../../interior/lab';
@@ -6,7 +7,7 @@ import type { Kit } from './kit';
 import { hue } from './machines';
 
 /** The colours of the building outside: slate, carbon, pearl, brass, cobalt and ice, with mint and lime plants. */
-export const tone = { slate: 0x4d5b66, carbon: 0x262d33, pearl: 0xd5dade, frost: 0xb4c3cb, brass: 0xb58a3c, cobalt: 0x2f55a8, blue: 0x4a90ff, ice: 0xbfeaff, amber: 0xffb765, mint: 0x5fb594, lime: 0x9ab23f, water: 0x3fb4dc, linen: 0xe9e4d8, joint: 0x171c20 } as const;
+export const tone = { slate: 0x4d5b66, carbon: 0x262d33, pearl: 0xd5dade, frost: 0xb4c3cb, brass: 0xa27643, navy: 0x1d3654, teal: 0x5aa9b8, cobalt: 0x2f55a8, blue: 0x4a90ff, ice: 0xbfeaff, amber: 0xffb765, mint: 0x5fb594, lime: 0x9ab23f, water: 0x3fb4dc, linen: 0xe9e4d8, joint: 0x171c20 } as const;
 export const shine = (c: number, power: number) => new T.Color(c).multiplyScalar(power);
 /** Which look a recipe has: the glass of its reactor, its pack, its colours. */
 export const LOOKS: Record<LabRecipe, { kind: 0 | 1 | 2; deep: number; clear: number; band: number; dust: number }> = {

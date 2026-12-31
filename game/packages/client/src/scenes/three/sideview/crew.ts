@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
@@ -133,7 +134,7 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
         /** From the frame of the person to the room, and back. */
         const out = (x: number, y: number, z: number) => point.set(at.x + (x * cos + z * sin) * size, at.y + y * size, at.z + (z * cos - x * sin) * size);
         if (carries && held) {
-          const up1 = s.beat.moving || stop.deed !== 'lift' && stop.deed !== 'drop' ? (s.beat.moving && stop.carry ? 1 : 0) : stop.deed === 'lift' ? ease(s.since, LIFT.up, LIFT.held) : 1 - ease(s.since, DROP.down, DROP.set);
+          const up1 = s.beat.moving || stop.deed !== 'lift' && stop.deed !== 'drop' ? (stop.carry && (s.beat.moving || stop.deed === 'hold') ? 1 : 0) : stop.deed === 'lift' ? ease(s.since, LIFT.up, LIFT.held) : 1 - ease(s.since, DROP.down, DROP.set);
           // While they wait under the lamp, the case stays where their work has left it.
           const left = s.away ? s.work.at(s.back).stop : s.stop, place = lies[left], face = stop.face ?? 0;
           held.visible = true;

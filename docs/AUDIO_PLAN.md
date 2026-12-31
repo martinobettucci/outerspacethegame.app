@@ -933,11 +933,12 @@ auction floor, a shutter that comes down, and bags and drums set on a metal pan.
 
 The lab plays recordings that the other rooms have. `room/stir` is the reactor,
 `machine/dose` the grain that falls in the cup, `machine/cable` the cup on its mast,
-`machine/slide` the table, `room/fill` the filling head, `machine/belt` the packing,
+`machine/slide` the table, the lift and its doors, `room/fill` the filling head, `machine/belt` the packing,
 `machine/vent` the extractors from level two, `room/finish` the hoop of the bench and
 `machine/wheel` the valves. The contacts are the filling head that comes down and lets
 go, the press that seals a pack, the cup that empties, and a case that is picked up or
-set down. A stop leaves only the bench and the steps. `lab.test.ts` ties each sound to
+set down. `room/tread` is a step on the spiral stair. A stop leaves the bench, the steps and
+the lift that brings its rider down. `lab.test.ts` ties each sound to
 its part, `labRoom.play.ts` films the visit. Recordings of its own that the lab would
 gain: glass set on a steel rack, a small powder scale, liquid stirred in thick glass,
 and a sachet that is sealed.

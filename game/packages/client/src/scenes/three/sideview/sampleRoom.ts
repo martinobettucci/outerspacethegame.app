@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
@@ -138,8 +139,8 @@ export function sampleRefinery(level: number, pace: number, { id = 'a', active =
 }
 
 /** A lab at a pace, its stores half full. `item` is the ship accessory on its bench, `done` the share of its work. */
-export function sampleLab(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'med_1', item = '', done = 0.4, waits = false, stock = {}, patch = {}, planet = {} }: {
-  id?: string; active?: boolean; workforce?: number; recipe?: LabRecipe; item?: string; done?: number; waits?: boolean; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+export function sampleLab(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'med_1', item = '', done = 0.4, waits = false, stock = {}, outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: LabRecipe; item?: string; done?: number; waits?: boolean; stock?: Partial<Record<ResourceId, number>>; outside?: RoomState['outside']; patch?: object; planet?: object;
 } = {}): RoomPlan {
   const building = {
     id, key: 'lab', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
@@ -149,7 +150,7 @@ export function sampleLab(level: number, pace: number, { id = 'a', active = true
   const held = { ...Object.fromEntries(goods.map((r) => [r, days * RECIPES[recipe].inputs[r]! * 0.6])), [recipe]: 200, ...stock };
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
-    building, craft: null, vehicles: null, load: pace,
+    building, craft: null, vehicles: null, load: pace, outside,
     gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: waits ? 'queued' : 'running', stepsDone: Math.round(done * 20), stepsTotal: 20 } }] : [] } as unknown as RoomState['gear'],
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,

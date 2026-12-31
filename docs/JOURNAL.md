@@ -15293,3 +15293,26 @@ client 16,299. All 125 campaign configuration checks pass.
 The migration and its return, 29 new database cases at both speeds,
 the two captains' six visits to Rysh, review of the pictures and
 the full campaign remain open.
+
+## 2026-12-31 — The lab in its own building (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 | docs/ANIMATION.md §35 -->
+
+Problem: the lab is a production line in a shed. Nothing of its building is there.
+
+Decisions, before any code:
+
+- **Three pods at every level.** The review said that each level opens a pod. The model has
+  three from the first level, so the model wins and the review is corrected. A level opens
+  a line in one more pod; plants grow in the others, as in the model.
+- **One storey in each pod.** The artwork has two. The model has one: it wins.
+- **The lantern** comes at the second level and closes at the third, as in the model. The
+  artwork shows the third. The crystal is the sample of the colony. It makes nothing.
+- **30 m for one unit.** At 15 m, as for the telescope, a pod is 4 m wide and holds no line.
+- **The lowest pod stands to the right**, or it would hide stair and lift.
+- **Stair and lift inside the core**, cut open at the front. The artwork shows them, the
+  model has a closed shaft: both agree once it is cut.
+- **Three awnings** over the terrace, and small glass roofs over the open part of each
+  bridge. Neither picture has them. Nobody works in the rain: the rule of the game wins.
+- **A real spiral stair.** A straight flight across the core was the other choice. It would
+  be wider than the core.
