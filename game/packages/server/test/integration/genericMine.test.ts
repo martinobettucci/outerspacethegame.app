@@ -17,6 +17,7 @@ import {
   abandonWork, commandWork, demolishBuilding, placeBuilding, planetDetail, restructureMine, retoolBuilding, setBuildingSettings, type PlanetDetail,
 } from '../../src/services/planets.js';
 import { createSession } from '../../src/services/sessions.js';
+import { withSavedClock } from '../../src/sim/devClock.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
@@ -103,37 +104,66 @@ describe.each([1, 3600])('Autonomous Generic Mine at ×%i', timeScale => {
       // The settlement reads every world with the line, those of the other cases too: hold them in order first.
       await c.query('SELECT id FROM bodies ORDER BY id FOR UPDATE');
       await c.query(await sql('return/' + file));
+      // Keep the paid instant exact even when the real clock moves between queries.
+      // Both the calendar and the migration receipt are restored by the final rollback.
+      await c.query('TRUNCATE dev_clock');
+      await c.query(`INSERT INTO dev_clock(revision,base,speed,wall_ms,world_ms,remainder,seen_ms)
+        VALUES(1,$1,0,$2,$3,0,$2)`, [timeScale, site.now, cut]);
       const saved = async () => (await c.query(`SELECT b.workforce,b.recipe,b.combat_hp,b.staffed_at,b.status,
           w.uncrewed_industries,work.workers,work.done_ms,work.turn_at
         FROM buildings b JOIN bodies w ON w.id=b.body_id
         LEFT JOIN works work ON work.building_id=b.id AND work.closed_at IS NULL WHERE b.id=$1`, [mine])).rows[0];
+      let oreRate = 0;
       if (!conversion) {
         await c.query('UPDATE buildings SET recipe=$1, workforce=$2, combat_hp=$3 WHERE id=$4',
           [GENERIC_MINE.recipe, hands, hp, mine]);
-        await c.query('UPDATE bodies SET uncrewed_industries=$2 WHERE id=$1', [world, [GENERIC_MINE.recipe]]);
+        // Preserve the neighbouring mine's own withdrawal or its missing-crew warning.
+        if (state === 'staffed' || state === 'empty') {
+          if (state === 'staffed') {
+            const vein = await c.query("SELECT rate_t_per_day FROM deposits WHERE body_id=$1 AND resource='ore'", [world]);
+            oreRate = -Number(vein.rows[0].rate_t_per_day);
+            expect(oreRate).toBeGreaterThan(0);
+          }
+          await c.query("UPDATE buildings SET recipe='extract:ore',workforce=$2 WHERE id=$1", [spare, hands]);
+        }
+        await c.query('UPDATE bodies SET uncrewed_industries=$2 WHERE id=$1',
+          [world, state === 'empty' ? [GENERIC_MINE.recipe, 'mine'] : [GENERIC_MINE.recipe]]);
         await c.query(`INSERT INTO planet_stock(body_id, resource, amount_t, rate_t_per_day, as_of)
-          SELECT $1, good, 5, $4, $3 FROM unnest($2::text[]) AS basket(good)
+          SELECT $1, good, 5, $4::double precision + CASE WHEN good='ore' THEN $5::double precision ELSE 0 END, $3
+          FROM unnest($2::text[]) AS basket(good)
           ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=5,rate_t_per_day=EXCLUDED.rate_t_per_day,as_of=EXCLUDED.as_of`,
-        [world, BASIC_RESOURCES, new Date(site.now), old]);
-        await c.query('UPDATE deposits SET rate_t_per_day=0 WHERE body_id=$1', [world]);
+        [world, BASIC_RESOURCES, new Date(site.now), old, oreRate]);
+        await c.query("UPDATE deposits SET rate_t_per_day=$2 WHERE body_id=$1 AND resource='ore'", [world, -oreRate]);
       }
       const before = await saved();
       await c.query(await sql(file));
-      await settleIndustrialShifts(c, cut, GENERIC_MINE.recipe);
+      await withSavedClock(pool, c, timeScale, async paidAt => {
+        expect(paidAt).toBe(cut);
+        await settleIndustrialShifts(c, paidAt, GENERIC_MINE.recipe);
+      });
+      await c.query('INSERT INTO schema_migrations(name) VALUES($1)', [file]);
       if (conversion) {
         expect(await saved()).toEqual(before);
         expect(before).toMatchObject({ recipe: 'extract:ore', workforce: 175, status: 'constructing', workers: 20 });
       } else {
-        expect(await saved()).toMatchObject({ workforce: 0, staffed_at: null, combat_hp: hp, uncrewed_industries: [] });
+        expect(await saved()).toMatchObject({ workforce: 0, staffed_at: null, combat_hp: hp,
+          uncrewed_industries: state === 'empty' ? ['mine'] : [] });
         const verify = async (ms: number) => {
           const { rows } = await c.query(`SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock
             WHERE body_id=$1 AND resource=ANY($2::text[])`, [world, BASIC_RESOURCES]);
           expect(rows).toHaveLength(BASIC_RESOURCES.length);
           for (const line of rows) {
-            expect(Number(line.amount_t), line.resource).toBeCloseTo(5 + old / 4 + 2 * (ms - cut) / day, 8);
-            expect(Number(line.rate_t_per_day), line.resource).toBe(2);
+            const vein = line.resource === 'ore' ? oreRate : 0;
+            const expected = 5 + (old + vein) / 4 + (2 + vein) * (ms - cut) / day;
+            expect(Number(line.amount_t), line.resource).toBeCloseTo(expected, 8);
+            expect(Number(line.rate_t_per_day), line.resource).toBeCloseTo(2 + vein, 8);
             expect(line.as_of.getTime()).toBe(ms);
           }
+          const ore = await c.query(
+            "SELECT amount_t,rate_t_per_day,as_of FROM deposits WHERE body_id=$1 AND resource='ore'", [world]);
+          expect(Number(ore.rows[0].amount_t)).toBeCloseTo(900 - oreRate * (ms - site.now) / day, 8);
+          expect(Number(ore.rows[0].rate_t_per_day)).toBeCloseTo(-oreRate, 8);
+          expect(ore.rows[0].as_of.getTime()).toBe(ms);
         };
         await verify(cut);
         await recomputePlanetRates(c, world, cut + day);
@@ -146,6 +176,7 @@ describe.each([1, 3600])('Autonomous Generic Mine at ×%i', timeScale => {
       const migrated = await saved();
       await c.query(await sql('return/' + file));
       expect(await saved()).toEqual(migrated);
+      expect((await c.query('SELECT 1 FROM schema_migrations WHERE name=$1', [file])).rowCount).toBe(0);
       if (!conversion) await c.query('UPDATE buildings SET workforce=1 WHERE id=$1', [mine]);
     } finally { await c.query('ROLLBACK'); c.release(); }
   });

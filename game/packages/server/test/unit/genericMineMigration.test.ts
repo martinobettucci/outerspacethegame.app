@@ -16,13 +16,17 @@ const epoch = Date.UTC(2026, 11, 28);
 
 // Run the migration driver, locks and production settlement against recorded
 // rows. The integration case also exercises the statements on a real schema.
-async function fixture(base: number, workers: number, paused: boolean, fail = false) {
+async function fixture(base: number, workers: number, options: {
+  paused?: boolean; fail?: boolean; neighbour?: boolean;
+} = {}) {
+  const { paused, fail, neighbour } = options;
   config.TIME_SCALE = base;
   const day = 86_400_000 / base;
   const at = epoch + day / 4;
   const applied = (await readdir(new URL('../../migrations/', import.meta.url)))
     .filter(name => name !== file).map(name => ({ name }));
   const issued: string[] = [], stocks: { good: string; amount: number; rate: number; ms: number }[] = [];
+  const veins: typeof stocks = [];
   let roster = workers;
   const oldRate = 2 * industryEfficiency(workers / 250);
   let alerts: string[] | undefined;
@@ -55,10 +59,19 @@ async function fixture(base: number, workers: number, paused: boolean, fail = fa
       }] };
       if (sql.includes('FROM buildings b LEFT JOIN')) return { rows: [{
         id: 'M', key: 'mine', level: 3, recipe: GENERIC_MINE.recipe, status: 'active', workforce: roster,
-        run_pct: 100, staffed_at: new Date(epoch),
+        run_pct: 100, staffed_at: null,
+      }, ...(neighbour ? [{
+        id: 'B', key: 'mine', level: 3, recipe: 'extract:ore', status: 'active', workforce: 175,
+        run_pct: 100, staffed_at: null,
+      }] : [])] };
+      if (sql.includes('FROM deposits') && neighbour) return { rows: [{
+        resource: 'ore', initial_t: 1000, amount_t: 900, rate_t_per_day: -40, as_of: new Date(epoch),
       }] };
+      if (sql.includes('UPDATE deposits SET')) {
+        veins.push({ good: String(values[1]), amount: Number(values[2]), rate: Number(values[3]), ms: Number(values[4]) });
+      }
       if (sql.includes('FROM planet_stock')) return { rows: BASIC_RESOURCES.map(resource => ({
-        resource, amount_t: 5, rate_t_per_day: oldRate, as_of: new Date(epoch),
+        resource, amount_t: 5, rate_t_per_day: oldRate + (neighbour && resource === 'ore' ? 40 : 0), as_of: new Date(epoch),
       })) };
       if (sql.includes('INSERT INTO planet_stock')) {
         if (fail) throw new Error('interrupted settlement');
@@ -69,7 +82,7 @@ async function fixture(base: number, workers: number, paused: boolean, fail = fa
       return { rows: [] };
     },
   };
-  return { at, issued, stocks, oldRate, roster: () => roster, alerts: () => alerts, pool: { connect: async () => client } as unknown as pg.Pool };
+  return { at, issued, stocks, veins, oldRate, roster: () => roster, alerts: () => alerts, pool: { connect: async () => client } as unknown as pg.Pool };
 }
 
 it('protects the finished recipe and returns without taking the released hands back', async () => {
@@ -85,7 +98,7 @@ it('protects the finished recipe and returns without taking the released hands b
 
 describe.each([1, 3600])('a saved separator at ×%i', base => {
   it.each([0, 125, 175, 250])('pays every saved line once, then frees %i hands and restarts', async workers => {
-    const saved = await fixture(base, workers, false);
+    const saved = await fixture(base, workers);
     expect(await runMigrations(saved.pool)).toEqual([file]);
     expect(saved.stocks).toHaveLength(BASIC_RESOURCES.length);
     for (const good of BASIC_RESOURCES) expect(saved.stocks.find(s => s.good === good)).toMatchObject({
@@ -98,8 +111,19 @@ describe.each([1, 3600])('a saved separator at ×%i', base => {
     expect(saved.stocks).toHaveLength(BASIC_RESOURCES.length);
   });
 
+  it('keeps a neighbouring vein on its own rate and pays the ore stock exactly once', async () => {
+    const saved = await fixture(base, 0, { neighbour: true });
+    expect(await runMigrations(saved.pool)).toEqual([file]);
+    // The vein delivers ten tonnes before the cut and forty per day beyond it.
+    // The empty separator contributes nothing before that instant, then two.
+    expect(saved.stocks.find(s => s.good === 'ore')).toMatchObject({ amount: 15, ms: saved.at, rate: 42 });
+    expect(saved.veins).toEqual([{ good: 'ore', amount: 890, rate: -40, ms: saved.at }]);
+    expect(await runMigrations(saved.pool)).toEqual([]);
+    expect(saved.veins).toHaveLength(1);
+  });
+
   it('respects a paused calendar and keeps the clock in the transaction', async () => {
-    const saved = await fixture(base, 0, true);
+    const saved = await fixture(base, 0, { paused: true });
     expect(await runMigrations(saved.pool)).toEqual([file]);
     expect(saved.stocks[0]).toMatchObject({ amount: 5, rate: 2, ms: saved.at });
     expect(saved.issued.some(sql => sql.includes('727091') && sql.includes('727002'))).toBe(true);
@@ -107,7 +131,7 @@ describe.each([1, 3600])('a saved separator at ×%i', base => {
   });
 
   it('leaves no applied marker when the stock write fails', async () => {
-    const saved = await fixture(base, 0, true, true);
+    const saved = await fixture(base, 0, { paused: true, fail: true });
     await expect(runMigrations(saved.pool)).rejects.toThrow('interrupted settlement');
     expect(saved.issued).toContain('ROLLBACK');
     expect(saved.issued.join(' ')).not.toContain('INSERT INTO schema_migrations');
