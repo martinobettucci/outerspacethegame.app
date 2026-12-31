@@ -805,3 +805,14 @@ même reusultat »
 Answer to the question on the local address. The version on the local network
 stays on http and offers full screen. The install on Android comes with the
 production deployment, on https. Unit O1.128.
+
+### 2027-01-01 — Go on the opening films, trial first
+
+Verbatim: « go, lance l'essai avec Codex »
+
+Accepted as proposed in the [storyboard](design/INTRO_STORYBOARD.md): seven films
+(« The Silence », then one per politics), the last relay and its operator, the
+pasts of the six Sovereigns, drawings animated in the game with the tube effect
+on top. First a trial through Codex: three pictures (the relay, the market,
+Starfall), one moving shot, the voice in two tones. The owner validates the
+style, then « The Silence » is made, then the six Sovereigns. Unit O1.129.

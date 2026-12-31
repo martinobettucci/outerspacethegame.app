@@ -2,8 +2,8 @@
 
 `@spec` docs/BACKLOG.md#O1-129 | docs/GAME_BIBLE.md §§1–4, 9
 
-**State: proposal of 2027-01-01, waiting for the owner's go.** No picture, no
-voice and no code before it.
+**State: accepted by the owner on 2027-01-01.** The trial of §7 comes first. The rest
+waits for the owner's yes on its style.
 
 ## 1. What the player gets
 
@@ -158,7 +158,7 @@ That is how a silence ends. »
 
 ## 6. New to the canon
 
-To be written into the Game Bible once accepted: the last relay and its operator, and the past of
+Accepted with the storyboard, to be written into the Game Bible: the last relay and its operator, and the past of
 each of the six Sovereigns. All the rest comes from the Bible, or from the privileges of
 DESIGN_GUIDE §4.1. « Sovereign » is addressed as « vous » in French, with no gender.
 
