@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { Atelier, coat, paint as p, TAU, randomFrom, seedOf, type XYZ } from './atelier';
+
+import { gunAngle, revolve, transverse, vaneAngle, vertical, watchAngle } from './hullMechanism';
 
 const signs = [-1, 1];
 const roll: XYZ = [0, Math.PI * 0.5, 0];
@@ -44,22 +47,26 @@ function cabins(
     const t = x + w * ((i + 0.5) / n - 0.5),
       warm = rand();
     if (warm < 0.26) continue;
-    a.lamp(
-      warm < 0.34 ? p.ice : warm < 0.6 ? 0xffdda2 : 0xffa653,
-      [t, y, z + s * 0.009],
-      [(w * (0.36 + rand() * 0.45)) / n, h, 0.003],
-    );
+    a.mark('window', () => {
+      a.lamp(
+        warm < 0.34 ? p.ice : warm < 0.6 ? 0xffdda2 : 0xffa653,
+        [t, y, z + s * 0.009],
+        [(w * (0.36 + rand() * 0.45)) / n, h, 0.003],
+      );
+    });
   }
 }
 
 function mast(a: Atelier, x: number, y: number, z: number, h: number) {
   a.drum(p.slate, [x, y + h * 0.17, z], h * 0.085, h * 0.34, h * 0.05, 8);
-  a.beam(p.frost, [x, y, z], [x, y + h, z], h * 0.031, h * 0.008);
-  for (let j = 0; j < 3; j++) {
-    const r = h * (0.185 - j * 0.046);
-    a.box(j === 1 ? p.ochre : p.steel, [x, y + h * (0.37 + j * 0.148), z], [h * 0.06, h * 0.036, r * 2]);
-  }
-  a.ball(p.red, [x, y + h, z], [0.009, 0.008, 0.009], true);
+  revolve(a, 'mast', [x, y, z], vertical, -0.65, 0.65, watchAngle, () => {
+    a.beam(p.frost, [x, y + h * 0.34, z], [x, y + h, z], h * 0.031, h * 0.008);
+    for (let j = 0; j < 3; j++) {
+      const r = h * (0.185 - j * 0.046);
+      a.box(j === 1 ? p.ochre : p.steel, [x, y + h * (0.37 + j * 0.148), z], [h * 0.06, h * 0.036, r * 2]);
+    }
+    a.ball(p.red, [x, y + h, z], [0.009, 0.008, 0.009], true);
+  });
 }
 
 /** Cooled axial weapon with ceramic outer jacket, receiver, brake rings
@@ -83,24 +90,26 @@ function driver(a: Atelier, x: number, y: number, z: number, r: number, span: nu
 }
 
 function turret(a: Atelier, x: number, y: number, z: number, r: number, bank: number) {
-  a.drum(p.carbon, [x, y + r * 0.22, z], r, 0.45 * r, 0.9 * r, 14)
-    .drum(p.steel, [x, y + r * 0.51, z], r * 0.8, r * 0.14, r * 0.78)
-    .hull(coat.armour(iron), [
-      [x - r * 0.66, y + r * 0.67, 0.23 * r, 0.59 * r, z],
-      [x - r * 0.28, y + r * 0.77, 0.38 * r, 0.82 * r, z],
-      [x + r * 0.62, y + r * 0.76, 0.29 * r, 0.67 * r, z],
-    ]);
-  a.box(oxide, [x - r * 0.32, y + r * 1.14, z], [0.42 * r, 0.06 * r, 0.64 * r]);
-  for (let j = 0; j < bank; j++)
-    driver(
-      a,
-      x + r * 0.57,
-      y + 0.77 * r,
-      z + (j - (bank - 1) * 0.5) * 0.49 * r,
-      0.148 * r,
-      1.86 * r,
-      p.amber,
-    );
+  a.drum(p.carbon, [x, y + r * 0.18, z], r, 0.4 * r, 0.9 * r, 14);
+  revolve(a, 'gun', [x, y, z], vertical, -0.15, 0.15, gunAngle, () => {
+    a.drum(p.steel, [x, y + r * 0.46, z], r * 0.8, r * 0.16, r * 0.78)
+      .hull(coat.armour(iron), [
+        [x - r * 0.66, y + r * 0.67, 0.23 * r, 0.59 * r, z],
+        [x - r * 0.28, y + r * 0.77, 0.38 * r, 0.82 * r, z],
+        [x + r * 0.62, y + r * 0.76, 0.29 * r, 0.67 * r, z],
+      ]);
+    a.box(oxide, [x - r * 0.32, y + r * 1.14, z], [0.42 * r, 0.06 * r, 0.64 * r]);
+    for (let j = 0; j < bank; j++)
+      driver(
+        a,
+        x + r * 0.57,
+        y + 0.77 * r,
+        z + (j - (bank - 1) * 0.5) * 0.49 * r,
+        0.148 * r,
+        1.86 * r,
+        p.amber,
+      );
+  });
 }
 
 /** Layer armor in radial strips. Discontinuities expose the dark inner
@@ -180,15 +189,15 @@ function heatDeck(a: Atelier, x: number, y: number, z: number, len: number, w: n
     [x, y + 0.024, z],
     [len * 0.96, 0.016, w * 0.92],
   );
+  const pitch = len * 0.92 / 12;
   for (let i = 0; i < 12; i++) {
-    a.box(
-      coat.refractory(p.steel),
-      [x + len * ((i + 0.5) / 12 - 0.5) * 0.92, y + 0.04, z],
-      [len * 0.03, 0.042, w * 0.89],
-      [0, 0, -0.52],
-    );
+    const pin: XYZ = [x + (i - 5.5) * pitch, y + 0.034 + pitch * 0.45, z];
+    revolve(a, 'fin', pin, transverse, 0, 0.65, vaneAngle, () =>
+      a.box(coat.refractory(p.steel), pin, [pitch * 0.28, pitch * 0.81, w * 0.86], [0, 0, -0.77]));
   }
-  for (const s of signs) a.box(p.brass, [x, y + 0.044, z + w * 0.47 * s], [len, 0.016, 0.014]);
+  const cheek = 0.008 + pitch * 0.45;
+  for (const s of signs)
+    a.box(p.brass, [x, y + 0.032 + cheek / 2, z + (w * 0.43 + 0.007) * s], [len, cheek, 0.014]);
 }
 
 function commandTower(a: Atelier, x: number, y: number) {
@@ -225,8 +234,10 @@ function commandTower(a: Atelier, x: number, y: number) {
     [x - 0.15, bridge, 0.04, 0.22],
     [x + 0.167, bridge, 0.023, 0.276],
   ]);
-  for (let i = -9; i <= 9; i++)
-    a.lamp(i % 6 ? p.ice : p.amber, [x + 0.168, bridge, i * 0.026], [0.006, 0.011, 0.019]);
+  a.mark('window', () => {
+    for (let i = -9; i <= 9; i++)
+      a.lamp(i % 6 ? p.ice : p.amber, [x + 0.168, bridge, i * 0.026], [0.006, 0.011, 0.019]);
+  });
   a.box(oxide, [x - 0.09, bridge + 0.104, 0], [0.13, 0.018, 0.31]);
   mast(a, x - 0.174, bridge + 0.092, 0.01, 0.305);
   for (const s of signs) {
@@ -306,14 +317,19 @@ export function buildBattleship(a: Atelier, engine: Thruster) {
         [x - 0.075, 0.244, 0.125, 0.18, s * 0.59],
         [x + 0.117, 0.262, 0.064, 0.125, s * 0.59],
       ]);
-      turret(a, x, 0.334 - k * 0.013, s * 0.609, 0.123 - k * 0.003, 2);
+      // The rear plinths share the same crown, despite the sloping deck.
+      a.drum(p.slate, [x, 0.326, s * 0.609], 0.117, 0.054, 0.108, 12);
+      turret(a, x, 0.353, s * 0.609, 0.123 - k * 0.003, 2);
     }
     driver(a, 2.25, -0.138, s * 0.605, 0.067, 0.53, 0xff8840);
     driver(a, 2.234, -0.204, s * 0.544, 0.029, 0.324, 0x68e4ff);
     for (let i = 0; i < 4; i++) {
       const x = 0.29 + i * 0.338;
-      turret(a, x, 0.22 - i * 0.039, s * 0.623, 0.078, 2);
-      mast(a, x - 0.08, 0.21 - i * 0.042, s * 0.79, 0.104);
+      const base = 0.236 - i * 0.016;
+      a.drum(p.slate, [x, base - 0.043, s * 0.623], 0.081, 0.086, 0.076, 10);
+      turret(a, x, base, s * 0.623, 0.078, 2);
+      a.drum(p.slate, [x - 0.08, base - 0.043, s * 0.79], 0.016, 0.122, 0.01, 8);
+      mast(a, x - 0.08, base + 0.018, s * 0.79, 0.104);
     }
     for (let i = 0; i < 5; i++) {
       const k = i * 0.27;
@@ -369,6 +385,8 @@ function canopy(a: Atelier, x: number, y: number, z: number, length: number, wid
   ];
   a.hull(p.glass, frames);
   for (const s of signs) {
+    a.mark('window', () =>
+      a.beam(p.ice, at(0.22, 0.458, 0.806 * s), at(0.43, 0.524, 0.893 * s), 0.007, 0.009, true));
     conduit(
       a,
       [
@@ -469,7 +487,8 @@ export function buildFighter(a: Atelier, engine: Thruster, frigate: boolean) {
       belt(a, rail, s, 71);
       turret(a, -0.55, 0.238, s * 0.99, 0.129, 2);
       driver(a, 1.53, -0.11, s * 0.74, 0.08, 0.82, p.amber);
-      mast(a, -1, 0.292, s * 0.84, 0.221);
+      a.drum(p.slate, [-1, 0.383, s * 0.84], 0.026, 0.182, 0.018, 8);
+      mast(a, -1, 0.474, s * 0.84, 0.221);
     } else {
       driver(a, -1.906, 0.19, z, 0.069, 1.319, p.red);
       driver(a, 0.85, -0.038, s * 0.304, 0.054, 0.874, p.blue);
@@ -579,6 +598,15 @@ export function buildLiner(a: Atelier, engine: Thruster, rank: number) {
       0.021,
       p.brass,
     );
+    // A slim heat exchanger aft of the rings, on each nacelle.
+    a.box(p.joint, [-1.69, 0.337, z], [0.475, 0.077, 0.182]);
+    for (const end of signs)
+      a.box(p.steel, [-1.69, 0.392, z + end * 0.08725], [0.475, 0.033, 0.0075]);
+    for (let vane = 0; vane < 7; vane++) {
+      const pin: XYZ = [-1.88 + 0.063 * vane, 0.403, z];
+      revolve(a, 'fin', pin, transverse, 0, 0.65, vaneAngle, () =>
+        a.box(titanium, pin, [0.022, 0.046, 0.167], [0, 0, -0.84]));
+    }
     engine(-2.249, 0.063, z, 0.209);
     a.lamp(p.amber, [-1.104, 0.175, z * 1.157], [0.18, 0.013, 0.012]);
   }
@@ -666,8 +694,16 @@ export function buildCourier(a: Atelier, engine: Thruster) {
     );
     a.beam(0x82e0ff, [-1.78, 0.41, s * 1.568], [-1.298, 0.236, s * 1.467], 0.011, 0.011, true);
     for (let i = 0; i < 8; i++) {
-      const x = -1.674 + 0.13 * i;
-      a.box(iron, [x, 0.285 + 0.013 * i, s * 0.617], [0.046, 0.048, 0.188], [0, -s * 0.286, 0.076]);
+      const x = -1.674 + 0.106 * i;
+      const pin: XYZ = [x, 0.38 + 0.007 * i, s * 0.617];
+      const axis: XYZ = [-s * Math.sin(0.286), 0, Math.cos(0.286)];
+      const tilt: XYZ = [0, -s * 0.286, 0];
+      a.box(p.slate, [x, pin[1] - 0.085, pin[2]], [0.101, 0.09, 0.208], tilt);
+      for (const end of signs)
+        a.box(p.steel, [x + end * axis[0] * 0.099, pin[1] - 0.015, pin[2] + end * axis[2] * 0.099],
+          [0.037, 0.05, 0.01], tilt);
+      revolve(a, 'fin', pin, axis, 0, 0.65, vaneAngle, () =>
+        a.box(iron, pin, [0.036, 0.056, 0.188], [0, -s * 0.286, -0.69]));
     }
     for (let i = 0; i < 5; i++) {
       const x = 0.021 + i * 0.255;

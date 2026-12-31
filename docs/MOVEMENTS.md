@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -12,9 +13,9 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/DAT.md §14.165 -->
-# What moves when a building works
+# What moves when a building or a hull works
 
-O1.91 · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves-and-is-heard-o190-to-o193) · [Levels](VARIANTS.md) · [Rooms](INTERIORS.md)
+O1.91 · [O1.92 hull sheets](#hull-sheets) · Study for review · [Rule](DESIGN_SYSTEM_APP.md#14143--what-works-moves-and-is-heard-o190-to-o193) · [Levels](VARIANTS.md) · [Rooms](INTERIORS.md)
 
 **Scope.** All 32 building sheets have working drives and open sections at the three levels. The fitted motions describe the equipment in the code. Proposed timings, journeys and further work marked [TUNE] await review. [BACKLOG O1.91](BACKLOG.md#O1-91) records the remaining service checks, played visits, picture and sound review, device measurements and full campaign. Inspection means the large model with a machine in front. A visit inside a room is a separate view.
 
@@ -1279,7 +1280,7 @@ With 37 staffed desks, one working climate tower, one orbiting assembly in its l
 
 ## What the next studies reuse
 
-- **O1.92.** For the nine hulls, personal ship, probe and Crusader, keep one reading from chart through dock and inspection. Take the clinic's landing struts, the port's interlocked hatches, the yard's supported cargo, the probe's hinges, the watch axes and the heat curve. Study each thruster, radiator, turret, antenna, fitted part, cargo upgrade and crew window at its actual mount. Separate thrust, braking, powered rest and dark storage. Keep the Crusader's shared large civil sound until a distinct clip exists.
+- **O1.92.** For the nine hulls including the Crusader, the personal ship and the three probe levels, keep one reading from chart through dock and inspection. Take the clinic's landing struts, the port's interlocked hatches, the yard's supported cargo, the probe's hinges, the watch axes and the heat curve. Study each thruster, radiator, turret, antenna, fitted part, cargo upgrade and crew window at its actual mount. Separate thrust, braking, powered rest and dark storage. The Crusader has the `combat_l` recording. The last civil liner has `civil_l`. See [the hull sheets](#hull-sheets).
 - **O1.93.** For each of six ground units take wheel distance, track return, suspension contact, patrol aim, loading, recoil limits and the no-fire watch. Give the gate separate assembly, charge and crossing clocks. Take the yard's handoff for the artificial world and the farm's sealed air and occupied light for the dome. Keep the three missing recordings explicit. [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where) lists no gate, artificial world or settlement dome clip. A yard loop belongs to its yard.
 - **Rooms.** Carry the same order, crew, visible stock and handoff time inside. Keep people at human scale and show only what the visitor can already know. Match the warehouse and spaceport thresholds first, then the water sampler. See [INTERIORS](INTERIORS.md#buildings-32-three-levels-each). Room completion and the two later studies remain separate.
 
@@ -1326,3 +1327,340 @@ Count one row for each named part or group in a placed table, once per level whe
 **598 populated part-by-level cells.** The 32 keys give 96 building levels. Including the gas alternative gives 33 placed tables and 99 plan readings. The sheets contain 32 crew triples, 32 loop references, 32 inspection descriptions and 192 state entries.
 
 **Today.** The 32 buildings use 34 distinct front mechanisms, including the gas rig and generic separator. All have a Parts key and three fitted levels. The [register](VARIANTS.md#buildings-32-types-three-levels-96-variants) counts building levels and comparisons with recipes separately. These counts alone certify no motion, clearance, sound balance or device limit. AUDIO_PLAN §§15–20 cover the working parts and their sources.
+
+## Hull sheets
+
+[O1.92](BACKLOG.md#O1-92) · [Animation §32](ANIMATION.md) · [Data §14.221](DAT.md) · [Sound §21](AUDIO_PLAN.md)
+
+`ships.ts` supplies nine entries in `HULLS`. `isCrusader` in `crusader.ts` identifies
+`combat_l`. The colonist ship is a civil ship with settlers. A prize, an
+escort, a visitor and a stored hull retain their original class. There is
+no tenth sized entry. `personal` and the three `probeLevel` designs complete
+the thirteen sheets. Check the fine hulls from the bow above, the stern
+below, abeam and overhead. Keep both sides of the working and resting
+machines for review. A window is a light, never a count of people.
+
+**Reading the sheets.** Sources below are in `scenes/three` unless a path
+is given. X runs forward, Y up. Both signs of Z mean two real mounts.
+Values are local lengths, radians and visible seconds [TUNE]. In each
+sheet read the common rows too. A fixed row has no joint, no free travel
+and no sound. On it a lamp may change with its own circuit. For a numbered
+series, i starts at zero. The controls describe the machine without
+assigning a new order, pilot, cargo, target or statistic to it.
+
+### The readings common to H01–H13
+
+| What reaches the scene | Permission for the mechanism |
+|---|---|
+| `ShipView` from `services/ships.ts`, `status`, `dockedBodyId`, `withoutPort`, `hoverBodyId`, `followShipId` | A docked world ship rests on its shoes. `occupiesDock` and an active port distinguish a berth from the field. A founding hull rests on the field. A flying guest locked inside a host, a packed ship, a hull in a warehouse or in custody, a stranded hull, an abandoned hull and a wreck are still and dark. The chart owns the tumble and rescue beacon of a wreck. A personal rendezvous hides commands and sight. Its actual journeys still take the flight stroke. |
+| `mission.departedAt` through `flightEndsAt` or `arrivesAt` | The paid leg drives heat, thrust, braking and the wake. Use the leading ship's leg only for the flying escort. A closed leg can leave its last heat for five seconds. Never use a later visit or a compulsory stop to restart it. |
+| `idle`, `hovering`, `fuel`, `fuelType`, `fuelRatePerDay` | At anchor or over a world there is station keeping, with no exhaust. An empty paying tank stops the machinery. Hover served from the ground can use zero from the tank. The personal ship needs no fuel. The confirmed paid leg remains in flight at an empty balance. There is no ship electricity gauge. Never borrow a planet's power percentage as the hull's charge. |
+| `crewCount`, `crewPeople.forged`, `survival.standby`, stasis, hull points | Only a waking watch lights crew spaces. The personal pilot and the automatic probe have their own service, without fictitious crew. A flight can continue while its watch sleeps. An empty ordinary ship at rest has no watch. A working shift with active citizens or a manned Defence station can keep the Crusader's systems running with the bridge dark. Forged on standby do not staff them. Intact fraction limits speed and light. Loss of the last point cuts all powered parts. A missing or inapplicable maximum carries no diagnosis. |
+| Consecutive manifests, same id at the same world, quay available | An observed change of freight or people permits one hatch stroke. Ignore the first sample, a changed identity or berth, a rearrangement, a local conversion or equipment work that could explain the change, fuel use, stores for life and a bare `quayOpensAt`. The direction is that of the change. Never show a moving container, person or weight on that evidence. |
+| `transfer.targetId` and its deadline, `anchoredProbeId`, `crusader.docks` | Couple the donor only for its transfer. The receiver can show the connection. Fly the three sizes of clamp independently, in the same order as the existing indicators. No id per socket or pressure inside the chamber is served. |
+| `noxWork` and its dates, `transponderOn`, fitted equipment and levels | Use the existing extraction stroke and the actual switch. No installed item alone orders a harvest, a transfer or a shot. The five upgrade rails and the accessory seats keep the mounts of `outfitting.ts`. |
+| Encounter or report, confirmed recoil and loss | Use only the condition and motion given with that actor. An undated transit shows steady flight at heat 0.9 and thrust 0.68. Actual condition, watch and empty tank flags apply when reported. A confirmed hovering service can run with no claim about crew. There is no live machine bed on a past report. The firing pulse is the existing recorded event. No live ship lookup by name. An unknown visitor under a cover, a sale drawing, a silhouette and a catalogue view disclose no imaginary activity. |
+| Shipyard order, material being worked | The jig supports the unpowered workpiece in sheet 24. No building state arrives for an independent fleet hull. No flight, lights or crew until there is a real ship. |
+
+**Unavailable.** There is no measured strut compression, throttle, bearing,
+temperature, gear or shutter angle, target line for a scanning head, seat
+map, cabin occupancy, hatch pressure, independent battery, door timer,
+continuous lading rate, identified package or bay, individual firing
+barrel, service per thruster or detailed damage location. Give these no
+independent sequence. The curves below illustrate the known action. A
+stopped near view, a deadline and a lost signal apply in the same frame
+to the mechanism, lamps and sound. Keep the last bearing on a loss of
+drive. A new picture starts in the observed pose.
+
+### Common bearings, lights and sounds
+
+| Part and construction | Anchor, motion and stop | Near sound |
+|---|---|---|
+| Each outlet in `vessels.ts`, `burn.ts`, `nozzle.ts` | At each (x,y,z,r) below, lip at x−0.346r. The shell, throat, lip, 18 ribs and refractory tiles, two stays, five hoops and ten aft tiles are fixed. Six seams, second hoop and core follow heat. Disk pattern 2.5 rad/s, jet along −X up to 9r in thrust. No flame at rest. In a berth the 4.36r glow keeps its extent as it fades with the last heat, dark at zero. The single probe bell has its own origin. | One machine bed per working hull, `hot` under thrust and `coast` in braking and cooling. No voices per rib. |
+| Attitude and heat | For leg length D use preheat min(1.2,0.12D), launch min(2.4,0.22D), then ease min(3,0.20D). Brake over the last min(3.2,0.28D). Cut the main jet by 55% of braking. The counter burn peaks between 50 and 70%. The five second return ends at rest. No thrust while circling. | As above. Attitude adds no sound. |
+| Keel gear on the nine designs that can land | Measure the bottom B before the pads. Both aft feet and the forward support travel along Y in one second. A 0.038 exposed rod extends from the socket to the head of the shoe at B−0.335, B−0.425 on the large carrier. The three soles are another 0.09 down, on one plane. Take the socket 0.045 below B, below −0.467 for the civil range or below −0.299 for the Sovereign. Front X 1.31, aft X −0.29 for freight, −1.42 civil, −1.15 personal or −1.02 combat. The pair spans ±0.32 about Z 0, ±0.34 about Z 0.28 for Tug or ±0.58 for Carrier. On a liner and on the personal ship the gear retracts to the cabin, clear of the induction rings. Support the ship there, also with power cut. At a berth the two horizontal locks at X 0.49 and Z ±0.36 from the centre of the hatch run ±0.13 along X in 0.5 s. A change to flight withdraws them. The apron and berth are fixed. | `slide` for a changing jack or latch, silent at either stop. |
+| Ventral airlock | At X 0.49 and Z 0, or 0.28 for the Tug, the guides bear on the 0.443 edges. Two leaves withdraw along ±Z by 0.156 from centres ±0.078 in the first second, wait through handling and meet again by 4 s. The guard keeps them behind the shoes. Use people or cargo as specified in each sheet. | `shutter` on the sliding strokes. The witness lights and inner panel are silent. |
+| Cooling surfaces | Pivot each radiator vane about its own long Z pin, up to 0.65 rad across the working range. Thrust opens the bank further than the slow exchange at powered rest. Use 0.14 + 0.31 × heat + 0.1 × (1 + sin(πt/4)). The ends of the axis stay on the two cheeks. Keep clear of the grate and the next blade. On a combat plate of length L the pitch is 0.92L/12. Centre the row of pins 0.034 plus 0.45 pitch above the plate centre. | `vent`, once per moving bank. Passive intake strips stay fixed. |
+| Lookout | Turn the transverse head around its vertical shaft on a working watch. One sweep each way in 12 s, limit 0.65 rad either side. The stays, isolated whips and safety posts stay fixed. A fixed antenna transmits without swivelling. | `wheel` at the lookout. No voice for lamps or aerial wire. |
+| Articulated weapon | The drum supports the hood, breeches, jackets, brakes, sight lamps and complete bank. A free armed watch traverses about Y within ±0.15 rad around forward in 10 s. Return fire only in the recorded firing gesture. Lock alongside. A fixed axial rail follows the ship. | `room/servo` for moving mounts. Only an encounter supplies firing sounds. |
+| Lamps and ports | Service feeds navigation lights, pump and deck indicators. Engine heat feeds the fire circuit. Cabin banks and bridge strips only have the actual watch, with stable dark gaps. A beacon lamp uses the switch. Dim and lose lights with damage. All working light dies with the drive. The ground markings are a separate site circuit. | No sound for a light. The hull bed remains in powered rest. |
+
+**Installed parts on H01–H09.** A stable ray from above places each foot
+on the bare hull at its own X and Z. Upgrade armour cheeks, extra fuel
+cylinders and straps, engine jackets and glow rings keep their seats.
+The paired weapon bank at X 0.162, Z ±0.541 and observation dish at
+(−0.188,−0.152) in plan use the gun and lookout bearings. Keep the muzzle,
+brass rim, receiver and lamp on their moving carriers. Check the assembled
+sweep against the fixed neighbours. A narrow or obstructed bearing stays
+within its stop. Never hide a turret or move an installed foot aside.
+
+Accessory number i in the catalogue takes X −1.519 + 0.299(i mod 10).
+For lane j = floor(i/10) use Z magnitude 0.253(0.5 + floor(j/2)), negative
+on even lanes. The ray can close toward the spine by factor 0.62 on a
+miss. The paired metamorphic collars have their own seats. Bases, side
+bars, sail supports and fixed collectors, cradle hoops, signalling post,
+engine and fuel bottles, casing, armour and net slats, canisters and
+caps hold still. A dish uses the lookout. The gyro wheel spins on its
+inclined hub at 2.8 rad/s in powered flight. Reflectors on the narrow
+foredeck have fixed elbows reaching Z ±0.934 and ±1.226. Their axes start
+at least 0.345 above the socket, with a minimum height of 1.403 on freight,
+1.159 on liners or 1.082 on combat ships. The Crusader's extra weapons
+stand on risers up to Y 1.003. The underside of each weapon bank
+bears 0.058 above its seat. The dish turns on the post at 0.1565.
+The gyro shaft meets its rotor 0.025 below the hub along its own
+axis inclined 0.4 about X. A fitted rig has a drum above the black pivot at (−0.022,0.335,0)
+relative to its socket, X −0.113 for the outer grapnel. The claim
+rig clears the small tug's armour at Y 0.652. A live stellar order (`harvestRig`,
+`harvestingStarId`, idle) turns it about Y at 2.4 rad/s with the
+`pump` sound. The cable and head of a deployed extractor follow
+`noxWork` at its mount. Its drum feeds the same line while hovering
+between start and due, with the extractor sound. A live claim
+(`claimRig`, `claimingTargetId`, before `claimsAt`, idle or hovering)
+reels on the claim rig and any attached salvage grapnel at 1.8 rad/s.
+One `cable` voice serves both. Stop each drum at the angle reached.
+The fixed arm holds the fairlead. An installation or an empty hook
+supplies no movement. The chart keeps its existing successful scoop
+and rescue line. An idle hopper or winch with no matching stroke
+stays latched. Use the beacon switch
+and heat only on their own circuits. Feet, bands and rigid lines make no
+separate noise. The distinct replacement sculptures and Parts key belong
+to O1.94 and the cabins inside to O1.82.
+
+### H01 · `combat_s` · Bee
+
+`aerospace.ts`, `buildFighter` with the wide wings, and `vessels.ts`.
+At the field the gear bears the keel. In flight the vanes and lamps show
+the change of load even viewed directly from above.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Armour | The two skins, oxide prow, keel, pressure wing, iron and oxide sweep, armour caps, carbon nacelles, bevel belts, twin fins and lower plating are fixed. The triple conduit, grilles and seven plates per side along X −1.48 to −0.778 are fixed heat paths. | Silent structure |
+| Cockpit and rails | Braced canopy and side cabin recesses at the bridge, crew light. Two outer drivers at Z ±1.757 and the two nose rails are axial. The housings, tips and jackets follow aim with the hull. No external steering dish in this fit. | Light and locked rails are silent |
+| Dorsal cooler | The 0.49 × 0.43 plate at (−0.86,0.435,0) carries a grate, brass rails and twelve tilting vanes on the common cooling stroke. | `vent` |
+| Underside | Three jacks on the field. The airlock responds to a change of people or hold. No world dock latch on a Bee. | `slide` and `shutter` during travel |
+| Drive and marks | (−2.154,0.017,±0.558,0.247) and (−2.017,−0.057,0,0.314). Tip and position lights use service. | `combat_s` and burn |
+
+### H02 · `combat_m` · Bird
+
+`aerospace.ts`, `buildFighter` with the second pair of armoured rails.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Central body | The carbon pressure body, prow, oxide spine, wing, lower plates, ducts, conduits, fixed tail and braced glass use H01. The longer armoured side spines at Z ±1.13 have fixed slotted belts and occupied cabin lights. | Silent structure |
+| Weapons | Two axial drivers stay in line. The twins on drums (−0.55,0.238,±0.99), radius 0.129, sweep with their complete hoods on the common gun stroke. | `room/servo` on traverse |
+| Mast pair and cooler | At (−1,0.474,±0.84) the 0.221 masts carry three swept bars and red points. The centre plate, rails and twelve leaves use H01. | `wheel` and `vent` |
+| Underside | Gear, berth dogs and airlock on the common contact and manifest strokes. | `slide` and `shutter` |
+| Drive and marks | (−2.154,0.017,±0.86,0.247) and (−2.017,−0.057,0,0.314). Service lights on both rails and the tail. | `combat_m` and burn |
+
+### H03 · `combat_l` · Crusader
+
+`aerospace.ts`, `buildBattleship`, `commandTower` and `collars.ts`.
+The large ship's upper deck keeps its actual guests, workers and local
+equipment. A passenger ship locked inside cannot borrow the carrier's jet.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Citadel | Fixed carbon backbone, split prow and lower keel, upper armour, oxide ridge, buttresses, braces, pipe banks, side belts, ribs, rivets, fins, four axial drivers and braced landing cavity. Service lights on the gantry to −Z and along the spines. | Silent frame |
+| Tower | At (−0.681,0.387,0) the brow, three decks, bridge glass, domes, braces and whip aerials are fixed. Cabin and bridge banks take the watch. The high 0.305 mast at (−0.855,0.885,0.01) carries its swept crossbars. | `wheel` for the search head |
+| Aft batteries | Four twins per side at (−1.52+0.424i,0.353,±0.609), radii 0.123−0.003i. Keep all eight mounts distinct. | Common gun servo |
+| Forward batteries | Four twins per side at (0.29+0.338i,0.236−0.016i,±0.623), radius 0.078. The eight 0.104 aerials sit 0.08 aft at Y 0.254−0.016i, Z ±0.79. | Gun servo and watch wheel |
+| Axial turrets | Triples at (0.717,0.298,0) and (1.23,0.213,0), radii 0.147 and 0.116, twin at (1.777,0.117,0), radius 0.092. Nineteen turning hoods in all. | Gun servo |
+| Heat | Banks of twelve at (−1.647,0.395,0) and (0.264,0.347,0), lengths 0.694 and 0.323, widths 0.61 and 0.499. | `vent` |
+| Flying berths | S, M and L at (1.04,−0.089,0.967), (−0.021,−0.068,1.077), (−1.239,−0.046,1.291), scale 0.653, 0.786 and 0.895. Each back, flange, strut, octagon, rim bolts, pressure glass, internal dogs, guides, pair of triple intake rows on each flank, posts, stripes, floods, rail and aerial stay bolted. Six sites fill from −X. At X 0.15(i−2.5), the row has a guide from Y 0.216 to 0.320 with working face Z 0.040. Each jaw rises 0.056 in 0.5 s in occupancy order, then stays set. The light is the reported occupancy. The pressure door stays shut. | `slide` during engagement, silent in the lock |
+| Keel | The shipyard launches this hull in orbit and it never lands. No landing feet or world locks. Keep the two keel covers fixed as a seat for a winch. No world-side passage is reported. | Silent, except for a served extraction |
+| Drive | (−2.405,0.005,±0.788,0.297), (−2.226,−0.229,±1.031,0.127), (−2.335,0.153,±0.238,0.214), (−2.36,−0.229,0,0.262). | `combat_l` and burn |
+
+**Upper deck of H03.** In metres, the two full-size banks in
+`crusader/upperBearings.ts` have fourteen leaves each on X at
+(−100,8.86,±(9+2i)). Each 14 × 3.48 leaf inclines outward by
+0.15 × the common opening divided by 0.65. The crossbar at
+(−52,32.4,0) turns with its three whips on the lookout stroke.
+At every berth the four jaws lift from 0.96, over a stroke of
+1.86. Each jaw carries its 0.15 cap on a 0.18 plate. Use the same
+counts, order, time and voices as the outside. Loose probes and
+escorts have their own reading. Secured guests and carried probes
+stay shut down. The local watch lights the bridge. Lamps of working
+shops use the served order. The hoist crosses ±9.2 at 0.74 rad/s,
+the press drops 1.51 on a 2.74 rad/s cycle. A battery with a live
+engagement and ready crew trains within ±0.31 at 0.71 rad/s.
+A confirmed volley alone supplies its flash and recoil. The station
+and shop sounds use the existing deck channels.
+
+### Freight common to H04–H06
+
+`freighters.ts`. Each of the three ranks has its own body. On each, the
+registry plate, locker cavity, lid, catch, warning bars, cable bridges,
+seams, buckles and lifting handles are fixed. A tank has its own stepped
+stern shell, one more reinforcing band than its grade, lift pipes, cap,
+side guards at the last grade and a service light. An intake is fixed
+with six angled strips. The roof vent has seven driven vanes on a pitch of 0.137 times its length, 0.045 above the centre. A through
+bank has fixed top and bottom rails, columns and bracing, reinforced feet,
+cheek plates, ribbed boxes, labels and matched small doors with handles.
+There is no command for an individual box. Hold changes reach the
+ship's own hatch and handling gear. Box marks, locks and the registry
+are silent. All drive tuples use the common bell rule. `e` is the
+engine grade, `c` the cargo extension and `r` the fitted racks.
+
+### H04 · `cargo_s` · Tug
+
+`tug` offsets the freight vault to Z 0.387 and the pilot to −0.666.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Cage | Fixed double crash frame, four posts, three top braces, side panels with eight ribs each, stripes, graded armour and name plate. Under the hold two three-bay banks at X 0.78, Y −0.615 and Z 0.387±0.288 follow the extension. Without it a fitted rack holds four boxes. | Silent restraints |
+| Forward doors | Paired shutters around X 2.18, Y 0, Z 0.387±0.242, each 0.46 wide and 0.938 high. Move each with all six ribs, two rods and three catches on each rod. Keep the four frame lights put. Swing out by 1.14 about Y at X 2.165, Z 0.387±0.465 on the freight stroke, then latch. The pin ends touch both cheeks at Y ±0.469. | `shutter` while moving |
+| Bridge | Offset housing, glazing, brow, drawbar, lockers and braces are fixed. Light the pilot strip with crew. The ice marks, beacon and fixed wire tips are service lights. | No moving antenna |
+| Stern | Tank (−1.147,0.403,−0.666), fixed cast shroud, side jet openings, pipes, graded fins and chamber lights. Vent at (−1.264,0.704,0.387), width 0.364, length 0.481. | `vent` |
+| Keel and engines | The jacks bear below the last rack. Berth locks and crew hatch follow contact and people. Bells (−2.223,±0.266,0.387,0.245) and (−1.999,0.034,−0.666,0.293). | `slide`, `shutter`, `cargo_s` and burn |
+
+### H05 · `cargo_m` · Runner
+
+`runner` suspends two five-bay banks below a long spine.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Bridge and beam | Braced backbone, nose armour, brow, posts, framed glazing, fixed twin aerials and six marks. Light the glass with crew. | Silent supports |
+| Hold and keel | Banks at (0.262,−0.416,±0.224) carry 1+min(2,r)+c rows. Mount the gear below both bottom rails. The two leaves expose the common hatch on a change of people or freight. Engage the locks in port. | `slide` and `shutter` |
+| Machinery | Tank at X −1.774 and Y 0.242. Fixed shoulders, intakes, stripes, graded finned cowls, three body plates, lockers, pipes, roof armour and side lights. Working roof vent at (0.236,0.648,0), raised to Y 0.688 on grade three armour, width 0.402, length 0.589. | `vent` |
+| Outlet pair | (−2.082,0.131,±1.189,0.234+0.023e). | `cargo_m` and burn |
+
+### H06 · `cargo_l` · Carrier
+
+`carrier` has a high command deck, four drives and six handling arms.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Beam | Aft manifold, girder, flange, eight pairs of top plates, side rails and posts are fixed. Two six-bay banks at (0.321,0.254,±0.493) have 4+min(2,ceil(r/2))+2c rows. | Silent restraints |
+| Jibs | Bearings at X −0.682+0.872i, Y 0.548, 0.165 out from the two upper side rails. Each pedestal stays. The whole inclined arm, elbow, jib, tip, brace, ram, lamp and hanging wire traverse outwards by up to 0.7 rad about Y during the middle of the four second handling stroke. Reverse the traverse when the observed quantity falls. No cargo moves without a receiver. | `wheel` while swinging |
+| Bridge | Fixed cantilever, curved glazing, brows, cheeks and fin edges. The cabin banks of seven and six to either side and ten ahead follow crew. Vent at (1.968,0.65,0), width 0.269, length 0.352. | `vent` |
+| Keel | Landing plane follows the deepest fitted bank. Common locks and freight or people hatch. | `slide` and `shutter` |
+| Engine cross | Tank at X −1.482 and Y 0.686. Four fixed struts and nacelles with intake, partitions, covers, feeds and lamps. Two diagonal whip aerials carry position lights. Bells (−2.282,0.126±0.716,±1.022,0.171+0.027e). | `cargo_l` and burn |
+
+### Civil parts common to H07–H09
+
+`aerospace.ts`, `buildLiner`. The fixed carbon pod has titanium, brass,
+teal and iron bands, a glazed canopy, dorsal fin, swept flukes, streamlined
+nacelles, pipework and glass fairings. The sides carry cabin groups at
+Y 0.23, 0.066 and −0.193 across four divisions of each straight run.
+Light those and the bridge from the waking crew. Leave the amber strips
+and navigation marks on service. The mast at (0.395,0.457,0) has height
+0.214. Its three bars use the lookout and `wheel`. The heat exchangers
+on the two side nacelles have seven vanes each, X −1.88+0.063i,
+Y 0.403. They breathe over the common cooling stroke with `vent`. The remaining fairings and glazing have no moving contact.
+
+Each ring consists of the graphite core, two titanium faces, two brass
+rims, 28 blocks with individual position marks and seven spokes. They
+are fixed around the nacelles. Turning a complete ring would drive a
+spoke through a nacelle. The feet clear the underside of the last ring.
+Both ground and berth use the same feet. Only a berth uses the dogs.
+Opening the passenger or hold hatch requires the corresponding change.
+Hear `slide` during contact, `shutter` during passage. A founding ship
+does not repeat a passenger stroke for the length of settlement.
+
+### H07 · `civil_s`
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Pod and watch | One fixed ring at X −1.071. The shared glazed pod, wing roots, mast and cabin banks use the civil rules. | Lookout wheel |
+| Pair of fins and heat banks | The nacelles sit at Z ±0.915, coolers over the fixed flukes. | `vent` |
+| Keel | Common jacks, dogs and companionway below the single rim. | Slide and shutter |
+| Engines | (−2.249,0.063,±0.915,0.209) and (−2.316,−0.072,0,0.311). | `civil_s` and burn |
+
+### H08 · `civil_m`
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Pod and watch | Fixed rings at X −1.071 and −0.497. The shared glazed pod, pipes, cabin banks and mast run as above. | Lookout wheel |
+| Fins and heat banks | The paired flukes carry the nacelles at Z ±0.967. Cool each at its own mount. | `vent` |
+| Keel | Common gear and passenger or cargo hatch under both rings. A deployment berth uses the same service as a first berth. | Slide and shutter |
+| Engines | (−2.249,0.063,±0.967,0.209) and (−2.316,−0.072,0,0.311). | `civil_m` and burn |
+
+### H09 · `civil_l`
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Pod and watch | Fixed rings at X −1.071, −0.497 and 0.077. Keep the third rim clear of the mast. Same shared screens, glazing, inhabited lights and swept bars. | Lookout wheel |
+| Fins and heat banks | The nacelles sit at Z ±1.019. The two coolers use engine load and the service stroke. | `vent` |
+| Keel | Gear below all three rings. World locks and hatch, no flying berths. | Slide and shutter |
+| Engines | (−2.249,0.063,±1.019,0.209) and (−2.316,−0.072,0,0.311). | `civil_l` and burn |
+
+### H10 · `personal` · Sovereign
+
+`aerospace.ts`, `buildCourier`. This ship has a pilot and no crew list to
+turn into passengers. It has no tank drain and no gun.
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Cockpit and flanks | Fixed slate shell, titanium spine, brass caps, swept strakes, glass hood, two nacelles, two conduits, five ridge plates each side, nose and underside rails. The side marks, luminous tips and field strips follow service. | Silent structure and glass |
+| Induction | Hoops on X −0.743, −0.783 and −0.69 with 24 shoes are fixed through the strakes. The inner trace follows the drive. | In the hull bed |
+| Heat | Eight blades each side at X −1.674+0.106i, Y 0.38+0.007i, Z ±0.617, on transverse pins turned ∓0.286 about Y. Expose both banks as heat rises. | `vent` |
+| Field | Common gear and hatch. The personal ship occupies no public dock. No invented embarkation on opening the cabin view. | `slide` or `shutter` only during travel |
+| Drive | (−1.912,0.073,±0.55,0.233) and (−1.73,−0.148,0,0.189). | `personal` and burn |
+
+### Probe parts common to H11–H13
+
+`tracker.ts`. With length L, tube radius R, bus half-width B, bus
+length W, root offset Z and chord C, both solar wings have panel
+span (1.8−Z−0.16)/n. The bus, foil quilts, edge rods and two yoke
+sockets stay fixed. Both navigation lamps follow service. Seven heat
+strips on the upper face sit between the instruments. The yoke, gold
+backing, cell grid, edge ties, busbars and cables move together per
+panel. A probe has no crew glass, landing jack, public berth, freight
+door or weapon. In the cradle it is carried on the bus.
+
+The telescope works free of its support. Deploy or fold on a change
+between carried and free service, never on a camera turn. Use a stroke of four
+seconds, normalized to u from 0 to 1. Each root turns from π/2 to 0
+about X through u 0–0.3. Successive panels turn from alternating ±π
+about X to flat over 0.3–0.6 and 0.6–0.9. Offset each knuckle by
+0.026 on alternate faces. Start tracking at 0.93. In free service the
+two drives track about Z within ±0.16 rad, one turn of phase in
+8π seconds. Keep the wing edges away from the tube, antenna and boom.
+Hear `room/servo` at the moving hinge or tracker. Light, fixed panels,
+glass and mirrors are silent. All three grades use the `probe` bed
+and burn at the actual bell, including on the distant chart.
+
+### H11 · `probe` level 1
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Bus | L 1.2, R 0.1, B 0.14, W 0.28. Fixed photometer barrel, lens, retaining rings and light trap. No aperture door, dish or pump. | Optical train silent |
+| Wings | Z ±0.20, C 0.34, n 2. Two panels of 5 × 10 cells each side. The two roots and first hinge deploy and track. | Hinge and tracking servo |
+| Stern | Bell at X −0.60, radius 0.036. Fixed outer casing and refractory lining. | Probe drive |
+
+### H12 · `probe` level 2
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Bus | L 1.45, R 0.23, B 0.27, W 0.42. Fixed guide photometer, braces, collars, five stops, glare baffles, primary, tube struts and spider with secondary. | Optical train silent |
+| Wings | Z ±0.33, C 0.60, n 3. Three panels of 10 × 8 cells each side. Offset both outer folds. | Hinge and tracking servo |
+| Optical door | Hinge supports on the lower lip at (0.721,−0.273,0). The disk, lining and latch turn together about Z to −1.08π during u 0.65–1. | `shutter` on the moving portion |
+| Antenna | Braced stem at X −0.435. Dish, rim, receiver and three supports at R+0.21, radius 0.15. Rise from rest through u 0.4–0.8. Track in yaw −0.5±0.35 and elevation 0.5±0.08 at phase rates 0.4 and 0.7 rad/s. | `wheel` on the gimbal |
+| Stern | Bell at X −0.725, radius 0.083. No reservoir pair or refuelling arm. | Probe drive |
+
+### H13 · `probe` level 3
+
+| Part | Mount and work | Ear |
+|---|---|---|
+| Bus | L 1.65, R 0.25, B 0.29, W 0.50. Fixed guide, primary and secondary with the full optical frame of H12. Fixed twin gold reservoirs, straps, feed pipes, bracket, vents and pump body. | Silent structure |
+| Wings | Z ±0.40, C 0.78, n 3. Three panels of 12 × 8 cells each side on the common hinges. | Hinge and tracking servo |
+| Door and dish | Lip (0.821,−0.293,0). Dish radius 0.17 at X −0.495. Same door, cradle, yaw and elevation strokes as H12. | Shutter and watch wheel |
+| Tanker | Above the pump at (0.06,0.56,0) the shoulder carries the first 0.42 truss. The second folds beside it. Each hose stays on its own link. The gold socket follows the second link. In 1.5 s raise the shoulder to 1.15 over the first half, then open the elbow at Z 0.078 from −π to −1.3. Reverse after transfer. Let the deployed joints take up at most 0.03 and 0.045 rad at 0.8 rad/s. No repeating approach while unconnected. | `room/servo` during coupling and `bottle` for a live transfer |
+| Stern | Bell at X −0.825, radius 0.09. | Probe drive |
+
+### Acceptance of the hull sheets
+
+Join the sheets to the shared catalogue. Check the same ship as a flyer,
+landed craft, guest, derelict, tender and recorded actor where applicable.
+Check clocks, supply loss, crew, damage, handling, a held frame and
+silence. Check the actual moving solids against the fixed skins and each
+other, including fitted items, with the continuous bounds and deliberate
+faults of the building method. Keep the contact of a shaft within its
+own bearing. For blades and front doors intersect both invariant pin ends
+with the actual moving and stationary faces. Check the thrust face
+of each other rotating part on the same axis. Check the lid rails, lock
+supports, shoe stroke and pads. Inspect the work and rest views from both sides. Count
+primary and shadow geometry separately for many chart ships, one fully
+occupied large port and a crowded colony. Report processor timings apart
+from phone frame times. Follow the service checks at both time scales
+with the six filmed, audible visits from login.

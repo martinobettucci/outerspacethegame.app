@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -556,3 +557,67 @@ that starting the work leaves the framing unchanged.
 Compare the packed beams against their individual poses on a forward
 and a backward seek. Only changed spans go to the renderer. The same halted pose keeps the load on its seat and
 extinguishes the sparks.
+
+## 32. Hulls under way and alongside (O1.92)
+
+[MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets) gives the individual
+mounts, ranges and recordings. [DAT §14.221](DAT.md) defines the inputs.
+An engine log retains a paid leg by ship. A mechanical clock reads
+visible seconds and intact fraction. Start with a stable phase per id.
+Polls and a change of heading do not wind the same drive a second time.
+A new view starts in its actual state. A long hidden gap earns no strokes.
+
+* Flight uses the existing heat, jet, retro burn and return. At zero
+  fuel after paying for the leg, finish the leg. A flying escort shares
+  the course. A guest has no jet. A stopped motor cannot leave a halo.
+  A rendezvous preserves its actual flight. An external rescue sign
+  and slow drift identify a wreck. Hold freezes its attitude.
+* A berth fits the same thermal clearance around a bell whether it
+  is hot or cold. Let the glow cool without changing the model scale.
+* A working ship keeps the watch, heat exchange and communications.
+  Windows need an awake crew. A hatch or jib needs a manifest change.
+  A collector or claim drum needs its own live order. The recovery
+  cable and the pump stop where they are when that order ends.
+  Contact takes the weight on the shoes. Lock the dogs at a berth and
+  the matching jaws at an occupied flying berth. Damped approach to a
+  stop never carries a tip past it. Low integrity dims lamps and slows
+  machinery. A loss of power arrests it and cuts its voices.
+* Solar tracking, dish elevation, the optical cover and the tanker arm
+  have separate permissions. Keep the elbow beside its shoulder while
+  stowed. Only a live connection opens the arm. Keep a lost probe dark.
+* Hold and Reduce keep a stable mechanical pose and remove shake.
+  Navigation, deadlines, service lamps, thermal state and listening
+  continue. On release there is no catch-up spin. The recording supplies
+  the shot and the loss in combat. No loop invents a target.
+
+In the detailed mount keep a bearing within the same finish batches.
+In the small chart fleet and joined port omit fine moving parts, retain
+condition, the lit watch, drive state and direction. Keep the fully
+occupied large port and one ship in inspection detailed. Test the arc of
+each moving extremity against fixed and moving neighbours through the
+whole range. Force a blade, a stop and a linkage into their neighbours
+to verify rejection. On the common pin check both ends against the
+real faces, including rounded edges.
+
+### Load at phone dimensions
+
+`hullCost.test.ts` counts the submitted hulls and their marks. For
+the 390 × 844 chart, four flights of each design have all 52 centres
+in frame, all courses and wakes and one selection. Compare one full
+level-three port and ten full ports with the same mix of freight and
+civil sizes. The second number in each pair of drawing counts is the
+shadow pass. Time covers pose, placement, lamps and world matrices
+on the development processor for 360 updates after 80 warm-ups at
+35 steps per second. Take the median of each measure from three runs
+per version, alternating which goes first. This excludes drawing, the
+rest of the colony and browser-only registry lettering. In a browser the
+three detailed freighters add six unchanged quads.
+
+| View | Colour / shadow calls | Colour / shadow triangles | Median / p95 update, ms |
+|---|---:|---:|---:|
+| 52 in flight | 329 / 52 | 68,528 / 57,856 | 0.590 / 0.980 |
+| 6 at berth | 43 / 37 | 289,988 / 246,536 | 0.079 / 0.131 |
+| 60 at berth | 11 / 1 | 100,520 / 84,680 | 0.007 / 0.014 |
+
+See JOURNAL for the comparison. A physical phone and its graphics
+budget still need the played check.

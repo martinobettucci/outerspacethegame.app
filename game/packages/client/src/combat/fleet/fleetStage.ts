@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -23,7 +24,9 @@ import { SurfaceLibrary } from '../../scenes/three/surfaces';
 import { Picture } from '../../scenes/three/picture';
 import { PlanCamera, type PlanView } from '../../scenes/three/orbit';
 import { ownViewport } from '../../scenes/three/viewport';
-import type { HullAppearance } from '../../scenes/three/vessels';
+import type { ContactModel } from '../encounter';
+import type { HullReading } from '../../scenes/three/hullDrive';
+import type { Emission, ListeningDesk } from '../../audio/listeningDesk';
 import { createRiftField } from './riftField';
 import { createSalvoTrace, SALVO_DURATION, SALVO_IMPACT } from './salvoTrace';
 import { createHullCinders } from './hullCinders';
@@ -34,7 +37,7 @@ export type Picket = {
   parade?: boolean;
   id: string;
   wing: -1 | 1;
-  model?: HullAppearance;
+  model?: ContactModel;
   figure?: Actor['figure'];
 };
 export type StageShot = { from: string; to: string; afterMs: number; lethal: boolean };
@@ -46,6 +49,7 @@ export interface ScopeFrame {
   elapsedMs: number;
   lost: readonly string[];
   gone: readonly string[];
+  live?: ReadonlyMap<string, HullReading>;
 }
 
 /** Scale of a landed hull for a colony plot of one unit. */
@@ -86,6 +90,7 @@ export function fleetStage(
   fail: () => void,
   site?: BattleField,
   previous?: PlanView,
+  listener?: ListeningDesk,
 ) {
   const range: BattleRange | undefined = site && (site.range ?? 'hover');
   // An orbital fight has a world below it and no ground to stand on.
@@ -201,6 +206,7 @@ export function fleetStage(
       anchor: T.Vector3;
       siteRadius: number;
       planted: boolean;
+      craft: boolean;
       presence?: ReturnType<typeof surfacePresence>;
       ash?: ReturnType<typeof createHullCinders>;
     }
@@ -211,6 +217,7 @@ export function fleetStage(
   const pulses: ReturnType<typeof createSalvoTrace>[] = [];
   const cursor = new T.PointLight(0x87edff, 3.2, 4.8, 1.62);
   scene.add(cursor);
+  let lastListen = -Infinity, alarm: ReturnType<typeof setTimeout> | undefined;
   function paint(now = performance.now()) {
     if (dead || !ready || paused || !canvas.clientWidth || document.hidden) return;
     const clock = frame.still ? 0 : now / 1000;
@@ -224,6 +231,8 @@ export function fleetStage(
     world?.tick(clock, frame.still, rig.camera, canvas.height);
     haze?.tick(clock, frame.still);
     cursor.visible = false;
+    const listen = listener && (frame.still || now - lastListen >= 75);
+    const points: Emission[] = [];
     for (const [id, p] of actors) {
       const base = p.anchor;
       const position = p.model.stand.position;
@@ -234,7 +243,7 @@ export function fleetStage(
         frame.lost.includes(id) && (!pending || !frame.shots.some((s) => s.to === id && s.lethal));
       p.model.stand.visible = p.model.planet || (!hidden && !lost);
       position.copy(base);
-      if (!frame.still && !p.model.planet && !p.planted)
+      if (!frame.still && !p.model.planet && !p.planted && !p.craft)
         position.y += Math.sin(clock * 0.94 + base.z + base.x * 0.45) * 0.067;
       p.presence?.tick(
         clock,
@@ -253,8 +262,11 @@ export function fleetStage(
       }
       const impact = to ? Math.max(0, 1 - (time(to) - SALVO_IMPACT) / 0.26) : 0;
       const recoil = from ? Math.max(0, 1 - time(from) / 0.22) : 0;
+      const reading = frame.live?.get(id);
+      if (reading && 'read' in p.model)
+        p.model.read(reading, reading.followShipId ? frame.live?.get(reading.followShipId) : undefined);
       p.model.pose(
-        clock + base.z,
+        (p.craft ? now * .001 : clock) + base.z,
         frame.still ? 0 : recoil,
         frame.still ? 0 : impact,
         lost,
@@ -262,6 +274,8 @@ export function fleetStage(
         rig.camera,
         canvas.height,
       );
+      if (listen && !hidden && !lost && !frame.shots.length && 'sound' in p.model)
+        points.push(...p.model.sound(id, rig.camera, rig.view.zoom * 2, id === frame.focus));
       if (p.planted && p.model.traverse) {
         const pitch = aim
           ? Math.atan2(
@@ -330,6 +344,10 @@ export function fleetStage(
         b.planted,
       );
     }
+    if (listen) {
+      lastListen = now;
+      listener.field(canvas, points, rig.view.zoom * 2, 9);
+    }
     picture.draw(scene, rig.camera, frame.still ? 0 : now);
   }
   function tick(now: number) {
@@ -341,11 +359,15 @@ export function fleetStage(
         last = now;
       } catch {
         paused = true;
+        listener?.clear(canvas);
         fail();
         return;
       }
     }
+    clearTimeout(alarm);
     if (!frame.still) dirty();
+    else if ([...actors.values()].some(p => 'changing' in p.model && p.model.changing))
+      alarm = setTimeout(dirty, 250);
   }
   function dirty() {
     if (!dead && !request && !paused && ready && !document.hidden) request = requestAnimationFrame(tick);
@@ -417,10 +439,12 @@ export function fleetStage(
   function dispose() {
     if (dead) return;
     dead = true;
+    listener?.clear(canvas);
     observer.disconnect();
     document.removeEventListener('visibilitychange', dirty);
     detach();
     cancelAnimationFrame(request);
+    clearTimeout(alarm);
     belt?.dispose();
     haze?.dispose();
     for (const emitter of emissions) emitter.dispose();
@@ -512,7 +536,7 @@ export function fleetStage(
           field && (obscured || !planted)
             ? surfacePresence(scene, seedOf(id), obscured, !planted)
             : undefined;
-        actors.set(id, { side: wing, model: ship, anchor: point, siteRadius, planted, presence });
+        actors.set(id, { side: wing, model: ship, anchor: point, siteRadius, planted, craft, presence });
       });
     }
     heaven?.dress(scene);
@@ -550,6 +574,7 @@ export function fleetStage(
     },
     update(next: ScopeFrame) {
       if (dead) return;
+      lastListen = -Infinity;
       frame = next;
       receiptAt = performance.now();
       dirty();

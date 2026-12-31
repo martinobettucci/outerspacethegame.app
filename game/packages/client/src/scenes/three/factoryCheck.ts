@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM_APP.md §14.184 */
 import { Box3, Vector3, type Object3D } from 'three';
@@ -70,7 +72,7 @@ function solidsOf(part: Part, triangles: number[]): Solid[] {
   return all.map(f => ({ part, corners: f.map(n => corners[n]!), faces: [[0, 1, 2]], edges: [[0, 1], [1, 2], [2, 0]] }));
 }
 
-export function factorySolids(model: Object3D) {
+export function factorySolids(model: Object3D, include: (part: Part) => boolean = () => true) {
   const list: Solid[] = [], parts = new Map<unknown, Part[]>();
   for (const part of partsOf(model)) {
     const same = parts.get(part.geometry) ?? [];
@@ -79,15 +81,16 @@ export function factorySolids(model: Object3D) {
   }
   for (const same of parts.values()) {
     const { geometry } = same[0]!, { index } = geometry;
-    const owner = new Map<Part, number[]>(same.map(p => [p, []]));
-    if (!index) for (const p of same) for (let i = 0; i < p.count; i++) owner.get(p)!.push(p.first + i);
+    const owner = new Map<Part, number[]>(same.filter(include).map(p => [p, []]));
+    if (!owner.size) continue;
+    if (!index) for (const [p, list] of owner) for (let i = 0; i < p.count; i++) list.push(p.first + i);
     else {
       const sorted = [...same].sort((a, b) => a.first - b.first);
       for (let i = 0; i < index.count; i += 3) {
         const v = index.getX(i);
         let lo = 0, hi = sorted.length - 1;
         while (lo < hi) { const m = (lo + hi + 1) >> 1; if (sorted[m]!.first <= v) lo = m; else hi = m - 1; }
-        owner.get(sorted[lo]!)!.push(v, index.getX(i + 1), index.getX(i + 2));
+        owner.get(sorted[lo]!)?.push(v, index.getX(i + 1), index.getX(i + 2));
       }
     }
     for (const [part, triangles] of owner) list.push(...solidsOf(part, triangles));

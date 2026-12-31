@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
@@ -73,10 +75,14 @@ describe('The ammunition of one unit (O4.25)', () => {
 });
 
 vi.mock('../state', () => ({ useAppState: () => ({ setView() {} }) }));
-// Keep the real watch, its selection and both banks. No drawing surface is needed.
-vi.mock('./fleet/fleetStage', () => ({ fleetStage: () => ({
+// Keep the real watch and both banks. The silent stage still receives
+// the same listener as the battle view.
+const audio = vi.hoisted(() => ({ manager: { listener: {} } }));
+const stage = vi.hoisted(() => vi.fn((..._args: unknown[]) => ({
   pose() {}, update() {}, roster() {}, dispose() {},
-}) }));
+})));
+vi.mock('../audio/useAudio', () => ({ useAudio: () => audio }));
+vi.mock('./fleet/fleetStage', () => ({ fleetStage: stage }));
 
 describe.each(['en', 'fr'] as const)('the opening watch · %s', (lang) => {
   it.each([1, 3600])('reads the selected gun before the map and only its disclosed figures at ×%i', async timeScale => {
@@ -95,8 +101,10 @@ describe.each(['en', 'fr'] as const)('the opening watch · %s', (lang) => {
         ],
       }],
     };
+    stage.mockClear();
     screen = await mountScreen(<EngagementWatch board={board} controls={{ busy: false, send() {}, confirm() {} }} />,
       undefined, lang);
+    expect(stage.mock.calls[0]?.at(-1)).toBe(audio.manager.listener);
     const line = '[data-testid="ammunition-line"]';
     const order = screen.all(line + ', .fw-field, .fw-log');
     expect(order.map(node => node.getAttribute('data-testid') ?? node.className))

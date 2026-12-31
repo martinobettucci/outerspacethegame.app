@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
@@ -19,6 +20,7 @@ import { slotsOf } from '../scenes/lots';
 import { foodDemand, hasDrive, type DriveFrame } from '../scenes/three/architecture/buildingDrive';
 import { siteActivity } from '../scenes/three/siteActivity';
 import type { Projected } from '../scenes/three/surfaceRuntime';
+import { hullService, type HullFrame, type HullReading } from '../scenes/three/hullDrive';
 import type { Burn } from '../scenes/three/burn';
 import { detailAt } from './aimMix';
 import type { Contact } from './machineContacts';
@@ -200,14 +202,7 @@ export function localIndustry(
   return { sources, contacts, working, follow };
 }
 
-type Machine = {
-  noxWork?: import('@atg/shared').NoxWork | null;
-  id?: string;
-  hullCategory: string;
-  hullSize?: string | null;
-  status?: string;
-  followShipId?: string | null;
-};
+type Machine = HullReading;
 export function hullSound(ship: Machine): ActorSound | undefined {
   const clip =
     ship.hullSize && ship.hullCategory !== 'probe' && ship.hullCategory !== 'personal'
@@ -224,23 +219,15 @@ export function engineNoise(
   at = Date.now(),
 ) {
   const clip = hullSound(ship);
-  if (
-    !clip ||
-    !ship.id ||
-    (!monitor &&
-      ((ship.status === 'docked' && ship.followShipId) ||
-        ship.status === 'warehoused' ||
-        ship.status === 'stranded'))
-  )
-    return [];
-  // Stored or stranded, the hull is dark: its monitor lets the loop wind down.
-  const dark = ship.status === 'warehoused' || ship.status === 'stranded';
+  if (!clip || !ship.id) return [];
+  const power = 'power' in burn ? (burn as HullFrame).power : hullService(ship, at).power;
+  if (!power) return monitor ? [{ ...pos, selected, id: ship.id, clip, power: 0, rate: 0.9 }] : [];
   const level = monitor ? 0.49 : ship.status === 'docked' ? 0.16 : 0.29;
   const origin = { ...pos, selected };
   const sources: Emission[] = [
-    { ...origin, id: ship.id, clip, power: dark ? 0 : level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
+    { ...origin, id: ship.id, clip, power: level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
   ];
-  if (ship.noxWork && ship.status === 'hovering') {
+  if (ship.noxWork && ship.status === 'hovering' && ship.noxWork.started <= at && at < ship.noxWork.due) {
     const progress = winchProgress(ship.noxWork, at);
     // The operator hears the cable spool up, the slower cutting head
     // and finally the drum under load. This is one spatial emitter.
@@ -269,5 +256,7 @@ export function engineNoise(
       power: 0.57 * Math.max(burn.brake, burn.heat * 0.74),
       rate: 0.76 + 0.28 * burn.heat,
     });
-  return sources;
+  return power === 1 ? sources : sources.map(point => ({
+    ...point, power: point.power * power, rate: (point.rate ?? 1) * (0.65 + 0.35 * power),
+  }));
 }

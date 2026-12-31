@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { Atelier, coat, paint as p, type XYZ } from './atelier';
+
+import { revolve, transverse, vaneAngle, vertical } from './hullMechanism';
 
 type Drive = (x: number, y: number, z: number, r: number) => void;
 type Yard = {
@@ -38,13 +41,14 @@ function intake(a: Atelier, x: number, y: number, z: number, w: number, h: numbe
 }
 function vent(a: Atelier, x: number, y: number, z: number, w: number, len: number) {
   a.box(p.joint, [x, y, z], [len, 0.032, w]);
-  for (let i = 0; i < 7; i++)
-    a.box(
-      grey,
-      [x + len * (i * 0.137 - 0.411), y + 0.022, z],
-      [len * 0.055, 0.043, w * 0.93],
-      [0, 0, 0.26],
-    );
+  // The end plates carry the transverse pins, face against face.
+  for (const s of sides)
+    a.box(p.steel, [x, y + 0.034, z + s * w * 0.4825], [len, 0.036, w * 0.035]);
+  for (let i = 0; i < 7; i++) {
+    const pin: XYZ = [x + len * (i * 0.137 - 0.411), y + 0.045, z];
+    revolve(a, 'fin', pin, transverse, 0, 0.65, vaneAngle, () =>
+      a.box(grey, pin, [len * 0.044, 0.041, w * 0.93], [0, 0, -0.75]));
+  }
 }
 function stripes(a: Atelier, x: number, y: number, z: number, len: number, color: number = yellow) {
   for (let j = 0; j < 5; j++)
@@ -126,21 +130,27 @@ function tug(yard: Yard) {
   const pitch = 0.806 / 8;
   const siding = coat.freight(0xa4502b, -0.009 - 3.5 * pitch, pitch);
   a.box(siding, [0.82, 0, z], [2.42, 1.094, 1.22]);
-  a.box(p.joint, [2.131, 0, z], [0.086, 1.063, 1.017]);
+  a.box(p.joint, [2.131, 0, z], [0.045, 1.063, 1.017]);
   for (const s of sides) {
     const zz = z + s * 0.242;
-    a.box(armor === 3 ? coat.armour(p.slate) : coat.freight(0xad592f, zz, pitch), [2.18, 0, zz], [0.044, 0.938, 0.46]);
+    const leaf = () => a.box(armor === 3 ? coat.armour(p.slate) : coat.freight(0xad592f, zz, pitch),
+      [2.18, 0, zz], [0.044, 0.938, 0.46]);
     if (fine) {
-      for (let j = 0; j < 6; j++)
-        a.box(armor === 3 ? p.steel : clay, [2.212, 0.124 * j - 0.31, zz], [0.014, 0.06, 0.372]);
-      for (const k of sides) {
-        a.beam(grey, [2.235, -0.43, zz + k * 0.143], [2.235, 0.43, zz + k * 0.143], 0.014);
-        for (let i = 0; i < 3; i++)
-          a.box(p.steel, [2.241, i * 0.381 - 0.381, zz + k * 0.143], [0.024, 0.062, 0.054]);
-      }
+      for (const k of sides)
+        a.box(p.steel, [2.165, k * 0.482, z + s * 0.465], [0.066, 0.026, 0.064]);
+      revolve(a, 'door', [2.165, 0, z + s * 0.465], vertical, s > 0 ? -1.14 : 0, s < 0 ? 1.14 : 0, f => -s * 1.14 * f.freight, () => {
+        leaf();
+        for (let j = 0; j < 6; j++)
+          a.box(armor === 3 ? p.steel : clay, [2.207, 0.124 * j - 0.31, zz], [0.014, 0.06, 0.372]);
+        for (const k of sides) {
+          a.beam(grey, [2.235, -0.43, zz + k * 0.143], [2.235, 0.43, zz + k * 0.143], 0.014);
+          for (let i = 0; i < 3; i++)
+            a.box(p.steel, [2.226, i * 0.381 - 0.381, zz + k * 0.143], [0.052, 0.062, 0.054]);
+        }
+      });
       a.lamp(p.blue, [2.165, -0.497, z + s * 0.368], [0.024, 0.022, 0.126]);
       a.lamp(p.amber, [2.166, 0.497, z + s * 0.368], [0.022, 0.028, 0.074]);
-    }
+    } else leaf();
   }
   for (let i = 0; i < 3; i++) {
     const x = -0.009 + i * 0.806;
@@ -221,7 +231,10 @@ function tug(yard: Yard) {
           [0.994 + 0.273 * i, 0.163 - 0.05 * i, pilot + s * (0.437 - i * 0.045)],
           0.019,
         );
-      a.lamp(p.ice, [1.706, 0.051, pilot + s * 0.152], [0.039, 0.014, 0.089]);
+      a.mark('window', () => {
+        a.beam(p.ice, [0.868, 0.321, pilot + s * 0.433], [1.19, 0.284, pilot + s * 0.406], 0.011, 0.009, true);
+        a.lamp(p.ice, [1.706, 0.051, pilot + s * 0.152], [0.039, 0.014, 0.089]);
+      });
     }
     a.beam(p.steel, [1.59, 0.281, pilot], [1.733, 0.094, pilot], 0.018);
     a.drum(p.carbon, [0.658, 0.592, pilot], 0.12, 0.084, 0.093, 16);
@@ -409,7 +422,7 @@ function runner(yard: Yard) {
     [2.185, -0.218, 0.183, 0.367],
     [2.362, -0.165, 0.108, 0.307],
   ]);
-  a.lamp(p.blue, [2.356, -0.06, 0], [0.022, 0.036, 0.414]);
+  a.mark('window', () => a.lamp(p.blue, [2.356, -0.06, 0], [0.022, 0.036, 0.414]));
   const c = engine === 1 ? honey : engine === 2 ? 0xa66957 : grey;
   tank(yard, -1.774, 0.242, 0, 0.478);
   for (const s of sides) {
@@ -468,7 +481,7 @@ function runner(yard: Yard) {
         [1.516 + 0.14 * j, -0.179 - 0.011 * j, s * (0.426 - j * 0.017)],
         [0.082, 0.021, 0.017],
       );
-    if (armor === 3)
+    if (armor === 3 && s > 0)
       for (let i = 0; i < 5; i++)
         a.box(grey, [-1.123 + i * 0.398, 0.642, 0], [0.382, 0.061, 0.699], [0, 0, 0.053]);
     pipes(
@@ -482,7 +495,7 @@ function runner(yard: Yard) {
     );
   }
   if (!fine) return;
-  vent(a, 0.236, 0.648, 0, 0.402, 0.589);
+  vent(a, 0.236, armor === 3 ? 0.688 : 0.648, 0, 0.402, 0.589);
   for (let i = 0; i < 6; i++)
     a.lamp(i % 3 ? p.ice : p.amber, [2.351, 0.018, (i - 2.5) * 0.082], [0.02, 0.014, 0.066]);
   for (const s of sides)
@@ -566,26 +579,28 @@ function carrier(yard: Yard) {
       const x = -0.682 + 0.872 * i,
         zz = z + s * 0.165;
       a.drum(p.steel, [x, 0.495, zz], 0.097, 0.098, 0.079, 10);
-      a.drum(yellow, [x, 0.548, zz], 0.074, 0.039, 0.068, 10);
-      const n: XYZ = [x - 0.111, 0.711, zz + 0.035 * s];
-      a.beam(p.slate, [x, 0.547, zz], n, 0.053, 0.041);
-      a.beam(honey, n, [x + 0.162, 0.761, zz + 0.042 * s], 0.044, 0.037);
-      a.beam(
-        p.carbon,
-        [x + 0.162, 0.761, zz + 0.042 * s],
-        [x + 0.209, 0.665, zz + 0.042 * s],
-        0.036,
-        0.022,
-      );
-      a.beam(
-        p.steel,
-        [x + 0.014, 0.551, zz + 0.012 * s],
-        [x + 0.051, 0.719, zz + 0.048 * s],
-        0.022,
-        0.018,
-      );
-      a.beam(p.steel, [x + 0.162, 0.719, zz + 0.042 * s], [x + 0.162, 0.588, zz + 0.042 * s], 0.005);
-      a.lamp(p.amber, [x - 0.111, 0.751, zz + 0.035 * s], [0.041, 0.014, 0.025]);
+      revolve(a, 'jib', [x, 0.548, zz], vertical, -0.7, 0.7, f => -s * 0.7 * f.crane, () => {
+        a.drum(yellow, [x, 0.559, zz], 0.074, 0.03, 0.068, 10);
+        const n: XYZ = [x - 0.111, 0.711, zz + 0.035 * s];
+        a.beam(p.slate, [x, 0.608, zz], n, 0.053, 0.041);
+        a.beam(honey, n, [x + 0.162, 0.761, zz + 0.042 * s], 0.044, 0.037);
+        a.beam(
+          p.carbon,
+          [x + 0.162, 0.761, zz + 0.042 * s],
+          [x + 0.209, 0.665, zz + 0.042 * s],
+          0.036,
+          0.022,
+        );
+        a.beam(
+          p.steel,
+          [x + 0.014, 0.588, zz + 0.012 * s],
+          [x + 0.051, 0.719, zz + 0.048 * s],
+          0.022,
+          0.018,
+        );
+        a.beam(p.steel, [x + 0.162, 0.719, zz + 0.042 * s], [x + 0.162, 0.588, zz + 0.042 * s], 0.005);
+        a.lamp(p.amber, [x - 0.111, 0.751, zz + 0.035 * s], [0.041, 0.014, 0.025]);
+      });
     }
     for (let i = 0; i < 14; i++) {
       const xx = -0.902 + i * 0.191;
@@ -633,25 +648,29 @@ function carrier(yard: Yard) {
     a.lamp(p.red, [2.258, 0.629, z], [0.034, 0.017, 0.106]);
     for (let i = 0; i < 5; i++)
       a.box(p.slate, [1.887 + i * 0.057, 0.493, s * 0.961], [0.013, 0.16, 0.017]);
-    for (let i = 0; i < 7; i++)
-      a.lamp(
-        i === 3 ? p.amber : p.blue,
-        [2.409 - 0.0127 * i, 0.435 + i * 0.003, s * (0.259 + 0.055 * i)],
-        [0.016, 0.031, 0.041],
-        [0, -s * 0.241, 0],
-      );
-    for (let i = 0; i < 6; i++)
-      a.lamp(
-        p.ice,
-        [2.336 - i * 0.035, 0.453, s * (0.618 + 0.058 * i)],
-        [0.016, 0.03, 0.043],
-        [0, -s * 0.52, 0],
-      );
+    a.mark('window', () => {
+      for (let i = 0; i < 7; i++)
+        a.lamp(
+          i === 3 ? p.amber : p.blue,
+          [2.409 - 0.0127 * i, 0.435 + i * 0.003, s * (0.259 + 0.055 * i)],
+          [0.016, 0.031, 0.041],
+          [0, -s * 0.241, 0],
+        );
+      for (let i = 0; i < 6; i++)
+        a.lamp(
+          p.ice,
+          [2.336 - i * 0.035, 0.453, s * (0.618 + 0.058 * i)],
+          [0.016, 0.03, 0.043],
+          [0, -s * 0.52, 0],
+        );
+    });
     for (let j = 0; j < 5; j++) a.box(p.slate, [2.127, 0.197 + 0.039 * j, s * 0.236], [0.03, 0.013, 0.21]);
   }
   vent(a, 1.968, 0.65, 0, 0.269, 0.352);
-  for (let i = 0; i < 10; i++)
-    a.lamp(i % 5 ? p.blue : p.amber, [2.416, 0.431, -0.213 + i * 0.047], [0.017, 0.027, 0.039]);
+  a.mark('window', () => {
+    for (let i = 0; i < 10; i++)
+      a.lamp(i % 5 ? p.blue : p.amber, [2.416, 0.431, -0.213 + i * 0.047], [0.017, 0.027, 0.039]);
+  });
 }
 
 /** One manufacturer stamp per vessel. Vector type on a coated metal

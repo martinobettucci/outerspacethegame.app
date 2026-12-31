@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
@@ -184,6 +185,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
+| Hulls at work | Flight dates, the watch, power and changes aboard drive the same lights, moving parts and nearby sound across views. | 2026-12-31 | [MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets) · [AUDIO_PLAN §21](AUDIO_PLAN.md#21-near-a-working-hull-o192) | service, films, listening and campaign open | [O1.92](BACKLOG.md#O1-92) |
 | Engines | One type per hull, fixed at build, with small differences in flight | 2026-07-21 | [DESIGN_GUIDE §8.3](DESIGN_GUIDE.md#83-fuel--engine-matrix-tune) | served, proof open | O2.29 |
 | Personal ship | Invulnerable. Ordinary travel to owned and allied worlds. The sole open-space voyage is an agreed meeting, without long sight or help while away, with an automatic return. | 2026-12-28 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship), [EXCHANGE §13.1](EXCHANGE.md#131-meeting-in-deep-space-o315) | full campaign open | O3.15 |
 | Probes | Unlimited in number. One pad per planet, 5, 10 or 15 starts a game day by level (O5.25). Lost when dry | 2026-12-27 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |

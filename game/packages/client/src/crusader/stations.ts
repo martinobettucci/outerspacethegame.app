@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import { CRUSADER, GEAR } from '@atg/shared';
 import { paint as p, TAU } from '../scenes/three/atelier';
 import { Kit } from '../scenes/three/sideview/kit';
 import { shields, type Place } from './layout';
+import { jaw } from './berthJaws';
 import { drive, light, sides } from './plating';
 import { shelves, type Deck } from './manifest';
 
@@ -41,13 +43,7 @@ function bridge(k: Kit) {
     k.box('lamp', light(p.blue), [10.54, 17.1, i * 1.38], [0.16, 1.14, 1.13], flat);
   k.box('panel', enamel, [-0.6, 18.7, 0], [23, 1.6, 15], { bevel: 0.44 });
   k.box('paint', oxide, [-2, 20, 0], [12, 1, 7]);
-  k.rod('steel', p.steel, [-4, 20.5, 0], [-4, 26, 0], 1.65, 0.84, 10);
-  k.box('machine', p.frost, [-4, 25.9, 0], [1.7, 1.35, 10]);
-  for (const i of [-1, 0, 1]) {
-    const top = 29.8 - Math.abs(i) * 1.3;
-    k.rod('paint', p.frost, [-4, 26.4, i * 4], [-4, top, i * 4], 0.19, 0.09, 8);
-    k.box('lamp', light(i === 1 ? p.red : p.blue), [-4, top, i * 4], [0.36, 0.42, 0.36]);
-  }
+
 }
 
 function quarters(k: Kit, occupancy: number) {
@@ -121,9 +117,9 @@ function berth(k: Kit, { size, used }: Deck['locks'][number]) {
     for (const a of sides) {
       // The clamp jaws stay outside the measured width of the docked craft.
       k.box('steel', p.steel, [s * 3.69, 0.58, a * 4], [0.74, 0.76, 4.14]);
-      k.box('paint', used ? p.ochre : p.steel, [s * 3.64, used ? 1.94 : 1.05, a * 4],
-        [0.82, used ? 2.12 : 0.23, 2.7]);
-      k.box('lamp', lamp, [s * 3.65, used ? 3.07 : 1.24, a * 4], [0.58, 0.15, 2.48]);
+      k.box('paint', used ? p.ochre : p.steel, [s * 3.64, jaw.foot + jaw.depth / 2, a * 4],
+        [0.82, jaw.depth, 2.7], flat);
+      k.box('lamp', lamp, [s * 3.65, jaw.foot + jaw.depth + jaw.cap / 2, a * 4], [0.58, jaw.cap, 2.48]);
     }
   }
   for (let j = 0; j < count; j++)

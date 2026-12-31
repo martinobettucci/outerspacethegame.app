@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -811,6 +812,23 @@ after the first file on each fresh pair of worlds at ×120. Check both
 views, touch and list, the rolls after the upgrade, and the still,
 dark foundry when the crew leaves. Listen at each tool and on return.
 `yardCost.test.ts` measures one opened machine and forty plots offline.
+
+For the hulls (O1.92), migrate and seed a fresh local `atg_dev_proof_*`
+database for each speed, apply `game/packages/e2e/proof/hullMoves.sql`
+and keep test endpoints off. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.hulls.ts`
+with `TIME_SCALE=1` and again with `TIME_SCALE=3600` on both sides.
+The service test takes the two issued ships, changes the hauler’s cargo,
+lifts, lands and orders a flight. It samples the returned departure and
+end times without waiting days for arrival. Keep the attached readings.
+For the six separate visits from login run
+`node game/scripts/browserCampaign.mjs run --only hullMoves --keep`
+from the repository root. Each starts at ×1 on its own prepared world.
+Watch the landing feet, locks, crew light, thrust and inspection.
+Listen for the cooler at rest, the same ship under way on the chart
+and the change of direction in the monitor. Keep the stereo take,
+levels, pictures and synchronised film. `hullCost.test.ts` measures
+the chart and two full dock scenes offline. See [the hull sheets](docs/MOVEMENTS.md#hull-sheets).
 
 For the diplomatic district, casino, faction HQ, terraformer, artificial
 planet yard and artificial land (O1.91 and O1.94), migrate and seed a fresh

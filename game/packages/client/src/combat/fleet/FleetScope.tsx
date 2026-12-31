@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
+import { useAudio } from '../../audio/useAudio';
 import type { PlanView } from '../../scenes/three/orbit';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -36,6 +38,7 @@ interface Props {
 }
 
 export function FleetScope({ units, state, select, fr, field, place }: Props) {
+  const { manager } = useAudio();
   const node = useRef<HTMLCanvasElement>(null);
   const marks = useRef(new Map<string, HTMLElement>());
   const view = useRef<ReturnType<typeof fleetStage> | null>(null);
@@ -74,6 +77,7 @@ export function FleetScope({ units, state, select, fr, field, place }: Props) {
         () => fail(true),
         field,
         position.current?.identity === identity ? position.current.view : undefined,
+        manager.listener,
       );
       view.current = map;
       rosterKey.current = key;
@@ -85,7 +89,7 @@ export function FleetScope({ units, state, select, fr, field, place }: Props) {
     } catch {
       fail(true);
     }
-  }, [sceneKey]);
+  }, [sceneKey, manager]);
   useLayoutEffect(() => {
     if (rosterKey.current !== key) {
       view.current?.roster(units);
