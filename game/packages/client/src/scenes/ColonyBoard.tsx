@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -70,6 +71,7 @@ type BoardProps = {
   closeUp: { id: string } | null;
   /** A room is open over the colony. */
   covered?: boolean;
+  landing?: boolean;
   scale: number;
   planet: SurfaceWorld;
   card: BuildingKey | null;
@@ -90,7 +92,7 @@ import { term, levelMark } from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
 import {plotsFor,slotNames,slotsOf} from './lots';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
-import {UnitArt} from '../combat/Instruments';
+import { HullArt, UnitArt } from '../combat/Instruments';
 import { routeValue } from '../i18n/issuedNames';
 import { signPlace } from './signPlace';
 /** The list of a sign and its margins, as laid out in surface.css. */
@@ -181,6 +183,7 @@ export function ColonyBoard(props: BoardProps) {
         surface.current = live;
         live.reconcile(initial, card && plotsFor(initial, card), selected, latest.current.craft);
         live.rest(!!latest.current.covered);
+        if (latest.current.landing) live.rescue(true);
         nameCanvas(host, 'colony', spoken.current);
         setError(false);
       } catch (e) {
@@ -203,6 +206,7 @@ export function ColonyBoard(props: BoardProps) {
     else props.drives?.reconcile(planet.buildings, planet.tiles);
   }, [planet, card, selected, craft, props.drives]);
   useEffect(() => surface.current?.rest(!!props.covered), [props.covered]);
+  useEffect(() => { surface.current?.rescue(!!props.landing); }, [props.landing]);
   useEffect(() => {
     if (!props.closeUp) return;
     if (error) {
@@ -421,6 +425,9 @@ export function ColonyBoard(props: BoardProps) {
         })}
       </div>
 
+      {error && props.landing && <div className="rescue-fallback" aria-hidden="true">
+        <HullArt ship={{ category: 'civil', size: 'm' }} size={136} />
+      </div>}
       {error && (
         <section className="surface-fallback" ref={parcelRadar} aria-label={legends.surfaceRadar}>
           <p role="alert">{legends.surfaceVideoOfflineParcelCommands}</p>

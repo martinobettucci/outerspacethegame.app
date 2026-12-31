@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.205 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
@@ -4120,3 +4121,108 @@ Attackers gain 9 / 14 titles and lose 12 / 6 against the live control.
 further losses or cost it the last hours needed to win. A commander
 who needs the world has reason to fight on. These decisions illustrate
 the trade and give neither side a forecast of the other.
+
+
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 -->
+## Round 93. Bringing people back to an inhabited world (O3.18) [TUNE]
+
+One unit of population reads as 1k on the screen. The civilian carries up to
+200, with a minimum party of 4. A quarter are Vess, rounded to the closest
+whole seat. Each people divides its seats by largest remainders between
+children, adults and seniors in the proportions 12, 80 and 8 %. The full ship
+brings 150 Humans and 50 Vess, 24 children, 160 adults and 16 seniors. A
+stationary Human pyramid would give only 109 adults. A ship of adults alone
+would give 200 immediately transferable workers and no children.
+
+**One price per seat, including stores.** Compare the cost of the same
+number of adult Human daily rations on a world that needs air. Count
+preserved food, water and oxygen at the current fair proposal of §11.5,
+using cold star-fuel as the common unit. Convert the result here to tonnes of
+ore for comparison. Give every good the same stock at the census.
+
+| Days priced | Ore for 4 (T) | Ore for 200 (T) | Result |
+|---:|---:|---:|---|
+| 5 | 0.158 | 7.876 | Almost all the payment comes back in supplies. |
+| 60 | 1.890 | 94.510 | Less than the stock of a Human founding. |
+| **120** | **3.780** | **189.021** | An empty colony with 4 T of ore can restart. |
+| 180 | 5.671 | 283.531 | Even a tonne of preserved food cannot buy four. |
+
+The full party brings five days of its own rations, 690 kg of preserved food,
+184 kg of cultured meals, 874 kg of water and 483 kg of oxygen. Keeping those
+200 alive for 60 days at their present ages costs 82.105 T of ore, against
+189.021 T to replace them. The 5 days alone cost 6.842 T. A rich colony
+offering 500 T pays 189.020690 T. A poor one offering 4 T pays 3.780414 T.
+One tonne of preserved food also buys four. A last gram below the minimum
+buys nothing. Only the last good used rounds up to a gram. At the even
+census, all 6,107 prices for one good buy the expected group. A gram
+less buys one fewer or none at the minimum.
+
+**Carrying them away.** A crossing of 200 at the ordinary 5 % loses ten.
+A captain sends 211 of their own to be sure of landing 200. Founding with
+the same two peoples takes 89.945 T of ore in supplies for 200 and consumes
+a Civil M worth 325.862 T before crew, colonizer or fuel. It also brings
+buildings and a grace period. Rescue grants none of these. Buying passengers
+to send on adds the whole fare to the ordinary voyage and still leaves the
+ship short of 200 after that crossing. A pod buys a single crew character
+for 40 T of ore at this census, 5 T before a census. The arrivals fill no
+character slots. They cannot replace even one of the three crew of a Civil M.
+
+**Sensitivity.** Test the equal and empty census, then each of the 31
+goods alone, hoarded among the others, or missing. Across these 95 readings
+and all 197 party sizes the landed supplies return under 4 % of the fare.
+At the same prices, even after crediting every supply, a seat costs
+more than twice the materials of a new Forged. Four seats cost 3.537 to
+4.060 T of ore or 0.817 to 0.874 T of preserved food. The fare grows in
+direct proportion to the group. Splitting a purchase gives no discount.
+
+**If prices change during the crossing.** For each good take its lowest
+fare among the 95 markets, dropping even the last gram of rounding.
+At the other end value that payment and all the supplies again in each
+market. The cheapest of the 31 payments is a lower bound for any mixture.
+For all 197 groups the cargo returns at most 4.73 % of this lower bound.
+After crediting the entire cargo, a place still costs more than 1.84
+times the materials of a new Forged. The group could keep eating,
+drinking and breathing at its present ages for over 100 days for less.
+This comparison grants free travel and no losses to the buyer.
+
+**Bound for any two censuses.** The cold fuel basket ranges from 20
+to 80 T, as does each other basket (Rounds 64–66). Split the fuel
+basket into 60 bands one tonne wide. In each band the rate of a good
+increases with the fuel basket and decreases with its own. Rounding
+keeps this order. The fuel itself always trades at one for one.
+
+Within each band price the fare at the low rates and the goods offered
+at the high rates. At the destination do the opposite for the payment
+and the cargo. Even allowing these extremes at once, the five days of
+stores return less than 5.88 % of the fare across all 197 groups. After
+resale, the net cost still exceeds 80 days of the group's rations or
+1.47 chassis per seat. This bound also covers mixtures of goods and
+prices between the 95 examples.
+
+One captain with two worlds can buy at most 200 in the same 24 real
+hours, at ×1 as at ×3600.
+
+**Keep the colony.** On a temperate S/B world with 200 in the same mix,
+level 1 housing with 10 workers, a local staple farm, waterworks and two
+mines, the daily count gives 374.771 at day 7 and 401.017 at day 8,
+including 175.484 adults. The same lines without homes leave 192.984 at
+day 8. This counts ageing, unemployment and thinning shifts. Growth takes
+work and yields children first, with no need to lose the parents.
+
+**What can kill the arrivals.** Start 54 Forged in service beside the new
+group, without production, homes or colony grace. With 3 T of fuel cells
+and no spare silicon, the water lasts 0.95 days for four arrivals and
+4.67 days for 200. With no cells the Forged stand by. On a hot world
+with food and water but no oxygen, the shipment of air runs out after
+5.13 and 5.11 days respectively.
+
+On the poor hot world, give four adults the two gas mines, waterworks at
+60 % and a staple line at 5 %, with 1 T each of carbon and phosphor. The first
+short ration comes after 10.07 days without cells. Six arrivals and a second
+worker at the waterworks at 10 % carry the same plots through 30 days.
+No guarantee follows from the cargo alone. Read the actual colony after
+payment, including its other consumers. The two speeds give the same
+supply and census results in game days.
+
+The comparisons use the live rules in `shared/src/rescue.test.ts` and
+`server/test/unit/rescueRound.test.ts` under `game/packages` [TUNE].

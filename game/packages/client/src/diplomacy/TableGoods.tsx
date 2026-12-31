@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 import { ArrowLeftRight } from 'lucide-react';
 import { useState } from 'react';
@@ -78,11 +79,11 @@ export function readGood(good: TableGood, lang: Language): { name: string; amoun
   }
 }
 
-export function GoodText({ good }: { good: TableGood }) {
+export function GoodText({ good, mass }: { good: TableGood; mass?: string }) {
   const { name, amount, notes } = readGood(good, useLanguage());
   return <span className="table-text">
     <strong>{name}</strong>
-    <span className="table-amount">{amount}</span>
+    <span className="table-amount">{mass ?? amount}</span>
     {notes.map(note => <span key={note}>{note}</span>)}
   </span>;
 }

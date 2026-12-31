@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
@@ -169,6 +170,8 @@ aucun service déployé, aucun secret provisionné.
 | 173 | `173_battle_cargo.sql` | Cargaison intacte dans `junk_fields.floating` (O4.27, SCHEMA §173, DAT §14.224). Arrêter les écritures, sauvegarder et livrer la migration, la simulation, l’API et le client ensemble. Vérifier un ancien champ, puis une perte avec ramassage partiel et la vue à distance. Aucune variable de service. | 017, 169 | Écritures arrêtées, en transaction, régler `atg.return_ms` et `atg.return_scale` comme en 169 puis appliquer `migrations/return/173_battle_cargo.sql`. Le retour refuse tout lot encore disponible. Attendre sa disparition ou le ramasser dans le jeu. Remettre ensuite le code précédent. Les débris et les reçus restent. |
 
 | 172 | `172_ground_leaflet.sql` | Reddition pendant un assaut (O4.24, SCHEMA §172, DAT §14.222). Traiter les heures échues, arrêter les écritures et sauvegarder. Livrer ensemble migration, simulation, API et client. Vérifier la réponse à échéance, le refus d’une deuxième offre et le retrait d’une coque après cession. Aucun changement des lignes existantes, aucune variable. | 044, 146, 155 | Laisser finir les assauts ayant reçu une offre. Arrêter les écritures, exécuter `migrations/return/172_ground_leaflet.sql` en transaction puis remettre le code précédent. Le retour refuse tant qu’un de ces assauts reste ouvert. Les biens, les droits de sortie et les titres restent acquis. |
+
+| 174 | `174_people_rescue.sql` | Secours civil (O3.18, SCHEMA §174, DAT §14.225). Arrêter les écritures, sauvegarder et migrer. Livrer simulation, API et client ensemble. Vérifier les mondes où seuls les Forgés restent, le prix avant accord, les arrivants et les réserves après accord, puis le délai commun à deux mondes. Aucune variable. | 022, 042, 074, 120, 128, 155 | Arrêter les écritures et sauvegarder dates et droits. En transaction, exécuter `migrations/return/174_people_rescue.sql`, puis remettre le code précédent. Les visites, droits et dates disparaissent. Les habitants et les stocks restent. Restaurer les dates et droits en cas de réinstallation. |
 
 **Retrait de 153 avant usage**, écritures et simulation arrêtées. Vérifier
 l’absence de `ships.line_course` et de `bodies.line_toll` non nuls et de

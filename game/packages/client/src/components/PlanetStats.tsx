@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -31,7 +32,9 @@
  * fact has one place in the whole window. Every value comes from the server.
  */
 import { Activity, AlertTriangle, BarChart3, Factory, HeartPulse, Package, Users, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { RescueCall, RescueTable } from '../diplomacy/RescueTable';
+import type { RescueTable as Visit } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import { hasLivingResidents, headcount, NATALITY_BY_RESIDENTIAL, percentSign, PEOPLES } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
@@ -85,7 +88,9 @@ export function clinicText(reduction: number, lang: Lang): string {
   return points > 0 ? `−${percentText(lang, points)}` : ledgerLabels[lang].births.noReduction;
 }
 
-function Residents({ planet, lang, onWorkshop }: { planet: PlanetDetail; lang: Lang; onWorkshop?: () => void }) {
+function Residents({ planet, lang, onWorkshop, rescue }: {
+  planet: PlanetDetail; lang: Lang; onWorkshop?: () => void; rescue?: ReactNode;
+}) {
   const words = flowLabels[lang], census = censusOf(planet);
   const present = PEOPLES.some((who) => headcount(census[who]) > 0);
   const marks = lacksWorkshop(planet) && <span className="people-flow__mark" data-tone="warning" data-testid="no-workshop">
@@ -100,6 +105,7 @@ function Residents({ planet, lang, onWorkshop }: { planet: PlanetDetail; lang: L
       <span className="hw-gauge" aria-hidden="true">
         <span style={{ width: `${Math.min(100, Math.max(0, (planet.population / planet.popCap) * 100))}%` }} />
       </span>
+      {rescue}
       {present ? <>
         <PeopleFlow lang={lang} totals={hasLivingResidents(census)} lines={flowLines(census, planet.ageForecast?.movements, { forged: marks })} />
         <p className="ls-window-note">{words.perDay}</p>
@@ -130,7 +136,11 @@ function BirthsHealth({ planet, lang }: { planet: PlanetDetail; lang: Lang }) {
 }
 
 export type StatsTab = 'population' | 'work' | 'industry' | 'resources';
-export function PlanetStats({ planet, lang: selectedLanguage, first = 'resources', onClose, onOrdered, onWorkshop, onBuilding }: {
+export function PlanetStats({ planet, lang: selectedLanguage, first = 'resources', onClose, onOrdered, onWorkshop, onBuilding,
+  viewer, scale = 1, onLanding }: {
+  viewer?: string;
+  scale?: number;
+  onLanding?: (show: boolean) => void;
   planet: PlanetDetail;
   lang?: Lang;
   /** The tab that is open first. */
@@ -149,12 +159,31 @@ export function PlanetStats({ planet, lang: selectedLanguage, first = 'resources
   const [tab, setTab] = useState<StatsTab>(first);
   const { busy, problem, send } = useWorldOrder(onOrdered);
   const dialogRef = useDialogFocus(onClose);
+  const [visit, open] = useState<Visit>();
+  const [receipt, setReceipt] = useState<string>();
+  const returning = useRef(false);
+  const finish = (nextAt?: string, refresh = false) => {
+    returning.current = true;
+    open(undefined);
+    if (nextAt) setReceipt(nextAt);
+    if (nextAt || refresh) void onOrdered?.();
+  };
+  // The wall date on a receipt is authoritative until the next planet reading.
+  useEffect(() => { setReceipt(undefined); }, [planet]);
+  useEffect(() => {
+    if (!returning.current || visit) return;
+    returning.current = false;
+    const root = dialogRef.current;
+    (root?.querySelector<HTMLElement>('.rescue-state button') ?? root?.querySelector<HTMLElement>('.rescue-state') ?? root)?.focus();
+  }, [visit, dialogRef]);
+  const state = receipt ? { lost: false, nextAt: receipt } : planet.rescue;
   const resources = <>
     <ResourceLedger world={planet} lang={lang} />
     <StorageCurve storage={planet} lang={lang} />
   </>;
   const population = <>
-    <Residents planet={planet} lang={lang} onWorkshop={onWorkshop} />
+    <Residents planet={planet} lang={lang} onWorkshop={onWorkshop} rescue={viewer && state &&
+      <RescueCall key={planet.id} world={planet.id} viewer={viewer} state={state} show={open} />} />
     {planet.ageForecast && <PopulationAges key={planet.id} forecast={planet.ageForecast} lang={lang} />}
     <NeedsTable planet={planet} lang={lang} />
     {hasLivingResidents(censusOf(planet)) && <BirthsHealth planet={planet} lang={lang} />}
@@ -162,7 +191,8 @@ export function PlanetStats({ planet, lang: selectedLanguage, first = 'resources
     {problem !== null && <p role="alert" className="order-problem">{problemText(problem, lang)}</p>}
   </>;
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-label={t.planet.statsPage} aria-modal="true" tabIndex={-1} className="hw-window-layer">
+    <>
+    <div ref={dialogRef} role="dialog" style={visit ? { display: 'none' } : undefined} aria-label={t.planet.statsPage} aria-modal="true" tabIndex={-1} className="hw-window-layer">
       <div className="hw-window ls-stats-modal">
         <header className="hw-window__header">
           <BarChart3 size={22} aria-hidden />
@@ -182,7 +212,10 @@ export function PlanetStats({ planet, lang: selectedLanguage, first = 'resources
           ]} />
         </div>
       </div>
-    </div>,
+    </div>
+    {visit && viewer && <RescueTable initial={visit} planet={planet} viewer={viewer} scale={scale}
+      onLanding={onLanding} done={finish} />}
+    </>,
     document.body,
   );
 }

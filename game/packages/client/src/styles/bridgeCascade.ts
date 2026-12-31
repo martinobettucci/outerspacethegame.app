@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-117 | docs/DESIGN_SYSTEM_APP.md §14.208 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 */
@@ -128,6 +129,7 @@ import './stations.css';
 import './station-windows.css';
 import '../diplomacy/meetings.css';
 import '../diplomacy/exchangeTable.css';
+import '../diplomacy/rescue.css';
 import '../port/port.css';
 import '../credits/credits.css';
 import './cartography.css';

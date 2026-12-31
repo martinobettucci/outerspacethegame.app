@@ -4,6 +4,7 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -15231,3 +15232,39 @@ client 16,299. All 125 campaign configuration checks pass.
 The migration and its return, 29 new database cases at both speeds,
 the two captains' six visits to Rysh, review of the pictures and
 the full campaign remain open.
+
+
+## 2026-12-31 — People for a world that has died (O3.18)
+
+Round 93 prices each place at 120 days of an adult Human's provisions.
+Across 95 markets and all 197 group sizes, the cargo is worth less than
+4 % of the fare. Even at different prices on arrival, selling the entire
+cargo returns less than 4.73 % in those markets. Bounding all possible
+censuses gives less than 5.88 %. The balance still pays for over 80 days
+of the group's needs. At an even census, four places cost 3.780414 T of
+ore and 200 cost 189.020690 T. All 6,107 fares for a single good buy the
+expected group. One gram less buys fewer. On a dry world with 54 working
+Forged, the water of the small party can last less than one day.
+
+The last local death opens a call in Population. A ship lands, stays
+ten real minutes and takes goods at the table. The owner sees what will
+be left and what will run out. A change of price or an earlier shortage
+requires a new reading. The date belongs to the captain across worlds.
+The ordinary arrival of living residents retires the call. For old saves,
+migration 174 keeps histories with an uncertain last departure closed.
+
+The request checks in memory cover eleven refusals at each speed,
+in English at ×1 and in French at ×3600. A missing gram, a surviving
+fraction, a closed colony and an agreement from another captain all
+stop before a debit. The landing checks cover the whole hull at four
+sizes, a busy bank and reduced motion.
+
+All 24,083 unit tests pass in 1,074 files. The shared package accounts
+for 3,464, the server for 4,304 and the client for 16,315. All 125
+campaign configuration checks pass. The four packages and the new
+test sources pass type checking. The workspace builds.
+
+The database proof has 14 cases at each speed. The rescue career and
+eight visits are ready for a fresh local universe per visit. Migration,
+return, database checks, played visits, review of the pictures and the
+full campaign remain open.

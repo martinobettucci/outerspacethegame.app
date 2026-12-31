@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -41,6 +42,7 @@ export const HELP_TOPICS = {
   service: { section: 'efficiency', en: 'Services and their crew', fr: 'Les services et leur équipe' },
   power: { section: 'buildings', en: 'Fuel cells from sun and wind', fr: 'Des piles grâce au soleil et au vent' },
   works: { section: 'buildings', en: 'Goods of the works', fr: 'Matières des travaux' },
+  rescue: { section: 'population', en: 'Call a civilian ship', fr: 'Appeler un vaisseau civil' },
   foods: { section: 'population', en: 'Who eats what', fr: 'Qui mange quoi' },
   farm: { section: 'buildings', en: 'The foods of a farm', fr: 'Les nourritures d’une ferme' },
   retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },

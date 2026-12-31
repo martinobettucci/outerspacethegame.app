@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
+/** @verifies docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O1-113 | docs/DESIGN_SYSTEM_APP.md §14.200 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -130,7 +132,7 @@ describe('order panels', () => {
       'components/ProbeRack.tsx', 'components/CargoTransfer.tsx', 'plans/SpaceportPress.tsx',
       'scenes/PlanetView.tsx', 'scenes/GalaxyMap.tsx', 'recruit/RecruitDesk.tsx',
       'combat/Production.tsx', 'exchange/ExchangeDialog.tsx', 'programmes/Reviewed.tsx',
-      'bourse/Approval.tsx', 'bourse/OptionReview.tsx',
+      'bourse/Approval.tsx', 'bourse/OptionReview.tsx', 'diplomacy/RescueTable.tsx',
     ];
     for (const file of panels)
       expect(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), file).toContain('<FirstMineNotice');

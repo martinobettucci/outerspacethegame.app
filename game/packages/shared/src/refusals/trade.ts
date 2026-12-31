@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
@@ -12,6 +13,22 @@ import { portMass } from '../portMass.js';
 import { beyond, decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
+  rescueUnavailable: pair(
+    'The civilian ship cannot land here. Check Population.',
+    'Le vaisseau civil ne peut pas se poser ici. Consultez Population.',
+  ),
+  rescueWaiting: pair(
+    'You have already bought a group. See the next date in Population.',
+    'Vous avez déjà acheté un groupe. Consultez la prochaine date dans Population.',
+  ),
+  rescueGone: pair(
+    'The ship has left. Call again from Population.',
+    'Le vaisseau est reparti. Rappelez-le depuis Population.',
+  ),
+  rescueChanged: pair(
+    'The offer or the supplies have changed. Ask for the price again.',
+    'L’offre ou les réserves ont changé. Redemandez le prix.',
+  ),
   meetingClosed: pair(
     'This meeting is unavailable. Check the conversation.',
     'Ce rendez-vous est indisponible. Consultez la conversation.',
