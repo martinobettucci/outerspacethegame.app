@@ -213,7 +213,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   scene.add(key, key.target, rim, rim.target, fill);
   /** Everything that a stop of the line dims, without building anything. */
   function dim(level: number) {
-    work = level; glare = byDay(lightOf(mood, on, level, underSky(shown), underSky(plan)), mood.keyColor, daylightOf(shown));
+    work = level; glare = byDay(lightOf(mood, on, level, underSky(shown)), mood.keyColor, daylightOf(shown));
     key.color.setHex(glare.tint ?? mood.keyColor);
     key.intensity = glare.key; rim.intensity = glare.rim; fill.intensity = glare.fill; matter.rim.value = glare.side;
     lens.set({ dust: glare.dust, hazeLow: glare.low, hazeHigh: glare.high });
