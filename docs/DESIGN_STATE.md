@@ -188,7 +188,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
-| Hulls at work | Flight dates, the watch, power and changes aboard drive the same lights, moving parts and nearby sound across views. | 2026-12-31 | [MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets) · [AUDIO_PLAN §21](AUDIO_PLAN.md#21-near-a-working-hull-o192) | service, films, listening and campaign open | [O1.92](BACKLOG.md#O1-92) |
+| Hulls at work | Flight dates, the watch, power and changes aboard drive the same lights, moving parts and nearby sound across views. | 2026-12-31 | [MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets) · [AUDIO_PLAN §21](AUDIO_PLAN.md#21-near-a-working-hull-o192) | live; muted and hidden-tab checks, listening by the owner and campaign open | [O1.92](BACKLOG.md#O1-92) |
 | Engines | One type per hull, fixed at build, with small differences in flight | 2026-07-21 | [DESIGN_GUIDE §8.3](DESIGN_GUIDE.md#83-fuel--engine-matrix-tune) | served, proof open | O2.29 |
 | Personal ship | Invulnerable. Ordinary travel to owned and allied worlds. The sole open-space voyage is an agreed meeting, without long sight or help while away, with an automatic return. | 2026-12-28 | [GAME_BOOK §21](GAME_BOOK.md#21-personal-ship), [EXCHANGE §13.1](EXCHANGE.md#131-meeting-in-deep-space-o315) | full campaign open | O3.15 |
 | Probes | Unlimited in number. One pad per planet, 5, 10 or 15 starts a game day by level (O5.25). Lost when dry | 2026-12-27 | [DESIGN_GUIDE §8.1](DESIGN_GUIDE.md#81-hull-table-category--size-tune-all-numbers) | served | – |
