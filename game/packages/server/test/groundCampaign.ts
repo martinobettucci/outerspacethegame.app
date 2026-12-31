@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222
+ * @verifies docs/BACKLOG.md#O4-24 | docs/BALANCE_LOG.md Round 91 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166
  * @verifies docs/BACKLOG.md#O4-23 | docs/BALANCE_LOG.md Rounds 53, 80–82 */
 import {
@@ -11,6 +13,7 @@ import { approachRound, divideStock, firingTurn, openFront, postHour, settleFron
 import { crossPassengers, loadGroup, withPassengers } from '../src/services/groundTravel.js';
 
 interface Choices {
+  talks?: { hour:number; decide:(opening:GroundBattle) => GroundBattle };
   relief?: Relief;
   step?: boolean;
   late?: boolean;
@@ -86,6 +89,7 @@ export function replay(t: Theatre, prep: Preparation, choices: Choices = {}) {
     throw new Error('Unsettled descent');
   }
   const first = wave();
+  const approachLoss = partySize(outside[0]!) + (first.status === 'wreck' ? partySize(first.party) : 0);
   let state: GroundBattle | undefined;
   if (first.status === 'landed') {
     const standing = {call:t.defence,priority:t.standing,leaflet:'refuse' as const};
@@ -102,6 +106,7 @@ export function replay(t: Theatre, prep: Preparation, choices: Choices = {}) {
           call:choices.relief !== 'attack' ? shareRoll(t.defence, FORCE / 2) : undefined});
       }
     }
+    if (choices.talks) state = choices.talks.decide(postHour(state,choices.talks.hour,edges));
     const final = postHour(state,GROUND.hours,edges);
     if (choices.step) {
       // A restart reloads the persistent rows. Retrying an edge must not post twice.
@@ -127,5 +132,7 @@ export function replay(t: Theatre, prep: Preparation, choices: Choices = {}) {
     same(k + ' kg',initial[k]! * 1000,(spent + kept + returned) * 1000);
   }
   return { outcome:state?.outcome ?? first.status, hour:state?.hour ?? 0, shots:receipts.length,
+    approachLoss, idle:state?.posts.reduce((sum,p) => sum + p.idleHours,0) ?? 0,
+    attackLoss:state ? partySize(state.attackDead) : 0, defenceLoss:state ? partySize(state.defenceDead) : 0,
     losses:state ? partySize(state.attackDead) + partySize(state.defenceDead) : 0 };
 }

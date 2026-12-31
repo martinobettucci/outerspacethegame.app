@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.205 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
@@ -3648,10 +3650,9 @@ result because the curve is nonlinear. With nobody, no edge is due.
 
 ## Round 85. An attack at a meeting (O3.17) [TUNE]
 
-**An ambush does not pay. It still hurts.** With today's rules nobody gets
-back in goods what an ambush costs in fuel at 40 pc. The captain attacked can
-lose a whole hauler, so a meeting asks for trust or for an escort that has
-the right order. No value of ordinary combat changes.
+**The control for Round 92.** At equal scarcity with only fragments to
+collect, no ambush covers the fuel bill at 40 pc. A meeting can still cost
+a whole hauler. It calls for trust or for an escort with the right order.
 
 `src/balance/ambushRound.ts` and its test reproduce every figure below from
 the shared rules: one shot a side in each round, simultaneous damage, then
@@ -3674,8 +3675,8 @@ and a medium warship 150 T.
 Numbers do not add shots, since each side fires once a round. A second
 ambusher brings only spare hulls.
 
-**What the ambusher earns.** Debris keeps 15% of the cargo and of the build
-mass, and 20 T of it gives 11 T of light steel. The best case has a freighter
+**What the ambusher earns in this control.** Treat the whole hold as
+broken. Debris keeps 15% of this mass and of the build mass, and 20 T of it gives 11 T of light steel. The best case has a freighter
 with a collector on the spot that takes all of it at once. Fuel is for the
 warships alone, 40 pc each way. Ships use no ammunition in space.
 
@@ -3688,9 +3689,8 @@ warships alone, 40 pc each way. Ships use no ammunition in space.
 | 1 medium on a small hauler with an escort that protects it | 24.8 | 32 | 150 | −157.3 |
 
 The best of the 90 cases loses 16.1 T. A lone medium warship breaks even on a
-small hauler only within 5.5 pc of its base. A rare cargo changes nothing for
-the ambusher, because debris is junk whatever it was. Cargo is taken whole
-only with a ship out of fuel or crew, which can be boarded.
+small hauler only within 5.5 pc of its base. Rarity only matters for the
+intact share in Round 92. Boarding takes the surviving hold with the ship.
 
 **Is the meeting worth it?** A market costs 0.25% of what is received in the
 order book, or the two fees and the price move of a pool. The table gives the
@@ -3715,14 +3715,9 @@ handle.
   protection. A loss is 53 T for a small hauler. Its worlds stay safe. The
   warning before departure is therefore worth more than any number.
 
-**Proposals, all [TUNE], none applied.** Keep 15% of debris: raising it to
-100% would still leave one medium warship short of its fuel on a small hauler
-at 40 pc. If ambushes should pay one day, study a share of intact cargo left
-in space for whoever comes first, as a rule for every battle and never for
-meetings alone. If they should cost less to the victim, let the review of the
-departure suggest an escort told to protect cargo. Neither is needed to ship
-this rule. These figures have no pilots' skills, equipment marks, commander's
-fuel or played fights.
+Even turning 100% into debris leaves one medium warship short of its
+fuel on a small hauler at 40 pc. These figures omit pilots' skills,
+equipment marks, commander's fuel and played fights.
 
 ## Round 87. Recycling the Forged (O5.44) [TUNE]
 
@@ -3976,3 +3971,152 @@ workforce cannot sustain the recovery with these crews. After 60 more
 days the smaller world has fallen from 58.324 to 46.04 residents and
 the larger from 233.135 to 184.058. Earlier relief matters. No other
 value changes.
+
+## Round 92. A hold worth fighting for (O4.27) [TUNE]
+
+**Keep 15 % of each loose material intact.** A large warship can pay for
+a short raid on an unguarded, exceptionally rich load. Sending more guns
+costs fuel for the same shot. A pilot in an escort of the attacker's class
+keeps the goods safe in all 18 matchups. A medium escort against a large
+gun is a different bet.
+
+**Method.** `shared/src/balance/battleCargoRound.ts` reuses the 90 fights of
+Round 85, including retreat, simultaneous losses and the five escort orders.
+Run each with ore and with gold, at 10 and 40 pc each way. Each row has
+equal weight. For a reproducible stress price the census has 10,000 T of
+each material except 200 T each of gold and preserved food. The common
+basket values a tonne of either scarce good at 8 cells, the rest at 1.
+These stocks and the bargain below are study inputs. No price is guaranteed.
+
+- Charge the hot drive of every outbound warship, only survivors on the
+  return, and the full cost of lost hulls. Load the prize into the survivors,
+  counting partly filled boxes. A bare medium gun has no room, a large one
+  has four boxes. No collector, help, decay or repairs in this first column.
+- Also give the raiders the benefit of a free, instant freighter. It takes
+  every intact tonne and smelts all the debris, including their own losses,
+  at 11 T of steel for 20 T of junk. Charge no extra return load. This is
+  an upper bound, as in Round 85. Only destroyed mass makes debris.
+- Compare a hauler of the target's size taking a full load of water out
+  and bringing back four parts preserved food for five water (Round 66).
+  Subtract the water and both loaded flights. The exchange is in space.
+  Both accounts omit crew stores, waiting, damage short of loss and tolls.
+
+**Choice of share.** One large gun against a lone large hauler at 10 pc,
+in cells after fuel. A full hauler carries 24 T. A full return costs the
+gun 15 T of fuel after 10 T on the way out.
+
+| Share | Gold aboard the gun, T | Net for gold | Net for ore |
+| ---: | ---: | ---: | ---: |
+| 5 % | 1.2 | −12.90 | −21.30 |
+| 10 % | 2.4 | −4.55 | −21.35 |
+| 12.5 % | 3 | +0.25 | −20.75 |
+| 15 % | 3.6 | +3.80 | −21.40 |
+| 20 % | 4 | +7.00 | −21.00 |
+
+15 % is the first five-point step that pays and still fits a single gun.
+At 40 pc even the gold loses 71.20. Across the 180 cases at each distance,
+five near raids pay and no far raid pays with the warships alone. Every
+paying case has a single large gun against a large gold load. The medium
+escorts in the original five orders are too light to stop it.
+
+| Mean in cells | Warships | Free collector | Hauling | Free collector against unguarded loads only |
+| --- | ---: | ---: | ---: | ---: |
+| 10 pc | −82.34 | −57.16 | +39.89 | −13.90 |
+| 40 pc | −165.30 | −136.49 | −18.66 | −97.90 |
+
+The comparison holds for each size separately and even if the free
+collector attacks only unguarded haulers on average. A long journey can
+lose money either way. An unopposed collector can make short raids on
+ordinary hulls pay from steel alone. These means give every case equal weight.
+The frequency of such opportunities in play remains unknown.
+
+**Cover.** Add one pilot ordered to protect cargo in a hull matching the
+gun, against one, two or three guns of that size. Every hauler escapes.
+Each side loses one escort or gun. Even the free collector loses at least
+129.25 cells (one medium gun, 10 pc). A medium escort alone, even two,
+still fails to save a large hauler from a large gun.
+
+**Small attackers.** Repeat the matrix separately with one to three small
+warships. All haulers escape across the 180 comparisons. Even with free
+collection the best return is −4 cells at 10 pc and −16 at 40 pc. In the
+nine extra fights with a matching pilot each side loses one warship.
+None of the 36 comparisons pays, even with a free collector (best −35.40).
+
+**One owner, one or two accounts.** Give the same purse every recovery
+with no flight bill. Give both yards the medium hull discount, but allow
+recovery from the full frame. Destroying a full small ore hauler loses
+48.21 cells, the least loss across the six loads. For the other account,
+try every bare hull that can carry the prize back. A small civilian ship
+wins for the two lighter loads and a medium hauler for the largest.
+Together the two losses cost at least 89.92 cells. Even 24 T comes back as
+at most 0.54 T. The return is at most 15 % intact and 8.25 % of broken mass as
+steel per leg. A share at or below 0.1 T fades immediately. Each collection
+uses the recipient's gross allowance, including a return trip and recovery
+by the former owner. There is no credit on the outgoing leg and no new
+allowance after an attack. See COMBAT §§1, 32 for the real UTC day.
+
+
+## Round 91. A world for a ceasefire (O4.24) [TUNE]
+
+**Criteria set before the run.** Pair all 2,048 orders per seed from
+Rounds 53 and 80–82, including wrecks. Keep each approach, force, posting
+order and stock identical with and without a diplomat on the M. Repeat
+on the holdout. Check both censuses and every resource. No unprepared
+title through the paired guns, no award before the floor, no extra
+time or fire. Keep the 40–60% band on equal commitments with refusal
+by default and the 15 point bound on the officer alone. Separate an
+explicit instruction to surrender from that test. Measure the price of
+that choice even if every commander follows it. Look for cases where
+a patient attack wins more and cases where an offer saves people.
+
+Use the first eligible posting. A careless commander leaves a standing
+acceptance, an average one the usual refusal and standing priorities.
+A careful one directs the linked sites first and answers in person.
+Compare immediate decisions, silence, a counter and a later offer.
+Count both rolls' deaths, elapsed siege hours and lost work in occupied
+site-hours. Keep the cost of the descent separate. No decision uses
+the other force, a private battery or the future outcome.
+
+**Method.** Run `test/balance/groundLeaflet.test.ts` in the server
+package with shared built. Each pair below gives seed 53 then
+53-holdout. Titles are counts. Deaths and hours are means per order.
+Deaths use the same census units as Round 80. Each is a thousand
+inhabitants on the bridge. An idle hour costs one site its whole shift for that hour. This counts
+closed sites while the front is open, including quiet hours. It does
+not price output, transport, postwar reopening or the saved hull.
+Losses en route and in wrecks total 50,934 / 49,452 census units
+per sample in every paired row. No decision alters the number of paid shots on approach.
+
+| Orders | Titles | Attacker deaths ashore | Defender deaths ashore | Hours of siege | Idle site-hours |
+|---|---:|---:|---:|---:|---:|
+| Standing, no offer | 904 / 894 | 48.71 / 49.83 | 39.63 / 40.18 | 65.44 / 66.56 | 249.15 / 252.99 |
+| Careless, always cede at expiry | 1,703 / 1,720 | 30.52 / 30.90 | 27.18 / 27.16 | 43.55 / 44.05 | 180.65 / 181.21 |
+| Average, refuse at expiry | 851 / 839 | 46.23 / 47.16 | 38.11 / 38.50 | 70.79 / 71.95 | 276.22 / 279.91 |
+| Same orders, cede at once | 1,703 / 1,720 | 30.52 / 30.90 | 27.18 / 27.16 | 30.03 / 30.27 | 128.11 / 127.99 |
+| Same orders, cede at hour 72 | 1,639 / 1,657 | 42.23 / 42.99 | 35.51 / 35.73 | 47.72 / 48.42 | 192.31 / 194.27 |
+| Live priorities, no offer | 859 / 854 | 47.70 / 48.14 | 35.48 / 36.11 | 64.24 / 65.12 | 241.77 / 245.80 |
+| Careful, answer from own losses | 856 / 862 | 43.31 / 43.12 | 33.76 / 34.09 | 56.00 / 55.64 | 217.55 / 217.41 |
+
+**Time.** A plain pause that also moves the end by a day would put
+752 / 766 unchanged fights past hour 120. Keep that deadline. Charge
+the quiet hours against it. Close further attacking landings to prevent
+waiting under cover for another party. With the default refusal,
+1,153 / 1,176 offers cost the attacker 53 / 55 titles and gain none.
+41.55% / 40.97% win. Immediate refusal reproduces the standing control
+exactly. A counter left unanswered reproduces the default even with a
+standing acceptance. No unprepared order passes both guns. On a clear
+approach the unprepared wins fall from 62 / 43 to 51 / 39.
+
+**Choices.** Ceding on every offer gives up 799 / 826 worlds that
+would hold. This is a costly order to sign and never a default.
+Immediate cession saves just as many people as waiting, with less
+interrupted work. Waiting out a refusal saves people on 637 / 651
+orders but costs more work on 832 / 826. In the careful pair a side
+yields only after losing at least half its own posted force. Otherwise
+the defender counters and the attacker refuses that counter. This gives
+69 / 88 cessions and 247 / 261 withdrawals in 1,181 / 1,188 offers.
+Attackers gain 9 / 14 titles and lose 12 / 6 against the live control.
+312 / 343 orders spare lives. An offer can save a failing expedition
+further losses or cost it the last hours needed to win. A commander
+who needs the world has reason to fight on. These decisions illustrate
+the trade and give neither side a forecast of the other.

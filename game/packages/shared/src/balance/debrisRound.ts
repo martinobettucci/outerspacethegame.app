@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/BALANCE_LOG.md Round 92 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/BALANCE_LOG.md Round 86 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 */
+import { battleFragments } from '../battleCargo.js';
 import { COMBAT } from '../combat.js';
 import { debrisLossDays, stoppedHull } from '../courseHazards.js';
 import {
@@ -18,7 +20,8 @@ const SIZES = ['s', 'm', 'l'] as const;
  * mass as in a battle on the server. */
 export function wreckT(key: keyof typeof HULLS, full = false) {
   const hull = HULLS[key];
-  return (total(hull.buildCost) + (full ? hull.containers : 0)) * COMBAT.salvageFraction;
+  const cargoT = full ? hull.containers : 0;
+  return battleFragments(total(hull.buildCost) + cargoT, cargoT * COMBAT.cargoSurvival);
 }
 
 /** Both sides hold with bare hulls and an external observer. `crew` compares

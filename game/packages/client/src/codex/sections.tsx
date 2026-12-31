@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/MANUAL_PLAN.md §10.208 */
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
@@ -834,6 +835,8 @@ function FlightBody() {
         </li>
       </ul>
       <p>{copy.debris}</p>
+      <p>{copy.salvage(f.rescue.collectorLevel)}</p>
+      <p>{copy.floating(COMBAT.shieldDays, COMBAT.receiptLimitT)}</p>
       <p>{copy.recover}</p>
       <p>{copy.callsign}</p>
       <p>{copy.fleetWatch}</p>
@@ -841,7 +844,6 @@ function FlightBody() {
       <p>{meetingGuide[lang].fleet}</p>
       <p>{meetingGuide[lang].stores}</p>
       <p>{meetingGuide[lang].home}</p>
-      <p>{copy.salvage(f.rescue.collectorLevel)}</p>
       <ul>
         <li>
           {copy.near} · {f.rescue.radius} pc

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
+/** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -18,7 +20,7 @@
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
-  FLEET_REVIEW_MS, FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, DESCENT, GROUND, BPS_BASE, LANDING_SEATS, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
+  FLEET_REVIEW_MS, FLEET_RULES, FLEET_TACTICS, COLONY_GRACE_DAYS, COMBAT, DESCENT, GROUND, BPS_BASE, LANDING_SEATS, LEAFLET, FREE_GROUND_BUFFER, GARRISON_SLOTS_BY_LEVEL, GARRISON_SLOTS_PER_TILE,
   HULLS, MIN_CREW, UNIT_DEPLOY_MINUTES, UNIT_INSTALL_CONCURRENCY, UNIT_INSTALL_HOURS,
   UNIT_LEVEL_MULT, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, UNIT_UPKEEP_CELLS_PER_DAY,
   UPGRADE_EFFECTS, VEHICLE_CARGO_CONTAINERS, ALL_UNIT_KEYS, AMMUNITION, shotCost,
@@ -69,7 +71,15 @@ it('walks both commanders through the controls that actually appear', () => {
         'Withdraw from the assault','Save standing orders','Answer the assault','Reuse my entry',
         'Operations','thousands','telescope','war','Move up','Move down','Return to the colony',
         'Confirm order','Cancel','Relief for','Quay opens','Open in Fleet']) expect(part).toContain(name);
-    expect(part).not.toMatch(/leaflet|tract de bataille/i);
+    expect(part).toContain(fr ? 'Demander la reddition' : 'Ask for surrender');
+    expect(part).toContain(fr ? 'Demander le retrait' : 'Request withdrawal');
+    expect(part).toContain(fr ? 'Céder la planète' : 'Give up the world');
+    expect(part).toContain(fr ? 'Accepter le retrait' : 'Accept withdrawal');
+    expect(part).toContain(LEAFLET.first + (fr ? ' heures de jeu' : ' game hours'));
+    expect(part).toContain((fr ? 'avant la fin de l’heure ' : 'before hour ') + LEAFLET.until);
+    expect(part).toContain(LEAFLET.hours + (fr ? ' heures de jeu, heure en cours' : ' game hours including'));
+    expect(part).toContain(LEAFLET.ships + (fr ? ' vaisseau de sa réserve' : ' ship of their own'));
+    expect(part).toContain((1-COMBAT.plunderFraction) * 100 + (fr ? ' % des stocks' : '% of the stores'));
   }
 });
 it('says what the garrison spends to fire, from the shared table (O4.25)', () => {

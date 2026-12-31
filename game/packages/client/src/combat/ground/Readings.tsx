@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useMemo, type ReactNode } from 'react';
 import { Clock3, UsersRound } from 'lucide-react';
@@ -19,11 +20,24 @@ export function useGroundText() {
   }),[lang]);
 }
 
-export function When({ at, now, scale, label }: { at:number; now:number; scale:number; label:string }) {
-  const { lang,t } = useGroundText();
+export function useReadingTime(now:number) {
   const clock = useGameClock();
   const received = useMemo(() => Date.now(),[now]);
-  const remaining = at - now - Math.max(0,clock-received);
+  return now + Math.max(0,clock-received);
+}
+
+type Reading = { at:number; now:number; scale:number; label:string };
+
+/** A single reading advances from its receipt, even on a paused or
+ * accelerated calendar. The assault and its review share that work. */
+export function When({ now, ...props }:Reading) {
+  const current = useReadingTime(now);
+  return <Deadline {...props} now={current}/>;
+}
+
+export function Deadline({ at, now, scale, label }:Reading) {
+  const { lang,t } = useGroundText();
+  const remaining = at - now;
   return <div className="gd-when">
     <strong><Clock3 size={16} aria-hidden />{label}</strong>
     <time dateTime={new Date(at).toISOString()}>{formatWatch(lang,at,true,false)}</time>

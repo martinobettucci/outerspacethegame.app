@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -129,5 +130,45 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
       `Arrêtez-vous dans la même case de ${fr.mass(cell)} pc avec de la place en soute, puis collectez.`,
     where: (level) =>
       `Le collecteur se fabrique dans un atelier de niveau ${level} ou plus, sur un monde qui l’a débloqué. Installez-le sur un vaisseau remisé, puis rappelez-le au port.`,
+  },
+};
+
+/** One vocabulary for the chart, the hold and the account of the loss. */
+export const cargoWords = {
+  en: {
+    closed: 'Closed containers',
+    inspect: 'Stop or hover here to inspect the field.',
+    report: (ship: string) => ship + ' · Cargo left adrift',
+    freeHold: 'Take cargo with any free hold. Only fragments need a collector.',
+    boxesOnly: 'Take cargo with any free hold.',
+    here: 'Choose a ship',
+    room: 'Room in the hold',
+    full: 'No room for this cargo.',
+    choose: 'Choose what to take.',
+    ceiling: 'Maximum (T)',
+    most: 'All that fits',
+    positive: 'Enter a positive amount or leave it blank.',
+    take: 'Take cargo',
+    load: 'Into the hold',
+    gone: 'That cargo is gone. Choose again.',
+    busy: 'Release the ship and its lines first.',
+  },
+  fr: {
+    closed: 'Conteneurs fermés',
+    inspect: 'Arrêtez-vous ou restez en survol ici pour examiner le champ.',
+    report: (ship: string) => ship + ' · Cargaison laissée à la dérive',
+    freeHold: 'Une place en soute suffit. Seuls les fragments demandent un collecteur.',
+    boxesOnly: 'Une place en soute suffit pour prendre la cargaison.',
+    here: 'Choisir un vaisseau',
+    room: 'Place en soute',
+    full: 'Pas de place pour cette cargaison.',
+    choose: 'Choisissez quoi prendre.',
+    ceiling: 'Maximum (T)',
+    most: 'Tout ce qui tient',
+    positive: 'Entrez une quantité positive ou laissez la case vide.',
+    take: 'Prendre la cargaison',
+    load: 'Vers la soute',
+    gone: 'Cette cargaison a disparu. Choisissez à nouveau.',
+    busy: 'Libérez d’abord le vaisseau et ses liaisons.',
   },
 };

@@ -10,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import * as T from 'three';
 import type { Actor } from '../encounter';
 import { assembleActor, starlight } from '../encounterActors';
@@ -391,7 +393,7 @@ export function fleetStage(
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h || dead) return;
-    renderer.setPixelRatio(Math.min(1.7, window.devicePixelRatio, 1590 / w));
+    renderer.setPixelRatio(Math.min(pictureDensity(1.7), 1590 / w));
     renderer.setSize(w, h, false);
     const crowd = roster.length;
     const ground = places && range !== 'orbit' ? range : undefined;

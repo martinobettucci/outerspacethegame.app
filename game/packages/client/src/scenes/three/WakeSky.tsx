@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 import { HullDrive } from './hullDrive';
@@ -93,7 +95,7 @@ export function WakeSky() {
         h = canvas.clientHeight,
         a = w / h,
         b = sky.image.width / sky.image.height;
-      renderer.setPixelRatio(Math.min(1.35, window.devicePixelRatio, 1920 / w));
+      renderer.setPixelRatio(Math.min(pictureDensity(1.35), 1920 / w));
       renderer.setSize(w, h, false);
       camera.left = -a;
       camera.right = a;

@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import {
   GROUND, emptyParty, groundWorkplaces, type DescentPlan, type GroundBattle, type GroundColony,
-  type GroundManifest, type GroundOrder, type GroundPost,
+  type GroundManifest, type GroundOrder, type GroundPost, type LeafletTerms, type LeafletResult,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -32,6 +33,10 @@ export interface Front {
   priority: string[];
   attack_version: number;
   defence_version: number;
+  leaflet_phase?: LeafletTerms | LeafletResult | null;
+  leaflet_envoy?: string | null;
+  leaflet_sent_at?: Date | null;
+  leaflet_due_at?: Date | null;
 }
 
 export interface Landing {
@@ -81,13 +86,14 @@ export async function currentBattle(c: Client, front: Front, reserve: GroundColo
 }
 
 /** One state write per edge. A removed site keeps its receipt but no vote. */
-export async function storeBattle(c: Client, front: Front, state: GroundBattle, at: number) {
+export async function storeBattle(c: Client, front: Front, state: GroundBattle, at: number, quiet = false) {
   const { reserve: _local, posts, ...battle } = state;
   const touch = front.touched_at ?? new Date(at);
   const next = battle.outcome === 'fighting'
     ? new Date(groundTime(touch.getTime(), battle.hour + 1, config.TIME_SCALE)) : null;
-  await c.query(`UPDATE ground_operations SET touched_at=$2,next_at=$3,battle=$4,phase=$5,ended_at=$6,command=NULL
-    WHERE id=$1`, [front.id, touch, next, battle, battle.outcome, next ? null : new Date(at)]);
+  await c.query(`UPDATE ground_operations SET touched_at=$2,next_at=$3,battle=$4,phase=$5,ended_at=$6,
+      command=CASE WHEN $7 THEN command ELSE NULL END
+    WHERE id=$1`, [front.id, touch, next, battle, battle.outcome, next ? null : new Date(at), quiet]);
   await c.query(`UPDATE ground_sites SET destroyed=true,post=post || $3::jsonb WHERE operation_id=$1 AND NOT destroyed
     AND NOT (building_id=ANY($2::uuid[]))`, [front.id,posts.map(p => p.id),releasedPost]);
   if (posts.length) await c.query(

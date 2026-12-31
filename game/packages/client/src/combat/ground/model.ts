@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import {
   BPS_BASE, LANDING_SEATS, TRADES, emptyParty, percentSign, rollSize,
-  type GroundContact, type GroundDesk, type GroundReading, type Trade, type TradeTargets,
+  type GroundContact, type GroundDesk, type GroundOrder, type GroundReading, type Trade, type TradeTargets,
 } from '@atg/shared';
 import type { Proposal } from './orders';
 import { routeValue } from '../../i18n/issuedNames';
@@ -14,7 +15,11 @@ export type Subject = Home | GroundReading;
 export type Selection = { kind: 'ship' | 'world' | 'operation'; id: string };
 export type Counts = Record<Trade,string>;
 export const activeFront = (front: GroundReading) => front.phase === 'descent' || front.phase === 'fighting';
-export const openAttack = (front: GroundReading) => front.side === 'attack' && front.phase === 'fighting';
+export const forNextAssault = (desk:GroundDesk, body:string) => desk.operations.some(f =>
+  f.bodyId===body && f.side==='defence' && (f.phase==='fighting' || (f.phase==='descent' && f.callPending)));
+export const pendingTerms = (front: GroundReading) => front.leaflet && 'dueAt' in front.leaflet ? front.leaflet : undefined;
+export const openAttack = (front: GroundReading) => front.side === 'attack' && front.phase === 'fighting'
+  && (!front.leaflet || front.leaflet.phase === 'ready');
 
 export const controlText = (value: number, lang: Language) =>
   routeValue(value * 100 / BPS_BASE,lang) + percentSign(lang);
@@ -60,6 +65,7 @@ export interface Entry {
   counts: Counts;
   priority: string[];
   basis: string;
+  leaflet?: GroundOrder['leaflet'];
   actorId?: string;
   operationId?: string;
 }
@@ -95,7 +101,7 @@ export function issueOrder(subject: Subject, entry: Entry): Proposal | undefined
   const { priority } = entry;
   if (overtaken(subject,entry) || !canName(priority,subject.contacts)) return;
   if ('side' in subject) {
-    if (!activeFront(subject)) return;
+    if (!activeFront(subject) || pendingTerms(subject)) return;
     if (subject.side === 'defence' && subject.callPending == null) return;
     if (subject.side === 'attack') {
       if (!subject.contacts.length) return;
@@ -107,7 +113,8 @@ export function issueOrder(subject: Subject, entry: Entry): Proposal | undefined
   const next = { ...instructions, call, priority };
   return 'side' in subject
     ? { action:'defend', operationId:subject.id, version, instructions:next }
-    : { action:'standing', bodyId:subject.bodyId, version, instructions:next };
+    : { action:'standing', bodyId:subject.bodyId, version,
+      instructions:{...next,leaflet:entry.leaflet ?? instructions.leaflet} };
 }
 
 /** Decimals of a tonne that keep two readings apart, from the kilogram. */

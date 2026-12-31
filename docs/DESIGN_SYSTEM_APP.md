@@ -1,5 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -548,6 +550,7 @@ readable, tooltip explains *why*) · destructive (danger ramp + confirmation).
 The reference window is 1280×800. Tablets get touch pan and zoom on the
 canvas scenes. A phone shows the whole bridge at 1280 px scaled to its
 screen (O6.46). Landscape leaves more room and a pinch enlarges a detail.
+In the desktop mode of its browser, it shows the page of a computer (§14.239).
 When the window itself offers fewer CSS pixels, the bands wrap and the
 columns of Fleet, Defense, the colony and the Technology window stack (§14.172). The page keeps
 its width. Long tables scroll within their own frame.
@@ -613,7 +616,7 @@ reference was adopted; none changes the interface.
 | APP-DS-003 | 2026-07-12 | §3 system fonts, 15 px body | Orbitron, Inter and JetBrains Mono, 14 px base (§3) | Sci-fi identity and dense management screens |
 | APP-DS-004 | 2026-07-12 | §4.2, §4.3 radii and card shadow | Cards 12 px, hand cards 16 px, glow and hairline (§4) | Grey shadows are invisible on a near-black canvas |
 | APP-DS-005 | 2026-07-12 | §5 sidebar, tabs and page layout | HUD frame, canvas scenes and command deck (§5, §5.1) | The galaxy and the planet are the main surface, not a page |
-| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 reference. A phone shows the whole layout scaled. Narrow windows follow §§7, 14.172 | Owner decisions of 2026-07-12 and 2026-12-25 |
+| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 reference. A phone shows the whole layout scaled, at 1440 px or more in the desktop mode of its browser (§14.239). Narrow windows follow §§7, 14.172 | Owner decisions of 2026-07-12 and 2026-12-25 |
 | APP-DS-007 | 2026-12-23 | §3, §4 plain surfaces | Realistic picture with a tube treatment and a retro bridge (§§14.1–14.4). A direct picture is available | Owner decision |
 
 ## 13. Audio
@@ -1936,13 +1939,16 @@ Every inhabited world shows a small dome where its people live (GAME_BOOK §10).
 
 ## 14.100 — Debris fields (O1.67)
 
+For goods that survive the battle, §14.235 covers the centrepiece and the
+collection order on the same card.
+
 - **Five families.** Broken hull frames, burst cargo containers, torn engine block, solar and antenna wreckage, crushed plating and slag. Each has one large centrepiece and three small pieces of its own. The field id picks the family, so every captain sees the same one. Colours are worn: ochre, oxide, blue-grey and bare metal, never a pure hue.
 - **On an orbit.** A field within 1 pc of a planet is an arc outside the ring of the ships. One place is always kept free on that ring. The arc avoids name plates, other bodies, the count of landed craft, the panels and the radar circle of the selected ship. It moves outward when there is no room and keeps its angle until something is in its way.
 - **In deep space.** The field is a drifting cloud. When it must step aside, a dotted leader ends on the exact recovery point. An arc has no leader: its world says where it is.
 - **Selection.** At rest an arc has two faint dashed edges. Selected, the edges are solid amber. A cloud uses the four amber brackets of the other contacts. Any part of an arc answers the pointer. The target radius is never under 22 px.
 - **Crowded view.** At the largest zoom a cloud can stand in front of a world. The pointer then takes whichever centre is nearer, in proportion to its size.
 - **The frame never scrolls.** `.galaxy-scene` uses `overflow: clip`. A mark beyond the edge cannot slide the bridge.
-- **Card.** Family and code, position, fragments, the two costs of §14.195, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
+- **Card.** For ordinary fragments, family and code, position, fragments, the two costs of §14.195, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
 - **Out of range.** No field, no mark, no line in the index.
 
 ## 14.101 — Who follows and who stays (O2.43)
@@ -5561,13 +5567,75 @@ goes on living until the new room is ready, then both change places at once
 
 - A phone in desktop mode shows the layout of a computer, scaled: full menu with
   names and keys, screen name in the top bar, columns side by side.
-- The reference is a computer window of 1440 × 900. Held sideways, the page is
-  never lower than 800 px of layout, so no low-screen folding applies. Held
-  upright it keeps 1440 px of width.
+- The page is never narrower than 1440 px nor lower than 800 px, so no layout of
+  a narrow or low window applies. A phone of 412 × 915 px gives about 1778 × 800
+  held sideways and 1440 × 3199 held upright. The page fills the glass both ways.
+- A tap, a drag and a pinch work on the picture as in the ordinary view. Two
+  fingers move and enlarge the galaxy, the colony, the signal chart, a battle, a
+  construction site, a site plan, an inspected building and the decks, in both
+  views. The second finger never selects.
+  Turning the phone keeps the screen, the scene and the text being typed.
+- 3D pictures draw as many pixels as in the ordinary view of the phone. Weather
+  keeps its light form.
 - Text becomes small. That is what the player asks for; a pinch enlarges it.
 - Nothing in the game offers this mode: it is the choice of the browser.
 - Without that choice, a phone keeps the view of §7, unchanged. So do tablets and
   computers.
+
+
+### 14.235 Closed containers among fragments (O4.27)
+
+- Keep one field, one target and the arc or cloud of §14.100. On the spot
+  the large piece becomes two closed ribbed containers, with intact lids
+  and doors. Reuse the torn containers' steel and ribs. Keep the smaller
+  pieces while fragments remain. The joined boxes read by outline even
+  at rest and in the flat chart. From afar keep the ordinary field.
+  Even after the last scoop a distant captain can still plot a course to
+  the mark. With zero fragments omit the danger and the equipment.
+- The existing field card shows the local goods by picture, name and
+  mass. Only fragments have a passage cost, wear or a collector. The
+  same ship list opens Systems on a ship already there. A free hold can
+  take goods without a collector. A distant field discloses no contents.
+- In the existing collection slip choose a material by its picture or
+  name, enter an optional maximum and read what fits before confirmation.
+  Keep the fragment scoop distinct from a box of junk. Show a refusal
+  in place and refresh a spent field. Keep a draft through a change of
+  tab. Use the same keys by mouse, keyboard and touch, at least 44 px.
+- A loss in Reports names the goods left by that ship, with their icons
+  and tonnes at the loss. No live balance or second announcement.
+
+
+## 14.233 — Ask for surrender (O4.24)
+
+Keep the operation, both rolls' privacy and the two scrolls of §14.170.
+In the orders lane the attacker can ask for surrender once. Show that
+key only on an own, eligible reading. Its review names the world and
+gives the cost in remaining assault time and reinforcements. Use the
+existing amber key and a flag. Keep the standing reply beside the call,
+with the two exclusive choices pressed like the other orders. Make the
+loss of the world clear before accepting it in advance. If the present
+assault has its orders, say that the change is for the next one. A
+change in which assault the order affects invalidates the review.
+
+While talks last, replace the ordinary orders by the current terms.
+Give the commander who must act the choice to cede the world, ask the
+attacker to withdraw or refuse. After a counter only the attacker can
+withdraw or refuse. For the other captain show whose answer is awaited.
+Show the effect of silence only to the signer. Hold the site controls
+read-only. A single time left, game and local, replaces the next posting.
+Keep that same time visible when a reply opens for confirmation.
+Leave the clock out of live announcements. At expiry wait for the
+receipt. Do not predict the result.
+
+One review per order, with the shared checkbox (§14.208) for an offer,
+an answer or a standing reply. Show the actual choice, the amount
+retained and the cost of cession or withdrawal. Keep cancel and Escape.
+Reset consent on closure or change of terms. While a call is in flight,
+prevent a second press. The new state is its own receipt. Keep the
+keyboard on the opener or return it to the heading if the opener
+disappears. Wrap names and keys, keep 44 px targets and place the
+decision within the single scroll on a phone. Keep §14.190 throughout.
+
 
 ### 14.240 The Autonomous Generic Mine (O5.51)
 

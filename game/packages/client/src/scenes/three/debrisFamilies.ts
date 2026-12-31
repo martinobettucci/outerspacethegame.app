@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-75 | docs/DAT.md §14.113 | docs/DESIGN_SYSTEM_APP.md §14.130 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/ASSET_PIPELINE.md §10 */
 /** The five kinds of debris field. Each has one large centrepiece and three
@@ -147,6 +148,28 @@ function container(k: WreckForge, [l, h, w]: XYZ, livery: Coat, walls: string) {
   if (walls.includes('f')) k.box([l, 0.05, w], lining, [0, -y + 0.03, 0]);
   if (walls.includes('e')) k.box([0.04, h, w], livery, [-x, 0, 0]);
 }
+/** The same ribs and corner castings as a ruptured box. Two intact
+ * roofs, paired doors, locking bars and pale bands make a closed stack. */
+function closedContainers(k: WreckForge) {
+  const length = 4, height = 1.1, width = 1.38;
+  const x = length / 2, y = height / 2, z = width / 2;
+  for (const tier of both) {
+    const paint = tier > 0 ? ochre : teal;
+    k.at([tier * -0.13, tier * (y + 0.1), 0]);
+    container(k, [length, height, width], paint, 'nsfe');
+    k.box([length, 0.06, width], paint, [0, y - 0.03, 0]);
+    for (const side of both) {
+      k.box([0.08, height, z - 0.035], paint, [x, 0, side * z / 2]);
+      k.box([0.08, height, 0.065], pearl, [x + 0.055, 0, side * z * 0.36]);
+      k.box([0.045, 0.085, 0.23], dark, [x + 0.11, -0.1, side * z * 0.48]);
+      const band = x * 0.7 * side;
+      for (const face of both)
+        k.box([0.18, height, 0.06], pearl, [band, 0, face * (z + 0.04)]);
+      k.box([0.18, 0.055, width], pearl, [band, y + 0.012, 0]);
+    }
+  }
+}
+
 function cargoCentre(k: WreckForge) {
   k.at([-0.35, 0.1, 0.2], [0.12, 0.32, 0.1]);
   // The box swelled from inside before one side gave way.
@@ -422,9 +445,10 @@ const designs: Record<DebrisFamily, { centre: Build; pieces: readonly [Small, Sm
 
 export type Wreckage = { readonly centre: Plate[]; readonly pieces: readonly Plate[] };
 const shelf = new Map<DebrisFamily, Wreckage>();
+let closed: Plate[] | undefined;
 /** The models of a family, built once and shared by every field. A renderer
  * that lets go of a geometry can upload the same one again later. */
-export function wreckage(family: DebrisFamily): Wreckage {
+export function wreckage(family: DebrisFamily, loaded = false): Wreckage {
   let models = shelf.get(family);
   if (!models) {
     const { centre, pieces, density } = designs[family];
@@ -440,5 +464,11 @@ export function wreckage(family: DebrisFamily): Wreckage {
     };
     shelf.set(family, models);
   }
-  return models;
+  if (!loaded) return models;
+  if (!closed) {
+    const k = new WreckForge();
+    closedContainers(k);
+    closed = k.finish(1, { [steel]: 0.6 });
+  }
+  return { centre: closed, pieces: models.pieces };
 }

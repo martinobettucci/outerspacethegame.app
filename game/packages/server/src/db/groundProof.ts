@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** A continuation of the paid occupation career. No hull, trade, movement,
  * title, descent, alert or historical event is written directly. */
-import { HULLS, MIN_CREW, TRADES, rollSize, type ResourceId, type TradeTargets } from '@atg/shared';
+import { HULLS, MIN_CREW, POD_MIN_ACCOUNT_AGE_DAYS, TRADES, rollSize, type ResourceId, type TradeTargets } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -13,13 +14,13 @@ import { surveyed } from '../services/groundAccess.js';
 import { groundDesk, groundReadings } from '../services/groundReadings.js';
 import { orderTrades } from '../services/mixedColony.js';
 import { placeBuilding } from '../services/planets.js';
-import { openPod, podPricing } from '../services/pods.js';
+import { openPod, podDay, podPricing } from '../services/pods.js';
 import {
   anchorTransferFuel, assignCrew, buildProbe, buildShip, fleet, landShip, moveShip, provisionShip, refuelShip,
   retrieveShip, scoopProbeFuel, warehouseShip,
 } from '../services/ships.js';
 import { visibleBodies } from '../services/world.js';
-import { groundCruise, groundDeskCourse, groundTank, groundDrill, groundSchool, groundCall } from './groundCourse.js';
+import { groundCruise, groundDeskCourse, groundTank, groundDrill, groundSchool, groundCall, leafletCourse } from './groundCourse.js';
 import { awaitQuay, crewService, Settlement, type IndustryHost } from './proofIndustry.js';
 
 const timeScale = config.TIME_SCALE;
@@ -40,7 +41,34 @@ async function recruit(story: Settlement) {
   return result.npc.id;
 }
 
-export async function prepareGroundFleet(pool: pg.Pool, host: IndustryHost, end: number, desk = false) {
+/** Draw the diplomat while the home mines can still replenish each
+ * payment. Respect the rolling daily limit. No officer is manufactured,
+ * and the recruits who stay behind keep their normal personal bonds. */
+export async function recruitEnvoy(story:Settlement) {
+  const { host,pool } = story;
+  const opens = host.registeredAtMs + days(POD_MIN_ACCOUNT_AGE_DAYS);
+  if (host.nowMs < opens) await story.pass(opens-host.nowMs);
+  while (host.nowMs < story.end) {
+    const day = await podDay(pool,host.playerId,host.nowMs);
+    if (!day.left && day.freeInMs != null) {
+      await story.pass(day.freeInMs+1);
+      continue;
+    }
+    const { prices } = await podPricing(pool);
+    const goods:ResourceId[] = ['ore','silicon','carbon'];
+    const resource = goods.sort((a,b) => prices[a]-prices[b])[0]!;
+    if (((await story.world).stock[resource]?.amount ?? 0) < prices[resource] + 45) {
+      await story.produce({ [resource]:Math.ceil(prices[resource])+50 });
+      continue;
+    }
+    const {npc} = await openPod(pool,host.playerId,{planetId:host.bodyId,resource},
+      {universeSeed:config.UNIVERSE_SEED,nowMs:host.nowMs});
+    if (npc.role === 'diplomat') return npc.id;
+  }
+  throw Error('No diplomat recruited before the crossing.');
+}
+
+export async function prepareGroundFleet(pool: pg.Pool, host: IndustryHost, end: number, desk = false, envoyId?:string) {
   const { playerId, bodyId, spawn } = host;
   const story = new Settlement(pool, host, 'combat', end, 'Ground convoy');
   await orderTrades(pool, playerId, bodyId, groundSchool.velix, host.nowMs);
@@ -77,7 +105,7 @@ export async function prepareGroundFleet(pool: pg.Pool, host: IndustryHost, end:
   const { probeId } = await buildProbe(pool, playerId, bodyId, { ...at(host), level: 3 });
   await assignCrew(pool, playerId, civil.id, spawn.pilotNpcId, at(host));
   for (let i = 0; i < MIN_CREW.m; i++)
-    await assignCrew(pool, playerId, actor.id, await recruit(story), at(host));
+    await assignCrew(pool, playerId, actor.id, i===0 && envoyId ? envoyId : await recruit(story), at(host));
   if (second) await assignCrew(pool, playerId, second.id, await recruit(story), at(host));
   await refuelShip(pool, playerId, actor.id, at(host));
   await refuelShip(pool, playerId, civil.id, at(host));
@@ -88,7 +116,7 @@ export async function prepareGroundFleet(pool: pg.Pool, host: IndustryHost, end:
     await awaitQuay(pool, host, second.id);
     await crewService(pool, host, 'telescope');
   }
-  return { actorId: actor.id, shipId: civil.id, reliefId:second?.id, probeId };
+  return { actorId: actor.id, shipId: civil.id, reliefId:second?.id, probeId, leaflet:!!envoyId };
 }
 
 async function embark(pool: pg.Pool, host: IndustryHost, shipId:string, trades:TradeTargets) {
@@ -104,9 +132,9 @@ async function embark(pool: pg.Pool, host: IndustryHost, shipId:string, trades:T
 
 /** Both histories have finished taking turns. Only the common clock can
  * advance them from here. Leave the first order to the captain on a desk
- * visit, otherwise end after the first hour of the assault. */
+ * visit. Otherwise reach the first posting or the surrender window. */
 export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: IndustryHost, target: string,
-  { actorId, shipId, probeId, reliefId }: Awaited<ReturnType<typeof prepareGroundFleet>>) {
+  { actorId, shipId, probeId, reliefId, leaflet }: Awaited<ReturnType<typeof prepareGroundFleet>>) {
   const { playerId, bodyId } = host;
   const here = await host.detail();
   const sky = await visibleBodies(pool, playerId);
@@ -115,7 +143,7 @@ export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: Indus
   if (!rysh || !star) throw Error('The crossing needs Rysh and the home star in sight.');
   const pc = Math.hypot(rysh.x - here.x, rysh.y - here.y);
   const { station, meeting, units } = groundCruise(here, star);
-  if (!reliefId) await groundCommand(pool, clock.playerId, { action: 'standing', bodyId: target, version: 0,
+  if (!reliefId && !leaflet) await groundCommand(pool, clock.playerId, { action: 'standing', bodyId: target, version: 0,
     instructions: { call: groundCall, priority: [], leaflet: 'refuse' } }, host.nowMs);
 
   // The host's turn scheduler has closed. Use the common clock at the
@@ -163,9 +191,9 @@ export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: Indus
     return;
   }
 
-  // Even the slowest drive arrives with time for the descent and one hour.
-  await clock.tick(Date.now() - days(pc / HULLS.combat_m.speedPcPerDay + 1.5 / 24));
-  const partyId = await embark(pool,host,shipId,groundDrill);
+  const hours = leaflet ? leafletCourse.approachHours : 1.5;
+  await clock.tick(Date.now() - days(pc / HULLS.combat_m.speedPcPerDay + hours / 24));
+  const partyId = await embark(pool,host,shipId,leaflet ? leafletCourse.party : groundDrill);
   const watch = await moveShip(pool, playerId, actorId, { bodyId: target }, at(host));
   const ferry = await moveShip(pool, playerId, shipId, { bodyId: target }, at(host));
   await clock.tick(Math.max(+watch.arrivesAt, +ferry.arrivesAt));
@@ -180,7 +208,9 @@ export async function takeGround(pool: pg.Pool, clock: IndustryHost, host: Indus
       const board = await combatBoard(c, owner, host.nowMs);
       if (front?.phase !== 'fighting' || front.hour < 1 || board.groundAlert?.incident !== attack.operationId)
         throw Error('Expected both private readings and alerts from the live operation on Rysh.');
-      console.info(JSON.stringify({ stage: 'ground', side: front.side, hour: front.hour, pc, phase: front.phase }));
+      if (leaflet && (front.side==='attack' ? front.leaflet?.phase!=='ready' : !!front.leaflet))
+        throw Error('Only the diplomat should have the surrender order at Rysh.');
+      console.info(JSON.stringify({ stage: leaflet ? 'leaflet' : 'ground', side: front.side, hour: front.hour, pc, phase: front.phase }));
     }
   } finally { c.release(); }
 }

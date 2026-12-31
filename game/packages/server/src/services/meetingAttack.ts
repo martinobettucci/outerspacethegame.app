@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 */
 import { createHash } from 'node:crypto';
 import type pg from 'pg';
@@ -18,6 +19,7 @@ import { channelFor, meetingDocking, signedSides, type Meeting, type Side } from
 import { orderTransaction } from './orderTransaction.js';
 import { CommandError } from './planets.js';
 import { screenOf } from './strikeGround.js';
+import { localTruce } from './groundTruce.js';
 
 type Conn = pg.PoolClient;
 const refuse = (notice: Notice): never => { throw new CommandError('not_available', notice); };
@@ -36,6 +38,7 @@ async function readField(c: Conn, m: Meeting, signed: Side[], actor: string, now
   const docked = new Set(dock.flatMap(d => d.berths.map(b => b.id)));
   const free = (await fighters(c, rows, now)).filter(s => !s.row.engagement_id && (docked.has(s.id) || readyForOrder(s)));
   const attackers = free.filter(s => s.row.owner_id === actor);
+  if ((await localTruce(c,now,free))(actor,theirs.player)) refuse(notices.attackOver);
   const defenders = free.filter(s => s.row.owner_id === theirs.player && !s.protected);
   const guns = attackers.filter(readyForOrder);
   if (!guns.length) refuse(notices.attackUnarmed);

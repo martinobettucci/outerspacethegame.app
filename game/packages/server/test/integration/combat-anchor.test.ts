@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3/§5/§7 | docs/MASTER_PLAN.md §W3/§W6 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1/§10 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 */
@@ -285,12 +286,14 @@ describe('O4 · exposed tanker lines', () => {
       await s.apply(stale);
       expect(await stores(s, id)).toEqual(donor);
     }
-    // Fuel on the lost hull is consumed with it. Only hull and freight become debris.
+    // Fuel is lost. The tiny silicon share disperses at once, outside debris.
     const mass = Object.values(HULLS.combat_l.buildCost).concat(Object.values(GEAR.claim_rig!.fabricationCost),
       Object.values(cargo)).reduce((sum, tons) => sum + tons, 0);
-    const debris = await s.row('SELECT amount_t FROM junk_fields WHERE cell_x=$1 AND cell_y=$2',
+    const debris = await s.row('SELECT amount_t,floating FROM junk_fields WHERE cell_x=$1 AND cell_y=$2',
       [junkCellOf(s.x + 0.25), junkCellOf(s.y)]);
-    expect(debris?.amount_t).toBeCloseTo(mass * COMBAT.salvageFraction, 10);
+    const separated = (cargo.ore + cargo.silicon) * COMBAT.cargoSurvival;
+    expect(debris?.amount_t).toBeCloseTo((mass - separated) * COMBAT.salvageFraction, 10);
+    expect(debris?.floating).toEqual({ ore: cargo.ore * COMBAT.cargoSurvival });
   });
 
   it.each([1, 2, 3] as const)('refuses boarding both ways and destroys a free L%i probe once', async (level) => {

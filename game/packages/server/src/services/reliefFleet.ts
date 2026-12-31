@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -21,6 +22,7 @@ import { isPlayerAlly, isPlanetAlly } from './diplomacyAccess.js';
 import { rallyAtBattle } from './fleetObjective.js';
 import { witness } from './fleetRadar.js';
 import { CommandError } from './planets.js';
+import { localTruce } from './groundTruce.js';
 
 /** In a tie, settle the existing snapshot first. The ordinary round event
  * becomes stale and harmless even when its queue ID was allocated later. */
@@ -50,7 +52,8 @@ export async function admitWing(
   const rally = await rallyAtBattle(c, owner, id, when, true);
   const {
     rows: [battle],
-  } = await c.query('SELECT * FROM combat_engagements WHERE id=$1 FOR UPDATE', [id]);
+  } = await c.query(`SELECT e.*,b.owner_id AS site_owner FROM combat_engagements e
+      LEFT JOIN bodies b ON b.id=e.body_id WHERE e.id=$1 FOR UPDATE OF e`, [id]);
   if (!battle || rally.fight?.side !== side || combatMs(battle.next_at) <= when)
     throw new CommandError('not_available', notices.reliefEnded);
   const ally = side === 'attack' ? battle.initiator_id : battle.defender_id;
@@ -95,6 +98,9 @@ export async function admitWing(
     when,
   );
   const seen = [];
+  const held = await localTruce(c,when,[...candidates,...other],battle.body_id);
+  if (atSite && (held(owner,enemy) || held(owner,battle.site_owner)))
+    throw new CommandError('not_available',notices.reliefEnded);
   for (const f of other) {
     if (
       (!markedTarget || f.id === markedTarget) &&
@@ -108,7 +114,7 @@ export async function admitWing(
   let entered = 0;
   for (const gun of candidates) {
     if (!readyForOrder(gun) || gun.row.engagement_id || (gun.protected && side === 'defense')) continue;
-    const target = seen.find((t) => inReach(gun, t.position));
+    const target = seen.find((t) => !held(owner,t.row.owner_id,gun.row,t.row) && inReach(gun, t.position));
     if (
       atSite
         ? atmosphericState(gun.row, battle.body_id) !== 'hover' || !inReach(gun, rally.point)

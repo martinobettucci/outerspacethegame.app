@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import {
-  MIN_CREW, TRADES, type CombatBoard, type CombatShip, type GroundDesk, type GroundReading,
+  MIN_CREW, TRADES, decideLeaflet, type CombatBoard, type CombatShip, type GroundDesk, type GroundReading,
   type GroundRequest, type PartyDraft, type PartyReview,
 } from '@atg/shared';
-import { activeFront, canName, editOrder, loadProblem, openAttack, type Carrier, type Entry, type Home, type Selection } from './model';
+import { activeFront, canName, editOrder, forNextAssault, loadProblem, openAttack, pendingTerms, type Carrier, type Entry, type Home, type Selection } from './model';
 
 export type Proposal = Exclude<GroundRequest,{action:'confirm'}>;
 export type Action = Exclude<Proposal['action'],'review'> | PartyDraft['kind'];
@@ -16,6 +17,7 @@ export interface Pending {
 export interface Form {
   board: CombatBoard;
   desk: GroundDesk;
+  now:number;
   entry:Entry;
   edit:(change:Partial<Entry>) => void;
   locked:boolean;
@@ -79,12 +81,25 @@ export function reviewCheck(order:Proposal,board:CombatBoard,desk:GroundDesk): s
   if (order.action === 'review') return dockCheck(order.draft,board,desk);
   if (order.action === 'standing') {
     const home = desk.worlds.find(w => w.bodyId === order.bodyId);
-    if (home && home.version === order.version && canName(order.instructions.priority,home.contacts)) return editOrder(home).basis;
+    if (home && home.version === order.version && canName(order.instructions.priority,home.contacts))
+      return JSON.stringify([editOrder(home).basis,forNextAssault(desk,home.bodyId)]);
     return;
   }
   const front = order.action !== 'land' ? desk.operations.find(f => f.id === order.operationId) : undefined;
   if (order.action !== 'land') {
     if (!front || !activeFront(front) || front.version !== order.version) return;
+    const terms = pendingTerms(front);
+    if (order.action === 'offer' || order.action === 'answer') {
+      if (front.phase !== 'fighting' || front.nextAt == null || front.nextAt <= desk.nowMs) return;
+      if (order.action === 'offer') {
+        if (front.side === 'attack' && board.militaryAuthority && front.leaflet?.phase === 'ready')
+          return JSON.stringify([front.name,front.hour,front.nextAt]);
+        return;
+      }
+      if (!terms || terms.dueAt <= desk.nowMs || !decideLeaflet(terms.phase,front.side,order.answer)) return;
+      return JSON.stringify([front.name,front.side,terms.phase,terms.dueAt,front.instructions?.leaflet]);
+    }
+    if (terms) return;
     if (order.action === 'defend') {
       if (front.side === 'defence' && front.instructions && front.callPending != null && canName(order.instructions.priority,front.contacts))
         return editOrder(front).basis;

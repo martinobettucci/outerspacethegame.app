@@ -1,5 +1,14 @@
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 
+<!-- @spec docs/BACKLOG.md#O5-50 | docs/DESIGN_SYSTEM_APP.md §14.190 -->
+- When the crew of a farm saves on its supplies, the daily needs shown in the stock window and the stores of the farm room count it.
+
+<!-- @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 -->
+
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
+
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 -->
 
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
@@ -90,6 +99,12 @@
 ## [Non publié]
 
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
+
+- Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
+
+- Pendant un assaut, un diplomate à bord du vaisseau de combat M peut demander la reddition. Le feu cesse le temps de répondre. Vous pouvez céder le monde, refuser ou demander le retrait de l’attaquant (O4.24).
+
+- Après une bataille, des conteneurs restent parmi les débris. Arrêtez votre vaisseau sur place et choisissez ce que vous emportez, sans collecteur (O4.27).
 
 - Un ancien catalogue de pièces disparaît : le niveau d’atelier du collecteur de débris vient du même endroit que la règle du serveur. Le registre des variantes ne demande plus de soute agrandie sur les coques qui la refusent (O6.97, O1.94).
 

@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
@@ -14666,9 +14668,10 @@ each stop, the works, the repair and an abandoned pad. The sizes are read from t
 colony itself. Nine faults were then put in copies of the code, a roof over the pad, a stop in
 the open, rain under a roof, a smaller scale, a lost marker among them: all nine were seen.
 The largest view has 251 parts and 388,510 triangles, for a budget of 300 and 2.2 million.
-Units: @UNITS@. Types and build pass. The database test of the privacy, the visit
-`probeRoom.play.ts`, the pictures in the browser, the opening time and the sound in the ear are
-still to be done.
+Units: client 16450 of 16450, shared 3453 of 3453, server 4283 of 4283, campaign settings 125
+of 125. Types and build pass. At integration the database test of the privacy passed at both
+speeds and three of the six visits. Three visits are to replay after a fault of the test
+itself. The opening time and the sound in the ear are still to be done.
 
 ## 2026-12-31 — Inside the probe pad (O1.59)
 
@@ -15018,6 +15021,43 @@ setting for a rule that no longer refuses anything. All 155 checks of the
 five tools pass, the dashboard page included.
 
 
+<!-- @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 -->
+## 2026-12-31 — The desktop version on a phone (O1.126)
+
+Problem: a phone in desktop mode showed the layout of a small window. The
+browser ignores the 1280 px of `index.html` and lays the page out at 980 px.
+
+Observations, read in the public sources of the engines (DAT §14.228): Chrome
+and Firefox on Android ignore the `viewport` tag. Safari on an iPhone obeys it and
+changes only the name it announces. Samsung does not state its width.
+
+Options compared: the tag alone reaches the iPhone only. Rewriting the media rules
+touches 142 rules in 61 sheets, 221 lengths and every future rule. A scale on the
+page leaves the media queries at 980 px.
+
+Decision: the game opens in a frame of the same origin, laid out at 1440 × 800
+or more and scaled. The rule rests on the width really applied by the browser. The
+name it announces only tells a phone in its ordinary view. The scenes multiply their
+density by `1280 / width`, so they draw as many pixels as before on that phone.
+
+Consequences: `main.tsx` decides before the first drawing. Every other device keeps
+its page. A simulated phone needs the name of a phone: four journeys announced a
+computer on a page wider than their screen and now name a phone (`homeReserve`,
+`serviceCrew`, `stockUses`, `stockBurn`). A host that forbids frames must allow its
+own origin (PROD_MIGRATIONS).
+
+Checks: 51 unit tests cover the rule, the frame and the densities. A first version
+took a turn of the phone during typing for its keyboard, because Android gives the
+same width both ways up. A test showed it and the screen now tells the turn. The
+client suite passes 16,337 of its 16,340 tests in one run. The three others
+(`clearanceRefinery`) compute for over a minute without a pause: the runner lost
+them under load, and they pass alone. Types of the client and of the journeys, the
+client build and the 124 campaign configuration checks pass.
+Not run: `phoneDesktop.play.ts`, `phone-desktop.spec.ts`, the pictures before and
+after, and a real phone.
+
+
+
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 -->
 ## 2026-12-31 — The telescope stands in the open (O1.122)
 
@@ -15124,3 +15164,70 @@ packages pass type checking and the workspace builds. The service
 comparison at both speeds, the six visits from sign-in, review of
 the films and stereo recordings, timing on a physical phone and the
 full campaign remain open.
+
+
+## 2026-12-31 — The hold after a battle (O4.27)
+
+Round 92 uses the 90 fights of Round 85. Five of the 180 short runs
+pay with the warships alone, all against a large hauler full of gold.
+None of the 180 long runs pays. A pilot covering in the attacker's
+class saves every hauler. Even choosing the cheapest return hull for
+the second account costs the pair at least 89.92 cells over both losses.
+
+A destroyed ship leaves 15 % of each loose material. Only the broken
+mass makes fragments. One field holds both balances. The report keeps
+the goods at the loss for its readers. A ship stopped or hovering in the
+cell reveals the closed containers. The first free hold takes a chosen
+material through Systems, within the same daily receipt limit as trade.
+
+The checks cover the loss calculation, three withdrawals of every
+material at both clock speeds, the reading at a distance, the two
+outlines, the account and the order in both languages. Taking the last
+pile leaves the collector waiting for a new choice.
+
+All four packages pass type checking and the workspace builds.
+The unit suites pass all 3,470 shared, 4,291 server and 16,317 client
+tests. The 125 campaign configuration checks pass.
+
+The database checks at both speeds, direct requests against the
+installation, the return of migration 173, the six visits from login,
+review of the pictures and the full campaign remain open.
+
+
+## 2026-12-31 — The battle leaflet (O4.24)
+
+An awake diplomat on the occupying M can ask for surrender once,
+from hour 36 through 95. Both commanders stop firing on each other
+here. Fighting elsewhere and the colony's ordinary life continue.
+The attacker gives up further landings and spends the quiet hours
+inside the original 120. A counter asks for withdrawal on the same
+clock. Only the original request can use the private standing answer.
+The default is refusal.
+
+A cession uses the ground award and its census. The old owner keeps
+one eligible reserve ship for collection, if present. The same
+transaction covers its crew and cargo. The two commanders read the
+offer and answer in Defense and can look up the terms in either
+language. Migration 172 records the signer and interval on the front.
+
+Round 91 pairs 2,048 orders on each of two seeds. Moving the deadline
+would put 752 and 766 fights over the limit. Waiting for the default
+refusal gives the attackers 851 and 839 titles, against 904 and 894
+without an offer. Giving up every time costs the defenders 799 and
+826 worlds that would hold. When both sides use their own losses to
+decide, 312 and 343 orders spare lives.
+
+At both clock speeds a service check intercepts the writes for
+240 offers and 5,760 quiet hours. It checks the first and last
+millisecond of every opening hour, the refusal of a late reply
+and the date of the next posting. A ground report advances from its
+own receipt even on an accelerated calendar. The assault and its
+confirmation share a clock and drop consent when the terms expire.
+
+The four packages pass type checking and the workspace builds.
+The shared suite passes 3,457 tests, the server 4,294 and the
+client 16,299. All 125 campaign configuration checks pass.
+
+The migration and its return, 29 new database cases at both speeds,
+the two captains' six visits to Rysh, review of the pictures and
+the full campaign remain open.

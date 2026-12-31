@@ -1,3 +1,6 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
+/** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 */
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @verifies docs/BACKLOG.md#O1-92 */
@@ -143,6 +146,16 @@ describe('browser campaign types', () => {
     assert.equal(config.compilerOptions.strict, true);
     assert.deepEqual(config.include, ['*.ts', 'tests/**/*.ts', 'proof/**/*.ts']);
   });
+});
+
+it('gives each surrender visit to Rysh the same two commanders and a fresh decision', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['groundLeaflet.play.ts'];
+  assert.deepEqual(entry?.prepare, {career:['conquest','leaflet']});
+  assert.equal(entry.timeScale, 1);
+  const visits = entry.views.map(({ env }: {env:Record<string,string>}) =>
+    [env.ATG_PROOF_LANG, env.ATG_PHONE === '1' ? 'phone' : env.ATG_SMALL_VIEW === '1' ? 'small' : 'wide'].join('/'));
+  assert.deepEqual(visits.sort(), ['en/phone','en/small','en/wide','fr/phone','fr/small','fr/wide']);
 });
 
 it('gives each upper deck visit a crewed career in its own language and frame', () => {
@@ -431,4 +444,14 @@ it('follows the same two starter ships from sign-in on a fresh world for each sc
   assert.ok(!entry.keeps);
   assert.deepEqual(entry.views, ['wide', 'small', 'phone'].flatMap(size =>
     ['en', 'fr'].map(lang => ({ name: size + '-' + lang, grep: size + ' ' + lang }))));
+});
+
+it('plays a fresh cargo loss and collection in each bridge language and frame', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['battleCargo.play.ts'];
+  assert.deepEqual(entry?.prepare.career, ['conquest', 'cargo']);
+  assert.equal(entry.timeScale, 120);
+  const visits = entry.views.map(({ env }: { env: Record<string, string> }) =>
+    [env.ATG_PROOF_LANG, env.ATG_PHONE === '1' ? 'phone' : env.ATG_SMALL_VIEW === '1' ? 'small' : 'wide'].join('/'));
+  assert.deepEqual(visits.sort(), ['en/phone', 'en/small', 'en/wide', 'fr/phone', 'fr/small', 'fr/wide']);
 });

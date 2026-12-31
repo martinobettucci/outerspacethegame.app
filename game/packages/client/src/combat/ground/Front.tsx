@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { Check, LogOut, PlaneLanding, ShieldCheck, Signpost } from 'lucide-react';
 import { GROUND, rollSize, type CombatBoard, type GroundReading } from '@atg/shared';
 import { CivilRisk } from './GroundReview';
-import { activeFront, controlText, issueOrder, openAttack, overtaken, reuse, type Home, type Subject } from './model';
+import { Leaflet, StandingReply } from './Leaflet';
+import { activeFront, controlText, forNextAssault, issueOrder, openAttack, overtaken, pendingTerms, reuse, type Home, type Subject } from './model';
 import { over, reliefFor, reviewCheck, shipProblem, type Form, type Proposal } from './orders';
 import { Panes } from './Panes';
-import { CallFields, Facts, Roll, ShipInfo, When, useGroundText } from './Readings';
+import { CallFields, Deadline, Facts, Roll, ShipInfo, useGroundText } from './Readings';
 import { Priority, Sites } from './Sites';
 
 function Signed({ subject }: {subject: Subject}) {
@@ -33,10 +35,12 @@ function Command({ subject,form }: {subject:Subject; form:Form}) {
   const Icon = attack ? Signpost : ShieldCheck;
   return <>
     {!attack && <>
-      <p>{!front ? t.standing : !front.instructions || front.callPending == null ? t.unknownCall
+      <p>{!front ? forNextAssault(desk,subject.bodyId) ? t.terms.next : t.standing
+        : !front.instructions || front.callPending == null ? t.unknownCall
         : front.phase === 'descent' ? t.firstCall : front.callPending ? t.keepCall : t.extra}</p>
       {front?.callPending && <strong className="gd-warning">{t.replacement}</strong>}
       <CallFields available={world?.available} entry={entry.counts} edit={counts => edit({counts})} readOnly={frozen}/>
+      {!('side' in subject) && <StandingReply home={subject} form={form}/>}
     </>}
     {(!attack || subject.contacts.length > 0 || entry.priority.length > 0) && <>
       <Priority label={t.edit} priority={entry.priority} contacts={subject.contacts}/>
@@ -60,6 +64,8 @@ export function Standing({ world,form }: {world:Home; form:Form}) {
   return <Panes title={world.name} label={t.worlds} orders={<Command subject={world} form={form}/>}>
     <p>{t.protection}</p>
     <Signed subject={world}/>
+    {form.entry.leaflet && form.entry.leaflet !== world.instructions.leaflet &&
+      <p>{t.signed} · {t.terms.choice(world.instructions.leaflet)}</p>}
     <Sites local contacts={world.contacts} priority={form.entry.priority}
       edit={priority => form.edit({priority})} locked={form.locked}/>
   </Panes>;
@@ -112,11 +118,15 @@ export function Front({ front,form,receipt }: {front:GroundReading; form:Form; r
   const { locked,board,desk,edit,ask,entry } = form;
   const attack = front.side === 'attack';
   const active = activeFront(front);
-  const {phase,nextAt} = front;
+  const {phase,nextAt,leaflet} = front;
+  const pending = pendingTerms(front);
+  const title = pending ? t.terms.truce : leaflet && (leaflet.phase==='surrendered' || leaflet.phase==='withdrawn'
+    || leaflet.phase==='void') ? t.terms[leaflet.phase] : t.phase[phase];
   return <Panes label={t.side[front.side]} title={front.name} orders={<>
-    {active ? <Command subject={front} form={form}/> : <p>{t.settled}</p>}
+    <Leaflet front={front} form={form}/>
+    {!pending && (active ? <Command subject={front} form={form}/> : <p>{t.settled}</p>)}
     {openAttack(front) && <Relief form={form} front={front}/>}
-    {attack && active && <div className="def-card" data-engaged>
+    {attack && active && !pending && <div className="def-card" data-engaged>
       <p>{t.withdrawn}</p>
       <button type="button" className="def-btn def-danger" disabled={locked}
         onClick={() => ask({action:'withdraw',operationId:front.id,version:front.version})}>
@@ -126,24 +136,30 @@ export function Front({ front,form,receipt }: {front:GroundReading; form:Form; r
     {receipt && <button className="def-btn" type="button" onClick={receipt}>{t.receipt}</button>}
   </>}>
     <div className="gd-speech" role="status" aria-atomic="true">
-      {t.phase[phase]} · {t.hour} {front.hour} · {t.ashore} {count(rollSize(front.roll.trades))}
+      {title} · {t.hour} {front.hour} · {t.ashore} {count(rollSize(front.roll.trades))}
       {' · '}{t.losses} {count(rollSize(front.lost.trades))}
       {front.callPending && ' · ' + t.pending}
       {front.landings?.map((l,i) => ' · ' + (i+1) + ' ' + t.landing[l.phase]).join('')}
     </div>
     <div className="gd-watch">
-      <strong className="def-chip">{t.phase[phase]}</strong>
+      <strong className="def-chip">{title}</strong>
       {phase !== 'descent' && <Facts pairs={[[t.hour,front.hour]]}/>}
       {phase === 'descent' && <p>{t.beforeLanding}</p>}
-      {phase === 'fighting' && (nextAt == null ? <p>{t.next} · {t.unknown}</p>
-        : <When label={t.next} at={nextAt} now={desk.nowMs} scale={desk.timeScale}/>)}
+      {!pending && phase === 'fighting' && (nextAt == null ? <p>{t.next} · {t.unknown}</p>
+        : <Deadline label={t.next} at={nextAt} now={form.now} scale={desk.timeScale}/>)}
     </div>
-    {!attack && <p>{t.protection}</p>}
+    {!attack && !pending && <p>{t.protection}</p>}
     <Roll title={active ? t.roll : t.finalRoll} first={[t.ashore,front.roll.trades]} second={[t.losses,front.lost.trades]}/>
-    <p>{t.rules(controlText(GROUND.threshold,lang))}</p>
-    {active && <Signed subject={front}/>}
-    <Sites contacts={front.contacts} local={!attack} priority={active ? entry.priority : front.priority}
-      readings={phase !== 'descent'} locked={locked} edit={active ? priority => edit({priority}) : undefined}/>
-    {attack && <Landings front={front} board={board}/>}
+    {pending ? <details className="def-fold">
+      <summary>{t.reading}</summary>
+      <Sites contacts={front.contacts} local={!attack} priority={front.priority} readings locked/>
+      {attack && <Landings front={front} board={board}/>}
+    </details> : <>
+      <p>{t.rules(controlText(GROUND.threshold,lang))}</p>
+      {active && <Signed subject={front}/>}
+      <Sites contacts={front.contacts} local={!attack} priority={active ? entry.priority : front.priority}
+        readings={phase !== 'descent'} locked={locked} edit={active ? priority => edit({priority}) : undefined}/>
+      {attack && <Landings front={front} board={board}/>}
+    </>}
   </Panes>;
 }

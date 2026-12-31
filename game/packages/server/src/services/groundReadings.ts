@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -12,6 +13,7 @@ import { reviewDescent } from './combatDescent.js';
 import { fighters, hullRows, type Fighter } from './combatHulls.js';
 import { knownPriority, surveyed } from './groundAccess.js';
 import { noInstructions, readPosts, type Front, type Landing } from './groundStore.js';
+import { offerEnvoy } from './groundTerms.js';
 import { passengerFit } from './groundTravel.js';
 import { quayOpensAt, rateSql } from './serviceRates.js';
 import { CommandError } from './planets.js';
@@ -19,17 +21,22 @@ import { CommandError } from './planets.js';
 /** Whitelist the projection. Every contact is from the survey, including
  * construction, so an unposted contact never discloses a private vote. */
 export function projectFront(player: string, front: Front, posts: GroundPost[], contacts: GroundContact[],
-  landings: Landing[]): GroundReading | undefined {
+  landings: Landing[], ready = false): GroundReading | undefined {
   const attack = player === front.owner_id;
   if (!attack && player !== front.defender_id) return;
   const { battle } = front;
   const order = attack ? undefined : front.command ?? battle?.order ?? front.standing ?? noInstructions();
   const priority = knownPriority(attack ? front.priority : order!.priority,contacts);
   const known = new Map(posts.map(p => [p.id,p]));
+  const phase = front.leaflet_phase;
+  const leaflet = phase === 'offered' || phase === 'countered'
+    ? { phase, dueAt:front.leaflet_due_at!.getTime() }
+    : phase ? { phase } : attack && ready ? { phase:'ready' as const } : undefined;
   return {
     id:front.id, bodyId:front.body_id, name:front.name, side:attack ? 'attack' : 'defence',
     phase:front.phase, version:attack ? front.attack_version : front.defence_version,
     hour:battle?.hour ?? 0, ...(front.next_at && {nextAt:front.next_at.getTime()}),
+    ...(leaflet && { leaflet }),
     roll:battle ? (attack ? battle.attacker : battle.defender) : emptyParty(),
     lost:battle ? (attack ? battle.attackDead : battle.defenceDead) : emptyParty(),
     priority, ...(order && {instructions:{call:order.call,leaflet:order.leaflet,priority}}),
@@ -62,7 +69,8 @@ export async function groundReadings(c: pg.PoolClient, player: string, at: numbe
     const posts = contacts.length ? await readPosts(c,front.id) : [];
     const landings = front.owner_id === player ? (await c.query<Landing>(
       'SELECT ship_id,phase,manifest,plan FROM ground_landings WHERE operation_id=$1 ORDER BY id',[front.id])).rows : [];
-    result.push(projectFront(player,front,posts,contacts,landings)!);
+    const ready = front.owner_id === player && !!await offerEnvoy(c,front,at,false);
+    result.push(projectFront(player,front,posts,contacts,landings,ready)!);
   }
   return result;
 }

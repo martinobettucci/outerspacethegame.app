@@ -16,7 +16,7 @@ it('turns a second finger into zoom, keeps the midpoint and never mistakes the r
   const rig = new PlanCamera();
   rig.resize(600, 300, 3);
   const select = vi.fn();
-  const detach = rig.attach(fake as unknown as HTMLElement, () => {}, { pinch: true, select });
+  const detach = rig.attach(fake as unknown as HTMLElement, () => {}, { select });
   const touch = (type: string, id: number, x: number) => events.dispatchEvent(Object.assign(new Event(type), {
     pointerId: id, pointerType: 'touch', isPrimary: id === 1, button: 0, clientX: x + 30, clientY: 110,
   }));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import { combineParties, emptyParty, emptyResidents, partySize, type GroundBattle, type GroundParty } from '@atg/shared';
@@ -6,10 +7,12 @@ import { surfaceStrike } from '../sim/debrisHit.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { conquer } from './combatPlunder.js';
+import { resumeGroundWatch } from './combatWatch.js';
 import { cleared, stillLegal } from './groundAccess.js';
 import { localReserve, writeReserve } from './groundCensus.js';
 import { alertGround } from './groundReports.js';
 import { lostAtSite, releasedPost, settleFront } from './groundSteps.js';
+import { closeTerms } from './groundTerms.js';
 import { currentBattle, lockFront, storeBattle, workplaces, type Front, type Landing } from './groundStore.js';
 import { CommandError } from './planets.js';
 
@@ -49,6 +52,7 @@ export async function loseGround(c: Client, bodyId: string, at: number) {
     `SELECT g.*,b.name FROM ground_operations g JOIN bodies b ON b.id=g.body_id
        WHERE g.body_id=$1 AND g.ended_at IS NULL FOR UPDATE OF g`,[bodyId]);
   if (!front) return 0;
+  await closeTerms(c,front,at,'void');
   await finishDescents(c,front.id);
   if (!front.battle) {
     await c.query("UPDATE ground_operations SET phase='cancelled',ended_at=$2 WHERE id=$1",[front.id,new Date(at)]);
@@ -81,7 +85,8 @@ function failed(state: GroundBattle, outcome: 'repelled' | 'cancelled'): GroundB
 
 /** Called only under lockFront. The final state, claims, title, arrivals and
  * the report are one transaction. Losing an M cannot delete the local roll. */
-export async function endFront(c: Client, front: Front, at: number, resolved?: GroundBattle, world?: ProductionSnapshot) {
+export async function endFront(c: Client, front: Front, at: number, resolved?: GroundBattle, world?: ProductionSnapshot,
+  agreement?: 'surrendered' | 'withdrawn') {
   const snap = world ?? await recomputePlanetRates(c,front.body_id,at);
   if (!snap) throw new Error('Missing world at ground settlement');
   let state = resolved ?? (front.battle ? await currentBattle(c,front,localReserve(snap)) : null);
@@ -103,14 +108,18 @@ export async function endFront(c: Client, front: Front, at: number, resolved?: G
 
   const finish = async (result: GroundBattle) => {
     const won = result.outcome === 'taken';
+    const terms = won || agreement === 'withdrawn' ? agreement : undefined;
+    await closeTerms(c,front,at,terms ?? 'void');
     await releaseCorridor(c,front,at,won);
     await writeReserve(c,snap,settleFront(result),
       { deaths:partySize(result.defenceDead) + partySize(result.attackDead) });
     await storeBattle(c,front,result,at);
     await workplaces(c,front,result,at);
-    if (won) await conquer(c,front,front.name,at);
+    if (won) await conquer(c,front,front.name,at,terms === 'surrendered');
     else await recomputePlanetRates(c,front.body_id,at);
-    if (result.outcome !== 'fighting') await alertGround(c,front,at,result.outcome);
+    if (terms) await resumeGroundWatch(c,front.body_id,won ? front.defender_id : front.owner_id,
+      won ? front.owner_id : front.defender_id,at);
+    if (result.outcome !== 'fighting') await alertGround(c,front,at,terms ?? result.outcome);
   };
   if (state.outcome !== 'taken') return finish(state);
   // A transfer can still be refused by a custody or exchange guard. Undo

@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../desktopPage/density';
 import { gameNow } from '../hooks/devClock';
 import * as T from 'three';
 import { motionSignal } from '../access/motionSignal';
@@ -112,7 +114,7 @@ function attach(
     }
     const quality = grades[governor.grade];
     canvas.dataset.grade = governor.grade;
-    renderer.setPixelRatio(Math.min(quality.ratio, window.devicePixelRatio || 1, Math.sqrt(4000000 / w / h)));
+    renderer.setPixelRatio(Math.min(pictureDensity(quality.ratio), Math.sqrt(4000000 / w / h)));
     renderer.setSize(Math.round(w), Math.round(h), false);
     space.resize(w, h);
     const size = Math.min(2048, quality.shadow[0]);
@@ -188,7 +190,7 @@ function attach(
     });
   }
   const detach = rig.attach(canvas, paint, {
-    wheel: true, pinch: true, select: choose,
+    wheel: true, select: choose,
     hover: (x, y) => { if (drawing && !editing) hover(space.pick(x, y)); },
     leave: () => hover(),
   });
