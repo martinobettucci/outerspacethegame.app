@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 -->
@@ -103,8 +104,50 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 | 55 | `tank_antiair` | Anti-air tank: crew and radar | O1.84 | to do |
 | 56 | `tank_combined` | Combined tank: crew and both weapons | O1.84 | to do |
 
+## Building sites (32, three unfinished stages each)
+
+`@spec` docs/BACKLOG.md#O1-123, DESIGN_SYSTEM_APP §14.238, DAT §14.227. A building at its first works opens at the stage it has reached. Outline, frame and walls are those of its outside model. The table says what is its own in the yard. State of all 32: built, volumes checked at the three stages; visit to play and to listen to.
+
+| Key in the code | Made in its pit | Under covers | Beside it |
+|---|---|---|---|
+| `waterworks` | round tank bases | tanks, cases | basins |
+| `spaceport` | a flame trench | a long hull, cases | masts |
+| `warehouse` | square footings | racks, tanks | rails |
+| `residential` | square footings | cases | young trees |
+| `farm` | great steps | tanks, cases | planted steps, rails |
+| `mine` | the shaft and its first gallery | cases, a tall machine | a heap of ore, rails |
+| `mine`, gas well | buried pipes | tanks | basins |
+| `smelter` | a cellar for machines | a tall machine, cases | a heap of ore |
+| `refinery` | round tank bases | cases, a long hull, tanks | nets |
+| `crystal_extractor` | a cellar for machines | arms, tanks | crystals |
+| `fuelcell_plant` | square footings | cases | strings of bulbs, nets |
+| `depot` | a cable trench | a long hull, cases | rails, panels |
+| `workshop` | square footings | a long hull, arms | a long barrel, rails |
+| `market` | round tank bases | cases, a round machine | a brass globe, strings of bulbs |
+| `clinic` | round tank bases | cases, a long hull | young trees, strings of bulbs |
+| `lab` | round tank bases | tanks, a tall machine | nets, strings of bulbs |
+| `research_center` | great steps | a round machine, cases | strings of bulbs |
+| `obs_station` | a cellar for machines | cases, a round machine | masts |
+| `telescope` | round tank bases | tanks, cases | panels, strings of bulbs |
+| `probe_pad` | a flame trench | a tall machine, tanks | rails, masts |
+| `shipyard` | a cable trench | a long hull, cases | rails, panels |
+| `military_district` | a cellar for machines | cases, arms | masts, nets |
+| `weapon_foundry` | a cellar for machines | a long hull, a tall machine, cases | a long barrel, a heap of ore |
+| `commerce_district` | great steps | a round machine, cases | stone steps, rails, a brass globe |
+| `diplomatic_district` | great steps | a round machine, cases | stone steps, young trees |
+| `casino` | a cellar for machines | a round machine, cases | stone steps, strings of bulbs |
+| `faction_hq` | great steps | a tall machine, cases | basins, stone steps |
+| `stargate_yard` | a cellar for machines | cases, tanks | parts of a ring, nets |
+| `terraformer` | a buried tank | a round machine, tanks | basins, parts of a ring |
+| `artificial_planet_yard` | round tank bases | a round machine, cases | parts of a ring, masts |
+| `solar_field` | a cable trench | cases, tanks | panels |
+| `wind_turbine` | round tank bases | cases, a long hull | blades |
+| `artificial_land` | open water, worked from a barge | cases, tanks | the sea and its piles, stone steps |
+
+Three are plainer than the others. `depot`: its artwork shows a gantry and racks, its outside model silos and tanks, and the model rules. `shipyard`: a thin frame with much sky. `artificial_planet_yard`: the ring shows, the planet that it carries does not.
+
 ## Count
 
-56 interiors: 18 served, 38 to do. 8 of the served ones have a place to redo (O1.122). A building at its first works will be visited at its three unfinished stages (O1.123, to do).
+56 interiors: 18 served, 38 to do. 8 of the served ones have a place to redo (O1.122).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

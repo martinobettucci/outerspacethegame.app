@@ -22,7 +22,8 @@ import { HappensBlock, ReviewBlock, SpendReview } from '../unlock/SpendReview';
 import { spendCopy } from '../unlock/spendCopy';
 import { CrewEditor, WorkActions, WorkRow, type SiteCommand } from './ConstructionPace';
 import { OperationTimer } from './OperationTimer';
-import { StillWorks, takenNow, workPercent, WorksAccount } from './WorksAccount';
+import { takenNow } from '../scenes/three/works/progress';
+import { StillWorks, workPercent, WorksAccount } from './WorksAccount';
 import { useDialogFocus } from './useDialogFocus';
 import { useOwnerFocus } from './useOwnerFocus';
 

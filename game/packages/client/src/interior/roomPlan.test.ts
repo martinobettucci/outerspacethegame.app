@@ -7,6 +7,7 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { MAX_ROOM_CREW, roomCapacity, type FreightVehicle } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ShipView } from '../api';
@@ -41,34 +42,34 @@ function store(state: Partial<RoomState> = {}, stored = { s: 0, m: 0, l: 0 }, ov
 }
 
 describe('the way in', () => {
-  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and market, including during an upgrade', () => {
+  it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and market, during an upgrade and from the first works on', () => {
     expect(hasInterior(site('spaceport'))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing', upgradeTo: 3 }))).toBe(true);
-    expect(hasInterior(site('warehouse', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('warehouse', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('depot'))).toBe(true);
     expect(hasInterior(site('depot', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('depot', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('depot', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('waterworks', { status: 'retooling' }))).toBe(true);
-    expect(hasInterior(site('waterworks', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('waterworks', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('residential', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('residential', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('residential', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('mine', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('mine', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('mine', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('farm', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('farm', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('farm', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('smelter', { status: 'retooling' }))).toBe(true);
-    expect(hasInterior(site('smelter', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('smelter', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('refinery', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('refinery', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('refinery', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('fuelcell_plant', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('fuelcell_plant', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('fuelcell_plant', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('market', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('market', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('market', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('obs_station', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('obs_station', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('obs_station', { status: 'constructing' }))).toBe(true);
     expect(hasInterior(site('probe_pad'))).toBe(false);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
-    expect(hasInterior(site('crystal_extractor', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('crystal_extractor', { status: 'constructing' }))).toBe(true);
   });
 });
 

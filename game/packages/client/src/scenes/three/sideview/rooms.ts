@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -15,7 +16,8 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
-import type { RoomKey } from '../../../interior/roomPlan';
+import { buildSite, sitePlace } from './site';
+import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
 import type { Builder, Mood, Place } from './stage';
 import { buildClinic, clinicPlace } from './clinic';
 import { buildDepot, depotPlace } from './depot';
@@ -57,6 +59,16 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   obs_station: { place: obsPlace, build: buildObs, mood: { key: 2.4, keyColor: 0xf4eee2, rim: 1.4, fill: 0.92, haze: 0.007, dust: 0.006, exposure: 1.0, low: 0x46545e, high: 0x26323e } },
   research_center: { place: researchPlace, build: buildResearch, mood: { key: 2.2, keyColor: 0xffeed6, rim: 1.5, fill: 0.88, haze: 0.009, dust: 0.007, exposure: 1.0, low: 0x4c4a48, high: 0x26303e } },
 };
+
+/** A yard in the open, by the light of its world. */
+const siteMood: Mood = { key: 2.3, keyColor: 0xfff0d8, rim: 1.35, fill: 0.86, haze: 0.009, dust: 0.012, exposure: 1.0, low: 0x5a5348, high: 0x2a3644 };
+export interface Kind { place: Place; build: Builder; mood: Mood }
+/** The room that a plan asks for: a building site, or the finished room of its key. */
+export function roomOf(plan: RoomPlan): Kind {
+  if (plan.site) return { place: sitePlace(plan.key, plan.level, plan.site), build: buildSite, mood: siteMood };
+  const { place, build, mood } = rooms[plan.key as RoomKey];
+  return { place: place(plan.level), build, mood };
+}
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.
  * DESIGN_SYSTEM_APP §14.115 and ASSET_PIPELINE §10.15 give the same figures. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
@@ -256,6 +257,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const askCrew = useCrewRequest(scene, selectedBuildingId);
   const room = useInterior(selectedBuildingId);
   const inside = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
+  // The works watched from within are over. A building without a room gives the colony back, with one line.
+  const done = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && !hasInterior(b)) : undefined;
+  useEffect(() => {
+    if (!done) return;
+    room.quit();
+    setNotice({ built: { key: done.key, recipe: done.recipe ?? null } });
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.ls-building-panel button')?.focus({ preventScroll: true }));
+  }, [done, room]);
   // The wind of the world stays outside a room (AUDIO_PLAN §13.2).
   const outdoors = !inside && planet?.id === planetId && !planet.civil?.artificial ? planet.climate : null;
   useEffect(() => audio.setSpace(outdoors, outdoors ? planetId : undefined), [audio, outdoors, planetId]);

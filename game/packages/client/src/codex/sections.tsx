@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
@@ -683,6 +684,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.berths}</p>
       <Passage topic="interior" />
       {c.buildings.interior(MAX_ROOM_CREW, FEED_DAYS, HOME_RESIDENTS, HOME_CREW, CODEX_FACTS.mineGalleries, CODEX_FACTS.castingLines).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideSite(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideExtractor(CODEX_FACTS.extractorArms).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideWorkshop(CODEX_FACTS.workshopCouches, CODEX_FACTS.workshopBenchLevel, FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideClinic(FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

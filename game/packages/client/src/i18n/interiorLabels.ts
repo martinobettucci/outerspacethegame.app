@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
@@ -49,8 +50,8 @@ const en = {
   move: { name: 'Place of the camera', left: 'Slide left', right: 'Slide right', up: 'Look higher', down: 'Look lower', home: 'First view' },
   place: (share: number) => `${share}% along`,
   drag: 'Drag to slide along the room.',
-  canvas: (room: string) =>
-    `${room}. Left and right arrows slide along the room. Up and down arrows raise and lower a closer view. Plus and minus zoom. Home returns to the first view. Tab goes through the objects.`,
+  canvas: (room: string, objects = true) =>
+    `${room}. Left and right arrows slide along the ${objects ? 'room' : 'site'}. Up and down arrows raise and lower a closer view. Plus and minus zoom. Home returns to the first view.${objects ? ' Tab goes through the objects.' : ''}`,
   loading: 'Opening the room…',
   filling: 'The room is open. What it holds is coming in…',
   offline: 'The picture is not available. Every object of the room stays in this list.',
@@ -234,6 +235,16 @@ const en = {
   smelterHeld: 'The burning waits.',
   smelterMissing: (goods: string) => `The furnace is out of: ${goods}.`,
   smelterBurnMissing: (goods: string) => `The burner is out of: ${goods}.`,
+  site: (building: string) => `Building site · ${building}`,
+  siteLoading: 'Opening the site…',
+  siteFilling: 'The site is open. What it holds is coming in…',
+  siteOffline: 'The picture is not available. The orders of the works stay in the panel.',
+  siteSuspended: 'You have suspended the works.',
+  siteQueue: 'The goods go to an older order first.',
+  siteHeld: 'The colony sleeps. The works go on when it wakes.',
+  siteNobody: 'No construction crew has been sent.',
+  siteMissing: (goods: string) => `The works are out of: ${goods}.`,
+  siteDone: (building: string) => `${building}: the works are finished.`,
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -266,8 +277,8 @@ const fr: typeof en = {
   move: { name: 'Place de la caméra', left: 'Aller à gauche', right: 'Aller à droite', up: 'Regarder plus haut', down: 'Regarder plus bas', home: 'Première vue' },
   place: (share) => `à ${share} %`,
   drag: 'Glisser pour longer la pièce.',
-  canvas: (room) =>
-    `${room}. Les flèches gauche et droite longent la pièce. Les flèches haut et bas montent et descendent une vue rapprochée. Plus et moins règlent le zoom. Début rétablit la première vue. Tab parcourt les objets.`,
+  canvas: (room, objects = true) =>
+    `${room}. Les flèches gauche et droite longent ${objects ? 'la pièce' : 'le chantier'}. Les flèches haut et bas montent et descendent une vue rapprochée. Plus et moins règlent le zoom. Début rétablit la première vue.${objects ? ' Tab parcourt les objets.' : ''}`,
   loading: 'Ouverture de la pièce…',
   filling: 'La pièce est ouverte. Son contenu arrive…',
   offline: 'L’image n’est pas disponible. Tous les objets de la pièce restent dans cette liste.',
@@ -451,5 +462,15 @@ const fr: typeof en = {
   smelterHeld: 'L’incinération attend.',
   smelterMissing: (goods) => `Le haut fourneau manque de : ${goods}.`,
   smelterBurnMissing: (goods) => `Le brûleur manque de : ${goods}.`,
+  site: (building) => `Chantier · ${building}`,
+  siteLoading: 'Ouverture du chantier…',
+  siteFilling: 'Le chantier est ouvert. Son contenu arrive…',
+  siteOffline: 'L’image n’est pas disponible. Les ordres des travaux restent dans le panneau.',
+  siteSuspended: 'Vous avez suspendu les travaux.',
+  siteQueue: 'Les matières vont d’abord à une commande plus ancienne.',
+  siteHeld: 'La colonie dort. Les travaux reprendront à son réveil.',
+  siteNobody: 'Aucune équipe de chantier n’a été envoyée.',
+  siteMissing: (goods) => `Les travaux manquent de : ${goods}.`,
+  siteDone: (building) => `${building} : les travaux sont terminés.`,
 };
 export const interiorLabels = { en, fr };

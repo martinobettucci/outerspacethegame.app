@@ -6236,6 +6236,73 @@ DESIGN_SYSTEM_APP.
   entry.
 - Nothing is stored on the device.
 
+## 14.227 — A building site is visited (O1.123)
+
+<!-- @spec docs/BACKLOG.md#O1-123 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.138, 14.237, 14.238 | docs/ANIMATION.md §34 -->
+
+**What is a site.** `isSite(building)` in `interior/site.ts`: works under way and nothing that
+stands (`isStanding` false). A new level and a demolition are not sites. `hasInterior`
+is true for the sites of the 32 keys and for the standing rooms.
+
+**Facts.** `siteStep()` reads what the owner is already served (§14.154): the works of the
+building and `siteProgress()` of the outside model. No route, no migration. It is read again
+at each tick of the shared clock (`watchGameClock`) and gives the same text until something
+that shows has changed: the share inside a stage goes by 1/64, each good by quarters of its
+price (`LOADS`), from the same `takenNow()` as the accounts of the panel. `sitePlan()` adds the crew, the sky of the world and the one cause of a
+stop, in this order: a sleeping world, suspended, a missing good, an older work first, nobody
+sent. A work without a crew goes on more slowly: its parts still rise, nobody is there and the
+lamps are out.
+
+**One plan type.** A site gives the engine the same `RoomPlan` as a room, with `site`
+filled, any of the 32 keys and no object. `roomOf(plan)` in `rooms.ts` returns the site
+builder or the room of the key. The stage of the canvas asks it again at each change, so
+that a site becomes a finished room out of sight, like any other change (§14.223). The
+length and the height of the place change with it.
+
+| File of `sideview/` | What it holds |
+|---|---|
+| `siteLooks.ts` | One plan for each key: scale, cut, row of the yard, pits, scaffolds, covers, order of hiring, its own work |
+| `sitePlan.ts` | The row laid out in metres, the crane, the height and the depth of the place |
+| `siteBody.ts` | The building of the outside model, cut open, and its footings |
+| `siteGround.ts` | Soil, strata, holes, footings, buried pipes |
+| `siteYard.ts`, `siteCovers.ts`, `siteExtras.ts` | The stretches of the yard, goods, scaffolds, lamps, covered machines, the own work of each building |
+| `siteMachines.ts`, `siteCrew.ts` | What moves, and who works |
+| `site.ts` | Builds, reads and moves all of it |
+
+**The building.** `raised()` of the outside stages (§14.142) gives the building alone at its
+stage, on its slab, from its `surveyed()` pieces. One unit is 26 to 30 m, by building: a bay
+of the outside frame is then a storey. The telescope keeps the 15 m of §14.226. The building
+is cut in front of its middle. The panels that would close the view are left out, and so is
+what stood on a part in front of the cut.
+`bodyOf()` is a builder like the others: it rests between its parts, and no step of a site
+is longer than those of a finished room (41 ms at most on a busy machine, 100 in one go).
+
+**Continuous.** Each stage has eight courses, from the ground up. A course is one drawn
+part. `read()` shows the courses that the share has reached and lowers the new one into
+place. The stage, the crew, the level and the recipe build another picture; the share, the
+goods, the cause, the light and the weather do not.
+
+**The yard.** A row is a list of stretches, each with its width, its things for each stage
+and its people. Nobody leaves their stretch: the crew is `apart` (§14.199).
+
+**Light.** The place is under the sky (`underSky`). A stop puts out the lamps and lights the
+duty lamp through `standsBy()`. The sun and the moon stay.
+
+**Camera and land.** `Room.under` is the depth shown under the ground. It grows with the
+height of the place, so that the floor of the pits is in the first view under the highest
+crane. The other rooms keep 1.35 m. `sideOf(room)` gives the width of the land and of the
+sky on both sides, from the height of the place: a tall site seen on a wide or a flat window
+shows no edge.
+
+**Proofs.** `site.test.tsx` (facts, words, view), `sitePlan.test.ts` (33 plans),
+`siteRoom.test.ts` (growth, stop, light, sounds), `siteSky.test.ts` (ground, sky, budget),
+`roomCheck.site*.test.ts` (volumes), `stageChange.test.ts` (from stage to stage, then to the
+finished room), `works/stages.test.ts` (outside stages unchanged), `sitePrivacy.test.ts`
+(direct requests) and `siteRoom.play.ts` (visit).
+
+**Rejected.** A second drawing of the 32 buildings by hand: it would part from the outside
+model at its next change. The share in the signature: each step would build the place again.
+
 ## 14.226 — A room that is a place in the open: the telescope (O1.122)
 
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->

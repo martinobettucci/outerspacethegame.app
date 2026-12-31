@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -306,6 +308,15 @@ it('starts each visit of the research centers on its own seeded worlds at the or
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });
 
+it('starts each visit of the building sites on its own seeded worlds at the ordinary clock', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['siteRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.sql, ['proof/siteRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
 it('starts each visit of the workshops on its own seeded worlds at the ordinary clock', () => {
   const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
   const entry = book.played['workshopRoom.play.ts'];

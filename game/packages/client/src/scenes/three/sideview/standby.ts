@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -24,18 +25,18 @@ export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a
  * machine that turns, and never burn over one that stands. */
-export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (paceOf(plan) ?? 1) <= 0;
+export const standsBy = (plan: RoomPlan) => (plan.site ? plan.site.stop !== null || plan.crew === 0 : plan.active && plan.crew > 0 && (paceOf(plan) ?? 1) <= 0);
 
 /** The hour of the world, for a room that lives by it. A research center keeps its own lamps at night:
  * only a part of its light comes from outside. */
-export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? plan.telescope?.outside.daylight
+export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? (plan.telescope ?? plan.site)?.outside.daylight
   ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 */
 /** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
-export const underSky = (plan: RoomPlan) => !!plan.telescope;
+export const underSky = (plan: RoomPlan) => !!plan.telescope || !!plan.site;
 /** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */
-export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!plan.telescope?.outside.fall;
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site)?.outside.fall;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */
 const RATE = 1.3;
@@ -66,11 +67,12 @@ export interface Light {
 /** The light of a room, from rest (0) to work (1). A room out of service has its own, and keeps it.
  * `sky`: the place is in the open, and only its lamps go out. */
 export function lightOf(mood: Mood, on: boolean, level: number, sky = false): Light {
-  if (!on && sky) return { ...lightOf(mood, true, 1), hall: 0 };
+  const hall = part((level - TURN) / (1 - TURN)), wait = part((TURN - level) / TURN);
+  if (sky) return { ...lightOf(mood, true, 1), hall: on ? hall : 0, wait: on ? wait : 0 };
   if (!on) return { hall: 0, wait: 0, ...NIGHT, around: AROUND.closed };
   const mix = (a: number, b: number) => (level >= 1 ? b : a + (b - a) * level), tint = (a: number, b: number) => (level >= 1 ? b : new T.Color(a).lerp(new T.Color(b), level).getHex());
   return {
-    hall: part((level - TURN) / (1 - TURN)), wait: part((TURN - level) / TURN),
+    hall, wait,
     key: mix(NIGHT.key, mood.key), rim: mix(NIGHT.rim, mood.rim), side: mix(NIGHT.side, 1), fill: mix(NIGHT.fill, mood.fill), dust: mix(NIGHT.dust, mood.dust),
     around: mix(AROUND.rest, AROUND.work), low: tint(NIGHT.low, mood.low), high: tint(NIGHT.high, mood.high),
   };

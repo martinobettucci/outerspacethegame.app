@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/AUDIO_PLAN.md §13 */
@@ -20,6 +21,7 @@ import { siteVoices } from '../audio/locations';
 import { useAudio } from '../audio/useAudio';
 import { roomMicrophone, type RoomMicrophone, type Tone } from '../scenes/three/sideview/microphone';
 import type { SiteReading } from '../scenes/three/worksite/site';
+import { isSite } from './site';
 
 /** Every short sound that the inside of a mine makes. */
 export const MINE_HITS = ['step', 'tread', 'lift', 'case', 'tip'] as const satisfies readonly RoomHit[];
@@ -45,6 +47,8 @@ export const TELESCOPE_HITS = ['step', 'tread', 'lift', 'case'] as const satisfi
 export const OBS_HITS = ['step', 'contact'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a research center makes. */
 export const RESEARCH_HITS = ['step', 'lift', 'case'] as const satisfies readonly RoomHit[];
+/** Every short sound that a building site makes. */
+export const SITE_HITS = ['step', 'lift', 'case', 'hook', 'rest', 'release'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
@@ -79,7 +83,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
   useEffect(() => {
     // People walk at home whether or not somebody serves there.
     if (served && (staffed || building.key === 'residential') && !site.frozenAt) {
-      manager.prepareHits(building.key === 'waterworks'
+      manager.prepareHits(isSite(building) ? [...SITE_HITS] : building.key === 'waterworks'
         ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']
         : building.key === 'residential' ? ['step', 'tread', 'case']
         : building.key === 'mine' ? [...MINE_HITS]
@@ -98,7 +102,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);
     }
-  }, [manager, building.key, served, staffed, site.frozenAt]);
+  }, [manager, building.key, isSite(building), served, staffed, site.frozenAt]);
   useEffect(() => live.current?.refresh(), [load, works, staffed, served, building.status, building.condition?.revision]);
   return live;
 }

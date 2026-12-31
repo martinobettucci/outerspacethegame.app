@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
@@ -58,6 +59,21 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['Capsule/capsule', 'pack tube', 8, 'a capsule leaves and reaches its tube inside a closed joint'],
   ['*coincidence', 'timing column', 8, 'a lit lens closes round its lamp'],
   ['*signals', 'timing column', 40, 'a signal climbs inside the glass of its column'],
+  // A building site: what is built is let into the ground, and the hook holds its load.
+  ['crystals', 'soil', 12, 'their roots run in the ground'],
+  ...['building', 'own parts', 'digging', 'pit', 'pit bench', 'survey', 'welding', 'crane mast', 'pump', 'trailer', 'barge', 'rails', 'scaffold', 'flood lamps', 'safety line'].map((part) => ['soil', part, 7, 'it stands in the ground'] as const),
+  ['fresh concrete', 'pit', 5, 'the shutters stand against the boards of the pit'],
+  ['*rake head', 'fresh concrete', 6, 'the rake goes through fresh concrete'],
+  ['tracks', 'Digger/*', 4, 'the machine turns on its tracks'],
+  ['barge', 'water', 140, 'the piles and the barge stand in the water'],
+  ['barge', 'soil', 140, 'the piles go down into the bed'],
+  ['safety line', 'water', 80, 'the ladder goes down to the water'],
+  ['Crane hook/hook', 'Crane load/sling', 3, 'the hook holds the ring of the sling'],
+  ['Crane hook', 'hook', 3, 'one piece: it hangs still while the works are stopped'],
+  ['hook', 'sling', 3, 'the hook holds the ring of the sling'],
+  ['tracks', 'Digger', 4, 'the machine stands on its tracks'],
+  ['Crane ropes*', 'Crane trolley*', 40, 'the ropes wind on the trolley'],
+  ['Crane ropes*', 'Crane hook*', 7, 'the ropes hold the hook'],
   // Somebody lies or sits there: soft under them.
   ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
   ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],
@@ -82,7 +98,10 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['own/belly', 'own/hand *', 3.2, 'the hands lie on the lap'],
   ['own/chest', 'own/hand *', 1, 'a sleeve brushes the shirt'],
   ['own/pelvis', 'own/hand *', 1, 'the hands lie on the lap'],
-  ['own/belly', 'own/forearm *', 1.5, 'the sleeves lie on the lap'],
+  ['own/belly', 'own/forearm *', 2, 'the sleeves lie on the lap'],
+  ['own/belly', 'own/upper arm *', 2.2, 'a sleeve brushes the shirt'],
+  ['own/pack', 'own/upper arm *', 2, 'a sleeve brushes the pack'],
+  ['own/chest', 'own/forearm *', 3.5, 'the arm crosses the chest at the far side of a wheel'],
   ['person/shin *', 'stairs', 1.6, 'a trouser leg brushes the edge of a step'],
   ['person/hand *', '*/steering wheel', 3.2, 'the fingers close round the rim'],
   ['person/hand *', '*/rim', 3.2, 'the fingers close round the wheel of a valve'],
@@ -109,8 +128,8 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['*lift plate', 'Floor', 13, 'the plate of a lift goes down through its well'],
   ['Good*', 'Floor', 5, 'a good goes down through the well of its lift'],
   ['person/hand *', 'Torch', 4, 'the fingers close round the grip'],
-  ['person/hand *', 'Small case*', 3, 'the fingers hold the edges of the case'],
-  ['person/forearm *', 'Small case*', 2.2, 'the sleeves lie against the case'],
+  ['person/hand *', 'Small case*', 3.5, 'the fingers hold the edges of the case'],
+  ['person/forearm *', 'Small case*', 2.5, 'the sleeves lie against the case'],
 ];
 /** Drawn edges are not exact to the millimetre: under this, two parts lie against each other. */
 export const LINE = 0.006;

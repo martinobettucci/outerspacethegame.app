@@ -2027,7 +2027,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. A building at its first works has the key too, whatever its type: it opens the site (§14.238). A standing building without an interior has no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -5368,9 +5368,18 @@ finished one, with the same key, the same side view and the same way back.
 - **Semi-finished.** Walls and glass go on, the machines arrive under covers and
   are set in their final place, cables hang, the lamps are temporary.
 - **The real site.** The builders are the construction crew really assigned. The
-  materials on the ground follow what the works have really taken and still need.
+  materials on the ground follow what the works have really taken and still need:
+  each good has its place, four loads full or four empty frames.
   A site stopped by hand, by a missing material or without crew is still and says
-  its cause once. Nobody works there and its lamps are out.
+  its cause once, in its plate. Nobody works there and its lamps are out but one, the
+  duty lamp. A crew that stays posted waits beside it.
+- **One yard for each building.** The outline, the frame and the walls are those of
+  its outside model at the size of a person. The row in front has its own order and
+  its own work: pits, machines under covers, crane, rails, water.
+- **One fact in one place.** The plate gives the name and the stage. The percent, the
+  hours, the goods and the crew stay in the panel.
+- **The end.** The finished room follows in the same view. A building without a room
+  yet returns the visitor to the colony with one line.
 - **No option markers** (owner, 2026-12-31). A site shows no place for the options
   of the building and no marker. The panel beside it keeps the orders of the works.
 - **Every building.** All 32, those without a finished interior included. A new

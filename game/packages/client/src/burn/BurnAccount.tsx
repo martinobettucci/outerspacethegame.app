@@ -5,7 +5,8 @@ import { Ban, Flame, Hourglass, TriangleAlert, type LucideIcon } from 'lucide-re
 import { builtMs, type ResourceId } from '@atg/shared';
 import type { PlanetDetail, WorkReading } from '../api';
 import { ResourceIcon } from '../components/InventoryVisuals';
-import { takenNow, workPercent } from '../components/WorksAccount';
+import { workPercent } from '../components/WorksAccount';
+import { takenNow } from '../scenes/three/works/progress';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { accountLabels, workMass } from '../i18n/accountLabels';

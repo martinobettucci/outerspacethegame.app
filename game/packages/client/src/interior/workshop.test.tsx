@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { CHASSIS_COST, FEED_DAYS, GEAR, WORKSHOP_CHASSIS_PER_DAY, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -38,9 +39,9 @@ const jobs = (plan: RoomPlan) => plan.workshop!.couches.map((c) => c.job);
 const at = (plan: RoomPlan, id: string) => plan.objects.find((o) => o.id === id)!;
 
 describe('what the workshop reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('gains a couch at each level, and its benches with the first articles', () => {
     expect([1, 2, 3].map(couchCount)).toEqual([1, 2, 3]);

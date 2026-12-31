@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { NEW_TEAM_LOSS, serviceRate, TECH_NODES } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
@@ -15,10 +16,10 @@ import { objectName, roomLine, signText } from './signs';
 const file = (name: string) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 
 describe('what the research center reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     const site = { key: 'research_center', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('gives the share of its service, and calls a whole crew a whole crew on its first day', () => {
     expect(sampleResearch(2).research).toMatchObject({ state: 'running', share: 1, damaged: false });

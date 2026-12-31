@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -22,6 +23,7 @@ import { routeValue } from '../i18n/issuedNames';
 import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
+import { worksLabels } from '../i18n/worksLabels';
 import type { UnitKey } from '@atg/shared';
 import type { Counter } from './market';
 import type { RoomObject, RoomPlan } from './roomPlan';
@@ -103,6 +105,8 @@ export function signText(o: RoomObject, lang: Language): string | null {
 
 /** One line under the name of the room. */
 export function roomLine(plan: RoomPlan, lang: Language) {
+  // The hours and the share of the works stay in the panel.
+  if (plan.site) return worksLabels[lang].stage[plan.site.stage];
   const t = interiorLabels[lang];
   if (plan.key === 'spaceport') {
     const berths = plan.objects.filter((o) => o.kind === 'berth');

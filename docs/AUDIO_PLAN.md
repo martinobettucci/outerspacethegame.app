@@ -970,6 +970,14 @@ leaves nothing. `researchRoom.test.ts` ties each sound to its part and
 a page or a sheet turned, a cloth on glass, a glass turntable that stops on its notch, a
 file drawer on its rails, and the breath of a cold store.
 
+A building site plays recordings that the rooms have. `room/crane` is the load that travels
+under the jib, `room/hoist` its winch, each as loud as it is fast, `repair` the torch while
+it burns, `room/step` the crew. The contacts are the hook that takes, sets down and lets go
+of a load, and a case that is picked up or set down. A stop leaves nothing but the last
+steps to the duty lamp. `siteRoom.test.ts` ties each sound to its part and `siteRoom.play.ts`
+films the visit. Recordings of its own that a site would gain: a digger, soil that falls on a
+heap, a mixer drum, a rake in fresh concrete, and wind in a scaffold.
+
 
 ## 14. A working place is heard (O1.90)
 
