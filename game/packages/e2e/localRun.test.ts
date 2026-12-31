@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
+/** @verifies docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -399,4 +401,14 @@ it('starts the water warning on its own new world for every screen and language'
   assert.ok(!entry.keeps);
   assert.deepEqual(entry.views, ['wide', 'small', 'phone'].flatMap(view => ['en', 'fr'].map(lang =>
     ({ name: view + '-' + lang, grep: 'Supply alarm ' + view + ' ' + lang }))));
+});
+
+it('restores a colony from a new rescue career for each screen and language', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['rescue.play.ts'];
+  assert.deepEqual(entry?.prepare, { career: ['rescue'] });
+  assert.equal(entry.timeScale, 1);
+  assert.equal(entry.sql, undefined);
+  assert.deepEqual(entry.views, ['wide', 'small', 'phone', 'landscape'].flatMap(view =>
+    ['en', 'fr'].map(lang => ({ name: view + '-' + lang, grep: 'Civilian rescue ' + view + ' ' + lang }))));
 });

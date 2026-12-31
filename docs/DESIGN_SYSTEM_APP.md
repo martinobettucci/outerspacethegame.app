@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -1778,6 +1779,7 @@ None since 2026-12-26.
 | Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx |
 | Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx |
 | Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx |
+| Civilian rescue at the table of exchange (screen review open) | Planet > Population > Residents | diplomacy/RescueTable.tsx, components/PlanetStats.tsx |
 | Table of exchange, with its records and the receipt in a conversation (not yet opened on screen) | Comms > channel > Deep space meeting, both fleets docked | diplomacy/ExchangeTable.tsx, TableHolds.tsx, TableGoods.tsx |
 | Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx |
 | Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx |
@@ -5272,3 +5274,31 @@ Press the key by mouse, touch or keyboard to inspect that good on that
 world. The stock window alone offers « Where to get it » (§14.217).
 The press issues no order. Keep the focus visible, the target at least
 44 px and the whole reading legible when it wraps on a phone.
+
+### 14.236 · The civilian ship (O3.18)
+
+At the count of residents in Population, name the loss and give one
+call key. During a battle or closure give the reason. During the day
+after a purchase give the next real date here, also if they die again.
+Keep the call off the map, port, alerts and ordinary living worlds.
+
+On a call the Civil hull descends over the colony. Keep the existing
+scene, lighting and camera. With reduced motion show the landed hull.
+The table remains usable without the scene. The two sides of §14.186
+are the captain's goods and the civilian's party with its stores. Use
+the same keys for mass and removal. Only goods on this world are within
+reach. Each change brings a fresh answer. Distinguish the exact payment
+from any excess left behind. Show children, adults, seniors and both
+peoples, stores by good, days on board and the actual outlook after
+payment. Keep the count in the heading as the stores scroll. Use both
+clocks for game durations. The visit ends in real time.
+
+Place danger before agreement. Name what runs out and when, and the
+ingredient to restore where known. Show the lack of homes and the
+ordinary first-mine warning where they apply. One empty checkbox of
+§14.208 covers this reading. Changing it clears consent. Keep leave,
+agreement and any refusal reachable with touch or keyboard, including
+a short screen. A changed price can be read again. A visit ended
+elsewhere retires its terms and leads back to the latest count.
+Escape leaves. Return to Population on dismissal and on purchase.
+One question mark opens the article of §10.213.

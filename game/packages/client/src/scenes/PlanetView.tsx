@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
@@ -268,6 +269,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [workBusy, setWorkBusy] = useState(false);
   const changingWork = useRef(false);
   const [statsOpen, setStatsOpen] = useState<StatsTab | false>(false);
+  const [landing, setLanding] = useState(false);
   /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199. The place a stock led to: the screen that opens there reads it once. */
   const [led, setLed] = useState<UsePlace | null>(null);
   const [project, setProject] = useState<Programme | null>(null);
@@ -710,7 +712,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
   return (
     <StockUsesContext.Provider value={uses}>
-    <div ref={scene} className="planet-scene" data-climate={planet.climate}>
+    <div ref={scene} className="planet-scene" data-climate={planet.climate} data-rescue={landing || undefined}>
       {!inside && planet.isStarter &&
         freeTiles > 0 &&
         !selectedCard &&
@@ -723,7 +725,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       <div className="planet-stage" data-inside={inside && (room.folded ? 'folded' : 'open')}>
         <ColonyBoard
           drives={drives}
-          covered={!!inside}
+          covered={!!inside && !landing}
+          landing={landing}
           defend={unitId=>setView({kind:"combat",tab:"garrison",bodyId:planet.id,unitId})}
           craft={craft}
           affairs={openAffairs}
@@ -1595,7 +1598,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} lang={lang} first={statsOpen} onWorkshop={onWorkshop} onClose={() => { setStatsOpen(false); setLed(null); }} onOrdered={refresh}
+      {statsOpen && <PlanetStats key={planet.id} planet={planet} lang={lang}
+        viewer={me?.player.id} scale={me?.timeScale ?? 1} onLanding={setLanding} first={statsOpen} onWorkshop={onWorkshop} onClose={() => { setStatsOpen(false); setLed(null); }} onOrdered={refresh}
         onBuilding={(id) => { setSelectedCard(null); setSelectedBuildingId(id); locate({ id }); }} />}
       {techOpen && (
         <TechTree

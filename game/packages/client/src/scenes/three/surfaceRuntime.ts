@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
@@ -85,6 +86,7 @@ import { surveySite, utilitySignals, pollen } from './surfaceSignals';
 import { downpour, weather } from './weather';
 import { SurfaceLibrary } from './surfaces';
 import { groundCraft, type PortPlot } from './groundCraft';
+import { civilianLanding } from './rescueLanding';
 import type { ColonyCraft } from '../colonyCraft';
 import { DOME, settlementLook, type SurfaceWorld } from '../settlement';
 import { frameColony, parcelMast, pierMast } from './surfaceFrame';
@@ -231,7 +233,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   const dome = settlementDome(scene, plot, climate, seed, (g) => library.finish(g));
   /** Nothing may grow on the dome, a gun pad or an apron, or hide them at rest. */
   const dockPower = (port: string) => drives.get(port)?.activity ?? 0;
-  const cleared = () => [...garrison.posts(), ...parked.aprons(), plot];
+  let landing: ReturnType<typeof civilianLanding> | undefined;
+  const cleared = () => [...garrison.posts(), ...parked.aprons(), plot, ...(landing ? [landing.pad] : [])];
   const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
   /** An artificial world has no harbour to carry its street lamps. */
   const streets = platform ? cityWindows(seed, grid.sites) : null;
@@ -335,7 +338,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     // The title and the map share an offset parent. On a narrow window
     // the title has its own row and covers no part of the picture.
     header = plaque ? Math.max(0, plaque.offsetTop + plaque.offsetHeight - mount.offsetTop) : 0;
-    frameColony(rig, grid, plot, piers, width, height, header, berths.slice(0, shore.cells));
+    if (landing) landing.frame(width, height);
+    else frameColony(rig, grid, plot, piers, width, height, header, berths.slice(0, shore.cells));
     layout();
   }
   /** Covers the change of a site for a moment. A calm picture changes at once. */
@@ -604,6 +608,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     response.tick(t,demand,alarm,movement.matches);
     docks?.tick(t, look.roadLights, movement.matches, water?.surface);
     dome.tick(t, movement.matches);
+    landing?.tick(now, movement.matches);
     (terrain ?? standby)?.weather(look, over.seconds, t, movement.matches);
     const utc = gameNow();
     turnStages(utc, lapse);
@@ -726,6 +731,20 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       const { position: base, scale } = mesh;
       return rig.project(base.x + x * scale.x, base.z + z * scale.z, base.y + y * scale.y);
     },
+    rescue(show: boolean) {
+      if (!!landing === show) return;
+      if (show) {
+        landing = civilianLanding(scene, grid, plot, rig, [...garrison.posts(), ...parked.aprons()], piers, shore.rects);
+        library.finish(landing.root);
+        surface.dataset.rescue = 'landing';
+      } else {
+        landing?.dispose();
+        landing = undefined;
+        delete surface.dataset.rescue;
+      }
+      (terrain ?? standby)?.clear(cleared());
+      resize();
+    },
     inspect(id: string) {
       for (const { mesh, building, accessFace } of structures.values()) {
         if (building.id !== id) continue;
@@ -799,6 +818,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       standby?.sway?.dispose();
       response.dispose();
       garrison.dispose();
+      landing?.dispose();
       parked.dispose();
       dome.dispose();
       machinery.dispose();

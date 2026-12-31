@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
-import { combineParties, emptyParty, emptyResidents, partySize, type GroundBattle, type GroundParty } from '@atg/shared';
+import { combineParties, emptyParty, emptyResidents, hasLivingResidents, partySize, type GroundBattle, type GroundParty } from '@atg/shared';
 import type pg from 'pg';
 import { surfaceStrike } from '../sim/debrisHit.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
@@ -104,8 +105,12 @@ export async function endFront(c: Client, front: Front, at: number, resolved?: G
   const finish = async (result: GroundBattle) => {
     const won = result.outcome === 'taken';
     await releaseCorridor(c,front,at,won);
-    await writeReserve(c,snap,settleFront(result),
+    const colony = settleFront(result);
+    await writeReserve(c,snap,colony,
       { deaths:partySize(result.defenceDead) + partySize(result.attackDead) });
+    const fallen = result.defenceDead.people;
+    if (fallen.human + fallen.vess > 0 && !hasLivingResidents(colony.residents))
+      await c.query('UPDATE bodies SET rescue_loss=true WHERE id=$1 AND population>=1', [front.body_id]);
     await storeBattle(c,front,result,at);
     await workplaces(c,front,result,at);
     if (won) await conquer(c,front,front.name,at);

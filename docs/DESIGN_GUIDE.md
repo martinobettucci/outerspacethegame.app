@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
@@ -346,8 +347,8 @@ n = 0.12 / 0.18 / 0.24     per active/day at L1 / L2 / L3
                            [TUNE]
 ```
 No residential ⇒ **zero natality**: the planet ages out unless population
-is imported (Civil transports; deliberately no mechanized population
-market — lore and chat do the rest).
+is imported by Civil transport. After the last death a civilian ship
+can bring living residents under EXCHANGE §14. Housing is still needed.
 
 #### d) Growth modulator — good management feeds the cradle
 `M_growth = M_eff × M_life`, applied to natality only (aging never
@@ -1858,6 +1859,13 @@ computations (plunder, bonds) but are never enumerated to other players.
 ---
 
 ## 12. Colonization & planet trading
+
+**Rescue on an owned world.** When Forged alone survive the last death
+of a Human or Vess, the owner can buy a group at the table (EXCHANGE §14,
+BALANCE_LOG Round 93). Add their ages and peoples to the local census and
+their stores to the world, after payment. They arrive as free residents.
+Keep the existing title, census day, illness, shifts, work and colony
+dates. All ordinary needs and growth rules of §3.2-v2 apply.
 
 **Colonize (mid-game, canon):**
 1. Prereqs: unlock

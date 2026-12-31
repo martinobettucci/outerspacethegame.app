@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
@@ -153,6 +154,7 @@ import type { CodexSectionId } from './route';
 export type { CodexSectionId } from './route';
 export { defaultSectionFor } from './route';
 import { powerNumber } from '../i18n/powerLabels';
+import { rescueGuide } from '../i18n/rescue';
 import { weatherGround } from '../i18n/weatherGround';
 import { skyMinute } from '../i18n/skyLabels';
 import { formatPeople } from '../i18n/displayUnits';
@@ -353,6 +355,8 @@ function PopulationBody() {
       <p>{c.population.extinction}</p>
       <p>{c.population.dome}</p>
       <p>{c.population.ruins(INTEL_TIER_STRATEGIC)}</p>
+      <Passage topic="rescue" />
+      {rescueGuide(lang).map(line => <p key={line}>{line}</p>)}
       <Passage topic="sky" />
       <p>{c.population.sky}</p>
       <p>{c.population.daylight(pct(f.sky.minPercent / 100), pct(f.sky.maxPercent / 100), skyMinute(f.sky.noonMinute))}</p>

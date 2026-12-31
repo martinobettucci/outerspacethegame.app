@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/DESIGN_GUIDE.md §6.0 -->
@@ -1481,3 +1482,24 @@ work: recall it first.
 `fuel` and `tonnes`. The unique index `works_burn` keeps one open burning for a
 smelter. `migrations/return/171_burn_stock.sql` restores the former kinds; it
 refuses while a burning is open: stop it in the game first.
+
+### 174 — A civilian rescue (O3.18)
+
+`174_people_rescue.sql` adds `bodies.rescue_loss` (false by default)
+and `rescue_visit` (nullable private JSON with visit id, wall deadline
+and at most one quoted offer). A local last death marks a surviving
+colony. A trigger cancels the visit on a transfer and clears both fields
+when the world becomes free or living residents arrive by any route.
+A transferred colony keeps its loss. No cargo is reserved.
+
+For an old save take only a world with Forged alone, local evidence
+that living residents settled, recorded deaths, no exodus and no open
+front. Ambiguous histories wait for a new loss. Cumulative deaths alone
+include travellers and do not suffice.
+
+`players.rescue_at` is the wall instant of the last agreement, null
+until the first one. `rescue_body_id` identifies where to show the
+receipt. The day belongs to the captain even after a transfer.
+`migrations/return/174_people_rescue.sql` removes the trigger, function
+and four fields. Save the dates and loss marks before going back. The
+return leaves paid goods, residents, supplies and their clocks in place.

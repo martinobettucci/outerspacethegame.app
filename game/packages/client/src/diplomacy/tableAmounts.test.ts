@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
+/** @verifies docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 /** @verifies docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 */
 import { describe, expect, it } from 'vitest';
@@ -19,6 +21,19 @@ describe('the amounts typed at the table', () => {
       expect(readMass(writeMass(most, unit, lang), unit, most)).toBe(most);
     expect(writeMass(most, 'T', 'fr')).toBe('1,399');
     expect(readMass('1.4', 'T', most)).toBeNull();
+  });
+  it('preserves every charged gram and never silently offers more for a rescue', () => {
+    const most = 3.780414;
+    expect(writeMass(most, 'T', 'fr', true)).toBe('3,780414');
+    expect(readMass('3.78', 'T', most, true)).toBe(3.78);
+    expect(readMass('3.780413', 'T', most, true)).toBe(3.780413);
+    expect(readMass('3780,414', 'kg', most, true)).toBe(most);
+    expect(readMass('3.7804141', 'T', most, true)).toBeNull();
+    expect(readMass('0.0001', 'kg', most, true)).toBeNull();
+    expect(readMass('0', 'T', 0.000001, true)).toBeNull();
+    for (const n of [1e-6, 0.000113, 1.006546, most, 999999.999999, 1000000])
+      for (const unit of ['T', 'kg'] as const) for (const lang of ['en', 'fr'] as const)
+        expect(readMass(writeMass(n, unit, lang, true), unit, n, true)).toBe(n);
   });
   it('counts whole pieces and whole people only', () => {
     expect(readCount('3', 3)).toBe(3);

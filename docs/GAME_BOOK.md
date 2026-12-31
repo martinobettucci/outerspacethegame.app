@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
@@ -470,6 +471,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **A world of Forged alone** keeps its owner. Only their own needs raise
   supply warnings. Without cooling water or fuel cells they go on standby.
   Without silicon parts they wear out faster.
+- When the last Human or Vess dies and Forged keep the world, its owner
+  can call a civilian ship from Population. It sells a party with five days
+  of supplies for goods of that world. One purchase per captain in 24 real
+  hours. The usual needs apply on landing (EXCHANGE §14).
 - **Medicine is optional, never a survival clock.** Its burn follows the
   demographic pyramid (children and seniors consume more medicine than an
   active). A supplied population receives the illness mitigation; the bonus
@@ -596,7 +601,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   the seller asked for. Fuel stays a physical good: it is only extracted or
   produced, it is carried, and it can be bought from a pair, an offer of
   hospitality or a port pump. Paying a toll in fuel is therefore a real choice.
-  EXCHANGE §§11–12 cover all twenty payments, including the toll at a stop.
+  EXCHANGE §§11–12 and 14 cover all twenty-one payments, including a rescue.
   Each ship and each automatic order has a fuel price limit and a tank
   reserve (O3.9, EXCHANGE §11.4). The ship uses the asked good first. Only
   the captain paying immediately can accept an exception for that payment.
