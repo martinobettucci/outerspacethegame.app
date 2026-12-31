@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
@@ -121,6 +122,7 @@
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
 - **Entrez dans l’atelier.** Un Forgé au repos sur sa couchette reçoit ses plaques une à une, une autre couchette en révise un, une troisième range ses pièces dans deux bacs, et les établis montrent l’article commandé avec sa vraie forme. Chaque place s’éteint quand son travail s’arrête (O1.59).
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 -->
+- **Entrez dans le centre de recherche.** Sous la grande pyramide de verre, quatre échantillons tournent sur la table de lecture et une lentille descend les lire. Le mur sert d’archives, chaque niveau ajoute ses instruments, et la table ouvre vos technologies (O1.59).
 - **Entrez dans le télescope.** La grande parabole tourne au-dessus de vous sous le volet ouvert, et la table de tracé étale votre carte autour de ce monde, avec les mêmes noms et les mêmes couleurs. Quand l’équipe manque, le cercle éclairé rétrécit sous vos yeux (O1.59).
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 -->

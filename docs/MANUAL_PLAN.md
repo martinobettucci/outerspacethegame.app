@@ -1877,3 +1877,17 @@ farm. Give the reach of the reading from `SUPPLY_FORECAST_DAYS` in
 and where to find its sources. A current loss clock keeps its deadline.
 In the review of a launch, read the home warning after loading. Both
 languages use the shared figures and the terms already taught on the page.
+
+## 10.207 — Inside the research center (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229
+
+The chapter of the buildings says, in one passage, what the inside of a research center
+shows: the pyramid with its bands, the reading table and its reference samples, the
+people at work, how a short crew looks, and which object opens which control. It says
+that a higher level adds instruments and leaves them to be seen.
+
+The passage says that the samples are for reference and announce no discovery, because a
+study is unlocked at once. It takes the discount of a level and its cap from
+`@atg/shared`, names no technology and does not hint that something waits to be found.
+The card of the building says what the center does: cheaper studies on its own world.

@@ -2198,10 +2198,10 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 |---|---|
 | `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
 | `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
-| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts`, `labPlan.ts`, `telescopePlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
+| `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts`, `labPlan.ts`, `telescopePlan.ts`, `researchPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
-| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts`, `labCrew.ts`, `telescopeCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts`, `telescope.ts` with `telescopeShell.ts`, `telescopeMount.ts`, `telescopeTable.ts`, `telescopeDesks.ts` and `telescopeWorks.ts` | Models of each room and the marks of its objects |
+| `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts`, `labCrew.ts`, `telescopeCrew.ts`, `researchCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts`, `telescope.ts` with `telescopeShell.ts`, `telescopeMount.ts`, `telescopeTable.ts`, `telescopeDesks.ts` and `telescopeWorks.ts`, `research.ts` with `researchShell.ts`, `researchPyramid.ts`, `researchTable.ts`, `researchPosts.ts` and `researchWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -6116,3 +6116,62 @@ good in the catalogue. This also terminates a cycle of emptying and
 refilling. Each cause is a resource id and an offset in game days.
 The server turns offsets into dates with the career clock once, for
 the owner only. A launch review keeps game days for its time display.
+
+## 14.218 — Inside the research center (O1.59)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**What the source gives.** A center takes `RESEARCH_CENTER_DISCOUNT` off the price of
+the studies of its own world for each level, times the rate of its service, and all
+discounts together stop at `MAX_RESEARCH_DISCOUNT` (`researchCostFactor`). A study is
+paid and unlocked in one move: nothing is timed, so the room shows no study under way.
+Three accessories are made in this building.
+
+**Facts.** `researchFacts()` in `interior/research.ts` is pure and gives
+`plan.research`:
+
+- `state`: one of `works`, `repair`, `closed`, `unstaffed`, `short`, `running`, read
+  in that order. `short` is a service rate under `WHOLE_CREW`, as in the clinic.
+- `damaged`: the structure is hurt and still stands. `share`: the service rate.
+- `bench`: the accessory ordered in this building, whether it advances, and the tenths
+  of its work that are done.
+- `daylight` and `weather`: the reading that the colony view already holds
+  (`latestSky`), by the functions of the observation station. `world` gives the same
+  lightning as the colony.
+
+The room reads nothing about technologies: neither a count, nor a name, nor a price.
+No new route.
+
+**Live and rebuilt.** Level, state, damage, crew and the article on the bench build the
+room again, and so does the fall of night, for the lamps outside. The rate, the progress,
+the hour and the weather go through `read()`, and `contentSignature` leaves them out.
+
+**The clock.** Carousel, lens, drawer, bands and arc follow `study` of
+`stationCycles.ts` on a cycle of 16 s, the functions of the colony model. They advance
+with the rate of the service, as in the colony: a short crew has the same movements,
+slower. Nobody on duty: they stand where they were left.
+
+**Standing by.** A service has no pace, so `paceOf()` gives nothing and the hall never
+goes dark while somebody serves (`standby.ts`). `daylightOf()` gives a part of the hour
+of the world to its light: it comes through the windows only.
+
+**The technology key.** `{ open: 'tech' }` is an action of the plan. `PlanetView` opens
+the same technology window as the key of the world bar.
+
+**Files.** `interior/research.ts` the facts. In `scenes/three/sideview/`:
+`researchPlan.ts` the places, `researchCrew.ts` the work, `researchShell.ts` the wall of
+piers and windows, the roof and what is seen outside, `researchPyramid.ts` the floating
+pyramid, its bands, its arc and the comparison heads, `researchTable.ts` the reading
+table, `researchPosts.ts` the desks, seats, bench and instruments of each level,
+`researchWorks.ts` the props of each state, `research.ts` the room, its marks and its
+clock.
+
+**Checks.** `interior/research.test.tsx` the facts, the words and the way to each
+control. `researchPlan.test.ts` the places, the ways and the sweeps.
+`roomCheck.research.test.ts` the volumes at each level and in each state.
+`researchRoom.test.ts` the marks, the picture against the facts, the clocks and the
+sounds. `researchSky.test.ts` the sky, the ground and the windows.
+`codex/researchInside.test.ts` the passage of the manual. `rooms.test.ts` the budget,
+`spared.test.ts` what stays frozen. `interiorPrivacy.test.ts` that the facts stay with
+the owner. `proof/researchRoom.play.ts` the visit on its own seeded worlds
+(`researchRoom.sql`). See DESIGN_SYSTEM_APP §14.229 and MANUAL_PLAN §10.207.

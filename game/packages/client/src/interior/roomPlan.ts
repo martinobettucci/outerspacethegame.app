@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -51,6 +52,7 @@ import { isWell, mineFacts, type MineFacts } from './mine';
 import { fuelcellFacts, type FuelcellFacts } from './fuelcell';
 import { obsFacts, type ObsFacts } from './obs';
 import { refineryFacts, type RefineryFacts } from './refinery';
+import { researchFacts, type ResearchFacts } from './research';
 import { smelterFacts, type SmelterFacts } from './smelter';
 import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
 import { workshopFacts, type CouchJob, type WorkshopFacts } from './workshop';
@@ -66,6 +68,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'lab',
   'telescope',
   'obs_station',
+  'research_center',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -96,6 +99,8 @@ export type Action =
   | { open: 'chart' }
   /** The defence console, on the garrisons of this world. */
   | { open: 'defense' }
+  /** The technologies of this world. */
+  | { open: 'tech' }
   | { open: 'desk'; desk: Desk; item?: string; vehicle?: string };
 
 export type Content =
@@ -124,7 +129,9 @@ export type Content =
   /** The plotting table of a telescope. */
   | { kind: 'table' }
   /** The guidance table of a station: garrisons, ships that the captain already reads, and the hostile one that the sight follows. */
-  | { kind: 'guidance'; garrisons: number; ships: number; target: string | null };
+  | { kind: 'guidance'; garrisons: number; ships: number; target: string | null }
+  /** The reading table of a research center. */
+  | { kind: 'study' };
 export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
@@ -159,6 +166,7 @@ export type RoomNote =
   | { say: 'labMissing'; goods: ResourceId[] }
   | { say: 'telescopeWorks' | 'telescopeRepair' | 'telescopeDamaged' | 'telescopeShort' }
   | { say: 'obsWorks' | 'obsRepair' | 'obsDamaged' | 'obsShort' }
+  | { say: 'researchWorks' | 'researchRepair' | 'researchDamaged' | 'researchShort' }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -204,6 +212,7 @@ export interface RoomPlan {
   lab?: LabFacts;
   telescope?: TelescopeFacts;
   obs?: ObsFacts;
+  research?: ResearchFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -270,6 +279,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   lab: ['shift', 'reactor', 'control', 'level'],
   telescope: ['shift', 'level'],
   obs_station: ['shift', 'level'],
+  research_center: ['shift', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -625,7 +635,20 @@ function lookout(state: RoomState): Reading {
 }
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs'>>;
+const researchNotes = { works: 'researchWorks', repair: 'researchRepair', closed: 'closed', unstaffed: 'unstaffed', short: 'researchShort' } as const;
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
+function studyHall(state: RoomState): Reading {
+  const { open, crew, folk } = onDuty(state), research = researchFacts(state, open, crew), { bench } = research, notes: RoomNote[] = [];
+  if (research.state !== 'running') notes.push({ say: researchNotes[research.state] });
+  if (research.damaged) notes.push({ say: 'researchDamaged' });
+  const objects = deskObjects('research_center', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  // The technologies are those of the world: their key stays in the world bar whatever becomes of the center.
+  objects.push({ id: 'table', kind: 'study', action: { open: 'tech' } });
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  return { research, objects, notes, crew, active: open && crew > 0, folk };
+}
+
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -637,6 +660,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   lab: labHall,
   telescope: observatory,
   obs_station: lookout,
+  research_center: studyHall,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

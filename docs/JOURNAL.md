@@ -14844,3 +14844,43 @@ client 15,091. All 114 campaign configuration checks pass. The four
 packages pass type checking and the workspace builds.
 The database checks at both speeds, the six visits from login, review
 of the pictures and the full campaign remain open.
+
+## 2026-12-31 — Inside the research center (O1.59)
+
+**Read in the source.** `researchCostFactor` takes `RESEARCH_CENTER_DISCOUNT` off the
+local price for each level, times the rate of the service. All discounts together stop
+at `MAX_RESEARCH_DISCOUNT`. An unlock is paid and granted in one transaction, and the
+programmes of the world are a ledger of funds, so no study has a duration. The survey
+suite, the course optimizer and the deep scan pulse are made in this building. Two lines
+of the Codex said that a center goes beyond the lab: the lab makes medicine, and the
+center makes studies cheaper.
+
+**Decisions.**
+
+- The table carries the four reference samples of the inspected model and nothing else.
+  A study shown at work would be invented.
+- The room asks for no technology at all. The table opens the window that already holds
+  them, by the action of the world bar.
+- The crescent becomes the back wall: piers and windows get lower from the middle. The
+  pyramid is the one of the colony at eighteen metres for one unit of the model, and its
+  bands use the same function of the same cycle.
+- The machines follow the rate of the service, as in the colony. A short crew is seen
+  slower, with fewer people and dark desks.
+- The hall is inside and closed: the weather is seen through the windows and never
+  enters.
+- The accessory bench is there because three articles are made here. Without an order it
+  is empty.
+- A cracked pane of the pyramid shows damage. A burst pipe would be the sign of a plant.
+- Nobody stands in the sweep of the lens or of the drawers. The heads and the arc of the
+  third level turn over every head.
+- The lamps of a site are the only ones that burn while nobody serves.
+
+**Seen while checking.** The first watch found the stem of a lamp in the book table, a
+hall lamp in a rib of the roof, and the ice light and two braces of the arc in the way of
+a band. A sight line passed between the glass and the lintel of a window: the glass now
+goes one centimetre into the wall. Twelve deliberate faults were tried in copies. Eleven
+were caught, among them a reader placed before a drawer and rain inside the hall. The
+twelfth removed a dark slab under the floor and changed nothing that a player can see, so
+the slab is gone. The lamps outside were set when the room opened, so nightfall during a
+visit left them dark: the room is now built again at dusk, at the same light as the homes.
+The played visit and the database test were not run here.

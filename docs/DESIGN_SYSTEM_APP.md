@@ -1739,7 +1739,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope and observation station, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station and research center, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2026,7 +2026,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -5272,3 +5272,64 @@ Press the key by mouse, touch or keyboard to inspect that good on that
 world. The stock window alone offers « Where to get it » (§14.217).
 The press issues no order. Keep the focus visible, the target at least
 44 px and the whole reading legible when it wraps on a phone.
+
+### 14.229 · Inside the research center (O1.59)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207
+
+A tall quiet hall to read and compare. The inverted pyramid that floats over the colony
+floats over the reading table, and the crescent of the building is its back wall. No
+line, no pipes, no wall of screens: neither the lab nor a control room.
+
+1. **The reading table**, round, in the middle, at the height of a hand. Its glass
+   carousel carries four reference samples: amber hexagon, frost cube, mint cone, ochre
+   ball. It turns a quarter, stops, and the lens on its brass bridge comes to read.
+2. **The pyramid**, point down, tier on tier of pearl, carbon and brass over the ice
+   beam of the table. Its two blue bands rise and fall with those of the colony.
+3. **The wall is the archive.** Tall piers of pearl with drawers and an amber slit,
+   highest behind the table and lower towards the ends, and a tall window between each
+   pair: the outline of the crescent.
+4. **The drawing table**, where two people talk over a sheet. **The reading seats**.
+   **The lens bench**, where somebody cleans a lens.
+5. **The accessory bench.** The article ordered there has its true size, under a tool
+   that moves only while the order advances. Ten lamps count its work.
+
+**Levels.** One: all of the above. Two: a second tier of drawers over the piers with
+its two walkways, the towers of moving drawers, and the two cold stores with their teal
+light. Three: three comparison heads on a ring over the table, the bronze arc round the
+pyramid with its ice light, five dark monoliths and the comparison desk. Nothing grows,
+and what a level had stays.
+
+**Nothing is announced.** A study is unlocked in one move. The room shows reference
+samples, never a study under way, a technology, a count or a discovery.
+
+**Sky.** Day, night, rain, snow and dust behind the windows are those of the world, also
+when nobody serves. Lightning is a soft light, at most twice a second.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Served | Table lit, carousel and lens at work, bands moving, people reading |
+| Too few people on duty | The same, slower, with dark desks and fewer people |
+| Nobody, closed, abandoned | Lamps out, all still, nobody, the sky alone |
+| Works | Scaffold under the pyramid, new panes on trestles behind a barrier, work lamps |
+| Damage | A cracked pane on trestles behind a barrier and its gap in the pyramid, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+**Words.** The heading gives the share of the service. One short sentence names a stop,
+and nothing repeats it.
+
+**Selecting.** The reading table opens the technology window, by the key of the world
+bar. The bench opens the order, the duty board the number of the crew, the plate the
+level. The block that holds the control unfolds (§14.196). Pyramid, drawers, seats and
+instruments have no control, so they stay silent. The keyboard, the list and the screen
+reader have the same objects and names. Under reduced motion the picture stands and
+still follows the readings.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No sky and no slit of light show under the floor or at the
+edge of a window.
+
+Check a center of each level, a short crew, an article on the bench, damage and works on
+1440, 1152 and a phone held sideways, in both languages, against the table above.

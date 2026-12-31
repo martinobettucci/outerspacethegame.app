@@ -698,6 +698,16 @@ room. The film with its sound is in `obs-room/`. Look at the pictures against th
 of DESIGN_SYSTEM_APP §14.225. Rain, storm and repair are not in this visit:
 `obsSky.test.ts` and `obs.test.ts` prove them.
 
+For the inside of the research center (O1.59), use `proof/researchRoom.sql` and
+`proof/researchRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has
+one center, so four worlds have one each: level one at home, a damaged level two on
+Sarn, level three on Ilmar, and one on Tovik that is short of crew. Each title opens the
+technologies from the reading table, orders an accessory at home, sends that crew away
+and calls it back, then starts the works of the next level on Tovik. It pays no study.
+The film with its sound is in `research-room/`. Look at the pictures against the table
+of DESIGN_SYSTEM_APP §14.229. Repair, rain and snow behind the windows are not in this
+visit: `researchRoom.test.ts` proves them.
+
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

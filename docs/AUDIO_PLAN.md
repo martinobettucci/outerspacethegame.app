@@ -810,7 +810,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station`, `ambience/research_center` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -958,6 +958,17 @@ console. `obs.test.ts` ties each sound to its part and
 `obsRoom.play.ts` films the visit. Recordings of its own that the station would gain: a
 heavy turntable on its ring, the soft hiss of a radio receiver, the relays of the timing
 columns, and a low alert tone.
+
+The research center is the quietest hall. `machine/wheel` is the carousel and, at level
+three, the heads, `machine/slide` the lens and very low the bands, `machine/tray` the
+drawers of the archive, each as loud as it is fast. `room/keys` is the index of the
+table and the comparison desk, `room/talk` the two people over the drawing,
+`room/finish` the tool of the bench while an accessory is made, `room/step` the crew,
+`room/lift` and `room/case` the case of samples. A cloth on a lens makes no sound. A stop
+leaves nothing. `researchRoom.test.ts` ties each sound to its part and
+`researchRoom.play.ts` films the visit. Recordings of its own that the center would gain:
+a page or a sheet turned, a cloth on glass, a glass turntable that stops on its notch, a
+file drawer on its rails, and the breath of a cold store.
 
 
 ## 14. A working place is heard (O1.90)

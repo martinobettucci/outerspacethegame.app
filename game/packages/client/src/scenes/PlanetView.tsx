@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
@@ -1077,7 +1078,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} people={() => setStatsOpen('population')}
             sales={() => setView({ kind: 'market', tab: 'auctions', sale: 'live', bodyId: planet.id })}
             chart={() => setView({ kind: 'galaxy', bodyId: planet.id })} viewer={me?.player.id}
-            defend={() => setView({ kind: 'combat', bodyId: planet.id, tab: 'garrison' })} />
+            defend={() => setView({ kind: 'combat', bodyId: planet.id, tab: 'garrison' })}
+            study={() => setTechOpen(true)} />
         )}
 
         {/* Panneau stats (droite) */}

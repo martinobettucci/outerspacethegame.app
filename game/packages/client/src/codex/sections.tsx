@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
@@ -187,7 +188,7 @@ import { ColonyGrant } from '../components/ColonyGrant';
 import { ENGINE_TYPES, HABITAT, INTEL_TIER_STRATEGIC, populationLimit } from '@atg/shared';
 import { engineShift } from '../components/EngineComparison';
 import { tankLabel } from '../i18n/displayUnits';
-import { BUILDING_POSTS, MAX_RESEARCH_DISCOUNT, POST_MAX, POST_SHARE, SPECIALITY_MAX_ROLL, competesForSpeciality, type BuildingKey } from '@atg/shared';
+import { BUILDING_POSTS, MAX_RESEARCH_DISCOUNT, POST_MAX, POST_SHARE, RESEARCH_CENTER_DISCOUNT, SPECIALITY_MAX_ROLL, competesForSpeciality, type BuildingKey } from '@atg/shared';
 import { postEffect, postPercent, postRoles, postWords } from '../i18n/buildingPosts';
 import { buildingGuideFr } from './buildingGuideFr';
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
@@ -689,6 +690,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       {c.buildings.insideLab(FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideTelescope.split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideObs(COMBAT.stationRadiiPc).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideResearch(postPercent(lang, RESEARCH_CENTER_DISCOUNT), postPercent(lang, MAX_RESEARCH_DISCOUNT)).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>
