@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -128,4 +130,19 @@ it('gives the same number and the power state on the live picture', async () => 
   ]);
   await screen.press(screen.all('.planet-post')[1]!);
   expect(defend.mock.calls).toEqual([['b']]);
+});
+
+it.each(['en', 'fr'] as const)('inspects a sealed separator by name without a workforce figure · %s', async lang => {
+  const sealed = world({
+    size: 'm', quality: 'D', population: 0, stock: {},
+    buildings: [{ id: 'one', key: 'mine', level: 3, recipe: 'generic_mine', tileIndex: 0,
+      status: 'active', workforce: 0, runPct: 100, effBatchesPerDay: 0 }] as PlanetDetail['buildings'],
+    hibernation: { mode: 'sealed', dueMs: 0, sealedMs: 0, calendar: { groups: [] } } as never,
+  });
+  screen = await mountScreen(<PictureClock><WinterSurface world={sealed} lang={lang} craft={null} /></PictureClock>, undefined, lang);
+  await screen.wait(20);
+  await screen.press(screen.all('.surface-fallback button').find(node => /Mine générique autonome|Autonomous Generic Mine/.test(node.textContent))!);
+  const reading = screen.all('.winter-lab section[aria-live]')[0]!.textContent;
+  expect(reading).toContain(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
+  expect(reading).not.toMatch(/Assigned staff|Personnel affecté/);
 });

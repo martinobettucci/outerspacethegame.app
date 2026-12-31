@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
@@ -80,8 +81,8 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry, plan?: BerthP
     return { use: 'service', load: flight.load, flight };
   }
   // A paid job keeps its clock but cannot power an empty production line.
-  if (b.limiting === 'no_team' && !isTradeService(b.key)) return { use: 'industry', load: 0 };
-  const driven = driveDemand(b, staffing, planet.population > 0,
+  if (b.limiting === 'no_team' && b.recipe !== GENERIC_MINE.recipe && !isTradeService(b.key)) return { use: 'industry', load: 0 };
+  const driven = driveDemand(b, staffing, planet.population > 0 || b.recipe === GENERIC_MINE.recipe,
     planet.population / Math.max(1, planet.popCap), planet.shift,
     b.key === 'workshop' ? workshopJob(b.id, planet) : undefined);
   if (b.key === 'residential') return { use: 'residential', load: driven ?? 0 };

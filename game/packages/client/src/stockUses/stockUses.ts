@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
@@ -176,7 +177,7 @@ export function stockUses(good: ResourceId, reading: UsesReading, lang: Language
       });
     }
     if (site.key === 'mine' && site.level === GENERIC_MINE.level && !mineReason(planet, site, lang)) {
-      priced(GENERIC_MINE.cost, { id: 'generic', group: 'level', name: titleTerm(lang, 'generic_mine'),
+      priced(GENERIC_MINE.cost, { id: 'generic', group: 'level', name: titleTerm(lang, GENERIC_MINE.recipe),
         picture: model('generic-mine-3'), place: panel(site, 'generic') });
     }
   }

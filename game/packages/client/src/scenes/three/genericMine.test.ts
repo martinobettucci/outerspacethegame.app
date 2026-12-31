@@ -1,9 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -34,11 +34,11 @@ import { equipped, mechanismFor, progressOf, siteSignature } from './worksite/si
 
 const { recipe, level, totalPerDay } = GENERIC_MINE;
 const site = specimen('mine', 'hot', recipe, level, 1);
-const mine = { ...site.building, workforce: 175, workforceOptimal: 250, workforceU: 0.7 };
+const mine = site.building;
 const construction = {
   ...site, load: 0, works: 1,
   building: {
-    ...mine, status: 'constructing' as const, recipe: 'extract:oxygen',
+    ...mine, status: 'constructing' as const, recipe: 'extract:oxygen', workforce: 175, workforceOptimal: 250, workforceU: 0.7,
     completesAt: new Date(10000).toISOString(),
     works: {
       id: 'order', kind: 'generic' as const, state: 'running' as const, totalMs: 10000, doneMs: 0,
@@ -109,6 +109,7 @@ describe('The generic mine in the settlement and at the machine', () => {
   });
   it('drives the bearing by actual tonnes and holds it in reduced motion', () => {
     const world = { population: 1, popCap: 1, planetEfficiency: 1, buildings: [mine], machining: [] };
+    expect(mine).toMatchObject({ workforce: 0, workforceOptimal: 0, workforceU: null, effBatchesPerDay: totalPerDay });
     const load = (n: number) => siteActivity({ ...mine, effBatchesPerDay: n }, world).load;
     expect([0, totalPerDay / 4, totalPerDay].map(load)).toEqual([0, 0.5, 1]);
     const model = buildStructure('mine', level, 'temperate', 'active', recipe);
@@ -163,6 +164,7 @@ describe('The generic mine in the settlement and at the machine', () => {
     const hear = (load: number, built = true, staffed = true) => siteVoices(
       built ? mine : construction.building, staffed, load, !built, at, at, 0, 3600,
     ).sources.filter(s => s.power > 0);
+    expect(mine.workforce).toBe(0);
     const voices = hear(1);
     expect(voices.map(s => s.clip)).toEqual(['mine', 'separator']);
     expect(voices[0]?.id).not.toBe(voices[1]?.id);

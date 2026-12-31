@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -87,7 +88,7 @@ export function IndustryReading({ planet, lang, onBuilding }: {
       <li key={b.id} data-site={b.id} data-building={b.key}>
         <button type="button" className="industry-row" onClick={() => onBuilding?.(b.id)}>
           <span className="industry-name">
-            <img src={`/generated/models/building-${b.key}-${b.level}.webp`} alt="" width={36} height={36} loading="lazy" decoding="async" />
+            <img src={b.recipe === GENERIC_MINE.recipe ? '/generated/models/generic-mine-3.webp' : `/generated/models/building-${b.key}-${b.level}.webp`} alt="" width={36} height={36} loading="lazy" decoding="async" />
             <span>{name} <small><span className="industry-mark">{levelMark(lang, b.level)}{b.upgradeTo ? ` → ${levelMark(lang, b.upgradeTo)}` : ''}</span>
               {twin && b.tileIndex !== null ? ` · ${ledgerLabels[lang].plot(b.tileIndex + 1)}` : ''}</small>
             {b.status !== 'active' && <> <em>{term(lang, b.status)}</em></>}</span>
@@ -102,7 +103,7 @@ export function IndustryReading({ planet, lang, onBuilding }: {
                 : gift ? <span className="industry-good">{gift} {size && <b>{size}</b>}</span> : goods(made)}
             </span>
             <span className="industry-crew"><small>{columns.crew} </small>
-              {runsAlone(b.key) ? <span>{powerLabels[lang].alone}</span>
+              {runsAlone(b.key, b.recipe) ? <span>{powerLabels[lang].alone}</span>
                 : <><Users size={14} aria-hidden /> <b>{formatPeople(lang, now)}{best !== null && ` / ${formatPeople(lang, best)}`}</b>
                   {sleeping > 0 && <Standby count={sleeping} whole={team.hands === 0} lang={lang} />}</>}
             </span>

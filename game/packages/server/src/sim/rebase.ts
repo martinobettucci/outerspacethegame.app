@@ -1,8 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -239,13 +239,15 @@ function idlePosts(
   trades: Trades, adults: number, teamDays: (staffedAt: Date | null) => number | undefined,
   holders: ProductionSnapshot['holders'],
 ): IndustryState[] {
-  return rows.flatMap((b) => {
+  return rows.flatMap<IndustryState>((b) => {
     const perDay = BUILDINGS[b.key as BuildingKey]?.batchesPerDayByLevel;
     if (b.status !== 'constructing' || !perDay || !b.recipe) return [];
     const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;
     // Its first works still go on: nobody has settled yet.
     const recipe = b.config?.genericMine ? GENERIC_MINE.recipe : b.recipe;
-    const days = !b.config?.upgradeTo && !b.config?.genericMine ? 0 : teamDays(b.staffed_at);
+    if (recipe === GENERIC_MINE.recipe) return [{ buildingId: b.id, key: b.key, level, recipe,
+      baseBatchesPerDay: GENERIC_MINE.totalPerDay, workforce: 0, runPct: b.run_pct }];
+    const days = b.config?.upgradeTo ? teamDays(b.staffed_at) : 0;
     return [{ buildingId: b.id, key: b.key, level, recipe, lines: b.lines,
       baseBatchesPerDay: perDay[level - 1]! * tradeFactor(recipe, trades.active, adults),
       ...(holders[b.id] && { postBonus: buildingBonus(b.key as BuildingKey, holders[b.id], holders[b.id]!.supplied) }),
@@ -477,9 +479,11 @@ export async function loadProductionSnapshot(
     ? sites.find((w): w is SiteWork => w.kind === 'generic' && w.paidAtMs !== undefined) : undefined;
   if (deliveredMine?.paidAtMs !== undefined) {
     // Update the in-memory rows only. Even a GET just ahead of the event
-    // sees the new post, and its former recipe no longer holds a deposit.
+    // sees the free hands and the former concession open again.
     const building = buildingRows.find(b => b.id === deliveredMine.buildingId)!;
     building.recipe = GENERIC_MINE.recipe;
+    building.workforce = 0;
+    building.staffed_at = null;
     building.status = 'active';
     sites = sites.filter(w => w.id !== deliveredMine.id);
     if (deliveredMine.paidAtMs < domesticMs) {
@@ -499,6 +503,8 @@ export async function loadProductionSnapshot(
     if (b.key === 'depot' && ['active','occupied','unpowered'].includes(b.status)) {
       depotBonus += depotStorageT(b.level);
     }
+    // An automatic separator has no crew whose absence would stop a ruin.
+    if (b.recipe === GENERIC_MINE.recipe && (b.abandoned_at || (b.combat_hp ?? 1) <= 0 || b.repair_due_at)) continue;
     const def = BUILDINGS[b.key as BuildingKey];
     if (
       b.status === 'active' &&
@@ -545,6 +551,7 @@ export async function loadProductionSnapshot(
     const person = { role: b.role, statRolls: b.stat_rolls };
     const supplied = buildingPostSupply(b.people, stocks, breathesFromStock(climate));
     const working = supplied && !stopped && !body.awaiting_founders && b.status === 'active'
+      && b.recipe !== GENERIC_MINE.recipe
       && !b.abandoned_at && (b.combat_hp ?? 1) > 0;
     holders[b.id] = {
       ...person, id: b.holder_id, people: b.people, rarity: b.rarity, gender: b.gender, face: b.face,
@@ -805,9 +812,8 @@ export async function recomputePlanetRates(
     // Several empty farms produce one warning. Occupied or sealed sites
     // have no active recipe.
     const empty = new Set(snap.rates.industries.filter(r => r.limiting === 'no_team').map(r => r.buildingId));
-    // The owner can have both a stopped single seam and a stopped separator.
-    const kinds = [...new Set(snap.buildings.filter(b => empty.has(b.id))
-      .map(b => b.recipe === GENERIC_MINE.recipe ? GENERIC_MINE.recipe : b.key))].sort();
+    const kinds = [...new Set(snap.buildings.filter(b => empty.has(b.id) && b.recipe !== GENERIC_MINE.recipe)
+      .map(b => b.key))].sort();
     await client.query(
       `UPDATE bodies SET service_rates = $2::jsonb, uncrewed_industries = $3::text[]
          WHERE id = $1 AND (service_rates <> $2::jsonb OR uncrewed_industries <> $3::text[])`,

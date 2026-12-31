@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DESIGN_SYSTEM_APP.md §14.240 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
@@ -312,6 +313,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
                 ? word('Integrity', 'Intégrité') + ' ' + routeValue(b.condition.hp, lang) + ' / ' + routeValue(b.condition.maxHp, lang)
                 : site.power
                   ? powerNumber(site.power.reading.now, lang) + ' ' + powerLabels[lang].unit
+                  : b.recipe === 'generic_mine' ? powerLabels[lang].alone
                   : word('Personnel', 'Personnel') + ' ' + formatPeople(fr ? 'fr' : 'en', b.workforce)}
             </span>}
           </div>

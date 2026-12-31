@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @verifies docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
@@ -27,7 +27,7 @@ import { readWorksite } from './worksite/site';
 
 function order(key: 'farm' | 'mine', recipe: string, patch: Partial<IndustryState> = {}, stock: ResourceBundle = {}) {
   const post: IndustryState = {
-    key, recipe, level: 3, runPct: 100, buildingId: 'site', workforce: key === 'farm' ? 45 : 30,
+    key, recipe, level: 3, runPct: 100, buildingId: 'site', workforce: key === 'farm' ? 45 : recipe === GENERIC_MINE.recipe ? 0 : 30,
     baseBatchesPerDay: BUILDINGS[key].batchesPerDayByLevel![2]!,
     lines: key === 'farm' ? FOODS.map(food => ({ recipe: food, on: true })) : null, ...patch,
   };
@@ -37,8 +37,8 @@ function order(key: 'farm' | 'mine', recipe: string, patch: Partial<IndustryStat
   }).industries[0]!;
   return {
     ...specimen(key, 'temperate', recipe, 3, 1).building, id: post.buildingId,
-    workforce: post.workforce, workforceOptimal: jobsOptimal(key, 3, 350), runPct: post.runPct,
-    effBatchesPerDay: rate.effBatchesPerDay, workforceU: rate.workforceU, limiting: rate.limiting,
+    workforce: post.workforce, workforceOptimal: jobsOptimal(key, 3, 350, recipe), runPct: post.runPct,
+    effBatchesPerDay: rate.effBatchesPerDay, workforceU: recipe === GENERIC_MINE.recipe ? null : rate.workforceU, limiting: rate.limiting,
     lines: rate.lines?.map((row, i) => ({ on: true, readyAt: null, startedAt: null, ...post.lines![i], ...row })),
   } satisfies PlanetBuilding;
 }
@@ -137,16 +137,17 @@ it.each([1, 3600])('uses the food actually delivered to each bearing on both pad
   } finally { close(); }
 });
 
-it.each([1, 3600])('parks and restarts the arm, drum, lamps and sound with the actual team at ×%i', async scale => {
-  const mine = (workforce: number) => order('mine', GENERIC_MINE.recipe, { workforce });
-  const working = mine(175), idle = mine(0), part = mine(125);
+it.each([1, 3600])('parks and restarts the unstaffed arm, drum, lamps and sound with the run setting at ×%i', async scale => {
+  const mine = (runPct: number) => order('mine', GENERIC_MINE.recipe, { runPct });
+  const working = mine(100), idle = mine(0), part = mine(25);
+  expect(working).toMatchObject({ workforce: 0, workforceOptimal: 0, workforceU: null, effBatchesPerDay: GENERIC_MINE.totalPerDay });
   const { rear, front, motor, show, close } = await pair(working, scale);
   const pose = () => [rear.getObjectByName('pivot')!.rotation.y, separatorTurn(front)];
   try {
     show(working, 0);
     expect(show(working, 1)).toHaveLength(2);
     expect(motor.activity).toBe(1);
-    expect(idle.limiting).toBe('no_team');
+    expect(idle.limiting).toBe('paused');
     show(idle, 0);
     expect(show(idle, 1)).toEqual([]);
     const braked = pose();

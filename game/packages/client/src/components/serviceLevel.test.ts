@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** The service level checked against the simulation itself, then its first cause. */
@@ -63,7 +65,12 @@ describe('the service level of a building', () => {
   });
 
   it('counts a generic mine and a mine without a seam against their own ceilings', () => {
-    expect(change('mine', {}).share).toBeCloseTo(9.6 / GENERIC_MINE.totalPerDay, 9);
+    const mine = world.buildings.find(b => b.id === 'mine')!;
+    expect(bestCrew(mine, world.population)).toBeNull();
+    expect(change('mine', {})).toEqual({ share: 1, hold: null });
+    expect(change('mine', { runPct: 50, effBatchesPerDay: GENERIC_MINE.totalPerDay / 2 })).toEqual({ share: 0.5, hold: 'rate' });
+    expect(change('mine', { runPct: 0, effBatchesPerDay: 0, limiting: 'paused' })).toEqual({ share: 0, hold: 'paused' });
+    expect(change('mine', { effBatchesPerDay: 0, limiting: 'storage_full' })).toEqual({ share: 0, hold: 'full' });
     expect(change('mine', { recipe: 'extract:ore', effBatchesPerDay: TRACE_MINING_T_PER_DAY / 4 }).share).toBeCloseTo(0.25, 9);
   });
 
@@ -96,7 +103,7 @@ describe('the crews of the buildings', () => {
     expect(world.buildings.filter(isSite).map((b) => b.id)).toEqual(['depot']);
   });
   it('counts the hands really at work', () => {
-    expect(handsAtWork(world)).toBeCloseTo(143 / 147, 9);
+    expect(handsAtWork(world)).toBeCloseTo(98 / 102, 9);
     expect(handsAtWork({ ...world, buildings: [] })).toBe(1);
   });
   it('lists each missing good once, those of the lines of a farm too', () => {

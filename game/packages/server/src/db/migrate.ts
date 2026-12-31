@@ -1,5 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/SCHEMA.md §170 | docs/DAT.md §14.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/SCHEMA.md §162 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/SCHEMA.md §156 | docs/DAT.md §14.173 | docs/DESIGN_GUIDE.md §3.4.1 */
@@ -54,8 +54,8 @@ export async function settleIndustrialShifts(
     `SELECT b.id FROM bodies b
        WHERE b.body_type='planet' AND b.owner_id IS NOT NULL AND NOT b.awaiting_founders
          AND NOT EXISTS (SELECT FROM sleeping_worlds s WHERE s.body_id=b.id)
-         AND EXISTS (SELECT FROM buildings p WHERE p.body_id=b.id AND p.status='active'
-           AND p.recipe IS NOT NULL AND ($1::text IS NULL OR p.recipe=$1))
+         AND EXISTS (SELECT FROM buildings p WHERE p.body_id=b.id AND p.recipe IS NOT NULL
+           AND (($1::text IS NULL AND p.status='active') OR p.recipe=$1))
        ORDER BY b.id`, [recipe],
   );
   if (!rows.length) return;
@@ -147,8 +147,9 @@ export async function runMigrations(
           if (file === '146_port_services.sql') await settleLegacyPorts(client, Date.now());
           if (file === '156_industrial_shifts.sql') await settleIndustrialShifts(client, Date.now());
           if (file === '162_artificial_land.sql') await gradeStoredSchemas(client);
-          // @spec docs/BACKLOG.md#O5-41 | docs/SCHEMA.md §163 | docs/DAT.md §14.185
-          if (file === '163_generic_mine_shifts.sql') {
+          // The roster is independent of the stored rates. A single rebase
+          // settles their last interval before writing the new slopes and edges.
+          if (file === '163_generic_mine_shifts.sql' || file === '175_autonomous_mine.sql') {
             await withSavedClock(pool, client, config.TIME_SCALE,
               at => settleIndustrialShifts(client, at, GENERIC_MINE.recipe));
           }

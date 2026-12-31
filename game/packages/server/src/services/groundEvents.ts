@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import {
   COMBAT, partySize, type GroundBattle, type GroundEdge, type GroundSite,
@@ -50,7 +51,7 @@ async function firstLanding(c: Client, front: Front, flight: Landing, civil: Fig
   const snap = await recomputePlanetRates(c,front.body_id,at);
   if (!snap) throw new Error('Missing ground at touchdown');
   const { rows:sites } = await c.query<GroundSite>(
-    `SELECT id,key,level,'active' AS status,combat_hp AS hp,abandoned_at IS NOT NULL AS abandoned FROM buildings
+    `SELECT id,key,level,recipe,'active' AS status,combat_hp AS hp,abandoned_at IS NOT NULL AS abandoned FROM buildings
        WHERE body_id=$1 AND status IN ('active','occupied') ORDER BY id`, [front.body_id]);
   const { rows:guns } = await c.query(
     `SELECT id FROM ground_units WHERE body_id=$1 AND powered AND hp>0

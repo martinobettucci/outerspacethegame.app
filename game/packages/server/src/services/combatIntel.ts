@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
@@ -399,9 +400,10 @@ export async function garrisonWorld(
     }, nowMs, config.TIME_SCALE, { min: 0 });
   }
   const { rows: damaged } = await c.query(
-    'SELECT key,level,combat_hp FROM buildings WHERE body_id=$1 AND combat_hp IS NOT NULL ORDER BY tile_index,id', [bodyId],
+    `SELECT key,level,combat_hp,recipe='generic_mine' OR config @> '{"genericMine":true}' AS separator
+       FROM buildings WHERE body_id=$1 AND combat_hp IS NOT NULL ORDER BY tile_index,id`, [bodyId],
   );
-  result.structures = damaged.map((b) => ({ name: b.key, level: b.level, hp: b.combat_hp }));
+  result.structures = damaged.map((b) => ({ name: b.key, level: b.level, hp: b.combat_hp, ...(b.separator && { genericMine: true }) }));
   return result;
 }
 

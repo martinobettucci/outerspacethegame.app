@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O5-47 | docs/DESIGN_SYSTEM_APP.md §14.216 | docs/MANUAL_PLAN.md §10.194 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -10,6 +11,7 @@
  * settles a world with it and the panel of a team forecasts with it, so there
  * is one rule.
  */
+import { isGenericMine } from './genericMine.js';
 import { farmLines, lineRuns } from './farmLines.js';
 import { teamMix, type TeamMix } from './mixedTeams.js';
 import { computeRates, type FlowDetail, type IndustryState, type RatesInput, type RatesResult } from './production.js';
@@ -126,15 +128,16 @@ export function draftShift(
 ): ShiftInput {
   const line = input.posts.find((p) => p.buildingId === draft.buildingId) ?? idle;
   if (!line) return input;
-  const next: IndustryState = { ...line, workforce: draft.workforce, runPct: draft.runPct,
-    ...(draft.workforce !== line.workforce && { staffedDays: 0 }) };
+  const workforce = isGenericMine(line.key, line.recipe) ? 0 : draft.workforce;
+  const next: IndustryState = { ...line, workforce, runPct: draft.runPct,
+    ...(workforce !== line.workforce && { staffedDays: 0 }) };
   const posted = input.posts.some((p) => p.buildingId === next.buildingId);
   return {
     ...input,
     posts: posted
       ? input.posts.map((p) => (p.buildingId === next.buildingId ? next : p))
       : [...input.posts, next],
-    assigned: input.assigned - line.workforce + draft.workforce,
+    assigned: input.assigned - line.workforce + workforce,
   };
 }
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** What the inside of a mine shows, read from what its owner already sees. */
 import { BASIC_RESOURCES, GENERIC_MINE, type ResourceId } from '@atg/shared';
@@ -39,18 +40,20 @@ export function mineFacts({ building: b, planet: w, load }: RoomState, open: boo
   const goods = mined(b.recipe), look = lookOf(goods), limit = b.limiting ?? 'ok';
   const works = b.works || b.status === 'constructing' || b.status === 'demolishing';
   const state: MineState = b.status === 'retooling' ? 'refit' : works ? 'works' : b.condition?.repairDueAt != null ? 'repair'
-    : !open ? 'closed' : !crew ? 'unstaffed' : b.runPct === 0 || limit === 'paused' || limit === 'stopped' ? 'paused'
-    : limit === 'deposit_dry' ? 'dry' : limit === 'storage_full' ? 'full' : 'running';
+    : !open ? 'closed' : !crew && look !== 'generic' ? 'unstaffed'
+    : b.runPct === 0 || limit === 'paused' || limit === 'stopped' ? 'paused'
+    : limit === 'deposit_dry' && look !== 'generic' ? 'dry' : limit === 'storage_full' ? 'full'
+    : look === 'generic' && !((b.effBatchesPerDay ?? 0) > 0) ? 'closed' : 'running';
   const seams = goods.map((resource): Seam => {
     // A generic mine draws on no deposit: its seams stay equal, as its output is.
     const known = look === 'generic' ? undefined : w.deposits?.find((d) => d.resource === resource);
     if (known) return { resource, kind: 'deposit', left: known.initialT > 0 ? part(known.remainingT / known.initialT) : 0 };
-    return limit === 'deposit_dry' ? { resource, kind: 'none', left: 0 } : { resource, kind: 'trace', left: 1 };
+    return state === 'dry' ? { resource, kind: 'none', left: 0 } : { resource, kind: 'trace', left: 1 };
   });
   const free = Math.max(0, (w.storageCapT ?? 0) - (w.storageUsedT ?? 0));
   const { hp, maxHp } = b.condition ?? {};
   return {
-    look, state, seams, pace: open && crew ? part(load ?? 0) : 0,
+    look, state, seams, pace: state === 'running' ? part(load ?? 0) : 0,
     damaged: state !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp,
     goods: goods.map((resource) => {
       const made = Math.max(0, w.stock?.[resource]?.amount ?? 0);

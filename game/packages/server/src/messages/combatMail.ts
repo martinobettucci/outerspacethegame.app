@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -7,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { ALL_UNIT_KEYS, BUILDINGS, decimal, isFood, type ResourceId, equipmentLevel, factLabel as label, ALL_RESOURCE_IDS, term, type CombatHit } from '@atg/shared';
+import { ALL_UNIT_KEYS, BUILDINGS, GENERIC_MINE, decimal, isFood, type ResourceId, equipmentLevel, factLabel as label, ALL_RESOURCE_IDS, term, type CombatHit } from '@atg/shared';
 import { frenchLineMail } from './lineMail.js';
 import { readGroundMessage } from './groundMail.js';
 import { guards } from './catalogue.js';
@@ -24,7 +25,7 @@ const plural = (n: string, one: string, many: string) => `${decimal(n)} ${n === 
 const units = new Map<string, string>(ALL_UNIT_KEYS.map((key) => [term('en', key), key]));
 const system = (words: string) => label(units.get(words) ?? words.replaceAll(' ', '_'));
 /** Buildings and resources by their English name. */
-const names = new Map([...Object.keys(BUILDINGS), ...ALL_RESOURCE_IDS].map((key) => [term('en', key), term('fr', key)]));
+const names = new Map([...Object.keys(BUILDINGS), GENERIC_MINE.recipe, ...ALL_RESOURCE_IDS].map((key) => [term('en', key), term('fr', key)]));
 const catalogue = (name: string) => names.get(name) ?? name;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const model = (words: string, level: string) => system(words) + equipmentLevel(' L' + level);
@@ -89,7 +90,7 @@ const details: readonly Reading[] = [
     `${removedPads(n!)}. Rien n’avait été payé pour ${n === '1' ? 'elle' : 'elles'} : rien n’est rendu.`],
   // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143
   [/^(.+) waits for (.+)\.$/u, (site, goods) =>
-    `${capital(catalogue(site!.charAt(0).toLowerCase() + site!.slice(1)))} attend : ${goods!.split(', ').map(catalogue).join(', ')}.`],
+    `${capital(names.get(site!) ?? catalogue(site!.charAt(0).toLowerCase() + site!.slice(1)))} attend : ${goods!.split(', ').map(catalogue).join(', ')}.`],
   exact('The occupation continues.', 'L’occupation continue.'),
   [/^(.+) opened fire at (\d+\.\d+) pc\.$/u, (team, pc) => `Tir ouvert par ${team} à ${decimal(pc)} pc.`],
   [/^(.+) attacked your fleet\.$/u, (captain) => `${captain} a attaqué votre flotte.`],
@@ -193,6 +194,8 @@ function readDetail(detail: string): string | undefined {
 function systemName(name: string): string | undefined {
   if (name === 'Defense screen') return 'Écran de défense';
   if (name === 'Surface structure') return 'Structure au sol';
+  if (name === term('en', GENERIC_MINE.recipe) + ' L' + GENERIC_MINE.level)
+    return term('fr', GENERIC_MINE.recipe) + equipmentLevel(' L' + GENERIC_MINE.level);
   const known = /^([a-z -]+) L(\d)$/u.exec(name);
   return known ? capital(model(known[1]!, known[2]!)) : undefined;
 }

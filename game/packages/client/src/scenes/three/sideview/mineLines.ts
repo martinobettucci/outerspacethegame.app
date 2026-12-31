@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import type { ResourceId } from '@atg/shared';
@@ -209,9 +210,10 @@ export function risers(k: Kit, S: number, spots: readonly Spot[], well: boolean)
 }
 
 /** Duty board, level plate, sample bench and the stands of the small cases. */
-export function posts(k: Kit, plates: Plates, S: number, level: number, on: number, canUpgrade: boolean) {
+export function posts(k: Kit, plates: Plates, S: number, level: number, on: number, canUpgrade: boolean, staffed: boolean) {
   k.at([0, S, 0], 0, () => {
-    for (const [post, roster] of [[ROSTER, true], [PLATE, false]] as const) k.part(roster ? 'duty board' : 'level board', () => k.at([post.x, 0, post.z], 0, (a) => {
+    const boards = [[ROSTER, true], [PLATE, false]] as const;
+    for (const [post, roster] of boards) if (staffed || !roster) k.part(roster ? 'duty board' : 'level board', () => k.at([post.x, 0, post.z], 0, (a) => {
       a.box('steel', hue.dark, [0, 0.06, 0], [0.86, 0.12, 0.6]); a.girder('paint', iron, [0, 0.12, 0], [0, 1.3, 0], 0.2, 0.2);
       a.box('paint', 0x5f5a4a, [0, 1.56, 0], [1.08, 1.14, 0.22]); a.box('shade', 0x15181a, [0, 1.56, 0.12], [0.93, 0.98, 0.04]); lamp(a, hue.warm, 3 * on, [0, 2.08, 0.15], [0.89, 0.032, 0.047]);
       if (roster) screen(a, 0x5cf1c2, 1.3 * on, [0, 1.54, 0.19], 0.76, 0.74);

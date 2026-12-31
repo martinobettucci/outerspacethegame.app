@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 import { FORECAST_DAYS } from '@atg/shared';
@@ -10,13 +12,29 @@ const sum = (parts: Record<string, number>) => Object.values(parts).reduce((n, p
 describe('what the adults do', () => {
   it('places every adult once', () => {
     const world = statsWorld(), parts = adultParts(world);
-    expect(parts).toEqual({ posts: 143, standby: 4, works: 26, training: 4, free: 38 });
+    expect(parts).toEqual({ posts: 98, standby: 4, works: 26, training: 4, free: 83 });
     expect(sum(parts)).toBe(world.pyramid.actives);
+  });
+  it('counts the other posts, pupils and running works when the separator produces', () => {
+    const world = statsWorld(), d = world.demographics;
+    const awake = world.pyramid.actives - world.peoples.forged.standby;
+    expect(world.buildings.find(b => b.id === 'mine')).toMatchObject({
+      recipe: 'generic_mine', workforce: 0, workforceOptimal: 0, effBatchesPerDay: 24,
+    });
+    const assigned = world.buildings.reduce((n, b) => n + b.workforce, 0);
+    expect(assigned).toBe(102);
+    const employed = assigned + d.onWorks! - d.waitingOnWorks!;
+    expect(world.workforceAssigned).toBe(employed);
+    expect(d.employedActives).toBe(employed);
+    expect(d.employmentRate).toBeCloseTo(employed / awake, 8);
+    expect(d.unemploymentRate).toBeCloseTo(1 - employed / awake, 8);
+    expect(world.workforceAssignable).toBe(awake);
+    expect(world.worksStore.freeWorkers).toBe(awake - assigned - d.onWorks!);
   });
   it('keeps the rounding of the free hands out of the class', () => {
     const world = statsWorld();
     world.peoples.trades!.training = {};
-    world.worksStore.freeWorkers = 41;
+    world.worksStore.freeWorkers = 86;
     const { human } = world.ageForecast.points[0]!.residents;
     human.actives -= 0.4;
     expect(sum(adultParts(world))).toBe(215);
@@ -41,7 +59,7 @@ describe('what the adults do', () => {
 describe('where they work', () => {
   it('counts the hands at work and the construction crews, by people', () => {
     const world = statsWorld(), rows = employers(world);
-    expect(rows.map((row) => row.kind)).toEqual(['extraction', 'food', 'industry', 'services', 'defense', 'sites']);
+    expect(rows.map((row) => row.kind)).toEqual(['food', 'industry', 'services', 'defense', 'sites']);
     expect(rows.reduce((n, row) => n + row.total, 0)).toBeCloseTo(world.demographics.onShift! + world.demographics.onWorks!, 9);
     for (const { by, total } of rows) {
       expect(sum(by)).toBeCloseTo(Math.round(total * 10) / 10, 9);
@@ -61,7 +79,10 @@ describe('the workers to come', () => {
   it('compares the adults of each date with the posts of the best crews', () => {
     const world = statsWorld(), { filled, best, points } = workersAhead(world)!;
     expect(points.map(({ day }) => day)).toEqual([...FORECAST_DAYS]);
-    expect(filled).toBe(147);
+    expect(filled).toBe(102);
+    const without = { ...world, buildings: world.buildings.filter(b => b.id !== 'mine') };
+    expect(workersAhead(world)).toEqual(workersAhead(without));
+    expect(employers(world)).toEqual(employers(without));
     // A ruin and a site employ nobody.
     expect(best).toBe(workersAhead({ ...world, buildings: world.buildings.filter(({ id }) => id !== 'ruin' && id !== 'depot') })!.best);
     expect(points[0]!.adults).toBeCloseTo(world.pyramid.actives, 9);

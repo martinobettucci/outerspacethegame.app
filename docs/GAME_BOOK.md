@@ -6,7 +6,7 @@
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -351,8 +351,10 @@ apart from a founding expedition (§12).
   missing good stops the works, which start again when it is there. The owner can suspend a work, which then waits for a manual restart. Abandoning it returns half of what it has taken. What
   has no duration is paid at once (DESIGN_GUIDE §6.0).
 - **One level 3 mine per planet can become an Autonomous Generic Mine for good.**
-  It keeps its plot and level and works alone. Its crew becomes free. All
-  twelve basic materials come out at the trace rate with nobody at work,
+  The mine stops for the works. Free adults can shorten them. Abandoning
+  them restores the mine with its crew. At delivery its crew becomes free.
+  The new mine keeps its plot, level and run setting. It works alone. All
+  twelve basic materials come out at the trace rate,
   including those with a deposit, even a dry one. It takes
   nothing from the deposits and makes no crystal. The former deposit
   becomes free when the works finish (DESIGN_GUIDE §3.3).
@@ -425,18 +427,18 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   and service and wear for the Forged.
 - **The solar field and wind turbine employ nobody.** One of each per world, on a plot, supplies a few fuel cells without crystals. Sunlight over the day and the current sky govern the field. Wind governs the turbine, which needs a world with weather. The pair supplements the store and helps pay a small garrison (DESIGN_GUIDE §§6.1–6.3).
 - **Artificial land employs nobody.** One per world, on the shore and outside the plots. Each level opens one more plot, up to one, two or three by the size of the world. It uses fuel cells every day. Without them the buildings on its plots stop and lose nothing. Poison worlds and artificial worlds cannot have it (DESIGN_GUIDE §6.4).
+- **The Autonomous Generic Mine has no jobs.** Its output follows the run setting and free storage (§9).
 - **Other buildings employ.** A building's optimal staffing **scales with
   the planet's total population**: productivity scales with population
   *through employment*, never through a global multiplier. Leave a grown
-  planet un-rebalanced and every building drifts left on its bell —
+  planet un-rebalanced and every staffed building drifts left on its bell —
   neglect **erodes**.
-- **An industry needs a team.** With nobody at work the recipe takes
+- **Staffed industries need a team.** With nobody at work the recipe takes
   nothing and makes nothing. The machine stops, its working lights go out
   and it falls silent. A team away at school or entirely on standby is absent
   until it returns. A farm stops all its foods together. The first hand
   restores the usual curve. An ordinary mine needs hands even for traces.
-  An Autonomous Generic Mine never needs hands. A running order follows its own terms, including
-  aboard a Crusader.
+  A running order follows its own terms, including aboard a Crusader.
 - **A smelter can burn surplus stock.** A last resort for goods that can be
   neither sold nor used. The player picks one resource and an amount. While it
   burns, the smelter smelts nothing; its recipe, team and setting stay, and it
@@ -489,7 +491,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   sovereign's conduct is legible to the neighbourhood.
 - **Required UI:** viewing a resource/unit shows its exact curve and
   current position. Each planet's **stats page** lists every building with
-  its goods, its crew, its service level and what holds it back. It shows
+  its goods, its crew or automatic operation, its service level and what holds it back. It shows
   the peoples present, their work and the supplies they risk losing.
   Births and health appear only where humans or Vess live.
 

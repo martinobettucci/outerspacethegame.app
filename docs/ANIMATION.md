@@ -5,7 +5,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 -->
@@ -392,7 +392,7 @@ The building on the rear pad is the placed model. Cut the front machine through 
 | Solar field | Expose the tracking joint, inverter windings and cell outlet. | A second conversion stage | An upper distribution stage |
 | Wind turbine | Look down the shaft through the brake and speed change to the generator. | Cooling circuit | A second electrical stage |
 
-The generic mine is a conversion at the last level only. Open the rotary separator behind its outlets. Give each basic resource its own receiver. When the crew leaves, the arm, drum, working lamps and sound stop together. The helical row of ports shows the phase of a continuous process. There is no concession or extra draw on deposits.
+The Autonomous Generic Mine is a conversion at the last level only. Open the rotary separator behind its outlets. Give each basic resource its own receiver. The arm, drum, working lamps and sound follow output without a crew. In the empty room the machine clock drives the drills and belts. A real stop brakes the machinery and silences it. The helical row of ports shows the phase of a continuous process. There is no concession or extra draw on deposits.
 
 Use the strokes of §§21 and 23 and the sky of §20. Keep the pressure ramp, brake, site phase and independent food bearings through inspection. Preserve the still image on request, including the angle at which a shaft stops. Continue to read the live lamps and sound. Follow actual output after damage, a shortage or a change of crew. During works use the same fitting stage as the other inspection machines. Leave the rig locked until the site works again.
 

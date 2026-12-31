@@ -61,7 +61,7 @@
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -100,6 +100,8 @@
 
 - Un vaisseau posé dans un champ n’est plus dit « à quai » : chaque écran écrit le même lieu, au sol, à quai, en entrepôt, à bord, en orbite ou en vol, et la recherche de la flotte trouve l’appareil par ce mot (O1.57).
 
+- La Mine générique autonome libère votre équipe à la fin des travaux. À plein régime, avec de la place en réserve, elle produit seule 2 tonnes de chacune des 12 matières de base par jour de jeu (O5.51).
+
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
 
 
@@ -112,6 +114,7 @@
 - Un ancien catalogue de pièces disparaît : le niveau d’atelier du collecteur de débris vient du même endroit que la règle du serveur. Le registre des variantes ne demande plus de soute agrandie sur les coques qui la refusent (O6.97, O1.94).
 
 - Le télescope se visite en plein air, au pied de sa grande parabole : elle a sa vraie taille à côté des gens, tourne et s’incline sous le ciel de votre monde, et la caméra monte jusqu’à la coupe (O1.122).
+
 
 - Une salle ne devient plus noire un instant quand son équipe ou son niveau change. Sur les cartes de construction, plus rien ne recouvre les coûts : la description se raccourcit s’il le faut (O1.59, O1.114).
 
@@ -149,7 +152,7 @@
 - La formation se lit comme une classe d’un jour : une barre des spécialistes formés sur ceux que vous voulez, la classe du jour avec sa date de fin, puis, une fois vos parts atteintes, le renouvellement quotidien des nouveaux actifs et ce qu’il mange par jour (O2.56).
 
 - Un déblocage appartient à sa planète, et le jeu le dit : la fenêtre de déblocage nomme la seule planète qui apprend, la fiche d’un accessoire ne parle plus de « un de vos mondes », et le Codex explique ce qui reste sur la planète et ce qui voyage (O1.118).
-- **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, mine générique, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).
+- **Une case à cocher suffit.** Plus aucun nom à taper pour confirmer un choix définitif : poste d’un bâtiment, transformation d’une mine, gouverneur, vente d’un monde, guerre, charte, exclusion ou table (O1.117).
 - **Entrez dans la fonderie.** Le haut fourneau au milieu, la benne qui monte la charge, une ligne de coulée par niveau : on reconnaît l’acier léger à ses barres fines, l’acier lourd à ses larges plaques, et l’on voit d’un coup d’œil quand la fonderie incinère un stock, attend un ingrédient ou s’arrête (O1.59).
 - **Entrez dans l’atelier.** Un Forgé au repos sur sa couchette reçoit ses plaques une à une, une autre couchette en révise un, une troisième range ses pièces dans deux bacs, et les établis montrent l’article commandé avec sa vraie forme. Chaque place s’éteint quand son travail s’arrête (O1.59).
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 -->
@@ -165,7 +168,7 @@
 
 - **Entrez dans l’usine de piles.** Le cristal est tranché, empilé avec le silicium, chargé banc après banc, puis les piles tournent sur leur carrousel avant de rejoindre le râtelier. Chaque niveau ajoute ses machines, et l’on voit d’un coup d’œil le cristal employé, ce qui manque et ce qui s’arrête (O1.59).
 
-- La portée d’un radar, la durée d’une fondation, le nom d’un vaisseau sur son compte à rebours, la date d’un rendez-vous et la transformation d’une mine en mine générique ne se lisent plus deux fois sur le même écran (O1.116).
+- La portée d’un radar, la durée d’une fondation, le nom d’un vaisseau sur son compte à rebours, la date d’un rendez-vous et la transformation d’une mine ne se lisent plus deux fois sur le même écran (O1.116).
 - Un nombre garde son unité sur la même ligne dans la revue de route et sur la clé de recrutement, et l’avis de route tracée ne couvre plus le panneau du vaisseau (O1.116).
 - Le treuil à cristaux affichait une limite de retour mille fois trop grande. Elle se lit maintenant dans les mêmes kilogrammes que la soute (O2.22).
 - Vaisseaux, ordres et rencontres : chaque information ne s’affiche plus qu’à un endroit, la revue de route met les vivres à prévoir à côté de l’autonomie, et un monde sous scellés apparaît indisponible au recrutement avant tout appui (O1.115).
@@ -244,8 +247,6 @@
 - La fonderie, la raffinerie, l’extracteur de cristaux, l’usine de piles et l’atelier travaillent sous vos yeux. Ouvrez Machines pour suivre le métal, le cristal, les piles ou la pièce de votre commande. Chaque niveau ajoute une machine.
 
 - Sur la carte, la plaque d’un bâtiment à l’arrêt indique sa cause : personne au travail, pause, stock plein ou gisement épuisé.
-
-- La mine générique s’arrête sans équipe. Avant de transformer la mine, vous voyez l’effectif conseillé et ce que produira votre équipe actuelle.
 
 - Dans une conversation, convenez d’un lieu, d’une date et du nombre de places, puis envoyez votre flotte au rendez-vous avec son commandant.
 

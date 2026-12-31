@@ -1,11 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/MANUAL_PLAN.md §10.134 | docs/DAT.md §14.153 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/MANUAL_PLAN.md §10.134 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  ABANDON_RETURN, BASIC_RESOURCES, BUILDINGS, EFFICIENCY_MU, jobsOptimal, people, DEMOLISH_REFUND_RATIO, GENERIC_MINE, TRACE_MINING_T_PER_DAY,
+  ABANDON_RETURN, BASIC_RESOURCES, BUILDINGS, DEMOLISH_REFUND_RATIO, GENERIC_MINE, TRACE_MINING_T_PER_DAY,
   WORK_CREWS, type Language, type ResourceId,
 } from '@atg/shared';
 import { mineWords } from '../i18n/genericMine';
@@ -32,17 +32,17 @@ describe.each(['en', 'fr'] as const)('mining guide · %s', lang => {
       expect(screen!.all('p').some(p => /generic mine|mine générique/iu.test(p.textContent))).toBe(false);
     },
   );
-  it.each([1000, 8000])('explains the peak and the stop on a world of %i', async population => {
+  it.each([1000, 8000])('explains the release at delivery on a world of %i', async population => {
     const text = await open(lang, GENERIC_MINE.level, false, false, population);
-    expect(text).toContain(people(Math.round(EFFICIENCY_MU * jobsOptimal('mine', GENERIC_MINE.level, population)), lang));
-    expect(text).toMatch(lang === 'fr' ? /sans équipe|personne/iu : /without a crew|nobody/iu);
-    expect(text).toMatch(lang === 'fr' ? /trop|excès/iu : /too many|too large/iu);
+    expect(text).toContain(lang === 'fr' ? 'fonctionne seule' : 'runs on its own');
+    expect(text).toContain(lang === 'fr' ? 'équipe se libère' : 'crew becomes free');
+    expect(text).not.toMatch(/Workforce|recommended crew|too many workers|équipe conseillée|trop de personnel|alerte/iu);
   });
   it('explains the permanent choice with the current shared figures', async () => {
     const { level, cost, hours, totalPerDay, limit } = GENERIC_MINE;
     const { perDay, pct } = bookFor(lang);
     const text = await open(lang, level);
-    expect(text).toContain(lang === 'fr' ? 'Mine générique' : 'Generic mine');
+    expect(text).toContain(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
     expect(text).toContain(lang === 'fr' ? 'définitive' : 'permanent');
     for (const [good, amount] of Object.entries(cost)) {
       expect(text).toContain(resourceName(lang, good as ResourceId));

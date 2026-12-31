@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
@@ -340,7 +341,7 @@ export interface GroundWorld extends DefenseWorld {
   units: GroundVehicle[];
   cards: GroundCard[];
   lines: GroundLine[];
-  structures: Array<{ name: BuildingKey; level: number; hp: number }>;
+  structures: Array<{ name: BuildingKey; level: number; hp: number; genericMine?: true }>;
   supplies: Record<string, number>;
   visitors: ShipContact[];
 }

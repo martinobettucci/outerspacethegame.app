@@ -1,18 +1,18 @@
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 */
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/BALANCE_LOG.md Round 62 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/BALANCE_LOG.md Round 62 */
 import { describe, expect, it } from 'vitest';
 import {
   BASIC_RESOURCES, GENERIC_MINE, RECIPES, TRACE_MINING_T_PER_DAY, abandonReturns, advanceWorks, computeRates,
   draftShift, efficiency, emptyResidents, firstMineShortfall, gatherFlows, hasOreIncome, jobsOptimal,
-  newWork, outlook, settleShift, storageBrake, type ShiftInput,
+  crewNeeded, linkGroundSites, openingCrews, runsAlone, newWork, outlook, settleShift, storageBrake, titleTerm, term, recipeName, refusals, type ShiftInput,
   type IndustryState, type RatesInput,
 } from './index.js';
 
 const mine: IndustryState = {
   key: 'mine', level: 3, recipe: 'generic_mine', buildingId: 'ring',
-  workforce: 175, runPct: 100, baseBatchesPerDay: 40,
+  workforce: 0, runPct: 100, baseBatchesPerDay: 40,
 };
 const rates = (input: Partial<RatesInput> = {}, change: Partial<IndustryState> = {}) => computeRates({
   planetMultiplier: 1, population: 0, stocks: {}, storageCapT: 1000,
@@ -20,7 +20,7 @@ const rates = (input: Partial<RatesInput> = {}, change: Partial<IndustryState> =
 });
 const made = (r: ReturnType<typeof rates>) => r.flows.filter(f => f.source.kind === 'building' && f.source.id === 'ring');
 
-describe('one generic mine', () => {
+describe('one Autonomous Generic Mine', () => {
   it('gives every basic good together, including dry, rich and absent seams, never crystal', () => {
     const r = rates();
     expect(made(r)).toHaveLength(12);
@@ -31,83 +31,91 @@ describe('one generic mine', () => {
       expect(r.stockRates[f.resource]).toBe(2);
     }
     expect(r.depositRates).toEqual({});
-    expect(r.industries[0]).toMatchObject({ effBatchesPerDay: 24, limiting: 'ok', workforceU: 0.7 });
+    expect(r.industries[0]).toMatchObject({ effBatchesPerDay: 24, limiting: 'ok', workforceU: 0 });
     expect(RECIPES).not.toHaveProperty(mine.recipe);
   });
 
-  it.each([0, 0.001, 1, 70, 87.5, 125, 175, 200, 250, 350])('follows a worked level 3 seam with %s present', workforce => {
+  it.each([0, 0.001, 1, 70, 87.5, 125, 175, 200, 250, 350])('ignores a stale allocation of %s without changing ordinary mines', workforce => {
     const normal = rates({}, { workforce, recipe: 'extract:ore' }).industries[0]!;
+    expect(normal.workforceU).toBe(workforce / 250);
+    expect(normal.effBatchesPerDay).toBeCloseTo(workforce ? 40 * efficiency(workforce / 250) : 0, 12);
     const basket = rates({}, { workforce });
-    const output = basket.industries[0]!;
-    expect(output.workforceU).toBe(workforce / 250);
-    expect(output.limiting).toBe(normal.limiting);
-    expect(output.effBatchesPerDay).toBeCloseTo(normal.effBatchesPerDay * 24 / 40, 12);
-    expect(output.effBatchesPerDay).toBeLessThanOrEqual(24);
+    expect(basket.industries[0]).toMatchObject({ workforceU: 0, limiting: 'ok', effBatchesPerDay: 24 });
     const ledger = gatherFlows(basket.flows);
-    for (const resource of BASIC_RESOURCES) {
-      expect(ledger[resource]?.made[0]?.tPerDay).toBeCloseTo(workforce ? 2 * efficiency(workforce / 250) : 0, 12);
-    }
+    for (const resource of BASIC_RESOURCES) expect(ledger[resource]?.made[0]?.tPerDay).toBe(2);
     expect(basket.depositRates).toEqual({});
     expect(rates({}, { workforce, recipe: 'extract:gold' }).industries[0]!.effBatchesPerDay).toBe(workforce ? 2 : 0);
   });
 
-  it('keeps the empty roster and the idle post distinct from the example of a staffed team', () => {
-    const residents = emptyResidents();
-    residents.human.actives = 8000;
-    const shift: ShiftInput = {
-      posts: [{ ...mine, workforce: 350 }], services: [], repairs: [], assigned: 350, actives: 8000,
-      attending: 0, storageBaseT: 1000, depotBonusT: 0,
-      world: { population: 8000, residents, planetMultiplier: 1, stocks: {}, deposits: {} },
-    };
-    const roster = (workforce: number) => draftShift(shift, { buildingId: 'ring', workforce, runPct: 100 });
-    const actual = (input: ShiftInput) => settleShift(input).rates.industries[0]!;
-    expect(actual(shift)).toMatchObject({ workforceU: 0.7, effBatchesPerDay: 24 });
-    expect(actual({ ...shift, attending: 175 })).toEqual(actual(roster(175)));
-    expect(actual({ ...shift, actives: 175 })).toEqual(actual(roster(175)));
-    const empty = { workforceU: 0, limiting: 'no_team', effBatchesPerDay: 0 };
-    expect(actual({ ...shift, attending: 350 })).toMatchObject(empty);
-    expect(actual({ ...shift, actives: 0 })).toMatchObject(empty);
-    expect(actual(roster(0))).toMatchObject(empty);
-    const held = { ...shift, posts: [] };
-    expect(actual(draftShift(held, { buildingId: 'ring', workforce: 0, runPct: 100 }, shift.posts[0]))).toMatchObject(empty);
-    expect(actual(shift).effBatchesPerDay).toBe(24);
+  it.each([['en', 'Autonomous Generic Mine'], ['fr', 'Mine générique autonome']] as const)(
+    'uses the same name for ledgers, orders and refusals in %s', (lang, name) => {
+      for (const label of [term, titleTerm, recipeName]) expect(label(lang, mine.recipe)).toBe(name);
+      for (const note of [refusals.notices.genericMineTaken, refusals.notices.alreadyGenericMine,
+        refusals.notices.autonomousMine]) expect(note[lang]).toContain(name);
+      expect(refusals.notices.autonomousMine[lang]).toBe(lang === 'fr'
+        ? 'Vous ne pouvez pas affecter d’équipe à la ' + name + '.'
+        : 'You cannot assign a crew to the ' + name + '.');
+    });
+
+  it('reserves no jobs, opening crew, control point or garrison for the automatic site', () => {
+    expect(runsAlone('mine', mine.recipe)).toBe(true);
+    expect(runsAlone('mine', 'extract:ore')).toBe(false);
+    expect(jobsOptimal('mine', 3, 8000, mine.recipe)).toBe(0);
+    expect(crewNeeded('mine', 3, 8000, mine.recipe)).toBe(0);
+    expect(openingCrews(['mine', 'mine'], 8000, 350, [3, 3], [mine.recipe, 'extract:ore'])).toEqual([0, 350]);
+    const site = { key: 'mine', level: 3, status: 'active' } as const;
+    const linked = linkGroundSites([{ ...site, id: 'a', recipe: mine.recipe },
+      { ...site, id: 'b', recipe: 'extract:ore' }], ['gun']);
+    expect(linked.map(s => s.guns)).toEqual([undefined, ['gun']]);
   });
 
-  it('keeps the posted Forged on standby until cells actually arrive', () => {
+  it('keeps producing during class and standby, and drafts only the pace', () => {
     const residents = emptyResidents();
     residents.forged.actives = 175;
     const shift: ShiftInput = {
-      posts: [mine], services: [], repairs: [], assigned: 175, actives: 175,
+      posts: [mine], services: [], repairs: [], assigned: 0, actives: 175,
       attending: 0, storageBaseT: 1000, depotBonusT: 0,
       world: { population: 175, residents, planetMultiplier: 1, stocks: { water: 10, silicon: 10 }, deposits: {} },
     };
-    expect(settleShift(shift).rates.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
-    shift.world.stocks.fuel_cells = 1;
-    expect(settleShift(shift).rates.industries[0]).toMatchObject({ limiting: 'ok', effBatchesPerDay: 24 });
+    const actual = (input: ShiftInput) => settleShift(input).rates.industries[0]!;
+    expect(settleShift(shift).awake).toBe(0);
+    expect(actual(shift)).toMatchObject({ limiting: 'ok', effBatchesPerDay: 24 });
+    expect(actual({ ...shift, attending: 175, assigned: 175 })).toEqual(actual(shift));
+    expect(actual({ ...shift, actives: 0 })).toEqual(actual(shift));
+    const draft = { buildingId: 'ring', workforce: 175, runPct: 50 };
+    for (const input of [shift, { ...shift, posts: [] }]) {
+      const proposed = draftShift(input, draft, mine);
+      expect(proposed.assigned).toBe(0);
+      expect(proposed.posts[0]?.workforce).toBe(0);
+      expect(actual(proposed)).toMatchObject({ limiting: 'ok', effBatchesPerDay: 12 });
+    }
+    expect(actual(shift).effBatchesPerDay).toBe(24);
   });
 
-  it('gives no free inputs to another factory and leaves both sky generators running', () => {
+  it('runs alongside both sky generators while an ordinary unstaffed smelter stays idle', () => {
     const mill = { ...mine, buildingId: 'mill', key: 'smelter', recipe: 'steel_l' };
-    const r = rates({ industries: [{ ...mine, workforce: 0 }, mill], generation: {
+    const r = rates({ industries: [mine, mill], generation: {
       sky: { weather: 'clear', sunMinutes: 720, windSpeed: 1 },
       sites: [{ buildingId: 'sun', level: 1, key: 'solar_field', stop: null },
         { buildingId: 'wind', level: 1, key: 'wind_turbine', stop: null }],
     } });
-    expect(r.industries[0]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
-    expect(r.industries[1]?.effBatchesPerDay).toBe(0);
+    expect(r.industries[0]).toMatchObject({ limiting: 'ok', effBatchesPerDay: 24 });
+    expect(r.industries[1]).toMatchObject({ limiting: 'no_team', effBatchesPerDay: 0 });
     expect(made(r)).toHaveLength(BASIC_RESOURCES.length);
-    expect(made(r).every(f => f.tPerDay === 0)).toBe(true);
+    expect(made(r).every(f => f.tPerDay === 2)).toBe(true);
     expect(gatherFlows(r.flows).fuel_cells?.made.map(f => f.tPerDay)).toEqual([0.25, 0.25]);
     for (const runPct of [0, 100]) {
-      const idle = rates({ stocks: { ore: 1000 } }, { workforce: 0, runPct, postBonus: 0.12 });
-      expect(idle.industries[0]?.limiting).toBe('no_team');
+      const idle = rates({ stocks: { ore: 1000 } }, { runPct, postBonus: 0.12 });
+      expect(idle.industries[0]?.limiting).toBe('storage_full');
+      expect(made(idle)).toHaveLength(12);
+      expect(made(idle).every(f => !f.tPerDay)).toBe(true);
     }
   });
 
   it.each([0, 1, 25, 50, 100, 120])('applies run (%s) and pooled storage once, with no bonuses', runPct => {
     const r = rates({ planetMultiplier: 1.4, stocks: { ore: 600 }, pooledT: 250, team: { vess: 1, forged: 0 } },
       { workforce: 125, staffedDays: 99, postBonus: 0.25, runPct });
-    const daily = TRACE_MINING_T_PER_DAY * efficiency(0.5) * Math.min(1, runPct / 100) * storageBrake(0.85);
+    const daily = TRACE_MINING_T_PER_DAY * Math.min(1, runPct / 100) * storageBrake(0.85);
     expect(made(r)).toHaveLength(12);
     for (const f of made(r)) expect(f.tPerDay).toBeCloseTo(daily, 12);
     expect(r.industries[0]!.effBatchesPerDay).toBeCloseTo(12 * daily, 12);
@@ -115,7 +123,7 @@ describe('one generic mine', () => {
     expect(r.depositRates).toEqual({});
   });
 
-  it('caps a staffed shift at the trace rate, stops at capacity, on a sealed or artificial world and on invalid hosts', () => {
+  it('caps each outlet at the trace rate, stops at capacity, on a sealed or artificial world and on invalid hosts', () => {
     expect(rates({ planetMultiplier: 0.5 }).industries[0]!.effBatchesPerDay).toBe(24);
     for (const r of [rates({ artificial: true }), rates({ planetMultiplier: 0 }), rates({ stocks: { ore: 1000 } }),
       rates({}, { level: 2 }), rates({}, { key: 'crystal_extractor' })]) {
@@ -125,8 +133,8 @@ describe('one generic mine', () => {
   });
 
   it('shares the stock with the real extractor and feeds a consumer immediately, conserving every good', () => {
-    const ore = { ...mine, buildingId: 'shaft', recipe: 'extract:ore' };
-    const plant = { ...mine, buildingId: 'mill', key: 'smelter', recipe: 'steel_l' };
+    const ore = { ...mine, workforce: 175, buildingId: 'shaft', recipe: 'extract:ore' };
+    const plant = { ...mine, workforce: 175, buildingId: 'mill', key: 'smelter', recipe: 'steel_l' };
     const r = rates({ industries: [mine, ore, plant] });
     expect(r.depositRates).toEqual({ ore: -40 });
     expect(r.stockRates.steel_l).toBeCloseTo(2);

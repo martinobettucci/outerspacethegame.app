@@ -6,7 +6,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 
@@ -1042,7 +1042,7 @@ Other series use the procedure in §10. A new or replaced loop takes a line ther
 | Five factories (O1.91) | `ambience/smelter`, `ambience/refinery`, `ambience/crystal_extractor`, `ambience/fuelcell_plant` or `ambience/workshop` and the working parts of [DAT §14.184](DAT.md#14184-five-factories-opened-o191-o194), with the takes of §§15–16 | colony or site monitor, same site id |
 | Homes (O1.91) | `ambience/residential` follows occupancy, even without a birth service team | colony or site monitor, same site id |
 | Depot and warehouse (O1.91) | `ambience/depot` or `ambience/warehouse` only during actual handling and braking | colony or site monitor, same site id |
-| Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the arm on the plot or the active spout in section | colony and site monitor |
+| Autonomous Generic Mine (O5.34, O5.51) | `ambience/mine` at a lower pitch and `machine/separator` at the arm on the plot or the active spout in section | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
 | Crusader | `machine/combat_l`, included in the nine hulls | as a hull |
@@ -1065,7 +1065,9 @@ Keep fire, repair and construction on their own strips. The moving pumps,
 taps, sampler, footsteps and water contacts follow §15.
 
 Pits and gas wells follow the same brake, level and rate as water. The
-rotary separator falls silent with no team on either view. Its building loop takes
+rotary separator follows output on both views even with nobody on site.
+Its room has moving machinery and no footsteps. A pause, full store, ruin
+or work stops the production sounds. Its building loop takes
 0.8 of that level at 0.74 + 0.13 × A. In the close view the rotor follows
 its moving mouth at 1.14 × (0.74 + 0.26 × A) and rises at each discharge.
 

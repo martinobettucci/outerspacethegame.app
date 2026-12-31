@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** An independent walk through the catalogues, including the grades and reverse paths. */
@@ -120,7 +122,13 @@ describe('produce and build', () => {
     expect(sources('ore', [site('mine', 'extract:carbon')])).toMatchObject([{ place: { mark: 'recipe' } }]);
     expect(sources('ore', [], { civil: { artificial: true } })).toEqual([]);
     const ordinary = { ...mine, level: GENERIC_MINE.level };
-    const generic = { ...ordinary, id: 'all', recipe: GENERIC_MINE.recipe };
+    const generic = { ...ordinary, id: 'all', recipe: GENERIC_MINE.recipe, workforce: 0, workforceOptimal: 0 };
+    for (const lang of ['en', 'fr'] as const) {
+      const where = reading(world({ buildings: [generic], tech: learned, planet: { deposits } }));
+      for (const good of BASIC_RESOURCES) expect(goodSources(good, where, lang).find(s => s.id === 'generic'))
+        .toMatchObject({ name: lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine',
+          amount: TRACE_MINING_T_PER_DAY, per: 'day', place: { buildingId: 'all', mark: 'pace' } });
+    }
     for (const good of BASIC_RESOURCES) {
       const possible = sources(good, [ordinary]).filter((s) => s.id === 'generic');
       expect(possible).toMatchObject([{ amount: TRACE_MINING_T_PER_DAY, place: { mark: 'generic' } }]);

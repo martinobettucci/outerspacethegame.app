@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** One catalogue for the simulation, the decisions in the panel and the manual. */
@@ -51,7 +52,7 @@ export interface BuildingHolder extends PostCandidate, Look {
   supplied: boolean;
   bonus: number;
 }
-export interface PostAddress { world: string; name: string | null; key: BuildingKey; tileIndex: number | null }
+export interface PostAddress { world: string; name: string | null; key: BuildingKey; tileIndex: number | null; genericMine?: true }
 
 export const competesForSpeciality = (effect: BuildingEffect) =>
   effect === 'studies' || effect === 'fee' || effect === 'hails';

@@ -1,11 +1,13 @@
+-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215
+-- @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215
 -- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203
 -- @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203
 -- One new, local seeded world per run. Five mines on plots 0 to 4: an ore pit
 -- whose deposit has a few hours left, a dry extraction with a damaged structure,
--- a well, a generic mine, and a mine that its empty deposit has stopped.
+-- a well, an Autonomous Generic Mine, and a mine that its empty deposit has stopped.
 -- The deposits of the demo world are replaced, so the list of the planet panel
 -- and the faces of the mines tell the same thing. The sulfur has none: a mine
--- fitted for it gathers traces. The crews are the best ones for 350 residents
+-- fitted for it gathers traces. The ordinary mines have their best crews for 350 residents
 -- and leave some adults free. The store stays under the level that slows work.
 DO $$
 DECLARE
@@ -32,12 +34,12 @@ BEGIN
            (home, 'gold', 9, 0, now())
     ON CONFLICT (body_id, resource) DO UPDATE SET amount_t = EXCLUDED.amount_t, rate_t_per_day = 0, as_of = now();
   INSERT INTO buildings(body_id, key, level, tile_index, status, workforce, run_pct, recipe, staffed_at)
-    SELECT home, 'mine', tier, plot, 'active', crew, 100, product, now() - interval '400 days'
+    SELECT home, 'mine', tier, plot, 'active', crew, 100, product, CASE WHEN crew > 0 THEN now() - interval '400 days' END
     FROM (VALUES
       (1, 0, 12, 'extract:ore'),
       (2, 1, 29, 'extract:carbon'),
       (3, 2, 60, 'extract:hydrogen'),
-      (3, 3, 60, 'generic_mine'),
+      (3, 3, 0, 'generic_mine'),
       (1, 4, 12, 'extract:gold')
     ) AS sites(tier, plot, crew, product);
   UPDATE buildings SET combat_hp = 1, incident_at = now(), condition_revision = condition_revision + 1

@@ -8,7 +8,7 @@
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
@@ -485,21 +485,23 @@ demo world is far from its shares and the neighbour's has reached them. Their
 daily count is due at once, so the server opens both classes. No order is sent,
 and one database serves the three views in both languages.
 
-For the generic mine (O5.34 and O5.41), use `prepareCareer.ts seam` at
-`TIME_SCALE=3600` on a fresh proof database in the usual local universe.
+For the Autonomous Generic Mine (O5.34 and O5.51), use `prepareCareer.ts seam`
+at `TIME_SCALE=3600` on a fresh proof database in the usual local universe.
 Horizon (`seam-760@atg.local`) has an exhausted level 3 ore mine on plot 5.
-Pioneer (`seam-2160@atg.local`) has a staffed separator on the same plot.
-Meridian (`seam-3631@atg.local`) has an empty one with its crew alert.
-All three use the usual local career password. The preparation pays for the
-levels, depots and conversions through ordinary orders. It checks the three
-dry seams and the output of each separator at its actual staffing before play.
+Pioneer (`seam-2160@atg.local`) converts a staffed mine and Meridian
+(`seam-3631@atg.local`) converts an empty one. The preparation pays for
+the levels, depots and conversions through ordinary orders. It checks all
+three dry seams and expects both separators to deliver 24 T per game day
+with nobody assigned. All three use the usual local career password.
 
 Play `proof/genericMine.play.ts` with `--grep "wide en"` for one run.
 Use a fresh preparation for each combination of `wide`, `small`, `phone`
 and `en`, `fr`. The conversion takes 72 real seconds at this speed.
 The six separate runs are listed in `game/packages/e2e/campaign.json`.
-Compare the reviews with and without a crew. Check the twelve outputs and
-the dark machine, then follow the alert straight to the crew and restart it.
+Check that the crew becomes free in the comparison. Confirm with the box.
+At delivery inspect the running machine, the twelve equal outputs and
+their total. Halve the rate, pause, then read the ledger, Industry, Work
+and the Codex. The site has no crew control or missing crew alert.
 
 For stops along a course (O2.47), prepare a fresh migrated and seeded proof
 database for each view at `TIME_SCALE=3600`. Apply `proof/lineStops.sql` in
@@ -595,9 +597,10 @@ sound is in `homes-room/`. Look at the pictures against DESIGN_SYSTEM_APP §14.1
 For the inside of the mine (O1.59), use `proof/mineRoom.sql` and
 `proof/mineRoom.play.ts` with `TIME_SCALE=1` and `ATG_DEV_CLOCK=1`, one title
 per database. Five mines stand on the seeded world: ore, a dry extraction with a
-damaged structure, a well, a generic mine and a mine whose deposit is empty. Each
+damaged structure, a well, an Autonomous Generic Mine and an exhausted mine. Each
 title pauses the first one, turns the shared dial until its ore is used up, fits
-it for something else, and sends the crew of the generic mine away. The film with
+it for something else, then pauses and restarts the separator. Its room has
+thirteen controls, moving machinery and no worker or footstep. The film with
 its sound is in `mine-room/`. Look at the pictures against the tables of
 DESIGN_SYSTEM_APP §14.203. A full store is not in this visit: `mine.test.ts`
 proves it.
@@ -748,8 +751,9 @@ For the mine and farm (O1.91 and O1.94), follow the same procedure with
 local proof world per title at normal speed. The six campaign visits cover both
 languages on a wide desk, a small desk and a landscape phone. Keep the pictures,
 stereo take, MP4 and `production/levels.json`. Follow a load, a gas coupling and
-the crewed separator. Send the pit and separator crews home in turn, check
-the silence on the map and in Machinery, and bring them back. Compare the
+the Autonomous Generic Mine. Send the ordinary pit crew home, then bring it
+back. Pause the separator with its run setting and restart it. Check the
+stops and returns on the map and in Machinery. Compare the
 three levels of each process. Stop one
 food beside two working beds, then restart it. Compare the close machines with
 music and nature on the map and in the inspection, including a held picture. The film and sound capture are shared

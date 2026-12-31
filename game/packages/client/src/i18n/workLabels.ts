@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** The words of the Work and Industry tabs of Planet stats. */
@@ -28,7 +29,7 @@ const en = {
   columns: { takes: 'Takes a day', gives: 'Gives a day', crew: 'Crew / best', level: 'Service level' },
   basics: (n: number) => `${n} basic materials`,
   hold: { crew: 'Crew', rate: 'Run rate', paused: 'Stopped by you', slowing: 'Store nearly full', full: 'Store full', energy: 'Energy',
-    damage: 'Damage', weather: 'Weather', deposit: 'Deposit empty' } satisfies Record<Cause, string>,
+    damage: 'Damage', repair: 'Under repair', weather: 'Weather', deposit: 'Deposit empty' } satisfies Record<Cause, string>,
   gives: { docks: 'Docks', ships: 'Stored ships', starts: 'Probe starts', slots: 'Trades', plots: 'Plots', casino: 'House winnings', faction_hq: 'Faction seat' },
 };
 const fr: typeof en = {
@@ -55,7 +56,7 @@ const fr: typeof en = {
   columns: { takes: 'Prend par jour', gives: 'Donne par jour', crew: 'Équipe / idéale', level: 'Niveau de service' },
   basics: (n) => `${n} matières de base`,
   hold: { crew: 'Équipe', rate: 'Régime', paused: 'Arrêté par vous', slowing: 'Stock presque plein', full: 'Stock plein', energy: 'Énergie',
-    damage: 'Dégâts', weather: 'Météo', deposit: 'Gisement épuisé' },
+    damage: 'Dégâts', repair: 'En réparation', weather: 'Météo', deposit: 'Gisement épuisé' },
   gives: { docks: 'Quais', ships: 'Vaisseaux rangés', starts: 'Départs de sondes', slots: 'Échanges', plots: 'Parcelles', casino: 'Gains de la maison', faction_hq: 'Siège de faction' },
 };
 export const workLabels = { en, fr };

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
@@ -84,6 +85,7 @@ type BoardProps = {
   cancel: () => void;
 };
 import { siteName } from '../i18n/genericMine';
+import { siteLimit } from '../components/serviceLevel';
 import { limitingText } from '../components/ResourceLedger';
 import { sitePicture } from './three/siteActivity';
 import { term, levelMark } from '../i18n/catalogue';
@@ -112,7 +114,10 @@ export function ColonyBoard(props: BoardProps) {
   const [settled,openSettled]=useState(false);
   const people=settlementLabels[lang];
   const human=(key:string)=>term(lang,key);
-  const standing=(b:PlanetBuilding)=>b.status==='active'&&b.limiting&&STOPS.includes(b.limiting)?limitingText(lang,b.limiting):human(b.status);
+  const standing = (b: PlanetBuilding) => {
+    const limit = siteLimit(b);
+    return b.status === 'active' && limit && STOPS.includes(limit) ? limitingText(lang, limit) : human(b.status);
+  };
   const legends = colonyLabels[lang];
   const [frame,setFrame]=useState({width:0,height:0,header:0});
   const mount = useRef<HTMLDivElement>(null);

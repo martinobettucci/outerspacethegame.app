@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 /** @verifies docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§02, 03 | docs/ANIMATION.md §23 | docs/DAT.md §14.168 | docs/DESIGN_SYSTEM_APP.md §14.169 | docs/MANUAL_PLAN.md §10.148 */
 import { useState } from 'react';
@@ -83,5 +85,7 @@ describe.each(['en', 'fr'] as const)('Inspection in %s', lang => {
       ['parts', 'skip', 'generic', 'deuterium', 'farm', 'ingredient', 'tray', 'sound'])
       expect(lesson.toLowerCase()).toContain(word);
     expect(lesson.replace(/<[^>]*>/g, '')).not.toMatch(/\d/);
+    expect(lesson).toContain(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
+    expect(lesson).not.toMatch(/dernière personne|last worker/i);
   });
 });

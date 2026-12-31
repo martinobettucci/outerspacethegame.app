@@ -7,7 +7,7 @@
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
@@ -1094,12 +1094,13 @@ No new durable bonus is stored.
 
 `148_radar_routes.sql` indexes each owned hull’s point or swept box (`ships_radar_routes`, GiST) and the hulls using that position (`ships_radar_station`, leader or self). No stored reading or timer. Drop both indexes to roll back.
 
-### 147 — One generic mine on a planet (O5.34)
+### 147 — One Autonomous Generic Mine on a planet (O5.34)
 
 `147_generic_mine.sql` extends `works.kind` with `generic` (§139). While
 a mine is changing, `buildings.config.genericMine` is true and `recipe`
 still names the old extraction. At delivery one update replaces that flag
-with `recipe = 'generic_mine'`. Both forms require a level 3 mine. The
+with `recipe = 'generic_mine'` and clears `workforce` and `staffed_at` (§175).
+Both forms require a level 3 mine. The
 partial unique index `buildings_one_generic_mine` on `body_id` covers both,
 also during demolition until the row disappears. It needs no owner key,
 so transfers cannot free a place. A closed receipt does not count.
@@ -1237,7 +1238,8 @@ the actual Civil, preparation, step, due time, trip losses and survivors.
 and whole losses with a remainder per side in ten-thousandths. A building
 has status `occupied` while `ground_stop` points to a fight or
 `ground_reopens_at` records a recovery deadline. Each condition ends
-independently. A completed generic mine can close under the same rule.
+independently. Automatic sites, including the Autonomous Generic Mine,
+follow the world and offer no position at touchdown.
 Storage and assigned jobs remain recorded. `ground_descent`, `ground_hour` and `ground_reopen` use the
 ordinary queue. No backfill or new setting. Stop writes for migration.
 Before use remove the additions in reverse order as described in the SQL.
@@ -1247,7 +1249,8 @@ After use restore code and backup together to preserve the two censuses.
 
 `bodies.uncrewed_industries text[] NOT NULL DEFAULT '{}'` is the sorted
 set of active building kinds stopped for lack of hands at settlement.
-The separator has its own key (§163). The index reads it for the owner. It never sets a rate. New worlds start
+An Autonomous Generic Mine never enters this set (§175). The owner index
+reads the set without setting a rate. New worlds start
 empty and the normal first settlement fills it.
 
 Back up the universe, finish due events and stop writes. Use the same
@@ -1357,16 +1360,16 @@ The key of a stored schema ends with `_l2` or `_l3` above level 1. After the SQL
 
 Apply API, worker and client together, writers stopped, after a backup. `migrations/return/162_artificial_land.sql` refuses while a structure stands, while a graded schema is under print, on offer, at auction or aboard a Crusader. It gives back the single key, forgets the foreign designs and restores the former constraints. The levels of the schemas are lost there: restore the backup to recover them.
 
-### 163 — Generic mine shifts (O5.41)
+### 163 — Settlement of an Autonomous Generic Mine (O5.41, O5.51)
 
 `163_generic_mine_shifts.sql` takes the timeline lock. The game migrator
-settles open owned planets with an active generic mine under the normal
+settles open owned planets with an Autonomous Generic Mine under the normal
 world locks, at one instant of the saved clock. The stored stock and
 deposit lines run through that boundary, even during an interruption.
 The same transaction writes the next rates, events and owner index (§156).
-Its sorted text keys include `generic_mine` for the stopped separator.
-No new column or assignment. Keep sleeping worlds, waiting founders
-and work in progress on their own clocks. Finish due events, stop writes
+The sorted list covers only industries that require a crew and have nobody
+on duty. No new column. Keep sleeping worlds, waiting founders and work
+in progress on their own clocks. Finish due events, stop writes
 and back up before migration. Use the universe time scale. Roll back by
 restoring that backup with its matching code.
 
@@ -1522,8 +1525,20 @@ code. Existing titles, reports, collection rights, people and goods stay.
 
 ### 175 — The generic mine frees its crew (O5.51)
 
-No new column. `buildings.workforce` is 0 on every building whose recipe is
-`generic_mine`, kept by a constraint. The game migrator settles the worlds
-concerned at one instant, frees their crews and recomputes the rates, in the
-lock order of §163. The return drops the constraint. Freed people are not
-assigned again.
+### 175 — The Autonomous Generic Mine frees its crew (O5.51)
+
+
+`175_autonomous_mine.sql` takes the clock and timeline locks of §163 and
+locks the affected worlds in identifier order. It sets `workforce` to 0 and
+`staffed_at` to null for every `generic_mine`, including damaged and sealed
+sites. It removes the recipe from `uncrewed_industries`. The check
+`buildings_autonomous_mine` enforces zero workers. A conversion in progress
+keeps the extraction recipe, its crew and the workers on the order.
+
+Run through `db/migrate.ts` with writers stopped and the universe time scale.
+In the same transaction, pay the saved stock and deposit rates through one
+instant of the saved clock. Recompute the rates, events and index on open
+owned worlds. Sleeping worlds and those awaiting founders keep their clocks.
+`return/175_autonomous_mine.sql` drops the check and removes the migration
+receipt. It leaves released adults free. For an exact restoration use the
+backup and matching code.

@@ -22,7 +22,7 @@
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
@@ -2046,7 +2046,7 @@ The inside of a building is a room cut open and seen from the side. This is the 
 - **Without a picture.** The scene is a file of its own, asked for when the player goes in. If it fails, the same objects are keys in a list, with a key to try again. The game goes on.
 - **Reduced motion.** People and machines stand still at their post. The picture is drawn only when something changes, and the camera jumps to its place.
 - **Quality.** Three grades, chosen by the program: full, light, spare. A touch device, a mobile card or a small memory starts light, a picture drawn by the processor starts spare. Slow pictures step down one grade, never up during a visit. Nothing is asked and nothing is shown.
-- **Never.** No invented content: a place without identity is covered, an empty bay is empty, a building without crew is still.
+- **Never.** No invented content: a place without identity is covered, an empty bay is empty, a staffed building with no crew is still.
 
 **Rules of scale.** Metres everywhere. A person is 1.78 m. The object keeps the size it has beside a person: a small hull is 13.5 m long, a medium one 19 m, a large one 26 m, a freight container 6.1 m, a shelf 2.14 m high. The envelope is the one of the building itself (§14.237). Where the building has a roof, it stands just above the tallest thing that the room holds at its level: 11.6 m in the warehouse; 10, 12.2 and 14.6 m in the port. A level adds length to the right. Nothing that was there moves.
 
@@ -2460,7 +2460,7 @@ As soon as the staff or the rate moves, the panel shows, beside the slider, the 
 
 The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. During a timed retool the stop and its remaining time replace the forecast (§14.161). Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced; when the world holds the order back, that figure stands under After Apply, and « If unblocked » is what follows once supplied (§14.216).
 
-On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. Without a crew, the zero stays in the order, with no staffed example beside it (§14.174).
+On any active recipe, lowering the run setting to zero previews the loss on every line. Once paused, the standing forecast shows the potential at full run. On a staffed site without hands, the order stays at zero (§14.174).
 
 ### 14.141 · Accessories in the technology constellation (O1.87)
 
@@ -2781,28 +2781,28 @@ portraits of all three peoples and genders.
 
 ### 14.157 · Changing a mine for good (O5.34)
 
-- **Entry.** A level 3 mine shows what the change gives and what the works
-  cost. A key that cannot be used has a visible reason. A generic mine
-  retains its run, crew and demolition controls. Its name replaces the old
-  product. There is no retool or higher level.
+- **Entry.** An ordinary level 3 mine shows the name of the Autonomous
+  Generic Mine, its capacity and the cost of the conversion. Give a visible
+  reason for a disabled key. During the work the site keeps its run setting
+  and construction crew control. The finished mine has run and demolition
+  controls. There is no assignment, retool or higher level. Effects keeps
+  the level 3 machining capability. The three-level crew table and the limit
+  of one per deposit belong to an ordinary mine.
 - **Review.** Use the spending glass (§14.142) with the store of §14.149.
   Keep the world name, a plain warning of permanence, the work time in both
-  clocks, and the fact that the mine stops. Compare the material, actual
-  tonnes per game day and deposit left with what the new mine will
-  give with the people present at this setting. Show the recommended
-  level 3 team here as a figure, the ceiling and the twelve names. With nobody at work
-  make the zero and the remedy explicit before the permanent choice. A full or
-  empty store never prevents the order. The shortage and time of a stop
-  are warnings. Enter the displayed world name for the permanent choice.
-  Cancel starts with focus. Escape cancels. The final red key names the
-  action and price and sends once. Giving the work up explains that the
-  former mine and concession stay.
-- **Reading.** The panel names each material once with its rate, even at
-  zero, and the resource ledger gives it the row of that material. The team
-  forecast and the conversion give the total before and after, never the
-  twelve goods a second time. The Industry tab gives the number of materials
-  and their total. Use compact rows that wrap inside the existing glass on a
-  phone. Keep the sum distinct from each output.
+  clocks and the fact that the mine stops. Compare today's total per game
+  day, assigned people and remaining deposit with the same three readings
+  at delivery (§14.240). List the twelve shares once. The construction crew
+  changes the time. A full or empty store never prevents the order. The
+  shortage and time of a stop are warnings. Cancel starts with focus.
+  Escape cancels. Tick the confirmation (§14.208) to enable the final red key.
+  It names the action and price and sends once. Giving the work up explains
+  that the original mine keeps its crew and concession.
+- **Reading.** The panel gives the actual total and names each material once
+  with its rate, even at zero. The ledger names the source on each resource.
+  A change of run previews only the new total and difference. Industry gives
+  the number of materials and their total. Wrap the rows inside the glass on
+  a phone. Keep the sum distinct from each output.
 - **Model.** A ring of twelve bins and a central rotary distributor identify
   this plant on the map. Survey its own parts for grounds, foundations,
   semi-finished and finished stages (§14.138). The large view opens the
@@ -2988,7 +2988,7 @@ available on a still frame and clear the caption on a change of camera.
 
 ### 14.169 · Follow a load or a food (O1.91, O1.94)
 
-Recognise the mine by the cut of its load or the neck of its gas trap. Follow the skip to the open rolls and the waiting hauler, or compression to a bottle coupling. The generic mine has a ring of receivers on the plot. In section, follow the ports of the drum to the row of bins and bottles. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The head turns only while the mine produces. One discharge illustrates sorting. No journey or quantity is promised.
+Recognise the mine by the cut of its load or the neck of its gas trap. Follow the skip to the open rolls and the waiting hauler, or compression to a bottle coupling. The Autonomous Generic Mine has a ring of receivers on the plot. In section, follow the ports of the drum to the row of bins and bottles. A second outlet or a high column and the final drilling or cooling equipment show the levels in shape. The head turns only while the mine produces. One discharge illustrates sorting. No journey or quantity is promised.
 
 See every fitted food in the open on the farm. Keep each food on its own lit and watered route to a shutter and a tray. Leave the plants and the braked tray on a stopped line. An upper nursery and raised dosing tanks identify the levels even with one food. The stopped line makes no sound beside the working line. Common parts can still serve the other food.
 
@@ -3092,10 +3092,10 @@ The stock belongs to the world. The same change starts and ends one illustration
 
 Show “No team · output zero” or « Sans équipe · production nulle » in
 words, with a way back. Name the affected building in the World index
-and in alerts. Distinguish the generic mine from a single seam. Its
-surface alert opens the crew field in one action even with ample oxygen.
-Show the same curve as on the original mine. Send people to the post
-and apply the setting. If no adult is free,
+and in alerts. The alert on an ordinary mine opens the crew field even
+with ample oxygen. Automatic sites, including the Autonomous Generic Mine,
+never raise this alert. Send people to a staffed site and apply the setting.
+If no adult is free,
 release a worker elsewhere or bring settlers. If the jobs are held, wait
 for the end of class or restore supplies for those on standby. Keep a dry seam, a closed food line and a refit distinct.
 
@@ -3268,7 +3268,7 @@ loading bay. What a level had stays.
 | Missing input, still turning | Its feed glass is empty with a red lamp, the curtain is thin, the hall is lit |
 | Missing input, nothing comes in | As paused, the feed glass is empty, a red lamp at the top of the column |
 | Full store | As paused, the tank glasses are full, an amber lamp |
-| Nobody | Dark, still, silent, nobody |
+| Ordinary mine without workers | Dark, still, silent, nobody |
 | Works | Scaffold, pallets, barrier and work lamps on the part being built |
 | Refit | A length of pipe rests on trestles behind a barrier, red tags on the valves |
 | Paused | The hall is dark, the line stands with its glasses as they are, a blue lamp, the crew waits under the service lamp |
@@ -3614,7 +3614,7 @@ level keeps its row.
 | Building | picture, name, level and the level to come, its plot when two are alike, its state when it is not running |
 | Takes | picture and amount a day of each input, red when short |
 | Gives | picture and amount a day, or what the service gives: docks, stored ships, range, births, care |
-| Crew | posts held, standby marked (§14.228) / crew at its best. A solar field or a turbine works alone |
+| Crew | posts held, standby marked (§14.228) / crew at its best. The solar field, wind turbine and Autonomous Generic Mine work alone |
 | Service level | a bar and its figure, 0 to 100 % of what this level can give |
 
 - *Service level.* For an industry, its real output over the output of this
@@ -3623,7 +3623,9 @@ level keeps its row.
   figure is cut down to the whole percent, as in the panel of the building.
 - Under 100 %, a short word names what holds it back first: damage, energy, a
   missing good, a full store, an empty deposit, a stop by the captain, weather,
-  crew or run rate. A building whose state is written says nothing more.
+  crew or run rate. For an Autonomous Generic Mine being repaired, show
+  « Under repair » or « En réparation ». A building whose state is written
+  says nothing more.
 - *Missing goods* read « Missing: Water », « Manque : Eau », here and in every
   other place that names them.
 - The row is one button. It closes the window and opens the panel of the
@@ -3632,14 +3634,13 @@ level keeps its row.
 - In a group, troubles come first, then the names in order.
 - Under 860 px of glass the row takes its name and service level first, then
   its goods and crew. The titles of the columns stay for a screen reader.
-- A generic mine shows « 12 basic materials » and their total, never the twelve.
+- The Autonomous Generic Mine shows « 12 basic materials » and their total. The crew column reads « Automatic » or « Automatique ». Work omits it.
 
 **Resources.** §14.129, less anything already said in the frame.
 
 **Moved.** The order of new Forged and its costs stand in the panel of the
-workshop. The outputs of a generic mine stay in its own panel, and once there:
-the forecast of a new setting gives the total before and after, not the twelve
-goods a second time.
+workshop. The twelve outputs of the Autonomous Generic Mine stay in its
+panel. A new setting previews the total after applying it and the difference.
 
 **Panel at the right of the map.** One line for each people: icon, name and
 total.
@@ -3694,10 +3695,9 @@ the block « Service crew », open like the block « Production » of an industr
 - **Past the mark** stays allowed. The curve and the forecast show what it does.
 - **A building whose crew changes nothing** has no mark and no key.
 - **One line** reads « Free after change N » once the draft differs from the crew in place, or « Overbooked N » in words. A refused number shows only its limit.
-- **Only what the drawing cannot say** is written: the notes of §14.153, once the
-  crew is past the mark, and
-  « Without a crew it stops. » on a mine that sorts several goods and on a
-  converting one.
+- **Only what the drawing cannot say** is written. Give the notes of
+  §14.153 once the crew is past the mark. The separator has no crew control.
+  During conversion the crew control belongs to the works (§14.198).
 - **Keys and finger.** Arrows move one person, Page Up and Page Down a larger
   step, Home and End reach the ends. The finger takes the grip on 44 px and can
   tap the track. A sideways drag sets the crew. A vertical drag that starts off the
@@ -3867,7 +3867,7 @@ below repeats it.
 |---|---|---|---|
 | 1 | Works | time left, or their state, or their number | a work waits, runs short or is suspended |
 | 2 | Production, Service crew or Power | main output a day, crew at work, cells a day | the head gives a stop, the crew is short, more people are posted than the world has |
-| 3 | Its own orders, one block each: Generic mine, Forged, Plots, Hulls, Landing, Gates, Stored goods, Probes, Climate, New world, Market offer, Trading pool | the state that the orders act on | the workshop waits for a material or a room, the cells of the land are cut, no food pair is in range |
+| 3 | Its own orders, one block each: Autonomous Generic Mine, Forged, Plots, Hulls, Landing, Gates, Stored goods, Probes, Climate, New world, Market offer, Trading pool | the state that the orders act on | the workshop waits for a material or a room, the cells of the land are cut, no food pair is in range |
 | 4 | Gear fabrication | free places | no place is free |
 | 5 | Storage | share filled | the output brakes or stops |
 | 6 | Character, Garrison | name of the holder or « Free » ; none | never |
@@ -3923,7 +3923,7 @@ takes its limit from the size and climate of its world, and keeps its own words.
 
 > @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176
 
-A retool and the conversion to a generic mine show the block of a
+A retool and the conversion to an Autonomous Generic Mine show the block of a
 construction (§14.158, §14.191), with no style of their own.
 
 - **Review.** The crew block holds the normal time, each saving, the result and
@@ -4108,8 +4108,11 @@ by colour alone:
 | Oxygen | Round bubbles | Two round cold tanks | Forked neck |
 | Deuterium | Bubbles in pairs | Double vessel | Return loop |
 
-A generic mine shows its nine solid seams on its nine faces and its three gases
-as one pipe in each gallery. All shares are equal, as its output is.
+The Autonomous Generic Mine shows nine solid seams on nine faces and one
+gas pipe in each of the three galleries. All shares are equal. The winder
+opens the run setting and the twelve products open their stocks. There is
+no duty board, worker or footstep. Motion, working lamps and sound follow
+production. The state for a missing crew applies only to ordinary mines.
 
 **The deposit is real.** Each face is made of blocks, and their number is the
 share of the deposit that is left. A trace is a thin vein that does not shrink.
@@ -4127,7 +4130,7 @@ Machines keep their size. What a level had stays.
 | Paused | Dark, everything where it stopped, a blue lamp, everybody under the lamp of their floor |
 | Dry deposit | As paused, bare faces, a red lamp at the top of the column |
 | Full store | As paused, the glasses are full, an amber lamp |
-| Nobody | Dark, still, silent, nobody |
+| Ordinary mine without workers | Dark, still, silent, nobody |
 | Works | The steel of the next gallery behind a barrier in the hall, scaffold and work lamps at the end of the lowest gallery |
 | Change of extraction | The drill head on trestles behind a barrier, red tags on the faces |
 | Damage | A split prop and fallen stones behind a barrier, a beacon, the rest runs |
@@ -4148,7 +4151,7 @@ ordered by a click on the picture.
 **First view.** Hall and shaft first, as deep as people of 62 px allow. Up and
 down go through the floors. Sky, ground and rock fill the widest screen.
 
-Check the five looks at each level, the generic mine and a stopped mine on 1440,
+Check the five looks at each level, the Autonomous Generic Mine and a stopped mine on 1440,
 1152 and a phone held sideways, in both languages, against the tables above.
 
 ### 14.201 · Inside the farm (O1.59)
@@ -4243,7 +4246,7 @@ cost and an accessible name are never removed.
 | What the engine does to speed | Course review, under Speed. « Engine effect » gives the rest |
 | State of an order (waiting, suspended, stopped, short, working) | The account of the works. The head keeps the name, progress and timer |
 | A meeting waiting for supplies | The status says it waits; the line below says what comes next |
-| Rule of the team of a generic mine | The panel. The review gives « Recommended crew » as a figure |
+| Release of the mine crew | The assigned crew row of the conversion review, once |
 | A building closed while it levels up | The line that says its industry stops |
 | A ship held while an item is fitted | The line that says it stays held, suspension included |
 | Specialities of the character just opened | The reveal card. The roster gives them once the card leaves |
@@ -4251,7 +4254,7 @@ cost and an accessible name are never removed.
 | Radar range of the ship, probe or world on screen (O1.116) | Beside the key that frames it. The watch below keeps its switch, and « Watch paused ». The Radar desk gives the range of each instrument |
 | Name of the ship on its own panel (O1.116) | The panel title. The timer under it names the step only: arrival, or colony founding |
 | A date of a rendezvous (O1.116) | One line while the game and the real clock read the same, two named lines when they differ |
-| A mine that becomes generic (O1.116) | The title says it is permanent. One sentence says that the mine can be dismantled but not changed back, and that the deposits stay. The table compares today and after, and the list names the twelve materials. The half that comes back is said once, with the price of the works. What a generic mine does and the crew it needs stay in the panel before the review, which does not repeat the warning |
+| An Autonomous Generic Mine (O1.116) | The title says it is permanent. One sentence says that the mine can be dismantled but not changed back, and that the deposits stay. The table compares today and after, and the list names the twelve materials. The half that comes back is said once, with the price of the works. The panel gives the capacity before the review |
 
 A review keeps what changes and what is paid, the savings sentence of a crew
 (§14.158, §14.198) included: the panel it comes from does not show it.
@@ -4429,7 +4432,7 @@ round the shell and the relief cap. Machines keep their size and place.
 | Paused | Dark, cold metal, everything where it stopped, a blue lamp, everybody under the nearest of the duty lamps: one on the furnace floor, one on the deck, one for each line |
 | Missing good | As paused, a red lamp at the top of the column and a red frame round the empty glass |
 | Full store | As paused, the racks are full, an amber lamp |
-| Nobody | Dark, still, silent, nobody |
+| Ordinary mine without workers | Dark, still, silent, nobody |
 | Works | Scaffold and firebricks of the next stove behind a barrier |
 | Change of steel | A new mould on trestles behind a barrier, work lamps, a tool chest |
 | Damaged | A cracked cooling pipe and its pool behind a barrier; the rest works |
@@ -4519,7 +4522,7 @@ are what can be seen of its equipment.
 | Paused | Dark, arms aside, beams closed, a blue lamp, everybody under a duty lamp. The break of each spire keeps a faint glow, as on the colony |
 | Empty deposit | As paused, only grey stumps, a red lamp at the top of the column |
 | Full store | As paused, the glasses are full, an amber lamp on the column and on each store |
-| Nobody | Dark, still, silent, nobody |
+| Ordinary mine without workers | Dark, still, silent, nobody |
 | Works | The bars of the next arm on trestles behind a barrier, scaffold and work lamps at the last bay |
 | Refit | A new cutting head on trestles behind a barrier, a tool chest |
 | Damage | A broken arm guard on the floor in a pool of coolant, behind a barrier with beacons, the rest runs |
@@ -4703,7 +4706,7 @@ Owner request: starting from the good they need, the player finds with ease what
 
 A source stands once, in the first group that fits. The tile of a source that lacks a good to start stays listed: an order is warned, never refused. A press orders nothing.
 
-The day on a tile is the capacity at full pace, written « up to 10.0 T/day »: the stock window already gives the actual flows. A source writes its weight as the rest of that window does, in kilograms under one tonne. A spent seam yields nothing. A working mine on traces and a generic mine use their own yield. When the local crystal can be mined and neither building stands, the entry for fuel cells names the crystal extractor before the refinery, even when every plot is taken.
+The day on a tile is the capacity at full pace, written « up to 10.0 T/day »: the stock window already gives the actual flows. A source writes its weight as the rest of that window does, in kilograms under one tonne. A spent seam yields nothing. An ordinary mine on traces and an Autonomous Generic Mine use their own yield. When the local crystal can be mined and neither building stands, the entry for fuel cells names the crystal extractor before the refinery, even when every plot is taken.
 
 For a fitted converter the destination is its control under Systems. For cargo it is Unload under Hold, with the good chosen. A merchant or exchange form opens on the side the world receives. An offer already on screen keeps its terms.
 
@@ -5645,7 +5648,8 @@ decision within the single scroll on a phone. Keep §14.190 throughout.
 - The review of the change says once, in the table of today and after, that the
   crew becomes free. No sentence explains it a second time.
 - In Industry its crew column reads like the solar field and wind turbine.
-  Work never lists it.
+  Work never lists it. The large model says « Automatic » in place of its
+  personnel, running or paused.
 - The placed model, the large model and the room run without people. The room
   has no worker, its lights are on and its machines move and sound while it
   produces.

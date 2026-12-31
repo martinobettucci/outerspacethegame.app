@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -12,8 +13,12 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { pair } from './facts.js';
+import { label, pair, word } from './facts.js';
+import { GENERIC_MINE } from '../genericMine.js';
 import { peopleUnit } from '../people.js';
+
+const mineEn = word(GENERIC_MINE.recipe);
+const mineFr = label(GENERIC_MINE.recipe);
 
 export const settlements = {
   planetNotYours: pair('You do not own this planet.', 'Cette planète ne vous appartient pas.'),
@@ -355,13 +360,21 @@ export const settlements = {
   genericMineOnly: pair('Only a mine can be converted.', 'Seule une mine peut être transformée.'),
   genericMineLevel: pair('The mine must be at level 3.', 'La mine doit être au niveau 3.'),
   genericMineRuined: pair('Restore the mine before converting it.', 'Remettez la mine en état avant de la transformer.'),
+  mineCrewReserved: pair(
+    'The mine keeps its crew until the conversion ends.',
+    'La mine garde son équipe jusqu’à la fin de la transformation.',
+  ),
+  autonomousMine: pair(
+    'You cannot assign a crew to the ' + mineEn + '.',
+    'Vous ne pouvez pas affecter d’équipe à la ' + mineFr + '.',
+  ),
   alreadyGenericMine: pair(
-    'This mine is already generic. The change is permanent.',
-    'Cette mine est déjà générique. La transformation est définitive.',
+    'The ' + mineEn + ' cannot change what it produces.',
+    'La ' + mineFr + ' ne peut pas changer de production.',
   ),
   genericMineTaken: pair(
-    'This planet already has a generic mine or one under construction.',
-    'Cette planète possède déjà une mine générique ou en construit une.',
+    'This planet already has an ' + mineEn + ' or is building one.',
+    'Cette planète possède déjà une ' + mineFr + ' ou en construit une.',
   ),
   noDepositsOrTraceExtraction: pair(
     'No deposits or trace extraction on an artificial world.',

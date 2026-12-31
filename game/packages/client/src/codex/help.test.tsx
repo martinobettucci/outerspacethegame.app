@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
@@ -22,7 +24,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ComponentProps, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  MEETING_LIMIT, MEETING_SHIPS, MEETING_WINDOW_DAYS, MIN_FLIGHT_PC, TABLE_GRACE_MS, TABLE_LINES, VEHICLE_CARGO_CONTAINERS,
+  GENERIC_MINE, MEETING_LIMIT, MEETING_SHIPS, MEETING_WINDOW_DAYS, MIN_FLIGHT_PC, TABLE_GRACE_MS, TABLE_LINES, VEHICLE_CARGO_CONTAINERS,
 } from '@atg/shared';
 import { tableWords } from '../i18n/exchangeTable';
 import { attackWords } from '../i18n/meetingAttack';
@@ -91,7 +93,32 @@ it.each(LANGS)('teaches both stock keys and all the source groups by their visib
 
 describe('each topic leads to one titled part of its chapter', () => {
   for (const lang of LANGS)
-    it.each(topics)('%s · ' + lang, (topic) => {
+    it.each(topics)('%s · ' + lang, async (topic) => {
+      // The separator is discovered only after the open world's reading arrives.
+      if (topic === 'separator') {
+        const { section } = HELP_TOPICS[topic];
+        expect(chapter(section, lang)).not.toContain(HELP_TOPICS[topic][lang]);
+        const mine = { key: 'mine', level: GENERIC_MINE.level };
+        const planet = { id: 'home', civil: { artificial: false }, buildings: [mine] };
+        const guide = await mountScreen(
+          <Codex initialSection={section} topic={topic} planetId="home" lang={lang} onClose={() => {}} />,
+          req => req.path === '/planets/home' ? { body: planet } : undefined, lang,
+        );
+        try {
+          const parts = guide.all('[data-passage="separator"]');
+          expect(parts).toHaveLength(1);
+          const title = parts[0]!;
+          expect(title.tagName).toBe('H3');
+          expect(title.className).toBe('ls-codex-passage');
+          expect(title.getAttribute('tabindex')).toBe('-1');
+          expect(title.textContent).toBe(HELP_TOPICS[topic][lang]);
+          expect(title.nextSibling?.nodeName).toBe('P');
+          expect(guide.focused()).toBe(title);
+        } finally {
+          await guide.close();
+        }
+        return;
+      }
       const parts = [
         ...chapter(HELP_TOPICS[topic].section, lang).matchAll(
           /<h([34]) class="ls-codex-passage" data-passage="(\w+)" tabindex="-1">(.*?)<\/h\1>(<\w+)/g,
@@ -289,6 +316,11 @@ describe('the ? button', () => {
     );
   it('stands beside the production controls of an industry', () => {
     expect(panel({})).toEqual(['shift', 'retool']);
+  });
+  it('links the automatic mine to the separator without a shift or retool link', () => {
+    expect(panel({ key: 'mine', level: GENERIC_MINE.level, recipe: GENERIC_MINE.recipe,
+      workforce: 0, workforceOptimal: 0, workforceU: null, effBatchesPerDay: GENERIC_MINE.totalPerDay }))
+      .toEqual(['separator']);
   });
   it('explains the stop while it lasts', () => {
     expect(panel({ status: 'retooling', completesAt: '2030-01-01T00:00:00Z' })).toEqual(['retool', 'shift']);

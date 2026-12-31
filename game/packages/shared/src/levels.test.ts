@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -130,6 +132,10 @@ describe('levelChanges', () => {
 });
 
 describe('levelLines', () => {
+  it('keeps the ordinary mine table out of the one-level separator', () => {
+    expect(levelLines('mine', { ...world, recipe: 'generic_mine' })).toEqual([]);
+    expect(levelLines('mine', { ...world, recipe: 'extract:ore' }).some(row => row.id === 'crew')).toBe(true);
+  });
   const line = (key: Parameters<typeof levelLines>[0], id: string, context?: LevelContext) =>
     levelLines(key, context).find((each) => each.id === id)?.values;
   const producing: LevelContext = { ...world, recipe: 'steel_l' };
