@@ -6063,6 +6063,91 @@ the sky and the ground. `spared.test.ts` what is placed again. `rooms.test.ts` t
 facts stay with the owner. `proof/probeRoom.play.ts` the visit on its own seeded worlds
 (`probeRoom.sql`). See DESIGN_SYSTEM_APP §14.230 and MANUAL_PLAN §10.208.
 
+## 14.220 — Inside the shipyard (O1.59, O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 | docs/MANUAL_PLAN.md §10.209 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 -->
+
+**The rule that the room shows.** A yard builds small and medium hulls at the first and
+second levels, large ones too at the third (`buildableSizes`). The second level makes a
+medium hull cheaper. It builds one hull at a time on its slip, for the hours of its size
+(`SHIP_BUILD_HOURS`) at the rate of its crew. The engine is the one that the yard is set
+to, or the one of the natal star. Accessories have a bench with its own clock.
+
+**The place.** The room is the slip of the map model (`architecture/shipyard.ts`), in the
+open: a deck of concrete `DECK` metres high carries the slip, the portal across the hull,
+the control house, the tower crane and the gauge. The stores, the desk, the engine and the
+bench lie at its foot, in front. The jib crane stands past the stern and brings the plates
+up. One unit of the model is 36 metres. `yardPlan.test.ts` compares both.
+
+**Readings.** `yardFacts()` in `interior/yard.ts` is pure and gives `plan.yard`. It adds
+nothing to what the surface reads: `yardOrders()` (§14.210) gives the engine, the hull,
+the article, the pace of each station and the reason of a stop. No route, field or
+migration is added.
+
+- `state`: `works`, `repair`, `refit`, `closed`, `unstaffed`, `paused`, `missing`,
+  `running`, `suspended`, `queued`, `delivery` or `idle`. `delivery` is a finished hull
+  that waits for a way out.
+- `pace`: the higher of `main`, the slip, and `side`, the bench.
+- `engine`: `cold`, `hot` or `gas`.
+- `hull`: category and size of the order on the slip, with `stage` and `step`. The share
+  done comes from the same order in the work register, else from the machining line. An
+  order that has not begun leaves the slip bare.
+- `outside`: the light of the day and what falls, from the same sky as the colony
+  (`outsideStep()` and `outsideOf()` of `interior/telescope.ts`).
+- `bench`: the article, whether it advances, and its share in tenths.
+- `feeds`: light steel, heavy steel and fuel cells. `share` is what the world holds
+  against the dearest hull that this level can build. `short` marks a good that an order
+  waits for. `missing` lists every such good, those of an article too.
+
+**Stages of a hull.** `stageOf(done)`: keel under 15 %, frames under 40 %, plates under
+75 %, engine under 90 %, then closed. Each stage has the steps that can be seen: 1, 5, 7,
+3 and 1. A step builds the room again. The camera stays where it is.
+
+**The hull is the hull.** `yardHull.ts` takes the model that flies (`buildVessel`) with
+the engine of the yard, at the length of its size (`HULL_METRES`). Its sections are cut
+from that model: the frames follow them, and the plating is the real skin, cut by a plane
+at the front of the work and closed by a bulkhead. Nothing is drawn for a hull that is
+not ordered. The halos of the engines are left out: no engine burns inside.
+
+**Live and rebuilt.** Level, state of the building, hull, step, engine, article and crew
+build the room again. Paces, stocks, a missing good, a pause of an order and the progress
+of the bench go through `read()`, as do the hour and the weather: `contentSignature` leaves
+them out.
+
+**Sky, land and weather.** `openAir.ts` draws them, as for the telescope, and `houses.ts`
+the control house. They carry `userData.sky`: `standby.ts` and the light of `stage.ts` leave
+them alone when the crew waits or nobody serves. `roofOver()` tells what keeps a drop off:
+the roof of the control house, the roof of the bench, the deck, and the plates of a hull
+over what lies under them. Two layers of the fall lie one over the other, as the cranes are
+higher than the shared one. The rain goes on with nobody there, and no pace depends on it.
+
+**Clocks.** The weld head and the crane share the pace of the slip, the bench has its own.
+The head welds the frames, the plates and the engine. The crane brings plates to the keel,
+the frames and the plates. A closed hull needs neither.
+The rolls of the second level move for a medium hull alone, the gauge of the third for a
+large one alone, as on the surface. `yardMoves.ts` holds the curves. The weld head
+follows the section of the hull under it (`seamOf`), and its light and sparks need the
+contact.
+
+**Files.** `interior/yard.ts` the facts. In `scenes/three/sideview/`: `yardPlan.ts` the
+places, `yardMoves.ts` the clocks, `yardHull.ts` the hull by stages, `yardShell.ts` the
+deck, the control house, both cranes and the services, `yardStores.ts` the stocks, the engine stand and the bench,
+`yardGantry.ts` the portal, the plates of the jib crane, the rolls and the gauge, `yardCrew.ts` the work,
+`yardWorks.ts` the props of each state, `yard.ts` the room, its marks and its clock.
+
+**Checks.** `interior/yard.test.tsx` the facts, the words and the way to each control.
+`yardPlan.test.ts` the places, the sizes of the map model, the first view with the whole
+hull and the whole portal at each hull size, the climb to its beam on a small screen, the ways and the clocks. `yardHull.test.ts` the stages of
+the twenty-seven pairs of hull and engine. `roomCheck.yard.test.ts` the volumes at each level, stage
+and state. `yard.test.ts` the picture against the facts, the wheels of the portal on their rail, the weather and the sounds.
+`yardSky.test.ts` and `roomSky.test.ts` the sky, the ground and that each option stands on
+something that is drawn. `codex/yardInside.test.ts` the passage of
+the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with
+the owner. `proof/shipyardRoom.play.ts` the visit on its own five seeded worlds
+(`shipyardRoom.sql`), whose hours, prices, crews and stocks `localRun.test.ts` compares
+with the rules. See DESIGN_SYSTEM_APP §14.231 and MANUAL_PLAN §10.209.
+
+
 
 ## 14.217 — Posts during standby (O2.60)
 

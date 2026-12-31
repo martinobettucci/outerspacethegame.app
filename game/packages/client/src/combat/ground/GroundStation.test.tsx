@@ -206,6 +206,10 @@ it.each([front, defence])('lists the $side in Operations and opens the correct f
   await press(/^Reports/);
   await press('Open assault');
   expect(content('.gd-station')).toContain('51%');
+  // @verifies docs/BACKLOG.md#O1-127 | docs/DESIGN_SYSTEM_APP.md §14.243
+  const [mine, theirs] = reading.side === 'attack' ? ['Your party ashore', 'Your defenders'] : ['Your defenders', 'Your party ashore'];
+  expect(content('.gd-station')).toContain(mine);
+  expect(content('.gd-station')).not.toContain(theirs);
 });
 
 it('opens an old private receipt by its own incident and never substitutes another operation',async () => {

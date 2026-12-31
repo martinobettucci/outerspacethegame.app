@@ -39,7 +39,7 @@ function Control({ site }: {site: Site}) {
     </div>
     <div className="def-head">
       {posted ? <details className="gd-post"><summary>{t.posted} · {count(rollSize(posted))}</summary>
-        <Roll title={t.roll} first={[t.posted,posted]}/></details> : <span>{t.posted} · {t.unknown}</span>}
+        <Roll title={t.byTrade} first={[t.posted,posted]}/></details> : <span>{t.posted} · {t.unknown}</span>}
       <span>{t.losses} · {lost == null ? t.unknown : count(lost)}</span>
     </div>
   </>;

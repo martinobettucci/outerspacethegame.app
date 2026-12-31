@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/MANUAL_PLAN.md §10.209 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
@@ -75,7 +76,7 @@ import { combatFacts } from './combatFacts';
  * any future regression that replaces an import with a hardcoded value.
  */
 import {
-  flightDrive, flightTank,
+  flightDrive, flightTank, buildableSizes,
   BUILDINGS,
   RETOOL_HOURS,
   INSTANT_RETOOL_WINDOW_HOURS,
@@ -281,6 +282,8 @@ export const CODEX_FACTS = {
   /** One couch for each level, and the first level whose workshop makes an article (O1.59). */
   workshopCouches: WORKSHOP_CHASSIS_PER_DAY.length,
   workshopBenchLevel: Math.min(...Object.values(GEAR).filter(i => i.fabricator === 'workshop').map(i => i.fabricatorMinLevel ?? 1)),
+  /** The largest hull that each level of a shipyard can lay down (O1.59, docs/DAT.md §14.220). */
+  yardSizes: ([1, 2, 3] as const).map(level => buildableSizes(level).at(-1)!.toUpperCase()),
   workedSeam: BUILDINGS.mine.batchesPerDayByLevel![GENERIC_MINE.level - 1]!,
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,

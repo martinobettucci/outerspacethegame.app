@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -26,7 +27,7 @@ function placed(root: T.Object3D) {
 }
 
 const places: [string, RoomPlan][] = [
-  ...(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad'] as const).map((key) => [key, sampleRoom(key, 3, 1)] as [string, RoomPlan]),
+  ...(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad', 'shipyard'] as const).map((key) => [key, sampleRoom(key, 3, 1)] as [string, RoomPlan]),
   ...(['grounds', 'structure', 'semi'] as const).map((stage) => ['site, ' + stage, sampleSite('casino', stage)] as [string, RoomPlan]),
 ];
 describe.each(places)('%s: only what moves is placed again', (_, plan) => {

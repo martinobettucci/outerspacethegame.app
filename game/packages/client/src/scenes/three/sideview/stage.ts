@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -136,7 +137,7 @@ export const contentSignature = (plan: RoomPlan) =>
     // A research center: its service, the progress of its article and the sky move in place. The lamps outside change at dusk.
     plan.research && { state: plan.research.state === 'short' ? 'running' : plan.research.state, damaged: plan.research.damaged, item: plan.research.bench?.item, dark: plan.research.daylight < DARK },
     // A probe pad: the starts, the stocks, the pace, the stop of the crew and the sky move in place. Another kind stands otherwise in the cradle.
-    plan.probe && { state: ['works', 'repair', 'closed', 'unstaffed'].includes(plan.probe.state) ? plan.probe.state : 'running', damaged: plan.probe.damaged, grade: plan.probe.grade, craft: plan.probe.craft, item: plan.probe.bench?.item, making: plan.probe.bench?.making, dark: plan.probe.daylight < DARK }], (key, value) =>
+    plan.probe && { state: ['works', 'repair', 'closed', 'unstaffed'].includes(plan.probe.state) ? plan.probe.state : 'running', damaged: plan.probe.damaged, grade: plan.probe.grade, craft: plan.probe.craft, item: plan.probe.bench?.item, making: plan.probe.bench?.making, dark: plan.probe.daylight < DARK }, plan.yard], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
@@ -155,6 +156,9 @@ export const contentSignature = (plan: RoomPlan) =>
     // A lab: a stop, its stocks and the progress of its article move in place.
     : plan.lab && ['amount', 'share', 'pace', 'short', 'done'].includes(key) ? undefined
     : plan.lab && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
+    // A shipyard: stocks, paces, the progress of the bench and the sky move in place. A stop keeps the hull as it is.
+    : plan.yard && ['outside', 'amount', 'share', 'pace', 'main', 'side', 'short', 'missing', 'making', 'done'].includes(key) ? undefined
+    : plan.yard && key === 'state' && ['paused', 'missing', 'suspended', 'queued', 'delivery', 'idle'].includes(value as string) ? 'running'
     // Lamps are lit at dusk, once.
     : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.
@@ -437,6 +441,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   }
 
   let raf = 0, last = 0, clock = 0, paced = false, count = 0, cost = { calls: 0, triangles: 0 }, fixed = false;
+  /** The microphone last heard a picture that moved. */
+  let moved = false;
   /** The lamps and the machines fade with the same step. A still picture changes at once: `follow`. */
   const goal = () => (standsBy(shown) ? 0 : 1);
   function draw(dt: number, seconds: number) {
@@ -444,7 +450,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const s = frame(), edge = s.half + 3.2;
     lights(eye.x, s.half);
     made.tick(dt, (x) => Math.abs(x - eye.x) < edge * (1 + 8 / s.distance));
-    if (made.heard) events.hear?.(made.heard, s, room, dt);
+    if (made.heard) { events.hear?.(made.heard, s, room, dt); moved = dt > 0; }
     renderer.shadowMap.needsUpdate = count++ % q.shadowEvery === 0 || dt <= 0;
     renderer.info.reset();
     lens.draw(scene, camera, seconds);
@@ -459,7 +465,12 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     raf = requestAnimationFrame(loop);
     if (fixed || document.hidden) { last = now; return; }
     const still = movement.matches, moves = Math.abs(view.x - eye.x) > 0.005 || Math.abs(view.lift - eye.lift) > 0.002 || Math.abs(view.zoom - eye.zoom) > 0.002;
-    if (!dirty && !moves && lamps >= 1 && (still || !peopled(shown))) { last = now; return; }
+    if (!dirty && !moves && lamps >= 1 && (still || !peopled(shown))) {
+      last = now;
+      // No more pictures come: the microphone is told once, or it would keep the sounds of the last one.
+      if (moved && made.heard) { moved = false; events.hear?.(made.heard, frame(), room, 0); }
+      return;
+    }
     if (now - last < q.pace - 2) return;
     const since = now - last, dt = Math.min(0.1, since / 1000);
     last = now;
