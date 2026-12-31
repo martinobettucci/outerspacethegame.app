@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/DESIGN_GUIDE.md §6.0 -->
@@ -1481,3 +1482,18 @@ work: recall it first.
 `fuel` and `tonnes`. The unique index `works_burn` keeps one open burning for a
 smelter. `migrations/return/171_burn_stock.sql` restores the former kinds; it
 refuses while a burning is open: stop it in the game first.
+
+### 173 — Loose goods in a debris field (O4.27)
+
+`173_battle_cargo.sql` adds `junk_fields.floating`, a non-null JSON object
+of resource keys and positive tonnes at `as_of`. Its empty default leaves
+existing fields alone. The unique cell and its lock cover both balances.
+`amount_t` measures fragments only and can be zero while goods remain.
+The ordinary probe projection reads only the fragments. No source, claim
+or new receipt table. A private loss hit in `combat_reports.hits` may hold
+a `floating` bundle at the time of loss (DAT §14.224).
+
+With writers stopped, the return refuses to discard live goods. For a
+nonempty map supply the saved clock and scale as for §169. Empty fields
+with no fragments can then go. The return preserves fragment epochs,
+holds, past reports and daily receipts.

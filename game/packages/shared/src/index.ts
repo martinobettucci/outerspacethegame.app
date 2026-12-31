@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 */
@@ -133,6 +134,7 @@ export * from './stars.js';
 export * from './courseHazards.js';
 export * from './wear.js';
 export * from './junk.js';
+export * from './battleCargo.js';
 export * from './stargates.js';
 export * from './autoTrade.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.7 | docs/DAT.md §14.106 */

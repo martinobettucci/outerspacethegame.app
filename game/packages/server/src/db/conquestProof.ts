@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -58,7 +59,7 @@ const day = gameDaysToRealMs(1, scale);
 const days = (n: number) => Math.round(n * day);
 const say = (facts: Record<string, unknown>) => console.info(JSON.stringify(facts));
 
-export const conquestStages = ['occupation', 'ground', 'raider', 'council', 'posts'] as const;
+export const conquestStages = ['occupation', 'ground', 'raider', 'cargo', 'council', 'posts'] as const;
 export type ConquestStage = (typeof conquestStages)[number];
 
 /** Histories for the journeys of O4.20 and O2.51. Every hull, crew, building and
@@ -68,6 +69,7 @@ export type ConquestStage = (typeof conquestStages)[number];
 export async function seedConquest(pool: pg.Pool, stage: ConquestStage, desk = false) {
   if (stage === 'occupation' || stage === 'ground') await seedOccupation(pool, stage === 'ground', desk);
   else if (stage === 'raider') await seedRaider(pool);
+  else if (stage === 'cargo') await (await import('./battleCargoProof.js')).seedBattleCargo(pool);
   else await seedCouncil(pool, stage === 'posts');
 }
 

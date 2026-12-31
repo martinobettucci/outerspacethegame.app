@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/BOURSE.md §3 */
 /** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { COMBAT } from '@atg/shared';
+import { COMBAT, junkCellOf } from '@atg/shared';
 import { lockFleets } from '../../src/services/hullLocks.js';
 import { destroyShip } from '../../src/services/combatDamage.js';
 import { conquer } from '../../src/services/combatPlunder.js';
@@ -38,6 +39,10 @@ async function sink(ship: string) {
     const now = Date.now();
     await destroyShip(c, hull, point, now);
     await destroyShip(c, hull, point, now);
+    const { rows: [field] } = await c.query('SELECT floating FROM junk_fields WHERE cell_x=$1 AND cell_y=$2',
+      [junkCellOf(point.x), junkCellOf(point.y)]);
+    expect(field).toBeDefined();
+    expect(field.floating).not.toHaveProperty('ore');
   });
   await s.check();
 }

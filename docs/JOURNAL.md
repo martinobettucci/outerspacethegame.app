@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -14844,3 +14845,30 @@ client 15,091. All 114 campaign configuration checks pass. The four
 packages pass type checking and the workspace builds.
 The database checks at both speeds, the six visits from login, review
 of the pictures and the full campaign remain open.
+
+## 2026-12-31 — The hold after a battle (O4.27)
+
+Round 92 uses the 90 fights of Round 85. Five of the 180 short runs
+pay with the warships alone, all against a large hauler full of gold.
+None of the 180 long runs pays. A pilot covering in the attacker's
+class saves every hauler. Even choosing the cheapest return hull for
+the second account costs the pair at least 89.92 cells over both losses.
+
+A destroyed ship leaves 15 % of each loose material. Only the broken
+mass makes fragments. One field holds both balances. The report keeps
+the goods at the loss for its readers. A ship stopped or hovering in the
+cell reveals the closed containers. The first free hold takes a chosen
+material through Systems, within the same daily receipt limit as trade.
+
+The checks cover the loss calculation, three withdrawals of every
+material at both clock speeds, the reading at a distance, the two
+outlines, the account and the order in both languages. Taking the last
+pile leaves the collector waiting for a new choice.
+
+All four packages pass type checking and the workspace builds.
+The unit suites pass all 3,470 shared, 4,291 server and 16,317 client
+tests. The 125 campaign configuration checks pass.
+
+The database checks at both speeds, direct requests against the
+installation, the return of migration 173, the six visits from login,
+review of the pictures and the full campaign remain open.

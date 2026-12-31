@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 | docs/ASSET_PIPELINE.md §10.12 */
@@ -46,12 +47,13 @@ export function worldPortrait(
 export function fieldPortrait(
   renderer: T.WebGLRenderer,
   canvas: HTMLCanvasElement,
-  field: { id: string; family: DebrisFamily; amountT: number },
+  field: { id: string; family: DebrisFamily; amountT: number; containers?: boolean },
   eye: T.Quaternion,
   library: Library,
 ) {
   return still(renderer, canvas, eye, library.environment, (scene) => {
-    const { root } = driftWreckage(seedOf(field.id), field.amountT, field.family);
+    const { root, settle } = driftWreckage(seedOf(field.id), field.amountT, field.family, field.containers ? 'containers' : 'debris');
+    if (field.containers) settle(undefined, eye);
     library.finish(root);
     scene.add(root);
     return { reach: FIELD_REACH };

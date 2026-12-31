@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
@@ -17,7 +18,7 @@ export interface CourseSight {
   /** Paint a contact as the chart shows it. False when this display has no globe. */
   portrait: (body: GalaxyBody, canvas: HTMLCanvasElement) => boolean;
   /** The same for a debris field. */
-  wreckPortrait: (field: { id: string; family: DebrisFamily; amountT: number }, canvas: HTMLCanvasElement) => boolean;
+  wreckPortrait: (field: { id: string; family: DebrisFamily; amountT: number; containers?: boolean }, canvas: HTMLCanvasElement) => boolean;
   pan: (dx: number, dy: number) => void;
   magnify: (factor: number, clientX: number, clientY: number) => void;
 }

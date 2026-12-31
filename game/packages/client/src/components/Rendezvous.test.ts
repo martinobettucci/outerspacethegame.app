@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 import { describe, expect, it } from 'vitest';
@@ -60,6 +61,17 @@ describe('fixed chart contacts', () => {
     for (const [i, { beacon }] of fixes.entries())
       expect(beacon.field).toEqual({ family: debrisFamily(fields[i]!.id), amountT: i + 1 });
     expect(new Set(fixes.map((f) => f.beacon.field?.family)).size).toBe(debrisFamilies.length);
+  });
+  it('keeps the mark after a scoop and gives the course picture only the local shape', () => {
+    const field = { id: 'fallen', x: -0.5, y: 1, amountT: 0 };
+    const [remote] = rendezvous([], [], [field], 'source');
+    const [local] = rendezvous([], [], [{ ...field, floating: { gold: 0.22 } }], 'source');
+    expect(remote!.beacon.name).toBe('Debris · fallen');
+    expect(remote!.beacon.field).not.toHaveProperty('containers');
+    expect(local!.beacon.name).toBe('Closed containers · fallen');
+    expect(local!.beacon.field).toEqual({ amountT: 0, family: debrisFamily(field.id), containers: true });
+    expect(validFix([local!], remote!)).toBe(true);
+    expect(validFix([], remote!)).toBe(false);
   });
   it('allows stranded open-space recipients at the exact limit, with a matching engine and only spare capacity', () => {
     const fleet = [

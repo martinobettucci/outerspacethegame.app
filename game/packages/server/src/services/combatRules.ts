@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -249,7 +250,7 @@ export async function recordTradeTransfer(
 
 /** Lock every participant in the same order, then read the current UTC
  * balances in a fresh statement, including any commit we waited for. */
-export async function recordTradeReceipts(
+async function chargeReceipts(
   c: pg.PoolClient, receipts: ReadonlyMap<string, number>, nowMs: number,
 ) {
   const ids = [...receipts.keys()];
@@ -286,6 +287,19 @@ export async function recordTradeReceipts(
       [limited, day, amounts],
     );
   }
+  return ids;
+}
+
+/** The field has no counterparty. Every tonne counts, even after the
+ * shield has been voided. Taking it is neither an attack nor a trade. */
+export async function recordSalvageReceipt(c: pg.PoolClient, playerId: string, tons: number, nowMs: number) {
+  await chargeReceipts(c, new Map([[playerId, tons]]), nowMs);
+}
+
+export async function recordTradeReceipts(
+  c: pg.PoolClient, receipts: ReadonlyMap<string, number>, nowMs: number,
+) {
+  const ids = await chargeReceipts(c, receipts, nowMs);
   await c.query(
     `UPDATE players SET shield_voided_at = $2
       WHERE id = ANY($1::uuid[]) AND shield_voided_at IS NULL`, [ids, new Date(wallAt(nowMs))],

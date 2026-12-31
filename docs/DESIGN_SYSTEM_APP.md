@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -1934,13 +1935,16 @@ Every inhabited world shows a small dome where its people live (GAME_BOOK §10).
 
 ## 14.100 — Debris fields (O1.67)
 
+For goods that survive the battle, §14.235 covers the centrepiece and the
+collection order on the same card.
+
 - **Five families.** Broken hull frames, burst cargo containers, torn engine block, solar and antenna wreckage, crushed plating and slag. Each has one large centrepiece and three small pieces of its own. The field id picks the family, so every captain sees the same one. Colours are worn: ochre, oxide, blue-grey and bare metal, never a pure hue.
 - **On an orbit.** A field within 1 pc of a planet is an arc outside the ring of the ships. One place is always kept free on that ring. The arc avoids name plates, other bodies, the count of landed craft, the panels and the radar circle of the selected ship. It moves outward when there is no room and keeps its angle until something is in its way.
 - **In deep space.** The field is a drifting cloud. When it must step aside, a dotted leader ends on the exact recovery point. An arc has no leader: its world says where it is.
 - **Selection.** At rest an arc has two faint dashed edges. Selected, the edges are solid amber. A cloud uses the four amber brackets of the other contacts. Any part of an arc answers the pointer. The target radius is never under 22 px.
 - **Crowded view.** At the largest zoom a cloud can stand in front of a world. The pointer then takes whichever centre is nearer, in proportion to its size.
 - **The frame never scrolls.** `.galaxy-scene` uses `overflow: clip`. A mark beyond the edge cannot slide the bridge.
-- **Card.** Family and code, position, fragments, the two costs of §14.195, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
+- **Card.** For ordinary fragments, family and code, position, fragments, the two costs of §14.195, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
 - **Out of range.** No field, no mark, no line in the index.
 
 ## 14.101 — Who follows and who stays (O2.43)
@@ -5272,3 +5276,24 @@ Press the key by mouse, touch or keyboard to inspect that good on that
 world. The stock window alone offers « Where to get it » (§14.217).
 The press issues no order. Keep the focus visible, the target at least
 44 px and the whole reading legible when it wraps on a phone.
+
+### 14.235 Closed containers among fragments (O4.27)
+
+- Keep one field, one target and the arc or cloud of §14.100. On the spot
+  the large piece becomes two closed ribbed containers, with intact lids
+  and doors. Reuse the torn containers' steel and ribs. Keep the smaller
+  pieces while fragments remain. The joined boxes read by outline even
+  at rest and in the flat chart. From afar keep the ordinary field.
+  Even after the last scoop a distant captain can still plot a course to
+  the mark. With zero fragments omit the danger and the equipment.
+- The existing field card shows the local goods by picture, name and
+  mass. Only fragments have a passage cost, wear or a collector. The
+  same ship list opens Systems on a ship already there. A free hold can
+  take goods without a collector. A distant field discloses no contents.
+- In the existing collection slip choose a material by its picture or
+  name, enter an optional maximum and read what fits before confirmation.
+  Keep the fragment scoop distinct from a box of junk. Show a refusal
+  in place and refresh a spent field. Keep a draft through a change of
+  tab. Use the same keys by mouse, keyboard and touch, at least 44 px.
+- A loss in Reports names the goods left by that ship, with their icons
+  and tonnes at the loss. No live balance or second announcement.

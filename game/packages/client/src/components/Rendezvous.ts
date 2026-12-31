@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+import { cargoWords } from '../i18n/debrisLabels';
 import { routeValue } from '../i18n/issuedNames';
 import { levelMark, term } from '../i18n/catalogue';
 import { FUEL_TRANSFER_RADIUS_PC, MAX_ANCHORED_PROBES, PROBE, totalFuelUnits } from '@atg/shared';
@@ -15,7 +17,7 @@ export type Beacon = {
   kind: 'ship' | 'wreck' | 'junk';
   name: string;
   /** What the picture of a debris field needs, as the chart draws it. */
-  field?: { family: DebrisFamily; amountT: number };
+  field?: { family: DebrisFamily; amountT: number; containers?: boolean };
 };
 export type Fix = { x: number; y: number; beacon: Beacon };
 
@@ -55,8 +57,10 @@ export function rendezvous(
       beacon: {
         kind: 'junk',
         id: d.id,
-        field: { family: debrisFamily(d.id), amountT: d.amountT },
-        name: (lang === 'fr' ? 'Débris' : 'Debris') + ' · ' + routeValue(d.amountT, lang, 1) + ' T · ' + (codes?.get(d.id)??d.id.slice(0, 6)),
+        field: { family: debrisFamily(d.id), amountT: d.amountT, ...(d.floating && { containers: true }) },
+        name: (d.floating ? cargoWords[lang].closed
+          : (lang === 'fr' ? 'Débris' : 'Debris') + (d.amountT > 0 ? ' · ' + routeValue(d.amountT, lang, 1) + ' T' : ''))
+          + ' · ' + (codes?.get(d.id)??d.id.slice(0, 6)),
       },
     });
   return result;

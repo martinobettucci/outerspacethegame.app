@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
@@ -1709,8 +1710,8 @@ Simultaneous rounds, 60 game seconds each. One eligible vessel fires per side
 ```
 dmg_to_B = max(0, ATK_A × (1 − mit_B)); armor_B −= dmg_to_B  (and vice versa)
 ```
-0 HP ⇒ destroyed ⇒ **space junk** (canon): junk mass = **15%** build-mass,
-cargo salvage **15%** [TUNE — piracy is a profession, not a printing press].
+At 0 HP a ship breaks up. Separate the surviving cargo before counting
+the debris (§10.4).
 **Buildings are untargetable by a2g while the planet's garrison > 0**, and
 building HP is **1 500/3 000/6 000** by level: razing an
 undefended world is an hours-long commitment. Withdrawal: COMBAT §3.
@@ -1740,9 +1741,12 @@ buildings (HP §6) only (canon).
   affordable protection for production-less worlds (upkeep from own stock).
 
 ### 10.4 Junk fields
-A battle drops 15 % of what it destroys at the site, in a 0.5 pc cell with
-**one field per cell**. Cargo thrown out is lost and leaves none. A field keeps
-**98.5 % of its mass each day** and is gone at 0.1 T. Collectable (§8.8).
+One 0.5 pc cell holds **one field**. A ship lost in battle leaves **15 %
+of each loose good intact**. Any free ship stopped or hovering there with
+room may take it first (COMBAT §32). The collector (§8.8) gathers the
+fragments, **15 % of destroyed mass** including the rest of the hold.
+A dump leaves nothing. Each material and the fragments separately keep
+**98.5 % of their mass each day** and vanish at 0.1 T. Only fragments hurt.
 
 - **One hit** on landing, on take-off and per field crossed in flight:
   **0.05 HP per tonne, 3 HP at most**, then the plating (−50 %, −75 %
@@ -1753,8 +1757,8 @@ A battle drops 15 % of what it destroys at the site, in a 0.5 pc cell with
   60 days.
 - **Nothing on the ground.** A personal ship ignores debris.
 
-All values [TUNE], measured in BALANCE_LOG Round 86. `shared/src/junk.ts` holds
-the only formula.
+All values [TUNE], measured in BALANCE_LOG Rounds 86 and 92. The shared
+rules in `junk.ts`, `battleCargo.ts` and `combat.ts` govern field and loss.
 
 ---
 

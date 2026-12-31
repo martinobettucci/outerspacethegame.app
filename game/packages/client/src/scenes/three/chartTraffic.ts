@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -64,8 +65,8 @@ export function navigationAids(
   const ties = new Map<string, T.Vector3>();
   const cues: Array<(seconds: number, still: boolean) => void> = [];
   for (const field of junk) {
-    if (!(field.amountT > 0)) continue;
-    const debris = driftWreckage(seedOf(field.id), field.amountT, debrisFamily(field.id));
+    const debris = driftWreckage(seedOf(field.id), field.amountT, debrisFamily(field.id),
+      field.floating ? 'containers' : 'debris');
     debris.root.name = 'scrap-' + field.id;
     debris.root.position.set(field.x, 0, field.y);
     scraps.set(field.id, debris);
@@ -192,6 +193,7 @@ export function navigationAids(
                 return new T.Vector3((spot.x - world.x) / unit, height, (spot.z - world.z) / unit);
               },
             },
+            rig.camera.quaternion,
           );
         }
         occupied.push(...plotDiscs(p));

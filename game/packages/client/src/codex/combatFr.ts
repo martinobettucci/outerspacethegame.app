@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
@@ -45,7 +46,7 @@ export const combatFr = {
     'Choisissez Engager. Avant de confirmer, ajoutez des vaisseaux proches sous Groupe d’assaut. Ouvrir le feu déclare la guerre. Tous les attaquants encore en état au début d’une manche tirent, même si la riposte les détruit. Consultez Rapports pour retrouver chaque tir, sa cible et ses dégâts.',
   escape:
     'Fuir en cas d’attaque demande une tentative automatique. Pendant un combat spatial, utilisez Demander le repli. Un défenseur survivant se dégage plus vite face à un poursuivant plus lent. L’initiateur reste engagé plus longtemps. Le repli libère le vaisseau sur place. Tracez une route pour quitter les lieux.',
-  loss: 'Une coque à zéro entraîne l’équipage dans sa perte. Les survivants gardent leurs dégâts. L’épave laisse des débris, qui coûtent quelques points de coque à qui atterrit, décolle ou passe par là. Les vaisseaux personnels sont immunisés. Une sonde peut être détruite mais ne peut ni aborder ni être abordée. Pendant un ravitaillement, le carburant déjà transféré reste chez le destinataire. La destruction d’un vaisseau emporte le carburant encore à bord.',
+  loss: 'Une coque à zéro entraîne l’équipage dans sa perte. Les survivants gardent leurs dégâts. Les fragments peuvent abîmer les coques de passage. Dans Rapports, regardez sous les impacts quelle cargaison flottait au moment de la perte. Tout le monde peut la prendre. Arrêtez-vous dans le champ pour voir ce qui reste. Le fret scellé reste hors de portée. Les vaisseaux personnels sont immunisés. Une sonde peut être détruite mais ne peut ni aborder ni être abordée. Pendant un ravitaillement, le carburant déjà transféré reste chez le destinataire. La destruction d’un vaisseau emporte le carburant encore à bord.',
   units: 'Production et déploiement',
   district:
     'Dans Garnison, sélectionnez un monde puis ouvrez Production. Utilisez les ressources locales pour débloquer une carte d’unité. Le prix comprend déjà les économies de recherche de ce monde et correspond à celui de l’arbre de recherche. La vérification indique d’abord le prix, puis ce que coûtera chaque unité. Sous un gouvernement militariste, un district militaire doté de personnel construit les modèles jusqu’à son propre niveau. Chaque district a sa file indépendante. Le district se sert à mesure qu’il construit. Vous pouvez commander avec un stock vide et livrer ensuite ce qui manque. Un véhicule terminé rejoint d’abord un entrepôt privé actif, puis la réserve au sol. L’espace d’exposition public ne reçoit pas de livraison. Si la chaîne attend, déplacez une unité ou rendez un entrepôt privé. La commande payée reste dans la file.',
@@ -83,7 +84,7 @@ export const combatFr = {
   freightArrival:
     'Après l’atterrissage, sélectionnez le véhicule en soute et choisissez Décharger le véhicule. Il lui faut une place privée libre de sa taille. Si seules des salles publiques ont de la place, rendez d’abord un entrepôt privé. Chez un allié, l’hôte doit autoriser le stationnement sur la planète et dans un entrepôt privé. Un droit de garnison suffit pour les unités terrestres. Un visiteur à quai peut toujours récupérer ses biens après la fin de l’autorisation. Un siège bloque les transferts dans les deux sens.',
   freightRisk:
-    'Débarquez les colons et videz la soute avant de remiser un vaisseau. La mise en réserve libère l’équipage. Avant le chargement, laissez-le sans équipage, terminez les travaux, annulez la vente et levez les scellés. Les véhicules en soute restent à l’arrêt. En cas de panne, récupérez le transporteur et mettez-le à quai. Son prochain propriétaire prend le chargement. Sa destruction fait perdre tout ce qui est à bord.',
+    'Débarquez les colons et videz la soute avant de remiser un vaisseau. La mise en réserve libère l’équipage. Avant le chargement, laissez-le sans équipage, terminez les travaux, annulez la vente et levez les scellés. Les véhicules en soute restent à l’arrêt. En cas de panne, récupérez le transporteur et mettez-le à quai. Son prochain propriétaire prend le chargement. Si le transporteur est détruit, les véhicules et vaisseaux embarqués sont perdus.',
   sizes:
     'Les valeurs séparées par une barre oblique suivent les tailles petite, moyenne et grande ou les niveaux croissants.',
   age: 'Rayon du bouclier fondateur et durée réelle',
@@ -108,7 +109,9 @@ export const combatFr = {
   pulse: 'Intervalle entre salves en secondes de jeu',
   defender: 'Engagement du défenseur en manches, arrondi au supérieur',
   lock: 'Engagement de l’initiateur en manches',
-  wreck: 'Masse de construction et cargaison converties en débris',
+  afloat: 'Part de chaque ressource à la dérive',
+  wreck: 'Masse brisée devenue débris',
+  descentLoss: 'Si la coque cède, tous les occupants périssent. Une partie de la cargaison peut rester à la dérive.',
   base: 'Places en garnison par case',
   extra: 'Places supplémentaires par niveau de district actif',
   charges: 'Places occupées par niveau d’unité',

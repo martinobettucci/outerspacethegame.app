@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
@@ -197,6 +198,8 @@ export interface DerelictView {
 }
 
 export interface JunkFieldView {
+  /** Present only for an on-site reading. The mass below is fragments alone. */
+  floating?: import('@atg/shared').ResourceBundle;
   id: string;
   x: number;
   y: number;
@@ -1262,10 +1265,11 @@ export const api = {
     call<{ claimsAt: string }>('POST', `/ships/${shipId}/claim`, { targetId }),
   cancelClaim: (shipId: string, targetId: string, claimsAt: string) =>
     call<{ ok: boolean }>('POST', `/ships/${shipId}/claim/cancel`, { targetId, claimsAt }),
-  collectJunk: (shipId: string) =>
+  collectJunk: (shipId: string, pick?: import('@atg/shared').CargoPick, viewer?: string) =>
     call<{ collected: number; fieldLeftT: number }>(
       'POST',
       `/ships/${shipId}/collect-junk`,
+      pick, viewer,
     ),
   fitShield: (shipId: string, kind: 'hot' | 'cold' | 'radio') =>
     call<{ cost: Record<string, number> }>('POST', `/ships/${shipId}/shield`, {

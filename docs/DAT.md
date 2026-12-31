@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -6116,3 +6117,44 @@ good in the catalogue. This also terminates a cycle of emptying and
 refilling. Each cause is a resource id and an offset in game days.
 The server turns offsets into dates with the career clock once, for
 the owner only. A launch review keeps game days for its time display.
+
+## 14.224 — Intact cargo in a debris field (O4.27)
+
+COMBAT §32, DESIGN_GUIDE §10.4, SCHEMA §173, BALANCE_LOG Round 92.
+
+- Lock the hull, materialise work at the loss and use only its loose
+  `cargo`. For a combat loss split each known resource once using
+  `COMBAT.cargoSurvival`. Subtract the entire share before applying
+  `COMBAT.salvageFraction` to the destroyed mass. The other accounts of
+  the ship keep their own settlement. Repeat delivery of the loss finds
+  no hull. The deposit and private loss report commit with its removal.
+- A lost target's projected hit carries its optional `floating` bundle
+  once. A report contains only that loss at that instant. Never send
+  identities, the contents of another wreck in the cell or later changes.
+- Lock one `junk_fields` row by cell. Read fragments and each good at the
+  same instant with `evalJunkAmount` and the live threshold. Merge live
+  balances by name under the unique cell constraint. Rebase all balances
+  together when the fragments change. A withdrawal of goods alone keeps
+  the fragment clock and stores the remainder at the existing epoch.
+  Keep a field until both parts are empty. No timer or viewer is required.
+  Only fragments affect crossings, course costs and stopped wear (§14.193).
+- The chart intersects the ordinary sight scopes. An independent ship
+  owned by the reader, idle or hovering in the cell, opens the optional
+  `floating` map. Otherwise only the normal fragment reading is visible.
+  While any material survives, even a field with zero dangerous mass
+  keeps its ordinary distant mark. The probe journal keeps its fragment
+  projection. No captain's name travels with a field.
+- `POST /ships/:id/collect-junk` with no selection keeps the existing
+  collector. For goods send `{fieldId, resource, tons?}`. A supplied
+  maximum is a finite positive number. With none, take all that fits.
+  Reject other shapes. The key `junk` in a selection means an intact box
+  of junk. Only an unqualified scoop uses the collector or its clock.
+- Under the timeline, ground, hull and field locks, check ownership,
+  independent stopped position, ordinary order exclusions, due losses
+  and the current field again. Materialise the hold. Bound the take by
+  stock, request and `roomFor`, including a partly filled box, items and
+  packed hulls. In the same transaction charge the actual tonnes on the
+  locked account's existing UTC receipts (§1 of COMBAT), keeping its
+  shield. Refuse an excess in full. Write both balances and rebase the
+  ship. A refusal rolls everything back. A retry reads the remainder.
+  Report the actual load. The daily account uses wall time at both speeds.

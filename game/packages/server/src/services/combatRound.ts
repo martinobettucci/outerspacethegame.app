@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -428,7 +429,7 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
           );
           for (const probe of probes) await interruptAnchorTransfer(c, probe, when);
         }
-        await destroyShip(c,ship.row,ship.position,when,'combat',aggressor)
+        await destroyShip(c, ship.row, ship.position, when, 'combat', aggressor, subjects.get(ship.id));
       }
       else if (unit && ground) await destroyUnit(c, unit.id, ground.position, when);
       else if (structure && ground) await destroyBuilding(c, structure.id, ground.position, when);

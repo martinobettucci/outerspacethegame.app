@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 | docs/DAT.md §14.207 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
@@ -56,7 +57,7 @@
 import { formatDeadline } from '../i18n/devClock';
 import { gameNow } from '../hooks/devClock';
 import { useWorkplace } from '../hooks/useOreOutlook';
-import { canProvision, canRefuel, canScoopHere, canUnload, serviceable as canServe, storedHull } from '../components/orderRules';
+import { canProvision, canRefuel, canUnload, serviceable as canServe, storedHull } from '../components/orderRules';
 import { OrderAccount } from '../components/OrderAccount';
 import { destinations, grounded } from '../components/courseReach';
 import { formatPeople } from '../i18n/displayUnits';
@@ -83,7 +84,10 @@ import {NoxStation} from '../components/NoxStation'
 import {Collector} from '../components/Collector';
 import { ChartWeather } from './WeatherBulletin';
 import { FirstMineNotice } from '../components/FirstMineNotice';
-import { ConversionForecastPanel, junkIntake } from '../components/OutputForecast';
+import { cargoWords } from '../i18n/debrisLabels';
+import { cargoMass } from '../components/freight';
+import { DebrisIntake } from '../components/DebrisIntake';
+import { ConversionForecastPanel } from '../components/OutputForecast';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {createStarfallWatch} from '../components/starfallWatch';
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -246,14 +250,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   // (conflit avec le zoom de page des navigateurs, notamment Edge).
   const [zoomLevel, setZoomLevel] = useState(1);
   const [bodies, setBodies] = useState<GalaxyBody[] | null>(null);
-  const [junkFields, setJunkFields] = useState<JunkFieldView[]>([]);
   const [derelicts, setDerelicts] = useState<DerelictView[]>([]);
   const [stargates, setStargates] = useState<StargateView[]>([]);
   const [beacons, setBeacons] = useState<TransponderBeacon[]>([]);
   const [beaconId, setBeaconId] = useState<string | null>(null);
-  const [survey, setSurvey] = useState<{ viewer?: string; contacts: ShipContact[] }>();
+  const [survey, setSurvey] = useState<{ viewer?: string; contacts: ShipContact[]; fields: JunkFieldView[] }>();
   const viewer = me?.player.id;
-  const radar = useMemo(() => survey && viewer && viewer === survey.viewer ? survey.contacts : [], [survey, viewer]);
+  const currentSurvey = viewer && viewer === survey?.viewer ? survey : undefined;
+  const radar = useMemo(() => currentSurvey?.contacts ?? [], [currentSurvey?.contacts]);
+  const junkFields = useMemo(() => currentSurvey?.fields ?? [], [currentSurvey?.fields]);
   const diamonds = useMemo(() => withoutBeacons(radar, beacons), [radar, beacons]);
   const [radarIds, setRadarIds] = useState<string[]>([]);
   const radarReading = useMemo(() => {
@@ -771,8 +776,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         .then((r) => {
           if (cancelled||generation<displayed) return;
           displayed=generation;
-          setSurvey(current => current?.viewer === viewer && JSON.stringify(current?.contacts) === JSON.stringify(r.contacts ?? [])
-            ? current : { viewer, contacts: r.contacts ?? [] });
+          setSurvey(current => {
+            const contacts = r.contacts ?? [], fields = r.junkFields ?? [];
+            if (!current || current.viewer !== viewer) return { viewer, contacts, fields };
+            const sameContacts = JSON.stringify(current.contacts) === JSON.stringify(contacts);
+            const sameFields = JSON.stringify(current.fields) === JSON.stringify(fields);
+            return sameContacts && sameFields ? current : {
+              viewer, contacts: sameContacts ? current.contacts : contacts, fields: sameFields ? current.fields : fields,
+            };
+          });
           setBeaconId(id => id && r.beacons?.some(b => b.id === id) ? id : null);
           const witnessed=watchLoss(r.bodies,r.starfall??[])
           if(witnessed.length){
@@ -793,11 +805,6 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             current && JSON.stringify(current) === JSON.stringify(r.bodies)
               ? current
               : r.bodies,
-          );
-          setJunkFields((current) =>
-            JSON.stringify(current) === JSON.stringify(r.junkFields ?? [])
-              ? current
-              : (r.junkFields ?? []),
           );
           setDerelicts((current) =>
             JSON.stringify(current) === JSON.stringify(r.derelicts ?? [])
@@ -1285,7 +1292,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             </optgroup>
           )}
           {!targeting && junkFields.length>0&&<optgroup label={lang==='fr'?'Champs de débris':'Debris fields'}>
-            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {routeValue(f.amountT, lang, 2)} T · {codes.get(f.id)}</option>)}
+            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {f.floating
+              ? cargoWords[lang].closed + ' · ' : f.amountT > 0 ? routeValue(f.amountT, lang, 2) + ' T · ' : ''}{codes.get(f.id)}</option>)}
           </optgroup>}
           {!targeting && diamonds.length > 0 && <optgroup label={radarLabels[lang].nearby}>
             {diamonds.map(row => <option key={row.id} value={'radar:' + row.id}>
@@ -1326,7 +1334,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           </g>)}
       </svg>
       {plots.filter(p=>codes.has(p.id)).map(p=>
-        <span key={p.id} role="img" aria-label={(p.kind==='wreck'?`${legends.wreck} `:`${legends.debrisTitle} `)+codes.get(p.id)}
+        <span key={p.id} role="img" aria-label={(p.kind==='wreck'?`${legends.wreck} `:`${p.containers ? cargoWords[lang].closed : legends.debrisTitle} `)+codes.get(p.id)}
           className={'chart-signal'+(p.arc?' chart-signal--arc':p.id===signal?.id?' chart-signal--on':'')}
           style={{left:p.x,top:p.y,width:2*(p.arc?.band??p.r),height:2*(p.arc?.band??p.r)}}/>)}
       {labels.filter(l=>l.owned||l.id===selected?.id||l.id===shelterId).map(l=>
@@ -1394,7 +1402,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         </RadarMarks>}
       {signal&&<RecoveryWatch codes={codes} mark={signal} fleet={ships} scrap={junkFields} close={closeContact}
         select={(ship,approach)=>{
-          const target=rendezvous(ships,derelicts,junkFields,ship.id,codes).find(o=>o.beacon.kind===signal.kind&&o.beacon.id===signal.id)
+          const target=rendezvous(ships,derelicts,junkFields,ship.id,codes,lang).find(o=>o.beacon.kind===signal.kind&&o.beacon.id===signal.id)
           if(!target)return
           tune(null)
           if(!approach&&signal.kind==='wreck')setApproaches(current=>({...current,[ship.id]:signal.id}))
@@ -1749,7 +1757,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               ) : (
                 Object.entries(selectedShip.cargo).map(([res, tons]) => (
                   <span key={res} className="gx-figure">
-                    {term(lang, res)} · {routeValue(tons, lang, 1)} {t.galaxy.tons}
+                    {term(lang, res)} · {Number.isInteger(tons * 10)
+                      ? routeValue(tons, lang, 1) : cargoMass(tons, lang)} {t.galaxy.tons}
                   </span>
                 ))
               )}
@@ -2317,44 +2326,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             const field = junkFields.find(f=>sameCell(f,selectedShip));
             if (selectedShip.followShipId || !field || !['hovering', 'idle', 'stranded'].includes(selectedShip.status))
               return null;
-            const intake = junkIntake(selectedShip, field.amountT, panelLang);
-            return (
-              <div
-                className="gx-slip" data-use-target="scoop"
->
-                <span className="gx-note gx-warm">
-                  {t.galaxy.junkFieldHere} — {routeValue(field.amountT, lang, 2)} T
-                </span>
-                {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
-                {canScoopHere(selectedShip) && (
-                  <p id="junk-intake" data-full={intake.full || undefined}>{intake.text}</p>
-                )}
-                {canScoopHere(selectedShip) && (
-                  <button
-                    type="button"
-                    data-use-key
-                    aria-describedby="junk-intake"
-                    disabled={intake.full}
-                    onClick={() =>
-                      api
-                        .collectJunk(selectedShip.id)
-                        .then(() => {
-                          sceneRef.current?.scoop(selectedShip.id,field);
-                          reloadPositions(n=>n+1);
-                          setNotice(tellChart('line','junkCollected'));
-                          void refreshShips();
-                        })
-                        .catch((err: ApiError) =>
-                          setNotice(tellChart('refused','collectRefused',err)),
-                        )
-                    }
-                    className="chart-key chart-key--hot gx-start"
->
-                    {t.galaxy.collectJunk}
-                  </button>
-                )}
-              </div>
-            );
+            return <DebrisIntake key={selectedShip.id + field.id} field={field} ship={selectedShip} viewer={viewer}
+              feedback={setNotice} scooped={() => sceneRef.current?.scoop(selectedShip.id, field)}
+              refresh={() => { reloadPositions(n => n + 1); void refreshShips(); }} />;
           })()}
           {(selectedShip.harvestRig || selectedShip.harvestingStarId)&&
             <Collector key={selectedShip.id} ship={selectedShip} bodies={bodies} notice={setNotice}

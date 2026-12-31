@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** Pictures drawn by hand on the destination glass. None reads game data
  * beyond the kind and size passed in, so none can hint at something else. */
+import { drawClosedCargo } from '../scenes/debrisField';
+
 const TAU = Math.PI * 2;
 type Ink = CanvasRenderingContext2D;
 
@@ -70,10 +73,10 @@ export function paintOpenSpace(c: Ink, size: number) {
 }
 
 /** Loose plates, always in the same order. */
-export function paintDebris(c: Ink, size: number) {
+export function paintDebris(c: Ink, size: number, containers = false, fragments = true) {
   glass(c, size);
   const mid = size / 2;
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; fragments && i < 26; i++) {
     const a = i * 2.39996,
       d = size * 0.075 * Math.sqrt(i + 0.6),
       s = size * (0.022 + 0.034 * ((i * 7919) % 13) / 13);
@@ -93,4 +96,5 @@ export function paintDebris(c: Ink, size: number) {
     c.stroke();
     c.restore();
   }
+  if (containers) drawClosedCargo(c, mid, mid, size * 0.47);
 }
