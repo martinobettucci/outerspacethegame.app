@@ -685,8 +685,8 @@ one at home, a damaged level two on Sarn, level three on Ilmar, and one on Tovik
 too few people. Each title orders an accessory at home, sends that crew away and calls
 it back, opens the galaxy chart from the table on Sarn, and starts the works of the
 next level on Tovik. The film with its sound is in `telescope-room/`. Look at the
-pictures against the table of DESIGN_SYSTEM_APP §14.224. Repair, rain and snow at the
-opening are not in this visit: `telescopeRoom.test.ts` proves them.
+pictures against the table of DESIGN_SYSTEM_APP §14.224. It climbs to the bowl at each level (O1.122).
+Repair, rain and snow are not in this visit: `telescopeRoom.test.ts` proves them.
 
 For the inside of the observation station (O1.59), use `proof/obsRoom.sql` and
 `proof/obsRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has one

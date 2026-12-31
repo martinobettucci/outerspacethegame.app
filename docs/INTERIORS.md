@@ -46,7 +46,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 15 | `lab` | Lab: water tank and jars of ingredient, core of the building, one line for each level with its dosing cabin, reactor and filling table, packing, rack of medicine, accessory bench | O1.59 | **place to redo (O1.122)**; served, volumes checked over ten game minutes at the three levels, for each medicine and in each state; private to its owner at both speeds, played and filmed on a phone in English and wide in French, pictures seen (30 December); the four other views, listening and full campaign open |
 | 16 | `research_center` | Research center | O1.59 | to do |
 | 17 | `obs_station` | Observation station: dome and sight, guidance table, desks, bench of two ship accessories, receiver and timing columns | O1.59 | served, volumes checked over ten game minutes at the three levels in the watch, the battle and with damage; private to its owner at both speeds, played and filmed on a phone in English and wide in French, pictures seen (30 December); the four other views, listening and full campaign open |
-| 18 | `telescope` | Telescope: plotting table, great dish on its mount, pointing desk, accessory bench, plates, comparison dishes, weather desk, phase column | O1.59 | **place to redo (O1.122)**; served, volumes checked over ten game minutes at the three levels and in each state; private to its owner at both speeds, played and filmed on a phone in English and wide in French, pictures seen (30 December); the four other views, listening and full campaign open |
+| 18 | `telescope` | Telescope: great dish in the open on its mount, control house with the plotting table, pointing desk and weather desk, bench house with accessories, plates and phase column, comparison dishes | O1.59, O1.122 | served in its true place, under the sky at the foot of the great dish; volumes checked over ten game minutes at the three levels and in each state; private to its owner at both speeds; the six visits of the new place, listening and full campaign open |
 | 19 | `probe_pad` | Probe pad | O1.59 | to do |
 | 20 | `shipyard` | Shipyard | O1.59 | to do |
 | 21 | `military_district` | Military district: barracks, armoury and garage: see also Garrison | O1.59 | to do |
@@ -105,6 +105,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 17 served, of which 9 have a place to redo (O1.122), 39 to do. A building at its first works will be visited at its three unfinished stages (O1.123, to do).
+56 interiors: 17 served, of which 8 have a place to redo (O1.122), 39 to do. A building at its first works will be visited at its three unfinished stages (O1.123, to do).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

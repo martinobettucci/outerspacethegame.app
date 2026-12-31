@@ -85,6 +85,8 @@
 
 ## [Non publié]
 
+- Le télescope se visite en plein air, au pied de sa grande parabole : elle a sa vraie taille à côté des gens, tourne et s’incline sous le ciel de votre monde, et la caméra monte jusqu’à la coupe (O1.122).
+
 - Le bilan et le départ signalent quand une réserve va manquer, même si sa production suffit aujourd’hui. Appuyez sur l’ingrédient qui va manquer en premier pour voir son stock et où en trouver (O2.59).
 
 - Dans Machines, ouvrez chacun des 32 bâtiments et choisissez une pièce sur le modèle ou dans la liste pour voir à quoi elle sert (O1.91, O1.94).

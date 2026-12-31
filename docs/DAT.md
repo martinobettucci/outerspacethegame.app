@@ -5822,25 +5822,29 @@ are those of the chart. Rings, names, hulls and weather marks are drawn on one c
 under them.
 
 **The mount** turns at `TELESCOPE_TURN`, the speed of the dish in the colony
-(`colonyModels.ts` reads the same constant), and stands while nobody serves.
+(`colonyModels.ts` reads the same constant). Its bowl tilts and its receiver slides by
+the cycles of the colony. All of it stands while nobody serves (§14.226).
 
-**Standing by.** A telescope has no pace, so `paceOf()` gives nothing and the hall never
-goes dark while somebody serves (`standby.ts`). `daylightOf()` gives the hour of the
-world to the lights of the homes and of this hall.
+**Standing by.** A telescope has no pace, so `paceOf()` gives nothing and its lamps never
+go out while somebody serves (`standby.ts`). `daylightOf()` gives the hour of the world,
+and `underSky()` keeps that light when service stops (§14.226).
 
 **Files.** `interior/telescope.ts` the facts, `interior/useSkyTable.ts` the reading. In
 `scenes/three/sideview/`: `telescopePlan.ts` the places, `telescopeCrew.ts` the work,
-`telescopeShell.ts` the hall, the great opening and what is seen outside,
-`telescopeMount.ts` the pedestal, the stairs and the dish, `telescopeTable.ts` the
+`telescopeShell.ts` the deck, the two houses and their roofs, `houses.ts` a low house and
+`openAir.ts` the land, the sky and the weather, both for any place in the open,
+`telescopeMount.ts` the pedestal, the stairs, the great dish and the side dishes, `telescopeTable.ts` the
 plotting table, `telescopeDesks.ts` the consoles, the bench and the instruments of each
 level, `telescopeWorks.ts` the props of each state, `telescope.ts` the room, its marks
 and its clock.
 
 **Checks.** `interior/telescope.test.tsx` the facts, the words and the way to each
-control. `telescopePlan.test.ts` the places, the ways and the sweep of the dish.
+control. `telescopePlan.test.ts` the size against the outside model, the places, the ways, the
+cover of everybody, the sweep of the dish, the first view and the climb.
 `roomCheck.telescope.test.ts` the volumes at each level and in each state.
-`telescopeRoom.test.ts` the marks, the picture against the facts, the table and the
-sounds. `telescopeSky.test.ts` the sky, the ground and the edges of the opening.
+`telescopeRoom.test.ts` the marks of every option, the picture against the facts, the
+movements, the weather, the table and the sounds. `telescopeSky.test.ts` the sky and the
+land to every edge, the walls of the houses, and something real under each marker.
 `codex/telescopeInside.test.ts` the passage of the manual. `rooms.test.ts` the budget.
 `interiorPrivacy.test.ts` that the facts stay with the owner.
 `proof/telescopeRoom.play.ts` the visit on its own seeded worlds (`telescopeRoom.sql`).
@@ -6116,3 +6120,51 @@ good in the catalogue. This also terminates a cycle of emptying and
 refilling. Each cause is a resource id and an offset in game days.
 The server turns offsets into dates with the career clock once, for
 the owner only. A launch review keeps game days for its time display.
+
+## 14.226 — A room that is a place in the open: the telescope (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
+
+**Metres.** `UNIT = 15` in `telescopePlan.ts`: one unit of `architecture/telescope.ts`
+is 15 m, the measure of the tools of the colony. `tall(y)` puts a height of the model in
+the place. `telescopePlan.test.ts` builds the real outside model and compares the edges
+of its rotor with those of the great dish: they agree within 6 cm.
+
+**Ground.** `cutFrame(…, open)` draws the slab, the soil and the services under it.
+`hall()` is not called: no wall, no roof, no opening, no shutter. In `openAir.ts`,
+`grounds()` lays the land of the climate on every side and the far ridges, `tallSky()`
+the sky up to the top of the widest view, `starField()` the stars of a clear night.
+
+**Low houses.** `lowHouse()` in `houses.ts` builds a house from two ends, a depth and a
+height: back wall with its windows, roof with its cut edge and its lamps, and at each
+end a wall, glass or nothing. Everything that must stay dry is inside. The pieces of a
+house have one name, `house`.
+
+**Under the sky.** `underSky(plan)` in `standby.ts` says that the place is outside. Its
+sun or moon then stays when service stops: `lightOf()` puts the lamps alone at zero.
+`daylightOf()` gives the hour as it is. What `ofTheSky()` marks does not go out with the
+lamps. With nobody there the picture stands, unless something falls from the sky.
+
+**Weather.** `weather(room, roof)` drops rain, snow and dust over the whole ground.
+`roof(x, z)` is the height that stops a drop there: `roofOver()` for a house, then
+`mirrorOver()` for the bowl at its present bearing and tilt, or nothing. A drop is never
+drawn under it. `telescopePlan.test.ts` holds the same two functions against every stop
+of every worker, at every bearing.
+
+**Two axes.** `Great dish` turns at `TELESCOPE_TURN`. Its child `Bowl` tilts on the
+pins of the fork, its grandchild `Receiver` slides on the axis of the bowl. Their
+cycles are those of `flightCycles`, so the colony and the place show the same mount.
+
+**Lamps.** The lamps of a low ceiling have their own power (`Scene.lamps`): the pools of
+88 of a hall would burn a room of 3.9 m.
+
+**The camera.** The height of the room is that of the dish at the end of its tilt. The
+first view is set by the size of a person, as everywhere, and `telescopePlan.test.ts`
+checks on eight screens that it shows the tripod and the ring whole, that the smallest
+zoom shows the whole dish, and that the climb of the first view reaches its rim.
+
+**What another room can take.** `UNIT` and `tall()` for the size, `houses.ts` for a low
+house, `openAir.ts` for the land, the sky, the stars and the weather, `underSky()` for
+the light. Four checks too: the edges against the outside model, a cover over every
+post, no drop under a roof, and a mark on a real object for each option of
+`plan.objects`.

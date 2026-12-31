@@ -2090,7 +2090,7 @@ The times are those of the built client on the machine of DAT §14.96, median of
 1. `interior/roomPlan.ts`: the key in `RoomKey`, its desks, its reading, that is the list of real objects and what selecting each one opens. The names go in `i18n/interiorLabels.ts`, in both languages.
 2. A plan file without 3D, like `sidePlan.ts`: the length, height and depth of the room, and the place in metres of each object. Test that no two places meet and that a level moves nothing.
 3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds. Every load that leaves a place comes back to it before the round ends.
-4. A builder in small steps, a generator that ends with a `Scene`: a shell of its own, cut from the great shape of the model of this building (§14.237), with `cutFrame` for the ground alone. `hall` serves only a building that is a hall seen from outside: warehouse, depot, port, smelter, workshop; `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
+4. A builder in small steps, a generator that ends with a `Scene`: a shell of its own, cut from the great shape of the model of this building (§14.237), with `cutFrame` for the ground alone. `hall` serves only a building that is a hall seen from outside: warehouse, depot, port, smelter, workshop. A place in the open takes its land, sky and weather from `openAir.ts` and its low rooms from `houses.ts` (DAT §14.226); `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
 5. The volumes: a `roomCheck.<room>.test.ts` that calls `checkRooms`. It must find nothing at every level, empty, half full and full. Then play ten minutes of each case with `ROOM_SECONDS=600`. A contact that is wanted is added to `contacts.ts` with its pair, its depth and its reason. Everything else is corrected in the room, never in the list.
 6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`, tools that stay at their post from `tools.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
 7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`. A place to live has no stop (§14.187): name its people with `Role`, give each one a seat, a bed or a way of their own (`Shift.apart`), and let `byDay` follow the sky.
@@ -5053,26 +5053,36 @@ tables above.
 
 > @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202
 
-A quiet, dark and precise hall. The dish that stands on the colony fills its tall part,
-in front of a great opening on the sky. People work below it.
+> @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237
 
-1. **The plotting table**, a large tilted disc on the left. It shows the chart around
-   this world: the same names, colours and relief, inside a bright circle that is the
-   range of the telescope.
-2. **The mount.** Six feet, the carbon drum, the pearl and brass rings, the cobalt fork
-   and the petals of the dish, all from the colony. It turns with the same clock, above
-   everybody's head.
-3. **The stairs**, with their two brass rails, up to the landing and its hand drive.
-4. **The pointing desk**, whose worker looks at the dish.
-5. **The accessory bench.** The article ordered there has its true size, under a tool
-   that moves only while the order advances.
-6. **The plate archive** and its light table.
+A quiet and precise place in the open. The visitor stands at the foot of the great dish,
+at the size it has on the colony beside a person, with the sky of the world above it.
+People work in two low houses beside it and under its bowl.
 
-**Levels.** One: all of the above. Two: the comparison dish on its own foot, the weather
-desk under a glass cupola, and the mint feeds of the great dish. Three: a second
-comparison dish, the phase column with its blue lamp, the pearl and mint cold tanks, the
-uplink mast, and the ice lamps on the rim of the great dish. Nothing grows, and what a
-level had stays.
+1. **The great dish**, in the middle and the largest thing of the first view. Six white
+   legs, the carbon core, the pearl and brass rings, the cobalt fork, the petals on
+   their ribs and the receiver on its three legs, all from the model. It turns with the
+   clock of the colony and tilts. The camera climbs along it to its rim.
+2. **The control house** on the left, under its slate roof with the brass drum, open to
+   the viewer and glazed towards the dish. **The plotting table** fills it: a large
+   tilted disc that shows the chart around this world, with the same names, colours and
+   relief, inside a bright circle that is the range of the telescope. The duty board
+   stands at its entrance.
+3. **The pointing desk**, against the glass, whose worker looks at the dish.
+4. **The stairs**, with their two brass rails, up to the landing under the ring and its
+   hand drive.
+5. **The bench house** on the right, joined to the foot of the stairs by a porch.
+   **The accessory bench** holds the article ordered there, at its true size, under a
+   tool that moves only while the order advances. Behind it the plate archive and its
+   light table.
+6. **The level plate**, on its pedestal in the open at the right end.
+
+**Levels.** One: all of the above. Two: the first comparison dish on its own foot behind
+the great one, the weather desk with its glass cupola on the roof of the control house,
+the comparison desk, and the mint feeds of the mount. Three: the second comparison dish,
+the phase column with its blue lamp in a longer bench house, the pearl and mint cold
+tanks and the uplink mast behind the tripod, the ice lamps on the rim of the great dish
+and the violet lamps of the deck. Nothing grows, and what a level had stays.
 
 **The table says no more than the chart.** Only bodies and hulls that the chart already
 gives, within the range of this telescope. A weather mark stands only by a world whose
@@ -5080,19 +5090,19 @@ bulletin is open. Nothing shows where something is unknown: no outline, no count
 empty place. With a short crew the bright circle shrinks and the disc keeps its size, so
 the lost ring can be seen.
 
-**Sky.** Day, night, rain, snow and dust behind the opening are those of the world.
-They change neither the range nor the work, so the shutter stays open in any weather.
-It closes when nobody serves. No lightning flash.
+**Sky.** Day, night, stars, rain, snow and dust are those of the world, over the whole
+place. They change neither the range nor the work: every post is under a roof or under
+the bowl, and nothing falls there. No lightning flash.
 
 **States at first sight.** Never by colour alone.
 
 | State | What is seen |
 |---|---|
-| Served | Shutter open on the sky, dish turning, table lit |
-| Too few people on duty | The same, with a smaller bright circle on the table |
-| Nobody, closed, abandoned | Shutter closed, dish still, table dark and empty, nobody |
-| Works | Scaffold, a new petal in its frame and a barrier, work lamps, the rest dark |
-| Damage | A cracked petal behind a barrier, a beacon, the rest goes on |
+| Served | Dish turning and tilting, lamps and table lit, people at their posts |
+| Too few people on duty | The same with fewer people, and a smaller bright circle on the table |
+| Nobody, closed, abandoned | Dish still, lamps out, table dark and empty, nobody. The sky and its light stay |
+| Works | A new petal in its frame, a scaffold, a barrier and work lamps at the foot of the dish, the rest dark |
+| Damage | A petal missing from the dish, the cracked one behind a barrier, a beacon, the rest goes on |
 | Repair | The same place with a scaffold and work lamps, the rest dark |
 
 **Words.** The heading gives the range, the figure of the panel. One short sentence
@@ -5105,12 +5115,13 @@ the instruments have no control, so they stay silent. The keyboard, the list and
 screen reader have the same objects and names. Under reduced motion the picture stands
 and still follows the readings.
 
-**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
-window of 1920 px and beyond. No slit of light shows at the edge of the opening or under
-the floor.
+**The widest screen.** Sky and land go past both edges at the smallest zoom, on a window
+of 1920 px and beyond. No slit of light shows through a wall or a roof, or under the
+floor.
 
-Check a telescope of each level, a short crew, an article on the bench, damage and works
-on 1440, 1152 and a phone held sideways, in both languages, against the table above.
+Check a telescope of each level, the climb to the bowl, a short crew, an article on the
+bench, damage and works on 1440, 1152 and a phone held sideways, in both languages,
+against the table above and beside the outside model.
 
 
 
@@ -5308,13 +5319,24 @@ size of a person.**
 - **What was right stays.** Machines, posts, crews, readings, stops, signs,
   sounds and keys of a room are kept and moved, not rewritten.
 
+**What the telescope gives to the eight others** (DAT §14.226):
+
+- One measure from the model to metres, and a test that compares the edges of the great
+  object with those of the real outside model.
+- The great object stands apart, in the middle. The posts keep to low houses on both
+  sides, whose roofs stay under it: it is never hidden, and neither is a marker.
+- The outside of the model gives the houses their materials, their roofs and what stands
+  on them. A shed that would be lower than a person takes the height of a room.
+- Everybody works under a cover, so the weather is only a picture and stops nobody.
+- The light of the sky does not go out with the service. A stopped place has its day.
+- The first view, the zoom out and the climb each have a test on eight screens.
+
 Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
 |---|---|---|
-| Homes, mine, smelter, observation station | match | – |
+| Homes, mine, smelter, observation station, telescope | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
-| Telescope | absurd: a small dish in a shed | Outside at the foot of the great dish. Its tripod and turning ring fill the picture and the camera climbs to the bowl. The control room is under the platform, the two comparison dishes stand in the open |
 | Lab | absurd: a line in a shed | The round glazed pods around the central core, joined by bridges, the crystal lantern above. Each level opens a pod |
 | Farm | wrong place | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, tanks outside against the end wall |
 | Clinic | absurd: a barn | Curved storeys around the healing garden, white walls and glass, the recovery dome beside, the analysis tower above |

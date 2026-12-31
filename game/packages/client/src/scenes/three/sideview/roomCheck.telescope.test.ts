@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/ANIMATION.md §33 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/ANIMATION.md §33 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
@@ -14,6 +16,7 @@ const days: [string, Options][] = [
   ['an order that waits', { order: 'paused', id: 'other' }],
   ['nothing on the bench, no chart', { item: '', chart: null }],
   ['too few people on duty', { workforce: 40, rate: 0.4 }],
+  ['a night of rain', { outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } } }],
 ];
 /** The rehearsal plays two pictures a second, and leaves feet where no real picture would.
  * They get a second and a half at a normal pace before anything is measured. */

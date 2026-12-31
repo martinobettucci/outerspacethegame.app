@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/MANUAL_PLAN.md §10.202 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/MANUAL_PLAN.md §10.202 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
 import { readFileSync } from 'node:fs';
@@ -14,6 +16,10 @@ describe.each([['en', codexEn], ['fr', codexFr]] as const)('the passage on the i
   it('says that the table repeats the chart, and that the weather takes nothing from the range', () => {
     expect(text).toContain(lang === 'fr' ? 'Elle répète la carte et ne montre rien de plus.' : 'It repeats the chart and shows nothing more.');
     expect(text).toContain(lang === 'fr' ? 'une tempête dehors n’enlève rien à la vue' : 'a storm outside takes nothing from the view');
+  });
+  it('says that the place is in the open under the real sky, that the crew has shelter, and speaks of no hall', () => {
+    for (const word of lang === 'fr' ? ['en plein air', 'l’heure et la météo de ce monde', 'sous les toits et sous la coupe', 'regardez plus haut'] : ['in the open', 'the hour and the weather of this world', 'under the roofs and under the bowl', 'look higher']) expect(low).toContain(word);
+    expect(low).not.toMatch(/shutter|opening|\bhall\b|volet|ouverture|\bsalle\b/u);
   });
   it('hints at nothing that waits to be found', () => {
     expect(low).not.toMatch(/undiscovered|hidden|secret|unknown|fog|inconnu|caché|brouillard|découvrir/u);

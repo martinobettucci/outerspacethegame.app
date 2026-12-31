@@ -947,7 +947,7 @@ low, `room/finish` the arm of the bench while its order advances, `room/step` an
 case of plates. A stop leaves nothing. `telescopeRoom.test.ts` ties each sound to its
 part, `telescopeRoom.play.ts` films the visit. Recordings of its own that the telescope
 would gain: the hum of a slow azimuth drive, a glass plate laid on a light table, wind
-and rain on the edge of a great opening, and the soft noise of a receiver.
+and rain in the open and on the roof of a low house, and the soft noise of a receiver.
 
 The observation station is a quiet watch. `machine/slide` is the sight on its track and
 the ring of the receiver, as loud as they are fast, `room/keys` the desks, `room/talk`

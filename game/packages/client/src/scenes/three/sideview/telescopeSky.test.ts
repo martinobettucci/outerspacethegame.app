@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
-/** The telescope hall in its real shapes: no line of sight of any screen ends in the void. */
+/** The telescope in its real shapes: no line of sight of any screen ends in the void, and every option stands on something. */
 import * as T from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { gapsOf, telescopeRoom } from './telescopePlan';
-import type { Gap } from './frame';
+import { benchHouse, CONTROL, HOUSE } from './telescopePlan';
 import { rooms } from './rooms';
 import { sampleTelescope } from './sampleRoom';
 import { SideView } from './view';
@@ -19,18 +20,18 @@ afterAll(() => { vi.unstubAllGlobals(); });
 async function shapes(level: number, workforce: number) {
   const [{ Matter }, { whole }, { Wardrobe }] = await Promise.all([import('./matter'), import('./pace'), import('./people')]);
   const matter = new Matter(), root = new T.Group(), plan = { ...sampleTelescope(level, { workforce }), climate: 'temperate' as const };
-  whole(rooms.telescope.build({ matter, library: { finish() {} } as never, wardrobe: new Wardrobe(matter), climate: plan.climate, evening: false }, plan, root));
+  const { marks } = whole(rooms.telescope.build({ matter, library: { finish() {} } as never, wardrobe: new Wardrobe(matter), climate: plan.climate, evening: false }, plan, root));
   root.updateMatrixWorld(true);
-  return root;
+  return { root, marks, plan };
 }
 const wide = [[1920, 860, 0], [1920, 520, 0], [2560, 860, 345], [1440, 780, 345], [915, 330, 314]] as const;
 
-describe('sky, ground and walls', () => {
+describe('sky, ground and houses', () => {
   it.each([[1, 100], [2, 100], [3, 100], [1, 0]])('level %i, crew %i: fill every screen from end to end, up and down, at the smallest zoom', async (level, workforce) => {
-    const root = await shapes(level, workforce), { room, start, narrow } = rooms.telescope.place(level), view = new SideView(room, start, narrow);
-    // What lies behind the building first: a ray that it stops needs no look at the many parts of the hall.
+    const { root } = await shapes(level, workforce), { room, start, narrow } = rooms.telescope.place(level), view = new SideView(room, start, narrow);
+    // What lies behind the building first: a ray that it stops needs no look at the many parts of the place.
     const big = root.children.filter((o) => ['Sky', 'Yard'].includes(o.name)), ray = new T.Raycaster(), holes: string[] = [];
-    expect(big).toHaveLength(workforce ? 2 : 0);
+    expect(big).toHaveLength(2);
     let sky = 0, below = 0;
     for (const [w, h, aside] of wide) for (const end of [-1e3, 1e3]) {
       view.aside = aside; view.resize(w, h);
@@ -46,26 +47,36 @@ describe('sky, ground and walls', () => {
       }
     }
     expect(holes.slice(0, 12)).toEqual([]);
-    if (workforce) expect(sky).toBeGreaterThan(100);
+    expect(sky).toBeGreaterThan(100);
     expect(below).toBeGreaterThan(20);
   }, 60_000);
 
-  it.each([1, 2, 3])('level %i: no line of light at the edge of an opening, nor under the floor', async (level) => {
-    const root = await shapes(level, 100), D = telescopeRoom(level).depth, { room, start, narrow } = rooms.telescope.place(level), view = new SideView(room, start, narrow);
-    const walls = root.children.filter((o) => ['Walls', 'Gate and glass'].includes(o.name)), ray = new T.Raycaster(), open: string[] = [];
-    expect(walls).toHaveLength(2);
-    // Each ray leaves the eye of the player and crosses the wall at a millimetre of the edge.
+  it.each([1, 2, 3])('level %i: no line of light through a wall or a roof, nor under the floor', async (level) => {
+    const { root } = await shapes(level, 100), { room, start, narrow } = rooms.telescope.place(level), view = new SideView(room, start, narrow), ray = new T.Raycaster(), open: string[] = [];
     const reach = (x: number, y: number, z: number, what: string, stop: readonly T.Object3D[]) => {
       for (const at of [0, 1e3]) {
         view.resize(1440, 780); view.home(); if (at) { view.x = at; view.settle(); }
-        const s = view.shot(), from = new T.Vector3(s.x, s.eye, s.distance);
-        ray.set(from, new T.Vector3(x, y, z).sub(from).normalize());
-        if (!ray.intersectObjects([...stop], true).length) open.push(`${what} ${x.toFixed(3)} ${y.toFixed(3)}`);
+        const s = view.shot(), from = new T.Vector3(s.x, s.eye, s.distance), way = new T.Vector3(x, y, z).sub(from), far = way.length();
+        ray.set(from, way.normalize());
+        if ((ray.intersectObjects([...stop], true)[0]?.distance ?? Infinity) > far + 0.4) open.push(`${what} ${x.toFixed(3)} ${y.toFixed(3)}`);
       }
     };
-    const rim = ({ x, width: w, height: h }: Gap, name: string) => { for (const d of [-0.004, 0, 0.004, 0.012]) { for (let i = 1; i < 12; i++) { for (const s of [-1, 1]) reach(x + s * (w / 2 - d), (i / 12) * h, -D, name, walls); reach(x + (i / 12 - 0.5) * (w - 0.1), h - d, -D, name, walls); } } };
-    gapsOf(level).forEach((g, i) => rim(g, 'opening ' + i));
-    for (let x = 0.5; x < room.length; x += 1.7) for (const y of [-0.45, -0.8, -1.2, -1.6, -1.95]) reach(x, y, -0.4, 'floor', root.children.filter((o) => !['Sky', 'Yard'].includes(o.name)));
+    const solid = root.children.filter((o) => !['Sky', 'Yard', 'Stars', 'Weather'].includes(o.name));
+    // Every point of a back wall, its windows and the joint under its roof.
+    for (const h of [CONTROL, benchHouse(level)]) for (let x = h.from + 0.05; x < h.to; x += 0.83) for (const y of [0.05, 0.5, 1.68, 1.72, 2.4, 3.08, 3.12, 3.6, h.under - 0.01]) reach(x, y, HOUSE.back, 'wall', solid);
+    for (let x = 0.5; x < room.length; x += 1.7) for (const y of [-0.45, -0.8, -1.2, -1.6, -1.95]) reach(x, y, -0.4, 'floor', solid);
     expect(open.slice(0, 12)).toEqual([]);
+  }, 60_000);
+
+  it.each([1, 2, 3])('level %i: every option of the building stands on something that is really drawn there', async (level) => {
+    const { root, marks, plan } = await shapes(level, 100), box = new T.Box3(), v = new T.Vector3(), corners = new Map<string, number>();
+    root.traverse((o) => {
+      if (!(o instanceof T.Mesh) || o instanceof T.SkinnedMesh || o instanceof T.InstancedMesh || ['Sky', 'Yard', 'Deck', 'Houses'].includes(o.parent?.name ?? '') || o.name === 'Sky') return;
+      const g = o.geometry as T.BufferGeometry, at = g.getAttribute('position');
+      if (!at) return;
+      g.computeBoundingBox(); box.copy(g.boundingBox!).applyMatrix4(o.matrixWorld);
+      for (const [id, mark] of marks) for (const b of mark.boxes) if (b.intersectsBox(box)) for (let i = 0; i < at.count; i += 3) if (b.containsPoint(v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld))) corners.set(id, (corners.get(id) ?? 0) + 1);
+    });
+    for (const { id } of plan.objects) expect(corners.get(id) ?? 0, id).toBeGreaterThan(40);
   }, 60_000);
 });

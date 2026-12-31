@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -14844,3 +14845,54 @@ client 15,091. All 114 campaign configuration checks pass. The four
 packages pass type checking and the workspace builds.
 The database checks at both speeds, the six visits from login, review
 of the pictures and the full campaign remain open.
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 -->
+## 2026-12-31 — The telescope stands in the open (O1.122)
+
+**Problem.** Its room was the shared hall with a dish of 7.6 m in it: a store with a
+small telescope inside. The owner finds it absurd.
+
+**Read before the choice.** The artwork finished inside, the three stages before it,
+the pictures of the outside at levels 1 to 3, `architecture/telescope.ts`, the camera,
+the frame, and the open shells of the homes, the mine and the observation station.
+
+**Decisions.**
+
+- *Scale: 15 m for one unit of the outside model.* It is the measure that
+  `factoryScale.test.ts` already uses for the tools of the colony. The dish is then
+  10.8 m wide on a ring at 4.1 m, as in the artwork beside its people. 30 m, which the
+  door of the small shed would give, makes a dish of 22 m that no first view can hold.
+  The shed itself is lower than a person at any scale that keeps the dish: it keeps its
+  shape, its place on the left and its materials, and takes the height of a room.
+- *No hall.* `cutFrame` in its open form draws the ground alone. Two low houses, open
+  to the viewer, hold every post: the control house on the left, the bench house on the
+  right. Their roofs stay under the lowest edge of the bowl.
+- *Everybody works under a roof or under the bowl.* In the streets people take cover
+  when it rains or snows (ANIMATION §26). A post that would empty at each shower would
+  build the room again and make people jump. Under cover in any weather, the same work
+  goes on and the rule holds. The landing of the hand drive is always under the bowl.
+- *The two side dishes stand left and right behind the great one, as outside*, so the
+  level reads in the first view. The weather cupola is on the roof of the control
+  house, as outside, with its desk under it.
+- *The dish tilts as well as turns, and the side dishes turn*, by the cycles of the
+  model of the colony.
+- *A stopped telescope keeps its day.* The sun is not a lamp of the building:
+  `underSky()` keeps the light of the sky when service stops, for every room whose
+  place is in the open.
+
+**Where the artwork gives way.** Somebody walks on its round platform. The tilted bowl
+passes 1 m over the ring at that place, so nobody goes there: the landing of the model
+is lower and off to the side. Its people work in the open, under any sky.
+
+**Seen while building.** Pictures of the real shapes, drawn outside a browser, were laid
+beside the artwork and the outside model at the three levels, by day and by night, in
+the rain, damaged, under works, closed, with a short crew, on the four grounds, from end
+to end, on a wide window and a phone.
+
+- The arm of the bench folds up to 4.13 m, too high for a ceiling at 3.86 m: the bench
+  house is a step higher, 4.21 m under its roof. The bowl does not pass over it.
+- The hand drive is 10 cm nearer to the axis, so that whoever looks up from the landing
+  is clear of the wheel and still under the bowl at the end of its tilt.
+- The lamp of the receiver is square, as on the model.
+- Ten game minutes, every level, six days or states: 25 cases, nothing touches, slides,
+  jumps or appears.

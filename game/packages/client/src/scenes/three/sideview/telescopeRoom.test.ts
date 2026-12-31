@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { telescopeRangePc } from '@atg/shared';
@@ -12,7 +14,8 @@ import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { charted, sampleChart, sampleTelescope } from './sampleRoom';
 import { bringMark, contentSignature, pickMark } from './stage';
-import { MOUNT, TABLE } from './telescopePlan';
+import { swingAt } from './telescopeMount';
+import { mirrorOver, MOUNT, PITCH, roofOver, SIDE_DISHES, SWEEP, TABLE } from './telescopePlan';
 import { namesOf, scaleOf, sizeOf, skyTable } from './telescopeTable';
 import { SideView } from './view';
 
@@ -69,6 +72,21 @@ describe('inside the telescope', () => {
     for (const name of ['comparison desk', 'weather desk', 'comparison dish 1']) expect(has(name), name).toEqual([false, true, true]);
     for (const name of ['phase column', 'comparison dish 2']) expect(has(name), name).toEqual([false, false, true]);
   });
+  it('gives a place to every option of the building, whatever its state', () => {
+    for (const level of levels) for (const options of [{}, hurt, { item: '' }, { chart: null }, { workforce: 0 }, { active: false }, { workforce: 1, rate: 0.01 }, { patch: { status: 'constructing', upgradeTo: 3 } }] as Options[]) {
+      const { plan, marks } = sceneOf(level, options);
+      expect([...marks.keys()].sort(), `level ${level} ${JSON.stringify(options)}`).toEqual(plan.objects.map((o) => o.id).sort());
+    }
+  });
+  it('tilts the bowl, slides the receiver and turns the comparison dishes, inside what the model allows', () => {
+    const { part, tick } = sceneOf(3), bowl = part('Bowl'), feed = part('Receiver'), seen = { tilt: 0, slide: 0 }, sides = [part('Side dish 1'), part('Side dish 2')];
+    for (let i = 1; i <= 240; i++) {
+      tick(0.1, all);
+      const tilt = 2 * Math.acos(Math.min(1, Math.abs(bowl.quaternion.w))); seen.tilt = Math.max(seen.tilt, tilt); seen.slide = Math.max(seen.slide, feed.position.length());
+      sides.forEach((o, k) => { expect(o.rotation.y).toBeCloseTo(SIDE_DISHES[k]!.yaw + swingAt(k, i / 10), 4); });
+    }
+    expect(seen.tilt).toBeCloseTo(PITCH, 3); expect(seen.slide).toBeGreaterThan(0.05);
+  });
   it('turns the dish as the one of the colony, and only while somebody serves', () => {
     const { part, tick } = sceneOf(1), rotor = part('Great dish');
     expect([rotor.position.x, rotor.position.z]).toEqual([MOUNT.x, MOUNT.z]);
@@ -119,19 +137,38 @@ describe('the plotting table', () => {
     expect(boxes.length).toBeGreaterThan(3);
     boxes.forEach((a, i) => { boxes.slice(i + 1).forEach((b) => { expect(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= 0.12).toBe(true); }); });
   });
-  it('follows the chart, the hour and the weather, and builds no hall again', () => {
-    const { root, read, plan, people, part, openings } = sceneOf(1), before = [...root.children], crew = people();
+  it('follows the chart, the hour and the weather, and builds nothing again', () => {
+    const { root, read, plan, people, part } = sceneOf(1), before = [...root.children], crew = people();
     expect(read!(plan)).toBe(false);
     const next = sampleTelescope(1, { chart: sampleChart({ bodies: [...sampleChart().bodies, charted('new', 40, 90, { name: 'Dawn' })] }), outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } } });
     expect(contentSignature(next)).toBe(contentSignature(plan));
-    const light = openings[0]!.power;
+    const day = () => ((part('Sky') as T.Mesh).material as T.ShaderMaterial).uniforms.day!.value as number, light = day();
     vi.stubGlobal('document', { createElement: () => ({ getContext: () => null }) });
     expect(read!(next)).toBe(true);
     expect(worldsOf(root)).toContain('new');
-    expect(part('Fall rain').visible).toBe(true); expect(openings[0]!.power).toBeLessThan(light);
+    expect(part('Fall rain').visible).toBe(true); expect(part('Stars').visible).toBe(false); expect(day()).toBeLessThan(light);
     expect(people()).toEqual(crew); expect(root.children).toEqual(before);
     read!(sampleTelescope(1, { outside: { daylight: 0, fall: null } }));
-    expect(part('Fall rain').visible).toBe(false); expect(worldsOf(root)).not.toContain('new');
+    expect(part('Fall rain').visible).toBe(false); expect(part('Stars').visible).toBe(true); expect(worldsOf(root)).not.toContain('new');
+  });
+});
+
+describe('the weather', () => {
+  it.each(levels.flatMap((level) => (['rain', 'snow', 'dust'] as const).map((kind) => ({ level, kind }))))('level $level: $kind falls in the open, never under a roof nor under the bowl', ({ level, kind }) => {
+    const { part, tick } = sceneOf(level, { outside: { daylight: 0.6, fall: { kind, strength: 1 } } }), drops = part('Fall ' + kind) as T.InstancedMesh, rotor = part('Great dish'), bowl = part('Bowl'), m = new T.Matrix4(), axle = new T.Vector3();
+    let open = 0, onRoof = 0;
+    for (let i = 0; i < 40; i++) {
+      tick(0.25, all);
+      const angle = 2 * Math.atan2(axle.set(bowl.quaternion.x, bowl.quaternion.y, bowl.quaternion.z).length(), bowl.quaternion.w), sign = Math.sign(Math.sin((Math.PI * (i + 1) * 0.25) / 10)) || 1;
+      for (let j = 0; j < drops.count; j++) {
+        drops.getMatrixAt(j, m);
+        if (m.getMaxScaleOnAxis() < 0.01) continue;
+        const [x, y, z] = [m.elements[12]!, m.elements[13]!, m.elements[14]!], roof = roofOver(level, x, z), dx = x - MOUNT.x, dz = z - MOUNT.z;
+        if (roof !== null) { expect(y).toBeGreaterThan(roof); onRoof++; } else if (Math.hypot(dx, dz) < SWEEP.radius) { const over = mirrorOver(dx, dz, rotor.rotation.y, sign * angle); if (over !== null) expect(y).toBeGreaterThan(over - 0.05); }
+        else open++;
+      }
+    }
+    expect(open).toBeGreaterThan(2000); expect(onRoof).toBeGreaterThan(500);
   });
 });
 
@@ -148,14 +185,20 @@ describe('a telescope that nobody serves', () => {
   it.each([
     ['no crew', { workforce: 0 }], ['closed', { active: false }], ['works', { patch: { status: 'constructing', upgradeTo: 3 } }],
     ['repair', { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }], ['abandoned', { patch: { condition: { hp: 0, maxHp: 9, abandoned: true } } }],
-  ] as [string, Options][])('is still, dark, silent and empty: %s', (_, options) => {
-    const { tick, heard, shafts, glows, openings, people, named, root } = sceneOf(3, options), pose = () => { root.updateMatrixWorld(true); const out: number[] = []; root.traverse((o) => { out.push(...o.matrixWorld.elements); }); return out.join(); }, before = pose();
-    expect([...people(), ...named('Yard'), ...named('Stars'), ...worldsOf(root)]).toEqual([]);
-    expect(shafts.every((s) => !s.power) && glows.every((g) => !g.power)).toBe(true);
-    expect(openings).toEqual([]);
+  ] as [string, Options][])('is still, unlit, silent and empty under its own sky: %s', (_, options) => {
+    const { tick, heard, lamps, shafts, openings, people, named, root } = sceneOf(3, options), pose = () => { root.updateMatrixWorld(true); const out: number[] = []; root.traverse((o) => { out.push(...o.matrixWorld.elements); }); return out.join(); }, before = pose();
+    expect([...people(), ...worldsOf(root)]).toEqual([]);
+    expect([named('Yard').length, named('Sky').length, named('Great dish').length]).toEqual([1, 1, 1]);
+    expect(lamps!.pools.length).toBeGreaterThan(3); expect([...lamps!.pools, ...lamps!.glows].every((g) => !g.power)).toBe(true);
+    expect([...shafts, ...openings]).toEqual([]);
     for (let i = 0; i < 100; i++) tick(0.1, all);
     expect(pose()).toBe(before);
     expect([...heard!.strikes, ...heard!.voices]).toEqual([]);
+  });
+  it('still has its rain, its night and its stars', () => {
+    const wet = sceneOf(1, { workforce: 0, outside: { daylight: 0.5, fall: { kind: 'rain', strength: 1 } } }), drops = wet.part('Fall rain') as T.InstancedMesh, at = () => Array.from(drops.instanceMatrix.array.slice(0, 1600)).join(), was = at();
+    expect(drops.visible).toBe(true); wet.tick(0.3, all); expect(at()).not.toBe(was);
+    expect(sceneOf(1, { workforce: 0, outside: { daylight: 0, fall: null } }).part('Stars').visible).toBe(true);
   });
   it('is told apart from each other trouble at first sight', () => {
     const troubles: Options[] = [{}, { patch: { status: 'constructing', upgradeTo: 2 } }, { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }, hurt, { workforce: 0 }];
