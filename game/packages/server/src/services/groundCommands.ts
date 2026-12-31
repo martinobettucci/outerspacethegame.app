@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -61,13 +62,13 @@ async function standing(c: Client, player: string, order: Extract<GroundRequest,
 async function commitLanding(c: Client, player: string, order: Extract<GroundRequest,{action:'land'}>, clock: CombatClock) {
   const { bodyId, shipId, actorId } = order;
   const hold = {action:'occupy' as const,bodyId,shipId:actorId};
-  await lockOperation(c,player,hold,shipId);
+  const ground = await lockOperation(c,player,hold,shipId);
   const at = clock();
   const civil = await transport(c,shipId,player,bodyId,order.partyId,at);
   if (!civil || civil.row.ground_party.operationId) throw new CommandError('not_available',guards.groundCarrier);
   // Admission goes through the ordinary M without a read of the screen.
   // It declares war and reserves one corridor, but schedules no shot at the M.
-  const id = await operationOrder(c,player,hold,at,true);
+  const id = await operationOrder(c,player,hold,at,ground);
   if (!id) throw new CommandError('not_available',guards.groundCorridor);
   const contacts = await surveyed(c,player,bodyId,civil.position,false,at);
   const priority = knownPriority(order.priority,contacts);

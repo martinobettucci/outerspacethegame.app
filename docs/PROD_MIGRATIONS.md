@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 -->
 <!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
@@ -253,6 +254,8 @@ inventaires et la file de travail lors d'un retour en arrière.
   retire le bulletin.
 
 ## Services à déployer (au premier déploiement)
+
+Pour O6.74 (§14.231), déployer ensemble l’API et la boucle de simulation pour que les tirs manuels et automatiques prennent les mêmes verrous. Aucune migration ni variable supplémentaire.
 
 Pour les prévisions de population (O1.100), déployer ensemble les trois services ci-dessous. Aucune migration ni variable supplémentaire. Vérifier les colonnes dans le Bilan du propriétaire et le refus du détail à un autre joueur.
 

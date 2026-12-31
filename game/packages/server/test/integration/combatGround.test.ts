@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -195,7 +197,7 @@ describe('O4 · ground industry and logistics', () => {
     await s.order(guest, policy);
     await combatTransaction(pool, async (c) => {
       await c.query('UPDATE planet_permits SET ally=false,banned=true WHERE body_id=$1 AND guest_id=$2', [bodyId, guest]);
-      await refreshAllyUnits(c, s.now);
+      await refreshAllyUnits(c, [guest], s.now);
     });
     const detained = await s.row('SELECT * FROM ground_units WHERE id=$1', [unitId]);
     expect(detained).toMatchObject({ status: 'impounded', powered: true, posture: 'hold' });
@@ -237,13 +239,13 @@ describe('O4 · ground industry and logistics', () => {
     await pool.query('INSERT INTO planet_facilities(body_id,garrison) VALUES ($1,true)',[bodyId]);
     await pool.query(`INSERT INTO planet_permits(body_id,guest_id,ally,banned)
          VALUES ($1,$2,false,true),($1,$3,true,false)`,[bodyId,first,second]);
-    await combatTransaction(pool,c=>refreshAllyUnits(c,s.now));
+    await combatTransaction(pool,c=>refreshAllyUnits(c,[host],s.now));
     const original=await s.edge('combat_ground',{phase:'impound',unitId:one},false);
     const start=s.now+gameHoursMs(12);
     await s.order(raider,{action:'raid',bodyId,shipIds:[warship]},start);
     await combatTransaction(pool,async c=>{
       await c.query('UPDATE planet_permits SET ally=false,banned=true WHERE body_id=$1 AND guest_id=$2',[bodyId,second]);
-      await refreshAllyUnits(c,start);
+      await refreshAllyUnits(c,[second],start);
     });
     expect(await s.row('SELECT * FROM ground_units WHERE id=$1',[two])).toMatchObject({status:'impounded',transition_at:null});
     const end=(await s.nextRound(warship)).dueAt.getTime();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
@@ -38,7 +39,8 @@ import {
 } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
 import { lockGround } from './hullLocks.js';
-import { battleHulls, lockStrike, screenOf } from './strikeGround.js';
+import { lockDiplomaticGround } from './diplomaticGround.js';
+import { battleHulls, lockStrike, screenOf, type LockedStrike } from './strikeGround.js';
 import { changeUnit, groundPolicy } from './combatGround.js';
 import { moveUnitFreight } from './combatStorage.js';
 import { witness } from './fleetRadar.js';
@@ -172,14 +174,14 @@ export async function identifies(
  * command. Repeating the order can retarget but cannot reset a clock. */
 export async function engageShip(
   c: pg.PoolClient, playerId: string, shipIds: string[], targetId: string, nowMs: number,
-  automatic = false, group?:FleetRevision, held?: string[],
+  automatic = false, group?:FleetRevision, held?: LockedStrike,
 ) {
   const ownerId = await visibleShipOwner(c, playerId, targetId, nowMs);
   if (!ownerId) throw new CommandError('not_found', notices.noVisibleHostileContact);
   // A concurrent first shot can have created a duel while we waited on
   // a hull. The picture is read before the locks and the changed one refused.
   const seen = await c.query('SELECT engagement_id FROM combat_participants WHERE ship_id=$1',[targetId]);
-  const screen = held ?? await lockStrike(c, playerId, shipIds, { targetId, group }, nowMs);
+  const { screen, ground } = held ?? await lockStrike(c, playerId, shipIds, { targetId, group }, nowMs);
   // The row of the battle comes after the hulls, as for every order (DAT §14.134).
   const prior = await c.query(`SELECT e.* FROM combat_engagements e JOIN combat_participants p ON p.engagement_id=e.id
     WHERE p.ship_id=$1 FOR UPDATE OF e`,[targetId]);
@@ -227,7 +229,7 @@ export async function engageShip(
     await c.query('UPDATE combat_participants SET automatic_order=$2 WHERE ship_id=$1',[ship.id,automatic]);
   }
   await voidShield(c, playerId, nowMs);
-  await declareHostility(c, playerId, ownerId, nowMs);
+  await declareHostility(c, playerId, ownerId, nowMs, ground);
   await witness(c,ownerId,engagement.id,team,target.name,nowMs);
   const defenders = await observers(c, engagement, team, nowMs, screen, target);
   await reportCombat(c, [playerId, ownerId, ...defenders], {
@@ -259,7 +261,7 @@ async function groundCombat(
 export async function raidWorld(
   c: pg.PoolClient, playerId: string, shipIds: string[], bodyId: string, nowMs: number, buildingId?: string, group?:FleetRevision,
 ) {
-  const screen = await lockStrike(c, playerId, shipIds, { bodyId, group }, nowMs);
+  const { screen, ground } = await lockStrike(c, playerId, shipIds, { bodyId, group }, nowMs);
   const { rows } = await c.query(
     `SELECT b.id,b.x,b.y,b.owner_id,b.name FROM bodies b
        WHERE b.id=$1 AND b.body_type='planet' AND b.owner_id<>$2
@@ -296,7 +298,7 @@ export async function raidWorld(
   const engagement = await groundCombat(c, bodyId, playerId, world.owner_id, 'raid', nowMs, objective);
   for (const ship of team) await join(c, engagement, 'attack', ship);
   await voidShield(c, playerId, nowMs);
-  await declareHostility(c, playerId, world.owner_id, nowMs);
+  await declareHostility(c, playerId, world.owner_id, nowMs, ground);
   await witness(c,world.owner_id,engagement.id,team,world.name,nowMs);
   const defenders = await observers(c, engagement, team, nowMs, screen);
   await reportCombat(c, [playerId, world.owner_id, ...defenders], {
@@ -309,6 +311,9 @@ export async function fireFromGround(
   c: pg.PoolClient, playerId: string, bodyId: string, unitId: string, targetId: string,
   nowMs: number, automatic = false,
 ) {
+  const ground = await lockDiplomaticGround(c, { actor: playerId, targetId }, {
+    worlds: [bodyId], hulls: [targetId],
+  });
   const { rows } = await c.query(
     `SELECT u.*,b.owner_id AS host,b.name,b.x,b.y FROM ground_units u JOIN bodies b ON b.id=u.body_id
        WHERE u.body_id=$1 AND u.id=$2 AND u.owner_id=$3 AND u.status='installed' AND u.powered
@@ -352,7 +357,7 @@ export async function fireFromGround(
       [engagement.id,unitId,targetId]);
   }
   await voidShield(c, playerId, nowMs);
-  await declareHostility(c, playerId, ownerId, nowMs);
+  await declareHostility(c, playerId, ownerId, nowMs, ground);
   await reportCombat(c, [playerId, unit.host, ownerId], {
     incident: engagement.id, when: nowMs, kind: 'contact', title: `Ground fire · ${unit.name}`,
     detail: `${term('en', unit.unit_key)} opened fire on ${target.name}.`,

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 import type pg from 'pg';
@@ -33,7 +35,7 @@ function hull(id: string, category: 'combat' | 'cargo' | 'personal', extra: obje
 
 /** Row sets, never latency. The statements of the real service are counted.
  * Their execution belongs to the integration test. */
-function field(ships: Hull[], state: { record?: string; young?: string[]; screen?: Hull[]; faction?: boolean } = {}) {
+function field(ships: Hull[], state: { record?: string; young?: string[]; screen?: Hull[]; faction?: boolean; garrison?: boolean } = {}) {
   const sqls: string[] = [];
   const writes = new Map<string, unknown[][]>();
   const db = { on() {}, removeListener() {}, release() {}, async query(q: string | { text: string; values: unknown[] }, given: unknown[] = []) {
@@ -53,7 +55,21 @@ function field(ships: Hull[], state: { record?: string; young?: string[]; screen
     if (sql.includes('starter_primary')) rows = (v[0] as string[]).map(id => ({ id, shield_voided_at: null, ...point,
       created_at: new Date(state.young?.includes(id) ? Date.now() - 1000 : 0) }));
     if (sql.includes('FROM faction_members mine') && state.faction) rows = [{}];
-    if (sql.includes('WITH named AS')) rows = (v[0] as string[]).map(id => ({ id, world: false }));
+    if (sql.includes('WITH named AS')) rows = [
+      ...(v[1] as string[]).map(id => ({ id, world: true })),
+      ...(v[0] as string[]).map(id => ({ id, world: false })),
+    ];
+    if (state.garrison) {
+      if (sql.includes('INSERT INTO hostilities')) rows = [{}];
+      if (sql.includes('FROM ground_units u JOIN bodies') && !sql.includes('FOR UPDATE')) {
+        expect.soft(v).toEqual([['a', 'b']]);
+        rows = sql.includes('AS port') ? [{ id: 'outpost', port: false }]
+          : [{ id: 'battery', body_id: 'outpost', owner_id: 'a' }];
+      }
+      if (sql.includes('FOR UPDATE OF b,u')) {
+        rows = [{ id: 'battery', body_id: 'outpost', world: 'Outpost', owner_id: 'a', host: 'b', status: 'installed' }];
+      }
+    }
     if (sql.includes('SELECT * FROM ships WHERE id=ANY')) rows = ships.filter(s => s.hull_category === 'personal');
     if (sql.includes('INTO combat_engagements')) rows = [{ id: 'battle', initiator_id: v[0], defender_id: v[1], body_id: null, round_no: 0 }];
     if (sql.includes('FROM players WHERE id')) rows = ['a', 'b'].map(id => ({ id, display_name: 'Captain ' + id }));
@@ -74,6 +90,18 @@ async function strike(ships: Hull[], state: Parameters<typeof field>[1] = {}, la
 }
 
 describe('attack at a meeting', () => {
+  it('holds the guest world before either fleet and impounds the unit after declaring war', async () => {
+    const { sqls, writes } = await strike(fleet(1), { garrison: true });
+    const first = (text: string) => sqls.findIndex(sql => sql.includes(text));
+    const world = first('FROM bodies WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE');
+    const hulls = first('FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE');
+    expect(world).toBeGreaterThanOrEqual(0);
+    expect(hulls).toBeGreaterThan(world);
+    expect(first('INSERT INTO hostilities')).toBeGreaterThan(hulls);
+    expect(first('FOR UPDATE OF b,u')).toBeGreaterThan(first('INSERT INTO hostilities'));
+    expect(writes.get('ground_units')?.[0]?.[0]).toBe('battery');
+  });
+
   it('opens one ordinary battle with every docked escort, both commanders on their way home', async () => {
     const { entered, writes, done, sqls } = await strike(fleet(2));
     expect(done).toEqual({ id: 'm', revision: 4, battle: 'battle' });

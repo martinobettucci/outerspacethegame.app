@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -22,6 +23,7 @@ import {
   cleanText, currentBanner, diplomaticCommand, lockSovereigns,
   requireContact, requireWorld, type Db,
 } from './diplomacyCore.js';
+import { lockDiplomaticGround } from './diplomaticGround.js';
 import { refreshDiplomaticRights } from './diplomacyAccess.js';
 
 const refused = () => new CommandError('forbidden', notices.roleDoesNotAllowCharter);
@@ -111,6 +113,7 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow, fuel?: 
     throw new CommandError('not_available', notices.consentingFounders(CHARTER_FOUNDERS));
   }
   if (!faction.seat_id) throw new CommandError('not_available', notices.foundingSeatBeenLost);
+  const ground = await lockDiplomaticGround(client, founders, { ports: [faction.seat_id] });
   const world = await requireSeat(client, faction.owner_id, faction.seat_id);
   await lockSovereigns(client, founders);
   await ensureFree(client, founders, faction.id);
@@ -131,7 +134,7 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow, fuel?: 
     [faction.owner_id, faction.id, faction.name],
   );
   await recomputePlanetRates(client, world.id, nowMs);
-  await refreshDiplomaticRights(client, founders, nowMs);
+  await refreshDiplomaticRights(client, founders, nowMs, ground);
 }
 
 export function factionOrder(
@@ -174,13 +177,14 @@ export function factionOrder(
           [factionId, actor],
         );
       } else {
+        const ground = active ? await lockDiplomaticGround(client, [actor]) : undefined;
         await lockSovereigns(client, [actor]);
         await ensureFree(client, [actor]);
         await client.query(
           `UPDATE faction_members SET role=$3,changed_at=now(),retired_until=NULL
              WHERE faction_id=$1 AND player_id=$2`, [factionId, actor, active ? 'member' : 'founder'],
         );
-        if (active) await refreshDiplomaticRights(client, [actor]);
+        if (ground) await refreshDiplomaticRights(client, [actor], gameNow(), ground);
       }
       return;
     }
@@ -238,13 +242,14 @@ export function factionOrder(
 async function retire(
   client: pg.PoolClient, factionId: string, playerId: string, banned: boolean, wasMember: boolean,
 ) {
+  const ground = wasMember ? await lockDiplomaticGround(client, [playerId]) : undefined;
   await client.query(
     `UPDATE faction_members SET role=$3,changed_at=now(),
        retired_until=CASE WHEN $4::boolean THEN now()+make_interval(hours=>$5::int) ELSE retired_until END
       WHERE faction_id=$1 AND player_id=$2`,
     [factionId, playerId, banned ? 'banned' : 'retired', wasMember, BANNER_GRACE_HOURS],
   );
-  if (wasMember) await refreshDiplomaticRights(client, [playerId]);
+  if (ground) await refreshDiplomaticRights(client, [playerId], gameNow(), ground);
 }
 
 export async function assembly(db: Db, playerId: string): Promise<Assembly> {

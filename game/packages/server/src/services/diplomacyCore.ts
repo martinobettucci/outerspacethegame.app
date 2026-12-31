@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -43,11 +44,17 @@ export async function currentBanner(db: Db, playerId: string): Promise<FactionBa
   return asBanner(rows[0]);
 }
 
-export async function lockSovereigns(client: pg.PoolClient, ids: string[]): Promise<void> {
-  const { rowCount } = await client.query(
+/** Discovery may include a candidate for a permit. Keep decisions about
+ * unknown or forbidden guests with the order that checks the invitation. */
+export function lockExistingSovereigns(client: pg.PoolClient, ids: string[]) {
+  return client.query(
     'SELECT id FROM players WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE',
     [ids],
   );
+}
+
+export async function lockSovereigns(client: pg.PoolClient, ids: string[]): Promise<void> {
+  const { rowCount } = await lockExistingSovereigns(client, ids);
   if (rowCount !== new Set(ids).size) throw new CommandError('not_found', notices.noSovereign);
 }
 
