@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
@@ -294,8 +295,11 @@ planet AND per warehouse** ("ally" = faction member or per-planet whitelist —
 the player decides how to serve the lore); **only the owner may retrieve**
 their vehicle. Without warehouse space, a small free ground buffer exists;
 when buffer and warehouses are full, **factories BLOCK** until the produced
-unit is installed, sold or stored. **On conquest, warehouses are THE spoil:
-ready-to-use, undamaged materiel.** The siege lock applies to warehouses too
+unit is installed, sold or stored. **On conquest the victor takes the ships
+in store.** A negotiated surrender lets the old owner collect one [TUNE]
+of their own non-personal ships at that port, with its crew and cargo.
+It still needs a berth, a crew and fuel to leave. COMBAT §§5 and 29.5
+settle the stores and the other vehicles. The siege lock applies to warehouses too
 — war starts, too late: prepare before they arrive in range.
 
 **Markets & manual trade (canon).**
@@ -523,6 +527,13 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
     established contact (localized exception to ping-back — the Silence
     breaks *at their table*), and the world hosts multi-party chat channels
     (mediation).
+- **A diplomat at the landing.** A diplomat serving on the combat M can
+  ask for surrender once. The guns of both captains fall silent at this
+  world while the offer stands. The defender can yield the world, refuse
+  or ask the invader to withdraw. The defender can leave instructions
+  before the assault. Without them, silence means refusal. The clock
+  keeps running and the invader gives up further reinforcements. The
+  survivors ashore stay with the colony either way (COMBAT §29.5).
 - **The full-diplomatic sanctuary (canon).** If **every governor of a planet
   is a Diplomat** (1 on medium, all 3 on large) **AND a diplomatic district
   of the highest level is built** — sanctuary is an EARNED status, not a

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -23,6 +24,7 @@ import { enqueue, type GameEvent } from '../sim/events.js';
 import { rebaseShipDrain, survivalOverdue } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
+import { localTruce } from './groundTruce.js';
 import { declareHostility, isPlanetAlly } from './diplomacyAccess.js';
 import { separateHull } from './combatDamage.js';
 import { lockFleets, lockGround } from './hullLocks.js';
@@ -216,6 +218,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
   if (targetId) {
     const owner = await visibleShipOwner(c, playerId, targetId, nowMs);
     if (!owner) throw new CommandError('not_found', notices.noVisibleContact);
+    if ((await localTruce(c,nowMs,fleet))(playerId,owner)) throw new CommandError('not_available',guards.noTarget);
     const target = fleet.find((ship) => ship.id === targetId);
     const reason = boardReason(actor, target);
     if (!target || reason) throw new CommandError('not_available', reason ?? guards.noTarget);
@@ -230,6 +233,8 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
     );
     const world = rows[0];
     if (!world) throw new CommandError('not_found', notices.colonyUnavailable);
+    if ((await localTruce(c,nowMs,fleet,bodyId))(playerId,world.owner_id))
+      throw new CommandError('not_available',guards.groundTruce);
     const reason = await occupationReason(c, actor, world, nowMs);
     if (reason) throw new CommandError('not_available', reason);
     defender = world.owner_id;
@@ -333,6 +338,8 @@ export async function onOperation(c: pg.PoolClient, event: GameEvent) {
   const target = fleet.find((s) => s.id === hold.target_id);
   let name = '';
   if (hold.kind === 'board') {
+    if ((await localTruce(c,nowMs,fleet))(hold.owner_id,hold.defender_id))
+      return terminate(c,hold,nowMs,'The hold was interrupted.');
     const reason = boardReason(actor, target);
     if (reason || !target || target.row.owner_id !== hold.defender_id) {
       return terminate(c, hold, nowMs, reason?.en ?? 'Ownership changed.');

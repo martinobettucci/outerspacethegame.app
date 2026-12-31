@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 | docs/SCHEMA.md §155 -->
@@ -216,7 +217,8 @@ ground units and derived items, spend at most floor(25% of combined
 census value), in stable value and ID order. Keep the chosen articles
 intact and put the rest in local custody for their owners. Use the same
 census valuation as listing bonds. Installed units and warehoused
-spacecraft, including allied ones, pass intact. Population, buildings,
+spacecraft, including allied ones, pass intact. A surrender preserves
+one of the previous owner's stored ships under §29.5. Population, buildings,
 deposits, historical counters and the single-use colony grant stay.
 Governors and living bound hosts transfer together with existing binds.
 Recompute rates and clear stale permissions after transfer.
@@ -537,7 +539,10 @@ A weapon belongs to a field when `groundFire` gives it power there. A unit of an
 
 The field changes the view only. Only ships can engage a passing ship in space. The cannon requires hover too, within its distance band. Turrets fire on hover. Ground tanks fire on landed or force-landing targets. Anti-air and combined tanks may engage all three atmospheric states. Invasion requires clearing active defenses. Do not simulate a landing exchange or extend weapon reach in the visual layer.
 
-Contested landing is accepted, after preparation and with a boost by the class of the hero aboard (owner, 2026-12-25, §29): soldiers and heroes going ashore after surviving a descent. Only the descent is served (BACKLOG O4.21). A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
+Preparation and the hero aboard affect a contested descent (§29.2).
+A Civil party that survives fights on the ground. A diplomat aboard
+the combat M can ask for surrender under §29.5. The separate objectives
+in the descent exercise belong to §28.
 
 ## 26. The colony on the battlefield
 
@@ -564,8 +569,8 @@ Make three short alternative objectives available on a viable experimental landi
 In Defense, Assaults commands the Civil party and the response on the ground.
 Contacts keeps the ordinary Force landing. A ground alert opens the operation
 directly. Reports lists live assaults alongside the other operations and opens
-the same view from a ground receipt (DAT §14.169). The leaflet belongs to
-O4.24. The two thresholds, the trades of both populations,
+the same view from a ground receipt (DAT §§14.169 and 14.222).
+The two thresholds, the trades of both populations,
 the absent owner's protections and the fate of the survivors are owner rules.
 All other new quantities in this section are [TUNE].
 
@@ -721,21 +726,78 @@ of §5. A diplomat may send the leaflet under §29.5. No hero is required.
 
 ### 29.5. The battle leaflet
 
-O4.24 is a separate order, unserved and outside Round 53. One diplomat
-may offer surrender once per operation. During the decision day [TUNE]
-neither side may attack, land, reinforce or fire. The defender can accept,
-refuse or counter. Use the standing answer on expiry, refusal by default.
-An accepted surrender spares further losses and lets one ship leave [TUNE].
-The same protections and absent-owner floor apply.
+The attacker may ask for the world **once per operation**. The best
+awake diplomat of that captain, by rarity then stable ID, must serve
+aboard the combat M docked for this assault. The same envoy must stay.
+The M is already committed and exposed. A passenger on a passing ship,
+a governor or a new envoy cannot stand in.
+
+**When.** After 36 completed hours and before 96 [TUNE], while still
+fighting. Both sides use the longer floor even if
+the defender answered early. This preserves the absent owner's time
+without disclosing that answer. Finish any descent first. The attacker
+cannot stop a local raid, duel or boarding already involving their
+ships. Sending closes the attacker's corridor to further parties for
+good, even on refusal. The clock stops for combat alone. The offer
+expires at the end of the 24th game hour [TUNE] counting the current
+hour. The assault still ends by hour 120. There is always a fighting
+hour left. A delay costs the attacker those turns and cannot buy time
+to land.
+
+**Local truce.** No attack in this battle. Neither commander can open
+fire on the other at this world, from or against its surface, docked
+ships or ships in orbit, even automatically, through a wing or by
+boarding. Batteries serving this world follow the same rule. Other
+conflicts and third parties gain no protection. No call, posting,
+change of priority, pressure, combat death, shot, landing or reinforcement
+on this front. Keep existing crews, control, interrupted work and
+orders. Flights, fuel, food, population, illness, deaths, hazards and
+the rest of production continue. A ship en route can arrive in orbit.
+Its passengers stay aboard. A party already ashore shares the next
+posting or the final census exactly once.
+
+**Terms.** Acceptance cedes the world without a further exchange. The
+survivors of both rolls join the colony by trade. The M and diplomat
+stay with their captain. Section 5 settles stocks, claims, articles,
+installed garrison, governors, bindings and ships with one exception.
+The old owner keeps one [TUNE] of their own non-personal reserve ships
+at this port, first by stable ID at transfer, with its cargo and crew.
+It goes to guest collection. Normal crew, fuel, berth, siege and exit
+rules apply. No ship is supplied if none qualifies. Cancel any previous
+launch. Other stored hulls pass with the world. Ships at the quay or
+in flight keep their owners. No term lists or promises a particular
+hull, battery, person or stock. This gives the defender a reason to
+spare the colony without a new currency, an inventory check or a choice
+of spoils for the attacker.
+
+**Counter.** The defender may instead ask the attacker to withdraw.
+Only the attacker can accept or refuse this counter. The deadline is
+unchanged. Acceptance executes the ordinary withdrawal, including the
+M's return to orbit and the census ashore. The defender keeps the
+world, stores and garrison. There is no payment or treaty. Both terms
+reuse a settlement the captains can already order or obtain in battle.
+
+**Silence.** Use the defence instruction in force on signing for the
+original offer, refusal by default. A counter expires refused. Give
+both commanders the same result as a direct answer. Never reveal the
+instruction or whether either commander is present. Refusal restores
+ordinary fighting at the next scheduled posting without catching up
+missed shots or calls. Loss of the envoy alone counts as refusal.
+Recheck at every hour and signature. Loss of the M, rights, either
+sovereign, title or the original war cancels the operation under
+§§29.3 and 29.6. The operation references both accounts. Neither
+can be deleted while referenced. A disconnect changes nothing. A nova
+keeps its usual losses. Only the two commanders receive news of the talks.
 
 ### 29.6. What stays forbidden
 
 No last world, bonded starter, colony in grace, sanctuary, shielded owner or
 truce. Require military authority, war and a living occupier. Recheck at
 settlement. Keep the two rolls, the priorities, the denominator and the
-effect of hidden batteries private. See DAT §§14.141, 14.166 and 14.169 for the order contract. Only the two
-commanders get ground alerts. They name the world, a change of control,
-the threshold or the result. A site outside sight stays unnamed.
+effect of hidden batteries private. See DAT §§14.141, 14.166, 14.169
+and 14.222 for the order contract. Only the two commanders get ground
+alerts. They name the world, a change of control, the threshold,
+a request, a reply or the result. A site outside sight stays unnamed.
 
 ### 29.7. Study before serving
 
@@ -746,7 +808,9 @@ guns stops all unprepared orders. With armour II and a personal diversion,
 3.03% and 2.10% do. These figures describe the study. They are never a
 forecast for a player. The server uses the same calculation at each due edge
 (DAT §14.166). Rounds 80–82 compare the two paths and the two ways of
-defending. The ordinary hold without passengers retains §§3–5.
+defending. Round 91 compares the outcomes and the cost of waiting for
+a reply on the same samples. The ordinary hold without passengers
+retains §§3–5.
 
 ## 30. Ammunition of the garrison
 

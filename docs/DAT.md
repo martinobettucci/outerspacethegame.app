@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -2865,7 +2866,7 @@ Count 36 hours from touchdown, 24 only with a live defence order there.
 Only an initially bare site keeps the full §5 clearance veto at award.
 Settle survivors once. Call `conquer` once on a legal win. Keep §5 claims
 and governors even with a merchant. Peace, lost rights or withdrawal
-cancel without refunds. The separate O4.24 specification freezes attacks, arrivals and clocks once.
+cancel without refunds. Section 14.222 freezes combat and the admission of parties once.
 Resume without catch-up fire on refusal. Acceptance checks rights and floor.
 
 ## 14.142 — The stages of the works (O1.81)
@@ -3661,6 +3662,8 @@ has distinct site IDs. Instructions contain a `call` roll, `priority` and
 | `withdraw` | `operationId`, `version` | accepted |
 | `standing` | `bodyId`, `version`, `instructions` | accepted |
 | `defend` | `operationId`, `version`, `instructions` | accepted |
+| `offer` | `operationId`, `version` | accepted under §14.222 |
+| `answer` | `operationId`, `version`, `answer` | accepted under §14.222 |
 
 HTTP 200 returns the review or `{accepted:true}` with the indicated ID.
 Malformed requests return 400, an inaccessible operation 404, a stale
@@ -3686,7 +3689,7 @@ own revision. Replies never advertise a change of the other side's orders.
 An old order, a closed hour awaiting the worker or a repeated confirmation
 refuses the whole transaction. A pending truce bars entry. A proposal alone
 cannot end an existing war. Store the exact start of the war and compare
-again under the sovereign locks. No leaflet order exists.
+again under the sovereign locks. Section 14.222 covers surrender.
 
 **Travel.** A marked subset of the existing passenger manifest takes whole
 containers in the same counter as vehicle freight. Ordinary transfers and
@@ -3774,7 +3777,10 @@ Civil's own descent risk. A relief order uses its own transport and the open
 attack's version. Confirm withdrawal with the fate of people ashore.
 
 Standing instructions and the reply to a particular attack have independent
-versions. Copy the served instructions, changing only trades and priorities.
+versions. The standing desk sets trades, priorities and the response to
+an unanswered surrender request. In the live defence copy the served
+instructions, changing only trades and priorities. Section 14.222 sets
+out how to sign a reply during a truce.
 After touchdown start additional calls empty unless replacing a waiting
 call. Keep input by viewer and subject in the open bridge, including an
 unfinished number. Never substitute a different ship, front or contact on a
@@ -6116,3 +6122,52 @@ good in the catalogue. This also terminates a cycle of emptying and
 refilling. Each cause is a resource id and an offset in game days.
 The server turns offsets into dates with the career clock once, for
 the owner only. A launch review keeps game days for its time display.
+
+## 14.222 — The battle leaflet (O4.24)
+
+The strict ground endpoint of §14.166 accepts `offer` with
+`operationId` and the attacker's `version`, or `answer` with those
+fields for the signer and `answer` equal to `accept`, `counter` or
+`refuse`. The current addressee alone signs. A counter means withdrawal
+and passes the choice back to the attacker once. No user supplies an
+envoy, a ship to save, a duration, a price or a recipient. Success is
+`{accepted:true}`. Keep the same 400, 403, 404 and 409 cases as §14.166.
+Read the clock after locking the front. Recheck the two sovereigns, war
+generation, title, protections and M. Never answer across an unpaid
+hour. Both private revisions advance on each public change of terms.
+Orders to the reserve and private priorities never advance the other
+revision.
+
+Project an optional `leaflet` in the same private ground readings.
+Before the offer only the attacker can see `ready`. Its conditions
+come from their own M, landings, commitments and elapsed hours.
+`offered` and `countered` carry the same `dueAt` in milliseconds.
+Only the phase survives resolution. The defender's instruction is
+the pending command or the order in force at signing. Neither side
+can amend the live order during the truce. The standing desk can
+still prepare the next operation. Only the two participants receive
+ground reports. Direct and automatic decisions share a receipt.
+
+Use the existing absolute `ground_hour` at each speed. Once per hour
+recheck eligibility and the same awake diplomat. Hold control, posts,
+casualty remainders and unspent orders. Charge stopped workplaces.
+Preserve the next hour from touchdown and skip all missed combat.
+At equality the event owns the answer. Losing the envoy alone refuses.
+An invalid assault ends as in §14.166. No online check or second
+worker clock. The prepared corridor never reopens to fresh parties.
+
+The truce concerns this battle at this world. Apply the same exclusion
+before a raid, a battery order, contact, boarding, meeting attack or
+reinforcement can commit. A delayed automatic contact uses its event
+instant. A mixed formation checks the actual pair for each shot. On
+refusal or agreement, reassess present contacts once between the two
+captains, under the resulting title. No check for a hidden gun,
+priority, reserve or stored ship on admission. COMBAT §29.5 and SCHEMA §172 specify the terms.
+
+Cession replaces the majority check alone. Use the same transaction
+and award savepoint as ordinary settlement. On transfer, exclude one
+defending reserve hull [TUNE] by stable ID from capture and freight
+loss. Preserve its owner and bindings, cancel old launch orders and
+use guest exit and port collection (§14.152). No berth, fuel, crew,
+cargo or free flight is created. If the award fails, roll back the
+exception with it. An agreed withdrawal uses the usual end of a hold.

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -5272,3 +5273,34 @@ Press the key by mouse, touch or keyboard to inspect that good on that
 world. The stock window alone offers « Where to get it » (§14.217).
 The press issues no order. Keep the focus visible, the target at least
 44 px and the whole reading legible when it wraps on a phone.
+
+## 14.233 — Ask for surrender (O4.24)
+
+Keep the operation, both rolls' privacy and the two scrolls of §14.170.
+In the orders lane the attacker can ask for surrender once. Show that
+key only on an own, eligible reading. Its review names the world and
+gives the cost in remaining assault time and reinforcements. Use the
+existing amber key and a flag. Keep the standing reply beside the call,
+with the two exclusive choices pressed like the other orders. Make the
+loss of the world clear before accepting it in advance. If the present
+assault has its orders, say that the change is for the next one. A
+change in which assault the order affects invalidates the review.
+
+While talks last, replace the ordinary orders by the current terms.
+Give the commander who must act the choice to cede the world, ask the
+attacker to withdraw or refuse. After a counter only the attacker can
+withdraw or refuse. For the other captain show whose answer is awaited.
+Show the effect of silence only to the signer. Hold the site controls
+read-only. A single time left, game and local, replaces the next posting.
+Keep that same time visible when a reply opens for confirmation.
+Leave the clock out of live announcements. At expiry wait for the
+receipt. Do not predict the result.
+
+One review per order, with the shared checkbox (§14.208) for an offer,
+an answer or a standing reply. Show the actual choice, the amount
+retained and the cost of cession or withdrawal. Keep cancel and Escape.
+Reset consent on closure or change of terms. While a call is in flight,
+prevent a second press. The new state is its own receipt. Keep the
+keyboard on the opener or return it to the heading if the opener
+disappears. Wrap names and keys, keep 44 px targets and place the
+decision within the single scroll on a phone. Keep §14.190 throughout.

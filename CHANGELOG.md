@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
@@ -84,6 +85,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Pendant un assaut, un diplomate à bord du vaisseau de combat M peut demander la reddition. Le feu cesse le temps de répondre. Vous pouvez céder le monde, refuser ou demander le retrait de l’attaquant (O4.24).
 
 - Le bilan et le départ signalent quand une réserve va manquer, même si sa production suffit aujourd’hui. Appuyez sur l’ingrédient qui va manquer en premier pour voir son stock et où en trouver (O2.59).
 
