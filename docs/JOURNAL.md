@@ -14918,3 +14918,9 @@ purse is read under the same lock as before and still refuses to the
 millionth of a dollar. Rejected: an option to lift the weekly limit, one more
 setting for a rule that no longer refuses anything. All 155 checks of the
 five tools pass, the dashboard page included.
+
+## 2026-12-31 — O5.49, Nox and the crystal extractor: nothing to remove
+
+- **Question.** The unit asked to remove the Nox recipe of the extractor, which can never run.
+- **Checked in the source.** No such recipe exists: `RecipePicker.tsx` offers the crystal of the climate when the ground holds it. A toxic world has no plot, so the extractor never stands there. The other mentions are samples of tests, `factoryMoves.sql` and the model catalogue.
+- **Decision.** No change. A special refusal would add a rule for a case that nobody can reach. If toxic worlds ever get a plot, the extractor will simply work.
