@@ -17,6 +17,8 @@ async function settle(browser: Browser, email: string) {
   for (const [resource, tons] of [['ore', 900], ['steel_l', 700]] as const)
     expect((await page.request.post('/api/test/grant', { data: { planetId, resource, tons } })).ok()).toBe(true);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
+  // The first colony of a run is compiled on the way in.
+  await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 60_000 });
   const board = await boardHelpers(page, planetId);
   for (const key of ['depot', 'warehouse']) await board.unlockCard(key);
   await board.placeCard('warehouse', board.tilePx(0));
