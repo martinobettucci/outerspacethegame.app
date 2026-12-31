@@ -27,12 +27,10 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
-| `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/water-place-u/MISSION.md` | `water-place` (O1.122, la station d’eau refaite sous son aqueduc depuis son dessin ; textes DAT §14.233, ANIMATION §36) ; départ de la version du chantier naval 9d834b0eb ; 110 min prévues, 3 Go, 0 $ | livré le 31/12 à 23 h 45, fusion en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/farm-place-u/` | `farm-place` (O1.122, la ferme sous ses voûtes vitrées ; textes DAT §14.234, ANIMATION §37) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 22 h 27 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | inscrite, départ après la publication de la station d’eau |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-french-one2-u/` | `gm-french-one2` (O1.57, comptes français au singulier pour zéro, remplacements dictés) ; 10 min prévues | en cours |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -420,6 +418,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `lab-place` (O1.122) | Opus 5.6 | forfait Claude | 166 min | 0 $ | acceptée : 4 655 essais de la salle et des écrans verts, types verts ; passages en cours |
 | 31/12 | `ds-plurals` (O1.57) | Gemini 3.5 Flash Lite | OpenCode gratuit | 3 min | 0 $ | acceptée en partie : deux textes trouvés, lecture par sondage, le relevé n’est pas complet |
 | 31/12 | `gm-french-one` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 177 lignes triées, une dizaine reclassées à la relecture |
+| 31/12 | `water-place` (O1.122) | Opus 5.6 | forfait Claude | 131 min | 0 $ | acceptée : 5 964 essais verts après fusion ; un geste du passage corrigé pour le grand écran ; passages en cours |
+| 31/12 | `gm-french-one2` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 30 remplacements sur 30 exacts ; quatre autres fichiers corrigés à la relecture |
 
 ## Preuves du coordinateur
 
