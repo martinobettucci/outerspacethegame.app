@@ -52,9 +52,12 @@ export function bayOf(level: number, good: ResourceId): number {
 
 const said: Partial<Record<YardStop, YardState>> = { order: 'idle', suspended: 'suspended', queued: 'queued', line: 'queued', held: 'queued', delivery: 'delivery', paused: 'paused', crew: 'unstaffed' };
 
+/** Damage slows no order of the world: the room keeps the true pace, and its notes tell the damage. */
+const whole = (c: PlanetBuilding['condition']) => c && c.hp > 0 ? { ...c, hp: c.maxHp } : c;
+
 /** `open` and `crew` come from the shift that every room reads the same way. */
 export function yardFacts({ building, planet: w, load, outside }: RoomState, open: boolean, crew: number): YardFacts {
-  const b = building as PlanetBuilding, now = w.serverNowMs, first = yardOrders({ ...b, runPct: b.runPct ?? 100 }, w as YardWorld), reading = now === undefined ? first : yardAt(first, now);
+  const b = building as PlanetBuilding, now = w.serverNowMs, first = yardOrders({ ...b, runPct: b.runPct ?? 100, condition: whole(b.condition) }, w as YardWorld), reading = now === undefined ? first : yardAt(first, now);
   // The surface stops at the announced time, between two readings of the world.
   const served = open && crew > 0, turns = served && load !== 0, main = turns ? clip(reading.main?.speed ?? 0) : 0, side = turns ? clip(reading.bench?.speed ?? 0) : 0;
   const mine = (w.orders ?? []).filter((o) => o.subject?.hostId === b.id && o.subject.store === 'world');

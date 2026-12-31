@@ -101,6 +101,8 @@ describe('what the shipyard reads', () => {
   });
   it('tells damage next to the state, but not twice during the repair', () => {
     expect(read(1, { patch: { condition: { hp: 5, maxHp: 9 } } })).toMatchObject({ yard: { damaged: true, state: 'running' }, notes: [{ say: 'yardDamaged' }] });
+    // One point left out of nine: the order still advances at the pace of its crew, as on the server.
+    expect(read(1, { patch: { condition: { hp: 1, maxHp: 9 } } }).yard).toMatchObject({ pace: read(1, {}).yard!.pace, main: read(1, {}).yard!.main });
     expect(read(1, { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }).notes).toEqual([{ say: 'yardRepair' }]);
   });
   it('stands still as soon as the surface does', () => {
