@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
@@ -172,8 +173,8 @@ describe('a crew that waits for its line', () => {
       for (let t = 0; t < 40; t += DT) { yard.tick(DT); yard.people.forEach((p, i) => { if (left[i]! < 0 && p.away) { left[i] = t; expect(['carry', 'hold', 'lift', 'drop']).not.toContain(p.deed); } }); }
       expect(Math.min(...left)).toBeGreaterThanOrEqual(0);
       expect(Math.max(...left)).toBeLessThan(25);
-      // Only the rake is worked up there.
-      expect(yard.people.filter((p) => p.y > 0.3)).toHaveLength(1);
+      // The rake, the reader and both pairs who talk stay along the canal, and whoever has just climbed.
+      { const up = yard.people.filter((p) => p.y > 0.3).length; expect(up).toBeGreaterThanOrEqual(6); expect(up).toBeLessThanOrEqual(7); }
     }
   });
   it('comes back to the moment of the round that it left', () => {

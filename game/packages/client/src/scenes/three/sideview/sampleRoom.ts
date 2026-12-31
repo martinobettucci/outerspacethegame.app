@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
@@ -103,8 +104,8 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
 }
 
 /** A water plant at a pace, with its stock half full. `patch` changes the site, `planet` the world. */
-export function sampleWater(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'water', stock = {}, patch = {}, planet = {} }: {
-  id?: string; active?: boolean; workforce?: number; recipe?: 'water' | 'heavy_water'; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+export function sampleWater(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'water', stock = {}, outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: 'water' | 'heavy_water'; stock?: Partial<Record<ResourceId, number>>; outside?: RoomState['outside']; patch?: object; planet?: object;
 } = {}): RoomPlan {
   const building = {
     id, key: 'waterworks', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
@@ -113,7 +114,7 @@ export function sampleWater(level: number, pace: number, { id = 'a', active = tr
   const held = { hydrogen: 60 * level, oxygen: 20 * level, water: 40 * level, deuterium: 15 * level, heavy_water: 200, ...stock };
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
-    building, craft: null, gear: null, vehicles: null, load: pace,
+    building, craft: null, gear: null, vehicles: null, load: pace, outside,
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,

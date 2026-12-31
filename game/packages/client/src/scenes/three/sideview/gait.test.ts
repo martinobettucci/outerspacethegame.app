@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/ANIMATION.md §36 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/ANIMATION.md §35 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/ANIMATION.md §35 */
@@ -104,5 +105,12 @@ describe('feet on the ground', () => {
       const mid = onSpiral(stairs, all[0]! + 0.5), a = Math.atan2(s.x - c.x, s.z - c.z), b = Math.atan2(mid.x - c.x, mid.z - c.z);
       expect(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))).toBeLessThan((0.42 * 2 * Math.PI) / 16);
     }
+  });
+  it('keeps the feet on the ground of whoever walks below what the stairs lead to', () => {
+    const stairs: Stairs = { x: 0, z: 0, yaw: 0, count: 12, run: 0.27, rise: 0.21 };
+    // Past the head of the stairs, far to their side.
+    const { steps } = follow((t) => ({ x: 6, y: 0, z: 3 + t, yaw: 0 }), 6, stairs);
+    expect(steps.length).toBeGreaterThan(6);
+    for (const s of steps) expect(s.y).toBe(0);
   });
 });
