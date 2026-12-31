@@ -14665,9 +14665,10 @@ each stop, the works, the repair and an abandoned pad. The sizes are read from t
 colony itself. Nine faults were then put in copies of the code, a roof over the pad, a stop in
 the open, rain under a roof, a smaller scale, a lost marker among them: all nine were seen.
 The largest view has 251 parts and 388,510 triangles, for a budget of 300 and 2.2 million.
-Units: @UNITS@. Types and build pass. The database test of the privacy, the visit
-`probeRoom.play.ts`, the pictures in the browser, the opening time and the sound in the ear are
-still to be done.
+Units: client 16450 of 16450, shared 3453 of 3453, server 4283 of 4283, campaign settings 125
+of 125. Types and build pass. At integration the database test of the privacy passed at both
+speeds and three of the six visits. Three visits are to replay after a fault of the test
+itself. The opening time and the sound in the ear are still to be done.
 
 ## 2026-12-31 — Inside the probe pad (O1.59)
 
