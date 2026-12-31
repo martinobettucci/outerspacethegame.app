@@ -2040,7 +2040,7 @@ The inside of a building is a room cut open and seen from the side. This is the 
 - **Quality.** Three grades, chosen by the program: full, light, spare. A touch device, a mobile card or a small memory starts light, a picture drawn by the processor starts spare. Slow pictures step down one grade, never up during a visit. Nothing is asked and nothing is shown.
 - **Never.** No invented content: a place without identity is covered, an empty bay is empty, a building without crew is still.
 
-**Rules of scale.** Metres everywhere. A person is 1.78 m. The object keeps the size it has beside a person: a small hull is 13.5 m long, a medium one 19 m, a large one 26 m, a freight container 6.1 m, a shelf 2.14 m high. The roof stands just above the tallest thing that the room holds at its level, and not higher: 11.6 m in the warehouse; 10, 12.2 and 14.6 m in the port. A level adds length to the right. Nothing that was there moves.
+**Rules of scale.** Metres everywhere. A person is 1.78 m. The object keeps the size it has beside a person: a small hull is 13.5 m long, a medium one 19 m, a large one 26 m, a freight container 6.1 m, a shelf 2.14 m high. The envelope is the one of the building itself (§14.237). Where the building has a roof, it stands just above the tallest thing that the room holds at its level: 11.6 m in the warehouse; 10, 12.2 and 14.6 m in the port. A level adds length to the right. Nothing that was there moves.
 
 **Depot (O1.59).** Through the loading door one sees the sky of this world. In the lane a gantry weighs a sealed lot on a roller conveyor. Tall hoppers, dry bins and pressure tanks stand behind it. Each good has a permanent place, including the empty ones. Their sight glasses compare the available tonnes on the same scale. The largest reaches the share of the store taken by available goods. The scale at dispatch shows the ready stock and market pools separately, with the free space above them. The heading gives the free mass in words, or the excess over capacity. Several standing depots show one stock and a note says so.
 
@@ -2090,7 +2090,7 @@ The times are those of the built client on the machine of DAT §14.96, median of
 1. `interior/roomPlan.ts`: the key in `RoomKey`, its desks, its reading, that is the list of real objects and what selecting each one opens. The names go in `i18n/interiorLabels.ts`, in both languages.
 2. A plan file without 3D, like `sidePlan.ts`: the length, height and depth of the room, and the place in metres of each object. Test that no two places meet and that a level moves nothing.
 3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds. Every load that leaves a place comes back to it before the round ends.
-4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
+4. A builder in small steps, a generator that ends with a `Scene`: a shell of its own, cut from the great shape of the model of this building (§14.237), with `cutFrame` for the ground alone. `hall` serves only a building that is a hall seen from outside: warehouse, depot, port, smelter, workshop; `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
 5. The volumes: a `roomCheck.<room>.test.ts` that calls `checkRooms`. It must find nothing at every level, empty, half full and full. Then play ten minutes of each case with `ROOM_SECONDS=600`. A contact that is wanted is added to `contacts.ts` with its pair, its depth and its reason. Everything else is corrected in the room, never in the list.
 6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`, tools that stay at their post from `tools.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
 7. The stop, for a room with a pace: add its pace to `paceOf` in `standby.ts`, give the scene one `service` lamp near its desk and the shift its `wait` places, make the lamp that names the cause a `beacon`, and let `read` call `rest(standsBy(plan), direct)`. The lights, the glasses and the marks of the doors then follow by themselves (§14.181). Play stops and starts in `roomCheck` and `traffic.test.ts`. A place to live has no stop (§14.187): name its people with `Role`, give each one a seat, a bed or a way of their own (`Shift.apart`), and let `byDay` follow the sky.
@@ -5272,3 +5272,68 @@ Press the key by mouse, touch or keyboard to inspect that good on that
 world. The stock window alone offers « Where to get it » (§14.217).
 The press issues no order. Keep the focus visible, the target at least
 44 px and the whole reading legible when it wraps on a phone.
+
+## 14.237 — The inside of this building (O1.122)
+
+Owner rule, 2026-12-31. The first rooms after the port and the warehouse kept
+their hall of sheet metal and changed only the machines. The machines, the
+crews, their gestures and their sounds were right; the place was not. **The
+place now comes first: the great shape of the outside model, cut open, at the
+size of a person.**
+
+- **Recognition.** Hide the machines and the title: the space alone says which
+  building it is. The outside picture (`generated/models/building-<key>-<level>.webp`)
+  and the first view are looked at side by side before delivery.
+- **No roof where the model has none.** A thing that stands in the open stays in
+  the open, under the sky and the weather of the world, with the building around
+  it. The low rooms under or beside it hold desks, benches and stores.
+- **The great object keeps its place in the picture.** In the first view it is
+  the largest thing, at its size beside a person. When it does not fit, the
+  picture shows its foot and the camera rises along it.
+- **Its materials.** Glass, concrete, steel and colours of the model, never the
+  sheet metal of the store by default.
+- **What was right stays.** Machines, posts, crews, readings, stops, signs,
+  sounds and keys of a room are kept and moved, not rewritten.
+
+Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
+
+| Room | Verdict | The place it must be |
+|---|---|---|
+| Homes, mine, smelter, observation station | match | – |
+| Port, warehouse, depot, workshop | match: they are halls | – |
+| Telescope | absurd: a small dish in a shed | Outside at the foot of the great dish. Its tripod and turning ring fill the picture and the camera climbs to the bowl. The control room is under the platform, the two comparison dishes stand in the open |
+| Lab | absurd: a line in a shed | The round glazed pods around the central core, joined by bridges, the crystal lantern above. Each level opens a pod |
+| Farm | wrong place | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, tanks outside against the end wall |
+| Clinic | absurd: a barn | Curved storeys around the healing garden, white walls and glass, the recovery dome beside, the analysis tower above |
+| Market | absurd: a barn | The open square: stalls and scales under their awnings around the globe, two arcades behind, the tower at the centre. The sky above |
+| Crystal extractor | wrong scale and place | The bed of living spires in the open, far taller than a person, the arms around it, washing and racks under a low canopy |
+| Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
+| Fuel cell plant | wrong scale and place | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |
+| Water plant | wrong place | Under the aqueduct: its arches carry the canal across the picture, the open round tanks below, the sails above |
+
+Rooms not built yet follow the same rule from their brief on. The research
+center passes. The probe pad is corrected before it is served: the probe stands
+on its pad in the open between the two gantries, the preparation rooms are low
+beside it.
+
+## 14.238 — Inside a building site (O1.123)
+
+Owner request, 2026-12-31. A building at its first works is visited like the
+finished one, with the same key, the same side view and the same way back.
+
+- **Three stages, those of the outside model** (§14.138): grounds, structure,
+  semi-finished. The stage follows the real progress and changes before the eyes
+  of a visitor. The place is the future room, at the same scale and point of view,
+  so that one recognises it when it is finished.
+- **Grounds.** The cut opens the soil: trench, piles, footings, buried pipes, the
+  outline of the future building laid out with stakes and cord.
+- **Structure.** Its great frame rises, seen from within, open to the sky and the
+  weather, scaffolds and crane against it.
+- **Semi-finished.** Walls and glass go on, the machines arrive under covers and
+  are set in their final place, cables hang, the lamps are temporary.
+- **The real site.** The builders are the construction crew really assigned. The
+  materials on the ground follow what the works have really taken and still need.
+  A site stopped by hand, by a missing material or without crew is still and says
+  its cause once. Nobody works there and its lamps are out.
+- **Every building.** All 32, those without a finished interior included. A new
+  level of a standing building keeps its own room, with its works in it.
