@@ -780,3 +780,28 @@ Two lacks seen on a phone in Chrome: the game cannot be installed on Android or
 on iOS, and nothing on screen puts it in full screen. The game must offer both.
 Checked the same day: no web app manifest, no home screen icon and no full
 screen key exist in the client. Unit O1.128.
+
+### 2027-01-01, 0 h 30 — Opening films that set the world
+
+Verbatim: « Il nous faut une lore, quelque chose comme une animation et une voix
+narrateur genre fallout 1 qui pose l'ambiance et créer l'univers . je pensais a
+une introduction avec des images ultra realistes du futur imaginé des année 1990
+et des effets tv cathodique plus quelque animation effet bande de films animés.
+l'introduction de l'univers serais disponible depuis la home avant de
+s'enregistrer, puis il y aurait une intro avant de joueur par type de souverain,
+qui permettrais de contextualiser la lore du joueur. déjà propose moi le
+storyboard, l'Université, etc etc puis je te donnerais le go no go. pour les
+images et les animations (keyframes ou et vifs), utilise CODEX. »
+
+The storyboard and the universe come first; nothing is produced before the
+owner's go. Pictures and animations then go through Codex. Unit O1.129,
+[storyboard](design/INTRO_STORYBOARD.md).
+
+### 2027-01-01, 0 h 32 — https in production only
+
+Verbatim: « https seulement en déploiement prod, en dev le pleine écran donne le
+même reusultat »
+
+Answer to the question on the local address. The version on the local network
+stays on http and offers full screen. The install on Android comes with the
+production deployment, on https. Unit O1.128.

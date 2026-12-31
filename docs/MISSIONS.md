@@ -31,7 +31,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/install-fullscreen-u/` | `install-fullscreen` (O1.128, installation sur téléphone et plein écran ; textes DAT §14.240, DESIGN_SYSTEM_APP §14.244, MANUAL_PLAN §10.218) ; 45 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 32 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/install-fullscreen-u/` | `install-fullscreen` (O1.128, installation sur téléphone et plein écran ; textes DAT §14.240, DESIGN_SYSTEM_APP §14.244, MANUAL_PLAN §10.218) ; 45 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 27 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
