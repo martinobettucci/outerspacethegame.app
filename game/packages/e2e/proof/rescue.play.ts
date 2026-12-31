@@ -88,11 +88,16 @@ for (const [view, viewport] of views) test.describe(view, () => {
     await photo('01-loss', state);
     await press(call);
     await expect(canvas).toHaveAttribute('data-rescue', 'landing');
-    await page.waitForTimeout(1250);
-    const field = (await page.locator('.planet-scene').boundingBox())!;
-    const picture = (await canvas.boundingBox())!;
-    for (const side of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(picture[side] - field[side]), `the landing fills the scene: ${side}`).toBeLessThanOrEqual(2);
+    // Both boxes are read in one instant, while the landing is on: read one
+    // after the other on a busy machine, the second could come after its end.
+    await expect.poll(() => canvas.evaluate((picture) => {
+      const scene = picture.closest('.planet-scene[data-rescue]');
+      if (!scene) return 'the landing is over';
+      const [a, b] = [picture.getBoundingClientRect(), scene.getBoundingClientRect()];
+      return Math.max(...(['x', 'y', 'width', 'height'] as const).map((side) => Math.abs(a[side] - b[side]))) <= 2 ? 'fills the scene' : 'smaller than the scene';
+    }), { message: 'the landing fills the scene', intervals: [50] }).toBe('fills the scene');
     await expect(page.locator('.planet-scene > .ls-card-dock')).toBeHidden();
+    await page.waitForTimeout(1000);
     await photo('02-landing', page.getByTestId('rescue-landing'));
 
     await expect(table).toBeVisible();
