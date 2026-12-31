@@ -6283,3 +6283,25 @@ house, `openAir.ts` for the land, the sky, the stars and the weather, `underSky(
 the light. Four checks too: the edges against the outside model, a cover over every
 post, no drop under a roof, and a mark on a real object for each option of
 `plan.objects`.
+
+
+### 14.229 The Autonomous Generic Mine (O5.51)
+
+Owner decision, 2026-12-31. Decided from it:
+
+- `generic_mine` has no posts. Its optimal crew is 0 and its output never
+  reads the staffing curve: twelve goods at the trace rate × run × storage
+  brake. The other stops keep their effect: ruin, abandonment, works, suspension.
+- Nobody can be assigned. The server refuses a crew above 0 on it, also by a
+  direct request, and automatic assignment skips it. An idle slider would only
+  let the player waste adults.
+- The crew of the original mine leaves when the conversion ends, in the same
+  transaction. During the works nothing changes: the construction crew that
+  shortens them stays (§6.0) and abandoning gives the original mine and its
+  crew back.
+- Migration 175 settles the rates of open worlds that own one, frees the
+  people assigned there and recomputes the rates, as migration 163 did.
+- The key `generic_mine` stays in the database and in the code. Only the names
+  shown change.
+- The mine leaves every count of posts, needed crew and unemployment, and
+  every « nobody at work » alert.

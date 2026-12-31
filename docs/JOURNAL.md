@@ -14971,3 +14971,10 @@ to end, on a wide window and a phone.
 - The lamp of the receiver is square, as on the model.
 - Ten game minutes, every level, six days or states: 25 cases, nothing touches, slides,
   jumps or appears.
+
+
+## 2026-12-31 — O5.49, Nox and the crystal extractor: nothing to remove
+
+- **Question.** The unit asked to remove the Nox recipe of the extractor, which can never run.
+- **Checked in the source.** No such recipe exists: `RecipePicker.tsx` offers the crystal of the climate when the ground holds it. A toxic world has no plot, so the extractor never stands there. The other mentions are samples of tests, `factoryMoves.sql` and the model catalogue.
+- **Decision.** No change. A special refusal would add a rule for a case that nobody can reach. If toxic worlds ever get a plot, the extractor will simply work.

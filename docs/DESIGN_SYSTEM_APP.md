@@ -5477,3 +5477,16 @@ goes on living until the new room is ready, then both change places at once
 - Nothing in the game offers this mode: it is the choice of the browser.
 - Without that choice, a phone keeps the view of §7, unchanged. So do tablets and
   computers.
+
+### 14.240 The Autonomous Generic Mine (O5.51)
+
+- One name everywhere: « Autonomous Generic Mine », « Mine générique autonome ».
+- Its panel has no Workforce block, no crew figure and no « nobody at work »
+  notice. The block of its output keeps the total and the run setting.
+- The review of the change says once, in the table of today and after, that the
+  crew becomes free. No sentence explains it a second time.
+- In Industry its crew column reads like the solar field and wind turbine.
+  Work never lists it.
+- The placed model, the large model and the room run without people. The room
+  has no worker, its lights are on and its machines move and sound while it
+  produces.

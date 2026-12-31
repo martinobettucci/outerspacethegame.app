@@ -761,3 +761,12 @@ forged?who knows?). »
 To establish on the world itself: posts held, Forged awake or on standby, and
 what each screen says about it. The work figures and the reason for an empty or
 sleeping crew must be readable on a world with only Forged.
+
+### 2026-12-31, 16 h 55 — The generic mine works alone and gets a new name
+
+Verbatim: « i think the generic mine should fully autonomous, requiring no crew.
+so Max efficiency is 0 crew. and let's call it Autonomous Generic Mine »
+
+This replaces the answer of 2026-12-28, 15:00 (« Needs a crew »). The mine gives
+its full output with nobody assigned. Its name is « Autonomous Generic Mine »,
+« Mine générique autonome » in French. Unit O5.51.
