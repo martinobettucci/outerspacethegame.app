@@ -5850,3 +5850,13 @@ building begins with a capital.
 - A count of craft takes the word of their place: aboard for the bays of a carrier, in orbit for the probes above a world, « in orbit here » / « en orbite ici » for a craft that waits near a departing carrier.
 - The search of the fleet finds a craft by the word on screen, in either language.
 - The reading of another captain's craft tells no port. It is on the ground when its class takes no berth, at the dock otherwise.
+
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.218 -->
+### 14.244 Full screen and the home screen (O1.128)
+
+- One key, at the same place for all: in the top bar beside the way out, and on the login screen. Icon alone, with its name for the pointer and the screen reader: « Full screen » / « Plein écran », then « Leave full screen » / « Quitter le plein écran ».
+- Where the browser has no full screen (iPhone), the same key opens a small sheet with two drawn steps: the Share key, then « Add to Home Screen » / « Sur l’écran d’accueil ». No other sentence than the names of the two steps and a title.
+- Opened from the home screen without a browser bar, the iPhone shows no key: there is nothing left to gain.
+- When the browser offers to install, « Install the game » / « Installer le jeu » stands on the login screen and in the About window, never in the top bar. It goes away once installed.
+- The bar never grows a second row and pushes nothing out on a phone: measured in both languages on the wide, small and phone screens. The cut-outs of the phone (`safe-area-inset`) hide no control.
+- The keyboard reaches the key. Escape closes the sheet, and leaves full screen as the browser does.

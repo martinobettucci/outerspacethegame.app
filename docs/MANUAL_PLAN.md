@@ -2009,3 +2009,10 @@ Keep the price calculation, census and ownership checks off the page.
 ## 10.217 — One word for the place of a craft (O1.57)
 
 The Codex already names the places of the world list: on the ground, at the dock and in the warehouse. It changes only where it called the personal ship docked, because that ship stands on the ground: the instant change of buildings and the sale of a world. Both languages. No new passage.
+
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §14.240 | docs/DESIGN_SYSTEM_APP.md §14.244 -->
+## 10.218 — Full screen and the home screen (O1.128)
+
+One short entry where the Codex explains the bridge controls: the key that fills the
+screen, the way to leave it, and on a phone how the game goes on the home screen. In
+both languages. Nothing about addresses or certificates.

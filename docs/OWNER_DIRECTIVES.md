@@ -770,3 +770,13 @@ so Max efficiency is 0 crew. and let's call it Autonomous Generic Mine »
 This replaces the answer of 2026-12-28, 15:00 (« Needs a crew »). The mine gives
 its full output with nobody assigned. Its name is « Autonomous Generic Mine »,
 « Mine générique autonome » in French. Unit O5.51.
+
+### 2027-01-01, 0 h 24 — Install the game on a phone, and play full screen
+
+Verbatim: « Le jeu depuis chrome ne peut pas "sinstaller" sur android you iOS et
+pas de falcons de passer en plaine écrans non plus »
+
+Two lacks seen on a phone in Chrome: the game cannot be installed on Android or
+on iOS, and nothing on screen puts it in full screen. The game must offer both.
+Checked the same day: no web app manifest, no home screen icon and no full
+screen key exist in the client. Unit O1.128.

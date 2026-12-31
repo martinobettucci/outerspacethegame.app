@@ -6966,3 +6966,39 @@ canal, the sails and the nets are reached by looking higher, and nothing is cut 
 
 **No reservoir under the terrace.** The stock of the product already shows in the tanks and
 the game has no other store of water. A second one would suggest more. The ground is plain.
+
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DESIGN_SYSTEM_APP.md §14.244 | docs/MANUAL_PLAN.md §10.218 -->
+### 14.240 Installing the game and full screen (O1.128)
+
+**What the browsers allow**, read on 2027-01-01:
+
+| Device | Full screen key | Install |
+|---|---|---|
+| Android, Chrome | yes, after a touch; no https condition in the documentation | https, manifest, icons of 192 and 512 px; the browser then sends `beforeinstallprompt` |
+| iPad, Safari | yes, with a button of the browser on top and a swipe that leaves | Share menu, Add to Home Screen |
+| iPhone, every browser | no | Share menu, Add to Home Screen; since iOS 16.4 also in Chrome, Edge and Firefox |
+| Computer | yes | https or localhost |
+
+Sources: [install criteria](https://web.dev/articles/install-criteria),
+[requestFullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen),
+[its support data](https://raw.githubusercontent.com/mdn/browser-compat-data/main/api/Element.json),
+[installable apps](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable),
+[WebKit, iOS 16.4](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).
+No source says whether an iPhone opens an app of the home screen without the bar of
+the browser when the address is plain http: to be seen on a real phone.
+
+**Manifest.** `manifest.webmanifest` with a fixed `id`, `start_url` `/`, `display`
+`fullscreen` with `standalone` as its fallback, no forced orientation, the colours of
+`index.html`, PNG icons of 192 and 512 px and one maskable. `index.html` adds the
+manifest, the 180 px icon of Apple and the title. The icons are drawn from `atg.svg` by
+a script kept in the repository. **No service worker**: it is not required, it would
+keep old versions, and the game does not run without its server.
+
+**Full screen.** The key asks the page at the top, never the frame of §14.228: a frame in
+full screen loses the size and the scale that make the computer layout. The state is read
+from the document, never kept beside it, so that a swipe or Escape puts the key right.
+Without the function, or when the browser refuses, nothing breaks and the key says so.
+Nothing is stored on the device.
+
+**Limit.** The game on the local network is served in http. Android does not install it
+from there. A certificate trusted by the phone is a choice of the owner.
