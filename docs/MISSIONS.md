@@ -32,7 +32,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/battle-leaflet-u/MISSION.md` | `battle-leaflet` (O4.24, reddition proposée pendant une descente ; migration 172, manche 91, textes DAT §14.222, DSA §14.233, MANUAL §10.211) ; 150 min prévues, 3 Go | livré le 31/12 à 16:41, en intégration (repo3, sur la cargaison) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/battle-cargo-u/MISSION.md` | `battle-cargo` (O4.27, cargaison qui survit à une bataille ; migration 173, manche 92, textes DAT §14.224, DSA §14.235, MANUAL §10.212) ; 150 min prévues, 3 Go | livré le 31/12 à 16:37, en intégration (repo4) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/people-rescue-u/MISSION.md` | `people-rescue` (O3.18, achat de population pour un monde mort ; migration 174, manche 93, textes DAT §14.225, DSA §14.236, MANUAL §10.213) ; 150 min prévues, 3 Go | en cours depuis le 31/12 à 11:57 |
-| `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/telescope-place-u/MISSION.md` | `telescope-place` (O1.122, le télescope à sa vraie place, modèle des huit salles suivantes ; textes DAT §14.226, DSA §14.237, ANIMATION §33) ; 90 min prévues, 4 Go | livré le 31/12 à 14:12, en intégration dans repo6 ; sa propre suite attend encore le verrou |
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/site-visit-u/MISSION.md` | `site-visit` (O1.123, visiter un chantier ; textes DAT §14.227, DSA §14.238, MANUAL §10.214, ANIMATION §34) ; 120 min prévues, 4 Go | en cours, parti le 31/12 à 16:27 sur la version du télescope (repo6 c8addf9c1f) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/inventory-fill-u/MISSION.md` | `inventory-fill` (O6.97, inventaire de chaque unité ouverte, avec les changements restés partiels) ; 180 min prévues, 1 Go | en cours, parti le 31/12 à 16:39 à la place de `battle-cargo` |
@@ -404,6 +403,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `week-advice` (O6.98) | Sonnet 5.6 | forfait Claude | 28 min | 0 $ | acceptée : 155 essais verts ; une phrase du DAT hors mission corrigée à l’intégration |
 | 31/12 | `research-room` (O1.59) | Opus 5.6 | forfait Claude | 91 min | 0 $ | acceptée ; six visites passées du premier coup |
 | 31/12 | `small-screens` (O1.59, O1.114) | Sonnet 5.6 | forfait Claude | 231 min, surtout l’attente du verrou | 0 $ | acceptée ; deux visites de cartes à jouer par le coordinateur |
+| 31/12 | `telescope-place` (O1.122) | Opus | forfait Claude | 92 min | 0 $ | retouchée, parcours corrigé à l’\intégration, publiée |
 
 ## Preuves du coordinateur
 
