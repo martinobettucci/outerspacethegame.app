@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @verifies docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect, test, type Locator } from '@playwright/test';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
@@ -47,7 +48,7 @@ test('Track guest escales before and after the full redeployment interval', asyn
     const roster = page.getByRole('complementary', { name: 'Fleet roster' });
     const telemetry = page.getByRole('region', { name: 'Fleet telemetry' });
     await expect(button(/First hauler/i, roster)).toHaveCount(2);
-    await expect(button(/First hauler.*Docked/i, roster)).toHaveCount(during ? 1 : 2, { timeout: 20000 });
+    await expect(button(/First hauler.*at the dock/i, roster)).toHaveCount(during ? 1 : 2, { timeout: 20000 });
     const haulers = button(/First hauler/i, roster);
     const codes: string[] = [];
     const assigned = process.env.ATG_RECEIVED_SHIP;
@@ -65,7 +66,7 @@ test('Track guest escales before and after the full redeployment interval', asyn
       await expect(button(/Crew manifest/, telemetry)).toBeVisible();
       await expect(telemetry).toContainText(/1 \/ 1 aboard/);
       const stay = telemetry.locator('.port-watch');
-      const stored = (await current.innerText()).toLowerCase().includes('warehoused');
+      const stored = (await current.innerText()).toLowerCase().includes('in the warehouse');
       await shot('01-berth-' + i);
       if (stored) {
         expect(during).toBe(true);

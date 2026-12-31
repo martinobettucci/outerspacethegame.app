@@ -6,10 +6,12 @@
  * normal speed. The captain orders the probe, the accessory and the works on
  * the screen: the probe on the rack is the one that was just paid for. Every
  * title is filmed with its sound. */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { PROBE } from '@atg/shared';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { term } from '../../client/src/i18n/catalogue';
 import { fleetLabels } from '../../client/src/i18n/fleetLabels';
+import { whereLabels } from '../../client/src/i18n/whereLabels';
 import { siteName } from '../../client/src/i18n/genericMine';
 import { interiorLabels } from '../../client/src/i18n/interiorLabels';
 import { resourceName } from '../../client/src/i18n/terms';
@@ -216,7 +218,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await wheelTo(build);
       await press(build);
       await confirmSpend(page);
-      await expect(survey).toContainText(`1 ${fleet.hovering}`, { timeout: 30_000 });
+      await expect(survey).toContainText(`1 ${whereLabels[lang].places.orbit.toLocaleLowerCase(lang)}`, { timeout: 30_000 });
       await picture('11-ordered');
       await travel(HOME, climate);
       await pad(1);

@@ -9,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { PortKey } from '../port/PortServices';
 import { GearAbout } from '../components/About';
 import { useState } from 'react';
@@ -23,6 +24,8 @@ import { useAppState } from '../state';
 import { AutoOrders } from './AutoOrders';
 import { Balance, Details, Flow, Form, Parcel, Quantity } from './controls';
 import { usePortText } from './portText';
+import { exchangeCraft, placeTitle } from '../scenes/whereabouts';
+import { useLanguage } from '../i18n/session';
 import { HelpMark } from '../codex/help';
 import {packAfter,useDesk} from './desk';
 
@@ -118,6 +121,7 @@ export function Port({ chooseShip, refresh, refreshing }: {
   chooseShip: (id: string) => void; refresh: () => void; refreshing: boolean;
 }) {
   const {exchangeText: t, date}=usePortText();
+  const lang = useLanguage();
   const { board, port, ship, local, visit, open, review } = useDesk();
   const { setView } = useAppState();
   const marker = port.own ? t.home : port.ships.length ? t.visitor : t.pickup;
@@ -149,14 +153,14 @@ export function Port({ chooseShip, refresh, refreshing }: {
         <img src={hullPortrait(ship.hull)} alt="" />
         <span className="ex-kicker">
           {ship.docked ? <Ship size={14} aria-hidden /> : <Orbit size={14} aria-hidden />}
-          {ship.docked ? t.docked : t.orbit}
+          {placeTitle(exchangeCraft(ship), lang)}
         </span>
       </button>
       <label className="ex-field">
         <span>{t.vessel}</span>
         <select value={ship.id} onChange={(e) => chooseShip(e.target.value)}>
           {port.ships.map((s) => <option key={s.id} value={s.id}>
-            {s.name} · {s.docked ? t.docked : t.orbit}
+            {s.name} · {placeTitle(exchangeCraft(s), lang)}
           </option>)}
         </select>
       </label>

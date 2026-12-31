@@ -1,9 +1,9 @@
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§14, 17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
+import { isStanding } from '@atg/shared';
 import type { PlanetDetail, ShipView } from '../api';
 import {
   assignBerths,
   berthGuests,
-  isStanding,
   portLoads,
   standingPorts,
   type BerthPlan,

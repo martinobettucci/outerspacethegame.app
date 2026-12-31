@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -24,6 +25,8 @@ import { Refit } from './Refit';
 import { Scope } from './Scope';
 import { StandingOrders } from './StandingOrders';
 import { TargetPanel } from './TargetPanel';
+import { combatCraft, placeTitle } from '../scenes/whereabouts';
+import { useLanguage } from '../i18n/session';
 import type { Controls } from './useDefense';
 
 export function ShipRoster({ ships, selected, choose }: {
@@ -31,7 +34,10 @@ export function ShipRoster({ ships, selected, choose }: {
 }) {
   const {format, copy}=useCombatText();
   const [query, setQuery] = useState('');
-  const matching = ships.filter((ship) => (ship.name + ' ' + format.hull(ship) + ' ' + ship.status)
+  const lang = useLanguage();
+  const fleet = ships.map(combatCraft);
+  const place = (ship: CombatShip) => placeTitle(combatCraft(ship), lang, fleet);
+  const matching = ships.filter((ship) => (ship.name + ' ' + format.hull(ship) + ' ' + place(ship))
     .toLowerCase().includes(query.trim().toLowerCase()));
   return <section className="def-lane def-roster" aria-label={copy.fleet}>
     <h2 className="def-kicker"><Navigation size={17} aria-hidden />{copy.fleet} <b>{ships.length}</b></h2>
@@ -52,7 +58,7 @@ export function ShipRoster({ ships, selected, choose }: {
         <small>{format.hull(ship)}</small>
         <Meter current={ship.hp} max={ship.maxHp} label={copy.integrity} />
         {ship.engagement ? <em data-risk>{copy.active} · {format.ordinal(ship.engagement.round)}</em>
-          : <em>{format.titleCase(ship.status)}</em>}
+          : <em>{place(ship)}</em>}
       </span>
       {ship.anchored ? <Anchor size={15} aria-label={copy.anchored} />
         : ship.protected ? <Shield size={15} aria-label={copy.protected} />

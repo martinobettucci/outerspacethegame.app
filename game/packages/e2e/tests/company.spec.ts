@@ -4,6 +4,7 @@
  * Technical proof on a fixture carrier (/test/spawn-crusader): the departure
  * review lists the orbit, a key keeps a hull behind, and the list is private.
  */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect, test } from '@playwright/test';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
 
@@ -51,7 +52,7 @@ test('the orbit list of a flying colony, on screen and by direct request', async
   const review = page.getByRole('dialog', { name: 'Review course' });
   const orbit = review.getByRole('region', { name: 'Leaving with Ark Royal' });
   const row = orbit.getByRole('listitem').filter({ hasText: 'First hauler' });
-  await expect(row).toContainText('Follows · hovering here');
+  await expect(row).toContainText('Follows · in orbit here');
   await row.getByRole('button', { name: 'Keep behind: First hauler' }).click();
   await expect(row).toContainText('Kept behind by your order.');
   await shot(page, 'company-01-kept');

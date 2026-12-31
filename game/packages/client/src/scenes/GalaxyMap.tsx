@@ -214,7 +214,6 @@ import { ShipCommandDeck } from '../components/ShipCommandDeck.tsx';
 import { signalChart } from './three/signalChart';
 import type { WorldMark } from './three/chartOrbit';
 import { isLanded, whereabouts, worldRoster } from './whereabouts';
-import { standingPorts } from './berthPlan';
 import { CraftRoster } from '../components/CraftRoster';
 import { QuayWait } from '../components/QuayWait';
 import { whereLabels } from '../i18n/whereLabels';
@@ -467,17 +466,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     :readingHalo?.owner===scopeSource?readingHalo:null;
   // One instrument per hull or world: a new reading of the sky never rebuilds it.
   const scanHalo=useMemo(()=>source,[radarHull?.id,scopeSource,radarHull?0:source?.x,radarHull?0:source?.y,source?.radiusPc]); // eslint-disable-line react-hooks/exhaustive-deps
-  /** Ports read on this chart. null: the reading failed, the server state stands alone. */
-  const [ports, setPorts] = useState<ReadonlyMap<string, boolean | null>>(new Map());
-  const knownPorts = useMemo(
-    () => new Map([...ports].filter((entry): entry is [string, boolean] => entry[1] !== null)),
-    [ports],
-  );
   const roster = useMemo(
-    () => (selected ? worldRoster(ships, selected.id, knownPorts) : []),
-    [selected, ships, knownPorts],
+    () => (selected ? worldRoster(ships, selected.id) : []),
+    [selected, ships],
   );
-  const portPending = !!selected?.owned && selected.bodyType === 'planet' && !ports.has(selected.id);
   const shelter = selectedShip && whereabouts(selectedShip, new Map(ships.map((s) => [s.id, s])));
   const shelterId = shelter && isLanded(shelter.place) ? shelter.bodyId : null;
   useEffect(() => {
@@ -486,14 +478,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       return;
     }
     let cancelled = false;
-    // The same reading tells a berth from bare ground on this world.
-    const noted = (open: boolean | null) =>
-      setPorts((known) => new Map(known).set(selected.id, open));
     api
       .planet(selected.id)
       .then((d) => {
         if (cancelled) return;
-        noted(standingPorts(d.buildings).length > 0);
         const tele = d.buildings.find(
           (b) => b.key === 'telescope' && b.status === 'active',
         );
@@ -511,7 +499,6 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       .catch(() => {
         if (cancelled) return;
         setScanHalo(null);
-        noted(null);
       });
     return () => {
       cancelled = true;
@@ -2664,15 +2651,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <WorldToll key={'toll-' + selected.id} world={selected} refresh={() => reloadPositions(n => n + 1)} />}
           {!selected.owned && selected.bodyType === 'planet' &&
             <ChartWeather key={'weather-' + selected.id} world={selected} lang={lang} />}
-          {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere} aria-busy={portPending}>
-            {portPending?<p>{whereLabels[lang].reading}</p>
-              :<CraftRoster groups={roster} lang={lang} codes={codes} onSelect={ship=>{
+          {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere}>
+              <CraftRoster groups={roster} lang={lang} codes={codes} onSelect={ship=>{
                 sceneRef.current?.focus(ship);
                 setSelected(null);
                 setSelectedShip(ship);
                 // The pressed key leaves with the list.
                 directory.current?.focus({preventScroll:true});
-              }}/>}
+              }}/>
           </section>}
           <dl
 >

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import type { ReactNode } from 'react';
@@ -20,7 +21,7 @@ import { peopleLabels } from '../i18n/peopleLabels';
 import { useLanguage } from '../i18n/session';
 import type { Language } from '../i18n/terms';
 import { aircraft } from '../watch/expeditionReadings';
-import { stageLabel } from '../watch/fleetIndex';
+import { placeWord } from '../scenes/whereabouts';
 import { shields, type Entry } from './layout';
 import { drawn, equipment, type Deck } from './manifest';
 
@@ -58,10 +59,12 @@ export function condition(s: ShipView, lang: Language) {
   return routeValue(Math.ceil(s.hull.hp), lang) + ' / ' + routeValue(s.hull.maxHp, lang);
 }
 
-function Visitor({ craft, choose }: { craft: ShipView; choose: (ship: ShipView) => void }) {
+function Visitor({ craft, carrier, choose }: {
+  craft: ShipView; carrier: ShipView; choose: (ship: ShipView) => void;
+}) {
   const lang = useLanguage(), t = deckLabels[lang];
   return <>
-    <Line name={aircraft(craft, lang)}>{stageLabel(craft.status, lang)}</Line>
+    <Line name={aircraft(craft, lang)}>{placeWord(craft, lang, [carrier])}</Line>
     <Line name={t.hull}>{condition(craft, lang)}</Line>
     <Line name={t.tank}>{routeValue(totalFuelUnits(craft.fuel), lang, 2)} u</Line>
     {equipment(craft).length > 0 && <p>{equipment(craft).map((key) => term(lang, key)).join(' · ')}</p>}
@@ -136,7 +139,7 @@ export function Reading({ deck: d, entry: p, choose, defence, follow }: {
   return <div className="upper-values">
     {noPicture && <p>{t.notDrawn}</p>}
     {p.area === 'bridge' && <>
-      <Line name={aircraft(ship, lang)}>{stageLabel(ship.status, lang)}</Line>
+      <Line name={aircraft(ship, lang)}>{placeWord(ship, lang)}</Line>
       <Line name={t.here}>{xy(ship.x, ship.y)}</Line>
       {ship.formation && <Line name={t.formation}>{ship.formation.name} · {ship.formation.size}</Line>}
       {ship.mission && <OperationTimer label={t.destination + ' · ' + xy(ship.mission.destX, ship.mission.destY)}
@@ -174,7 +177,7 @@ export function Reading({ deck: d, entry: p, choose, defence, follow }: {
       {count(t.areas.escorts, Math.min(drawn.escorts, d.escorts.length), d.escorts.length)}
       {!d.escorts.length && <p>{t.noEscort}</p>}
     </>}
-    {guest && <Visitor craft={guest} choose={choose} />}
+    {guest && <Visitor craft={guest} carrier={ship} choose={choose} />}
     {work && <Work deck={d} entry={p} follow={follow} />}
     {p.area === 'vehicles' && <>
       {count(t.areas.vehicles, d.examples.length, d.vehicles.reduce((sum, v) => sum + v.count, 0))}

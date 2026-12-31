@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §§14.128, 14.139 (the keys of an item stay in sight) */
@@ -19,6 +20,7 @@ import { OrderAccount } from './OrderAccount';
 import { supplyName } from '../watch/crewReserves';
 import { assessSupplies, formatMass } from '../watch/supplyScale';
 import {slotName, term} from '../i18n/catalogue';
+import { placeWord } from '../scenes/whereabouts';
 import { GearAbout } from './About';
 import { freightLabels } from '../i18n/freightLabels';
 import { resourceName } from '../i18n/terms';
@@ -246,7 +248,7 @@ export function ShipCommandDeck({
             <Rocket size={22} />
           </span>
           <div>
-            <span className="ls-panel-kicker">{legends.openHullTitle} {term(lang,ship.status)}</span>
+            <span className="ls-panel-kicker">{legends.openHullTitle} {placeWord(ship, lang, [carrier, formationLeader].filter((c) => !!c))}</span>
             <h2>{ship.name}</h2>
             {notice ? (
               <p role="status" className="cmd-service-receipt">

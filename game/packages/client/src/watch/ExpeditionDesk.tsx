@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
@@ -51,7 +52,7 @@ import { MotionHold } from '../access/MotionHold';
 import { problemText } from '../i18n/problems';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { FleetScope, type ScopeActor } from '../combat/fleet/FleetScope';
-import { stageLabel } from './fleetIndex';
+import { placeWord } from '../scenes/whereabouts';
 import {
   aircraft,
   battleName,
@@ -548,7 +549,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                 <span>
                   <strong>{inspected.name}</strong>
                   <small>
-                    {aircraft(inspected, lang)} · {stageLabel(inspected.status, lang)}
+                    {aircraft(inspected, lang)} · {placeWord(inspected, lang, ships)}
                   </small>
                 </span>
                 {inspected.hull.maxHp > 0 && (
@@ -571,7 +572,7 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                   <span>
                     <strong>{s.name}</strong>
                     <small>
-                      {!i && unit ? t('Flagship', 'Navire amiral') : stageLabel(s.status, lang)}
+                      {!i && unit ? t('Flagship', 'Navire amiral') : placeWord(s, lang, ships)}
                     </small>
                   </span>
                   {i === 0 && unit && <Crown size={15} />}

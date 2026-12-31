@@ -9,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import type {ReserveGauge} from './reserves.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/MANUAL_PLAN.md §5 */
 import { AMM_FEE_HOUSE_BP, ammQuote, type AmmQuote } from './amm.js';
@@ -255,6 +256,8 @@ export interface ExchangeShip {
   issuedName?: IssuedName;
   key: string;
   docked: boolean;
+  /** A docked craft: whether its world has a standing spaceport (O1.57). */
+  standingPort?: boolean;
   /** While the crew of the port still prepares the quay (O5.23). */
   quayOpensAt?: string;
   hull: ExchangeHull;

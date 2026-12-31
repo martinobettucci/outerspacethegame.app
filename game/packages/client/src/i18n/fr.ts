@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-120 | docs/DESIGN_SYSTEM_APP.md §14.215 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -337,7 +338,7 @@ export const fr = {
     cruDock: 'Accoster au Crusader',
     cruEscort: 'Escorter le Crusader',
     cruLeave: 'Quitter le Crusader',
-    cruDockedAt: 'À quai sur le Crusader',
+    cruDockedAt: 'À bord du Crusader',
     cruEscorting: 'En escorte du Crusader',
     cruInstallAboard: 'Installer depuis la soute du Crusader',
     cruInstallDo: 'Installer à bord',
@@ -553,9 +554,9 @@ export const fr = {
     governanceTitle: 'Gouvernance',
     governanceSeats: 'sièges',
     governanceNotNeeded: 'Un petit monde n’a pas besoin de gouverneur',
-    governanceShipVoice: 'Vaisseau personnel à quai · votre voix compte tant qu’il reste',
-    governanceShipParked: 'Vaisseau personnel à quai · tous les postes requis sont couverts sans lui',
-    governanceShipActing: 'Vaisseau personnel à quai. Gouvernance par intérim.',
+    governanceShipVoice: 'Vaisseau personnel au sol · votre voix compte tant qu’il reste',
+    governanceShipParked: 'Vaisseau personnel au sol · tous les postes requis sont couverts sans lui',
+    governanceShipActing: 'Vaisseau personnel au sol. Gouvernance par intérim.',
     governanceUnderstaffed: (rate: string) => `Gouvernance insuffisante. Le monde produit à ${rate}.`,
     governanceInstallLabel: 'Nommer un gouverneur',
     governancePreview: 'Aperçu des autorisations',

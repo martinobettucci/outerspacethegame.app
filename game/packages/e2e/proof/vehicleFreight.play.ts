@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -88,7 +89,7 @@ test('carry Kestrel from the home warehouse to the colony in First hauler', asyn
   await expect(button('Launch', course)).toBeEnabled();
   await shot('04-review');
   await button('Launch', course).click();
-  await expect(helm.locator('.helm-signal')).toContainText('transit');
+  await expect(helm.locator('.helm-signal')).toContainText('in flight');
   await button(/Open hull/, helm).click();
   await button(/Aboard · Kestrel/, hold).click();
   await expect(button('Unload vehicle', hold)).toBeDisabled();
@@ -98,7 +99,7 @@ test('carry Kestrel from the home warehouse to the colony in First hauler', asyn
   await openTab(helm, 'Berth', { timeout: 180_000 });
   await expect(button('Land', helm)).toBeEnabled({ timeout: 180_000 });
   await button('Land', helm).click();
-  await expect(helm.locator('.helm-signal')).toContainText('docked');
+  await expect(helm.locator('.helm-signal')).toContainText(/at the dock|on the ground/);
   await openTab(helm, 'Flight');
   await button(/Open hull/, helm).click();
   await button(/Aboard · Kestrel/, hold).click();
@@ -119,6 +120,6 @@ test('carry Kestrel from the home warehouse to the colony in First hauler', asyn
   await delivered.click();
   await expect(delivered).toContainText(new RegExp(serial, 'i'));
   await expect(delivered).toContainText('Draliv');
-  await expect(delivered).toContainText(/warehoused/i);
+  await expect(delivered).toContainText(/in the warehouse/i);
   await shot('08-fleet');
 });

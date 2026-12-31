@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect, test, type Locator } from '@playwright/test';
 import { openTab } from './shipTabs';
 
@@ -114,7 +115,7 @@ test('Hand a visitor the stored hull, unit and crew member and recover them from
     await button('Fleet', nav).click();
     const roster = page.getByRole('complementary', { name: 'Fleet roster' });
     await expect(button(/First hauler/i, roster)).toHaveCount(2);
-    const stored = button(/First hauler.*Warehoused/i, roster);
+    const stored = button(/First hauler.*in the warehouse/i, roster);
     await stored.click();
     await expect(page.getByRole('region', { name: 'Fleet telemetry' })).toContainText('Velix');
     await shot('07-berthed');

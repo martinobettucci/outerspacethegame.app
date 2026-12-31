@@ -1945,3 +1945,8 @@ The guide of the mine uses the new name, says that it works alone and that the
 former crew becomes free at the end of the works. It drops the recommended crew
 and the alert that led to Workforce. The crew that shortens the works stays
 explained. Both languages.
+
+<!-- @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/DAT.md §14.230 -->
+## 10.217 — One word for the place of a craft (O1.57)
+
+The Codex already names the places of the world list: on the ground, at the dock and in the warehouse. It changes only where it called the personal ship docked, because that ship stands on the ground: the instant change of buildings and the sale of a world. Both languages. No new passage.

@@ -150,6 +150,11 @@ export interface CombatShip extends HullIdentity, CombatPolicy {
   anchored: boolean;
   occupied: boolean;
   bodyId: string | null;
+  /** The carrier that holds this hull or that it escorts. Own ships only.
+   * @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 */
+  followShipId?: string | null;
+  /** A docked hull: whether its world has a standing spaceport. Own ships only. */
+  standingPort?: boolean;
   upgrades: InstalledUpgrades;
   accessories: string[];
   containers: number;

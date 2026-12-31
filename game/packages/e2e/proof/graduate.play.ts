@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @verifies docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect, test, type Locator } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 
@@ -166,7 +167,7 @@ test('Earn a first watch through seven live observations on two new accounts', a
   await expect(button('Build probe', rack)).toBeEnabled();
   await button('Build probe', rack).click();
   await confirmSpend(page);
-  await expect(rack).toContainText('1 hovering');
+  await expect(rack).toContainText('1 in orbit');
   await shot('04-launchpad');
   await room().click();
   await expect(button(/^Lesson 7, .*completed/, school)).toBeVisible();

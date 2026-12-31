@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /**
@@ -93,7 +94,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   const hauler = await openShip(page, haulerId, 'First hauler');
   await openTab(hauler, 'Berth');
   await hauler.getByRole('button', { name: 'Dock at Crusader' }).click();
-  await expect(hauler).toContainText('Docked at Crusader', { timeout: 30_000 });
+  await expect(hauler).toContainText('Aboard the Crusader', { timeout: 30_000 });
   await openTab(hauler, 'Flight');
   await hauler.getByRole('button', { name: /Open hull/ }).first().click();
   const hold = page.getByRole('dialog', { name: /Open hull/ });

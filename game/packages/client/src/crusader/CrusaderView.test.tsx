@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @verifies docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import { act } from 'react';
@@ -64,6 +65,21 @@ describe('The captain’s deck instrument without a graphics context', () => {
     await screen.press(screen.all('.upper-back')[0]!);
     expect(close).toHaveBeenCalledOnce();
     expect(screen.orders()).toEqual([]);
+  });
+
+  it.each(['en', 'fr'] as const)('writes the carrier in orbit and its docked guest aboard, in %s', async (lang) => {
+    // A hull that hovers circles a named world: the plain fixture names none.
+    const [carrier, ...others] = fullFleet();
+    const { start, deck } = open(lang, [{ ...carrier!, hoverBodyId: 'Mist' }, ...others]);
+    screen = await start();
+    expect(screen.all('.upper-state')[0]!.textContent).toBe(lang === 'fr' ? 'en orbite' : 'in orbit');
+    await visit('docks');
+    const lock = register(deck).find((e) => e.area === 'docks' && e.kind === 'lock'
+      && deck.locks[e.i]?.guest?.status === 'docked')!;
+    await part(lock.id);
+    expect(detail()).toContain(lang === 'fr' ? 'à bord' : 'aboard');
+    // The fixture names a guest after its state and size: that name may stay.
+    expect(detail()).not.toMatch(/docked(?![lms]\d)|à quai/);
   });
 
   it('distinguishes an empty apron, the real count and the examples in the picture', async () => {

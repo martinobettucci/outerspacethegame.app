@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 import { landingRisk } from './descent';
@@ -33,6 +34,7 @@ import { HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './I
 import { GearLabel, gearKeys } from './Refit';
 import { commandLock, contactLocks, planetLocks, strikeCandidates, raidChoice } from './tactics';
 import type { Controls } from './useDefense';
+import { contactCraft, placeTitle } from '../scenes/whereabouts';
 
 export function ContactManifest({ contact }: { contact: ShipContact }) {
   const {copy, format}=useCombatText();
@@ -241,6 +243,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
   select: (id: string) => void; ground: boolean; openGround: (value: boolean) => void; controls: Controls;
 }) {
   const {copy, format}=useCombatText();
+  const lang=useLanguage();
   const planet = ship?.status === 'hovering' && board.targets.find((p) => p.id === ship?.bodyId);
   const lane = useRef<HTMLElement>(null);
   const subject = useRef<HTMLDivElement>(null);
@@ -274,7 +277,7 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
           <div ref={subject} tabIndex={-1} className="def-subject">
             <HullArt ship={selected} size={74} />
             <div><h3>{selected.name}</h3><span>{selected.ownerName}</span>
-              <small>{format.hull(selected)} · {format.titleCase(selected.status)}</small></div>
+              <small>{format.hull(selected)} · {placeTitle(contactCraft(selected), lang)}</small></div>
           </div>
           {selected.hostile&&<HostileOrder target={selected} shipId={ship?.id}/>}
           <ShipHail ship={selected} reload={controls.reload} />

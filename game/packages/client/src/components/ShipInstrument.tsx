@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
@@ -27,7 +28,8 @@ import { flushSync } from 'react-dom';
 import { holdsSomething } from './bankContents';
 import { shipLamps } from './shipLamps';
 import { LocateFixed, Anchor, Boxes, Crosshair, Hammer, Send, Users, X, ArrowLeftRight } from 'lucide-react';
-import {jointFlight,stageLabel} from '../watch/fleetIndex'
+import {jointFlight} from '../watch/fleetIndex'
+import {placeWord} from '../scenes/whereabouts'
 import {aircraft} from '../watch/expeditionReadings'
 import type { GalaxyBody, ShipView } from '../api';
 import { useText } from '../i18n/language';
@@ -177,7 +179,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,openDeck,returning,en
       <button type="button" className="chart-close" aria-label={legends.closeShip} onClick={close}><X size={16}/></button>
     </header>
     <div className="helm-signal" data-alert={alert}>
-      <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:ship.line?.held?lineWords[lang].hold:stageLabel(ship.status,lang)}</strong>
+      <strong title={alert?t.galaxy.strandedHint:undefined}><Indicator on={!alert}/>{alert?t.galaxy.stranded:ship.line?.held?lineWords[lang].hold:placeWord(ship,lang,fleet)}</strong>
       <span>{position}</span>
     </div>
     {ship.mission&&<OperationTimer completesAt={ship.mission.arrivesAt} label={t.galaxy.eta} tone="violet"/>}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { ArrowRight, Check, ClipboardList, PlaneLanding, Rocket } from 'lucide-react';
@@ -69,10 +70,10 @@ function Berth({ home,carrier,ship,board,desk,entry,edit,ask,locked }:Transfer) 
 }
 
 function Embark(props:Transfer) {
-  const { home,entry,edit,frozen,ship,carrier } = props;
+  const { home,entry,edit,frozen,ship,carrier,board } = props;
   const { t,count } = useGroundText();
   return <Panes title={ship.name} label={t.ships} orders={<><Berth {...props}/><FleetKey ship={ship}/></>}>
-    <ShipInfo ship={ship}/>
+    <ShipInfo ship={ship} fleet={board.ships}/>
     <Facts pairs={[[t.atPort,home.name],[t.free,Math.max(0,ship.containers-ship.used)],
       [t.perBox,ship.size ? count(LANDING_SEATS[ship.size]) : t.unknown]]}/>
     <p>{t.reserve}</p>
@@ -109,7 +110,7 @@ function Landing({ board,carrier,entry,edit,ask,locked,desk }:Sailing) {
           <small>{shipProblem(m) ? t[shipProblem(m)!] : t.corridor}</small></span>
         {m.id===actorId && <Check size={18} aria-hidden/>}
       </button>)}
-      {actor && <ShipInfo ship={actor}/>}
+      {actor && <ShipInfo ship={actor} fleet={board.ships}/>}
     </div>
     <Priority label={t.priorities} contacts={carrier.contacts} priority={priority}/>
     <p data-risk>{copy.startsWar}</p>
@@ -149,7 +150,7 @@ export function Transport(props:Sailing) {
     <FleetKey ship={ship}/>
   </>}>
     {where && <h3>{where}</h3>}
-    {offered ? <CivilRisk carrier={carrier} board={board} first/> : <ShipInfo ship={ship}/>}
+    {offered ? <CivilRisk carrier={carrier} board={board} first/> : <ShipInfo ship={ship} fleet={board.ships}/>}
     {manifest ? <>
       <Roll title={t.ships} first={[t.aboard,manifest.aboard.trades]} second={[t.trip,manifest.lost.trades]}/>
       <Facts pairs={[[t.containers,manifest.containers],[t.aboard,count(rollSize(manifest.aboard.trades))]]}/>

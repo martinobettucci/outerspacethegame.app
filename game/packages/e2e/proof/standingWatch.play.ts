@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
 /** @verifies docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -94,7 +95,7 @@ test('Carry civilian standing orders through storage, crew release and a return 
     await button('Command ship').click();
     await expect(deck).toBeVisible({ timeout: 45000 });
   };
-  await expect(phase).toHaveText('docked');
+  await expect(phase).toHaveText('at the dock');
   await button('Defense orders', deck).click();
   await visit();
   await expect(escape).toBeChecked();
@@ -109,7 +110,7 @@ test('Carry civilian standing orders through storage, crew release and a return 
   await expect(page.locator('.galaxy-notice')).toContainText(
     'Hull warehoused — crew released to your hand.',
   );
-  await expect(phase).toHaveText('warehoused');
+  await expect(phase).toHaveText('in the warehouse');
   await expect(button('Send ship', deck)).toHaveCount(0);
   await openTab(deck, 'Flight');
   await button('Defense orders', deck).click();
@@ -129,11 +130,11 @@ test('Carry civilian standing orders through storage, crew release and a return 
   await expect(escape).not.toBeChecked();
   await shot('03-still-manual');
   await command();
-  await expect(phase).toHaveText('warehoused');
+  await expect(phase).toHaveText('in the warehouse');
   await openTab(deck, 'Berth');
   await button('Retrieve', deck).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Redeployment under way.');
-  await expect(phase).toHaveText('docked', { timeout: 90000 });
+  await expect(phase).toHaveText('at the dock', { timeout: 90000 });
   const manifest = button(/Crew manifest/, deck);
   await openTab(deck, 'Flight');
   await expect(manifest).toContainText('0/1');
@@ -152,7 +153,7 @@ test('Carry civilian standing orders through storage, crew release and a return 
     await key('Escape');
     await expect(surface).toBeFocused();
     await key('Escape');
-    await expect(phase).toHaveText('docked');
+    await expect(phase).toHaveText('at the dock');
   };
   const fix = await plot();
   await expect(review).toContainText('Fill the crew manifest before launch.');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useMemo, type ReactNode } from 'react';
@@ -12,6 +13,7 @@ import { tradeLabels } from '../../i18n/tradeLabels';
 import { useCombatText } from '../copy';
 import { HullArt } from '../Instruments';
 import { parseCall, validCount, type Counts } from './model';
+import { combatCraft, placeTitle } from '../../scenes/whereabouts';
 
 export function useGroundText() {
   const lang = useLanguage();
@@ -50,12 +52,13 @@ export function Facts({ pairs }: {pairs:[string,ReactNode][]}) {
     <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
-export function ShipInfo({ ship }: {ship:CombatShip}) {
+export function ShipInfo({ ship, fleet }: {ship:CombatShip; fleet:readonly CombatShip[]}) {
   const { copy, format } = useCombatText();
+  const lang = useLanguage();
   return <div className="def-subject gd-hull">
     <HullArt ship={ship} size={62}/>
     <div><strong>{ship.name}</strong>
-      <span>{format.hull(ship)} · {format.titleCase(ship.status)}</span>
+      <span>{format.hull(ship)} · {placeTitle(combatCraft(ship), lang, fleet.map(combatCraft))}</span>
       <small>{format.integrity(ship.hp, ship.maxHp)} · {copy.crew} {format.numeric(ship.crew)}
         {' · '}{copy.fuel} {format.fuel(ship.fuel)}</small>
     </div>

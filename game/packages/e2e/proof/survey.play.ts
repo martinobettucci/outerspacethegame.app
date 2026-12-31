@@ -14,6 +14,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
@@ -120,7 +121,7 @@ test('Raise a pad, inspect the probes, scoop and rendezvous to refuel a hauler',
     await expect(button('Build probe', rack)).toBeEnabled();
     await button('Build probe', rack).click();
     await confirmSpend(page);
-    await expect(rack).toContainText(n + ' hovering');
+    await expect(rack).toContainText(n + ' in orbit');
   }
   await expect(rack).toContainText('12 / 15 slots');
   const ready = page.getByRole('combobox', { name: 'Ready probe' });
