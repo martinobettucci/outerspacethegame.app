@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
@@ -65,7 +66,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Shield of a new account | For a time, near the first world, with a limit on goods received. A ship docked at a meeting is outside it until it leaves the point (O3.17) | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
 | Speed factor | Players see paired durations. A development server can enable the shared dial in Time. The deployed day stays six real hours | 2026-12-28 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock), [DAT §14.174](DAT.md) | development proof open | O6.54, O6.91 |
-| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | twenty payments served, ship and order limits | O3.8, O3.9 |
+| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | twenty-one payments, ship and order limits | O3.8, O3.9, O3.18 |
 
 ## Start and frontier
 
@@ -170,7 +171,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Announcements | Public dated offers and requests. Present sight and a private daily estimate of reach. A reply to a hail quotes the announcement. | 2026-12-28 | [EXCHANGE §13](EXCHANGE.md#13-announcements-and-trade-in-person-o314), [DAT §14.179](DAT.md) | board and hail served | O3.14 |
 | Meetings | An open channel sets a date, an own-radar point and berths per side. Sign and launch each fleet separately. Only docked commanders and counts are shared. | 2026-12-28 | [EXCHANGE §13.1](EXCHANGE.md#131-meeting-in-deep-space-o315), [DAT §14.182](DAT.md) | full campaign open | O3.15 |
-| People for a dead world | A neutral civilian ship lands and sells about 200 people for any goods, fewer for less. Once per captain every 24 real hours | 2026-12-31 | [EXCHANGE §14](EXCHANGE.md#14-people-for-a-world-that-has-died) | specified, in hand | O3.18 |
+| People for a dead world | A neutral civilian ship lands and sells about 200 people for any goods, fewer for less. Once per captain every 24 real hours | 2026-12-31 | [EXCHANGE §14](EXCHANGE.md#14-people-for-a-world-that-has-died) | database and played proof open | O3.18 |
 | Table of exchange | Both captains at the table while docked. Resources, pieces, vehicles, passengers and free characters pass in one exchange, or nothing does. Any change cancels both agreements. No fee, nothing public. | 2026-12-28 | [EXCHANGE §13.2](EXCHANGE.md#132-the-table-of-exchange-o316), [DAT §14.186](DAT.md) | implemented, database and browser proofs open | O3.16 |
 | Attack at a meeting | Either docked captain can attack. The table ends, an ordinary battle opens there, both commanders go home. Only the captain attacked learns who struck. A docked ship of a new account has no shield until it leaves. An ambush on a nearby, rich, unguarded load can pay. | 2026-12-28 | [EXCHANGE §13.3](EXCHANGE.md#133-attack-at-the-meeting-o317), [COMBAT §31](COMBAT.md#31-attack-at-a-meeting), [DAT §14.189](DAT.md) | implemented, database and browser proofs open | O3.17 |
 | Markets | One to three automatic channels by level. Fixed rate, pools and auctions | 2026-07-12 | [EXCHANGE §3](EXCHANGE.md#3-market-terms-and-liquidity) | served | – |

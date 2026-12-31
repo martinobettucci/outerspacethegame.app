@@ -3,6 +3,7 @@
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -6677,6 +6678,63 @@ Compare `hullMoves.integration.ts` at ×1 and ×3600. The played proof
 both languages on wide, small and phone. Keep its pictures and sound for
 review. Count actual geometry including instances and both drawing passes.
 Local update time excludes the display and graphics card.
+
+
+### 14.225. People for a world that has died (O3.18)
+
+The last local death in the daily count, a survival clock, loss of air
+or ground defence marks the world (SCHEMA §174). Keep the ordinary rule
+of extinction. Read the actual ages and peoples as in §14.205. Only the
+owner's planet detail gives the call, a reason to wait or a real date.
+After a purchase show the date on that world while the day runs and on
+any other world awaiting rescue. No entry in traffic, intelligence,
+the directory or the market.
+
+`POST /planets/:id/rescue` takes one strict order. `call` replaces
+the visit with a fresh identifier and an absolute wall deadline.
+`offer` takes that identifier and an ordered list of unique goods in
+whole grams, clears any previous ticket and returns the available offer,
+the price actually taken and the party. A falling stock reduces the
+offer before computing either the fare or the excess. Give both the
+wall deadline and the remaining real wait, so a captain's device need
+not set the date. Below the minimum the table gives no ticket. `leave`
+closes only the named visit. `agree` requires the current visit, ticket
+and explicit confirmation. No caller supplies a rate, party, date or
+credit. Keep the table private and uncached as in §14.186.
+
+Orders take the timeline, captain and world locks. After waiting, read
+title, living residents, loss, dormancy, siege, occupation and the
+captain's last agreement again. Measure the visit and the captain's day
+on the real calendar (`wallAt`), even during a clock stop. Expired
+visits have no effect. No event, ship row, background task or connected
+client keeps time.
+
+Use the current fair proposal of §14.158, before delivery. Value goods
+and rations in the same star-fuel with integer arithmetic. Read available
+stock at the instant of the order. Charge in offered order, round only
+the last gram up. Never spend the incoming stores. The ticket binds the
+offered and charged lines, party size and warnings to that visit.
+
+Preview payment and arrival under a savepoint. Reuse the production
+snapshot and the shortage reading of §14.216 with the new ages and
+stocks, including other mouths, coolant, thin shifts and missing inputs.
+Roll back the preview before saving the ticket. At agreement run the same
+calculation afresh. Refuse an obsolete ticket, changed bill, new danger
+or short stock. A shortage moving to an earlier date is a new danger.
+Compare the deadlines on the saved calendar, so time spent reading the
+same warning alone never invalidates it.
+Write the stock, resident census, production rates, clocks and captain's
+dated receipt in one transaction. Arrival clears the visit. Any failure
+rolls back the whole order. A replay, even across worlds, cannot spend
+the day twice.
+
+The local `rescue` career starts with an ordinary registration. Mine
+ore, silicon and carbon, pay for a farm and run it without a water
+plant. Wait for the death clock and stop the farm. Leave the Forged,
+the real shortage and mined ore for the visit. Each visit uses its own
+fresh universe at normal speed to keep the census stable across the
+pictures. No stock, death, permission or visit is inserted by hand.
+
 
 ## 14.231 — War and the garrisons of former allies (O6.74)
 

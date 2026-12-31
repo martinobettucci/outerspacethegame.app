@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 import { Armchair, ArrowLeftRight, Check, Circle, X } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   fits, lineId, portMass, resourceName, TABLE_LINES,
   type OwnGood, type TableGood, type TableReading, type TableShortage,
@@ -52,14 +53,18 @@ function Sum({ value, goods, short, mine }: { value: number; goods: number; shor
 }
 
 /** A good on the table. With a key, the whole chip takes it off. */
-function Chip({ good, ship, take }: { good: TableGood; ship?: string; take?: () => void }) {
+type ChipPrice = { amount: string; left?: string };
+function Chip({ good, ship, take, price, inHeading }: {
+  good: TableGood; ship?: string; take?: () => void; price?: ChipPrice; inHeading?: boolean;
+}) {
   const lang = useLanguage(), t = tableWords[lang], more = useId();
   const { name, amount, notes } = readGood(good, lang);
   const from = ship && `${t.from} ${ship}`;
   const body = <>
     <TablePicture good={good} size={32} />
     <span className="table-text" id={more}>
-      <span><strong>{name}</strong> <span className="table-amount">{amount}</span></span>
+      <span><strong>{name}</strong>{!inHeading && <> <span className="table-amount">{price?.amount ?? amount}</span></>}</span>
+      {price?.left && <span>{price.left}</span>}
       {notes.map(note => <span key={note}>{note}</span>)}
       {from && <span>{from}</span>}
     </span>
@@ -70,12 +75,14 @@ function Chip({ good, ship, take }: { good: TableGood; ship?: string; take?: () 
     : <div className="table-chip">{body}</div>}</li>;
 }
 
-function MyOffer({ reading, keys }: { reading: TableReading; keys: HoldKeys }) {
+export function MyOffer({ offer, keys, stock = [], price, empty, heading, children }: {
+  offer: OwnGood[]; keys: HoldKeys; stock?: TableReading['stock']; price?: (good: OwnGood) => ChipPrice | undefined;
+  empty?: string; heading?: string; children?: ReactNode;
+}) {
   const lang = useLanguage(), t = tableWords[lang];
-  const { offer } = reading.mine;
   const title = useRef<HTMLHeadingElement>(null), list = useRef<HTMLUListElement>(null);
   const next = useRef<number>();
-  const names = new Map(reading.stock.map(s => [s.ship.id, localHull(s.ship, lang).name]));
+  const names = new Map(stock.map(s => [s.ship.id, localHull(s.ship, lang).name]));
   // The ship is named only where two lines would otherwise read the same.
   const called = offer.map(good => readGood(good, lang).name);
   const source = (good: OwnGood, i: number) =>
@@ -93,26 +100,29 @@ function MyOffer({ reading, keys }: { reading: TableReading; keys: HoldKeys }) {
     if (!await keys.takeOff(id)) next.current = undefined;
   };
   return <section className="hw-block table-side" aria-labelledby="table-mine">
-    <h3 id="table-mine" ref={title} tabIndex={-1}>{t.mine}</h3>
+    <h3 id="table-mine" ref={title} tabIndex={-1}>{heading ?? t.mine}</h3>
     {offer.length ? <ul className="table-chips" ref={list}>{offer.map((good, i) => {
       const id = lineId(good.line);
-      return <Chip key={id} good={good} ship={source(good, i)} take={() => void drop(id, i)} />;
-    })}</ul> : <p className="table-none">{t.nothing}</p>}
-    <Sum value={reading.mine.value} goods={offer.length} short={reading.theirs?.short} mine={false} />
+      return <Chip key={id} good={good} ship={source(good, i)} price={price?.(good)} take={() => void drop(id, i)} />;
+    })}</ul> : <p className="table-none">{empty ?? t.nothing}</p>}
+    {children}
   </section>;
 }
 
-function TheirOffer({ reading }: { reading: TableReading }) {
-  const t = tableWords[useLanguage()];
-  const { theirs } = reading;
-  const goods: TableGood[] = theirs?.offer ?? [];
+export function TheirOffer({ goods, title, empty, pinParty, children }: {
+  goods?: TableGood[]; title?: string; empty?: ReactNode; pinParty?: boolean; children?: ReactNode;
+}) {
+  const lang = useLanguage(), t = tableWords[lang];
+  const party = pinParty && goods?.[0]?.kind === 'people' ? readGood(goods[0], lang) : undefined;
   return <section className="hw-block table-side" aria-labelledby="table-theirs">
-    <h3 id="table-theirs">{t.theirs}</h3>
-    {!theirs ? <p className="table-chair"><Armchair size={40} aria-hidden /></p>
+    <h3 id="table-theirs" aria-live={pinParty ? 'polite' : undefined}>
+      {title ?? t.theirs}{party && <> · <span className="table-amount">{party.amount}</span></>}
+    </h3>
+    {!goods ? <p className="table-chair"><Armchair size={40} aria-hidden /></p>
       : goods.length ? <ul className="table-chips" tabIndex={0} aria-labelledby="table-theirs">{goods.map((good, i) =>
-        <Chip key={'key' in good ? good.kind + good.key + i : good.kind + i} good={good} />)}</ul>
-        : <p className="table-none">{t.nothingYet}</p>}
-    {theirs && <Sum value={theirs.value} goods={goods.length} short={reading.mine.short} mine />}
+        <Chip key={'key' in good ? good.kind + good.key + i : good.kind + i} good={good} inHeading={!!party && i === 0} />)}</ul>
+        : <p className="table-none">{empty ?? t.nothingYet}</p>}
+    {children}
   </section>;
 }
 
@@ -196,7 +206,14 @@ export function TableBoard({ reading, fault, refusal, closed, finished, full, pa
       </> : <p role={fault ? 'alert' : 'status'}>{fault ? explain(fault.reason, lang) : t.loading}</p>}
     </div> : <>
       <div className="table-head">
-        <div className="table-sides"><MyOffer reading={reading} keys={keys} /><TheirOffer reading={reading} /></div>
+        <div className="table-sides">
+          <MyOffer offer={reading.mine.offer} stock={reading.stock} keys={keys}>
+            <Sum value={reading.mine.value} goods={reading.mine.offer.length} short={reading.theirs?.short} mine={false} />
+          </MyOffer>
+          <TheirOffer goods={reading.theirs?.offer}>
+            {reading.theirs && <Sum value={reading.theirs.value} goods={reading.theirs.offer.length} short={reading.mine.short} mine />}
+          </TheirOffer>
+        </div>
         <Agreements reading={reading} agree={agree} />
         <div className="table-alerts">
           {fault && <p role="alert" className="meet-warning">{t.lost}</p>}

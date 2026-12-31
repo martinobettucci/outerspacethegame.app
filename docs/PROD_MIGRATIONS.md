@@ -1,6 +1,7 @@
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
@@ -172,6 +173,8 @@ aucun service déployé, aucun secret provisionné.
 | 172 | `172_ground_leaflet.sql` | Reddition pendant un assaut (O4.24, SCHEMA §172, DAT §14.222). Traiter les heures échues, arrêter les écritures et sauvegarder. Livrer ensemble migration, simulation, API et client. Vérifier la réponse à échéance, le refus d’une deuxième offre et le retrait d’une coque après cession. Aucun changement des lignes existantes, aucune variable. | 044, 146, 155 | Laisser finir les assauts ayant reçu une offre. Arrêter les écritures, exécuter `migrations/return/172_ground_leaflet.sql` en transaction puis remettre le code précédent. Le retour refuse tant qu’un de ces assauts reste ouvert. Les biens, les droits de sortie et les titres restent acquis. |
 
 | 175 | `175_autonomous_mine.sql` | Mine générique autonome (O5.51, SCHEMA §175). Traiter les événements échus, arrêter les écritures et sauvegarder. Utiliser le migrateur du jeu à la vitesse de l’univers. Livrer simulation, API et client ensemble. Vérifier les douze stocks à la coupure, la contrainte `buildings_autonomous_mine`, les équipes libérées et les chantiers inchangés. Aucune nouvelle variable. | 147, 156, 157, 163, 170 | Écritures arrêtées, exécuter `migrations/return/175_autonomous_mine.sql` en transaction. Le retour retire la contrainte sans réaffecter les personnes. Recalculer les débits avec le code de retour avant la reprise. Pour retrouver les affectations, restaurer ensemble la sauvegarde et le code correspondant. |
+
+| 174 | `174_people_rescue.sql` | Secours civil (O3.18, SCHEMA §174, DAT §14.225). Arrêter les écritures, sauvegarder et migrer. Livrer simulation, API et client ensemble. Vérifier les mondes où seuls les Forgés restent, le prix avant accord, les arrivants et les réserves après accord, puis le délai commun à deux mondes. Aucune variable. | 022, 042, 074, 120, 128, 155 | Arrêter les écritures et sauvegarder dates et droits. En transaction, exécuter `migrations/return/174_people_rescue.sql`, puis remettre le code précédent. Les visites, droits et dates disparaissent. Les habitants et les stocks restent. Restaurer les dates et droits en cas de réinstallation. |
 
 **Retrait de 153 avant usage**, écritures et simulation arrêtées. Vérifier
 l’absence de `ships.line_course` et de `bodies.line_toll` non nuls et de

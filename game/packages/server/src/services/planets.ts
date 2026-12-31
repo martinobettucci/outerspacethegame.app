@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
@@ -23,7 +24,9 @@ import { darkenPlots, landReading, type LandRow } from '../sim/landPower.js';
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
-import { gameNow } from '../sim/devClock.js';
+import { gameNow, wallAt } from '../sim/devClock.js';
+import { rescueState } from './rescueState.js';
+import type { RescueState } from '@atg/shared';
 import { readAgeForecast } from '../sim/ageForecast.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
@@ -252,6 +255,7 @@ function farmReading(
 }
 
 export interface PlanetDetail extends StorageReading {
+  rescue?: RescueState;
   serverNowMs: number;
   nextInstantRetoolMs: number | null;
   hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
@@ -444,7 +448,9 @@ export async function planetDetail(
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const { rows } = await client.query(
       `SELECT id, name, x, y, seed, size, climate, quality, tiles, owner_id,
-              is_starter, population, illness, colonized_at, config, terraformed_at, awaiting_founders
+              is_starter, population, illness, colonized_at, config, terraformed_at, awaiting_founders, rescue_loss,
+              (SELECT rescue_at FROM players p WHERE p.id=bodies.owner_id
+                AND (bodies.rescue_loss OR p.rescue_body_id=bodies.id)) AS last_rescue
        FROM bodies WHERE id = $1 AND body_type = 'planet'`,
       [bodyId],
     );
@@ -641,7 +647,9 @@ export async function planetDetail(
     demographics.births = { human: ages.movements.human.born, vess: ages.movements.vess.born };
     demographics.birthsPerDay = demographics.births.human + demographics.births.vess;
     const power = powerSummary(privatePower({ ...body, artificial: snap.artificial }, snap, nowMs, config));
+    const rescue = await rescueState(client, body, snap.residents, body.last_rescue, wallAt(nowMs), !!seal);
     const detail:PlanetDetail={
+      ...(rescue && { rescue }),
       serverNowMs: nowMs,
       nextInstantRetoolMs: governancePrivileges(archetypes).instantRetool
         ? worldRetoolMs(body.config, buildingRows, config.TIME_SCALE, nowMs) : null,

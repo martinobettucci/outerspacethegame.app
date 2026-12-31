@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -100,7 +101,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
   population: {
     en: {
       title: 'Habitat Ring',
-      body: 'Check the census, children, adults and elders, daily needs and the effects of medicine.',
+      body: 'Read the census, daily needs and effects of medicine, or call a civilian ship for a rescue.',
       terms: [
         'population',
         'colonists',
@@ -116,7 +117,7 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
     },
     fr: {
       title: 'Anneau d’habitation',
-      body: 'Consultez le recensement, la pyramide des âges, les besoins quotidiens et les effets des médicaments.',
+      body: 'Lisez le recensement, les besoins quotidiens et les effets des médicaments, ou appelez un vaisseau civil de secours.',
       terms: [
         'population',
         'colons',

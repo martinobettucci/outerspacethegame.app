@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 */
 /** @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
@@ -36,6 +37,7 @@ import { advanceSchool, censusTrades, splitTrades, type Trades } from '@atg/shar
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 import {thinShifts, trimShifts} from './shifts.js';
+import { hasLivingResidents } from '@atg/shared';
 import {countDeaths,losePeoples} from './residents.js';
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -838,6 +840,7 @@ export const popDaily: EventHandler = async (client, event) => {
     `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
             illness = $5, clock_deadlines = $6, demo_counters = $7,
             unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0), peoples = $10, trades = $11,
+            rescue_loss = rescue_loss OR $13,
             config = CASE WHEN $12::jsonb IS NULL THEN config-'school'
                           ELSE jsonb_set(coalesce(config,'{}'),'{school}',$12::jsonb) END
      WHERE id = $1`,
@@ -852,6 +855,7 @@ export const popDaily: EventHandler = async (client, event) => {
       unempOverDays,
       nowMs,
       otherPeoples(census.residents), lesson.trades, clock ?? null,
+      hasLivingResidents(snap.residents) && !hasLivingResidents(census.residents),
     ],
   );
   // Use the saved census, including its millesimal rounding. One loss

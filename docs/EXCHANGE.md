@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -381,8 +382,9 @@ Every payment in goods that the game asks of a player:
 - on the Exchange: orders, option premiums and exercises, haulage pay;
 - on the way: gate tolls and the tolls of FLIGHT §29;
 - at a port: the services of §12;
-- to the game: recruitment pods, the bond of a sale and the fee of a faction
-  charter, at the fair value since no owner sets their rate.
+- to the game: recruitment pods, the bond of a sale, the fee of a faction
+  charter and people for a world that has died (§14), at the fair value
+  since no owner sets their rate.
 
 Services of a port join this list with their prices (§12). Refuelling and
 provisioning at one's own world are not purchases. Construction, research and fuel burnt are costs, not
@@ -469,7 +471,7 @@ sees the asked price only.
 the last census value and the cost of extracting, refining and carrying the
 good. The cost weighs 90 % [TUNE, BALANCE_LOG Rounds 64–66]. A single
 world emptying or hoarding a good cannot double or halve the rounded
-proposal. One proposal serves fuel rates, sales and port services. Its origin stays secret as above.
+proposal. One proposal serves fuel rates, sales, port services and rescue. Its origin stays secret as above.
 
 ### 11.6. Proof
 
@@ -678,6 +680,11 @@ of that port apply. The giver finds the good and the fuel in its stock.
 **Recruitment.** A pod is already priced in every good, the three star-fuels
 included, from the stock of a world of the player. Nothing is converted there.
 
+**Civilian rescue.** The ship takes the three star-fuels like any other
+good of the world at the proposal. The captain can mix them on the table
+with any other goods (§14). Payment comes directly from the world.
+No order to a ship draws fuel from a tank or replaces a missing good.
+
 | # | Payment of §11.2 | State |
 |---|---|---|
 | 1 | Fixed pair, in person | served |
@@ -700,6 +707,7 @@ included, from the stock of a world of the player. Nothing is converted there.
 | 18 | Recruitment pod | served |
 | 19 | Bond of a sale | served |
 | 20 | Fee of a faction charter | served |
+| 21 | A civilian rescue (§14), all three star-fuels taken directly | served |
 
 ## 12. Services of a port
 
@@ -968,25 +976,45 @@ BALANCE_LOG Rounds 85 and 92 [TUNE].
 
 Owner decisions, 2026-12-30 and 2026-12-31 (BACKLOG O3.18).
 
-**When.** Humans or Vess once lived on the world and none is left. The world
-belongs to the captain. A world of Forged alone, by choice or after a loss of
-its living, counts once its last living resident has died there. A world never
-settled uses the ordinary colony. One rescue per captain every 24 real hours,
-counted from the agreement, whichever world it is and whatever the speed of
-the game clock.
+**When.** The last Human or Vess dies on an owned world. Even a fraction
+of a living resident rules out a call. Forged keep the world, even on
+standby. A colony founded with Forged alone, an evacuation and the loss
+of travellers give no such right. The arrival of living residents ends
+it. If everybody dies, including the Forged, the world becomes free as
+usual (GAME_BOOK §10). An empty settlement still awaits its founders.
 
-**How.** The captain calls. A neutral civilian ship, held by no player, lands
-on the world and opens the table of §13.2. It needs no spaceport, crew, fuel or
-ship of the captain, and nobody can attack or rob it.
+**The call.** The owner calls from the count of residents. On any such
+world, even an artificial one, a neutral civilian ship lands and opens
+the table of §13.2. It needs no port, fuel, crew or ship of the captain.
+It belongs to nobody and cannot be attacked or robbed. A closed colony
+must reopen. During a siege, battle or occupation the ship waits away
+from the world. The owner can try again when the fighting ends. A change
+of hands ends the visit. The new owner calls in person.
 
-**What it brings.** About 200 people, mostly adults, of the peoples who can
-live there, with a few days of water, food and oxygen. If the world still lacks
-one of them, the screen says so before the agreement: they would die too.
+**The party.** From 4 to 200 units of population, a quarter Vess rounded
+to the nearest unit, the rest Human. Divide each people into children,
+adults and seniors by largest remainders at 12, 80 and 8 %. Bring five
+days of water, oxygen and meals for their ages, preserved food for Humans
+and cultured food for Vess. The same cargo lands on breathable worlds.
 
-**The price.** Any goods of the world at their fair value (§11.5). It costs
-more than keeping the same people alive would have. A poor world buys fewer
-people for less, down to a small group, never for nothing. Round 93 fixes the
-price, the number and the supplies, all [TUNE].
+**The fare.** Each seat costs the fair value of 120 days of preserved
+food, water and oxygen for one adult Human. The proposal of §11.5 applies
+to both sides. Take any combination of goods from the world, in the order
+offered, up to the price of the largest whole group it buys. Round the
+last payment up to a gram. Leave the excess. Less than four buys nothing.
+All figures [TUNE], BALANCE_LOG Round 93.
 
-**The exchange.** Goods, people and supplies pass in one transaction, or
-nothing does. If nobody agrees, the ship leaves and the day is not spent.
+**Before agreement.** Count the colony after payment and delivery. Show
+how long its water, meals and air will hold under present orders. A world
+without breathable air uses the delivered oxygen. Warn of a deadly
+shortage and of missing housing. A captain may still land the party and
+bring help. The usual clocks, housing, jobs and population limit apply.
+No grace, new buildings, trade, crew or founding grant comes with them.
+
+**One agreement.** Goods, people and supplies pass together or nothing
+does. A changed bill, an earlier shortage or a new danger calls for a
+fresh reading. Closing, calling again or waiting ten real minutes ends
+that visit without charge.
+Only agreement spends the day. The captain can buy again after 24 real
+hours at any game speed, across all worlds. If the last living residents
+die again in the meantime, their world shows the same date and waits.
