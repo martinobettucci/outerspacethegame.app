@@ -1481,3 +1481,11 @@ work: recall it first.
 `fuel` and `tonnes`. The unique index `works_burn` keeps one open burning for a
 smelter. `migrations/return/171_burn_stock.sql` restores the former kinds; it
 refuses while a burning is open: stop it in the game first.
+
+### 175 — The generic mine frees its crew (O5.51)
+
+No new column. `buildings.workforce` is 0 on every building whose recipe is
+`generic_mine`, kept by a constraint. The game migrator settles the worlds
+concerned at one instant, frees their crews and recomputes the rates, in the
+lock order of §163. The return drops the constraint. Freed people are not
+assigned again.

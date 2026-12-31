@@ -1891,3 +1891,10 @@ The passage says that the samples are for reference and announce no discovery, b
 study is unlocked at once. It takes the discount of a level and its cap from
 `@atg/shared`, names no technology and does not hint that something waits to be found.
 The card of the building says what the center does: cheaper studies on its own world.
+
+## 10.215 — The Autonomous Generic Mine (O5.51)
+
+The guide of the mine uses the new name, says that it works alone and that the
+former crew becomes free at the end of the works. It drops the recommended crew
+and the alert that led to Workforce. The crew that shortens the works stays
+explained. Both languages.

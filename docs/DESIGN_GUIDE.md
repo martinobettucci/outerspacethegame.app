@@ -556,12 +556,12 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
 - Deposit hits 0 ⇒ **dry forever** (canon). UI must show projected dry date.
 - **Trace mining** (no deposit): flat **2 T/day** [TUNE], exempt from
   the bell. An ordinary mine still needs somebody at work (§3.4.1).
-- **Generic mine** (O5.34, O5.41). A level 3 mine can be restructured for
-  good. It keeps the same crew, posts and staffing curve (§3.4.1). Each of
-  the **12 basic materials** gives 2 T/day × I(u) × run fraction × storage
-  brake. At the peak, full run and with space, this is 24 T/day in all
-  [TUNE, Round 84]. Without hands all twelve stop. Overstaffing slows them
-  together. A material counts whether its deposit
+- **Autonomous Generic Mine** (O5.34, O5.51). A level 3 mine can be
+  restructured for good. It works alone: no crew, no posts, no staffing
+  curve, and nobody can be assigned to it. Its former crew becomes free
+  when the works end. Each of the **12 basic materials** gives 2 T/day × run
+  fraction × storage brake. At full run and with space, this is 24 T/day in
+  all [TUNE, Round 94]. A material counts whether its deposit
   exists, is worked by another mine or is exhausted, and no deposit is drawn.
   Crystals never. **One per planet**, the works of a second one count. The
   separator gets no extra yield from quality, trades, experience or a
@@ -633,8 +633,8 @@ crystal extractor, waterworks, smelter, refinery, fuel cell plant, laboratory
 or farm then makes and uses nothing at zero. No deposit moves. Stock already
 made stays available. A foreman, a trade bonus and a high run setting cannot
 stand in for a team. An ordinary mine on traces needs a team and then gives
-its flat rate (§3.3). A generic mine uses I(u) on its entire basket.
-The solar field and wind turbine work without people under their own rules.
+its flat rate (§3.3). The Autonomous Generic Mine, the solar field and the
+wind turbine work without people under their own rules.
 
 - A post contributes its assigned strength times the share actually working.
   A pupil attending class keeps a job and leaves the shift. A waiting class
@@ -1160,7 +1160,7 @@ Every amount follows from the start, the pace and the stops, computed in closed 
 - **Demolish:** any building → **50% resource refund**, tile freed, 6 h [TUNE].
 - **An ordinary industry makes one output.** Choose its recipe at
   construction. Changing it takes a 24 h retool [TUNE] before the
-  reductions of §6.0 and the instant change of §4.1. A generic mine
+  reductions of §6.0 and the instant change of §4.1. An Autonomous Generic Mine
   gives all basic materials together (§3.3) and cannot be retooled.
 - **The farm makes up to one food per level** (owner, 2026-12-27; O5.27). Its
   batches are shared equally between the foods in service, and each consumes
