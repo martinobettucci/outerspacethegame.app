@@ -32,7 +32,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude (dix écrans et un champ serveur, au-delà des modèles gratuits) | `.tmp/claude/landed-words-u/MISSION.md` | `landed-words` (O1.57, un vaisseau posé n’est plus dit à quai ; textes DAT §14.230, DSA §14.241, MANUAL §10.217) ; 60 min prévues, 3 Go | livré le 31/12 à 20 h 11, mission finie à 20 h 59, code final identique, suites et visites en attente |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/lab-place-u/MISSION.md` | `lab-place` (O1.122, le laboratoire refait dans son vrai lieu depuis son dessin ; textes DAT §14.232, ANIMATION §35) ; départ de la version du chantier naval 9b780ffda ; 110 min prévues, 3 Go, 0 $ | en cours, lancé le 31/12 à 20 h 32 |
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/water-place-u/MISSION.md` | `water-place` (O1.122, la station d’eau refaite sous son aqueduc depuis son dessin ; textes DAT §14.233, ANIMATION §36) ; départ de la version du chantier naval 9d834b0eb ; 110 min prévues, 3 Go, 0 $ | en cours, lancé le 31/12 à 21 h 33 |
-| `gm-two-words` (O1.127) | Gemini Flash Lite par OpenCode, gratuit | `.tmp/claude/gm-two-words-u` | départ 31/12, 10 min prévues, 1 Go |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -413,6 +412,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `auto-mine` (O5.51) | Codex Astra 6.3 persistant | forfait Codex | 60 min jusqu’à la livraison, puis ses suites complètes jusqu’à 21 h | 0 $ | acceptée ; type ajouté dans sa dernière version déjà en ligne |
 | 31/12 | `site-visit` (O1.123) | Opus | forfait Claude | 209 min (16 h 27 à 19 h 56) | 0 $ | acceptée ; six visites jouées, suites complètes réussies, publiée à 21 h 32 ; reste l’écoute et un rejeu |
 | 31/12 | `gm-idle-crew` (O5.48) | Gemini Flash Lite | gratuit | 4 min | 0 $ | retouchée : règle juste, un essai existant abîmé et rétabli, publiée |
+| 31/12 | `gm-two-words` (O1.127) | Gemini Flash Lite | gratuit | 11 min | 0 $ | retouchée : arrêtée par la limite d’entrée par minute avant la fin, quatre lignes voisines abîmées et écartées, reste écrit à l’intégration, publiée |
 
 ## Preuves du coordinateur
 
