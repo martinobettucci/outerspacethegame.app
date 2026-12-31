@@ -27,7 +27,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/lab-place-u/MISSION.md` | `lab-place` (O1.122, le laboratoire refait dans son vrai lieu depuis son dessin ; textes DAT §14.232, ANIMATION §35) ; départ de la version du chantier naval 9b780ffda ; 110 min prévues, 3 Go, 0 $ | livré le 31/12 à 23 h 18, fusion en cours |
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/water-place-u/MISSION.md` | `water-place` (O1.122, la station d’eau refaite sous son aqueduc depuis son dessin ; textes DAT §14.233, ANIMATION §36) ; départ de la version du chantier naval 9d834b0eb ; 110 min prévues, 3 Go, 0 $ | en cours, lancé le 31/12 à 21 h 33 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/farm-place-u/` | `farm-place` (O1.122, la ferme sous ses voûtes vitrées ; textes DAT §14.234, ANIMATION §37) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 22 h 27 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
@@ -417,6 +416,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `yard-room` (O1.59) | Opus | forfait Claude | 398 min | 0 $ | retouchée, fusion et essais corrigés à l’intégration, publiée |
 | 31/12 | `people-rescue` (O3.18) | Astra 6.3 persistant | forfait Codex | 477 min | 0 $ | retouchée, fusions et moment de mesure de la visite corrigés à l’intégration, publiée |
 | 31/12 | `landed-words` (O1.57) | Sonnet 5.6 | forfait Claude | 102 min | 0 $ | acceptée, un import à corriger après la fusion avec les chantiers, publiée |
+| 31/12 | `lab-place` (O1.122) | Opus 5.6 | forfait Claude | 166 min | 0 $ | acceptée : 4 655 essais de la salle et des écrans verts, types verts ; passages en cours |
 
 ## Preuves du coordinateur
 
