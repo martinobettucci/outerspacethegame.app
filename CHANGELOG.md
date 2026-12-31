@@ -1,3 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O5-50 | docs/DESIGN_SYSTEM_APP.md §14.190 -->
+- When the crew of a farm saves on its supplies, the daily needs shown in the stock window and the stores of the farm room count it.
+
 <!-- @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 -->

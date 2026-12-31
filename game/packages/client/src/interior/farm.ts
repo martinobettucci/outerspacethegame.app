@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
+/** @spec docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
 import { BUILDINGS, FEED_DAYS, farmLineLimit, isFood, RECIPES, type FoodId, type ResourceId } from '@atg/shared';
 import type { FarmLineReading } from '../api';
 import { foodDemand } from '../scenes/three/architecture/buildingDrive';
@@ -39,7 +39,7 @@ export function farmFacts({ building: b, planet: w, load = 0 }: RoomState, open:
   const held = (r: ResourceId) => Math.max(0, w.stock?.[r]?.amount ?? 0), free = Math.max(0, (w.storageCapT ?? 0) - (w.storageUsedT ?? 0));
   const pace = at ? Math.min(1, Math.max(0, load)) : 0, each = BUILDINGS.farm.batchesPerDayByLevel![level - 1]! / lines.length;
   // A good that several lines take is needed by all of them.
-  const need = (r: ResourceId) => FEED_DAYS * each * lines.reduce((n, { recipe }) => n + (RECIPES[recipe].inputs[r] ?? 0), 0);
+  const need = (r: ResourceId) => FEED_DAYS * each * lines.reduce((n, { recipe, inputShare }) => n + ((RECIPES[recipe].inputs[r] ?? 0) * (inputShare ?? 1)), 0);
   const stateOf = (line: Line): FarmLineState => {
     if (line.readyAt) return 'refit';
     if (!line.on) return 'stopped';

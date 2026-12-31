@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
-/** @verifies docs/BACKLOG.md#O2-57 */
+/** @verifies docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @verifies docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 import * as shared from '@atg/shared';
@@ -228,6 +228,18 @@ describe('only what this world can order now', () => {
     const smelter = at({ buildings: [building('smelter', { level: 2, recipe: 'steel_l' })] })();
     expect(stockUses('ore', smelter, 'en').find((u) => u.id === 'run:smelter:steel_l')).toMatchObject({
       per: 'day', amount: RECIPES.steel_l.inputs.ore! * BUILDINGS.smelter.batchesPerDayByLevel![1] });
+  });
+
+  it('multiplies farm line production amounts by inputShare and keeps default when absent', () => {
+    const fitted = { recipe: 'food_1' as const, on: true, startedAt: null, readyAt: null, effBatchesPerDay: null, limiting: null };
+    const farmWithShare = at({ buildings: [building('farm', { level: 1, lines: [{ ...fitted, inputShare: 0.8 }] })] })();
+    const farmWithoutShare = at({ buildings: [building('farm', { level: 1, lines: [fitted] })] })();
+    const input = RECIPES.food_1.inputs.phosphor!;
+    const batches = BUILDINGS.farm.batchesPerDayByLevel![0]!;
+    expect(stockUses('phosphor', farmWithShare, 'en').find((u) => u.id === 'run:farm:food_1')).toMatchObject({
+      amount: input * batches * 0.8 });
+    expect(stockUses('phosphor', farmWithoutShare, 'en').find((u) => u.id === 'run:farm:food_1')).toMatchObject({
+      amount: input * batches });
   });
 
   it('puts the groups in one order, the largest first and the chosen amounts last', () => {
