@@ -20,10 +20,10 @@ const levels = [1, 2, 3] as const satisfies readonly ProbeLevel[];
 const costs = levels.map((l) => probeBuildCost(l));
 
 describe('what the probe pad reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside from its first works on', () => {
     const site = { key: 'probe_pad', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('holds the highest kind that can be ordered now, and none above its level', () => {
     for (const level of levels) {
