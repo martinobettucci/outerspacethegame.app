@@ -36,7 +36,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude (gestes et scènes 3D à toutes les échelles) | `.tmp/claude/phone-desktop-u/MISSION.md` | `phone-desktop` (O1.126, version pour ordinateur sur un téléphone ; textes DAT §14.228, DSA §14.239) ; 60 min prévues, 3 Go | livré le 31/12 à 16:22, en intégration (repo2) |
 | `launchcx.sh`, Codex Astra persistant, forfait | `.tmp/claude/auto-mine-u/MISSION.md` | `auto-mine` (O5.51, mine générique autonome sans équipe ; migration 175, manche 94, textes DAT §14.229, DSA §14.240, MANUAL §10.215) ; 100 min prévues, 3 Go | lancement le 31/12 |
-| `opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-inventory-guard-u/MISSION.md` | `gm-inventory-guard` (O6.97, le contrôle refuse un inventaire vide) ; 15 min prévues, 0,5 Go | en cours, parti le 31/12 à 17:14 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -405,6 +404,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `small-screens` (O1.59, O1.114) | Sonnet 5.6 | forfait Claude | 231 min, surtout l’attente du verrou | 0 $ | acceptée ; deux visites de cartes à jouer par le coordinateur |
 | 31/12 | `telescope-place` (O1.122) | Opus | forfait Claude | 92 min | 0 $ | retouchée, parcours corrigé à l’intégration, publiée |
 | 31/12 | `inventory-fill` (O6.97) | Codex Astra, high | forfait Codex | 30 min | 0 $ | acceptée ; 260 inventaires, 15 constats, un total et une ancre corrigés à l’intégration |
+| 31/12 | `gm-inventory-guard` (O6.97) | Gemini Flash Lite | gratuit | 2 min, après un premier lancement de 8 min au mauvais chemin | 0 $ | retouchée, deux détails |
 
 ## Preuves du coordinateur
 

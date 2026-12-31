@@ -9,12 +9,14 @@ import path from 'node:path';
  * Rows of the table `| Place | What it needs | State | Proof |` as objects,
  * and the last line `Count: N places, D done, T to do.`.
  * `to do` and `doing` count as to do. A state may be followed by detail in brackets or parentheses.
+ * Also returns `header: true|false`: true when the row `| Place | What it needs | State | Proof |` was met.
  */
 export function readInventory(text) {
   const lines = text.split(/\r?\n/);
   const rows = [];
   let countLine = null;
   let inTable = false;
+  let header = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -32,8 +34,9 @@ export function readInventory(text) {
         const proof = parts[4];
 
         // Check for table header
-        if (place.toLowerCase() === 'place') {
+        if (place.toLowerCase() === 'place' && parts[2].toLowerCase() === 'what it needs' && parts[3].toLowerCase() === 'state' && parts[4].toLowerCase() === 'proof') {
           inTable = true;
+          header = true;
           continue;
         }
         // Skip separator line like |---|---|---|---|
@@ -70,7 +73,7 @@ export function readInventory(text) {
     }
   }
 
-  return { rows, count };
+  return { rows, count, header };
 }
 
 function parseUnitsInternal(backlogText, targetStatus) {
@@ -127,6 +130,39 @@ export function openUnits(backlogText) {
  */
 export function closedUnits(backlogText) {
   return parseUnitsInternal(backlogText, 'closed');
+}
+
+/**
+ * nestedOpen(backlog)
+ * returns the open lines (- [ ] or - [~] ) indented by at least two spaces
+ * whose nearest unindented unit line above (- [ ] , - [~] or - [x] ) is closed (- [x] ).
+ * problems() pushes "Open line under a closed unit: <line, 100 characters at most>" for each.
+ */
+export function nestedOpen(backlog) {
+  const lines = backlog.split(/\r?\n/);
+  const violations = [];
+  let lastUnindentedStatus = null; // 'open' ('[ ]' or '[~]') or 'closed' ('[x]')
+
+  for (const line of lines) {
+    // Check if line is an unindented unit line (- [ ] , - [~] or - [x] without leading spaces/tabs)
+    if (/^- \[[ x~]\]/.test(line)) {
+      if (/^- \[x\]/.test(line)) {
+        lastUnindentedStatus = 'closed';
+      } else {
+        lastUnindentedStatus = 'open';
+      }
+      continue;
+    }
+
+    // Check if line is an indented open line (- [ ] or - [~] indented by at least two spaces)
+    if (/^(?:[ \t]{2,})- \[[ ~]\]/.test(line)) {
+      if (lastUnindentedStatus === 'closed') {
+        violations.push(line);
+      }
+    }
+  }
+
+  return violations;
 }
 
 function isProofEmpty(proof) {
@@ -187,13 +223,19 @@ export function problems({ backlog, files }) {
       prob.push(`Open unit ${unitId} has no inventory file.`);
     } else {
       const inv = readInventory(files[unitId]);
-      const { computedPlaces, computedDone, computedToDo } = checkUnitRows(inv.rows, unitId, prob, false);
-
-      if (!inv.count) {
-        prob.push(`Unit ${unitId} has a missing count line.`);
+      if (!inv.header) {
+        prob.push(`Unit ${unitId} has no table.`);
+      } else if (inv.rows.length === 0) {
+        prob.push(`Unit ${unitId} has an empty table.`);
       } else {
-        if (inv.count.places !== computedPlaces || inv.count.done !== computedDone || inv.count.toDo !== computedToDo) {
-          prob.push(`Unit ${unitId} has a wrong count (expected ${computedPlaces} places, ${computedDone} done, ${computedToDo} to do).`);
+        const { computedPlaces, computedDone, computedToDo } = checkUnitRows(inv.rows, unitId, prob, false);
+
+        if (!inv.count) {
+          prob.push(`Unit ${unitId} has a missing count line.`);
+        } else {
+          if (inv.count.places !== computedPlaces || inv.count.done !== computedDone || inv.count.toDo !== computedToDo) {
+            prob.push(`Unit ${unitId} has a wrong count (expected ${computedPlaces} places, ${computedDone} done, ${computedToDo} to do).`);
+          }
         }
       }
     }
@@ -202,11 +244,22 @@ export function problems({ backlog, files }) {
   for (const unitId of closedRes.units) {
     if (files[unitId]) {
       const inv = readInventory(files[unitId]);
-      checkUnitRows(inv.rows, unitId, prob, true);
+      if (inv.header && inv.rows.length > 0) {
+        checkUnitRows(inv.rows, unitId, prob, true);
+      }
     }
   }
 
-  for (const line of openUnits(backlog).unnamed) prob.push(`Open line without a name: ${line}`);
+  for (const line of openUnits(backlog).unnamed) {
+    prob.push(`Open line without a name: ${line}`);
+  }
+
+  const nestedViolations = nestedOpen(backlog);
+  for (const line of nestedViolations) {
+    const truncated = line.length > 100 ? line.slice(0, 100) : line;
+    prob.push(`Open line under a closed unit: ${truncated}`);
+  }
+
   return prob;
 }
 
