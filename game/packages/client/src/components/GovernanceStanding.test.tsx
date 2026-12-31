@@ -25,10 +25,10 @@ async function head(size: PlanetSize, parked: boolean, lang: 'en' | 'fr') {
 
 const small = {
   en: { alone: ['A small world needs no governor'],
-    parked: ['A small world needs no governor', 'Personal ship docked · your voice counts while it stays'] },
+    parked: ['A small world needs no governor', 'Personal ship on the ground · your voice counts while it stays'] },
   fr: { alone: ['Un petit monde n’a pas besoin de gouverneur'],
     parked: ['Un petit monde n’a pas besoin de gouverneur',
-      'Vaisseau personnel à quai · votre voix compte tant qu’il reste'] },
+      'Vaisseau personnel au sol · votre voix compte tant qu’il reste'] },
 };
 
 it.each(['en', 'fr'] as const)('a small world says it needs no governor, without a count or a factor (%s)', async lang => {

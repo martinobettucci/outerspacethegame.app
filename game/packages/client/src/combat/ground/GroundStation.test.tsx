@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
@@ -84,6 +85,9 @@ it('reviews the exact cost before a signature, survives cancellation, a refresh 
   });
   const soldiers = ui.find('input','Soldiers (thousands)');
   expect(content()).toContain('28k');
+  // The carrier stands at the dock: the list and the card write that word.
+  expect(content('.def-roster .def-ident small')).toContain('At the dock');
+  expect(content('.gd-hull')).toContain('· At the dock');
   await ui.type(soldiers,'026');
   expect(button('Review embarkation').disabled).toBe(true);
   await ui.type(soldiers,'025');
@@ -96,6 +100,7 @@ it('reviews the exact cost before a signature, survives cancellation, a refresh 
   for (const word of ['Morning Ferry','Velix','5k','3k','2k','1.75','2.5','Daily','25k']) expect(view()).toContain(word);
   expect(view()).not.toMatch(/hidden-work|private-id|building-a|civil-id/);
   await ui.speak('fr');
+  expect(content('.def-roster .def-ident small')).toContain('À quai');
   expect(view()).toContain('1,75');
   expect(view()).not.toContain('Daily');
   await press('Annuler');

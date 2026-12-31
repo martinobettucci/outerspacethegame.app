@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
@@ -142,7 +143,7 @@ async function cross(b:Bridge) {
   await b.shot('04-rysh');
   await b.press(b.button(t('Launch','Lancer'),course));
   await expect(course).toBeHidden();
-  await expect(helm.locator('.helm-signal strong')).toHaveText(t('transit','en vol'),{timeout:25_000});
+  await expect(helm.locator('.helm-signal strong')).toHaveText(t('in flight','en vol'),{timeout:25_000});
   await assaults(b);
   await reach(b,b.button(/Morning Ferry/,station(b).locator('.def-roster')));
 }

@@ -7,6 +7,7 @@
  * port, reads who follows on three screens in both languages, at the helm and
  * at the fleet desk, then launches twice. Mouse and keyboard only.
  */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect as expected, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { LANGUAGES, VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
@@ -177,7 +178,7 @@ test('a flying colony leaves with its orbit', async ({ browser }, info) => {
       await expect(orbit).toContainText(fr ? '1 suit · 1 reste' : '1 follows · 1 stays');
       const hauler = orbit.getByRole('listitem').filter({ hasText: issued[lang].hauler });
       const anchor = orbit.getByRole('listitem').filter({ hasText: issued[lang].anchor });
-      await expect(hauler).toContainText(fr ? 'Suit · en survol ici' : 'Follows · hovering here');
+      await expect(hauler).toContainText(fr ? 'Suit · en orbite ici' : 'Follows · in orbit here');
       await expect(hauler).toContainText(fr ? 'Carburant' : 'Fuel');
       await expect(anchor).toContainText(fr ? 'Reste' : 'Stays');
       await wheelTo(hauler);

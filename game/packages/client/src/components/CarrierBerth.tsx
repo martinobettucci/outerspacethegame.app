@@ -5,9 +5,11 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { term } from '../i18n/catalogue';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { placeName } from '../scenes/whereabouts';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useState } from 'react';
 import { Anchor, Boxes, Orbit } from 'lucide-react';
@@ -115,7 +117,7 @@ export function CarrierBerth({
       )}
       <div className="carrier-ledger">
         <div>
-          <b>{host.name}</b> {size.toUpperCase()} · {used}/{places} {legends.berthed}
+          <b>{host.name}</b> {size.toUpperCase()} · {used}/{places} {placeName('aboard', lang)}
         </div>
         <div>{orbit ? `${legends.orbit} ` + orbit.name : stopped ? legends.stationKeeping : legends.underWay}</div>
       </div>

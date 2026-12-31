@@ -11,6 +11,7 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 
 import { routeValue } from './issuedNames';
 
@@ -54,7 +55,6 @@ const en = {
   carrierBerth: 'Carrier berth',
   flyingDock: 'Flying dock',
   chooseCarrier: 'Choose carrier',
-  berthed: 'berthed',
   orbit: 'Orbit ·',
   stationKeeping: 'Station keeping',
   underWay: 'Under way',
@@ -180,7 +180,6 @@ const en = {
   orbitalTelescope: 'Orbital telescope',
   telescopeFuelLine: 'Telescope & fuel line',
   restockTheHighlightedMaterialsFirst: 'Restock the highlighted materials first.',
-  hovering: 'hovering ·',
   readyInline: 'ready',
   allLinesBusy: 'All lines busy',
   readyProbe: 'Ready probe',
@@ -459,7 +458,6 @@ const fr: typeof en = {
   carrierBerth: 'Quai du porteur',
   flyingDock: 'Quai mobile',
   chooseCarrier: 'Choisir un porteur',
-  berthed: 'à quai',
   orbit: 'Orbite ·',
   stationKeeping: 'Maintien en position',
   underWay: 'En route',
@@ -586,7 +584,6 @@ const fr: typeof en = {
   orbitalTelescope: 'Télescope orbital',
   telescopeFuelLine: 'Télescope et conduit de carburant',
   restockTheHighlightedMaterialsFirst: 'Réapprovisionnez d’abord les matériaux indiqués.',
-  hovering: 'en vol stationnaire ·',
   readyInline: 'prêtes',
   allLinesBusy: 'Toutes les lignes sont occupées',
   readyProbe: 'Sonde prête',

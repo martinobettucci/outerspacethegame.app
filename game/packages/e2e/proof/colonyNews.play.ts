@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DESIGN_SYSTEM_APP.md §14.127 | docs/MANUAL_PLAN.md §10.109 */
 /** @verifies docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DESIGN_SYSTEM_APP.md §14.127 | docs/MANUAL_PLAN.md §10.109 */
 /** A founding party colonizes a wild world, then the sovereign reads the news.
@@ -64,7 +65,7 @@ test('The news names the people who landed on a new colony', async ({ page }, in
   await expect(course).toContainText(destination);
   await button('Launch', course).click();
   await expect(course).toHaveCount(0);
-  await expect(helm.locator('.helm-signal')).toContainText(/hovering/i, { timeout: 200_000 });
+  await expect(helm.locator('.helm-signal')).toContainText(/in orbit/i, { timeout: 200_000 });
   await openTab(helm, 'Cabin');
   const settlers = helm.getByRole('region', { name: 'Settlers' });
 

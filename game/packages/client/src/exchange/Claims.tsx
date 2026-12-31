@@ -4,12 +4,14 @@
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { useState } from 'react';
 import { CircleDollarSign, Coins, PackageCheck, ReceiptText } from 'lucide-react';
 import type { ExchangeClaim, ExchangeParcel, ExchangePort, ExchangePosition, ExchangeShip } from '@atg/shared';
 import { Balance, ChoiceBar, Details, Empty, Form, Heading, Parcel, Quantity } from './controls';
 import { percentSign } from '@atg/shared';
 import { useLanguage } from '../i18n/session';
+import { exchangeCraft, placeTitle } from '../scenes/whereabouts';
 import { PortKey } from '../port/PortServices';
 import { usePortText } from './portText';
 import type { HelpTopic } from '../codex/help';
@@ -31,7 +33,8 @@ interface Destination {
   body?: ExchangePort;
 }
 
-function destinations({exchangeText: t}: ReturnType<typeof usePortText>, claim: ExchangeClaim, ports: ExchangePort[]): Destination[] {
+function destinations({exchangeText: t}: ReturnType<typeof usePortText>, lang: 'en' | 'fr', claim: ExchangeClaim,
+  ports: ExchangePort[]): Destination[] {
   const at = ports.find((p) => p.id === claim.bodyId);
   const local = at?.own ? [at] : [];
   const homes = claim.annihilated ? ports.filter((p) => p.own && p.id !== claim.bodyId) : local;
@@ -39,7 +42,7 @@ function destinations({exchangeText: t}: ReturnType<typeof usePortText>, claim: 
   const where = 'itemKey' in claim.parcel ? t.buffer : t.stock;
   return [
     ...homes.map((body) => ({ key: body.id, label: `${body.name} · ${where}`, body })),
-    ...fleet.map((ship) => ({ key: ship.id, label: `${ship.name} · ${ship.docked ? t.docked : t.orbit}`, ship })),
+    ...fleet.map((ship) => ({ key: ship.id, label: `${ship.name} · ${placeTitle(exchangeCraft(ship), lang)}`, ship })),
   ];
 }
 
@@ -93,7 +96,7 @@ function ClaimForm({ claim, choices }: { claim: ExchangeClaim; choices: Destinat
 function ClaimCard({ claim }: { claim: ExchangeClaim }) {
   const messages=usePortText(); const {exchangeText: t, pretty, date}=messages;
   const { board, port, open, visit } = useDesk();
-  const where = destinations(messages, claim, board.ports);
+  const where = destinations(messages, useLanguage(), claim, board.ports);
   return <article className="ex-card">
     <div className="ex-between">
       <span className="ex-kicker">{t.claimTypes[claim.reason] ?? pretty(claim.reason)}</span>

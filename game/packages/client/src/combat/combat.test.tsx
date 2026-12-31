@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
@@ -170,6 +171,8 @@ describe('Defense · contact instruments', () => {
     expect(markup).toContain(copy.protectedTarget);
     expect(markup).toContain('Hail ship');
     expect(markup.match(/disabled=""/g)).toHaveLength(2);
+    // The contact and the roster write the place, not the state key.
+    expect(markup.replace(/<!-- -->/g, '')).toContain('· In orbit</small>');
     expect(render(<ShipReadings ship={ops} />)).toContain(copy.fighterPenalty);
     expect(render(<AccountDefense board={board} />)).toContain(copy.shieldExpired);
     const roster = render(<ShipRoster ships={[ops]} selected={ops} choose={noop} />);

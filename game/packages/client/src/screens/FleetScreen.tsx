@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
@@ -25,7 +26,8 @@ import { useRef } from 'react';
 import { useGameClock } from '../hooks/useGameClock';
 import { DeckKey } from '../crusader/DeckKey';
 import { commandShip } from '../crusader/manifest';
-import { fleetIndex, stageLabel, isDrawing } from '../watch/fleetIndex';
+import { fleetIndex, isDrawing } from '../watch/fleetIndex';
+import { placeWord, stateWord } from '../scenes/whereabouts';
 import { MAX_QUERY_LENGTH } from '../watch/fleetSearch';
 import { SupplyStrip } from '../watch/SupplyStrip';
 import { WatchMode, type Mode } from '../watch/WatchMode';
@@ -248,7 +250,8 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <span className="watch-location">{detail.get(s.id)?.port}</span>
                 <em data-warning={detail.get(s.id)?.urgent}>
                   {detail.get(s.id)?.urgent ? '⚠ ' : ''}
-                  {s.meetingAway ? meetingWords[lang].away : s.line?.held ? lineWords[lang].hold : stageLabel(s.custody ?? s.status, lang)}
+                  {s.meetingAway ? meetingWords[lang].away : s.line?.held ? lineWords[lang].hold
+                    : s.custody ? stateWord(s.custody, lang) : placeWord(s, lang, roster ?? [])}
                 </em>
               </span>
             </button>
@@ -263,7 +266,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
           <header className="atg-fleet-heading">
             <div>
               <span className="atg-kicker">
-                {manifest(current)} / {current.line?.held ? lineWords[lang].hold : stageLabel(current.status, lang)}
+                {manifest(current)} / {current.line?.held ? lineWords[lang].hold : placeWord(current, lang, roster ?? [])}
               </span>
               <h2>{current.name}</h2>
             </div>

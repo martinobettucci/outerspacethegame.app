@@ -137,12 +137,12 @@ describe('PlanetSpends', () => {
     expect(review()).toMatch(/Next instant change on this world in \d+ s\./);
     await screen.wait(3000);
     expect(review()).toContain('At once');
-    expect(review()).toContain('docked personal ship');
+    expect(review()).toContain('personal ship on the ground');
     expect(review()).toContain('24 game hours');
     expect(review()).not.toMatch(/does not work|cannot be cancelled|18 h/);
     await screen.speak('fr');
     expect(review()).toContain('Immédiatement');
-    expect(review()).toContain('vaisseau personnel à quai');
+    expect(review()).toContain('vaisseau personnel au sol');
     expect(review()).not.toContain('ne fonctionne pas');
     expect(screen.orders()).toEqual([]);
   });

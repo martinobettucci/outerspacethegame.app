@@ -5,6 +5,7 @@
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 const en = {
   blockedCourseChanged: 'The course changed or ended. Cancel aiming and review the current flight.',
   blockedCarrier: 'Wait for the carrier to deliver its passengers before leaving.',
@@ -72,7 +73,6 @@ const en = {
   crewMargin: 'Crew margin ·',
   firstShort: 'first to run out: ',
   planToHover: '. Plan to hover.',
-  berthedTitle: 'Berthed',
   escort: 'Escort',
   forgedStopOnTheWay: 'The Forged will stop before arrival. The ship flies on, without the bonuses of these members.',
   provisionsDoNotCoverThe: 'Provisions do not cover the planned flight. Resupply before departure.',
@@ -235,7 +235,6 @@ const fr: typeof en = {
   crewMargin: 'Marge de l’équipage ·',
   firstShort: 'première réserve épuisée\u00a0: ',
   planToHover: '. Prévoyez un vol stationnaire.',
-  berthedTitle: 'À quai',
   escort: 'Escorte',
   forgedStopOnTheWay: 'Les Forgés s’arrêteront avant l’arrivée. Le vaisseau continue, sans les bonus de ces membres.',
   provisionsDoNotCoverThe:

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useEffect, useId, useState } from 'react';
@@ -73,7 +74,7 @@ export function CivilRisk({ carrier,board,first }: {carrier:Carrier; board:Comba
   const {lang,t} = useGroundText();
   const ship = board.ships.find(s => s.id === carrier.shipId);
   return <section className="def-card gd-risk">
-    {ship ? <ShipInfo ship={ship}/> : <strong>{carrier.name}</strong>}
+    {ship ? <ShipInfo ship={ship} fleet={board.ships}/> : <strong>{carrier.name}</strong>}
     <p>{ship && carrier.descent ? landingRisk(lang === 'fr',{ hp:ship.hp,descent:carrier.descent }) : t.unknown}</p>
     {first && carrier.descent && !carrier.descent.prepared && <p>{t.unprepared}</p>}
     {first && !carrier.manifest?.aboard.trades.soldier && <p data-risk>{t.noSoldier}</p>}

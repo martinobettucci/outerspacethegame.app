@@ -1997,3 +1997,10 @@ see what is taken and what stays, compare stores with the warning on this
 world, then leave or confirm. Explain the real date back in Population.
 Use shared limits, population units, supply days and wall durations.
 Keep the price calculation, census and ownership checks off the page.
+
+
+
+<!-- @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/DAT.md §14.230 -->
+## 10.217 — One word for the place of a craft (O1.57)
+
+The Codex already names the places of the world list: on the ground, at the dock and in the warehouse. It changes only where it called the personal ship docked, because that ship stands on the ground: the instant change of buildings and the sale of a world. Both languages. No new passage.

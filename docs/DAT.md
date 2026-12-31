@@ -6851,3 +6851,19 @@ the captains already held by a meeting waiting for that world.
 crosses the attack and a garrison order in both directions on two connections.
 The blocking backend identifies the wait. No random delay decides who goes
 first. Both clock speeds use the same meeting window. No migration.
+
+
+<!-- @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 -->
+## 14.230 — The place of a craft (O1.57)
+
+The server says what only it knows of a place, on the sheets of the captain's own craft: `GET /api/fleet`, the own craft of `GET /api/combat` and the craft of `GET /api/exchange`.
+
+- `standingPort`, for a craft that is docked on a world: whether that world has a standing spaceport. The rule is `isStanding` of `@atg/shared`, the one that gives a port its berths on screen. A first construction site has none. An upgrade, a demolition or a closed port keeps them. `standingPortWorlds` applies it on the server. It differs from `withoutPort`, which says that no spaceport is active and stays the rule of storage.
+- A craft aboard is named by `followShipId`: status docked, no world, a carrier. The combat sheet carries it too.
+- Only the owner reads these three sheets. A contact of another captain carries neither field, so nothing new is told about their craft. An owner learns only about a world where their own craft stands.
+
+`scenes/whereabouts.ts` reads `standingPort`. A reading of the buildings that the colony draws wins over the sheet, by the same rule; the chart reads no port of its own.
+
+`placeWord`, in the same file, writes the place for every screen, in both languages, with the words of `i18n/whereLabels.ts`; `placeName` gives the same word to a count of craft. The defence sheet, the exchange sheet and a contact each have one adapter beside it. An escort takes the station of its leader. A state that says more than a place keeps its word. A craft at anchor keeps the word of its status. A contact names no world: a docked one is on the ground when its class takes no berth, at the dock otherwise.
+
+No migration and no dependency. `craftPlace.test.ts` reads the three sheets by direct request, as the owner, as a guest on another world and as a stranger, at TIME_SCALE 1 and 3600.

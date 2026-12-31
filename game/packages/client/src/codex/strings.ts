@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
@@ -349,7 +350,7 @@ export const codexEn = {
     retoolYard:
       'A shipyard changes its engine tooling the same way. It cannot start a new hull during the stop.',
     retoolGovernment: (hours: number) =>
-      `Industrialists shorten the stop. When they alone govern, the whole world shares one instant change every ${hours} game hours. Your personal ship counts while docked. “At once” means no stop. After you use it, even at another building, the review shows how long work stops and when the next instant change is due. Filling an empty farm line never uses it.`,
+      `Industrialists shorten the stop. When they alone govern, the whole world shares one instant change every ${hours} game hours. Your personal ship counts while on the ground. “At once” means no stop. After you use it, even at another building, the review shows how long work stops and when the next instant change is due. Filling an empty farm line never uses it.`,
     press: (hours: number) =>
       `To teach a design elsewhere, select an active spaceport and open Gear fabrication: the Plan press stands there. Choose a building known on this world. Review the materials and print one copy. As the press runs, it draws the equivalent of the research bill from local stores. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
     reader:

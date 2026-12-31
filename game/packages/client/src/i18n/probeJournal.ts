@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-103 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.156 | docs/SCHEMA.md §150 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.160 | docs/MANUAL_PLAN.md §10.137 */
 import { installedUpgradeKeys, type ProbeEntry, type Plot } from '@atg/shared';
 import { aircraft } from '../watch/expeditionReadings';
-import { stageLabel } from '../watch/fleetIndex';
+import { contactCraft, placeWord } from '../scenes/whereabouts';
 import { levelMark } from './catalogue';
 import { formatPeople, formatWatch } from './displayUnits';
 import { routeValue } from './issuedNames';
@@ -75,7 +76,7 @@ export function journalStats(e: ProbeEntry, lang: Language): string[] {
     case 'wreck': return [line(kind, aircraft({ hullCategory: e.category, hullSize: e.size }, lang).trim())];
     case 'hull': {
       const vessel = aircraft({ hullCategory: e.category, hullSize: e.size, probeLevel: e.probeLevel }, lang).trim();
-      const lines = [line(vessel, e.ownerName), line(stageLabel(e.status, lang), e.protected ? t.safe : t.exposed)];
+      const lines = [line(vessel, e.ownerName), line(placeWord(contactCraft(e), lang), e.protected ? t.safe : t.exposed)];
       if (e.heading) lines.push(line(t.heading, number(e.heading.x, 2), number(e.heading.y, 2)));
       if (e.destination) lines.push(line(t.destination, journalPosition(e.destination, lang)));
       const m = e.manifest;

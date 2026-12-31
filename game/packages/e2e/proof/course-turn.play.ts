@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -85,7 +86,7 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
   console.log('Turn accepted', await confirmation.innerText());
   await shot('04-confirmed');
   const instrument = page.getByRole('complementary', { name: /First hauler/i });
-  await expect(instrument).toContainText('hovering', { timeout: 75_000 });
+  await expect(instrument).toContainText('in orbit', { timeout: 75_000 });
   await expect(instrument).toContainText(home);
   await expect(button('Send ship')).toBeVisible();
   await shot('05-home');

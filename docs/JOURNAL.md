@@ -15407,3 +15407,22 @@ rooms and the telescope in the open.
   of the panel share it.
 - A site that is stopped from the start names its parts otherwise than one that moves, and its
   resting hook was read as a collision. Those three contacts are declared for both.
+
+
+## 2026-12-31 — One word for the place of a craft (O1.57)
+
+Problem: a craft landed in a field read « docked » on every screen but the chart, the only one that knew whether the world had a port.
+
+Observations from the code. The server already sends `withoutPort`, but it means « no active spaceport », the rule of storage. The berths on screen follow another rule, a standing spaceport: an upgrade or a closed port keeps its berths. Besides the screens of the unit, the flight programmes, the hull review, the carrier berth, the defence screens, the radar readings and the sentences about the personal ship named the same place.
+
+Decisions, taken from the repository:
+
+- The sheet says `standingPort`, by `isStanding`, moved to `@atg/shared` so that the server and the client apply one rule. Reusing `withoutPort` would have put a hull of a closed port on the ground here and on its berth in the colony.
+- The carrier needs no new field on the fleet sheet: `followShipId` already names it. The combat sheet did not carry it and now does.
+- The words are those of the world list, in the case of the state words they replace: lower case inline, a capital on the defence screens. A state that is not a place keeps its word (stranded, derelict, colonizing, custody, passage, stop), so that nothing is lost. A craft at anchor keeps the word of its status: the six words name no anchorage.
+- Another captain's sheet gets nothing. A berth hull of theirs in a field therefore still reads « At the dock »: saying more would reveal their world's port.
+- The search indexes the words shown, in both languages, and no longer the raw status: « docked » would have found a craft in a field.
+- Sentences that state a rule for any craft (« at the port where their ship is docked ») stay: they speak of a landed ship, in a field or on a berth.
+- A second count from the code found places that never read `stageLabel`: the exchange deck and its claim form, the list and the bay count of a carrier, the passengers of a course review, the probe count of a world, the craft near a departing carrier and the deck label of its bays. They write the same words. The exchange sheet therefore says `standingPort` too.
+- The sentences about the personal ship say « on the ground »: it never takes a berth. The heading of a craft in a bay of the Crusader says « Aboard the Crusader ».
+- A new captain's world has no spaceport, so their first hauler now reads « on the ground »: the rule already let it stand there.

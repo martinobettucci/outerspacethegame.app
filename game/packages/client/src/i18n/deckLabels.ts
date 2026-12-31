@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import type { Area } from '../crusader/layout';
 
 const en = {
@@ -27,7 +28,7 @@ const en = {
   drawn: 'In view / total', notDrawn: 'The register includes this entry beyond the picture limit.',
   factory: 'Factory', pad: 'Probe pad', types: 'Article types', rating: 'Rated power of the whole battery',
   shelf: 'Each case marks one kind of article in the shared store. Select it to read the quantity.',
-  ports: 'Control house', warehouse: 'Warehouse', lock: 'Berth', guest: 'Docked ships', vacant: 'Free',
+  ports: 'Control house', warehouse: 'Warehouse', lock: 'Berth', guest: 'Ships aboard', vacant: 'Free',
   occupied: 'Occupied', walk: 'Walk', turret: 'Turret',
   carried: 'In cradles', waiting: 'Waiting nearby', fitted: 'Fitted',
   position: 'Place in line', ticket: 'Read work order', quiet: 'Machine at rest',
@@ -68,7 +69,7 @@ const fr: typeof en = {
   drawn: 'En vue / total', notDrawn: 'Cette entrée reste dans le registre au-delà de la limite d’affichage.',
   factory: 'Usine', pad: 'Rampe de sondes', types: 'Types d’articles', rating: 'Puissance nominale de la batterie entière',
   shelf: 'Chaque caisse désigne un type d’article des réserves communes. Sélectionnez-la pour lire la quantité.',
-  ports: 'Tour de contrôle', warehouse: 'Entrepôt', lock: 'Poste', guest: 'Vaisseaux amarrés', vacant: 'Libre',
+  ports: 'Tour de contrôle', warehouse: 'Entrepôt', lock: 'Poste', guest: 'Vaisseaux à bord', vacant: 'Libre',
   occupied: 'Occupé', walk: 'Coursive', turret: 'Tourelle',
   carried: 'Dans les berceaux', waiting: 'En attente à proximité', fitted: 'Installé',
   position: 'Rang dans la file', ticket: 'Lire l’ordre', quiet: 'Machine à l’arrêt',

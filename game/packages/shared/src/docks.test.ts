@@ -14,6 +14,7 @@ import {
   fitsInDocks,
   occupiesDock,
   spaceportDocks,
+  isStanding,
 } from './docks.js';
 
 describe('spaceportDocks — cumulatif canon', () => {
@@ -150,5 +151,16 @@ describe('entrepôt de véhicules (GB §9, DG §6 round 6)', () => {
 
   it('redéploiement : heures par taille [TUNE interp 1–6 h]', () => {
     expect(SHIP_RETRIEVE_HOURS).toEqual({ s: 1, m: 3, l: 6 });
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 */
+describe('a standing site', () => {
+  it.each([
+    ['active', undefined, true], ['retooling', undefined, true], ['demolishing', undefined, true],
+    ['occupied', undefined, true], ['unpowered', undefined, true], ['constructing', undefined, false],
+    ['constructing', null, false], ['constructing', 2, true], ['constructing', '2', true],
+  ] as const)('%s with %s stands: %s', (status, upgradeTo, stands) => {
+    expect(isStanding({ status, upgradeTo })).toBe(stands);
   });
 });

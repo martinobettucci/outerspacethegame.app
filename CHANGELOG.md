@@ -106,6 +106,8 @@
 - **Deux mots corrigés.** L’annonce de fin des travaux commence par une majuscule. Le défenseur d’un assaut lit « Vos défenseurs » et non plus « Votre groupe au sol » (O1.127).
 - Le casino et le siège de faction ne réclament plus d’équipe : elle n’y change rien. Vous pouvez toujours y poster des habitants pour éviter le chômage (O5.48).
 
+- Un vaisseau posé dans un champ n’est plus dit « à quai » : chaque écran écrit le même lieu, au sol, à quai, en entrepôt, à bord, en orbite ou en vol, et la recherche de la flotte trouve l’appareil par ce mot (O1.57).
+
 - La Mine générique autonome libère votre équipe à la fin des travaux. À plein régime, avec de la place en réserve, elle produit seule 2 tonnes de chacune des 12 matières de base par jour de jeu (O5.51).
 
 - Un bâtiment en premier chantier se visite : vous voyez ses fondations, sa charpente puis ses murs monter au rythme réel des travaux, avec votre équipe, vos matières, le ciel de votre monde et ce qui arrête le chantier (O1.123).
@@ -115,6 +117,7 @@
 - Quand plus personne n’est de service, la salle devient vraiment silencieuse. Un pont roulant ou un clavier pouvait continuer à s’entendre alors que rien ne bougeait (O1.59).
 
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
+
 
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 

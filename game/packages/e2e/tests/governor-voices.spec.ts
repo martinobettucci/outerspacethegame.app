@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | CLAUDE.md §§10, 15 */
 /** A starter world has one seat, so this run compares zero, one and two
@@ -69,6 +70,6 @@ test('Each industrialist voice shortens the same building order, and only the ow
   await send(`/ships/${anchor.id}/land`);
   await expect.poll(async () => (await world()).governance.personalShipParked).toBe(true);
   await order(2);
-  await expect(page.getByRole('region', { name: 'Governance', exact: true })).toContainText('Personal ship docked', { timeout: 30_000 });
+  await expect(page.getByRole('region', { name: 'Governance', exact: true })).toContainText('Personal ship on the ground', { timeout: 30_000 });
   await shot(page, 'governor-voices');
 });

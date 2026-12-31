@@ -20,6 +20,7 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { gameNow } from '../hooks/devClock';
 import { FoundingGovernors } from './FoundingGovernors';
 import { HomeWarning, SupplyReview, awaitingSupplies, groupsOf, pantryOf, reservesOf, supplyHold } from './FoundingSupplies';
@@ -27,6 +28,7 @@ import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
 import { orbitLabels } from '../i18n/orbitLabels';
+import { placeTitle } from '../scenes/whereabouts';
 import { engineLabels } from '../i18n/engineLabels';
 import { engineEffect, engineShift } from './EngineComparison';
 import { boostSummary } from './PrimerBoost';
@@ -163,7 +165,8 @@ export function CourseReview({
   back: () => void;
   cancel: () => void;
 }) {
-  const legends = helmLabels[usePanelLanguage(lang)];
+  const spoken = usePanelLanguage(lang);
+  const legends = helmLabels[spoken];
   const [busy, setBusy] = useState(false);
   const { me } = useAppState();
   const now = useGameClock();
@@ -566,7 +569,7 @@ export function CourseReview({
         {passengers.map((s) => (
           <div key={s.id}>
             <strong>
-              {s.name} · {s.status === 'docked' ? legends.berthedTitle : legends.escort}
+              {s.name} · {s.status === 'docked' ? placeTitle(s, spoken, [ship]) : legends.escort}
             </strong>
             <PassageRisk count={s.settlers} risk={s.passengerRisk} />
           </div>

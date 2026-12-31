@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
@@ -78,7 +79,7 @@ test('Give an industrial colony one to four voices and compare the same building
   await reach(b, b.button(t('Land', 'Atterrir'), helm));
   await expect(page.locator('.galaxy-notice')).toContainText(t('Touchdown', 'Atterrissage'));
   await b.press(world);
-  await expect(council).toContainText(t('Personal ship docked', 'Vaisseau personnel à quai'), { timeout: 45_000 });
+  await expect(council).toContainText(t('Personal ship on the ground', 'Vaisseau personnel au sol'), { timeout: 45_000 });
   await depot(4);
   // Three voices already give the whole privilege. The fourth adds none,
   // and the Sovereign brings no figure of their own.

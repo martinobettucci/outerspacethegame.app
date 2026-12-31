@@ -14,6 +14,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { SpendReview } from '../unlock/SpendReview';
 import { AboutSection, ListAbout } from './About';
 import { spendCopy } from '../unlock/spendCopy';
@@ -21,6 +22,7 @@ import { resourceName } from '../i18n/terms';
 import { levelMark } from '../i18n/catalogue';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { placeName } from '../scenes/whereabouts';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import { useEffect, useId, useState, type ReactNode } from 'react';
@@ -146,7 +148,7 @@ export function ProbeRack({
       quota={quota}
       stock={(resource) => planet?.stock[resource]?.amount ?? 0}
       waiting={ships.filter((s) => s.hullCategory === 'probe' && s.status === 'hovering' && s.hoverBodyId === bodyId)}
-      place={legends.hovering}
+      place={placeName('orbit', lang)}
       build={async (level) => {
         const built = await api.buildProbe(bodyId, level);
         feedback(tellChart('line', 'probeBuilt'));

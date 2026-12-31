@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { Check, LogOut, PlaneLanding, ShieldCheck, Signpost } from 'lucide-react';
@@ -100,13 +101,13 @@ function Landings({ front,board }: {front:GroundReading; board:CombatBoard}) {
   const m = board.ships.find(s => s.id === front.actorId);
   return <section className="def-card">
     <h3>{t.corridor}</h3>
-    {m ? <ShipInfo ship={m}/> : <p>{t.unknown}</p>}
+    {m ? <ShipInfo ship={m} fleet={board.ships}/> : <p>{t.unknown}</p>}
     <h3>{t.ownFlights}</h3>
     {front.landings?.map(({shipId,phase,manifest},i) => {
       const civil = board.ships.find(s => s.id === shipId);
       return <details className="def-fold" key={manifest.id}>
         <summary>{i+1} · {civil?.name ?? t.unknown} · {t.landing[phase]}</summary>
-        {civil && <ShipInfo ship={civil}/>}
+        {civil && <ShipInfo ship={civil} fleet={board.ships}/>}
         <Roll title={t.uponDescent} first={[t.aboard,manifest.aboard.trades]} second={[t.trip,manifest.lost.trades]}/>
       </details>;
     }) ?? <p>{t.unknown}</p>}

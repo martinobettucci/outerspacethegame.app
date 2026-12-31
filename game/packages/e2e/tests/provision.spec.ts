@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Survival clocks & derelicts”; docs/GAME_BOOK.md §6/§7; docs/DESIGN_GUIDE.md §3.5/§8.8. */
@@ -102,7 +103,7 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
-    await expect(haulerPanel.getByText('hovering', { exact: true })).toBeVisible({
+    await expect(haulerPanel.getByText('in orbit', { exact: true })).toBeVisible({
       timeout: 1_500,
     });
   }).toPass({ timeout: 20_000 });

@@ -98,7 +98,7 @@ import { evaluatedSlots,selectFuelReserve } from '../sim/shipDrain.js';
 import { assertShipFree, assertOffSiege } from './combatRules.js';
 import { assertShipUnlisted } from './exchange.js';
 import { isPlanetAlly } from './diplomacyAccess.js';
-import { requireClearLines, releaseDockRates } from './diplomacyPorts.js';
+import { requireClearLines, releaseDockRates, standingPortWorlds } from './diplomacyPorts.js';
 import { planCombatPath, contactAtRest } from './combatWatch.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”/“Free flight”/“Hovering”/“Sondes L3”/“Vehicle warehouse”/“Survival clocks”; docs/MASTER_PLAN.md §W1–§W6; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §3.5/§7–§9. */
@@ -216,6 +216,10 @@ export interface ShipView {
   waitingForBerth?: boolean;
   /** Docked on a world without an active spaceport: storage is refused. */
   withoutPort?: boolean;
+  /** A docked craft: whether its world has a standing spaceport, and so
+   * berths. A craft aboard is named by `followShipId`.
+   * @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 */
+  standingPort?: boolean;
   portCollection?: boolean;
   hasPortReceipts?: boolean;
   /** Règles d'auto-trade du survol (GB §7). */
@@ -444,6 +448,9 @@ export async function fleet(
        created_at, id`,
     [playerId],
   );
+  // Only a docked craft needs it: every other state names its place itself.
+  const standing = await standingPortWorlds(pool,
+    rows.filter((r) => r.status === 'docked' && r.docked_body_id).map((r) => r.docked_body_id));
   const occupancy = new Map<string, Record<HullSize,number>>();
   for (const guest of rows) {
     if (!guest.follow_ship_id || guest.status!=='docked') continue;
@@ -552,6 +559,7 @@ export async function fleet(
       status: r.status,
       ...(r.berth_name?{berthName:r.berth_name}:{}),
       ...(r.berth_without_port && { withoutPort: true }),
+      ...(r.status === 'docked' && r.docked_body_id && { standingPort: standing.has(r.docked_body_id) }),
       ...(r.port_collection && { portCollection: true }),
       ...(r.has_port_receipts && { hasPortReceipts: true }),
       ...(r.visit_check_at ? { visitCheckAt: new Date(r.visit_check_at).toISOString() } : {}),

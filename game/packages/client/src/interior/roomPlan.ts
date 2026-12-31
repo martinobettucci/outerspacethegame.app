@@ -21,6 +21,7 @@
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import type { SiteFacts } from './site';
 import {
+  isStanding,
   ALL_RESOURCE_IDS,
   BUILDINGS,
   FEED_DAYS,
@@ -47,7 +48,7 @@ import {
   type BuildingKey,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
-import { isStanding, portBerths } from '../scenes/berthPlan';
+import { portBerths } from '../scenes/berthPlan';
 import type { ColonyCraft } from '../scenes/colonyCraft';
 import { clinicFacts, type ClinicFacts } from './clinic';
 import { crystalFacts, type CrystalFacts } from './crystal';

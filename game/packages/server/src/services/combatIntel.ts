@@ -51,6 +51,7 @@ import {
   receivedToday, shieldCovers, shieldsFor,
 } from './combatRules.js';
 import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDocks } from './combatHulls.js';
+import { standingPortWorlds } from './diplomacyPorts.js';
 import { asGroundVehicle, freightAccess, groundBalances, groundSlots, privateVehicleSpace } from './combatStorage.js';
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
@@ -198,6 +199,8 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
     [rows.filter((s) => s.installing_item).map((s) => s.id)],
   ) : { rows: [] };
   const voices = await shipVoices(c, rows, nowMs);
+  const standing = await standingPortWorlds(c,
+    rows.filter((s) => s.status === 'docked' && s.docked_body_id).map((s) => s.docked_body_id));
   const crews = await unitVoices(c, playerId, units.map((u) => u.id));
   for (const f of await fighters(c, rows, nowMs)) {
     const s = f.row;
@@ -210,6 +213,8 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
       fuel: f.fit.fuel, stats: f.stats, anchored: f.fit.anchored, occupied: f.occupied,
       posture: s.combat_posture, priority: s.combat_priority, retaliate: s.combat_retaliate, evade: s.combat_evade,
       bodyId: s.docked_body_id ?? s.hover_body_id ?? null,
+      followShipId: s.follow_ship_id ?? null,
+      ...(s.status === 'docked' && s.docked_body_id && { standingPort: standing.has(s.docked_body_id) }),
       engineType: s.engine_type ?? undefined, upgrades: f.fit.upgrades,
       accessories: s.accessories ?? [], installing: s.installing_item ?? null,
       containers: f.containers, used: f.used,
