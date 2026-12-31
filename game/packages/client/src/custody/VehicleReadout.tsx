@@ -121,7 +121,7 @@ const COPY: Readonly<Record<VehicleReadoutLang, Copy>> = {
     percent: (value) => `${value}${NBSP}%`,
     causes: (count) => `Causes de refus${NBSP}: ${count}`,
     equipment: (count) => `Équipement monté${NBSP}: ${count}`,
-    moreParts: (count, text) => `${text} ${count === 1 ? 'autre pièce' : 'autres pièces'}`,
+    moreParts: (count, text) => `${text} ${count < 2 ? 'autre pièce' : 'autres pièces'}`,
     toCheck: (names) => `Relevés à vérifier${NBSP}: ${names}`,
   },
 };

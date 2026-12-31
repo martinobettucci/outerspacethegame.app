@@ -280,7 +280,7 @@ const fr: typeof en = {
   submit: 'Relire l’accord',
   notYet: 'Rien n’est mis de côté ni publié à cette étape.',
   working: 'Un instant…',
-  toFix: (count) => (count === 1 ? '1 champ à compléter.' : `${count} champs à compléter.`),
+  toFix: (count) => (count < 2 ? `${count} champ à compléter.` : `${count} champs à compléter.`),
   empty: 'Saisissez un nombre.',
   comma: 'Utilisez un point pour les décimales, sans virgule.',
   format: 'Chiffres uniquement, avec une virgule ou un point pour les décimales.',

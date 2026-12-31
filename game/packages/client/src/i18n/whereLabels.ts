@@ -26,19 +26,19 @@ const fr: typeof en = {
     ground: 'Au sol', dock: 'À quai', warehouse: 'En entrepôt', aboard: 'À bord',
     orbit: 'En orbite', flight: 'En vol',
   },
-  mark: (world, n) => (n === 1 ? `1 de vos appareils posé sur ${world}` : `${n} de vos appareils posés sur ${world}`),
+  mark: (world, n) => (n < 2 ? `${n} de vos appareils posé sur ${world}` : `${n} de vos appareils posés sur ${world}`),
   command: (name, place) => `Commander ${name} · ${place}`,
   portSign: (site, taken, berths, over) =>
     `Spatioport ${site} : ${taken} ${taken > 1 ? 'quais occupés' : 'quai occupé'} sur ${berths}` + (over ? `, ${over} sans quai` : ''),
-  storeSign: (n) => (n === 1 ? 'Entrepôt : 1 de vos appareils rangé' : `Entrepôt : ${n} de vos appareils rangés`),
+  storeSign: (n) => (n < 2 ? `Entrepôt : ${n} de vos appareils rangé` : `Entrepôt : ${n} de vos appareils rangés`),
   port: 'Spatioport',
   store: 'Entrepôt',
   berths: 'Quais occupés',
   closed: 'Ce port n’est pas en service. Les coques déjà présentes restent en place.',
   noneOfYours: 'Aucun de vos appareils n’est ici.',
-  visitors: (n) => (n === 1 ? '1 coque en visite' : `${n} coques en visite`),
+  visitors: (n) => (n < 2 ? `${n} coque en visite` : `${n} coques en visite`),
   over: (n) =>
-    n === 1 ? '1 coque n’a pas de quai. Elle reste sur ce monde.' : `${n} coques n’ont pas de quai. Elles restent sur ce monde.`,
+    n < 2 ? `${n} coque n’a pas de quai. Elle reste sur ce monde.` : `${n} coques n’ont pas de quai. Elles restent sur ce monde.`,
   close: 'Fermer la liste',
 };
 export const whereLabels = { en, fr };

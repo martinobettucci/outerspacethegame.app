@@ -61,7 +61,7 @@ export function Signals({ desk }: { desk: SignalDesk }) {
   return (
     <>
       <aside className="comms-rail dip-stack" aria-label={legends.signals}>
-        <Heading icon={Antenna} note={`${desk.channels.length} ${legends.openCount} · ${desk.incoming.length} ${legends.waitingCount}`}>
+        <Heading icon={Antenna} note={`${legends.openCount(desk.channels.length)} · ${desk.incoming.length} ${legends.waitingCount}`}>
           {legends.signals}
         </Heading>
         {pending && (

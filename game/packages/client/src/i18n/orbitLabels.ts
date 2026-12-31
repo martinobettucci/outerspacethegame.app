@@ -21,7 +21,7 @@ export const orbitLabels: Record<'en' | 'fr', typeof en> = {
   en,
   fr: {
     title: (carrier) => `Partent avec ${carrier}`,
-    count: (go, stay) => `${go} ${go === 1 ? 'suit' : 'suivent'} · ${stay} ${stay === 1 ? 'reste' : 'restent'}`,
+    count: (go, stay) => `${go} ${go < 2 ? 'suit' : 'suivent'} · ${stay} ${stay < 2 ? 'reste' : 'restent'}`,
     follows: 'Suit',
     stays: 'Reste',
     place: { berth: 'à bord', escort: 'en escorte', near: 'en orbite ici' },

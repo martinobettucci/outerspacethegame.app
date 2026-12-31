@@ -409,7 +409,7 @@ const FR: Copy = {
     floor: 'Saisissez 0 ou plus, avec 3 décimales au plus.',
   },
   corrections: (count) =>
-    count === 1 ? '1 correction à faire ci-dessus.' : `${count} corrections à faire ci-dessus.`,
+    count < 2 ? `${count} correction à faire ci-dessus.` : `${count} corrections à faire ci-dessus.`,
   nextStep: 'Rien n’est signé ici. Vous confirmez l’ordre après la relecture.',
   cancel: 'Annuler',
   review: 'Préparer la relecture',

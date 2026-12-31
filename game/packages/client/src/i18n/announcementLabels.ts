@@ -48,7 +48,7 @@ const fr: TextFields<typeof en> = {
   unit: 'Unité', pieces: 'Nombre de pièces',
   whole: max => `Saisissez un nombre entier positif au plus égal à ${max}.`,
   mass: (min, max) => `Saisissez une masse entre ${min} et ${max}.`,
-  expires: 'Expiration', lifetime: 'Durée de publication', days: n => n === 1 ? `${n} jour réel` : `${n} jours réels`,
+  expires: 'Expiration', lifetime: 'Durée de publication', days: n => n < 2 ? `${n} jour réel` : `${n} jours réels`,
   captain: 'Capitaine', faction: 'Faction', alone: 'Sans faction', own: 'Votre annonce',
   withdraw: 'Retirer', takeDown: 'Retirer l’annonce', stays: 'L’annonce disparaît du marché. Les conversations restent ouvertes.',
   hail: 'Appeler', send: 'Envoyer l’appel', contact: 'Appeler l’auteur',

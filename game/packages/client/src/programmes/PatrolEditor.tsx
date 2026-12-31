@@ -547,7 +547,7 @@ const TEXT: Record<PatrolLang, PatrolText> = {
     full: `Les ${PATROL_MAX_STOPS} escales sont prises. Retirez ou remplacez-en une.`,
     cadence: 'Cadence',
     cadenceLabel: 'Une boucle tous les (jours de jeu)',
-    days: (count) => (count === 1 ? '1 jour de jeu' : `${count} jours de jeu`),
+    days: (count) => (count < 2 ? `${count} jour de jeu` : `${count} jours de jeu`),
     fewer: 'Un jour de moins',
     more: 'Un jour de plus',
     cadenceError: `Saisissez un nombre entier de ${PATROL_MIN_PERIOD} à ${PATROL_MAX_PERIOD}.`,

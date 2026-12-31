@@ -302,7 +302,7 @@ const COPY: Readonly<Record<ReceiptLanguage, Copy>> = {
 
 function quantity(copy: Copy, count: number, unit: UnitName): string {
   const [one, other] = copy.units[unit];
-  return `${copy.numbers.format(count)} ${count === 1 ? one : other}`;
+  return `${copy.numbers.format(count)} ${(copy === COPY.fr ? count < 2 : count === 1) ? one : other}`;
 }
 
 /** Integer division rounded up, without going through an inexact quotient. */

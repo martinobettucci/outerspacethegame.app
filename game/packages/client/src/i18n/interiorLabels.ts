@@ -363,13 +363,13 @@ const fr: typeof en = {
   arrivals: (n) => (n ? `Aire de réception : ${n} en attente d’une place` : 'Aire de réception : rien n’attend'),
   storeLine: (vehicles, items) =>
     `${vehicles} ${vehicles > 1 ? 'véhicules' : 'véhicule'} · ${items} ${items > 1 ? 'articles' : 'article'}`,
-  overflow: (n) => (n === 1 ? '1 coque n’a pas de quai :' : `${n} coques n’ont pas de quai :`),
-  visitors: (n) => (n === 1 ? '1 coque en visite' : `${n} coques en visite`),
+  overflow: (n) => (n < 2 ? `${n} coque n’a pas de quai :` : `${n} coques n’ont pas de quai :`),
+  visitors: (n) => (n < 2 ? `${n} coque en visite` : `${n} coques en visite`),
   closed: 'Ce bâtiment n’est pas en service. Ce qu’il contient reste en place.',
   shared: 'La réserve appartient au monde. Chaque entrepôt d’ici montre la même.',
   beyond: (vehicles, articles) =>
     `La réserve dépasse ce que l’image peut montrer : ${[vehicles && `${vehicles} ${vehicles > 1 ? 'véhicules' : 'véhicule'}`, articles && `${articles} ${articles > 1 ? 'articles' : 'article'}`].filter(Boolean).join(', ')}. Le comptoir liste tout.`,
-  sale: (n) => (n === 1 ? '1 véhicule est retenu pour une vente. Le comptoir le liste.' : `${n} véhicules sont retenus pour une vente. Le comptoir les liste.`),
+  sale: (n) => (n < 2 ? `${n} véhicule est retenu pour une vente. Le comptoir le liste.` : `${n} véhicules sont retenus pour une vente. Le comptoir les liste.`),
   unread: 'La liste des véhicules au sol n’est pas arrivée. Les nombres sont justes.',
   works: 'Des travaux sont en cours sur le bâtiment. La ligne est arrêtée jusqu’à la fin.',
   refit: 'Les conduites sont changées pour une autre recette. La ligne est arrêtée en attendant.',
@@ -433,7 +433,7 @@ const fr: typeof en = {
   couch: (n, job, going = true) => `Couchette ${n} · ${job ? { apart: 'un Forgé est démonté', overhaul: 'un Forgé est révisé', build: 'un Forgé est assemblé' }[job] + (going ? '' : ', en attente') : 'vide'}`,
   workbench: (n, item, going = true, more = 0) => `Établi ${n} · ${item ? item + (going ? '' : ', en attente') : 'vide'}${more ? ` · encore ${more} à venir` : ''}`,
   workshopLine: (jobs, articles, share) => {
-    const said = [...jobs.map((j) => ({ apart: 'recyclage', overhaul: 'révision', build: 'assemblage' })[j]), ...(articles ? [`${articles} ${articles === 1 ? 'article' : 'articles'}`] : [])].join(', ');
+    const said = [...jobs.map((j) => ({ apart: 'recyclage', overhaul: 'révision', build: 'assemblage' })[j]), ...(articles ? [`${articles} ${articles < 2 ? 'article' : 'articles'}`] : [])].join(', ');
     return `${said && said[0]!.toUpperCase() + said.slice(1) + ' · '}${share} du plein rythme`;
   },
   workshopWorks: 'L’atelier est en travaux. Ses commandes attendent la fin.',
@@ -479,7 +479,7 @@ const fr: typeof en = {
   telescopeRepair: 'Le télescope est en réparation. Il ne sert à rien jusqu’à la fin.',
   telescopeDamaged: 'Le télescope est endommagé. Le panneau de miroir fendu est derrière la barrière.',
   telescopeShort: 'Trop peu de personnel : le télescope voit moins loin.',
-  table: (garrisons, ships, target) => `Table de guidage · ${target ? `suit ${target}` : [garrisons && `${garrisons} ${garrisons === 1 ? 'garnison' : 'garnisons'}`, ships && `${ships} ${ships === 1 ? 'vaisseau' : 'vaisseaux'} en vue`].filter(Boolean).join(', ') || 'garnisons'}`,
+  table: (garrisons, ships, target) => `Table de guidage · ${target ? `suit ${target}` : [garrisons && `${garrisons} ${garrisons < 2 ? 'garnison' : 'garnisons'}`, ships && `${ships} ${ships < 2 ? 'vaisseau' : 'vaisseaux'} en vue`].filter(Boolean).join(', ') || 'garnisons'}`,
   obsLine: (share) => `Guidage des chasseurs à ${share}`,
   obsWorks: 'La station est en travaux. Elle ne guide aucun vaisseau jusqu’à la fin.',
   obsRepair: 'La station est en réparation. Elle ne guide aucun vaisseau jusqu’à la fin.',

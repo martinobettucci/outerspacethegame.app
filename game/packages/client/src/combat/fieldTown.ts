@@ -159,7 +159,7 @@ export function surveyLabel(terrain: CombatTerrain | undefined, fr: boolean) {
   const plan = terrain?.plan;
   if (!plan) return fr ? 'Bâtiments masqués' : 'Buildings masked';
   const count = plan.buildings.length;
-  const suffix = count === 1 ? '' : 's';
+  const suffix = (fr ? count < 2 : count === 1) ? '' : 's';
   const mark =
     plan.kind === 'local' ? (fr ? 'Plan local' : 'Local plan') : fr ? 'Relevé estimé' : 'Estimated layout';
   return mark + ' · ' + count + (fr ? ' bâtiment' : ' building') + suffix;

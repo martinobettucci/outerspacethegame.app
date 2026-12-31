@@ -137,7 +137,7 @@ interface SeriesCopy {
   >;
 }
 
-const frenchDays = (days: number): string => `${days} ${days === 1 ? 'jour' : 'jours'} de jeu`;
+const frenchDays = (days: number): string => `${days} ${days < 2 ? 'jour' : 'jours'} de jeu`;
 const englishDays = (days: number): string => `${days} game ${days === 1 ? 'day' : 'days'}`;
 
 const COPY: Readonly<Record<SeriesLang, SeriesCopy>> = {

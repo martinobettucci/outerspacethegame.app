@@ -32,7 +32,7 @@ const french: typeof english = {
     'Un vaisseau détruit est perdu avec sa cargaison et ses passagers. Un vaisseau sans carburant ou sans équipage peut être abordé et pris avec sa cargaison.',
   ],
   ships: 'Mes vaisseaux sur place', fires: 'Peut tirer', unarmed: 'Sans arme, tentera de fuir', beyond: 'Au-delà des places',
-  opposite: n => n === 1 ? '1 vaisseau à quai en face, sans compter le commandant' : `${n} vaisseaux à quai en face, sans compter le commandant`,
+  opposite: n => n < 2 ? `${n} vaisseau à quai en face, sans compter le commandant` : `${n} vaisseaux à quai en face, sans compter le commandant`,
   voids: 'Cette attaque met fin à la protection initiale de votre compte, pour tous vos mondes et vaisseaux.',
   ally: 'Vous êtes de la même faction. Cette attaque met fin à l’aide entre vous.',
   by: name => `${name} a attaqué votre flotte au rendez-vous.`,

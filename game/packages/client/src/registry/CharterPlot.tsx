@@ -128,7 +128,7 @@ const COPY: Readonly<Record<Lang, Copy>> = {
     pending: 'Aucune coordonnée promise à ce stade',
     pendingHelp: 'Positions tracées dès leur attribution.',
     unreadable: 'Coordonnées attribuées illisibles',
-    issuedCount: (count) => `${count} ${count === 1 ? 'position attribuée' : 'positions attribuées'}`,
+    issuedCount: (count) => `${count} ${count < 2 ? 'position attribuée' : 'positions attribuées'}`,
     rejected: (count) =>
       count === 1
         ? '1 entrée sans coordonnées exploitables n’est pas tracée.'

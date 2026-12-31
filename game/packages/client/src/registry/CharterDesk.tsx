@@ -335,7 +335,7 @@ const COPY: Record<Language, Copy> = {
     close: 'Fermer le bureau des chartes',
     notice: 'Simulation. Aucun argent réel n’est débité.',
     worldsLegend: 'Nombre de mondes',
-    worlds: (count) => (count === 1 ? '1 monde' : `${count} mondes`),
+    worlds: (count) => (count < 2 ? `${count} monde` : `${count} mondes`),
     gradeLegend: 'Classe minimale',
     anyGrade: 'Toutes classes',
     orBetter: (grade) => (grade === 'C' ? 'C, B ou A' : `${grade} ou mieux`),
