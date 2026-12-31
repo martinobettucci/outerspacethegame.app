@@ -32,7 +32,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | inscrite, départ après la publication de la station d’eau |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-french-one-u/` | `gm-french-one` (O1.57, tri des comptes français au singulier pour zéro) ; 10 min prévues | en cours |
+| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-french-one2-u/` | `gm-french-one2` (O1.57, comptes français au singulier pour zéro, remplacements dictés) ; 10 min prévues | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -419,6 +419,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `landed-words` (O1.57) | Sonnet 5.6 | forfait Claude | 102 min | 0 $ | acceptée, un import à corriger après la fusion avec les chantiers, publiée |
 | 31/12 | `lab-place` (O1.122) | Opus 5.6 | forfait Claude | 166 min | 0 $ | acceptée : 4 655 essais de la salle et des écrans verts, types verts ; passages en cours |
 | 31/12 | `ds-plurals` (O1.57) | Gemini 3.5 Flash Lite | OpenCode gratuit | 3 min | 0 $ | acceptée en partie : deux textes trouvés, lecture par sondage, le relevé n’est pas complet |
+| 31/12 | `gm-french-one` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 177 lignes triées, une dizaine reclassées à la relecture |
 
 ## Preuves du coordinateur
 
