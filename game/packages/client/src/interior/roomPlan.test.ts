@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
@@ -66,7 +67,9 @@ describe('the way in', () => {
     expect(hasInterior(site('market', { status: 'constructing' }))).toBe(false);
     expect(hasInterior(site('obs_station', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('obs_station', { status: 'constructing' }))).toBe(false);
-    expect(hasInterior(site('probe_pad'))).toBe(false);
+    expect(hasInterior(site('probe_pad', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
+    expect(hasInterior(site('probe_pad', { status: 'constructing' }))).toBe(false);
+    expect(hasInterior(site('casino'))).toBe(false);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing', upgradeTo: 2 }))).toBe(true);
     expect(hasInterior(site('crystal_extractor', { status: 'constructing' }))).toBe(false);
   });

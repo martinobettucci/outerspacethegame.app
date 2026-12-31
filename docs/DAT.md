@@ -5974,6 +5974,97 @@ budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
 See DESIGN_SYSTEM_APP §14.225 and MANUAL_PLAN §10.203.
 
 
+## 14.219 — Inside the probe pad (O1.59, O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 | docs/MANUAL_PLAN.md §10.208 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 | docs/MOVEMENTS.md#21--probe_pad -->
+
+**The rule that the room shows.** An order of a probe is served at once: `assembleProbe`
+takes ore and silicon and puts the probe over the world in the same transaction. There is
+no queue and no assembly time, so the room never shows a probe that grows. It shows the
+readiness test of what can be ordered now, as the pad on the colony does. The pad allows
+a number of starts in a rolling game day, by level and service (`probeStartsPerDay`), and
+each level adds a kind of probe. A world has one pad. Two ship accessories are made there
+over time: they alone have progress to show.
+
+**Readings.** `probeFacts()` in `interior/probe.ts` is pure and gives `plan.probe`. It
+reads the world, the fleet as the colony already sorts it (`colonyCraft`), the private
+list of fabrications and the sky of the colony. No route, field or migration is added.
+
+- `state`: `works`, `repair`, `closed`, `unstaffed`, `paused`, `allowance`, `missing` or
+  `running`, read in that order. From `paused` on, it is the answer of `flightService()`,
+  the reading of the pad on the colony: both views say the same thing.
+- `grade`: the highest kind that can be ordered now, from 0 to 3. Zero in every stop.
+- `pace`: the load of that service, zero when no kind can be ordered.
+- `starts`: the starts of the day and those that are left.
+- `feeds`: ore and silicon. `share` is the stock over what a full day of the dearest kind
+  on offer takes, after the discount of the post. `short` names what the first kind lacks.
+- `craft`: the captain's probes that hover over this world, in the order of the fleet, at
+  most `RACK_PLACES`. `waiting` counts all of them.
+- `daylight`, `weather` and `world`: the sky of this world, read as for the observation
+  station (§14.214).
+- `bench`: the accessory ordered in this building, whether its order runs, and how much of
+  it is done, in tenths.
+
+A world whose quota or stock has not arrived gives an empty cradle and no sentence.
+
+**Live and rebuilt.** Level, state of the building, the kind in the cradle, the probes on
+the rack, the article, the crew and dusk build the room again. Starts, stocks, pace, sky
+and progress go through `read()`: `contentSignature` leaves them out.
+
+**The place.** `probePlan.ts` holds every measure. `UNIT` is 15 m for one unit of
+`architecture/probePad.ts` and `tall()` turns a height of the model into metres over the
+deck, so the pad, its boosters, its tower, its crane and its mast follow the outside model.
+Five places differ from it. For the view from the side, both stairs are turned by an eighth
+so that both are seen, the mast keeps its distance but stands further to the right, clear of
+the wing, and the cooler stands behind the pad. For the probe, which is wider here than the
+small one of the model, the second booster ends 0.45 m lower and the arm of the mast holds the
+collar 0.5 m lower: the tanks of the third kind pass over both. The two galleries of the tower come from the
+artwork: people need a roof. `roofOver(level, x, z)` gives the height of the roof over a
+place, nothing in the open. Rain, snow and dust ask it, and so do the tests of the crew.
+
+**The open air.** `openAir.ts` (land, tall sky, stars, what falls) and `houses.ts` (the low
+house) are shared with the telescope. `fallOf()` turns the weather of the facts into what
+falls: the strongest of rain, snow and dust. `underSky(plan)` keeps the light of the sky when
+service stops: only the lamps of the building go out.
+
+**The probe.** `buildTracker(level)`, the model of the chart and of the flight, at
+`PROBE_SCALE` metres for one unit, bow up on the collar of the booster. Its wings turn on
+their own root hinges. The probes on the rack are the same model with its wings stowed. The
+scale is one figure for all kinds, so a tanker is larger than a scout, and its open wings end
+short of the tower.
+
+**The clock of the tests.** `testsAt()` gives the periods and strokes of MOVEMENTS §21:
+wings 5 s and 29°, trolley and umbilicals 8 s, lens 6 s, jaws 4 s, each multiplied by the
+pace. The lens moves from the second kind on, the jaws at the third. A test that waits
+holds its position.
+
+**Standing by.** `paceOf()` reads `plan.probe`. When nothing can be ordered the lamps
+go down and the crew waits under the duty lamps, each one under a roof. Whoever makes the accessory stays at it.
+
+**Selecting.** The cradle opens the chart on this world, where a probe is ordered. The row
+of ramp lamps opens the block « Probes » of the panel (`data-block="probes"`). Each probe
+on the rack opens its own ship. No new action is added, only the desk `probes`.
+
+**No departure.** The colony draws no launch, and the reading of an order comes after it
+is served. The room shows none either.
+
+**Files.** `interior/probe.ts` the facts. In `scenes/three/sideview/`: `probePlan.ts` the
+places and the clocks, `probeCrew.ts` the work, `probeShell.ts` the deck, the houses, the
+pad, the tower and the mast, `probeStand.ts` the probe, what holds it, the crane trolley and
+the rack, `probePosts.ts` the desks, the bench and the machines of each level,
+`probeWorks.ts` the props of each state, `probe.ts` the room, its marks and its clock.
+
+**Checks.** `interior/probe.test.tsx` the facts, the words and the way to each control.
+`probePlan.test.ts` the measures against the outside model, the roof over every stop, the
+ways, the sweep of the wings, the first view and the climb on eight screens.
+`roomCheck.probe.test.ts` the volumes at each level and in each state. `probe.test.ts`
+the picture against the facts and the sounds. `probeSky.test.ts` and `roomSky.test.ts`
+the sky and the ground. `spared.test.ts` what is placed again. `rooms.test.ts` the budget.
+`codex/probeInside.test.ts` the passage of the manual. `interiorPrivacy.test.ts` that the
+facts stay with the owner. `proof/probeRoom.play.ts` the visit on its own seeded worlds
+(`probeRoom.sql`). See DESIGN_SYSTEM_APP §14.230 and MANUAL_PLAN §10.208.
+
+
 ## 14.217 — Posts during standby (O2.60)
 
 The shift keeps the assigned workforce. Only the hands present contribute

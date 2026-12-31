@@ -107,6 +107,7 @@
 - Dans Machines, ouvrez chacun des 32 bâtiments et choisissez une pièce sur le modèle ou dans la liste pour voir à quoi elle sert (O1.91, O1.94).
 
 - La station OBS se visite : sa lunette sous le dôme, la table de guidage qui montre vos garnisons et les vaisseaux que vous voyez, l’établi de ses accessoires, et la salle en alerte pendant un combat au-dessus de votre monde (O1.59).
+- La rampe de sondes se visite en plein air, au pied de sa tour : la sonde que vous pouvez commander est essayée sur son propulseur sous le ciel de votre monde, une lampe compte chaque départ de la journée, et vos sondes en attente sont au râtelier (O1.59, O1.122).
 
 - Le bilan montre les postes des Forgés en veille. Le bâtiment indique ce qui leur manque pour reprendre le travail (O2.60).
 

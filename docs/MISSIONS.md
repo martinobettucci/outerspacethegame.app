@@ -26,9 +26,8 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/probe-room-u/MISSION.md` | `probe-room` (O1.59, intérieur de la rampe de sondes ; textes DAT §14.219, DSA §14.230, MANUAL §10.208) ; 90 min prévues, 3 Go | repris le 31/12 à 15:06 pour corriger le lieu (O1.122), sa session, REPRISE.md |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/yard-room-u/MISSION.md` | `yard-room` (O1.59, intérieur du chantier naval ; textes DAT §14.220, DSA §14.231, MANUAL §10.209) ; 100 min prévues, 3 Go | livré le 31/12 à 17:17, fusion sur le pas de tir en cours |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/hull-moves-u/MISSION.md` | `hull-moves` (O1.92, premier lot : toutes les coques bougent et s’entendent ; textes DAT §14.221, DSA §14.232, MANUAL §10.210, ANIMATION §32, AUDIO §21) ; 160 min prévues, 3 Go | en cours depuis le 31/12 à 11:08 |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/hull-moves-u/MISSION.md` | `hull-moves` (O1.92, premier lot : toutes les coques bougent et s’entendent ; textes DAT §14.221, DSA §14.232, MANUAL §10.210, ANIMATION §32, AUDIO §21) ; 160 min prévues, 3 Go | livré le 31/12 à 18:26, fusionné dans repo5, contrôles en cours, bases et visites à venir |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/battle-leaflet-u/MISSION.md` | `battle-leaflet` (O4.24, reddition proposée pendant une descente ; migration 172, manche 91, textes DAT §14.222, DSA §14.233, MANUAL §10.211) ; 150 min prévues, 3 Go | livré le 31/12 à 16:41, en intégration (repo3, sur la cargaison) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/battle-cargo-u/MISSION.md` | `battle-cargo` (O4.27, cargaison qui survit à une bataille ; migration 173, manche 92, textes DAT §14.224, DSA §14.235, MANUAL §10.212) ; 150 min prévues, 3 Go | livré le 31/12 à 16:37, en intégration (repo4) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/people-rescue-u/MISSION.md` | `people-rescue` (O3.18, achat de population pour un monde mort ; migration 174, manche 93, textes DAT §14.225, DSA §14.236, MANUAL §10.213) ; 150 min prévues, 3 Go | en cours depuis le 31/12 à 11:57 |
@@ -406,6 +405,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `inventory-fill` (O6.97) | Codex Astra, high | forfait Codex | 30 min | 0 $ | acceptée ; 260 inventaires, 15 constats, un total et une ancre corrigés à l’intégration |
 | 31/12 | `gm-inventory-guard` (O6.97) | Gemini Flash Lite | gratuit | 2 min, après un premier lancement de 8 min au mauvais chemin | 0 $ | retouchée, deux détails |
 | 31/12 | `gm-old-items` (O6.97) | Gemini Flash Lite | OpenCode | 9 min, dont une pause du quota par minute | gratuit | retouchée : un commentaire voisin supprimé en trop, remis ; type facultatif oublié par la consigne |
+| 31/12 | `probe-room` (O1.59, O1.122) | Opus | forfait Claude | 11:08 à 18:26, dont une coupure du forfait | 0 $ | retouchée, refaite au grand air puis parcours corrigé à l’intégration, publiée |
 
 ## Preuves du coordinateur
 
