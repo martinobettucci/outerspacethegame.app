@@ -70,3 +70,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : mission `inventory-fill`, 31 décembre : `ExpeditionDesk.tsx:551`, `fleetIndex.ts:18`, comparés à `whereabouts.ts:30`.
 - Mesure du coordinateur, 31 décembre : dix lectures de `stageLabel` sur un vaisseau (`ExpeditionDesk.tsx` ×2, `ShipInstrument.tsx`, `FleetScreen.tsx` ×2, `FleetOperations.tsx`, `ProbeService.tsx`, `CrewBoard.tsx`, `CrusaderView.tsx`, `crusader/readings.tsx` ×2, recherche de `fleetIndex.ts`). Seule la carte sait si le monde a un port ; les autres écrans ne peuvent pas distinguer un cargo posé dans un champ.
 - Issue retenue : le serveur dit dans la fiche du vaisseau si le monde qui le porte a un port, `whereabouts.ts` le lit, et une seule fonction écrit le lieu partout : au sol, à quai, à bord. Corriger seulement les coques sans quai laisserait deux écrans se contredire. Rattaché à O1.57.
+
+### Le casino demande une équipe qui ne change rien
+
+- Status: open
+- Constat : la fiche du casino dit « Understaffed — assign workforce », puis « A crew changes nothing here. ».
+- Mesure du coordinateur, 31 décembre, sur les images de la visite des chantiers : `server/src/services/planets.ts:816` rend `understaffed` pour toute équipe maigre, même là où elle ne compte pas. Deux bâtiments concernés, ceux dont `SERVICE_EFFECTS` vaut `none` : `casino` et `faction_hq`.
+- Issue retenue : le serveur ne signale plus d’équipe maigre pour ces deux bâtiments, et tous les écrans suivent. Corriger les écrans un par un en laisserait. Le réglage de l’équipe reste : il occupe des habitants. Rattaché à O5.48, mission `gm-idle-crew`.
