@@ -75,4 +75,5 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : l’état du serveur couvre le quai et le sol. L’expédition et la recherche de la flotte affichent toujours le quai.
 - Mesure : mission `inventory-fill`, 31 décembre : `ExpeditionDesk.tsx:551`, `fleetIndex.ts:18`, comparés à `whereabouts.ts:30`.
-- Issue retenue : lire partout la position donnée par `whereabouts.ts`. Rattaché à O1.57.
+- Mesure du coordinateur, 31 décembre : dix lectures de `stageLabel` sur un vaisseau (`ExpeditionDesk.tsx` ×2, `ShipInstrument.tsx`, `FleetScreen.tsx` ×2, `FleetOperations.tsx`, `ProbeService.tsx`, `CrewBoard.tsx`, `CrusaderView.tsx`, `crusader/readings.tsx` ×2, recherche de `fleetIndex.ts`). Seule la carte sait si le monde a un port ; les autres écrans ne peuvent pas distinguer un cargo posé dans un champ.
+- Issue retenue : le serveur dit dans la fiche du vaisseau si le monde qui le porte a un port, `whereabouts.ts` le lit, et une seule fonction écrit le lieu partout : au sol, à quai, à bord. Corriger seulement les coques sans quai laisserait deux écrans se contredire. Rattaché à O1.57.
