@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -22,6 +23,7 @@ import type { LabRecipe } from '../../../interior/lab';
 import { mined } from '../../../interior/mine';
 import type { RefineryRecipe } from '../../../interior/refinery';
 import type { ObsFacts } from '../../../interior/obs';
+import type { ResearchFacts } from '../../../interior/research';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import type { ChartReading, TelescopeFacts } from '../../../interior/telescope';
 import { portBerths } from '../../berthPlan';
@@ -60,6 +62,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'telescope') return sampleTelescope(level, { id, active, workforce, item: fill ? 'signal_mirror' : '' });
   if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
   if (key === 'market') return sampleMarket(level, busySlots(level), { id, active, workforce });
+  if (key === 'research_center') return sampleResearch(level, { id, active, workforce, item: fill ? 'survey_suite' : '' });
   if (key === 'obs_station') return sampleObs(level, { id, active, workforce, ships: Math.round(4 * fill) });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
@@ -389,4 +392,20 @@ export function sampleObs(level: number, { id = 'a', active = true, workforce = 
       battles: battle ? [{ id: 'battle', mode: 'raid', side: 'defense', round: 1, nextAt: 0, world: { id: 'here', name: 'Here' }, ships: [], contacts: enemy ? ['foe'] : [], targets: [], ground: units.map((u) => ({ ...u, hp: 100, ready: true })), ...(last && { last }) }] : [], ...board,
     } as unknown as RoomState['board'],
   }) as RoomPlan & { obs: ObsFacts };
+}
+
+/** A research center. `rate` is its service, `item` the article on its bench, `host` the building that makes it. */
+export function sampleResearch(level: number, { id = 'a', active = true, workforce = 100, rate = 1, item = '', done = 0.4, running = true, host = id, sky, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; rate?: number; item?: string; done?: number; running?: boolean; host?: string; sky?: RoomState['sky']; patch?: object; planet?: object;
+} = {}): RoomPlan & { research: ResearchFacts } {
+  const crew = active ? workforce : 0;
+  const building = { id, key: 'research_center', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, service: { rate, present: crew, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
+  return roomPlan({
+    building, craft: null, vehicles: null, sky,
+    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: host, completesAt: null, order: { status: running ? 'running' : 'queued', stepsDone: done * 1000, stepsTotal: 1000 } }] : [] } as unknown as RoomState['gear'],
+    planet: {
+      id: 'here', buildings: [building], population: 300,
+      peoples: { counts: { human: folk([70, 110, 40]), forged: folk([0, 90, 0]), vess: folk([20, 60, 12]) }, forged: { awake: 90, standby: 0 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  }) as RoomPlan & { research: ResearchFacts };
 }

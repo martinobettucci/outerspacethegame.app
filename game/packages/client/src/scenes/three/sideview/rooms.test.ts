@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -25,7 +26,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleTelescope, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots, sampleObs } from './sampleRoom';
+import { sampleTelescope, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots, sampleObs, sampleResearch } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -56,6 +57,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every seat and bed taken, every shelf full, and a split pipe its barrier.
   if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
+  // Every instrument, an accessory on the bench, a storm outside, and a broken pane its barrier.
+  if (key === 'research_center') return sampleResearch(level, { item: 'survey_suite_enhanced', sky: { hour: 1, height: -0.6, parts: [{ weather: 'thunderstorm', strength: 1 }] }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // A battle seen by a full table, an accessory on the bench, and a broken petal its barrier.
   if (key === 'obs_station') return sampleObs(level, { hostile: [1.5, 1], battle: true, item: 'flare_dampers_enhanced', garrison: ['turret_light', 'turret_heavy', 'tank_antiair', 'tank_ground', 'turret_light', 'turret_heavy'], ships: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
   // A Forged on each couch, the heaviest articles on the benches, every rack full, and a split pipe its barrier.

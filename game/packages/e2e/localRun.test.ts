@@ -296,6 +296,15 @@ it('starts each visit of the observation stations on its own seeded worlds at th
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });
+it('starts each visit of the research centers on its own seeded worlds at the ordinary clock', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['researchRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.sql, ['proof/researchRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
 
 it('starts each visit of the workshops on its own seeded worlds at the ordinary clock', () => {
   const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));

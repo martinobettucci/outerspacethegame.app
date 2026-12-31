@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -24,9 +25,10 @@ export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
  * machine that turns, and never burn over one that stands. */
 export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (paceOf(plan) ?? 1) <= 0;
 
-/** The hour of the world, for a room that lives by it. The hall of a telescope keeps its own quiet lamps
- * at night: only a part of its light comes through the great opening. */
-export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? (plan.telescope && 0.4 + 0.6 * plan.telescope.outside.daylight);
+/** The hour of the world, for a room that lives by it. The halls of a telescope and of a research center
+ * keep their own lamps at night: only a part of their light comes from outside. */
+export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? (plan.telescope && 0.4 + 0.6 * plan.telescope.outside.daylight)
+  ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
 /** Somebody is there to move, at work or at home: the picture goes on. */
 export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length;

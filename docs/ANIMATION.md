@@ -277,6 +277,14 @@ round in 9 s and leaves no flash. At level two the ring of the receiver follows 
 sight. At level three the three columns fall in step every 4 s. In a battle the light of
 a shot takes the instants of the combat console. Nobody walks in the space of the sight.
 
+**In the research center (O1.59).** One cycle of 16 s, the one of the colony. The table
+turns by a quarter and stops, the lens goes down, reads and goes up, and only then the
+table turns again. The two bands climb the pyramid and come down with the ice light of
+the arc. One drawer opens while the other one shuts. The three heads go round without a
+stop. All of it slows down with the service, and stands where it was with nobody. People
+move little: they read, talk over a sheet, rub a lens, and carry one case from a stand
+to the other. Nobody stands under the lens or in front of a drawer.
+
 **Weighing in the depot (O1.59).** A sealed lot rolls from the loading end to the scale. The rollers turn with it and stop before the lifting head comes down. The head meets the lot before the ropes draw tight. The lot hangs for the reading, returns to the rollers and travels back only after the head clears it. The weighing vessel stays on its supports when empty. Without goods the line stops where it stands, even between two movements. Weighing never changes the ledger.
 
 **Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.
