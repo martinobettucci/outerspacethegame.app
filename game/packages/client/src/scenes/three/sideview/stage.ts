@@ -439,6 +439,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   }
 
   let raf = 0, last = 0, clock = 0, paced = false, count = 0, cost = { calls: 0, triangles: 0 }, fixed = false;
+  /** The microphone last heard a picture that moved. */
+  let moved = false;
   /** The lamps and the machines fade with the same step. A still picture changes at once: `follow`. */
   const goal = () => (standsBy(shown) ? 0 : 1);
   function draw(dt: number, seconds: number) {
@@ -446,7 +448,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const s = frame(), edge = s.half + 3.2;
     lights(eye.x, s.half);
     made.tick(dt, (x) => Math.abs(x - eye.x) < edge * (1 + 8 / s.distance));
-    if (made.heard) events.hear?.(made.heard, s, room, dt);
+    if (made.heard) { events.hear?.(made.heard, s, room, dt); moved = dt > 0; }
     renderer.shadowMap.needsUpdate = count++ % q.shadowEvery === 0 || dt <= 0;
     renderer.info.reset();
     lens.draw(scene, camera, seconds);
@@ -461,7 +463,12 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     raf = requestAnimationFrame(loop);
     if (fixed || document.hidden) { last = now; return; }
     const still = movement.matches, moves = Math.abs(view.x - eye.x) > 0.005 || Math.abs(view.lift - eye.lift) > 0.002 || Math.abs(view.zoom - eye.zoom) > 0.002;
-    if (!dirty && !moves && lamps >= 1 && (still || !peopled(shown))) { last = now; return; }
+    if (!dirty && !moves && lamps >= 1 && (still || !peopled(shown))) {
+      last = now;
+      // No more pictures come: the microphone is told once, or it would keep the sounds of the last one.
+      if (moved && made.heard) { moved = false; events.hear?.(made.heard, frame(), room, 0); }
+      return;
+    }
     if (now - last < q.pace - 2) return;
     const since = now - last, dt = Math.min(0.1, since / 1000);
     last = now;

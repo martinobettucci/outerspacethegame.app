@@ -101,6 +101,8 @@
 
 ## [Non publié]
 
+- Quand plus personne n’est de service, la salle devient vraiment silencieuse. Un pont roulant ou un clavier pouvait continuer à s’entendre alors que rien ne bougeait (O1.59).
+
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
 
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.

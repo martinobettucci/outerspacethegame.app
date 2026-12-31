@@ -873,6 +873,8 @@ the room takes the sound, as it does over the colony.
 - A line that stops fades with its machines, in about three seconds, and so does the
   tone of its building. The last steps and tools are heard until the crew waits. Then
   the hall is silent. Under reduced motion it is silent at once.
+- The stage tells the microphone once when its pictures stop. Without that last word
+  the sounds of the last moving picture would go on (`stageChange.test.ts`).
 - A short team makes fewer sounds: only the people and the machines that the
   picture shows.
 - A damaged building is softer, as on the colony.
