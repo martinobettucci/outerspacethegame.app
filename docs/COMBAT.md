@@ -798,3 +798,28 @@ beyond the berths and the shield of the account itself do not change.
 **Reports.** The captain attacked reads the name of the attacker in the first
 report. Other owners in the battle read the names of ships. A volley, a
 withdrawal, a loss and the end of contact keep their ordinary reports.
+
+## 32. Cargo that survives a battle
+
+Owner decision, 2026-12-31 (BACKLOG O4.27). It holds for every battle in
+space, never for meetings alone.
+
+**What stays.** When a ship is destroyed in a battle, one share of its loose
+resources stays at the place of the loss, whole and usable, under their own
+names. The rest is destroyed and gives debris by the ordinary rule
+(DESIGN_GUIDE §10.4). No tonne counts twice. People, characters, sealed or
+committed cargo and ships carried aboard keep their present fate. Cargo thrown
+out by its captain, wear, hunger and a supernova leave nothing.
+
+**Who takes it.** Whoever comes first with room in the hold, the winner, the
+owner of the lost ship or a passer-by. Two captains at the same instant share
+nothing twice: the server serves one order after the other.
+
+**Who sees it.** The rules of sight of debris. Its content is read on the
+spot, never from afar.
+
+**How long.** It fades like debris and is gone below the same mass.
+
+**The limit.** Round 92 fixes the share. An ambush can pay against a rich hauler
+without an escort. On average it stays worse than hauling the same distance,
+and a new account keeps its shield. All values [TUNE].

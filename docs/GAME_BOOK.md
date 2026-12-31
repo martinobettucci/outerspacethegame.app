@@ -1036,6 +1036,8 @@ item is consumed on establishment. No workshop is required.
   hulls, buildings, units and the stores of a broken hold. Cargo that a captain
   throws out scatters and is lost: it leaves nothing. A supernova and a hull
   worn out by neglect leave no debris either.
+- **Some cargo survives.** A share of the cargo of a ship destroyed in battle
+  floats there, whole, for whoever collects it first (COMBAT §32).
 - **It lasts.** A field loses 1.5 % of what remains each day and is gone at
   0.1 T.
 - **It annoys, it never punishes.** A hull takes one hit on landing, one on

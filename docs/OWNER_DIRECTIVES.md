@@ -23,6 +23,23 @@ Verbatim: « server is back up, resume development »
 
 The pause of 2026-12-30, 10 h 45, is lifted. New missions may start again.
 
+### 11 h 15 — Two answers: cargo that survives a battle, and buying people
+
+Asked: an ambush never pays its fuel today; keep it so, or change it. Answer:
+« Some cargo survives (Recommended) ». The accepted proposal: after every
+battle, a share of the cargo of a destroyed ship floats in space for whoever
+collects it first. Ambush and piracy become a real temptation, escorts matter
+and battles leave something to fight over. A balance round comes first, because
+piracy once earned 14 times what hauling did (Round 1). Specified: COMBAT §32,
+BACKLOG O4.27.
+
+Asked: build the purchase of people for a dead world. Answer: « Yes, build it
+(Recommended) ». The accepted proposal: about 200 people, mostly adults, with a
+few days of supplies, paid in any goods, dearer than keeping people alive. The
+ship lands on the captain's world. Fewer people for less, never free. Any world
+the captain owns, once per captain every 24 real hours. A balance round fixes
+the price first. Specified: EXCHANGE §14, BACKLOG O3.18.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The
@@ -571,8 +588,8 @@ world. this only happens if all your biologicals dies on a planet and only once
 per 24 real hours. dont code it yet, I am not even sure about this, let's
 discuss the feature if how and when. »
 
-Status: under discussion. No unit, no code. Kala stays as it is; none of the
-proposed repairs was chosen.
+Status: accepted on 2026-12-31, 11 h 15, unit O3.18. Kala stays as it is until
+then; none of the proposed repairs was chosen.
 
 Asked: should the test world pause while nobody plays. Answer: « Keep it
 running ». The clock of the live version is not touched.
@@ -588,12 +605,10 @@ pros and cons):
 - Which worlds: « Any world you own (Recommended) ». One rescue per captain
   every 24 real hours, whichever world it is.
 
-Proposed in the same message and not contradicted, but not confirmed either:
-only when the last human and Vess of a populated world have died; about 200
+Proposed in the same message, confirmed on 2026-12-31: only when the last human and Vess of a populated world have died; about 200
 people, mostly adults; they bring a few days of water, food and oxygen; paid in
 any goods at the fair value, dearer than keeping people alive; built after the
-water alarm O2.59. The owner has not given the go to code: unit O3.18 waits
-for it.
+water alarm O2.59.
 
 ### 13 h 21 — The last two jobs, then stop
 

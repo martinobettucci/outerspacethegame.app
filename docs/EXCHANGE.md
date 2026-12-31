@@ -961,3 +961,30 @@ goods with a stranger the port is the better way. An escort with a pilot,
 told to protect cargo, saves the load from medium warships. Figures and
 proposals in BALANCE_LOG, Round 85, all [TUNE]. No value of ordinary combat
 changes.
+
+## 14. People for a world that has died
+
+Owner decisions, 2026-12-30 and 2026-12-31 (BACKLOG O3.18).
+
+**When.** Humans or Vess once lived on the world and none is left. The world
+belongs to the captain. A world of Forged alone, by choice or after a loss of
+its living, counts once its last living resident has died there. A world never
+settled uses the ordinary colony. One rescue per captain every 24 real hours,
+counted from the agreement, whichever world it is and whatever the speed of
+the game clock.
+
+**How.** The captain calls. A neutral civilian ship, held by no player, lands
+on the world and opens the table of §13.2. It needs no spaceport, crew, fuel or
+ship of the captain, and nobody can attack or rob it.
+
+**What it brings.** About 200 people, mostly adults, of the peoples who can
+live there, with a few days of water, food and oxygen. If the world still lacks
+one of them, the screen says so before the agreement: they would die too.
+
+**The price.** Any goods of the world at their fair value (§11.5). It costs
+more than keeping the same people alive would have. A poor world buys fewer
+people for less, down to a small group, never for nothing. Round 93 fixes the
+price, the number and the supplies, all [TUNE].
+
+**The exchange.** Goods, people and supplies pass in one transaction, or
+nothing does. If nobody agrees, the ship leaves and the day is not spent.
