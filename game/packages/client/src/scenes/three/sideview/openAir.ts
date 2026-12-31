@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 | docs/ANIMATION.md §33 */
 /** What a place in the open has round it: the land of its climate, the sky up to the top of the
  * widest view, stars, and what falls from the sky down to the first roof. */
@@ -9,7 +10,7 @@ import type { Kit } from './kit';
 import { hue, lamp } from './machines';
 import { vista } from './port';
 import type { Stage } from './stage';
-import { chance } from './water';
+import { chance } from './streaks';
 
 /** Sky and land go this far past both ends: beyond the edges of the widest screen. */
 export const SIDE = 125;

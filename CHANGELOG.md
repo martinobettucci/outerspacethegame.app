@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/MANUAL_PLAN.md §10.158 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 | docs/MANUAL_PLAN.md §10.209 -->
 - Le chantier naval se visite en plein air, comme sur la carte : sous son portique et ses deux grues, la coque que vous avez commandée grandit sur sa cale, à sa vraie taille, avec l’acier de vos stocks et le moteur que vous avez choisi (O1.59, O1.122).
 
@@ -100,6 +101,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- La station d’eau se visite en plein air, comme sur la carte : vous êtes sous son aqueduc, l’eau court dans le canal au-dessus des arches et tombe dans les cuves rondes, et les voiles bougent au vent (O1.122).
 
 - Quand plus personne n’est de service, la salle devient vraiment silencieuse. Un pont roulant ou un clavier pouvait continuer à s’entendre alors que rien ne bougeait (O1.59).
 

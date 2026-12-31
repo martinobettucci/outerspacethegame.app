@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
@@ -7,7 +8,7 @@ import { Kit } from './kit';
 import { hue, lamp, pallet } from './machines';
 import type { Matter } from './matter';
 import { flangeOf, pipe, STACK, tone } from './waterLine';
-import { DESK, FEED, FEEDS, SERVICE, TANK, tanksAt, TROUBLE } from './waterPlan';
+import { cappedAt, lampOf, DESK, FEED, FEEDS, SERVICE, tanksAt, TROUBLE } from './waterPlan';
 
 /** The lamps of a site keep their light when the hall sleeps: the stage takes
  * most of it away from every lamp of a room without service. */
@@ -74,24 +75,24 @@ export function siteProps(k: Kit, facts: WaterFacts, level: number, lit: boolean
       k.add('glass', tone.water, new T.CylinderGeometry(0.72, 0.8, 0.012, 26).scale(1.25, 1, 0.62).translate(x + 0.08, 0.012, z + 0.1));
     });
     barrier(k, x, z, hx, hz, power);
-    if (state === 'repair') { scaffold(k, x - 0.15, z - 1.75, 1.5, 0.9, [1.5, 3], NIGHT); floodlight(k, x - 2.4, z + 0.2, NIGHT); }
+    if (state === 'repair') { scaffold(k, x - 0.15, z + 1.75, 1.5, 0.8, [1.5, 3], NIGHT); floodlight(k, x + 2.3, z + 0.7, NIGHT); }
   }
   if (state === 'refit') {
     spool(k, x, 0.86, z, 1.9);
     barrier(k, x, z, hx, hz, NIGHT);
-    floodlight(k, x - 2.2, z + 0.2, NIGHT);
+    floodlight(k, x + 3, z + 0.7, NIGHT);
     k.part('tool chest', () => { k.box('paint', 0xa33a20, [x + 1.88, 0.36, z - 0.42], [0.8, 0.62, 0.5], { bevel: 0.04 }); for (const y of [0.2, 0.36, 0.52]) k.box('steel', 0x9aa3a6, [x + 1.88, y, z - 0.16], [0.6, 0.02, 0.02], { bevel: 0 }); });
   }
   if (state === 'works') {
-    // The site stands before the last tank, next to where a wing comes in.
-    const at = tanksAt(level).at(-1)!, front = TANK.z + 2.45;
-    scaffold(k, at, front, 2.7, 1, [1.9, 3.8, 5.7], NIGHT);
-    floodlight(k, at - 2.3, front + 1.2, NIGHT); floodlight(k, at + 1.3, front + 0.6, NIGHT);
-    for (const [dx, tall] of [[-1.35, 3], [0.45, 2]] as const) k.part('building stores', () => k.at([at + dx, 0, front + 2.5], 0, (a) => {
+    // The site stands over the well where the next tank comes. At the last level it stands before a tank.
+    const well = cappedAt(level)[0], { x: at, z: over } = well ?? { x: 14.66, z: -7.05 }, near = -4.35;
+    scaffold(k, at, over, well ? 3.6 : 1.9, well ? 3.3 : 0.6, well ? [1.9, 3.8] : [1.5, 3], NIGHT);
+    floodlight(k, at - 2.1, near + 0.3, NIGHT); floodlight(k, at + 2.4, near, NIGHT);
+    for (const [dx, high] of [[-0.85, 3], [0.85, 2]] as const) k.part('building stores', () => k.at([at + dx, 0, near + 0.05], 0, (a) => {
       pallet(a, 1.5, 1.05);
-      for (let i = 0; i < tall; i++) for (const s of [-0.34, 0.34]) a.box('concrete', tone.ivory, [s, 0.3 + i * 0.3, 0], [0.62, 0.28, 0.86]);
+      for (let i = 0; i < high; i++) for (const s of [-0.34, 0.34]) a.box('concrete', tone.ivory, [s, 0.3 + i * 0.3, 0], [0.62, 0.28, 0.86]);
     }));
-    barrier(k, at - 0.5, front + 2.4, 1.9, 1.05, NIGHT);
+    barrier(k, at, near, 1.75, 0.75, NIGHT);
   }
 }
 
@@ -110,7 +111,7 @@ export function serviceLamp(k: Kit, place: { post: { x: number; z: number }; lam
   });
 }
 
-/** The states of a line that has its crew: it is the same hall, with other lamps. From the top of the column down. */
+/** The states of a line that has its crew: it is the same place, with other lamps. From the top of the column down. */
 export const lineStates = ['missing', 'full', 'paused', 'running'] as const satisfies readonly WaterState[];
 export const BURN = [0xff2f20, 0xffa21c, 0x49a8ff, 0x5cf1a0] as const;
 /** A lit lens, out until a reading shows it. */
@@ -126,8 +127,7 @@ export function stackLens(k: Kit, i: number, desk: { x: number; z: number } = DE
 export function lineLamps(m: Matter, root: T.Group, level: number) {
   const column = lineStates.map((state, i) => lens(m, root, 'Lamp ' + state, (k) => {
     stackLens(k, i);
-    const { height: h } = TANK;
-    if (state === 'full') for (const at of tanksAt(level)) k.rod('lamp', glow(BURN[i]!), [at, h + 0.17, TANK.z], [at, h + 0.41, TANK.z], 0.14, 0.11, 16);
+    if (state === 'full') for (const t of tanksAt(level)) { const l = lampOf(t); k.rod('lamp', glow(BURN[i]!), [l.x, l.y + 0.01, l.z], [l.x, l.y + 0.25, l.z], 0.14, 0.11, 16); }
   }));
   const short = FEEDS.map((f, i) => lens(m, root, 'Lamp feed ' + (i + 1), (k) => {
     const x = f.x + FEED.width * 0.31, y = FEED.height * 0.79, z = f.z + FEED.width * 0.44;

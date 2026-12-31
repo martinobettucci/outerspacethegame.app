@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/ANIMATION.md §36 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
@@ -130,11 +131,12 @@ export class Traffic {
     if (on && turned) this.share();
     return (direct && this.put(on)) || turned;
   }
-  /** Places go from left to right, as the posts do: on the way nobody ever has to pass anybody. */
+  /** Places go from left to right, as the posts do: on the way nobody ever has to pass anybody.
+   * Whoever comes down a stair has a place too, whoever goes up waits up there. */
   private share() {
     const { places } = this.shift.wait!, front = (z: number) => z > FRONT;
     for (const ahead of [true, false]) {
-      const who = this.people.filter((p) => !p.site && p.y < 0.05 && front(this.home(p).z) === ahead).sort((a, b) => this.home(a).x - this.home(b).x);
+      const who = this.people.filter((p) => !p.site && this.home(p).y < 0.05 && front(this.home(p).z) === ahead).sort((a, b) => this.home(a).x - this.home(b).x);
       const where = places.filter((s) => front(s.z) === ahead).slice(0, who.length).sort((a, b) => a.x - b.x);
       who.forEach((p, i) => { p.place = where[i]; });
     }

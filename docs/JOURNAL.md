@@ -15293,3 +15293,41 @@ client 16,299. All 125 campaign configuration checks pass.
 The migration and its return, 29 new database cases at both speeds,
 the two captains' six visits to Rysh, review of the pictures and
 the full campaign remain open.
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 -->
+## 2026-12-31 — The water plant in its true place (O1.122)
+
+Problem: the served room is a hall of machines, the building of the map an open aqueduct.
+
+Read in `architecture/waterworks.ts`: tanks 2, 4 and 5 at levels 1 to 3, not one more each
+time. The left arch is empty at level 1 and both front wells are capped. The game text gives
+sails and nets no output. The rates never read the weather.
+
+Decided:
+
+- 18 m for one unit of the model. At 15 m the cabin is lower than a person, at 24 m the
+  mast leaves every first view.
+- The walkway runs behind the canal and not in front: in front it would hide the water,
+  which is what the building is. A front of glass shows it from below.
+- Mast and nets keep their size and stand on a masonry base. From the height of a person
+  the canal would hide them, while the map shows them from above.
+- The housing of the rotors slopes towards the viewer. Flat, as on the map, both rotors
+  would be two lines.
+- The front tanks and the cabin stand closer to the arches than on the map, so that people
+  and posts have the terrace.
+- Every tank shows the one stock of the product. A tank of its own reading would be a store
+  that the game does not have.
+- The beam pumps, the basin and the beds of the hall give way to the rotors, the canal and
+  its screen: same step, same reading, same sound, same task.
+- No reservoir under the terrace: it would show a second stock.
+- Work goes on under the rain, as in the shipyard. The desks have a roof.
+- The run of the tug goes from one end of the terrace to the other. The crew that waits
+  stands between both ends, far enough apart: in a tighter row, whoever left brushed the
+  next one.
+- At the third level the reader of the flow meter takes the place of the one who looks at
+  the mains, and two people share the round at the front: at the same place they closed the
+  way to each other for more than a minute.
+
+Found on the way and mended in the shared rules: the feet of somebody on the ground, in line
+with what a stair leads to, were drawn on the floor above (`gait.ts`), and whoever came down
+a stair while the others left had no place under the lamp (`traffic.ts`).

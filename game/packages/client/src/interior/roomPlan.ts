@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
@@ -206,6 +207,8 @@ export interface WaterFacts {
   /** In the order of the vessels. `share` is the height of the glass. */
   feeds: { resource: ResourceId; share: number; short: boolean }[];
   product: { resource: ResourceId; share: number };
+  /** The light of the hour and what falls, as over the colony. */
+  outside: TelescopeFacts['outside'];
 }
 export interface RoomPlan {
   /** Identity of the building: its crew keeps the same habits. */
@@ -463,7 +466,7 @@ function waterworks(state: RoomState): Reading {
   for (const resource of [...goods, product])
     objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: held(resource), action: { open: 'stock', resource } });
   return {
-    water: { recipe, state: waterState, damaged, pace, feeds, product: { resource: product, share: made ? made / (made + free) : 0 } },
+    water: { recipe, state: waterState, damaged, pace, feeds, product: { resource: product, share: made ? made / (made + free) : 0 }, outside: state.outside ?? { daylight: 1, fall: null } },
     objects, notes, crew, active: open && crew > 0, folk,
   };
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/ANIMATION.md §18 */
 import * as T from 'three';
@@ -6,10 +7,8 @@ import type { Plates } from './frame';
 import type { Kit, V3 } from './kit';
 import { hue, lamp, screen, stand } from './machines';
 import { STAND_TOP } from './storeCrew';
-import {
-  ARM, BASIN, BEAM, BEDS, BENCH, BEND, CHANNEL, DECK, DESK, FEED, FEEDS, METER, ROSTER, STANDS, TANK, TOWER, towerTop, VALVES, WASH,
-} from './waterPlan';
-import { ASIDE, LANCE, placeOf, RAKE, WHEEL } from './tools';
+import { ARM, BENCH, DESK, FEED, FEEDS, MAIN, METER, ROSTER, STANDS, VALVES, WASH } from './waterPlan';
+import { ASIDE, LANCE, placeOf, WHEEL } from './tools';
 
 /** Ivory masonry, green cast iron, brass and blue pipes: the colours of the building outside. */
 export const tone = { ivory: 0xc9c2ae, iron: 0x35564f, brass: 0xb58a3c, pipe: 0x2c6c8c, rust: 0x8e4822, slab: 0x7d7f7a, water: 0x3fb4dc, deep: 0x1c6f96 } as const;
@@ -25,46 +24,15 @@ export const flangeOf = (k: Kit, at: V3, along: V3, radius: number) => {
   k.rod('steel', 0x6f787c, [x - a * h, y - b * h, z - c * h], [x + a * h, y + b * h, z + c * h], radius, radius, 16);
 };
 
-/** The channel comes in through the left wall on its piers, under two caged fans, and ends over the basin. */
-export function aqueduct(k: Kit, heavy: boolean, on: number) {
-  const { y, z, end, width } = CHANNEL, piers = [0.75, 4.4, 8.05, 11.6];
-  k.part('aqueduct', () => {
-    for (const [i, x] of piers.entries()) {
-      k.box('concrete', tone.ivory, [x, (y - 0.62) / 2, z], [0.72, y - 0.62, 1.1], { bevel: 0.06 });
-      k.box('concrete', 0x99917d, [x, 0.22, z], [0.94, 0.44, 1.36], { bevel: 0.05 });
-      k.box('concrete', 0xb1a992, [x, y - 1.62, z], [0.86, 0.16, 1.24]);
-      const next = piers[i + 1];
-      if (next === undefined) continue;
-      const half = (next - x) / 2 - 0.36;
-      for (const s of [-0.32, 0.32]) k.add('concrete', tone.ivory, new T.TorusGeometry(half, 0.15, 6, 16, Math.PI).scale(1, 0.9 / half, 1).translate((x + next) / 2, y - 1.6, z + s));
-    }
-    k.box('concrete', tone.ivory, [end / 2 + 0.1, y - 0.5, z], [end - 0.2, 0.2, width + 0.1]);
-    for (const s of [-1, 1]) k.box('concrete', tone.ivory, [end / 2 + 0.1, y - 0.12, z + s * (width / 2 - 0.06)], [end - 0.2, 0.58, 0.14]);
-    k.box('steel', 0x59666a, [end / 2 + 0.1, y + 0.2, z + width / 2 - 0.06], [end - 0.2, 0.05, 0.2]);
-    k.box('lamp', new T.Color(tone.deep).multiplyScalar(on ? 0.7 : 0.16), [end / 2 + 0.1, y - 0.24, z], [end - 0.24, 0.3, width - 0.3], { bevel: 0 });
-  });
-  k.part('mixing head', () => {
-    // Both feeds rise into this drum. Twin fans above it cool the new water.
-    k.rod('paint', tone.iron, [4.05, y + 0.82, z], [8.55, y + 0.82, z], 0.32, 0.32, 24);
-    for (const x of [4.05, 8.55]) flangeOf(k, [x, y + 0.82, z], [1, 0, 0], 0.4);
-    for (const x of [5.5, 7.1]) for (const s of [-1, 1]) k.box('steel', 0x5c676b, [x, y + 0.53, z + s * 0.54], [0.14, 0.6, 0.1]);
-    for (const x of FANS) {
-      k.rod('paint', tone.iron, [x, y + 1.12, z], [x, y + 1.5, z], 0.2, 0.52, 18);
-      k.add('steel', 0x8a9497, new T.TorusGeometry(0.74, 0.045, 7, 26).rotateX(Math.PI / 2).translate(x, y + 1.78, z));
-      for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2; k.rod('steel', 0x8a9497, [x + Math.cos(a) * 0.5, y + 1.46, z + Math.sin(a) * 0.5], [x + Math.cos(a) * 0.74, y + 1.78, z + Math.sin(a) * 0.74], 0.022, 0.022, 6); }
-    }
-  });
+/** What comes out of each feed goes down behind it to the drum where both mix. */
+export function feedLines(k: Kit, heavy: boolean) {
   k.part('feed lines', () => {
     for (const [i, f] of FEEDS.entries()) {
-      const color = i ? (heavy ? 0x6b4c96 : 0x9db4bb) : heavy ? tone.pipe : 0xb8573a, top = y + 0.82, back = z + 0.98;
-      for (const dx of i || heavy ? [0] : [-0.32, 0.32]) {
-        const r = i || !heavy ? 0.1 : 0.2;
-        pipe(k, color, [[f.x + dx, FEED.height + 0.16, f.z], [f.x + dx, top, f.z], [f.x + dx, top, back], [f.x + dx, top, z + 0.41]], r);
-      }
+      const color = i ? (heavy ? 0x6b4c96 : 0x9db4bb) : heavy ? tone.pipe : 0xb8573a, top = FEED.height + 0.75;
+      for (const dx of i || heavy ? [0] : [-0.32, 0.32]) pipe(k, color, [[f.x + dx, FEED.height + 0.16, f.z], [f.x + dx, top, f.z], [f.x + dx, top, MAIN.z], [f.x + dx, MAIN.y + 0.35, MAIN.z]], i || !heavy ? 0.1 : 0.2);
     }
   });
 }
-export const FANS = [5.35, 7.25] as const, FAN_Y = CHANNEL.y + 1.72;
 
 /** Necks on top of a feed: a pair for hydrogen, one for oxygen, a broad one for water, a lit collar for deuterium. */
 export function feedDress(k: Kit, i: number, recipe: WaterRecipe, on: number) {
@@ -107,122 +75,6 @@ export function valveBoard(k: Kit, plates: Plates, recipe: WaterRecipe, tagged: 
     k.rod('steel', hue.steel, [at[0], 0.62, at[1]], [at[0], WHEEL.height - 0.03, at[1]], 0.026, 0.026, 10);
     k.rod('paint', tone.pipe, [at[0], 0.2, at[1]], [at[0], 0.2, at[1] - 1.9], 0.09, 0.09, 12);
   });
-}
-
-/** One glazed box for each bed: gravel, carbon and sand seen from the side, under the water or drained. */
-export function filterBeds(k: Kit) {
-  const { near, far, rim, sand, water, wet, drained } = BEDS, depth = near - far, mid = (near + far) / 2;
-  for (const [name, bed, full] of [['wet bed', wet, true], ['drained bed', drained, false]] as const) k.part(name, () => {
-    const x = (bed.from + bed.to) / 2, w = bed.to - bed.from;
-    k.box('concrete', tone.slab, [x, 0.24, mid], [w + 0.2, 0.48, depth + 0.2], { bevel: 0.05 });
-    for (const [stuff, c, a, b] of [['rock', 0x8b8d86, 0.48, 1.12], ['rubber', 0x1d1f22, 1.12, 1.78], ['concrete', 0xc6a56c, 1.78, sand]] as const)
-      k.box(stuff, c, [x, (a + b) / 2, mid], [w - 0.22, b - a, depth - 0.24], { bevel: 0 });
-    // Three concrete walls, the fourth is glass in an iron frame.
-    k.box('concrete', tone.ivory, [x, (rim + 0.48) / 2, far + 0.06], [w, rim - 0.48, 0.12]);
-    for (const s of [-1, 1]) k.box('concrete', tone.ivory, [x + s * (w / 2 - 0.05), (rim + 0.48) / 2, mid], [0.1, rim - 0.48, depth - 0.24]);
-    k.box('glass', 0x9fd3df, [x, (rim + 0.48) / 2, near - 0.05], [w - 0.2, rim - 0.5, 0.04], { bevel: 0 });
-    for (const px of [bed.from + 0.05, x, bed.to - 0.05]) k.box('paint', tone.iron, [px, (rim + 0.48) / 2, near + 0.03], [0.1, rim - 0.44, 0.1]);
-    k.box('paint', tone.iron, [x, rim + 0.03, near], [w + 0.06, 0.08, 0.16]);
-    k.box('paint', tone.brass, [x, 1.78, near + 0.09], [w - 0.24, 0.03, 0.02], { bevel: 0 });
-    if (!full) for (const dx of [-0.9, -0.45, 0, 0.45]) k.box('concrete', 0xa98a55, [x + dx + 0.3, sand + 0.004, mid], [0.05, 0.02, depth - 0.7], { bevel: 0 });
-  });
-  k.part('bed water', () => k.box('glass', tone.water, [(wet.from + wet.to) / 2, (sand + water) / 2, mid], [wet.to - wet.from - 0.24, water - sand, depth - 0.28], { bevel: 0 }));
-  k.part('bridge rail', () => { for (const z of RAILS) k.rod('steel', hue.steel, [wet.from + 0.1, rim + 0.12, z], [wet.to - 0.1, rim + 0.12, z], 0.045, 0.045, 10); });
-  k.part('sample tap', () => {
-    const { x, z } = STANDS[1];
-    pipe(k, tone.pipe, [[x, 1.42, DECK.near + 0.42], [x, 1.42, z - 0.42], [x, 1.24, z - 0.42]], 0.035);
-    k.rod('machine', tone.iron, [x, 0, DECK.near + 0.42], [x, 1.42, DECK.near + 0.42], 0.05, 0.05, 10);
-  });
-}
-export const RAILS = [BEDS.near - 0.16, BEDS.far + 0.62] as const;
-
-/** The deck of the raker, between both beds, with its ladder and the fork that carries the rake. */
-export function rakeDeck(k: Kit) {
-  const { from, to, y, near, far, post } = DECK, mid = (from + to) / 2;
-  k.part('rake deck', () => {
-    k.box('steel', 0x54626b, [mid, y - 0.06, (near + far) / 2], [to - from, 0.12, near - far]);
-    for (const x of [from + 0.12, to - 0.12]) for (const z of [near - 0.12, far + 0.12]) k.girder('paint', 0x586365, [x, 0, z], [x, y - 0.12, z], 0.13, 0.13);
-    for (const h of [0.52, 1.02]) k.rod('paint', hue.hazard, [from + 0.05, y + h, near - 0.05], [to - 0.05, y + h, near - 0.05], 0.026, 0.026, 8);
-    for (const x of [from + 0.05, mid, to - 0.05]) k.rod('paint', hue.hazard, [x, y, near - 0.05], [x, y + 1.02, near - 0.05], 0.026, 0.026, 8);
-    for (const x of [mid - 0.2, mid + 0.2]) k.rod('steel', 0x8a9294, [x, 0, near + 0.12], [x, y + 0.02, near + 0.12], 0.025, 0.025, 7);
-    for (let h = 0.28; h < y; h += 0.28) k.rod('steel', 0x8a9294, [mid - 0.2, h, near + 0.12], [mid + 0.2, h, near + 0.12], 0.016, 0.016, 6);
-  });
-  k.part('rake fork', () => {
-    const x = post.x + RAKE.ahead, top = y + RAKE.fork;
-    const [, , z] = placeOf(post, ASIDE, 0, 0);
-    k.box('steel', hue.steel, [x, BEDS.rim + 0.02, z], [0.08, 0.03, 0.44]);
-    for (const s of [-0.19, 0.19]) k.rod('steel', hue.steel, [x, BEDS.rim + 0.03, z + s], [x, top + 0.09, z + s], 0.014, 0.014, 7);
-  });
-}
-
-/** The basin on its columns. Its front is glass, its lip lets the water fall on the wet bed. */
-export function basin(k: Kit, on: number) {
-  const { from, to, low, high, near, far } = BASIN, x = (from + to) / 2, w = to - from, mid = (near + far) / 2;
-  k.part('basin', () => {
-    for (const px of [from + 0.35, x, to - 0.35]) for (const z of [near - 0.3, far + 0.3]) k.rod('paint', tone.iron, [px, 0, z], [px, low, z], 0.15, 0.13, 14);
-    k.box('concrete', tone.ivory, [x, low + 0.1, mid], [w, 0.2, near - far]);
-    k.box('concrete', tone.ivory, [x, (low + high) / 2 + 0.1, far + 0.08], [w, high - low - 0.2, 0.16]);
-    // The channel ends over the left wall, which is lower.
-    k.box('concrete', tone.ivory, [from + 0.08, low + 0.45, mid], [0.16, 0.5, near - far - 0.2]);
-    k.box('concrete', tone.ivory, [to - 0.08, (low + high) / 2 + 0.1, mid], [0.16, high - low - 0.2, near - far - 0.2]);
-    k.box('shade', 0x0c1c24, [x, (low + high) / 2 + 0.08, near - 0.2], [w - 0.4, high - low - 0.28, 0.04], { bevel: 0 });
-    k.box('glass', 0xa9dcea, [x, (low + high) / 2 + 0.08, near - 0.03], [w - 0.3, high - low - 0.24, 0.04], { bevel: 0 });
-    for (let i = 0; i <= 5; i++) k.box('paint', tone.iron, [from + 0.08 + (i * (w - 0.16)) / 5, (low + high) / 2 + 0.05, near + 0.03], [0.13, high - low + 0.1, 0.12]);
-    k.box('paint', tone.brass, [x, high + 0.06, near + 0.02], [w + 0.1, 0.1, 0.18]);
-    lamp(k, hue.cool, 3 * on, [x, high - 0.06, near - 0.12], [w - 0.5, 0.04, 0.05]);
-    for (let i = 1; i < 8; i++) k.box('paint', 0xe9e0ca, [from + 0.28, low + 0.2 + (i * (high - low - 0.28)) / 8, near - 0.09], [i % 4 ? 0.12 : 0.24, 0.02, 0.01], { bevel: 0 });
-  });
-  k.part('basin lip', () => {
-    const { wet } = BEDS, lx = (wet.from + wet.to) / 2 + 0.2, lw = wet.to - wet.from - 0.8;
-    k.box('steel', 0x7a868a, [lx, low - 0.08, near + 0.47], [lw, 0.05, 0.86], { rot: [0.12, 0, 0] });
-    for (const s of [-1, 1]) k.box('steel', 0x7a868a, [lx + s * (lw / 2 + 0.03), low, near + 0.47], [0.05, 0.24, 0.86]);
-  });
-}
-/** Where the curtain leaves the lip, and where it meets the water of the bed. */
-export const CURTAIN = { from: BEDS.wet.from + 0.62, to: BEDS.wet.to - 0.24, top: BASIN.low - 0.16, foot: BEDS.water + 0.02, z: BASIN.near + 0.9 } as const;
-
-/** Tall pipe that takes the water back for a second pass. Without it, both flanges are blind. */
-export function returnBend(k: Kit, heavy: boolean) {
-  const { x, z, top } = BEND;
-  k.part('return bend', () => {
-    for (const s of [-0.5, 0.5]) {
-      k.box('concrete', tone.slab, [x + s, 0.18, z], [0.62, 0.36, 0.62]);
-      if (heavy) k.rod('paint', 0x7d58b8, [x + s, 0.36, z], [x + s, top, z], 0.17, 0.17, 20);
-      flangeOf(k, [x + s, 0.42, z], [0, 1, 0], 0.27);
-      if (heavy) for (const y of [2.3, 4.6]) flangeOf(k, [x + s, y, z], [0, 1, 0], 0.24);
-      else k.rod('paint', hue.hazard, [x + s, 0.45, z], [x + s, 0.56, z], 0.2, 0.12, 18);
-    }
-    if (heavy) k.add('paint', 0x7d58b8, new T.TorusGeometry(0.5, 0.17, 12, 22, Math.PI).translate(x, top, z));
-    k.box('steel', 0x5c676b, [x, 2.1, z - 0.28], [1.3, 0.1, 0.1]);
-    k.girder('paint', hue.dark, [x, 0, z - 0.36], [x, 2.1, z - 0.36], 0.14, 0.14);
-  });
-}
-
-/** Pump house with its two barrels. The beam itself moves (`water.ts`). */
-export function pump(k: Kit, plates: Plates, x: number, n: number, on: number) {
-  const { z, pivot, arm } = BEAM;
-  k.part('beam pump ' + n, () => {
-    k.box('concrete', tone.slab, [x, 0.2, z], [arm * 2 + 1.1, 0.4, 1.7], { bevel: 0.05 });
-    for (const s of [-1, 1]) {
-      // Two columns on each side of the beam carry its bearing.
-      k.rod('paint', tone.ivory, [x - 0.34, 0.4, z + s * 0.56], [x, pivot - 0.2, z + s * 0.4], 0.15, 0.1, 14);
-      k.rod('paint', tone.ivory, [x + 0.34, 0.4, z + s * 0.56], [x, pivot - 0.2, z + s * 0.4], 0.15, 0.1, 14);
-      k.rod('machine', tone.iron, [x, pivot, z + s * 0.3], [x, pivot, z + s * 0.5], 0.21, 0.21, 20);
-      k.rod('paint', tone.brass, [x, pivot, z + s * 0.5], [x, pivot, z + s * 0.54], 0.1, 0.1, 16);
-      // Four walls, open above: the plunger goes down between them.
-      const bx = x + s * (arm + 0.06);
-      for (const d of [-1, 1]) {
-        k.box('paint', d * s > 0 ? tone.iron : 0x2c4943, [bx + d * 0.25, 1.35, z], [0.1, 1.9, 0.6]);
-        k.box('paint', tone.iron, [bx, 1.35, z + d * 0.25], [0.4, 1.9, 0.1]);
-      }
-      for (const y of [0.52, 1.35, 2.22]) for (const d of [-1, 1]) k.box('paint', tone.brass, [bx, y, z + d * 0.31], [0.66, 0.09, 0.04]);
-      k.rod('machine', hue.dark, [bx, 1.62, z + 0.32], [bx, 1.62, z + 0.4], 0.17, 0.17, 20);
-      lamp(k, 0xd8f0f2, 1.3 * on, [bx, 1.62, z + 0.41], [0.2, 0.2, 0.012]);
-    }
-    k.box('machine', 0x3d4d50, [x, 0.72, z], [1.1, 0.64, 0.7], { bevel: 0.05 });
-    k.box('paint', 0x1d343c, [x, 0.75, z + 0.37], [0.6, 0.36, 0.05]);
-  });
-  plates.put('P' + n, [x, 0.75, z + 0.41], 0.28);
 }
 
 /** Lamp column of the pump desk, in its frame. */
@@ -275,6 +127,12 @@ export function bench(k: Kit, on: number) {
     a.box('machine', 0x56645f, [-0.52, 1.14, -0.2], [0.42, 0.24, 0.26]);
     lamp(a, hue.white, 3 * on, [0, 1.56, -0.26], [1.6, 0.02, 0.05]);
   }));
+  k.part('sample tap', () => {
+    // From the main, between the tanks, to the stand of the case.
+    const { x, z } = STANDS[1];
+    pipe(k, tone.pipe, [[x, MAIN.y + 0.2, MAIN.z], [x, 1.42, MAIN.z], [x, 1.42, z - 0.42], [x, 1.24, z - 0.42]], 0.045);
+    k.rod('machine', tone.iron, [x, 0, z - 0.7], [x, 1.37, z - 0.7], 0.05, 0.05, 10);
+  });
   for (const [i, s] of STANDS.entries()) k.part('case stand ' + i, () => k.at([s.x, 0, s.z], 0, (a) => stand(a, STAND_TOP)));
 }
 
@@ -300,57 +158,16 @@ export function washPlace(k: Kit) {
   });
 }
 
-/** Condensing tower: a ring more at each level. */
-export function tower(k: Kit, level: number, on: number) {
-  const { x, z } = TOWER, top = towerTop(level);
-  k.part('condensing tower', () => {
-    k.box('concrete', tone.slab, [x, 0.2, z], [2.3, 0.4, 2.2], { bevel: 0.05 });
-    k.rod('steel', 0xa7afae, [x, 0.4, z], [x, top, z], 0.82, 0.74, 32);
-    k.rod('paint', tone.iron, [x, top, z], [x, top + 0.45, z], 0.74, 0.3, 28);
-    for (let i = 0; i < level + 2; i++) {
-      const y = 1.7 + i * ((top - 2.4) / (level + 1));
-      k.add('paint', i % 2 ? tone.brass : tone.pipe, new T.TorusGeometry(0.9, 0.11, 9, 30).rotateX(Math.PI / 2).translate(x, y, z));
-      lamp(k, hue.cool, 3 * on, [x, y + 0.24, z + 0.83], [0.3, 0.1, 0.05]);
-    }
-    pipe(k, tone.pipe, [[x - 0.7, 1.1, z], [x - 1.45, 1.1, z], [x - 1.45, 1.1, z + 1.51]], 0.12);
-  });
-}
-
-/** The main runs behind everything, low. It takes the water of both beds to the loading arm. */
-export function main(k: Kit, tanks: readonly number[], bay: number) {
-  const y = 0.95, z = -11.4;
-  k.part('main', () => {
-    k.rod('paint', tone.pipe, [13.2, y, z], [bay - 2.2, y, z], 0.17, 0.17, 18);
-    for (const { from, to } of [BEDS.wet, BEDS.drained]) k.rod('paint', tone.pipe, [(from + to) / 2, y, z], [(from + to) / 2, y, BEDS.far - 0.01], 0.13, 0.13, 14);
-    for (let x = 14.6; x < bay - 2.6; x += 2.4) { k.box('steel', 0x4d5759, [x, (y - 0.17) / 2, z], [0.16, y - 0.17, 0.3]); flangeOf(k, [x + 1.1, y, z], [1, 0, 0], 0.24); }
-    for (const x of tanks) { k.rod('paint', tone.pipe, [x, y + 0.17, z], [x, 2, z], 0.1, 0.1, 12); k.rod('paint', tone.pipe, [x, 2, z], [x, 2, z + 0.62], 0.1, 0.1, 12); }
-  });
-}
-
-/** Ladder and ring rail of a tall tank. */
-export function tankDress(k: Kit, x: number, n: number, on: number) {
-  const { width: w, height: h, z } = TANK, r = w * 0.405, side = x + r + 0.3;
-  k.part('tank ladder ' + n, () => {
-    for (const s of [-0.17, 0.17]) k.rod('steel', 0x8f999b, [side, 0, z + s], [side, h * 0.98, z + s], 0.022, 0.022, 7);
-    for (let y = 0.3; y < h * 0.96; y += 0.32) k.rod('steel', 0x8f999b, [side, y, z - 0.17], [side, y, z + 0.17], 0.014, 0.014, 6);
-    for (const y of [h * 0.36, h * 0.7]) k.rod('steel', 0x8f999b, [side, y, z], [x + r + 0.05, y, z], 0.02, 0.02, 7);
-  });
-  k.part('tank lamp ' + n, () => {
-    k.rod('machine', hue.dark, [x, h * 0.996, z], [x, h + 0.16, z], 0.13, 0.13, 14);
-    k.rod('lamp', new T.Color(0x5cf1a0).multiplyScalar(on * 1.4 + 0.05), [x, h + 0.16, z], [x, h + 0.38, z], 0.12, 0.09, 16);
-  });
-}
-
 /** Flow meter of the third level: a wide throat with its dial, on two saddles, and its sampling cock. */
 export function meter(k: Kit, on: number) {
   const { x, y, z } = METER;
   k.part('flow meter', () => {
     for (const s of [-1.5, 1.5]) { k.box('concrete', tone.slab, [x + s, 0.3, z], [0.5, 0.6, 1.1]); k.box('paint', tone.iron, [x + s, 0.95, z], [0.24, 0.72, 0.8]); }
     for (const s of [-1, 1]) {
-      k.rod('paint', tone.pipe, [x + s * 2.2, y, z], [x + s * 1.2, y, z], 0.5, 0.5, 28);
+      k.rod('paint', tone.pipe, [x + s * 2, y, z], [x + s * 1.2, y, z], 0.5, 0.5, 28);
       k.rod('paint', tone.pipe, [x + s * 1.2, y, z], [x + s * 0.35, y, z], 0.5, 0.28, 28);
-      for (const d of [2.2, 1.2]) flangeOf(k, [x + s * d, y, z], [1, 0, 0], 0.62);
-      pipe(k, tone.pipe, [[x + s * 2.2, y, z], [x + s * 2.5, y, z], [x + s * 2.5, y, -11.3], [x + s * 2.5, 1.13, -11.3]], 0.17);
+      for (const d of [2, 1.2]) flangeOf(k, [x + s * d, y, z], [1, 0, 0], 0.62);
+      pipe(k, tone.pipe, [[x + s * 2, y, z], [x + s * 2.3, y, z], [x + s * 2.3, y, MAIN.z], [x + s * 2.3, MAIN.y + 0.2, MAIN.z]], 0.17);
     }
     k.rod('steel', 0xa8b0b0, [x - 0.35, y, z], [x + 0.35, y, z], 0.28, 0.28, 24);
     k.rod('machine', hue.dark, [x, y + 0.26, z], [x, y + 0.92, z], 0.07, 0.07, 10);

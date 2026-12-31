@@ -29,7 +29,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 1 | `waterworks` | Water plant | O1.59 | served, **place to redo (O1.122)**, played and filmed in both languages on three screens, dark and silent when nothing is made; listening and full campaign open |
+| 1 | `waterworks` | Water plant: the aqueduct in the open, its canal behind glass on three arches, round tanks under and before it, two feeds, rotors, cabin, loading arm, walkway, sails and fog nets above | O1.59 | served, remade in its true place (O1.122), volumes checked over ten game minutes at the three levels, for both recipes and in each state; visits of the new place, listening and full campaign open |
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | served, volumes checked by day and by night at the three levels; played in both languages, wide, small and phone, filmed with its sound (2026-12-29); listening by the owner and full campaign open |
@@ -105,6 +105,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 20 served, 36 to do. 8 of the served ones have a place to redo (O1.122). A building at its first works will be visited at its three unfinished stages (O1.123, to do).
+56 interiors: 20 served, 36 to do. 7 of the served ones have a place to redo (O1.122). A building at its first works will be visited at its three unfinished stages (O1.123, to do).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

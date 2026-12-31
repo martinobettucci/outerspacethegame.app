@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/ANIMATION.md §36 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §18 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
@@ -82,5 +83,12 @@ describe('feet on the ground', () => {
       expect(Math.abs(s.z / 0.27 - n - 0.5)).toBeLessThan(0.4);
     }
     on.slice(1).forEach((s, i) => expect(Math.abs(s.y - on[i]!.y)).toBeCloseTo(0.21, 6));
+  });
+  it('keeps the feet on the ground of whoever walks below what the stairs lead to', () => {
+    const stairs: Stairs = { x: 0, z: 0, yaw: 0, count: 12, run: 0.27, rise: 0.21 };
+    // Past the head of the stairs, far to their side.
+    const { steps } = follow((t) => ({ x: 6, y: 0, z: 3 + t, yaw: 0 }), 6, stairs);
+    expect(steps.length).toBeGreaterThan(6);
+    for (const s of steps) expect(s.y).toBe(0);
   });
 });

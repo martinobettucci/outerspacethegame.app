@@ -4253,8 +4253,11 @@ daily settlement or the public view.
 
 ## 14.181 — Inside the water plant (O1.59)
 
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 -->
+
 Client only. No route, table or field is added. The room uses the
-owner's existing planet reading and the frame of §14.96.
+owner's existing planet reading and the frame of §14.96. The place itself, in the
+open under the aqueduct, is §14.233.
 
 **Facts.** `waterworks()` in `interior/roomPlan.ts` reads the recipe, the
 crew present, the level, the condition, the stop cause and the stock. The
@@ -4275,8 +4278,8 @@ batches and the size of the crew come from `RECIPES` and `BUILDINGS`.
 **Live and rebuilt.** Recipe, level, works, refit, repair, damage, crew and
 service build the room again. Pace, amounts and the four states of a
 standing structure (`running`, `paused`, `missing`, `full`) go through
-`read()`: they move the glasses, the basin, the curtain and the lamps in
-place, and `contentSignature` leaves them out. The clock of the machines
+`read()`: they move the glasses, the water of the canal and the lamps in
+place, and `contentSignature` leaves them out, with the light of the hour and what falls. The clock of the machines
 advances by the pace, so a change of pace never makes a part jump, and a
 stop leaves each part where it is.
 
@@ -4309,9 +4312,11 @@ work. Nothing is built or freed by a stop, and the number of lights stays:
   that opens during a stop. Lights, machines, people and tools change at once.
 
 **Files.** In `scenes/three/sideview/`: `waterPlan.ts` holds the places in metres and the pure
-motions, `waterCrew.ts` the work, `water.ts` the hall and its marks,
-`waterLine.ts` the feeds, filters, pumps, tanks and arm, `waterWorks.ts`
-the props of each state and the lamps of the line (`lineLamps`). `tools.ts`
+motions, `waterCrew.ts` the work, `water.ts` the place and its marks, `waterShell.ts`
+the terrace, the aqueduct, the tanks, the mast and the nets, `waterCanal.ts`
+the walkway, the screen, the desks and their roofs, `waterLine.ts` the feeds,
+boards, pipes and arm, `waterMoves.ts` what the line and the wind move,
+`waterWorks.ts` the props of each state and the lamps of the line (`lineLamps`). `tools.ts`
 holds the tools that stay at their post and are worked with both hands:
 valve wheel, rake and lance. Their deeds `valve`, `rake` and `hose` live in
 `rounds.ts` and `people.ts` for every later room.
@@ -4320,7 +4325,8 @@ valve wheel, rake and lance. Their deeds `valve`, `rake` and `hose` live in
 stopped, at half and at full pace, then two stops and two starts in a row,
 one of them while people are still on their way.
 `water.test.ts` compares the picture with
-the facts, `waterPlan.test.ts` the places, `tools.test.ts` the hands on each
+the facts, `waterPlan.test.ts` the places with the outside model, `waterSky.test.ts`
+the first view, the zoom out, the climb and what falls, `tools.test.ts` the hands on each
 tool and that no arm goes through the body when they let go, `traffic.test.ts` twelve minutes of work without contact and the walk
 to the service lamp and back with orders at any moment, `standby.test.ts` the rule and its fade,
 `matter.test.ts` the matters that glow, and
@@ -6696,3 +6702,56 @@ Compare `hullMoves.integration.ts` at ×1 and ×3600. The played proof
 both languages on wide, small and phone. Keep its pictures and sound for
 review. Count actual geometry including instances and both drawing passes.
 Local update time excludes the display and graphics card.
+
+## 14.233 — The water plant in its true place (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 -->
+
+Client only. The facts, the pace, the stops and the crew are those of §14.181. The place
+follows §14.226: ground, sky, weather and light of `openAir.ts` and `underSky()`.
+
+**Metres.** `UNIT = 18` in `waterPlan.ts`: one unit of `architecture/waterworks.ts` is 18 m.
+The cabin of the model is then 2.3 m high and a person passes under its arches.
+`outside(x)`, `tall(y)` and `deep(z)` put a point of the model in the place.
+`waterPlan.test.ts` builds the real outside model and compares the piers, the canal, the
+tanks, the nets and the mast.
+
+**What each step of the line is.** Nothing stands there that the line does not have.
+
+| Step | Object of the model | Reading |
+|---|---|---|
+| Two feeds | two vessels left of the riser, for the game alone | stock of each ingredient |
+| Mixing and way up | drum of the feeds, bronze riser | – |
+| Canal | channel on three vaults, front of glass | height of the water, from the pace |
+| Sample | small bridge crane on the rails of the canal | clock of the line |
+| Screen | rack over the canal, raked by hand | – |
+| Pumps | two rotors in their cream housing | clock of the line |
+| New water | tanks under the arches and in front: 2, 4 and 5 | stock of the product, the same in each |
+| Loading | captive wagon under its arm | clock of the line |
+| Flow | meter of the third level | pace |
+
+The tanks are those of `tank()` in the model at each level. At the first level the left arch
+is empty and both wells in front are capped: a place kept, without lamp or water.
+
+**Sails, nets and wind.** The game gives them no energy and no water. They only move in the
+wind of the place, at work and at a stop, like the rain. With nobody there they stand still
+unless something falls, as every picture does.
+
+**Weather and work.** No rule of the game stops the work of a building under the rain:
+`rates` never reads the weather. The crew goes on, as in the shipyard. The pump desk, the
+analysis bench and the cabin have a roof, and no drop is drawn under it.
+
+**People.** Two work on the walkway behind the canal at the first level, four at the
+second and seven at the third, the one who climbs included. A stop leaves them up there
+under a lamp of their own: `Scene.service.also` names it. The others wait on one row at the
+front, between both ends of the run of the tug, 1.33 m apart, so that whoever leaves passes
+clear of the next one. `share()` in `traffic.ts` gives a place to whoever comes down the
+stair. `tread()` in `gait.ts` keeps on the ground the feet of whoever walks below what a
+stair leads to.
+
+**Room and pictures.** The place is 42.6 m long and 23 m deep at each level: a level adds
+machines, never length. The first view holds the terrace, the tanks and the arches. The
+canal, the sails and the nets are reached by looking higher, and nothing is cut above.
+
+**No reservoir under the terrace.** The stock of the product already shows in the tanks and
+the game has no other store of water. A second one would suggest more. The ground is plain.

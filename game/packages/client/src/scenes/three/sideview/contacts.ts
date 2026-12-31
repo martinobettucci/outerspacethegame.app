@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -114,7 +115,7 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['*press plate', 'line *', 11, 'the rod of the press slides in its cylinder'],
   ['*filler', 'line *', 6, 'the nozzle slides in its guide'],
   ['*dosing arm', '*dosing trolley', 7, 'the arm slides in its trolley'],
-  ['*/probe', 'bed water', 60, 'the probe goes down into the water'],
+  ['*/probe', 'canal surface', 60, 'the probe goes down into the water'],
   ['*/cup', 'bath liquor', 60, 'the cup goes down into the liquor of its bath'],
   ['*/bath crystal', 'bath liquor', 60, 'the crystal is dipped into the liquor and dissolves'],
   ['*lift plate', 'Floor', 13, 'the plate of a lift goes down through its well'],

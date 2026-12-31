@@ -3235,44 +3235,52 @@ world can have one. It sends no order. No repeat message, sound or colour-only w
 
 ### 14.181 · Inside the water plant (O1.59)
 
-A real hall seen from the side, at the size of a person. It keeps the
-process and the names of the part inspection (§14.176) and never its cut
-through the machines. Read it from left to right as the water goes.
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.181, 14.233 | docs/MANUAL_PLAN.md §10.158 -->
+
+The aqueduct of the map, at the size of a person, under the sky and the
+weather of the world (§14.237). The visitor stands on the terrace and faces
+the arches. No hall, no gate, no roof but those of the desks and the cabin.
+Read it from left to right as the water goes.
 
 1. **Feeds.** Two tall vessels. Paired necks hold hydrogen, a single neck
    oxygen. For heavy water a broad inlet holds water and a lit collar
-   deuterium. A valve board stands in front of them.
-2. **Aqueduct and basin.** The channel comes in high on its piers, under the
-   cooling fans, and ends in a glass-fronted basin.
-3. **Filter beds.** A curtain falls from the basin onto a bed under the
-   sampling bridge. The next bed is drained and raked from its walk.
-4. **Beam pumps.** The beam rocks at the pace of the day. The return bend
-   stands behind it for heavy water only.
-5. **Tanks and loading arm.** Tall tanks with a glass on their front, then
-   the arm that comes down on its captive wagon at the right end.
+   deuterium. The valve board stands between them.
+2. **Canal.** Four piers and three arches carry it across the picture, behind
+   a front of glass. The height of its water follows the pace. A small crane
+   rolls above it and dips its probe. A screen is raked by hand from the
+   walkway behind.
+3. **Round tanks.** Open, under the arches and in front of them. The water
+   falls into them from the canal. Each has a level tube on its front.
+4. **Pumps.** Two rotors turn in their cream housing beside the cabin. The
+   return bend stands before the middle arch for heavy water only.
+5. **Loading arm.** It comes down on its captive wagon at the right end.
+6. **Sails and nets.** Above and behind the canal. The wind moves them, never
+   the line: the game gives them neither energy nor water.
 
-**Depth.** People and the cart in front, beds, pumps and tanks in the
-middle, aqueduct and tower behind. Through the gap in the back wall the
-piers go on across the yard.
+**Depth.** People and the tug in front, posts, front tanks and pumps in the
+middle, arches, canal and walkway behind, then the sails, the nets and the sky.
+The first view shows the terrace, the tanks and the arches. Looking higher
+leads to the canal, the sails and the nets. Nothing is cut above.
 
-**Levels.** One: two tanks, one pump, one bridge. Two: a wing with a second
-pump, a third tank and a higher tower. Three: another wing with the flow
-meter, a fourth tank and the full tower. A wing is inserted before the
-loading bay. What a level had stays.
+**Levels.** One: two tanks, the left arch empty, two capped wells in front,
+one stage of sails. Two: a tank under the left arch, one in front, a second
+stage of sails. Three: the last tank in front, the flow meter, a third stage.
+The place keeps its size: a level adds machines, and an empty place says that
+nothing works there yet. Every tank shows the one stock of the product.
 
 **States at first sight.** Never by colour alone.
 
 | State | What is seen |
 |---|---|
-| Running | Beam, curtain, bridge and arm move at the pace of the day |
-| Missing input, still turning | Its feed glass is empty with a red lamp, the curtain is thin, the hall is lit |
+| Running | Water runs along the canal and falls into the tanks, rotors, bridge and arm move at the pace of the day |
+| Missing input, still turning | Its feed glass is empty with a red lamp, the canal is low, the lamps are lit |
 | Missing input, nothing comes in | As paused, the feed glass is empty, a red lamp at the top of the column |
-| Full store | As paused, the tank glasses are full, an amber lamp |
-| Nobody | Dark, still, silent, nobody |
-| Works | Scaffold, pallets, barrier and work lamps on the part being built |
+| Full store | As paused, the level tubes are full, an amber lamp on the desk and on each tank |
+| Nobody | No lamp, still, silent, nobody: only the hour, the wind and the rain go on |
+| Works | Scaffold, pallets, barrier and work lamps where the next tank comes |
 | Refit | A length of pipe rests on trestles behind a barrier, red tags on the valves |
-| Paused | The hall is dark, the line stands with its glasses as they are, a blue lamp, the crew waits under the service lamp |
-| Damage | A clamped pipe, a puddle, a barrier and a beacon while the rest runs. A trickle reads « less than 1% », never 0% |
+| Paused | The lamps of the line are out, it stands with its glasses as they are, a blue lamp, the crew waits under the service lamp |
+| Damage | A clamped pipe, a puddle, a barrier and a beacon while the line runs at its pace: damage never slows it. A trickle reads « less than 1% », never 0% |
 | Repair | A scaffold with work lamps behind the barrier of the same place, the rest dark |
 
 A column of four lamps on the pump desk names the state of the line. Each
@@ -3280,16 +3288,16 @@ has its own height, so it reads without its colour: missing input at the top
 in red, full store in amber, pause in blue, work at the bottom in green.
 Each part stays where it stopped.
 
-**Lights of a stop.** With a crew and no production the hall lamps, the
-shafts, the light of the gate and the lamps on the machines go out with the
-flywheel, in about three seconds. Four things stay lit: the lamp of the
-column that names the cause, the red marks at the doors of the section, the
+**Lights of a stop.** With a crew and no production the lamps of a room, its
+shafts, the light of a gate and the lamps on the machines go out with the
+flywheel, in about three seconds. What stays lit: the lamp of the
+column that names the cause, the red marks at the doors of a section, the
 beacons around a leak, and one warm service lamp on a post beside the pump
-desk. The glasses keep a third of their light so that a stock can still be
+desk. In the open the light of the day stays, and at night the sky. The glasses keep a third of their light so that a stock can still be
 read. Everybody finishes the gesture in hand, sets down what they carry,
 walks to the lamp in file and stands there, within a minute at level 1 and
-two at level 3. Whoever rakes stays on the filter walk. The tug finishes its
-run. At the first production the lamps come back the
+two at level 3. Whoever works on the walkway of the canal waits up there, under
+its one lamp. The tug finishes its run. At the first production the lamps come back the
 same way and each person returns to their work. Reduced motion changes
 lights, places and sound at once. This holds for every industry room to come
 (§14.115).
@@ -5511,7 +5519,7 @@ size of a person.**
 - **What was right stays.** Machines, posts, crews, readings, stops, signs,
   sounds and keys of a room are kept and moved, not rewritten.
 
-**What the telescope gives to the eight others** (DAT §14.226):
+**What the telescope gives to the others** (DAT §14.226):
 
 - One measure from the model to metres, and a test that compares the edges of the great
   object with those of the real outside model.
@@ -5519,7 +5527,7 @@ size of a person.**
   sides, whose roofs stay under it: it is never hidden, and neither is a marker.
 - The outside of the model gives the houses their materials, their roofs and what stands
   on them. A shed that would be lower than a person takes the height of a room.
-- Everybody works under a cover, so the weather is only a picture and stops nobody.
+- Desks and benches have a cover. The weather is only a picture: no rule of the game stops a crew for it.
 - The light of the sky does not go out with the service. A stopped place has its day.
 - The first view, the zoom out and the climb each have a test on eight screens.
 
@@ -5527,7 +5535,7 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
 |---|---|---|
-| Homes, mine, smelter, observation station, telescope | match | – |
+| Homes, mine, smelter, observation station, telescope, water plant | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Lab | absurd: a line in a shed | The round glazed pods around the central core, joined by bridges, the crystal lantern above. Each level opens a pod |
 | Farm | wrong place | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, tanks outside against the end wall |
@@ -5536,7 +5544,6 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 | Crystal extractor | wrong scale and place | The bed of living spires in the open, far taller than a person, the arms around it, washing and racks under a low canopy |
 | Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
 | Fuel cell plant | wrong scale and place | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |
-| Water plant | wrong place | Under the aqueduct: its arches carry the canal across the picture, the open round tanks below, the sails above |
 
 Rooms not built yet follow the same rule from their brief on. The research
 center passes. The probe pad is served in its own place (§14.230): the probe

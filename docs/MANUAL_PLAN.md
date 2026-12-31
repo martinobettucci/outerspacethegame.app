@@ -1378,13 +1378,17 @@ say whose children the birth figures count.
 
 ## 10.158 — Inside the water plant (O1.59)
 
-In both languages extend the page of the interiors. Follow the water from
-the feeds to the loading arm, say how to tell both recipes apart by their
-vessels and the return bend, and read a glass, the curtain and the beam.
-Explain each stop by what the hall shows: nobody, an empty feed, full
-tanks, works, a refit or damage. Say that a hall which makes nothing goes
-dark but for the lamp of the cause and one service lamp, where its crew
-waits, and that a hall which still turns keeps its lights. Say which object opens the stock, the
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.181, 14.233 | docs/DESIGN_SYSTEM_APP.md §14.181 -->
+
+In both languages extend the page of the interiors. Say that one stands in
+the open, under the aqueduct, and that looking higher shows the canal and the
+sails, which only the wind moves. Follow the water from the feeds to the
+loading arm, say how to tell both recipes apart by their vessels and the
+return bend, and read a glass, the height of the canal and the rotors.
+Explain each stop by what the place shows: nobody, an empty feed, full
+tanks, works, a refit or damage. Say that a line which makes nothing puts its
+lamps out but for the lamp of the cause and one service lamp, where its crew
+waits, and that a line which still turns keeps its lights. Say which object opens the stock, the
 recipe, the pace, the crew and the level, and that a click on the picture
 changes nothing by itself. Take the days shown by a feed glass, the
 ingredients and the crew from the shared rules. Give no undiscovered name.
