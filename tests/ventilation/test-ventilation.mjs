@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -13,7 +13,7 @@ import { agentLine, decide, parseClaude, parseFreeLimit, parseGeminiDay, parseMi
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, spentWeek: 2, media: { used: 3, limit: 20 }, purse: { to: now + day, limit: 100, spent: 0, left: 100 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, spentWeek: 2, media: { used: 3, advice: 20 }, purse: { to: now + day, limit: 100, spent: 0, left: 100 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 const ORDER = 'À LANCER MAINTENANT par l\'API (OpenCode)';
@@ -294,11 +294,13 @@ test('places libres : Claude par l’API seulement quand le script l’ouvre', (
 });
 test('places libres : une voie fermée n’y figure pas, sa raison reste dans les refus', () => {
   const r = make({}, {
-    running: idle, claude: null, codex: { used: 100, reset: now + day }, media: { used: 20, limit: 20 },
+    running: idle, claude: null, codex: { used: 100, reset: now + day }, media: { used: 20, advice: 20 },
     freeLimitAt: now - min, geminiDayReset: now + 60 * min,
   });
-  assert.deepEqual(ways_(r.free), ['Qwen', "Claude par l'API", 'Codex par OpenCode']);
-  for (const reason of ['Forfait Claude : relevé impossible', 'Codex : 0 % restants', "Images et voix par l'API : 20 $ sur 20 sur sept jours", 'DeepSeek : limite gratuite', 'Gemini : quota du jour']) assert(has(r.refused, reason), reason);
+  // La semaine au repère ne ferme pas les images et voix.
+  assert.deepEqual(ways_(r.free), ['Qwen', "Claude par l'API", 'Codex par OpenCode', "Images et voix par l'API"]);
+  for (const reason of ['Forfait Claude : relevé impossible', 'Codex : 0 % restants', 'DeepSeek : limite gratuite', 'Gemini : quota du jour']) assert(has(r.refused, reason), reason);
+  assert(!has(r.refused, 'Images et voix'));
   const busy = make({}, { running: { claude: 4, codex: 4, opencode: 3, deepseek: 1, qwen: 1, gemini: 1 }, codex: { used: 95, reset: now + day } });
   // Quatre places Claude prises : la dernière place d'OpenCode va à Claude par l'API.
   assert.deepEqual(ways_(busy.free), ['Claude par l\'API', 'Codex par OpenCode', 'Images et voix par l\'API']);
@@ -308,13 +310,13 @@ test('places libres : Codex renouvelé à relever, illisible absent', () => {
   assert(has(make({}, { codex: { used: 100, reset: now - min } }).free, 'Codex : 4 places libres sur 4, forfait renouvelé'));
   assert(!has(make({}, { codex: null }).free, 'Codex : '));
 });
-test('images et voix : le coût de réservation décide même sous 0,25 $', () => {
-  const at = (media, rest = {}) => make({}, { media, ...rest });
-  assert(has(at({ used: 19.75, limit: 20 }, { codex: { used: 95, reset: now + day } }).free, 'Images et voix par l\'API : 0.25 $ libres sur sept jours.'));
-  const short = at({ used: 19.750001, limit: 20 }, { codex: { used: 95, reset: now + day } });
+test('images et voix : la bourse seule décide, même sous 0,25 $, la semaine ne ferme rien', () => {
+  const at = (left, used = 3) => make({}, { codex: { used: 95, reset: now + day }, media: { used, advice: 20 }, purse: { to: now + day, limit: 100, spent: 100 - left, left } });
+  assert(has(at(0.25, 45).free, "Images et voix par l'API : 0.25 $ libres dans la bourse OpenAI."));
+  const short = at(0.249999, 45);
   assert(has(short.free, '0.249999 $ libres') && has(short.allowed, 'Vérifier la réservation') && !has(short.refused, 'Images et voix'));
-  assert(!has(at({ used: 20.3, limit: 20 }, { codex: { used: 95, reset: now + day } }).free, 'Images et voix'));
-  const unread = at(null);
+  for (const left of [0, -0.3]) assert(!has(at(left, 0).free, 'Images et voix') && has(at(left, 0).refused, 'bourse OpenAI épuisée'));
+  const unread = make({}, { codex: { used: 95, reset: now + day }, media: null });
   assert(unread.launch && !has(unread.free, 'Images et voix') && has(unread.refused, 'audiovisuel : relevé impossible'));
 });
 
@@ -341,9 +343,9 @@ test('registre audiovisuel : lu dans ATG_MEDIA_HOME, sept jours seulement, illis
   const home = mkdtempSync(join(tmpdir(), 'ventilation-media-')), ledger = join(home, 'ledger.jsonl');
   const line = (id, ago, microUsd) => `${JSON.stringify({ type: 'reserve', id, at: new Date(Date.now() - ago).toISOString(), microUsd })}\n`;
   try {
-    assert.deepEqual(await readMedia({ ATG_MEDIA_HOME: home }), { used: 0, limit: 20 });
+    assert.deepEqual(await readMedia({ ATG_MEDIA_HOME: home }), { used: 0, advice: 20 });
     writeFileSync(ledger, line('a', 8 * day, 5_000_000) + line('b', day, 1_500_000));
-    assert.deepEqual(await readMedia({ ATG_MEDIA_HOME: home }), { used: 1.5, limit: 20 });
+    assert.deepEqual(await readMedia({ ATG_MEDIA_HOME: home }), { used: 1.5, advice: 20 });
     writeFileSync(ledger, 'abîmé\n');
     assert.equal(await readMedia({ ATG_MEDIA_HOME: home }), null);
     rmSync(ledger);
@@ -515,11 +517,15 @@ test('Codex par OpenCode : au-delà de 85 %, fermé ou illisible, avec une place
   assert(!open(at(busy(4))) && !open(at(busy(2, 2))));
 });
 
-test('images et voix : le reste annoncé est le plus petit des deux plafonds', () => {
-  const at = (left) => make({}, { codex: { used: 95, reset: now + day }, media: { used: 3, limit: 20 }, purse: { to: now + day, limit: 35, spent: 35 - left, left } });
-  assert(has(at(30).free, "Images et voix par l'API : 17 $ libres sur sept jours."));
-  assert(has(at(2.5).free, "Images et voix par l'API : 2.5 $ libres dans la bourse OpenAI."));
-  assert(has(at(0).refused, 'bourse OpenAI épuisée') && !has(at(-1).free, 'Images et voix'));
+test('images et voix : le reste annoncé est celui de la bourse, le repère dépassé est dit', () => {
+  const at = (left, used) => make({}, { codex: { used: 95, reset: now + day }, media: { used, advice: 20 }, purse: { to: now + day, limit: 35, spent: 35 - left, left } });
+  const said = 'Repère conseillé de 20 $ sur sept jours dépassé';
+  assert(has(at(30, 3).free, "Images et voix par l'API : 30 $ libres dans la bourse OpenAI."));
+  assert(!has(at(30, 20).free, said) && !has(at(30, 20).allowed, said));
+  const over = at(30, 20.000001);
+  for (const list of [over.free, over.allowed]) assert(has(list, `30 $ libres dans la bourse OpenAI. ${said} : 20.000001 $.`));
+  assert(!has(over.refused, 'Images et voix') && !has([...over.free, ...over.allowed, ...over.refused], 'plafond des images'));
+  assert(has(at(0, 25).refused, 'bourse OpenAI épuisée') && !has(at(-1, 25).free, 'Images et voix'));
 });
 
 test('lancé depuis un clone, le relevé lit le registre et les missions du projet', (t) => {
@@ -539,4 +545,7 @@ test('lancé depuis un clone, le relevé lit le registre et les missions du proj
   const { missions, running } = JSON.parse(out).input;
   assert.equal(missions.waiting, 1);
   assert.equal(running.delivered.codex, 1);
+  // Le relevé écrit dit le repère, jamais un plafond.
+  const printed = execFileSync(process.execPath, [join(clone, 'scripts/ventilation.mjs')], { cwd: clone, encoding: 'utf8', env: { HOME: empty, PATH: empty } });
+  assert(printed.includes("Images et voix par l'API : 0.00 $ sur 20 $ conseillés sur sept jours"), printed);
 });

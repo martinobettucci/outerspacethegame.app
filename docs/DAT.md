@@ -1703,7 +1703,7 @@ Run only one heavy test campaign at a time.
 - One purse holds images, voices and Codex agents (O6.84): 35 $ from
   2026-12-26 21:31 (Paris) to 6 January 2027, then 100 $ from each 6th to the
   next. Only spending after the start of the period counts. The 20 $ over
-  seven days of §14.105 stay inside it. No Codex agent starts below 10 $ left,
+  seven days of §14.105 are advice and close nothing. No Codex agent starts below 10 $ left,
   the cost of one long mission: 7.76 $ measured on O6.80. The count adds the
   ledger of the images and voices, the logs of Codex CLI on the API and the
   `openai` models of `opencode stats`. An unreadable count closes the purse.
@@ -2473,19 +2473,20 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 
 O6.80. Use the Codex plan first, including after renewal. When it is closed,
 only `scripts/media-gen.mjs` may spend the image and voice credit. Codex agents
-share the same purse (§14.75, O6.84): a call is refused when the purse would pass
-its limit, even under the 20 $ of the seven days. The script therefore needs `opencode`
-in the `PATH`: without it, or with an unreadable count, no call leaves.
+share the same purse (§14.75, O6.84), and only that purse refuses a call. The script
+therefore needs `opencode` in the `PATH`: without it, or with an unreadable count, no
+call leaves.
 
 | Command | Effect |
 |---|---|
-| `node scripts/media-gen.mjs status` | Spent, reserved and left, then the last ten calls. No request. |
+| `node scripts/media-gen.mjs status` | Spent and reserved over seven days against the advised 20 $, the total, what the purse leaves, then the last ten calls. No request. |
 | `… image --prompt-file F --out O --mission M` | One image. Options: `--size` 1024x1024 (default), 1536x1024 or 1024x1536; `--quality` low, medium (default), high, xhigh or max; `--transparent`; `--ref image`, up to four times, which sends the request to the edit service. |
 | `… voice --text-file F --out O --mission M` | One voice. Options: `--voice` (default cedar), `--instructions-file F`. |
 
 - **Files outside the repository.** `~/.config/atg-media/openai.key` and `ledger.jsonl`, both readable by the user alone, and `lock.db`, an empty SQLite file used as the lock: the system frees it when its holder dies. Node 22.13 or later is needed for it. Never delete the ledger: the total would start again from zero. The script refuses a key file that others can read. It never prints the key and erases anything that looks like one from an error.
-- **Limit.** 20 $ over any seven days in a row, written as a constant in the script. A call counts from the date of its reservation. A cost leaves the total seven days later, so the limit has no day on which it doubles. `status` gives the spending of the seven days and of all time. The ledger is never cut. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when spent plus reserved plus this cost passes the limit. After the answer, the real cost replaces the reservation.
-- **Cost of an image.** Prices per million tokens: text in 5 $, image in 8 $, image out 30 $. The reservation takes the published output tokens of the size and quality, one token per byte of prompt, and 0.10 $ per reference. The real cost comes from `usage` in the answer. Without `usage`, the reservation stays. A bill higher than the reservation is written as it is, so the total can pass the limit by the excess of the last calls. Measured on 2026-12-26 at medium quality: 0.034 $ for 1536x1024, 0.056 $ for 1024x1024 with one reference of 1536x1024, which costs about 0.012 $.
+- **Limit.** The purse of §14.75, and nothing else. No variable or option changes it. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when the spending and the reservations of the period, the Codex agents included, plus this cost pass the purse. After the answer, the real cost replaces the reservation. The ledger is never cut.
+- **Advice.** 20 $ over any seven days in a row, written as the constant `ADVICE` in the script. When spent plus reserved plus this cost passes it, the script says so once and the call leaves. A call counts from the date of its reservation and leaves the seven days a week later. `status` gives the spending of the seven days and of all time.
+- **Cost of an image.** Prices per million tokens: text in 5 $, image in 8 $, image out 30 $. The reservation takes the published output tokens of the size and quality, one token per byte of prompt, and 0.10 $ per reference. The real cost comes from `usage` in the answer. Without `usage`, the reservation stays. A bill higher than the reservation is written as it is, so the total can pass the purse by the excess of the last calls. Measured on 2026-12-26 at medium quality: 0.034 $ for 1536x1024, 0.056 $ for 1024x1024 with one reference of 1536x1024, which costs about 0.012 $.
 - **Cost of a voice.** The service returns no consumption. The reservation is the cost: 0.0001 $ per character of text, about twice the real price of slow speech, plus 0.000001 $ per byte of instructions, and at least 0.001 $. 4,096 characters at most for each of the two.
 - **Failures.** A refusal (4xx) frees the reservation. A server error, a cut or a delay of five minutes keeps it, because the call may have been billed. The script never tries again by itself.
 - **Output.** PNG for an image, MP3 for a voice. It refuses to replace a file, and to write outside `.tmp/`. Every output is looked at or listened to before it enters the game.
@@ -2620,7 +2621,7 @@ trials, must cost at most $6.74. Effects applied to originals use no credit.
 - **Table.** JSON Lines, one line for each recording: `id`, `speaker`, `people`, `gender`, `language`, `occasion`, `take`, `text`, `voice`, `instructions`. `id` is unique, in lower case letters, digits and hyphens, and names the files. `people` is human, forged or vess; `gender` she, he or androgynous; `language` en or fr; `take` a number from 1. `instructions` may be empty. An unknown or missing field is an error that gives the line number.
 - **Selection.** `--id`, `--speaker`, `--people`, `--gender`, `--language`, `--occasion`, `--take`, each repeatable. Two values of one option add up, two options restrict each other. A selection that matches nothing is an error.
 - **Originals.** `.tmp/voices/masters/`, outside Git, never changed nor deleted by the tool. The name holds the `id` and a fingerprint of the text, the voice, the instructions and the service model. So a line whose text, voice or instructions change is made again, any other change costs nothing, and the previous original stays. Returning to a former text uses its former original again.
-- **Payment.** Each call goes through `scripts/media-gen.mjs`, its ledger and its limit, which this tool cannot change. `--max-usd` is required and limits one run, so that a series leaves credit for the images. The run refuses to start when the highest cost of the selection passes `--max-usd` or the credit left. It checks again before each call and stops at the first refusal of the limit. One call at a time.
+- **Payment.** Each call goes through `scripts/media-gen.mjs`, its ledger and the purse, which this tool cannot change. `--max-usd` is required and limits one run, so that a series leaves credit for the images. The run refuses to start when the highest cost of the selection passes `--max-usd` or what the purse leaves. `media-gen.mjs` checks the purse at each call, and the run stops at its first refusal. When the seven days pass the advised 20 $, the run says it once and goes on. One call at a time.
 - **Cost of a line.** 0.0001 $ per character of text, plus 0.000001 $ per byte of instructions, and at least 0.001 $. `voiceCost` in `media-gen.mjs` is the only place that computes it. Prices read on 2026-12-26 on the page of the model: 0.60 $ per million tokens of text, 12 $ per million tokens of sound.
 - **Cut.** A small journal beside the originals is written before and after each call. A line sent without an answer is **uncertain**: it may have been billed. It is shown and left aside. `--retry-uncertain` makes it again. A run killed at the last moment can leave the paid sound in a `.part` file beside the originals: the line then names this file, to listen to it before paying again (O6.79). A line refused by the service is free and is named at the end. A refusal for too many requests waits and tries again, five times at most, and not at all past ten minutes. The run also stops when the key, the right or the model is refused, and after three uncertain lines in a row. An original removed by hand is never paid again without `--retry-uncertain`.
 - **Two runs.** A lock released by the system on the death of its holder forbids a second `make`.
@@ -6211,3 +6212,22 @@ builder. `stageRooms.test.ts` sends the crew of each of the seventeen rooms away
 brings it back and raises its level, with the real builders. The played journey
 `obsRoom.play.ts` keeps hold of the canvas through three crew changes and reads
 that it never left the page. Time and memory on a real phone are not measured.
+
+
+### 14.228 Desktop mode of a phone browser (O1.126)
+
+A phone browser in desktop mode announces a computer, ignores the `viewport`
+of the page and uses its own layout width, about 980 px. Media queries, units
+and `matchMedia` all read that width. A scale on the page alone would leave them
+wrong, so the whole document must be laid out at the width of §14.239 in
+DESIGN_SYSTEM_APP.
+
+- Detection happens once, before the first paint, from the screen, the touch and
+  the width that the browser really applied. It never relies on the name of the
+  browser alone. A small computer window or a tablet is not a phone.
+- One mechanism gives the document its width. It keeps the address, the history,
+  the login, the sound, the full screen, the keyboard, the pinch and the pointer
+  coordinates of the 3D scenes. The mission records the choice and its measure.
+- Turning the phone recomputes the size without reloading and without losing an
+  entry.
+- Nothing is stored on the device.

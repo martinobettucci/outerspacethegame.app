@@ -14908,3 +14908,13 @@ room left for the description; it stays in the review before the order.
 yet. The code shows nothing, as DESIGN_SYSTEM_APP §14.115 says: the rule is
 corrected. The room check no longer adds an empty list to a room with no swarm,
 which wrote one error.
+
+
+## 2026-12-31 — The weekly 20 $ becomes advice (O6.98)
+
+The owner set the monthly OpenAI credit as the only hard limit. The scripts
+now say once when 20 $ over seven days are passed, and the call leaves. The
+purse is read under the same lock as before and still refuses to the
+millionth of a dollar. Rejected: an option to lift the weekly limit, one more
+setting for a rule that no longer refuses anything. All 155 checks of the
+five tools pass, the dashboard page included.

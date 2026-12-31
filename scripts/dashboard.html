@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-98 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -258,7 +258,7 @@ function showPlans(plans, codexApi, jobs, now) {
       spent === null ? unread('Claude par l’API') : measure('Claude par l’API', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, `Du ${limits.budgetDay} au ${limits.budgetDay} à minuit (Paris)`),
       plans.spentWeek == null ? unread('Sept jours glissants') : measure('Sept jours glissants', 100 * plans.spentWeek / limits.budgetWeek, `${number(plans.spentWeek)} $ sur ${limits.budgetWeek}`, 'Sonnet et Haiku, huit dates par précaution'),
       plans.apiReason ? el('small', `Claude API : ${plans.apiReason}.`) : null,
-      media ? measure('Images et voix par l’API', 100 * media.used / media.limit, `${number(media.used)} $ sur ${media.limit}`, 'Sur sept jours') : unread('Images et voix par l’API'),
+      media ? measure('Images et voix par l’API', 100 * media.used / media.advice, `${number(media.used)} $ sur ${media.advice} $ conseillés`, media.used > media.advice ? 'Sur sept jours, repère dépassé : seule la bourse arrête' : 'Sur sept jours') : unread('Images et voix par l’API'),
       spending(codexApi),
     ]),
   );

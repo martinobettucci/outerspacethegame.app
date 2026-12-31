@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
-// @verifies docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @spec docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @verifies docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -312,7 +312,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
   await page.getByText('Relevé des forfaits en cours…').waitFor();
   const hour = 3_600_000, plans = { now: Date.now(), claude: { used5h: 86, reset5h: Date.now() + 2.5 * hour, usedWeek: 28, resetWeek: Date.now() + 60 * hour },
-    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, spentWeek: 2.75, media: { used: 6.4, limit: 20 }, freeLimitAt: Date.now(),
+    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, spentWeek: 2.75, media: { used: 6.4, advice: 20 }, freeLimitAt: Date.now(),
     ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, budget: 100, budgetDay: 7, budgetWeek: 20 } };
   reading = { ...reading, plans };
   const plan = (name) => page.getByRole('article', { name });
@@ -320,7 +320,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   for (const text of ['Se serre', '86 % consommés', '28 % consommés']) await plan('Claude').getByText(text).waitFor();
   for (const text of ['Aucun départ possible, 2 en cours sur 4', 'Fermé', '100 % consommés']) await plan('Codex').getByText(text).waitFor();
   for (const text of ['2 places libres sur 4', 'En pause', /Qwen, gratuit\s*0 en cours sur 1/, /Gemini, gratuit\s*1 en cours sur 1/, /Limite atteinte, passer à la voie suivante/, /3,21 \$ sur 100/, /2,75 \$ sur 20/]) await plan('OpenCode').getByText(text).waitFor();
-  for (const text of ['Claude par l’API', 'Images et voix par l’API', /6,4 \$ sur 20/]) await plan('OpenCode').getByText(text).waitFor();
+  for (const text of ['Claude par l’API', 'Images et voix par l’API', /6,4 \$ sur 20 \$ conseillés/]) await plan('OpenCode').getByText(text).waitFor();
   const byApi = page.getByRole('group', { name: 'Codex par l’API' });
   await byApi.getByText('4,5 $ sur sept jours').waitFor();
   await byApi.getByText('Mois en cours : 12,25 $. Coût calculé, compté dans le crédit OpenAI.').waitFor();
@@ -432,6 +432,9 @@ test('aide : un nombre changé dans une constante change la page', () => {
     { purse: { ...purse, limit: 61 } }, { purse: { ...purse, agentMinimum: 61 } }, { media: { ...media, usd: 61 } },
   ];
   assert(!text(rules()).includes('61'));
+  const money = rules().flatMap((s) => s.rules).find((r) => r.text.startsWith('Images et voix : ')).text;
+  assert.match(money, /20 \$ conseillés sur 7 jours glissants/);
+  assert.doesNotMatch(money, /au plus/);
   for (const change of changes) assert(text(rules({ ...CONSTANTS, ...change })).includes('61'), JSON.stringify(change));
 });
 
@@ -446,7 +449,7 @@ test('aide : chaque règle tirée de CLAUDE_PROJECT.md y est encore', () => {
 test('aide : l’état des voies suit le relevé', () => {
   const running = { claude: 0, codex: 0, opencode: 1, deepseek: 0, qwen: 1, gemini: 0 };
   const plans = { ways: { claude: 'ferme', codex: 'ferme', api: 'ouvert', deepseek: 'pause', gemini: 'ouvert' }, codex: { used: 99 },
-    purse: { left: 20 }, media: { used: 1, limit: 20 }, codexWay: { state: 'ouvert', reason: null } };
+    purse: { left: 20 }, media: { used: 1, advice: 20 }, codexWay: { state: 'ouvert', reason: null } };
   const open = (more) => openNow({ plans, running, machine: { freeGb: 4 }, complete: true, ...more });
   const names = (states) => Object.keys(states).filter((n) => states[n].open);
   assert.deepEqual(names(open()), ['gemini', 'haiku', 'sonnet', 'codexApi', 'media']);
@@ -461,5 +464,13 @@ test('aide : l’état des voies suit le relevé', () => {
     assert.equal(via('ferme', 'serre')[model].open, model === 'haiku');
   }
   assert.match(open().deepseek.text, /en pause/);
+  // La semaine au-delà du repère ne ferme rien : seule la bourse ferme les images et voix.
+  assert(open({ plans: { ...plans, media: { used: 45, advice: 20 } } }).media.open);
+  for (const [change, reason] of [[{ purse: { left: 0 } }, /bourse OpenAI fermée ou épuisée/], [{ media: null }, /registre des images et voix non relevé/]]) {
+    const { open: isOpen, text: said } = open({ plans: { ...plans, ...change } }).media;
+    assert(!isOpen);
+    assert.match(said, reason);
+    assert.doesNotMatch(said, /semaine|sept jours|plafond/);
+  }
   for (const more of [{ machine: { freeGb: 0 } }, { running: null }, { complete: false }, { plans: null }]) assert.deepEqual(names(open(more)), []);
 });

@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130
-// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130
+// @verifies docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/voice-batch/test-voice-batch.mjs   (ffmpeg et ffprobe requis)
 // Aucun service extérieur : un serveur local de remplacement. Chaque essai copie les deux scripts
 // dans un faux dépôt temporaire : ni les vrais originaux ni le vrai registre ne sont touchés.
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { chainFor, FILTERS, fingerprint } from '../../scripts/voice-batch.mjs';
-import { LIMIT, voiceCost } from '../../scripts/media-gen.mjs';
+import { ADVICE, voiceCost } from '../../scripts/media-gen.mjs';
 import { period } from '../../scripts/openai-purse.mjs';
 
 const SCRIPTS = join(import.meta.dirname, '../../scripts');
@@ -50,6 +50,10 @@ const line = (id, more = {}) => ({
   text: `Line ${id}.`, voice: 'cedar', instructions: 'Calm and short.', ...more,
 });
 const cost = (row) => voiceCost(row.text, row.instructions);
+/** Dépense « openai » vue par le faux OpenCode. */
+const openai = (b, usd) => writeFileSync(b.stats, JSON.stringify({ range: { from: 0 }, models: [{ model: { id: 'm', providerID: 'openai' }, tokens: { input: 1 }, cost: usd }] }));
+/** Laisse dans la bourse exactement `micro` millionièmes, hors registre. */
+const purseLeaves = (b, micro) => openai(b, period(Date.now()).limit - micro / 1e6);
 const EFFECTS = {
   human: { chain: ['highpass=f=135', 'lowpass=f=6500', 'equalizer=f=2160:t=q:w=1:g=1.6'] },
   forged: { chain: ['highpass=f=90', 'chorus=in_gain=0.6:out_gain=0.9:delays=30:decays=0.4:speeds=0.5:depths=1.5', 'rubberband=pitch=0.92'] },
@@ -203,7 +207,7 @@ test('plan : compte, coût et crédit, sans aucune requête ni clé', async () =
   assert.equal(r.code, 0, r.all);
   assert.match(r.stdout, /À faire : 2 \(dont 0 modifiées\) · déjà faites : 0 · incertaines : 0/);
   assert.match(r.stdout, new RegExp(`Caractères : ${rows[0].text.length + rows[1].text.length} · coût le plus haut : ${((cost(rows[0]) + cost(rows[1])) / 1e6).toFixed(4)} \\$`));
-  assert.match(r.stdout, /Crédit restant : 15\.0000 \$ sur 20\.0000 \$/);
+  assert.match(r.stdout, new RegExp(`Crédit restant : ${(period(Date.now()).limit - 5).toFixed(4)} \\$ dans la bourse OpenAI jusqu'au`));
   assert.equal(b.requests.length, 0);
   assert(!existsSync(b.masters));
 });
@@ -268,7 +272,7 @@ test('ligne modifiée refaite seule ; retour à l’ancien texte sans paiement',
   assert.equal(b.originals().length, 5);
 });
 
-test('refus avant départ : --max-usd ou crédit trop bas, aucune requête', async () => {
+test('refus avant départ : --max-usd ou bourse trop basse, aucune requête', async () => {
   const rows = [line('a'), line('b')];
   const b = await bench(rows), total = cost(rows[0]) + cost(rows[1]);
   const make = (max) => b.cli(['make', '--table', b.table, '--max-usd', max, '--mission', 'm']);
@@ -278,28 +282,40 @@ test('refus avant départ : --max-usd ou crédit trop bas, aucune requête', asy
   for (const max of ['-1', 'beaucoup', '1e3', '1,5']) assert.match((await make(max)).stderr, /--max-usd attend un montant/, max);
   assert.match((await b.cli(['make', '--table', b.table, '--mission', 'm'])).stderr, /--max-usd manque/);
   assert.match((await b.cli(['make', '--table', b.table, '--max-usd', '1'])).stderr, /--mission manque/);
-  b.spend(LIMIT - total + 1);
-  assert.match((await b.make()).stderr, /au-dessus du crédit restant.*Aucune requête/);
+  purseLeaves(b, total - 1);
+  assert.match((await b.make()).stderr, /au-dessus du crédit restant .* dans la bourse OpenAI.*Aucune requête/);
   assert.equal(b.requests.length, 0);
-  assert.equal(b.entries().length, 1);
+  assert.equal(b.entries().length, 0);
   // Exactement assez : la série passe.
-  writeFileSync(b.ledger, '');
-  b.spend(LIMIT - total);
+  purseLeaves(b, total);
   assert.equal((await make((total / 1e6).toFixed(6))).code, 0);
   assert.equal(b.requests.length, 2);
 });
 
-test('arrêt en cours de série dès que le plafond ne laisse plus passer', async () => {
+test('la série passe le repère des sept jours : elle part, et le repère n’est dit qu’une fois', async () => {
   const rows = [line('a'), line('b'), line('c')];
   const b = await bench(rows);
-  // Une autre dépense arrive pendant le premier appel : il ne reste plus assez pour le deuxième.
-  b.answer = (res, body) => { b.spend(LIMIT - cost(rows[0]) - cost(rows[1]) + 1); b.answer = ok; ok(res, body); };
+  b.spend(ADVICE);
+  const r = await b.make();
+  assert.equal(r.code, 0, r.all);
+  assert.equal(b.requests.length, 3);
+  assert.equal(r.all.split('Repère de ').length - 1, 1, r.all);
+  assert.match(r.stderr, /Repère de 20\.0000 \$ sur sept jours dépassé : .* avec cet appel\. L'appel part\./);
+  assert.match(r.stdout, /Faites : 3 · .* non tentées : 0/);
+});
+
+test('arrêt en cours de série dès que la bourse ne laisse plus passer', async () => {
+  const rows = [line('a'), line('b'), line('c')];
+  const b = await bench(rows);
+  // Une autre dépense arrive pendant le premier appel : il manque un millionième pour le deuxième.
+  b.answer = (res, body) => { purseLeaves(b, cost(rows[0]) + cost(rows[1]) - 1); b.answer = ok; ok(res, body); };
   const r = await b.make();
   assert.equal(r.code, 1);
-  assert.match(r.stderr, /Arrêt de la série\. Plafond atteint/);
+  assert.match(r.stderr, /Arrêt de la série\. b : Bourse OpenAI de .* Aucune requête envoyée/);
   assert.match(r.stdout, /Faites : 1 · .* non tentées : 2/);
   assert.equal(b.requests.length, 1);
   assert.deepEqual(b.originals().length, 1);
+  assert.match((await b.plan()).stdout, /incertaines : 0/);
 });
 
 test('pas de clé : arrêt au premier appel, rien de compté, rien d’incertain', async () => {
@@ -672,16 +688,15 @@ test('liste des filtres : chaque option existe, marche avec ffmpeg et ne nomme a
 test('bourse OpenAI : reste annoncé, série refusée sans requête, puis arrêtée par media-gen', async () => {
   const rows = [line('a'), line('b')];
   const b = await bench(rows);
-  const spend = (cost) => writeFileSync(b.stats, JSON.stringify({ range: { from: 0 }, models: [{ model: { id: 'm', providerID: 'openai' }, tokens: { input: 1 }, cost }] }));
   const { limit } = period(Date.now());
-  spend(limit - 0.001);
+  openai(b, limit - 0.001);
   assert.match((await b.plan()).stdout, /Crédit restant : 0\.0010 \$ dans la bourse OpenAI jusqu'au/);
   assert.match((await b.make()).stderr, /au-dessus du crédit restant 0\.0010 \$ dans la bourse OpenAI.*Aucune requête/s);
   writeFileSync(b.stats, 'panne');
   assert.match((await b.make()).stderr, /bourse OpenAI fermée, compte OpenCode illisible\. Aucune requête/);
   assert.equal(b.requests.length, 0);
   writeFileSync(b.stats, '{"range":{"from":0},"models":[]}');
-  b.answer = (res, body) => { spend(limit); b.answer = ok; ok(res, body); };
+  b.answer = (res, body) => { openai(b, limit); b.answer = ok; ok(res, body); };
   const r = await b.make();
   assert.equal(r.code, 1, r.all);
   assert.match(r.stderr, /Arrêt de la série\. b : Bourse OpenAI de/);

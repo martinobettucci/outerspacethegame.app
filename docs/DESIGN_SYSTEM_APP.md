@@ -5442,3 +5442,16 @@ sheets. The played check `cardBoxes.ts` measures the boxes on screen at 1440 × 
 or the state of a building asks for other models, the picture on screen stays and
 goes on living until the new room is ready, then both change places at once
 (DAT §14.223). Nothing announces it: no plate, no veil, no sentence.
+
+
+## 14.239 — The desktop version on a phone (O1.126)
+
+- A phone in desktop mode shows the layout of a computer, scaled: full menu with
+  names and keys, screen name in the top bar, columns side by side.
+- The reference is a computer window of 1440 × 900. Held sideways, the page is
+  never lower than 800 px of layout, so no low-screen folding applies. Held
+  upright it keeps 1440 px of width.
+- Text becomes small. That is what the player asks for; a pinch enlarges it.
+- Nothing in the game offers this mode: it is the choice of the browser.
+- Without that choice, a phone keeps the view of §7, unchanged. So do tablets and
+  computers.

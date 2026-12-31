@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130
-// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130
+// @verifies docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/media-gen/test-media-gen.mjs
 // Aucun service extérieur : un serveur local de remplacement, et ATG_MEDIA_HOME dans un dossier temporaire.
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { creditLeft, imageCost, LIMIT, readLedger, redact, run, serviceBase, voiceCost } from '../../scripts/media-gen.mjs';
+import { ADVICE, creditLeft, imageCost, readLedger, redact, run, serviceBase, voiceCost } from '../../scripts/media-gen.mjs';
 import { period } from '../../scripts/openai-purse.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
@@ -25,6 +25,12 @@ const HOUR = 3_600_000, DAY = 24 * HOUR, WEEK = 7 * DAY;
 /** Date d'un appel fait il y a `ms` millisecondes. */
 const ago = (ms) => new Date(Date.now() - ms).toISOString();
 const booking = (id, at, microUsd) => ({ type: 'reserve', id, at, kind: 'image', mission: 'm', out: 'x', microUsd });
+/** Dépense « openai » vue par le faux OpenCode. */
+const openai = (b, cost) => writeFileSync(b.stats, JSON.stringify({ range: { from: 0 }, models: [{ model: { id: 'gpt-6.3-astra', providerID: 'openai' }, tokens: { input: 1 }, cost }] }));
+const purseLimit = () => period(Date.now()).limit;
+/** Combien de fois le repère dépassé est dit. */
+const advised = (text) => text.split('Repère de ').length - 1;
+const warning = (micro) => `Repère de 20.0000 $ sur sept jours dépassé : ${(micro / 1e6).toFixed(4)} $ avec cet appel. L'appel part.`;
 
 mkdirSync(join(ROOT, '.tmp'), { recursive: true });
 const cleanups = [];
@@ -73,10 +79,10 @@ async function bench(answer = image()) {
     /** [dépensé, réservé] d'après la commande status. */
     totals: async () => {
       const { stdout } = await box.cli(['status']);
-      return /Dépensé : (\S+) \$ · réservé : (\S+) \$/.exec(stdout).slice(1).map((v) => Math.round(Number(v) * 1e4) / 1e4);
+      return /dépensé (\S+) \$ · réservé (\S+) \$/.exec(stdout).slice(1).map((v) => Math.round(Number(v) * 1e4) / 1e4);
     },
     write: (...entries) => writeFileSync(box.ledger, entries.map((e) => `${JSON.stringify(e)}\n`).join(''), { mode: 0o600 }),
-    spend: (micro) => box.write(booking('ancien', ago(HOUR), micro)),
+    spend: (micro) => box.write(booking('ancien', new Date().toISOString(), micro)),
   };
   return box;
 }
@@ -147,10 +153,10 @@ test('voix très courte : la longue consigne et le minimum sont comptés', async
   assert.equal(voiceCost('a'.repeat(10)), 1000);
   assert.equal(voiceCost('a'.repeat(11)), 1100);
   assert.equal(voiceCost('a'.repeat(10), 'é'), 1002);
-  assert.equal(creditLeft(b.home), LIMIT - booked - 1000);
+  assert.equal((await creditLeft(b.env)).left, purseLimit() * 1e6 - booked - 1000);
 });
 
-test('résultat rendu à un appelant : statut, attente demandée, plafond', async () => {
+test('résultat rendu à un appelant : statut, attente demandée, repère, bourse', async () => {
   const b = await bench((res) => { res.writeHead(429, { 'retry-after': '7' }); res.end('{}'); });
   const call = async (name) => {
     const result = {};
@@ -162,8 +168,12 @@ test('résultat rendu à un appelant : statut, attente demandée, plafond', asyn
   b.answer = voice;
   const done = await call('b.mp3');
   assert.deepEqual([done.code, done.status, done.written.endsWith('b.mp3')], [0, 200, true]);
-  b.spend(LIMIT);
-  assert.deepEqual(await call('c.mp3'), { code: 1, limit: true });
+  b.spend(ADVICE);
+  const beyond = await call('c.mp3');
+  assert.deepEqual([beyond.code, beyond.written.endsWith('c.mp3'), beyond.limit, beyond.purse], [0, true, undefined, undefined]);
+  assert.equal(beyond.advice, warning(ADVICE + voiceCost('Bonjour capitaine.')));
+  openai(b, purseLimit());
+  assert.deepEqual(await call('d.mp3'), { code: 1, purse: true });
 });
 
 test('voix : 4096 caractères au plus', async () => {
@@ -176,38 +186,44 @@ test('voix : 4096 caractères au plus', async () => {
   assert.equal(b.lines()[0].microUsd, 409_600);
 });
 
-test('plafond : atteint exactement, passe ; dépassé d’un millionième, refusé sans aucune requête', async () => {
-  assert.equal(LIMIT, 20_000_000);
+test('repère : atteint exactement, rien n’est dit ; dépassé d’un millionième, l’appel part et c’est dit une fois', async () => {
+  assert.equal(ADVICE, 20_000_000);
   const b = await bench();
-  b.spend(LIMIT - BOOKED + 1);
-  const r = await b.image();
-  assert.equal(r.code, 1);
-  assert.match(r.stderr, /Plafond de 20\.0000 \$.*Aucune requête envoyée/s);
-  assert.equal(b.requests.length, 0);
-  assert.equal(b.lines().length, 1);
-  b.spend(LIMIT - BOOKED);
-  assert.equal((await b.image()).code, 0);
+  b.spend(ADVICE - BOOKED);
+  const exact = await b.image();
+  assert.equal(exact.code, 0, exact.all);
+  assert.equal(advised(exact.all), 0, exact.all);
+  for (const [name, spent] of [['b.png', ADVICE - BOOKED + 1], ['c.png', ADVICE]]) {
+    b.spend(spent);
+    const r = await b.image(name);
+    assert.equal(r.code, 0, r.all);
+    assert.equal(advised(r.all), 1, r.all);
+    assert(r.stderr.includes(warning(spent + BOOKED)), r.stderr);
+  }
+  assert.equal(b.requests.length, 3);
 });
 
-test('plafond : aucune variable ni option ne le change', async () => {
+test('bourse : aucune variable ni option ne la change', async () => {
   const b = await bench();
-  b.spend(LIMIT);
-  const env = { ATG_MEDIA_LIMIT: '1000', LIMIT: '1000', ATG_MEDIA_BUDGET: '1000' };
+  openai(b, purseLimit());
+  const env = { ATG_MEDIA_LIMIT: '1000', ATG_MEDIA_ADVICE: '1000', ATG_MEDIA_BUDGET: '1000', ATG_MEDIA_PURSE: '1000' };
   const r = await b.cli(['image', '--prompt-file', b.prompt, '--out', join(b.out, 'a.png'), '--mission', 'm'], env);
-  assert.match(r.stderr, /Plafond/);
+  assert.match(r.stderr, /Bourse OpenAI de .* Aucune requête envoyée/);
   for (const option of ['--limit', '--budget', '--force', '--limit=1000']) assert.match((await b.image('a.png', option, '1000')).stderr, /Option inconnue/);
   assert.equal(b.requests.length, 0);
 });
 
-test('lancements simultanés au bord du plafond : un seul passe', async () => {
+test('lancements simultanés sur le dernier crédit de la bourse : un seul passe, même au-delà du repère', async () => {
   const b = await bench((res) => setTimeout(() => image()(res), 400));
   // Un long registre : la lecture dure assez pour que, sans verrou, plusieurs lancements se croisent.
-  b.spend(LIMIT - BOOKED - 20_000);
-  const old = booking('', ago(HOUR), 1);
+  b.spend(ADVICE);
+  const old = booking('', new Date().toISOString(), 1);
   writeFileSync(b.ledger, Array.from({ length: 20_000 }, (_, i) => `${JSON.stringify({ ...old, id: `n${i}` })}\n`).join(''), { flag: 'a' });
+  // La bourse ne laisse que le coût d'un appel.
+  openai(b, purseLimit() - (ADVICE + 20_000 + BOOKED) / 1e6);
   const results = await Promise.all(Array.from({ length: 8 }, (_, i) => b.image(`${i}.png`)));
   assert.equal(results.filter((r) => r.code === 0).length, 1, results.map((r) => r.all).join('\n'));
-  assert(results.filter((r) => r.code).every((r) => r.stderr.includes('Plafond')));
+  assert(results.filter((r) => r.code).every((r) => r.stderr.includes('Bourse OpenAI de') && advised(r.all) === 0));
   assert.equal(b.requests.length, 1);
 });
 
@@ -475,20 +491,33 @@ test('entrées et options : refus avant la dépense', async () => {
   assert(!existsSync(b.ledger));
 });
 
-test('status : totaux, reste, dix derniers appels, aucune requête', async () => {
+test('status : la semaine et son repère, ce que laisse la bourse, dix derniers appels, aucune requête', async () => {
   const b = await bench(voice);
+  const left = (micro) => `Reste pour les images et voix : ${((purseLimit() * 1e6 - micro) / 1e6).toFixed(4)} $`;
   rmSync(join(b.home, 'openai.key'));
-  assert.match((await b.cli(['status'])).stdout, /Dépensé : 0\.0000 \$ · réservé : 0\.0000 \$ · reste : 20\.0000 \$ sur 20\.0000 \$/);
+  const empty = (await b.cli(['status'])).stdout.trim().split('\n');
+  assert.equal(empty[0], 'Sur sept jours : dépensé 0.0000 $ · réservé 0.0000 $ · repère conseillé 20.0000 $');
+  assert(empty.at(-1).endsWith(left(0)), empty.at(-1));
   writeFileSync(join(b.home, 'openai.key'), KEY);
   chmodSync(join(b.home, 'openai.key'), 0o600);
   for (let i = 0; i < 11; i++) assert.equal((await b.cli(['voice', '--text-file', b.text, '--out', join(b.out, `${i}.mp3`), '--mission', `mission-${i}`])).code, 0);
   const sent = b.requests.length;
   const { stdout } = await b.cli(['status']);
-  assert.match(stdout, /Dépensé : 0\.0198 \$ · réservé : 0\.0000 \$ · reste : 19\.9802 \$ sur 20\.0000 \$ sur sept jours/);
+  assert.match(stdout, /^Sur sept jours : dépensé 0\.0198 \$ · réservé 0\.0000 \$ · repère conseillé 20\.0000 \$$/m);
   assert.match(stdout, /Depuis le début : 0\.0198 \$/);
+  assert(stdout.includes(left(19_800)), stdout);
   assert.equal(stdout.trim().split('\n').length, 13);
   assert(!stdout.includes('mission-0 ') && stdout.includes('mission-10 '));
   assert.equal(b.requests.length, sent);
+  // « dépassé » au-delà du repère seulement ; le reste ne suit que la bourse.
+  for (const [spent, over] of [[ADVICE, ''], [ADVICE + 1, ', dépassé']]) {
+    b.spend(spent);
+    const lines = (await b.cli(['status'])).stdout.split('\n');
+    assert.equal(lines[0], `Sur sept jours : dépensé 0.0000 $ · réservé 20.0000 $ · repère conseillé 20.0000 $${over}`);
+    assert(lines[2].endsWith(left(spent)), lines[2]);
+  }
+  openai(b, purseLimit() + 1);
+  assert.match((await b.cli(['status'])).stdout, /Reste pour les images et voix : 0\.0000 \$/);
 });
 
 test('sept jours glissants : un appel ne compte plus après sept jours, le total garde tout', async () => {
@@ -506,32 +535,31 @@ test('sept jours glissants : un appel ne compte plus après sept jours, le total
   assert.equal(calls.length, 7);
 });
 
-test('sept jours glissants : la ligne de commande dépense de nouveau et montre les deux totaux', async () => {
+test('sept jours glissants : un appel sorti ne dit plus rien, les deux totaux restent montrés', async () => {
   const b = await bench();
-  b.write(booking('sorti', ago(WEEK + 1000), LIMIT));
+  b.write(booking('sorti', ago(WEEK + 1000), ADVICE));
   const r = await b.image();
   assert.equal(r.code, 0, r.all);
+  assert.equal(advised(r.all), 0, r.all);
   const { stdout } = await b.cli(['status']);
-  assert.match(stdout, new RegExp(`Dépensé : ${(REAL / 1e6).toFixed(4)} \\$ .*sur sept jours`));
-  assert.match(stdout, new RegExp(`Depuis le début : ${((LIMIT + REAL) / 1e6).toFixed(4)} \\$`));
+  assert.match(stdout, new RegExp(`dépensé ${(REAL / 1e6).toFixed(4)} \\$ .*repère conseillé`));
+  assert.match(stdout, new RegExp(`Depuis le début : ${((ADVICE + REAL) / 1e6).toFixed(4)} \\$`));
   assert.equal(b.lines().length, 3, 'le registre n’est jamais coupé');
 });
 
-test('refus au plafond : sur sept jours, avec la date où assez de crédit revient', async () => {
-  const b = await bench(), first = Date.now() - 6 * DAY, second = Date.now() - 2 * DAY;
-  const shown = (at) => new Date(Math.ceil((at + WEEK) / 60_000) * 60_000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  const entry = (id, at, micro) => booking(id, new Date(at).toISOString(), micro);
-  // Le plus vieux ne suffit pas : il faut attendre aussi le deuxième. Un appel déjà sorti ne compte pas.
-  b.write(entry('sorti', Date.now() - 8 * DAY, LIMIT), entry('b', second, LIMIT - 20_000), entry('a', first, 20_000));
+test('au-delà du repère : la phrase dit la somme des sept jours, et un appel qui le passe à lui seul part', async () => {
+  const b = await bench();
+  const entry = (id, ago_, micro) => booking(id, ago(ago_), micro);
+  b.write(entry('sorti', 8 * DAY, ADVICE), entry('b', 2 * DAY, ADVICE - 20_000), entry('a', 6 * DAY, 20_000));
   const r = await b.image();
-  assert.equal(r.code, 1);
-  assert(r.stderr.includes('sur sept jours') && r.stderr.includes(`revient le ${shown(second)}.`), r.stderr);
-  // Le plus vieux suffit.
-  b.write(entry('a', first, BOOKED), entry('b', second, LIMIT - BOOKED));
-  assert((await b.image()).stderr.includes(`revient le ${shown(first)}.`));
-  writeFileSync(b.prompt, 'a'.repeat(LIMIT / 5));
-  assert.match((await b.image()).stderr, /dépasse à lui seul le plafond/);
-  assert.equal(b.requests.length, 0);
+  assert.equal(r.code, 0, r.all);
+  assert(r.stderr.includes(warning(ADVICE + BOOKED)), r.stderr);
+  b.write();
+  writeFileSync(b.prompt, 'a'.repeat(ADVICE / 5));
+  const alone = await b.image('b.png');
+  assert.equal(alone.code, 0, alone.all);
+  assert(alone.stderr.includes(warning(1449 * 30 + ADVICE)), alone.stderr);
+  assert.equal(b.requests.length, 2);
 });
 
 test('date absente, illisible ou dans le futur : registre abîmé, aucune dépense', async () => {
@@ -550,23 +578,37 @@ test('date absente, illisible ou dans le futur : registre abîmé, aucune dépen
   assert.equal(b.requests.length, 0);
 });
 
-/** Dépense « openai » vue par le faux OpenCode. */
-const openai = (b, cost) => writeFileSync(b.stats, JSON.stringify({ range: { from: 0 }, models: [{ model: { id: 'gpt-6.3-astra', providerID: 'openai' }, tokens: { input: 1 }, cost }] }));
-const purseLimit = () => period(Date.now()).limit;
-
-test('bourse OpenAI : à la limite exacte passe, un centime au-dessus est refusé sans requête', async () => {
+test('bourse OpenAI : à la limite exacte passe, un millionième au-dessus est refusé sans requête', async () => {
   const b = await bench();
-  openai(b, purseLimit() - BOOKED / 1e6 + 0.01);
+  openai(b, purseLimit() - (BOOKED - 1) / 1e6);
   const result = {}, said = [];
   const args = ['image', '--prompt-file', b.prompt, '--out', join(b.out, 'a.png'), '--mission', 'm'];
   assert.equal(await run(args, { env: b.env, result, log: () => {}, warn: (t) => said.push(t) }), 1);
   assert.match(said.join(), /Bourse OpenAI de .* Aucune requête envoyée/);
-  assert.deepEqual([result.purse, result.limit, result.id], [true, undefined, undefined]);
+  assert.deepEqual([result.purse, result.advice, result.id], [true, undefined, undefined]);
   assert.equal(b.requests.length, 0);
   assert(!existsSync(b.ledger));
   openai(b, purseLimit() - BOOKED / 1e6);
   const r = await b.image();
   assert.equal(r.code, 0, r.all);
+  assert.equal(b.requests.length, 1);
+});
+
+test('bourse OpenAI au-delà du repère : le dernier crédit passe et le dit, un millionième de plus est refusé sans dire qu’il part', async () => {
+  const b = await bench();
+  b.spend(ADVICE);
+  openai(b, purseLimit() - (ADVICE + BOOKED - 1) / 1e6);
+  const refused = await b.image();
+  assert.equal(refused.code, 1, refused.all);
+  assert.match(refused.stderr, /Bourse OpenAI de .* Aucune requête envoyée/);
+  assert.equal(advised(refused.all), 0, refused.all);
+  assert.equal(b.requests.length, 0);
+  assert.equal(b.lines().length, 1);
+  openai(b, purseLimit() - (ADVICE + BOOKED) / 1e6);
+  const last = await b.image();
+  assert.equal(last.code, 0, last.all);
+  assert.equal(advised(last.all), 1, last.all);
+  assert.equal(b.requests.length, 1);
 });
 
 test('bourse OpenAI : les agents Codex de l’API comptent, un compte illisible refuse', async () => {
@@ -577,7 +619,7 @@ test('bourse OpenAI : les agents Codex de l’API comptent, un compte illisible 
     const r = await b.image();
     assert.equal(r.code, 1, r.all);
     assert.match(r.stderr, message);
-    assert.match((await b.cli(['status'])).stdout, /Dépensé/);
+    assert.match((await b.cli(['status'])).stdout, /Sur sept jours : dépensé/);
   };
   writeFileSync(join(sessions, 'a.jsonl'), line('gpt-6.3-astra', purseLimit() * 25_000));
   await refused(/Bourse OpenAI de/);

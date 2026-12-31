@@ -717,3 +717,28 @@ joins, then check the position and balance in play.
 | `strap-1.ogg` | 18871 | 0.801 | 2 | — | -17.099 | 110 | -100.47 / -89.979 | — | — |
 | `wash.mp3` | 139796 | 10 | 0.354 | -25.029 | -13.99 | 0 | -81.933 / -80.069 | 0.997 / 0.41 | 0.995 / 0.996 |
 | `wash.ogg` | 259062 | 10 | 0.333 | -25.044 | -14.054 | 0 | -82.225 / -78.525 | 1.079 / 0.472 | 0.992 / 0.996 |
+
+### 10.21. Artwork of the insides and of the building sites
+
+`docs/BACKLOG.md#O1-124`, `docs/DESIGN_SYSTEM_APP.md` §14.237. Each building has
+four pictures: the grounds, the structure, the semi-finished building and the
+finished one, seen from the side and cut open. The 3D room and the building site
+are built from them. The later artwork menu (O1.125) shows them.
+
+- **Reference first.** Every call sends the picture of the map model
+  (`building-<key>-3.webp`). A step also sends the retained finished picture of
+  the same building, so the four belong together. The same rule holds for hulls,
+  places and garrison pieces.
+- **Prompt.** Three texts in order: the common frame and light, then the finished
+  or the step text, then the place itself. The finished text keeps the work
+  places inside the building. A generic row of benches in front is refused.
+- **Steps.** Nothing is drawn in the air to announce the future shape. What nature
+  put there, such as the crystal, is present from the first step.
+- **Format.** `gpt-image-2.6`, 1536 × 1024, quality `high`, through
+  `scripts/media-gen.mjs`. The PNG master stays untouched. A WebP copy at quality
+  88 is the one to look at.
+- **Versions.** A redrawn picture takes a suffix (`-b`). Nothing is overwritten.
+  The latest one is retained.
+- **Record.** `REGISTER.md` keeps for each picture its prompt file, number of
+  references, size, digest and time. The inventory `docs/inventory/O1-124.md`
+  says which pictures exist.
