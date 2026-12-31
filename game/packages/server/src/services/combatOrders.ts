@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -13,7 +14,8 @@
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 import { gameNow } from '../sim/devClock.js';
 import {lockedStrike,requestWingRetreat} from './wingOrders.js';
-import { notices } from '../messages/catalogue.js';
+import { guards, notices } from '../messages/catalogue.js';
+import { localTruce } from './groundTruce.js';
 import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
@@ -138,13 +140,16 @@ export async function observers(
   const focus = new Map<string, string>(), allies = new Map<string, boolean>();
   const entering: Fighter[] = [];
   // Only the hulls taken with the strike: they are held since the first lock.
-  for (const { escort, threat } of await screenOf(c, team, {
+  const escorts = await screenOf(c, team, {
     defender: engagement.defender_id, body: engagement.body_id, target,
-  }, nowMs, screen)) {
+  }, nowMs, screen);
+  const held = await localTruce(c,nowMs,[...team,...escorts.map(e => e.escort)],engagement.body_id);
+  for (const { escort, threat } of escorts) {
     const inFormation=escort.row.status==='hovering' && escort.row.leader?.status==='transit'
       && escort.row.combat_posture==='escort' && escort.stats.canFire && escort.hp>0;
     const owner = String(escort.row.owner_id);
-    if (!threat || !(readyForOrder(escort)||inFormation) || owner === engagement.initiator_id) continue;
+    if (!threat || !(readyForOrder(escort)||inFormation) || owner === engagement.initiator_id
+      || held(owner,threat.row.owner_id,escort.row,threat.row)) continue;
     if (!allies.has(owner)) allies.set(owner, owner === engagement.defender_id || owner===target?.row.owner_id ||
       (target ? await isPlayerAlly(c, target.row.owner_id, owner)
         : await isPlanetAlly(c, engagement.body_id, owner)));
@@ -187,6 +192,10 @@ export async function engageShip(
   }
   if (!target || target.row.owner_id !== ownerId || !exposed(target.row)) {
     throw new CommandError('not_found', notices.contactMoved);
+  }
+  if ((await localTruce(c,nowMs,[...team,target]))(playerId,ownerId)) {
+    if (automatic) return;
+    throw new CommandError('not_available', guards.noTarget);
   }
   if (target.protected) throw new CommandError('forbidden', notices.targetUnderProtection);
   if (team.some((s) => !inReach(s, target.position))) {
@@ -263,6 +272,8 @@ export async function raidWorld(
   if (team.some((s) => s.row.status !== 'hovering' || s.row.hover_body_id !== bodyId || !inReach(s, world))) {
     throw new CommandError('not_available', notices.wholeStrikeGroupHoverOver);
   }
+  if ((await localTruce(c,nowMs,team,bodyId))(playerId,world.owner_id))
+    throw new CommandError('not_available', guards.groundTruce);
   const reason = await groundGuard(c, bodyId, nowMs, false);
   if (reason) throw new CommandError('forbidden', reason);
   if (shieldCovers((await shieldsFor(c, [world.owner_id])).get(world.owner_id), world, nowMs)) {
@@ -316,6 +327,11 @@ export async function fireFromGround(
       || (unit.posture === 'unknown' && await identifies(c, playerId, ownerId, bodyId)))) return;
   const [target] = await fighters(c, await hullRows(c, 's.id=$1', [targetId], true), nowMs);
   if (!target || target.row.owner_id !== ownerId || target.protected) {
+    throw new CommandError('forbidden', notices.contactProtectedOrUnavailable);
+  }
+  const held = await localTruce(c,nowMs,[target],bodyId);
+  if (held(unit.host,ownerId) || held(playerId,ownerId)) {
+    if (automatic) return;
     throw new CommandError('forbidden', notices.contactProtectedOrUnavailable);
   }
   const state = atmosphericState(target.row, bodyId);

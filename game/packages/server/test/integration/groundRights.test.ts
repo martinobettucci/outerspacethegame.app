@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
+/** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §§29.5–6 | docs/DAT.md §14.222 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/DAT.md §14.166 | docs/SCHEMA.md §155
  * @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§1, 5, 29–30 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.146 */
 import type pg from 'pg';
@@ -6,6 +8,7 @@ import { partySize } from '@atg/shared';
 import { combatReports } from '../../src/services/combatReports.js';
 import { createTestPool } from './helpers.js';
 import { district, type District } from './groundFixtures.js';
+import { opposed } from './leafletFixtures.js';
 
 let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
@@ -113,3 +116,37 @@ it('treats a new siege as an interruption before touchdown and leaves the Civil 
   expect((await d.state(id))!.phase).toBe('cancelled');
   expect(await d.ship()).toMatchObject({settlers:114,hull_hp:hp});
 });
+
+it.each([...guards,'war','peace','actor','title'] as const)('voids a signed truce on %s without losing either roll', async key => {
+  const d = await opposed(pool,'accept');
+  const {s,a,id,bodyId,at,until} = d;
+  await until(36);
+  await d.offer();
+  const before = (await d.front()).battle;
+  const local = (await d.census())!.population;
+  await change(d,key,at(36)+1);
+  await expect(d.answer('accept',at(36)+2)).rejects.toMatchObject({code:'not_available'});
+  const edge = await s.edge('ground_hour',{id,hour:37});
+  await s.apply(edge);
+  expect(await d.front()).toMatchObject({phase:'cancelled',leaflet_phase:'void',next_at:null});
+  const world = (await d.census())!;
+  expect(world.owner_id).not.toBe(a);
+  expect(world.population).toBeCloseTo(local + partySize(before.attacker) + partySize(before.defender));
+  expect(await s.count('SELECT FROM exchange_claims WHERE body_id=$1',[bodyId])).toBe(0);
+  expect(await s.count('SELECT FROM combat_operations WHERE id=$1',[id])).toBe(0);
+},90_000);
+
+it('keeps both sovereigns referenced and distinguishes logout from deletion while a reply is due', async () => {
+  const d = await opposed(pool);
+  const {s,a,b,id,at} = d;
+  await d.until(36);
+  await d.offer();
+  for (const owner of [a,b]) {
+    expect(await s.count('SELECT FROM sessions WHERE player_id=$1',[owner])).toBe(0);
+    await expect(pool.query('DELETE FROM players WHERE id=$1',[owner])).rejects.toMatchObject({code:'23503'});
+  }
+  expect(await d.front()).toMatchObject({id,leaflet_phase:'offered',next_at:new Date(at(37))});
+  await d.until(60);
+  expect(await d.front()).toMatchObject({leaflet_phase:'refused',phase:'fighting'});
+  expect((await d.census())!.owner_id).toBe(b);
+},120_000);

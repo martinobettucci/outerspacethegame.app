@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -15,8 +16,8 @@ import {
   MIN_CREW, buildingBonus, isGovernorGrade, settleShift, specialityEffects, type NpcRole, type Rarity, type ResourceId,
 } from '@atg/shared';
 import { orderTrades } from '../services/mixedColony.js';
-import { groundDeskCourse, groundSchool, groundReserve } from './groundCourse.js';
-import { prepareGroundFleet, takeGround } from './groundProof.js';
+import { groundDeskCourse, groundSchool, groundReserve, leafletCourse } from './groundCourse.js';
+import { prepareGroundFleet, recruitEnvoy, takeGround } from './groundProof.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { assignBuildingPost } from '../services/buildingPosts.js';
@@ -59,7 +60,7 @@ const day = gameDaysToRealMs(1, scale);
 const days = (n: number) => Math.round(n * day);
 const say = (facts: Record<string, unknown>) => console.info(JSON.stringify(facts));
 
-export const conquestStages = ['occupation', 'ground', 'raider', 'cargo', 'council', 'posts'] as const;
+export const conquestStages = ['occupation', 'ground', 'leaflet', 'raider', 'cargo', 'council', 'posts'] as const;
 export type ConquestStage = (typeof conquestStages)[number];
 
 /** Histories for the journeys of O4.20 and O2.51. Every hull, crew, building and
@@ -67,7 +68,8 @@ export type ConquestStage = (typeof conquestStages)[number];
  * the shots, the recycling and the council appointments are left to the players.
  * On Rysh the depot has a keeper and the captain can appoint one at the mine. */
 export async function seedConquest(pool: pg.Pool, stage: ConquestStage, desk = false) {
-  if (stage === 'occupation' || stage === 'ground') await seedOccupation(pool, stage === 'ground', desk);
+  if (stage === 'occupation' || stage === 'ground' || stage === 'leaflet')
+    await seedOccupation(pool, stage, desk);
   else if (stage === 'raider') await seedRaider(pool);
   else if (stage === 'cargo') await (await import('./battleCargoProof.js')).seedBattleCargo(pool);
   else await seedCouncil(pool, stage === 'posts');
@@ -115,10 +117,12 @@ const CAMPAIGN_DAYS = 26;
  * preparation took. The two histories stop this many days before. */
 const DEPARTURE_DAYS = 8;
 
-async function seedOccupation(pool: pg.Pool, ground: boolean, desk: boolean) {
+type LandingStage = 'occupation' | 'ground' | 'leaflet';
+async function seedOccupation(pool: pg.Pool, stage: LandingStage, desk: boolean) {
+  const ground = stage !== 'occupation';
   // At the desk the long crossing belongs to the visit. The final days
   // before the visit cover two shorter trips to the home star.
-  const end = Date.now() - days(desk ? 4 : ground ? 12 : DEPARTURE_DAYS);
+  const end = Date.now() - days(desk ? 4 : stage==='leaflet' ? leafletCourse.days : ground ? 12 : DEPARTURE_DAYS);
   const clock = await beginLocalCareer(pool, pilot, end, FOUNDER_DAYS, 'returning-local');
   let rysh = '';
   let sail = async () => {};
@@ -128,7 +132,7 @@ async function seedOccupation(pool: pg.Pool, ground: boolean, desk: boolean) {
     } },
     { host: clock, play: async ({ tick }) => {
       await tick(end - days(INVADER_DAYS + CAMPAIGN_DAYS));
-      sail = await armBattalion(pool, clock, tick, end, () => rysh, ground, desk);
+      sail = await armBattalion(pool, clock, tick, end, () => rysh, stage, desk);
     } },
   ]);
   await sail();
@@ -191,8 +195,9 @@ async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number, ground:
 /** The militarist: the ordinary combat career, a medium hull with three
  * recruits. The returned order is the flight that ends above Rysh. */
 async function armBattalion(
-  pool: pg.Pool, clock: IndustryHost, tick: IndustryHost['tick'], end: number, colony: () => string, ground: boolean, desk: boolean,
+  pool: pg.Pool, clock: IndustryHost, tick: IndustryHost['tick'], end: number, colony: () => string, stage: LandingStage, desk: boolean,
 ) {
+  const ground = stage !== 'occupation';
   const guest = await registerPlayer(pool, {
     ...careers.combat, password: LOCAL_CAREER_PASSWORD,
     universeSeed: config.UNIVERSE_SEED, luckPepper: config.LUCK_PEPPER,
@@ -214,12 +219,13 @@ async function armBattalion(
   await story.start();
   // The desk asks for much more: its ore mine and its foundry are raised (O6.95).
   if (desk) await story.raiseOreMine();
+  const envoyId = stage === 'leaflet' ? await recruitEnvoy(story) : undefined;
   // Set aside the extra silicon and carbon before closing the mines.
   await story.finance(desk ? groundDeskCourse.reserve : ground ? groundReserve : {}, undefined, desk);
   await story.present();
   await warehouseShip(pool, host.playerId, guest.spawn.cargoShipId, at(host));
   if (ground) {
-    const ships = await prepareGroundFleet(pool, host, end, desk);
+    const ships = await prepareGroundFleet(pool, host, end, desk, envoyId);
     await tick(end);
     return () => takeGround(pool, clock, host, colony(), ships);
   }

@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 -->
 <!-- @spec docs/BACKLOG.md#O2-57 | docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
@@ -972,7 +973,12 @@ are used. The colony settles the class and the works at that instant and
 cuts shifts and construction crews together. Soldiers hold sites, engineers
 break cover, medics save lives and officials delay advances or shorten
 reopening (COMBAT §29). Survivors ashore return to the local census on
-either outcome, with their own people and trade.
+either outcome, with their own people and trade. This includes a surrender
+and a negotiated withdrawal. During talks the two rolls stay apart.
+No call, new posting or exchange occurs. Work already stopped stays
+stopped. The colony still eats, produces and counts its living and dead.
+A party already ashore enters the next posting or the final census once
+(COMBAT §29.5).
 
 - Only working adults have a trade. Children learn none and seniors keep theirs
   without practising it.
@@ -1735,6 +1741,12 @@ buildings (HP §6) only (canon).
   [TUNE]. Starter-only-planet exemption (§2.2). **Fresh colonies carry a
   14-day grace: no conquest and no a2g bombardment of their buildings**
   (blockade and tolls remain legal — siege the cradle, don't burn it) [TUNE].
+- **With a Civil party**, control on the ground replaces that hold
+  (COMBAT §29). The attacking diplomat may seek surrender once. Cession
+  uses the same division with one [TUNE] exception. The old owner keeps
+  the first of their non-personal ships in store by stable ID for guest
+  collection. A counter asks for withdrawal. It changes neither the
+  deadline for talks nor the last hour of the assault.
 - **Personal ship** unattackable/unhijackable everywhere (canon).
 - **Escort rule of thumb:** one armored hovering Combat-M trades
   ~1:1 with a raider bird; two escorts beat one raider — orbit defense is

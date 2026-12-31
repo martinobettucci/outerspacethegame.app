@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /* The rail and the two independent scrolls share the existing Defense frame. */
 .def .gd-station {
@@ -45,6 +46,9 @@
   overflow:hidden;
 }
 .def .gd-warning {color:var(--d-warm)}
+.gd-terms > strong {display:flex;align-items:center;gap:8px;font:600 16px/1.35 var(--font-display)}
+.gd-terms > strong svg {flex:none}
+.def .gd-window .confirm-check input[type=checkbox] {min-height:22px;min-width:22px}
 .def .gd-entry {gap:5px}
 .def .gd-fields {
   display:grid;

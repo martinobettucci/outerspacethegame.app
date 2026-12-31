@@ -1,14 +1,17 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
+/** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 */
 import { expect, it } from 'vitest';
-import { BUILD_FUEL_FRACTION, flightDrive, GEAR, HULLS, MIN_FLIGHT_PC, LANDING_SEATS, PROBE,
+import { advanceGround, beginGround, crossWithParty, leafletDeadline, residentsOf, LEAFLET,
+  BUILD_FUEL_FRACTION, flightDrive, GEAR, HULLS, MIN_FLIGHT_PC, LANDING_SEATS, PROBE,
   fitsInDocks, spaceportDocks, advanceTrades, BUILDINGS, landingCapacity, probeBuildCost, rollSize, tradeTargets, tradeCounts, TRADES, type Trades,
   type ResourceId } from '@atg/shared';
 import { STARTER_FUEL_U } from '../../src/gen/spawn.js';
 import { careers } from '../../src/db/proofIndustry.js';
-import { groundDeskCourse, groundCruise, groundTank, groundDrill, groundSchool, groundCall, groundReserve } from '../../src/db/groundCourse.js';
+import { groundDeskCourse, groundCruise, leafletCourse, groundTank, groundDrill, groundSchool, groundCall, groundReserve } from '../../src/db/groundCourse.js';
 
 it.each(['hot', 'cold', 'gas'])('pays both crossings from the same stock and a tanker, %s', engineType => {
   const civil = HULLS.civil_s, watch = HULLS.combat_m;
@@ -33,6 +36,24 @@ it.each(['hot', 'cold', 'gas'])('pays both crossings from the same stock and a t
   expect(rollSize(groundDrill)).toEqual(LANDING_SEATS.s);
   expect(rollSize(groundDrill)).toEqual(landingCapacity({ hull: 'civil_s' }));
   expect(loaded.speed).toBeGreaterThanOrEqual(watch.speedPcPerDay);
+});
+
+it('carries a living soldier to a multi-site Rysh and keeps both titles in play for talks', () => {
+  const size = rollSize(leafletCourse.party);
+  expect(size).toBe(LANDING_SEATS.s);
+  const { alive } = crossWithParty({trades:leafletCourse.party,people:{human:size,forged:0,vess:0}},[],0);
+  expect(alive.trades.soldier).toBe(1);
+  const battle = beginGround({
+    prepared:false, colony:{residents:residentsOf({children:0,actives:80,seniors:0},{}),trades:{}},
+    sites:[{id:'one',key:'warehouse',level:1,status:'active'},{id:'two',key:'mine',level:1,status:'active'}],
+    party:alive,standing:{call:tradeCounts({},0),priority:[],leaflet:'refuse'},
+  });
+  const hour = Math.floor(leafletCourse.approachHours) - 1;
+  expect(leafletDeadline(hour)).toBeDefined();
+  expect(advanceGround(battle,LEAFLET.until-1).outcome).toBe('fighting');
+  const crossing = 218.5 / HULLS.combat_m.speedPcPerDay + leafletCourse.approachHours / 24;
+  expect(crossing).toBeLessThan(leafletCourse.days);
+  expect(crossing).toBeLessThan(HULLS.combat_m.survivalCrewDays);
 });
 
 it('trains both parties before the housing block closes, then keeps the earned trades', () => {

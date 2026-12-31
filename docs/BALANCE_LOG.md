@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-58 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.205 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/BALANCE_LOG.md Round 87 -->
@@ -4053,3 +4054,69 @@ steel per leg. A share at or below 0.1 T fades immediately. Each collection
 uses the recipient's gross allowance, including a return trip and recovery
 by the former owner. There is no credit on the outgoing leg and no new
 allowance after an attack. See COMBAT §§1, 32 for the real UTC day.
+
+
+## Round 91. A world for a ceasefire (O4.24) [TUNE]
+
+**Criteria set before the run.** Pair all 2,048 orders per seed from
+Rounds 53 and 80–82, including wrecks. Keep each approach, force, posting
+order and stock identical with and without a diplomat on the M. Repeat
+on the holdout. Check both censuses and every resource. No unprepared
+title through the paired guns, no award before the floor, no extra
+time or fire. Keep the 40–60% band on equal commitments with refusal
+by default and the 15 point bound on the officer alone. Separate an
+explicit instruction to surrender from that test. Measure the price of
+that choice even if every commander follows it. Look for cases where
+a patient attack wins more and cases where an offer saves people.
+
+Use the first eligible posting. A careless commander leaves a standing
+acceptance, an average one the usual refusal and standing priorities.
+A careful one directs the linked sites first and answers in person.
+Compare immediate decisions, silence, a counter and a later offer.
+Count both rolls' deaths, elapsed siege hours and lost work in occupied
+site-hours. Keep the cost of the descent separate. No decision uses
+the other force, a private battery or the future outcome.
+
+**Method.** Run `test/balance/groundLeaflet.test.ts` in the server
+package with shared built. Each pair below gives seed 53 then
+53-holdout. Titles are counts. Deaths and hours are means per order.
+Deaths use the same census units as Round 80. Each is a thousand
+inhabitants on the bridge. An idle hour costs one site its whole shift for that hour. This counts
+closed sites while the front is open, including quiet hours. It does
+not price output, transport, postwar reopening or the saved hull.
+Losses en route and in wrecks total 50,934 / 49,452 census units
+per sample in every paired row. No decision alters the number of paid shots on approach.
+
+| Orders | Titles | Attacker deaths ashore | Defender deaths ashore | Hours of siege | Idle site-hours |
+|---|---:|---:|---:|---:|---:|
+| Standing, no offer | 904 / 894 | 48.71 / 49.83 | 39.63 / 40.18 | 65.44 / 66.56 | 249.15 / 252.99 |
+| Careless, always cede at expiry | 1,703 / 1,720 | 30.52 / 30.90 | 27.18 / 27.16 | 43.55 / 44.05 | 180.65 / 181.21 |
+| Average, refuse at expiry | 851 / 839 | 46.23 / 47.16 | 38.11 / 38.50 | 70.79 / 71.95 | 276.22 / 279.91 |
+| Same orders, cede at once | 1,703 / 1,720 | 30.52 / 30.90 | 27.18 / 27.16 | 30.03 / 30.27 | 128.11 / 127.99 |
+| Same orders, cede at hour 72 | 1,639 / 1,657 | 42.23 / 42.99 | 35.51 / 35.73 | 47.72 / 48.42 | 192.31 / 194.27 |
+| Live priorities, no offer | 859 / 854 | 47.70 / 48.14 | 35.48 / 36.11 | 64.24 / 65.12 | 241.77 / 245.80 |
+| Careful, answer from own losses | 856 / 862 | 43.31 / 43.12 | 33.76 / 34.09 | 56.00 / 55.64 | 217.55 / 217.41 |
+
+**Time.** A plain pause that also moves the end by a day would put
+752 / 766 unchanged fights past hour 120. Keep that deadline. Charge
+the quiet hours against it. Close further attacking landings to prevent
+waiting under cover for another party. With the default refusal,
+1,153 / 1,176 offers cost the attacker 53 / 55 titles and gain none.
+41.55% / 40.97% win. Immediate refusal reproduces the standing control
+exactly. A counter left unanswered reproduces the default even with a
+standing acceptance. No unprepared order passes both guns. On a clear
+approach the unprepared wins fall from 62 / 43 to 51 / 39.
+
+**Choices.** Ceding on every offer gives up 799 / 826 worlds that
+would hold. This is a costly order to sign and never a default.
+Immediate cession saves just as many people as waiting, with less
+interrupted work. Waiting out a refusal saves people on 637 / 651
+orders but costs more work on 832 / 826. In the careful pair a side
+yields only after losing at least half its own posted force. Otherwise
+the defender counters and the attacker refuses that counter. This gives
+69 / 88 cessions and 247 / 261 withdrawals in 1,181 / 1,188 offers.
+Attackers gain 9 / 14 titles and lose 12 / 6 against the live control.
+312 / 343 orders spare lives. An offer can save a failing expedition
+further losses or cost it the last hours needed to win. A commander
+who needs the world has reason to fight on. These decisions illustrate
+the trade and give neither side a forecast of the other.

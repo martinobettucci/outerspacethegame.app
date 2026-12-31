@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM_APP.md §14.233 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import type { BuildingKey } from './buildings.js';
 import type { Needs } from './crewSupplies.js';
 import type { DescentPlan } from './descent.js';
 import type { GroundBattle, GroundOrder } from './groundAssault.js';
+import type { LeafletAnswer, LeafletReading } from './groundLeaflet.js';
 import type { GroundParty } from './groundParty.js';
 import type { ResourceBundle } from './resources.js';
 import type { TradeTargets } from './trades.js';
@@ -28,6 +30,8 @@ export type GroundRequest =
   | { action: 'land'; bodyId: string; shipId: string; partyId: string; actorId: string; priority: string[] }
   | { action: 'relieve'; operationId: string; version: number; shipId: string; partyId: string }
   | { action: 'defend'; operationId: string; version: number; instructions: GroundOrder }
+  | { action: 'offer'; operationId: string; version: number }
+  | { action: 'answer'; operationId: string; version: number; answer: LeafletAnswer }
   | { action: 'priorities'; operationId: string; version: number; priority: string[] }
   | { action: 'withdraw'; operationId: string; version: number };
 
@@ -56,6 +60,7 @@ export interface GroundReading {
   phase: 'descent' | GroundBattle['outcome'];
   hour: number;
   nextAt?: number;
+  leaflet?: LeafletReading;
   roll: GroundParty;
   lost: GroundParty;
   priority: string[];

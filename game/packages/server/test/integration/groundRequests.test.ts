@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
+/** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §§29.5–6 | docs/DAT.md §14.222 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/DAT.md §14.166 | docs/SCHEMA.md §155
@@ -13,6 +15,7 @@ import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { createSession } from '../../src/services/sessions.js';
 import { createTestPool } from './helpers.js';
 import { district, ordered } from './groundFixtures.js';
+import { opposed } from './leafletFixtures.js';
 
 let pool: pg.Pool;
 let app: FastifyInstance;
@@ -218,3 +221,109 @@ it('keeps the two versions, exact rolls, private gun and reports apart on authen
   expect(await get(attack)).toMatchObject({contacts:[],priority:[]});
   expect((await get(defence)).instructions).toEqual(defend.instructions);
 }, 60_000);
+
+it('takes only the current signer, keeps instructions and guns private, and signs a counter once', async () => {
+  const d = await opposed(pool,'accept');
+  const {s,a,b,id,at,until,bodyId,front} = d;
+  const third = await s.player('Not a signer');
+  const attack = await session(a), defence = await session(b), outsider = await session(third);
+  await until(36);
+  const clock = vi.spyOn(Date,'now').mockReturnValue(at(36)+1);
+  const path = url+'/'+id;
+  const read = async (side:Awaited<ReturnType<typeof session>>): Promise<GroundReading> => {
+    const response = await side.get(path);
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['cache-control']).toContain('no-store');
+    return response.json();
+  };
+  const offer = {action:'offer',operationId:id,version:0};
+  expect((await outsider.get(path)).statusCode).toBe(404);
+  expect((await outsider.post(offer)).statusCode).toBe(404);
+  expect((await defence.post(offer)).statusCode).toBe(404);
+  expect((await attack.post(offer,b)).statusCode).toBe(403);
+  expect((await attack.post({...offer,envoy:randomUUID()})).statusCode).toBe(400);
+  const before = await read(attack);
+  expect(before.leaflet).toEqual({phase:'ready'});
+  expect((await read(defence)).leaflet).toBeUndefined();
+  // Same public order, another crew, hidden powered battery and opposite
+  // fallback. The other reading, including its revision, must be identical.
+  const hidden = await s.unit(b,bodyId,'turret_light',1,true);
+  expect((await defence.post({action:'defend',operationId:id,version:0,instructions:ordered(14)})).statusCode).toBe(200);
+  expect(await read(attack)).toEqual(before);
+  const sent = await attack.post(offer);
+  expect(sent.statusCode).toBe(200);
+  expect(sent.json()).toEqual({accepted:true});
+  const terms = {phase:'offered',dueAt:at(60)};
+  const opened = await read(attack);
+  expect(opened).toMatchObject({version:1,leaflet:terms});
+  expect(opened).not.toHaveProperty('instructions');
+  expect(JSON.stringify(opened)).not.toContain(hidden);
+  expect(JSON.stringify(opened)).not.toContain(d.officer);
+  expect(await read(defence)).toMatchObject({version:2,leaflet:terms,instructions:ordered(14)});
+  expect((await attack.post({...offer,version:1})).statusCode).toBe(409);
+  const answer = {action:'answer',operationId:id,version:2,answer:'counter'};
+  expect((await outsider.post(answer)).statusCode).toBe(404);
+  expect((await attack.post(answer)).statusCode).toBe(404);
+  expect((await defence.post({...answer,version:1})).statusCode).toBe(409);
+  expect((await defence.post({...answer,price:0})).statusCode).toBe(400);
+  expect((await defence.post(answer)).statusCode).toBe(200);
+  expect((await defence.post(answer)).statusCode).toBe(404);
+  expect((await attack.post(answer)).statusCode).toBe(409);
+  expect((await read(attack)).leaflet).toEqual({phase:'countered',dueAt:at(60)});
+  clock.mockReturnValue(at(36)+2);
+  expect((await attack.post({...answer,answer:'accept'})).statusCode).toBe(200);
+  expect(await front()).toMatchObject({phase:'cancelled',leaflet_phase:'withdrawn'});
+  expect(await d.ship(d.actorId)).toMatchObject({owner_id:a,status:'hovering',hover_body_id:bodyId});
+  expect((await d.census())!.owner_id).toBe(b);
+  expect(await s.count('SELECT FROM exchange_claims WHERE body_id=$1',[bodyId])).toBe(0);
+  expect(await s.count("SELECT FROM combat_reports WHERE incident_id=$1 AND player_id=$2",[id,third])).toBe(0);
+},90_000);
+
+it('serialises two simultaneous acceptances and refuses an answer at the due instant before worker catch-up',async () => {
+  const d = await opposed(pool);
+  const {id,b,at,until,s,front} = d;
+  const defence = await session(b);
+  await until(36);
+  await d.offer();
+  const clock = vi.spyOn(Date,'now').mockReturnValue(at(36)+1);
+  const sign = {action:'answer',operationId:id,version:1,answer:'accept'};
+  const replies = await Promise.all([defence.post(sign),defence.post(sign)]);
+  expect(replies.map(r => r.statusCode).sort()).toEqual([200,404]);
+  expect(await front()).toMatchObject({phase:'taken',leaflet_phase:'surrendered'});
+  expect(await s.count("SELECT FROM combat_reports WHERE incident_id=$1 AND title LIKE 'World surrendered%'",[id])).toBe(2);
+  expect(await s.count("SELECT FROM exchange_claims WHERE body_id=$1 AND resource='gold'",[d.bodyId])).toBe(1);
+  const late = await opposed(pool);
+  const owner = await session(late.b);
+  await late.until(36);
+  await late.offer();
+  await late.until(59);
+  clock.mockReturnValue(late.at(60));
+  expect((await owner.post({...sign,operationId:late.id})).statusCode).toBe(409);
+  await late.until(60);
+  expect(await late.front()).toMatchObject({phase:'fighting',leaflet_phase:'refused'});
+  expect((await owner.post({...sign,operationId:late.id})).statusCode).toBe(409);
+  expect((await late.census())!.owner_id).toBe(late.b);
+},150_000);
+
+it('admits one simultaneous offer and one of two opposed signatures without disclosing the other order',async () => {
+  const d = await opposed(pool);
+  const {s,a,b,id,at,until,front} = d;
+  const attacker = await session(a), defender = await session(b);
+  await until(36);
+  const clock = vi.spyOn(Date,'now').mockReturnValue(at(36)+1);
+  const offer = {action:'offer',operationId:id,version:0};
+  const openings = await Promise.all([attacker.post(offer),attacker.post(offer)]);
+  expect(openings.map(r=>r.statusCode).sort()).toEqual([200,409]);
+  expect(await s.count("SELECT FROM combat_reports WHERE incident_id=$1 AND title LIKE 'Surrender requested%'",[id])).toBe(2);
+  clock.mockReturnValue(at(36)+2);
+  const sign = {action:'answer',operationId:id,version:1};
+  const [yes,no] = await Promise.all([defender.post({...sign,answer:'accept'}),defender.post({...sign,answer:'refuse'})]);
+  const gaveUp = yes.statusCode === 200;
+  expect([yes.statusCode,no.statusCode]).toEqual(gaveUp ? [200,404] : [409,200]);
+  expect((gaveUp ? yes : no).json()).toEqual({accepted:true});
+  expect((await d.census())!.owner_id).toBe(gaveUp ? a : b);
+  expect(await front()).toMatchObject({attack_version:2,defence_version:2,
+    leaflet_phase:gaveUp ? 'surrendered' : 'refused',phase:gaveUp ? 'taken' : 'fighting'});
+  expect(await s.count("SELECT FROM combat_reports WHERE incident_id=$1 AND kind='ground' AND event_at=$2",
+    [id,new Date(at(36)+2)])).toBe(2);
+},90_000);

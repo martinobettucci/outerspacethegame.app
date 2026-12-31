@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -20,6 +21,7 @@
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { surfaceRotation, fireAtSurface, type ActiveRotation } from './groundRotation.js';
 import { lockFleets } from './hullLocks.js';
+import { localTruce } from './groundTruce.js';
 import { compareTurn, term } from '@atg/shared';
 import { hitStore, hitWorld } from '../custody/incidents.js';
 import { openingSalvo } from '../observatory/materiel.js';
@@ -119,6 +121,9 @@ async function shots(
   c:CombatReader,battle: Row, fleet: Fighter[], ground: Battlefield | null,commit=false,dry?:DryBattery[],
 ): Promise<FireOrder[]> {
   const orders: FireOrder[] = [];
+  // A late wing or a moving escort can bring both commanders into
+  // another fight. Remove that pair before targeting or billing a shot.
+  const held = await localTruce(c,combatMs(battle.next_at),fleet,battle.body_id);
   const screen=battle.mode==='screen';
   const manual=new Map<string,string>();
   if(screen){
@@ -137,9 +142,11 @@ async function shots(
     const priority = ship.row.combat_priority;
     const firesAtSite = (battle.mode === 'raid' && ship.row.side === 'attack') || (screen && ship.row.side==='defense');
     if (firesAtSite && ground) {
+      if (held(ship.row.owner_id,ground.owner,ship.row)) continue;
       if (atmosphericState(ship.row, battle.body_id) !== 'hover' || !inReach(ship, ground.position)) continue;
       const candidates = ground.units.length
-        ? ground.units.filter((u) => !u.protected && u.row.owner_id !== ship.row.owner_id)
+        ? ground.units.filter((u) => !u.protected && u.row.owner_id !== ship.row.owner_id
+          && !held(ship.row.owner_id,u.row.owner_id,ship.row))
         : battle.mode === 'raid' && ground.objective ? [ground.objective] : [];
       orders.push({
         source, priority, focusId: screen?
@@ -148,6 +155,7 @@ async function shots(
       });
     } else {
       let enemies = fleet.filter((other) => other.row.side !== ship.row.side && !other.protected
+        && !held(ship.row.owner_id,other.row.owner_id,ship.row,other.row)
         && other.row.owner_id !== ship.row.owner_id && inReach(ship, other.position));
       if(ship.row.automatic_order) {
         if(!['all','unknown'].includes(ship.row.combat_posture))continue;
@@ -178,6 +186,7 @@ async function shots(
       const load=ammunition(ground.store.stock,u.unit_key,u.level);
       const candidates=[],reached=new Set<string>();
       for(const target of fleet){
+        if (held(ground.owner,target.row.owner_id,target.row) || held(u.owner_id,target.row.owner_id,target.row)) continue;
         if (ground.rotation?.captain === target.row.owner_id && ground.rotation?.silent.includes(u.id)) continue;
         if(target.row.owner_id===ground.owner || target.row.owner_id===u.owner_id || target.protected
          || target.row.side!==(screen?'defense':'attack'))continue;
@@ -261,7 +270,7 @@ export async function surfaceForecast(c:CombatReader,battle:Row,fleet:Fighter[],
 
 /** Read only. Share the exact eligibility filter with orders and the watch. */
 export function duelOrders(c: CombatReader, fleet: Fighter[]) {
-  return shots(c,{mode:'duel'},fleet,null);
+  return shots(c,{mode:'duel',next_at:fleet[0]?.row.next_at},fleet,null);
 }
 
 async function withdraw(

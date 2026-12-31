@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -149,7 +150,7 @@ export async function registerDebris(
   for (const ship of rows) await watchField(c, field, ship, nowMs);
 }
 
-export async function watchGarrison(c: pg.PoolClient, bodyId: string, nowMs: number) {
+export async function watchGarrison(c: pg.PoolClient, bodyId: string, nowMs: number, against?: string) {
   const { rows } = await c.query(
     `SELECT u.id,u.owner_id,s.id AS target FROM ground_units u JOIN ships s
        ON ((s.hover_body_id=u.body_id AND s.status='hovering') OR (s.docked_body_id=u.body_id AND s.status='docked')
@@ -158,7 +159,8 @@ export async function watchGarrison(c: pg.PoolClient, bodyId: string, nowMs: num
        JOIN bodies b ON b.id=u.body_id
        WHERE u.body_id=$1 AND u.powered AND u.status='installed' AND u.posture IN ('all','unknown')
          AND ${EXPOSED_HULL} AND s.owner_id<>u.owner_id AND s.owner_id<>b.owner_id
-       ORDER BY s.id,u.id`, [bodyId],
+         AND ($2::uuid IS NULL OR s.owner_id=$2)
+       ORDER BY s.id,u.id`, [bodyId,against ?? null],
   );
   for (const row of rows) {
     await enqueue(c, 'combat_contact', new Date(nowMs), {
@@ -169,10 +171,12 @@ export async function watchGarrison(c: pg.PoolClient, bodyId: string, nowMs: num
 
 /** Cover present contacts and approaching flights when the commander
  * switches posture or an outpost reaches station. */
-export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: number) {
+export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: number,
+  resume?: { against:string; seen:ReadonlySet<string> }) {
+  const against = resume?.against;
   const [arriving] = await hullRows(c, 's.id=$1', [shipId]);
   if (!exposed(arriving) || arriving.status === 'transit') return;
-  await refreshTracking(c,arriving.owner_id,nowMs);
+  if (!against) await refreshTracking(c,arriving.owner_id,nowMs);
   const site = hullPoint(arriving, nowMs);
   const local = await hullRows(c,
     `${EXPOSED_HULL} AND s.owner_id<>$5 AND s.status<>'transit'
@@ -180,6 +184,7 @@ export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: num
     [...sweptBox(site, site, MAX_RADIUS), arriving.owner_id],
   );
   for (const other of local) {
+    if (resume && (other.owner_id !== against || resume.seen.has(other.id))) continue;
     const distance = combatDistance(site, hullPoint(other, nowMs));
     for (const [watcher, target] of [[arriving, other], [other, arriving]] as const) {
       if (!watches(watcher) || distance > engagementRadius(watcher.upgrades ?? {})) continue;
@@ -193,8 +198,9 @@ export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: num
         AND $3::float8 BETWEEN least(s.origin_y,s.dest_y)-$4 AND greatest(s.origin_y,s.dest_y)+$4`,
       [arriving.owner_id, site.x, site.y, MAX_RADIUS],
     );
-    for (const moving of approaching) await observeRoute(c, arriving, moving, nowMs);
+    for (const moving of approaching) if (!against || moving.owner_id === against) await observeRoute(c, arriving, moving, nowMs);
   }
+  if (against) return;
   const bodyId = arriving.leader?.hover_body_id ?? arriving.hover_body_id ?? arriving.docked_body_id;
   if(arriving.hull_category==='combat' && READY_STATES.includes(arriving.status) && arriving.leader?.status!=='transit'){
     // A defender can enter the control band at an unnamed point in space.
@@ -206,6 +212,22 @@ export async function contactAtRest(c: pg.PoolClient, shipId: string, nowMs: num
     for(const hold of rows) await contestOccupation(c,hold.body_id,nowMs);
   }
   if(bodyId) await watchGarrison(c, bodyId, nowMs);
+}
+
+/** Recheck current contacts once at the end of talks. A ship that slipped out
+ * of reach during the truce owes no missed shot. Only this pair wakes. */
+export async function resumeGroundWatch(c: pg.PoolClient, body: string, visitor: string, host: string, at: number) {
+  const { rows } = await c.query(`SELECT s.id,s.owner_id FROM ships s LEFT JOIN ships l ON l.id=s.follow_ship_id
+    WHERE s.owner_id IN ($1,$2) AND ${EXPOSED_HULL}
+      AND (s.status='docked' AND s.docked_body_id=$3 OR s.status='hovering' AND
+        (s.follow_ship_id IS NULL AND s.hover_body_id=$3 OR l.status='hovering' AND l.hover_body_id=$3))
+    ORDER BY s.id`, [visitor,host,body]);
+  const seen = new Set<string>();
+  for (const row of rows) {
+    await contactAtRest(c,row.id,at,{ against:row.owner_id === visitor ? host : visitor, seen });
+    seen.add(row.id);
+  }
+  await watchGarrison(c,body,at,visitor);
 }
 
 export async function onContact(c: pg.PoolClient, event: GameEvent) {

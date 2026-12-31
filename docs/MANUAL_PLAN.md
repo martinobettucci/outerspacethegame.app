@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -1901,3 +1902,15 @@ in Systems, what fits and what the collector alone takes. Distinguish the
 goods at the loss from the amount still there. Mention the first ship,
 the daily limit and fading. Read every figure from the shared combat and
 field rules. Use the existing chapters on battle and recovery.
+
+
+## 10.211 — The surrender order (O4.24)
+
+In both versions of the landing party entry, follow the keys in
+Defense, Assaults. Show who can make an offer, its hours and cost, the
+two standing choices, when they take effect, what stops, who answers after a counter and what
+happens on silence. Describe the checkbox, collection of a reserve ship
+and the survivors. Use the same labels and the shared figures for the
+window, term, final hour, retained stock and ships. Never quote a victory
+rate, the other commander's order or the presence of a hidden defence.
+COMBAT §29.5, DESIGN_SYSTEM_APP §14.233, DAT §14.222.

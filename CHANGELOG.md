@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
+
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 | docs/MANUAL_PLAN.md §10.207 -->
@@ -88,6 +90,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Pendant un assaut, un diplomate à bord du vaisseau de combat M peut demander la reddition. Le feu cesse le temps de répondre. Vous pouvez céder le monde, refuser ou demander le retrait de l’attaquant (O4.24).
 
 - Après une bataille, des conteneurs restent parmi les débris. Arrêtez votre vaisseau sur place et choisissez ce que vous emportez, sans collecteur (O4.27).
 
