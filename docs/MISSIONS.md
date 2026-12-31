@@ -33,7 +33,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `launchcx.sh`, Codex Astra persistant, forfait | `.tmp/claude/auto-mine-u/MISSION.md` | `auto-mine` (O5.51, mine générique autonome sans équipe ; migration 175, manche 94, textes DAT §14.229, DSA §14.240, MANUAL §10.215) ; 100 min prévues, 3 Go | livré et publié à 20 h 19 ; la mission finit sa propre suite du client |
 | `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude (dix écrans et un champ serveur, au-delà des modèles gratuits) | `.tmp/claude/landed-words-u/MISSION.md` | `landed-words` (O1.57, un vaisseau posé n’est plus dit à quai ; textes DAT §14.230, DSA §14.241, MANUAL §10.217) ; 60 min prévues, 3 Go | livré le 31/12 à 20 h 11, intégration en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/lab-place-u/MISSION.md` | `lab-place` (O1.122, le laboratoire refait dans son vrai lieu depuis son dessin ; textes DAT §14.232, ANIMATION §35) ; départ de la version du chantier naval 9b780ffda ; 110 min prévues, 3 Go, 0 $ | en cours, lancé le 31/12 à 20 h 32 |
-| `scripts/opencode-sandbox`, DeepSeek, gratuit ; Gemini Flash Lite en cas de refus | `.tmp/claude/ds-passenger-table-u/MISSION.md` | `ds-passenger-table` (O2.61, vivres des passagers en vol : règles relevées et tableau pour l’équilibrage, sans code du jeu) ; 10 min prévues, 1 Go, 0 $ | en cours, lancé le 31/12 à 20 h 36 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -410,6 +409,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `phone-desktop` (O1.126) | Opus | forfait Claude | 82 min | 0 $ | retouchée : l’essai des doigts passait la taille de l’écran par un réglage ignoré, et n’attendait pas le premier monde |
 | 31/12 | `hull-moves` (O1.92) | Astra 6.3 persistant | forfait Codex | 11:08 à 18:26 | 0 $ | retouchée ; la nouvelle parabole touchait la barre du râtelier et une tablette dans l’aire des sondes, corrigé à l’intégration, publiée |
 | 31/12 | `meeting-lock` (O6.74) | Codex Astra élevé | forfait Codex | 35 min | 0 $ | acceptée ; 130 essais sur base aux deux vitesses et 4 310 essais serveur réussis à l’intégration, publiée ; visites en file |
+| 31/12 | `ds-passenger-table` (O2.61) | Gemini Flash Lite, après refus de DeepSeek | gratuit | 11 min avec la précédente | 0 $ | refaite : coupée par sa limite à la minute, règles justes, tableau recalculé depuis le code |
 
 ## Preuves du coordinateur
 
