@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { GEAR, NEW_TEAM_LOSS, serviceRate, telescopeRangePc, type SkyPicture } from '@atg/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,10 +18,10 @@ const levels = [1, 2, 3] as const, seen = (plan: RoomPlan) => plan.telescope!.ta
 const hurt = { condition: { hp: 5, maxHp: 9 } };
 
 describe('what the telescope reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     const site = { key: 'telescope', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
     expect(hasInterior({ ...site, status: 'constructing', upgradeTo: 2 })).toBe(true);
   });
   it('sees as far as the panel says, at each level and with each crew', () => {

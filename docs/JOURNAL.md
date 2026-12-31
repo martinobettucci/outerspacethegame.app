@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
+<!-- @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 | docs/ANIMATION.md §34 | docs/MANUAL_PLAN.md §10.214 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
@@ -15180,3 +15181,44 @@ client 16,299. All 125 campaign configuration checks pass.
 The migration and its return, 29 new database cases at both speeds,
 the two captains' six visits to Rysh, review of the pictures and
 the full campaign remain open.
+
+<!-- @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 -->
+## 2026-12-31 — A building site is visited (O1.123)
+
+**Problem.** A building at its first works had no inside. The owner wants to walk into it at
+its three unfinished stages, for all 32 buildings.
+
+**Read before the choice.** The 96 pictures of the three stages, the outside stages of the
+works, the served start and progress of a work, its crew and its goods, the engine of the
+rooms and the telescope in the open.
+
+**Decisions.**
+
+- *The outside model is the building.* Its pieces at the stage reached, at human size, cut
+  open. The outline, the frame, the walls and the footings of the 32 sites come from it. Where
+  an artwork shows another shape, the model rules: the visitor has just seen it from above.
+- *One plan of the yard for each building*, as data: order of the stretches, pits, scaffolds,
+  covers and an own work. A test refuses two rows, two scaffolds or two sets of covers alike.
+- *Eight courses for each stage.* One course is seen to come down, and the picture is not
+  built again. A finer cut would cost more drawn parts for a step that the eye does not see.
+- *Each person keeps to one stretch.* No path crosses another, so twelve people work in a
+  narrow yard and nobody waits for anybody.
+- *A work without a crew* goes on more slowly, by the rule of the works. The site then grows
+  in the dark with nobody in it, and says that no crew was sent.
+- *No migration.* The server already gives its owner every fact of a site.
+
+**Seen while building.**
+
+- The crane was as high at the grounds as at the end and made the first view far too small:
+  it stands low until the frame rises.
+- A panel behind the cut closed the view that the cut opens: it is left out. What stood on a
+  part in front of the cut hung in the air: it goes with its support.
+- On a very wide window and on a phone laid flat, the land and the sky of the tall sites ended
+  before the edge of the picture. Their width now follows the height of the place.
+- The building of the last stage was computed in one go, 100 ms on a busy machine. It now
+  rests between its parts: no step of a site is longer than 41 ms.
+- What a work has taken was computed inside a panel component. It is now beside the other
+  readings of the works (`takenNow` in `works/progress.ts`), so that a site and the accounts
+  of the panel share it.
+- A site that is stopped from the start names its parts otherwise than one that moves, and its
+  resting hook was read as a collision. Those three contacts are declared for both.

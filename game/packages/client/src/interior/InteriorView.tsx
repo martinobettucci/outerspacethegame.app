@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -35,6 +36,9 @@ import {
 import type { ExchangeBoard, CombatBoard, FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { useDefenseFeed } from '../combat/useDefense';
+import { gameNow } from '../hooks/devClock';
+import { watchGameClock } from '../hooks/useGameClock';
+import { siteName } from '../i18n/genericMine';
 import { StockMonitor } from '../components/InventoryVisuals';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { characterName, postEffect, postWords } from '../i18n/buildingPosts';
@@ -51,6 +55,7 @@ import { roomPlan, type CareRoom, type Desk, type HomePlace, type RoomKey, type 
 import { skyOf, skyStep } from './homes';
 import { partsOf, partsStep } from './obs';
 import { loadScene } from './scene';
+import { isSite, sitePlan, siteStep } from './site';
 import { outsideOf, outsideStep } from './telescope';
 import { useSkyTable } from './useSkyTable';
 import { objectName, roomLine, settleSigns, signText } from './signs';
@@ -124,30 +129,36 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   study: () => void;
 }) {
   const lang = useLanguage(), t = interiorLabels[lang];
+  // The first works of a building: nothing that a finished room reads exists yet.
+  const works = isSite(building), of = works ? null : building.key;
   // The same private reading as the reserve window. Only the owner receives it.
   const feed = useDefenseFeed<FreightDeck>(
-    building.key === 'warehouse' ? '/planets/' + planet.id + '/vehicles' : null, 0, 4000,
+    of === 'warehouse' ? '/planets/' + planet.id + '/vehicles' : null, 0, 4000,
   );
   // The board that the panel of a market leads to, read by the same owner.
-  const board = useDefenseFeed<ExchangeBoard>(building.key === 'market' ? '/exchange?bodyId=' + planet.id : null, 0, 4000);
+  const board = useDefenseFeed<ExchangeBoard>(of === 'market' ? '/exchange?bodyId=' + planet.id : null, 0, 4000);
   const market = board.value?.selected ?? null;
   const vehicles = feed.value?.vehicles ?? null, unread = !!(feed.error ?? board.error);
   // What the defence console already reads, for the guidance table of a station.
-  const watch = useDefenseFeed<CombatBoard>(building.key === 'obs_station' ? '/combat' : null, 0, 4500);
+  const watch = useDefenseFeed<CombatBoard>(of === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
   // The opening of a telescope shows the light of the hour and what falls.
-  const watched = building.key === 'residential' || building.key === 'telescope' || building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad';
-  const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return building.key === 'telescope' ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
+  const open = works || of === 'telescope';
+  const watched = open || of === 'residential' || of === 'obs_station' || of === 'research_center' || of === 'probe_pad';
+  const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return open ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   // So does what falls outside the dome of a station and the windows of a research center.
-  const readAir = () => partsStep(building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad' ? latestSky(planet.id)?.parts ?? [] : []);
+  const readAir = () => partsStep(of === 'obs_station' || of === 'research_center' || of === 'probe_pad' ? latestSky(planet.id)?.parts ?? [] : []);
   const air = useSyncExternalStore(watchSky, readAir, readAir);
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
-  const reading = useSkyTable(building.key === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
+  const reading = useSkyTable(of === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
+  // The works move on between two readings of the server, in steps that an eye would notice.
+  const readStep = () => (works ? siteStep(building, planet, gameNow()) : '');
+  const step = useSyncExternalStore(watchGameClock, readStep, readStep);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
-    [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value],
+    () => works ? sitePlan({ building, planet, outside: outsideOf(seen) }, step) : roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
+    [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value, works, step],
   );
-  const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
+  const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0 && !plan.site?.stop);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const live = useRef<RoomStage | null>(null);
   const [view, setView] = useState<{ pins: Pin[]; pose: StagePose } | null>(null);
@@ -212,10 +223,10 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   useEffect(() => live.current?.reconcile(plan), [plan]);
   // The camera keys appear with the first picture, and the panel comes and goes.
   useEffect(() => live.current?.fit(), [!!view, room.folded]);
-  const name = t.inside[building.key as RoomKey];
+  const name = works ? t.site(siteName(lang, building)) : t.inside[building.key as RoomKey];
   useEffect(() => {
-    mount.current?.querySelector('canvas')?.setAttribute('aria-label', t.canvas(name));
-  }, [t, name, !!view]);
+    mount.current?.querySelector('canvas')?.setAttribute('aria-label', t.canvas(name, !works));
+  }, [t, name, works, !!view]);
   useEffect(() => {
     back.current?.focus({ preventScroll: true });
     // On the document, before the panel, whose own Escape would close it.
@@ -233,7 +244,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const inFrame = (p: Pin) => p.x > 0 && p.x < width && p.y > 0 && p.y < height;
   // The keeper and the shared reading can make the depot plate wrap.
   // Leave the full reach of each key below it and outside the camera.
-  const inPlate = plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential'
+  const inPlate = works || plan.key === 'depot' || plan.key === 'waterworks' || plan.key === 'residential'
     || plan.key === 'mine' || plan.key === 'farm'
     || plan.key === 'refinery' || plan.key === 'smelter'
     || plan.key === 'crystal_extractor' || plan.key === 'fuelcell_plant'
@@ -273,24 +284,24 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         {t.overflow(note.hulls.length + note.visitors)}{' '}
         {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
         {note.visitors > 0 && t.visitors(note.visitors)}
-      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'probeMissing' ? t.probeMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'marketBare' ? t.marketBare(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'labMissing' ? t.labMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
+      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'probeMissing' ? t.probeMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'marketBare' ? t.marketBare(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'labMissing' ? t.labMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'siteMissing' ? t.siteMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
     </p>)}
   </div>;
   const Fold = room.folded ? PanelRightOpen : PanelRightClose;
   const zoom = (value: number) => live.current?.zoom(value);
   return (
     <>
-      <section className="room-view" data-room={building.key} data-folded={room.folded}
+      <section className="room-view" data-room={of ?? 'site'} data-folded={room.folded}
         data-wait={!error && !view && !walls} aria-label={name}>
         <div className="room-canvas" ref={mount} data-testid="interior-canvas" hidden={error} />
-        {!error && !view && <p className="room-loading" role="status"><span>{walls ? t.filling : t.loading}</span></p>}
+        {!error && !view && <p className="room-loading" role="status"><span>{works ? (walls ? t.siteFilling : t.siteLoading) : walls ? t.filling : t.loading}</span></p>}
         <header ref={plate} className="room-plate">
           <button type="button" ref={back} className="room-key" aria-label={t.leave} onClick={room.leave}>
             <ArrowLeft size={16} aria-hidden /><span>{t.leave}</span>
           </button>
           <div>
             <h2>{name}</h2>
-            <p>{levelMark(lang, plan.level)} · {roomLine(plan, lang)}</p>
+            {works ? <p role="status">{roomLine(plan, lang)}</p> : <p>{levelMark(lang, plan.level)} · {roomLine(plan, lang)}</p>}
           </div>
           {inPlate && notes}
           <button type="button" className="room-key room-fold" aria-pressed={!room.folded}
@@ -301,14 +312,14 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         </header>
         {!inPlate && notes}
         {error ? <div className="room-list">
-          <p role="alert">{t.offline}</p>
+          <p role="alert">{works ? t.siteOffline : t.offline}</p>
           <button type="button" className="room-key" onClick={() => { setView(null); setError(false); restart((n) => n + 1); }}>{t.retry}</button>
-          <ul aria-label={t.objects}>
+          {!works && <ul aria-label={t.objects}>
             {plan.objects.map((o) => <li key={o.id}>
               <button type="button" className="room-key" onClick={() => act(o.id)}><SignIcon o={o} />{objectName(o, lang)}</button>
             </li>)}
-          </ul>
-        </div> : <div className="room-signs" role="group" aria-label={t.objects}>
+          </ul>}
+        </div> : !works && <div className="room-signs" role="group" aria-label={t.objects}>
           {plan.objects.map((o) => {
             const pin = pins.get(o.id), sign = settled.get(o.id), text = signText(o, lang);
             if (!pin) return <Fragment key={o.id} />;

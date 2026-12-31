@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -14,8 +15,9 @@ import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { sparks } from './machines';
 import { openRoom } from './roomCheck';
-import { rooms } from './rooms';
-import { sampleRoom } from './sampleRoom';
+import type { RoomPlan } from '../../../interior/roomPlan';
+import { roomOf } from './rooms';
+import { sampleRoom, sampleSite } from './sampleRoom';
 
 /** How many places are worked out again for one picture. */
 function placed(root: T.Object3D) {
@@ -23,8 +25,12 @@ function placed(root: T.Object3D) {
   try { root.updateMatrixWorld(); return spy.mock.calls.length; } finally { spy.mockRestore(); }
 }
 
-describe.each(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad'] as const)('%s: only what moves is placed again', (key) => {
-  const scene = openRoom(rooms[key].build, sampleRoom(key, 3, 1)), { root } = scene;
+const places: [string, RoomPlan][] = [
+  ...(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad'] as const).map((key) => [key, sampleRoom(key, 3, 1)] as [string, RoomPlan]),
+  ...(['grounds', 'structure', 'semi'] as const).map((stage) => ['site, ' + stage, sampleSite('casino', stage)] as [string, RoomPlan]),
+];
+describe.each(places)('%s: only what moves is placed again', (_, plan) => {
+  const scene = openRoom(roomOf(plan).build, plan), { root } = scene;
   root.updateMatrixWorld(true);
   scene.tick(0.1, () => true);
   const all = placed(root);

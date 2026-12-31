@@ -96,6 +96,8 @@
 
 ## [Non publié]
 
+- Un bâtiment en premier chantier se visite : vous voyez ses fondations, sa charpente puis ses murs monter au rythme réel des travaux, avec votre équipe, vos matières, le ciel de votre monde et ce qui arrête le chantier (O1.123).
+
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 
 - Pendant un assaut, un diplomate à bord du vaisseau de combat M peut demander la reddition. Le feu cesse le temps de répondre. Vous pouvez céder le monde, refuser ou demander le retrait de l’attaquant (O4.24).
@@ -103,6 +105,7 @@
 - Après une bataille, des conteneurs restent parmi les débris. Arrêtez votre vaisseau sur place et choisissez ce que vous emportez, sans collecteur (O4.27).
 
 - Un ancien catalogue de pièces disparaît : le niveau d’atelier du collecteur de débris vient du même endroit que la règle du serveur. Le registre des variantes ne demande plus de soute agrandie sur les coques qui la refusent (O6.97, O1.94).
+
 
 - Le télescope se visite en plein air, au pied de sa grande parabole : elle a sa vraie taille à côté des gens, tourne et s’incline sous le ciel de votre monde, et la caméra monte jusqu’à la coupe (O1.122).
 

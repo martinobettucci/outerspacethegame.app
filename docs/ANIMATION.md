@@ -593,3 +593,29 @@ With nobody on duty the weather goes on alone: it is not a work of the building.
 **People.** Nobody works under the rain: the climber stands under the bowl, the others
 under a roof. They cross the open only on the stairs, at a walk. The light follows the
 hour of the world and nothing in it blinks.
+
+## 34. A building site from within (O1.123)
+
+<!-- @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 -->
+
+**One clock for the machines.** The tower crane, the digger and the mixer follow the clock
+of the works. A stop slows that clock to nothing: each stays where it is, the load on its
+hook. It goes on from there.
+
+**The crane.** It stands low while the ground is dug and rises over the building after that.
+The load travels along the building, down to the slab and back empty: reinforcement, then
+beams, then a panel. The higher the jib, the longer the lap.
+
+**The digger.** One scoop in 32 s: down into its hole, half a turn with the arm folded, the
+soil on the heap. Nobody stands within the circle of its arm.
+
+**The building grows.** A new course comes down 1.4 m on the last one and slows as it
+arrives. With nobody on the site, or with reduced motion, it is in place at once.
+
+**People.** Twelve jobs at most, each on its own stretch, so that nobody has to pass
+anybody: the level, the table and its drawings, the torch, the pump wheel, the rake in fresh
+concrete, the cases, the goods, the scaffold. A stop lets each gesture end, then all step
+aside and turn to the duty lamp. Whoever kneels at the torch stays there without a flame.
+
+**Weather.** Rain, snow and dust move as in §33, with nobody on the site too. A drop ends on
+the hut, the boards of a scaffold, a floor, a roof or the ground.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
@@ -16,6 +17,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+import type { SiteFacts } from './site';
 import {
   ALL_RESOURCE_IDS,
   BUILDINGS,
@@ -40,6 +42,7 @@ import {
   type Residents,
   type FoodId,
   type UnitKey,
+  type BuildingKey,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { isStanding, portBerths } from '../scenes/berthPlan';
@@ -77,9 +80,11 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
   & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder'>>;
-/** A first construction site has no inside yet. */
-export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
-  roomKeys.some((key) => key === b.key) && isStanding(b);
+/** The building has a finished room. */
+export const hasRoom = (key: string): key is RoomKey => roomKeys.some((k) => k === key);
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** Every first building site can be visited, and every standing building that has a room. */
+export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) => !isStanding(b) || hasRoom(b.key);
 
 export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace'
   | 'seam' | 'well' | 'winder' | 'flow'
@@ -183,6 +188,8 @@ export type RoomNote =
   | { say: 'probeWorks' | 'probeRepair' | 'probeDamaged' | 'probePaused' | 'probeAllowance' }
   | { say: 'probeMissing'; goods: ResourceId[] }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
+  | { say: 'siteSuspended' | 'siteQueue' | 'siteHeld' | 'siteNobody' }
+  | { say: 'siteMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
 export type WaterRecipe = 'water' | 'heavy_water';
@@ -202,7 +209,7 @@ export interface WaterFacts {
 export interface RoomPlan {
   /** Identity of the building: its crew keeps the same habits. */
   id: string;
-  key: RoomKey;
+  key: BuildingKey;
   level: number;
   active: boolean;
   /** People at work, before the size of the room is known. Zero when nobody serves the building. */
@@ -229,6 +236,8 @@ export interface RoomPlan {
   obs?: ObsFacts;
   research?: ResearchFacts;
   probe?: ProbeFacts;
+  /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227. The first works of any building. */
+  site?: SiteFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { CLIMATE_CRYSTAL, CRYSTAL_RESOURCES } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -24,9 +25,9 @@ const desks = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'desk'
 const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk' ? o.resource : []));
 
 describe('what the crystal extractor reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it.each(Object.entries(CLIMATE_CRYSTAL))('on a %s world draws %s, and shows no other crystal, stock or deposit', (climate, resource) => {
     const plan = read({ recipe: 'extract:' + resource }, { climate, deposits: [bed(resource!, 250), bed('gold', 90)] });

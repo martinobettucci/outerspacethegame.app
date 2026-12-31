@@ -1945,3 +1945,16 @@ The guide of the mine uses the new name, says that it works alone and that the
 former crew becomes free at the end of the works. It drops the recommended crew
 and the alert that led to Workforce. The crew that shortens the works stays
 explained. Both languages.
+
+## 10.214 — Inside a building site (O1.123)
+
+> @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238
+
+The chapter of the buildings says that a building at its first works opens too, and then
+says, in one passage, what to read there: the three stages and the share of the works at
+which each begins, the loads that fill as the works take their goods, the people really sent
+and the one cause of a stop. It says that the orders of the works stay in the panel, and that
+a new level keeps the room of the building.
+
+The shares come from `WORKS_SHARES` in `@atg/shared`. The passage names no building and
+does not say what a finished room will show.
