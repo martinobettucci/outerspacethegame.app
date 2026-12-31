@@ -16,6 +16,7 @@ import { conquer } from '../../src/services/combatPlunder.js';
 import {
   abandonWork, commandWork, demolishBuilding, placeBuilding, planetDetail, restructureMine, retoolBuilding, setBuildingSettings, type PlanetDetail,
 } from '../../src/services/planets.js';
+import { orderSiteRepair } from '../../src/services/structureRepair.js';
 import { createSession } from '../../src/services/sessions.js';
 import { withSavedClock } from '../../src/sim/devClock.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
@@ -387,6 +388,33 @@ describe.each([1, 3600])('Autonomous Generic Mine at ×%i', timeScale => {
     await expect(restructureMine(pool, owner, world, spare, opts(end + day))).rejects.toMatchObject({ code: 'max_instances' });
     await site.edge('demolition_complete', { buildingId: mine });
     await expect(restructureMine(pool, owner, world, spare, opts(demolished.completesAt.getTime()))).resolves.toBeDefined();
+  });
+
+  it('stops only while the repair runs and restarts the stored rate once at the paid alarm', async () => {
+    const end = (await start()).completesAt!.getTime();
+    await site.edge('construction_complete', { buildingId: mine });
+    const lithium = () => site.row(
+      "SELECT amount_t, rate_t_per_day, as_of FROM planet_stock WHERE body_id=$1 AND resource='lithium'", [world]);
+    const inspect = async (ms: number) => (await read(ms)).buildings.find(b => b.id === mine)!;
+    const { maxHp } = (await inspect(end)).condition;
+    await pool.query('UPDATE buildings SET combat_hp=$2, incident_at=$3, condition_revision=condition_revision+1 WHERE id=$1',
+      [mine, maxHp - 100, new Date(end)]);
+    const at = end + day / 2;
+    const hurt = await inspect(at);
+    expect(hurt).toMatchObject({ workforce: 0, workforceOptimal: 0, effBatchesPerDay: GENERIC_MINE.totalPerDay });
+    const { revision, repairOre } = hurt.condition;
+    await orderSiteRepair(pool, owner, world, mine, { revision, ore: repairOre }, at);
+    const alarm = await site.edge('structure_mended', { buildingId: mine }, false);
+    const due = alarm.dueAt.getTime();
+    expect(due).toBeGreaterThan(at);
+    expect((await inspect(due - 1)).effBatchesPerDay ?? 0).toBe(0);
+    expect(await lithium()).toMatchObject({ amount_t: 1, rate_t_per_day: 0, as_of: new Date(at) });
+    await site.apply(alarm);
+    await site.apply(alarm);
+    expect(await lithium()).toMatchObject({ amount_t: 1, rate_t_per_day: 2, as_of: alarm.dueAt });
+    expect(await inspect(due)).toMatchObject({ workforce: 0, workforceOptimal: 0, limiting: 'ok',
+      effBatchesPerDay: GENERIC_MINE.totalPerDay, condition: { repairDueAt: null, hp: maxHp } });
+    expect((await read(due + day)).stock.lithium!.amount).toBeCloseTo(3, 8);
   });
 
   it('keeps the original crew through suspension, then releases both crews at the accelerated end', async () => {

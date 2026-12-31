@@ -1367,8 +1367,9 @@ settles open owned planets with an Autonomous Generic Mine under the normal
 world locks, at one instant of the saved clock. The stored stock and
 deposit lines run through that boundary, even during an interruption.
 The same transaction writes the next rates, events and owner index (§156).
-The sorted text keys list only staffed industries. No new column. Keep sleeping worlds, waiting founders
-and work in progress on their own clocks. Finish due events, stop writes
+The sorted list covers only industries that require a crew and have nobody
+on duty. No new column. Keep sleeping worlds, waiting founders and work
+in progress on their own clocks. Finish due events, stop writes
 and back up before migration. Use the universe time scale. Roll back by
 restoring that backup with its matching code.
 

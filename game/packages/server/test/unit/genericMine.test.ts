@@ -11,6 +11,7 @@ import { loadProductionSnapshot } from '../../src/sim/rebase.js';
 import { seamAccounts } from '../../src/db/seamProof.js';
 import { rollStarterPlanet } from '../../src/gen/rolls.js';
 import { config } from '../../src/config.js';
+import { finishSiteRepair } from '../../src/services/structureRepair.js';
 import { setBuildingSettings } from '../../src/services/planets.js';
 import { frenchReport } from '../../src/messages/combatMail.js';
 import { projectSalvo, type SalvoSubject } from '../../src/services/combatReports.js';
@@ -193,6 +194,45 @@ describe('a permanent mine', () => {
       expect(snap.rates.industries[0]?.effBatchesPerDay ?? 0).toBe(0);
       expect(snap.rates.industries[0]?.limiting).not.toBe('no_team');
     }
+  });
+
+  it.each([1, 3600])('restarts every outlet at a saved repair alarm with no work order at ×%i', async speed => {
+    config.TIME_SCALE = speed;
+    const dueAt = new Date(86_400_000 / speed);
+    let repairing = true;
+    const stocks = new Map<string, number>();
+    const client = {
+      async query(sql: string, args: unknown[] = []) {
+        if (sql.includes('SELECT 1 FROM bodies')) return { rows: [{}], rowCount: 1 };
+        if (sql.includes('UPDATE buildings')) {
+          expect(sql).toMatch(/RETURNING key,\s*recipe/);
+          if (!repairing) return { rows: [] };
+          repairing = false;
+          return { rows: [{ key: 'mine', recipe: GENERIC_MINE.recipe }] };
+        }
+        if (sql.includes('FROM bodies WHERE id = $1 AND body_type')) return { rows: [{
+          id: 'W', owner_id: 'P', size: 's', climate: 'temperate', quality: 'B', population: 1000,
+          pop_children: 0, pop_seniors: 0, awaiting_founders: false,
+        }] };
+        if (sql.includes('FROM buildings b LEFT JOIN')) return { rows: [{
+          id: 'M', key: 'mine', level: 3, recipe: GENERIC_MINE.recipe, status: 'active', workforce: 0,
+          run_pct: 100, repair_due_at: repairing ? dueAt : null,
+        }] };
+        if (sql.includes('INSERT INTO planet_stock')) {
+          expect(args[4]).toBe(dueAt.getTime());
+          stocks.set(String(args[1]), Number(args[3]));
+        }
+        if (sql.includes('INSERT INTO events')) return { rows: [{ id: '1' }] };
+        return { rows: [] };
+      },
+    } as unknown as pg.PoolClient;
+    const alarm = { id: '1', kind: 'structure_mended', dueAt,
+      payload: { bodyId: 'W', playerId: 'P', buildingId: 'M', revision: 1 } } as const;
+    await finishSiteRepair(client, alarm);
+    expect(BASIC_RESOURCES.map(good => stocks.get(good))).toEqual(BASIC_RESOURCES.map(() => 2));
+    stocks.clear();
+    await finishSiteRepair(client, alarm);
+    expect(stocks.size).toBe(0);
   });
 
   it.each([1, 3600])('projects every storage edge of Round 84 from the delivered basket at ×%i', speed => {

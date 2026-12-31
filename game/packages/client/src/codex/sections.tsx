@@ -201,6 +201,7 @@ import { BurnRule, BurnStockNote } from './BurnGuide';
 export interface CodexBodyContext {
   lang?: 'en' | 'fr';
   planetId: string | null;
+  onPassageReady?: () => void;
 }
 
 export interface CodexSection {
@@ -266,10 +267,10 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 /** Read only the open, owned world, like the building catalogue. A delayed
  * reading from a previous world must never reveal an undiscovered choice. */
-function MineGuide({ planetId }: CodexBodyContext) {
+function MineGuide({ planetId, onPassageReady }: CodexBodyContext) {
   const { lang, pct, perDay, count } = useBook();
   const { genericMine, basicMaterials, traceRatePerDay, workedSeam } = CODEX_FACTS;
-  const { guide, name, review, cost } = mineWords[lang];
+  const { guide, review, cost } = mineWords[lang];
   const [known, setKnown] = useState<string | null>(null);
   useEffect(() => {
     if (!planetId) return;
@@ -282,10 +283,13 @@ function MineGuide({ planetId }: CodexBodyContext) {
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [planetId, genericMine]);
+  useEffect(() => {
+    if (planetId && known === planetId) onPassageReady?.();
+  }, [known, planetId, onPassageReady]);
   if (!planetId || known !== planetId) return null;
   return (
     <section data-part="generic-mine-guide">
-      <h3>{name}</h3>
+      <Passage topic="separator" as="h3" />
       <p>{guide.trade(basicMaterials, perDay(traceRatePerDay), perDay(genericMine.totalPerDay), perDay(workedSeam))}</p>
       <p>{guide.where(genericMine.level, review)}</p>
       <p>{guide.paid}</p>
@@ -302,7 +306,7 @@ function MineGuide({ planetId }: CodexBodyContext) {
   );
 }
 
-function DepositsBody({ planetId }: CodexBodyContext) {
+function DepositsBody({ planetId, onPassageReady }: CodexBodyContext) {
   const { c, lang, perDay, pct, extra } = useBook();
   const f = CODEX_FACTS;
   return (
@@ -320,7 +324,7 @@ function DepositsBody({ planetId }: CodexBodyContext) {
       <p>{c.deposits.crystals}</p>
       <DepositDepletionDiagram />
       <p className="ls-codex-caption">{c.deposits.diagramCaption}</p>
-      <MineGuide key={planetId} planetId={planetId} />
+      <MineGuide key={planetId} planetId={planetId} onPassageReady={onPassageReady} />
       <ExactRule>
         <p>{c.deposits.exactIntro}</p>
         <ul className="ls-codex-facts">

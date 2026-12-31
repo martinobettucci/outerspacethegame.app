@@ -91,6 +91,19 @@ describe.each(['en', 'fr'] as const)('Planet stats says each fact once (%s)', (l
     expect(panels[1]!.textContent).not.toContain(name);
   });
 
+  it('names the repair that stops an automatic mine in Industry', async () => {
+    const world = statsWorld({ ledger: {} });
+    const mine = world.buildings.find(b => b.id === 'mine')!;
+    Object.assign(mine, { effBatchesPerDay: null, limiting: null,
+      condition: { hp: 100, maxHp: 4500, abandoned: false, repairDueAt: world.serverNowMs + 1000 } });
+    const { panels } = await readTabs(lang, world);
+    const row = panels[2]!.querySelectorAll('[data-site="mine"]')[0]!;
+    expect(row.querySelectorAll('.industry-level')[0]!.textContent).toContain(lang === 'fr' ? 'En réparation' : 'Under repair');
+    expect(row.querySelectorAll('.industry-gives b')[0]!.textContent).toMatch(/^0/);
+    expect(row.querySelectorAll('.industry-crew')[0]!.textContent)
+      .toBe(panels[2]!.querySelectorAll('[data-site="solar"] .industry-crew')[0]!.textContent);
+  });
+
   it('shows no part of the adults at zero', async () => {
     const world = statsWorld();
     // Four Forged asleep, four pupils, and everybody else in the buildings.

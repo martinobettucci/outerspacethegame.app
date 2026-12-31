@@ -193,6 +193,19 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     await noPosts();
     await expect(panel.locator('.shift-forecast')).toHaveCount(0);
 
+    // From the production panel the guide opens directly at its own heading.
+    const book = page.getByRole('dialog', { name: 'Codex', exact: true });
+    const guide = book.locator('[data-part="generic-mine-guide"]');
+    const help = panel.locator('[data-help="separator"]');
+    await expect(panel.locator('[data-help="shift"]')).toHaveCount(0);
+    await wheelTo(help);
+    await press(help);
+    await expect(guide.locator('h3')).toHaveText(w.mine);
+    await expect(guide.locator('h3')).toBeFocused();
+    await shot('11-production-help');
+    await press(button(book, lang === 'fr' ? 'Fermer le Codex' : 'Close the Codex'));
+    await expect(book).toHaveCount(0);
+
     const tune = async (percent: number) => {
       const run = panel.getByRole('slider', { name: w.run, exact: true });
       await wheelTo(run);
@@ -265,9 +278,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
     // From this world the first chapter now explains the separator.
     await press(button(nav, 'Codex'));
-    const book = page.getByRole('dialog', { name: 'Codex', exact: true });
     await press(book.locator('.ls-codex-nav__item:not([aria-describedby])').first());
-    const guide = book.locator('[data-part="generic-mine-guide"]');
     await expect(guide.locator('h3')).toHaveText(w.mine);
     await expect(guide).toContainText(String(GENERIC_MINE.totalPerDay));
     await expect(guide).toContainText(GENERIC_MINE.hours + ' h');

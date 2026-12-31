@@ -13,8 +13,12 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { pair } from './facts.js';
+import { label, pair, word } from './facts.js';
+import { GENERIC_MINE } from '../genericMine.js';
 import { peopleUnit } from '../people.js';
+
+const mineEn = word(GENERIC_MINE.recipe);
+const mineFr = label(GENERIC_MINE.recipe);
 
 export const settlements = {
   planetNotYours: pair('You do not own this planet.', 'Cette planète ne vous appartient pas.'),
@@ -361,16 +365,16 @@ export const settlements = {
     'La mine garde son équipe jusqu’à la fin de la transformation.',
   ),
   autonomousMine: pair(
-    'The Autonomous Generic Mine works alone. You cannot assign a crew.',
-    'La Mine générique autonome fonctionne seule. Vous ne pouvez pas y affecter d’équipe.',
+    'You cannot assign a crew to the ' + mineEn + '.',
+    'Vous ne pouvez pas affecter d’équipe à la ' + mineFr + '.',
   ),
   alreadyGenericMine: pair(
-    'The Autonomous Generic Mine cannot change what it produces.',
-    'La Mine générique autonome ne peut pas changer de production.',
+    'The ' + mineEn + ' cannot change what it produces.',
+    'La ' + mineFr + ' ne peut pas changer de production.',
   ),
   genericMineTaken: pair(
-    'This planet already has an Autonomous Generic Mine or is building one.',
-    'Cette planète possède déjà une Mine générique autonome ou en construit une.',
+    'This planet already has an ' + mineEn + ' or is building one.',
+    'Cette planète possède déjà une ' + mineFr + ' ou en construit une.',
   ),
   noDepositsOrTraceExtraction: pair(
     'No deposits or trace extraction on an artificial world.',

@@ -52,6 +52,9 @@ describe('one Autonomous Generic Mine', () => {
       for (const label of [term, titleTerm, recipeName]) expect(label(lang, mine.recipe)).toBe(name);
       for (const note of [refusals.notices.genericMineTaken, refusals.notices.alreadyGenericMine,
         refusals.notices.autonomousMine]) expect(note[lang]).toContain(name);
+      expect(refusals.notices.autonomousMine[lang]).toBe(lang === 'fr'
+        ? 'Vous ne pouvez pas affecter d’équipe à la ' + name + '.'
+        : 'You cannot assign a crew to the ' + name + '.');
     });
 
   it('reserves no jobs, opening crew, control point or garrison for the automatic site', () => {

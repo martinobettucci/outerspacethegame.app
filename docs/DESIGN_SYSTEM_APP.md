@@ -3612,7 +3612,7 @@ level keeps its row.
 | Building | picture, name, level and the level to come, its plot when two are alike, its state when it is not running |
 | Takes | picture and amount a day of each input, red when short |
 | Gives | picture and amount a day, or what the service gives: docks, stored ships, range, births, care |
-| Crew | posts held, standby marked (§14.228) / crew at its best. A solar field or a turbine works alone |
+| Crew | posts held, standby marked (§14.228) / crew at its best. The solar field, wind turbine and Autonomous Generic Mine work alone |
 | Service level | a bar and its figure, 0 to 100 % of what this level can give |
 
 - *Service level.* For an industry, its real output over the output of this
@@ -3621,7 +3621,9 @@ level keeps its row.
   figure is cut down to the whole percent, as in the panel of the building.
 - Under 100 %, a short word names what holds it back first: damage, energy, a
   missing good, a full store, an empty deposit, a stop by the captain, weather,
-  crew or run rate. A building whose state is written says nothing more.
+  crew or run rate. For an Autonomous Generic Mine being repaired, show
+  « Under repair » or « En réparation ». A building whose state is written
+  says nothing more.
 - *Missing goods* read « Missing: Water », « Manque : Eau », here and in every
   other place that names them.
 - The row is one button. It closes the window and opens the panel of the

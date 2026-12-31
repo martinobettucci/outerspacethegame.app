@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -111,14 +112,25 @@ export function Codex({
     article.current.scrollTop = visible.current?.top ?? 0;
     article.current.focus({ preventScroll: true });
   }, [visible, trail]);
-  // Runs after the dialog has placed its own focus, once per opening and at each link.
+  // The planet reading can reveal a passage after the chapter opened. Never
+  // steal focus if the reader has since moved to another control or chapter.
+  const pending = useRef<(() => void) | null>(null);
   useEffect(() => {
     const page = article.current;
     const aim = asked?.topic ?? topic;
-    const part = aim && page?.querySelector<HTMLElement>(`[data-passage="${aim}"]`);
-    if (!page || !part) return;
-    page.scrollTop += part.getBoundingClientRect().top - page.getBoundingClientRect().top - 12;
-    part.focus({ preventScroll: true });
+    if (!page || !aim) return;
+    const initial = document.activeElement;
+    const showPart = () => {
+      if (article.current !== page || document.activeElement !== initial) return;
+      const part = page.querySelector<HTMLElement>(`[data-passage="${aim}"]`);
+      if (!part) return;
+      pending.current = null;
+      page.scrollTop += part.getBoundingClientRect().top - page.getBoundingClientRect().top - 12;
+      part.focus({ preventScroll: true });
+    };
+    pending.current = showPart;
+    showPart();
+    return () => { pending.current = null; };
   }, [topic, asked]);
   const name = fr ? localizedPlate(section.id, lang).title : section.title;
   const plate = localizedPlate(section.id, lang);
@@ -279,7 +291,7 @@ export function Codex({
             <h3 className="ls-codex-content__title">{name}</h3>
             <BookLanguage lang={lang}>
               <PassageJump.Provider value={jump}>
-                <section.Body planetId={planetId} lang={lang} />
+                <section.Body planetId={planetId} lang={lang} onPassageReady={() => pending.current?.()} />
               </PassageJump.Provider>
             </BookLanguage>
           </article>

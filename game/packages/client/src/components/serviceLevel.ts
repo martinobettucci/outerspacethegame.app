@@ -25,7 +25,7 @@ export const EMPLOYER_OF: Record<BuildingKey, Employer> = {
   stargate_yard: 'services', terraformer: 'services', artificial_planet_yard: 'services', artificial_land: 'services',
 };
 
-export type Hold = 'crew' | 'rate' | 'paused' | 'slowing' | 'full' | 'energy' | 'damage' | 'weather' | 'deposit' | `input:${string}`;
+export type Hold = 'crew' | 'rate' | 'paused' | 'slowing' | 'full' | 'energy' | 'damage' | 'repair' | 'weather' | 'deposit' | `input:${string}`;
 export interface ServiceLevel { /** 0 to 1. */ share: number; hold: Hold | null }
 
 type World = Pick<PlanetDetail, 'buildings' | 'population' | 'demographics' | 'peoples' | 'ageForecast'>
@@ -117,6 +117,7 @@ export function serviceLevel(b: PlanetBuilding, world: World, team = crewShares(
       stop === 'paused' ? 'paused' : stop === 'storage_full' ? 'full' : stop === 'stopped' || stop === 'sealed' ? 'damage' : 'weather');
   }
   if (b.recipe === GENERIC_MINE.recipe) {
+    if (b.condition?.repairDueAt != null) return level(0, 'repair');
     const limit = siteLimit(b);
     const hold = limit && HELD[limit];
     return level((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay, hold || (b.runPct === 0 ? 'paused' : 'rate'));
