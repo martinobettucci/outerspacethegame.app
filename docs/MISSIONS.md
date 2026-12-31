@@ -37,6 +37,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/inventory-fill-u/MISSION.md` | `inventory-fill` (O6.97, inventaire de chaque unité ouverte, avec les changements restés partiels) ; 180 min prévues, 1 Go | en cours, parti le 31/12 à 16:39 à la place de `battle-cargo` |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude (gestes et scènes 3D à toutes les échelles) | `.tmp/claude/phone-desktop-u/MISSION.md` | `phone-desktop` (O1.126, version pour ordinateur sur un téléphone ; textes DAT §14.228, DSA §14.239) ; 60 min prévues, 3 Go | livré le 31/12 à 16:22, en intégration (repo2) |
+| `launchcx.sh`, Codex Astra persistant, forfait | `.tmp/claude/auto-mine-u/MISSION.md` | `auto-mine` (O5.51, mine générique autonome sans équipe ; migration 175, manche 94, textes DAT §14.229, DSA §14.240, MANUAL §10.215) ; 100 min prévues, 3 Go | lancement le 31/12 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
