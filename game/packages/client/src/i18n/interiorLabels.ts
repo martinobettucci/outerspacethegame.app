@@ -20,6 +20,9 @@ import type { DayPart } from '../interior/homes';
 import type { CareRoom, Desk, HomePlace, RoomKey } from '../interior/roomPlan';
 import type { CouchJob } from '../interior/workshop';
 
+/** @spec docs/BACKLOG.md#O1-127 | docs/DESIGN_SYSTEM_APP.md §14.243 */
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 const en = {
   enter: 'Go inside',
   sharedDepot: 'All depots on this world show the same stock.',
@@ -258,7 +261,7 @@ const en = {
   siteHeld: 'The colony sleeps. The works go on when it wakes.',
   siteNobody: 'No construction crew has been sent.',
   siteMissing: (goods: string) => `The works are out of: ${goods}.`,
-  siteDone: (building: string) => `${building}: the works are finished.`,
+  siteDone: (building: string) => `${capital(building)}: the works are finished.`,
 };
 const fr: typeof en = {
   enter: 'Entrer',
@@ -498,6 +501,6 @@ const fr: typeof en = {
   siteHeld: 'La colonie dort. Les travaux reprendront à son réveil.',
   siteNobody: 'Aucune équipe de chantier n’a été envoyée.',
   siteMissing: (goods) => `Les travaux manquent de : ${goods}.`,
-  siteDone: (building) => `${building} : les travaux sont terminés.`,
+  siteDone: (building) => `${capital(building)} : les travaux sont terminés.`,
 };
 export const interiorLabels = { en, fr };

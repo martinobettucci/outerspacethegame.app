@@ -136,7 +136,7 @@ export function Front({ front,form,receipt }: {front:GroundReading; form:Form; r
     {receipt && <button className="def-btn" type="button" onClick={receipt}>{t.receipt}</button>}
   </>}>
     <div className="gd-speech" role="status" aria-atomic="true">
-      {title} · {t.hour} {front.hour} · {t.ashore} {count(rollSize(front.roll.trades))}
+      {title} · {t.hour} {front.hour} · {attack ? t.ashore : t.posted} {count(rollSize(front.roll.trades))}
       {' · '}{t.losses} {count(rollSize(front.lost.trades))}
       {front.callPending && ' · ' + t.pending}
       {front.landings?.map((l,i) => ' · ' + (i+1) + ' ' + t.landing[l.phase]).join('')}
@@ -149,7 +149,7 @@ export function Front({ front,form,receipt }: {front:GroundReading; form:Form; r
         : <Deadline label={t.next} at={nextAt} now={form.now} scale={desk.timeScale}/>)}
     </div>
     {!attack && !pending && <p>{t.protection}</p>}
-    <Roll title={active ? t.roll : t.finalRoll} first={[t.ashore,front.roll.trades]} second={[t.losses,front.lost.trades]}/>
+    <Roll title={active ? attack ? t.roll : t.defenders : t.finalRoll} first={[attack ? t.ashore : t.posted,front.roll.trades]} second={[t.losses,front.lost.trades]}/>
     {pending ? <details className="def-fold">
       <summary>{t.reading}</summary>
       <Sites contacts={front.contacts} local={!attack} priority={front.priority} readings locked/>

@@ -122,6 +122,7 @@ describe('the words of a site', () => {
     for (const key of shut) for (const lang of ['en', 'fr'] as const) {
       const text = describeNotice(lang, { built: { key, recipe: null } });
       expect(text).toBe(interiorLabels[lang].siteDone(siteName(lang, { key, recipe: null })));
+      expect(text.charAt(0)).toBe(text.charAt(0).toUpperCase());
       expect(text).not.toMatch(/undefined|[a-z]_[a-z]/);
     }
   });

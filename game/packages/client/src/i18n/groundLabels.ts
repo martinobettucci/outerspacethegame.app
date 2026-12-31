@@ -80,6 +80,7 @@ export function groundLabels(lang: Language) {
     aboard:fr ? 'À bord' : 'Aboard', trip:fr ? 'Pertes en vol' : 'Flight losses',
     uponDescent:fr ? 'Au départ de la descente' : 'At start of descent',
     roll:fr ? 'Votre groupe au sol' : 'Your party ashore', finalRoll:fr ? 'Votre dernier relevé' : 'Your final reading',
+    defenders:fr ? 'Vos défenseurs' : 'Your defenders', byTrade:fr ? 'Par métier' : 'By trade',
     next:fr ? 'Prochaine affectation' : 'Next posting', hour:fr ? 'Heures de jeu écoulées' : 'Game hours elapsed',
     resolving:fr ? 'Résolution en cours…' : 'Awaiting the result…',
     beforeLanding:fr ? 'Les affectations commencent au posé.' : 'Posting begins at touchdown.',

@@ -98,6 +98,7 @@
 
 ## [Non publié]
 
+- **Deux mots corrigés.** L’annonce de fin des travaux commence par une majuscule. Le défenseur d’un assaut lit « Vos défenseurs » et non plus « Votre groupe au sol » (O1.127).
 - Le casino et le siège de faction ne réclament plus d’équipe : elle n’y change rien. Vous pouvez toujours y poster des habitants pour éviter le chômage (O5.48).
 
 - La Mine générique autonome libère votre équipe à la fin des travaux. À plein régime, avec de la place en réserve, elle produit seule 2 tonnes de chacune des 12 matières de base par jour de jeu (O5.51).
