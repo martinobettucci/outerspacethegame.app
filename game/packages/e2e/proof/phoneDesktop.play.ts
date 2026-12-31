@@ -29,7 +29,8 @@ const centre = async (target: Locator) => {
 
 for (const way of ['sideways', 'upright'] as const satisfies readonly Held[])
   test.describe(way, () => {
-    test.use(desktopPhone(way));
+    // The runner reads the size of the screen from `contextOptions` only.
+    test.use({ ...desktopPhone(way), contextOptions: { screen: HELD[way].screen } });
     for (const lang of ['en', 'fr'] as const)
       test('The desktop version on a phone, ' + way + ' ' + lang, async ({ page }, info) => {
         test.setTimeout(600_000);
