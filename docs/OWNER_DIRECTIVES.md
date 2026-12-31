@@ -523,6 +523,18 @@ they will run faster and in parallels of the pending work. »
   voices, and the OpenAI credit. 3.41 $ were left at that hour. The buildings to
   redo come first; the rest follows when the limit frees or on the Codex plan.
 
+### 12 h 36 — The OpenAI credit has one hard limit: the month
+
+Verbatim: « Codex API is one 100$ credit per month, with a recommended 20$ limit
+per week but this is not a hard enforced limit. »
+
+- One credit for pictures, voices and Codex agents: 100 $ a month, from the 6th.
+  It is the only hard limit. Until 6 January the current credit of 35 $ holds
+  (owner, 2026-12-26), with 9.68 $ left at that hour.
+- 20 $ a week is a recommendation: the tools say when it is passed and refuse
+  nothing. This replaces the weekly ceiling of `scripts/media-gen.mjs`. BACKLOG
+  O6.98. The 20 $ over seven days of the Claude API is another credit, unchanged.
+
 ## 2026-12-30
 
 - **00:20 · A hail already sent.** « Instead of responding “A hail is already awaiting their reply.” on a hail action press, just disable the action and replace the button with the text. » Every place that offers a hail follows it. Unit: BACKLOG O1.119.

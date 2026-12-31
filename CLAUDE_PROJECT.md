@@ -126,10 +126,10 @@ règlent les conflits et publient.
 - Sonnet et Haiku par l'API ensemble : 100 $ du 7 de chaque mois au suivant et
   20 $ sur sept jours glissants. Au-delà, voie fermée, prendre la suivante. Conserver les protections
   de dépense du relevé (DAT §14.75). Vérifier aussi les engagements en cours
-  et le coût prévu. Images et voix, 20 $ sur sept jours glissants, réservations
-  comprises. Crédit OpenAI, images, voix et agents Codex ensemble : 35 $ du
-  26 décembre 21 h 31 au 6 janvier, puis 100 $ du 6 de chaque mois au suivant.
-  Aucun dépassement. Ne jamais estimer un solde manquant.
+  et le coût prévu. Crédit OpenAI, images, voix et agents Codex ensemble : 35 $ du
+  26 décembre 21 h 31 au 6 janvier, puis 100 $ du 6 de chaque mois au suivant,
+  réservations comprises. Aucun dépassement du mois. 20 $ par semaine sont un
+  repère conseillé, pas une limite (31 décembre 2026). Ne jamais estimer un solde manquant.
 - Ne jamais arrêter une mission lancée, à la main ou par une durée maximale.
   Suivre sa progression, lui écrire si nécessaire. Après coupure, vérifier
   qu'elle ne tourne plus. Reprendre son travail dans son dossier, sans doublon.
