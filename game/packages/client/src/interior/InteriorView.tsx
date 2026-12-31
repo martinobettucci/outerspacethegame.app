@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -182,7 +183,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         view: (pins, pose) => setView({ pins, pose }),
         corner: () => (latest.current.folded ? keys.current?.offsetWidth ?? 0 : 0),
         hear: (heard, shot, size, dt) => ear.current?.hear(heard, shot, size, dt),
-        lost: () => fail(new Error('Graphics context lost')),
+        lost: (cause) => fail(cause ?? new Error('Graphics context lost')),
       });
       live.current = stage;
       await stage.ready;
@@ -193,7 +194,9 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
       live.current = null;
       ear.current?.rest();
     };
-  }, [cycle, building.id, plan.level, plan.active]);
+    // One stage for the whole visit: a change of level, crew or state is taken in by the stage,
+    // which keeps its picture until the next room is ready.
+  }, [cycle, building.id]);
   useEffect(() => live.current?.reconcile(plan), [plan]);
   // The camera keys appear with the first picture, and the panel comes and goes.
   useEffect(() => live.current?.fit(), [!!view, room.folded]);

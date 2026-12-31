@@ -14844,3 +14844,26 @@ client 15,091. All 114 campaign configuration checks pass. The four
 packages pass type checking and the workspace builds.
 The database checks at both speeds, the six visits from login, review
 of the pictures and the full campaign remain open.
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
+## Three small defects of the picture (O1.59, O1.114)
+
+**The dark room.** The black second was not the loading of a room: the view
+opened a whole new stage, with its canvas and graphics context, each time the
+level or the service of the building changed. Kept one stage a visit and built
+the next room out of sight (DAT §14.223). Ruled out: a copy of the last picture
+laid over the new canvas, which keeps two contexts and two rooms on a phone and
+freezes people and sound. A pre-existing leak is closed on the way: the halo
+pictures of a room are now freed with it.
+
+**The card.** The text part of the card is 92 px high and its contents could be
+taller: the last cost went under the key or the refusal. The text part no longer
+leaves its row, and only the description shrinks, by whole lines. Decided: a card
+with three costs or a research bill narrows its portrait to 90 px, since the
+alternative, a taller card, is excluded. In French some three-cost cards have no
+room left for the description; it stays in the review before the order.
+
+**The rules.** Rule 7 of INTERIORS.md said a line stood where a room is not open
+yet. The code shows nothing, as DESIGN_SYSTEM_APP §14.115 says: the rule is
+corrected. The room check no longer adds an empty list to a room with no swarm,
+which wrote one error.

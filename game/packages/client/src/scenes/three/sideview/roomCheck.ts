@@ -111,7 +111,7 @@ export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, r
     }
   });
 
-  root.add(...swarm.map((s) => s.one));
+  if (swarm.length) root.add(...swarm.map((s) => s.one));
   follow();
 
   // A rehearsal tells what moves. The rest is put in a grid once. A machine with its driver is one

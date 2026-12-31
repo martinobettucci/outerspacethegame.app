@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 */
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @verifies docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -16,6 +18,7 @@
  */
 import { expect as check, test, type Browser, type Page } from '@playwright/test';
 import { pickSite } from './phoneReadings';
+import { cardsKeepApart } from './cardBoxes';
 import { confirmSpend } from './confirmUnlock';
 import { awaken, VIEWS, wheelIn, type Lang } from './views';
 import { blockOf, openBlock } from '../tests/panelBlocks';
@@ -209,6 +212,8 @@ for (const [view, lang] of [['wide', 'en'], ['phone', 'fr'], ['small', 'fr']] as
       expect(box.y + box.height, part).toBeLessThanOrEqual(area.y + area.height + 0.5);
     }
     await shot('01-card');
+    await cardsKeepApart(page, shot);
+    await desk.raise();
     await desk.card.getByRole('button', { name: w.place, exact: true }).click();
     await confirmSpend(page);
     await page.mouse.move(2, 2);
@@ -217,6 +222,7 @@ for (const [view, lang] of [['wide', 'en'], ['phone', 'fr'], ['small', 'fr']] as
     await desk.raise();
     await expect(desk.card).toContainText(w.refused);
     await shot('02-card-refused');
+    await cardsKeepApart(page);
     await page.mouse.move(2, 2);
     await desk.open();
     await openBlock(desk.station, 'probes');

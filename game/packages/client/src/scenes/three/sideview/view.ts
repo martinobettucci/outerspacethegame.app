@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import type { Room } from './frame';
@@ -54,6 +55,13 @@ export class SideView {
   }
   /** Where the view is along the room, from 0 to 1. */
   get share() { const [a, b] = this.range(); return b - a < 0.01 ? 0.5 : (this.x - a) / (b - a); }
+  /** The same camera on a room of another size: it stays where it was, as far as the new walls let it. */
+  refit(room: Room, start: number, narrow = start, deep?: number) {
+    const held = this.zoom / this.first;
+    this.room = room; this.start = start; this.narrow = narrow; this.deep = deep;
+    this.zoom = held * this.first;
+    this.settle();
+  }
   settle() {
     this.zoom = Math.min(this.max, Math.max(this.min, this.zoom));
     this.lift = this.zoom <= 1.001 ? 0 : Math.min(1, Math.max(0, this.lift));

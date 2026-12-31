@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -2440,7 +2441,7 @@ The line leaves out what the same window already states: the refusal « one per 
 
 The table stands in the review before a placement, the unlock review, the technology dossier (programmes included) and wherever a printed plan shows its building. The building bar has none: the card keeps its sentence and its price. The level review already compares two levels and has no table. In a narrow box, the name of a line stands above its three values: the table never scrolls sideways.
 
-In the building bar, a card keeps its height and is 320 px wide, so that its sentence holds in three lines above its price, in both languages. A sentence that takes a fourth line is shortened, never cut.
+In the building bar, a card keeps its height and is 320 px wide, so that its sentence holds in three lines above its price, in both languages. A sentence that takes a fourth line is shortened, never cut. A card without room for three lines shortens it further (§14.234).
 
 A building that a world holds once says « one per planet » beside its price, before the click (O5.25). Once the world has it, the card keeps its place in the bar and its key is replaced by the server’s refusal in words: « One per planet: this world already has it. ». The words are a limit, not a price: they have no well around them.
 
@@ -5272,3 +5273,31 @@ Press the key by mouse, touch or keyboard to inspect that good on that
 world. The stock window alone offers « Where to get it » (§14.217).
 The press issues no order. Keep the focus visible, the target at least
 44 px and the whole reading legible when it wraps on a phone.
+
+### 14.234 · A card and a room keep their picture (O1.59, O1.114)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223
+
+**On a construction card nothing covers anything else.** The card keeps its size.
+Its text part ends above the key, or the refusal that takes its place. The title,
+the costs and « one per planet » stay whole: the costs in chips, then the limit on a
+line of its own under them. The description gives way first, by whole lines, down to
+none; it is then read in the review before the placement or the funding (§14.139).
+
+**A tall price narrows the portrait.** A card with three costs, or with the bill of a
+research, gives its portrait 90 px instead of 113.
+
+**Where the description goes.** In French, some cards with three costs have no room
+for it: the faction headquarters, the stargate yard, the terraformer and the
+artificial planet yard. The research bill of the terraformer has none in either
+language.
+
+**Guards.** `cardLayout.test.tsx` renders every card in both languages, measures its
+words with the fonts of the game and compares them with the boxes of the style
+sheets. The played check `cardBoxes.ts` measures the boxes on screen at 1440 × 900,
+1280 × 800, 1152 × 720, 844 × 390 and 915 × 412.
+
+**A room never goes dark between two states.** When the crew, the level, the recipe
+or the state of a building asks for other models, the picture on screen stays and
+goes on living until the new room is ready, then both change places at once
+(DAT §14.223). Nothing announces it: no plate, no veil, no sentence.

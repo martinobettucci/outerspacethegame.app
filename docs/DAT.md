@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -2212,7 +2213,7 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 | `pace.ts` | Work cut in slices of 12 ms, waits that do not hold the page |
 | `../corners.ts`, `../decodedPicture.ts` | Shared with every 3D view: the arithmetic of the parts, and pictures decoded away from the main thread |
 
-- The stage opens again when the level or the service changes. When `contentSignature` changes, the room is built again in the same renderer and the camera stays where it is. Fuel, a changed action or damage rebuild nothing, except in the water plant, where damage puts a leak in the hall (§14.181). The depot updates its gauges in place on a stock reading, even if it comes in while the room opens. The camera, walks and lifting cycle continue.
+- A visit has one stage, from « Go inside » to the way back. When `contentSignature` changes, for a level, a crew, a recipe or the service as for anything else that needs other models, the next room is built out of sight and takes the place of the former one between two pictures (§14.223). The camera stays where it is. Fuel, a changed action or damage rebuild nothing, except in the water plant, where damage puts a leak in the hall (§14.181). The depot updates its gauges in place on a stock reading, even if it comes in while the room opens. The camera, walks and lifting cycle continue.
 - **Opening.** `openStage` works in slices and gives the page its turn between two of them. (1) The first step of the builder hangs the lamps, since a drawing of the card is prepared for a number of lamps. One sample of each way of drawing, shadows included, goes to the card, which prepares them on its own threads while the walls are built. (2) The pictures go up one by one. A fence says, without holding the page, when the card has caught up. The empty shell is then drawn under a third of its light. (3) The contents are built the same way, a hull or a body at a time. The crew lives thirty seconds before the first picture, so that nobody starts in the way of another: `Traffic.open` plays them in small pieces. The room takes its own reflection, and the whole room is drawn while its lamps come up. Leaving stops the work at the next slice and frees everything. Until the shell is drawn, `data-wait` keeps the last picture of the colony in view behind a dark glass, and `inert` keeps the keys away from it.
 - **One program for the matters.** Every solid matter is the same drawing for the card, and its numbers tell concrete from steel. A room asks for 44 to 48 programs, shadows included, prepared together and not one by one. No program may appear after the first full picture: a new way of drawing adds its sample in `matter.samples`, or in `samples` and `wares` of `stage.ts`. In the built client the notes of the card about each program are not read, because reading them holds the page.
 - One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving disposes geometry, materials, textures, observers and the WebGL context. A lost context or a failed load gives the list and a key to retry. The browser remembers a module that did not arrive, so `interior/scene.ts` asks for it again at a new address.
@@ -6116,3 +6117,38 @@ good in the catalogue. This also terminates a cycle of emptying and
 refilling. Each cause is a resource id and an offset in game days.
 The server turns offsets into dates with the career clock once, for
 the owner only. A launch review keeps game days for its time display.
+
+## 14.223 — A room changes without going dark (O1.59, O1.114)
+
+**The cause of the dark room.** The view opened a new stage when the level or the
+service of the building changed: a new canvas and a new graphics context, over
+the plain ground of the view, until the walls were drawn again. It now opens one
+stage a visit (`InteriorView.tsx` opens it for a building and a retry only).
+
+**One stage, two rooms at most.** `stage.ts` keeps the room that is shown and, while
+a change is on its way, the next one. The next one is built in a group of its own,
+in the same slices as an opening, while the former one goes on living: people,
+machines, sounds, camera. Its programs are prepared and its pictures go to the card
+before the change. No third room is ever built: a reading that arrives meanwhile is
+taken after the change, and a reading that goes back to the shown one abandons the
+next room and frees it.
+
+**One picture.** The change is made in one turn of the page: the former room is
+released, the new one joins the scene, its floor marks and lamps are laid, the
+camera is fitted when the level changed, and the picture is drawn. The reflections
+are taken again when the level or the service changed. The two rooms are never drawn
+together. A sound belongs to the room that is shown, so none plays twice.
+
+**What stays.** The canvas, its listeners, the camera and its zoom, the aimed object
+and the keyboard focus. The plate, the signs and the list follow the new reading at
+once. A sign whose object the new reading no longer has goes at once.
+
+**Leaving.** Closing while a room is being built stops the work at the next slice and
+frees both rooms, the pictures and the context. A build that fails frees what it made
+and gives the list and the key to try again, as a failed opening does.
+
+**Proof.** `stageChange.test.ts` plays the real stage with a fake card and a fake
+builder. `stageRooms.test.ts` sends the crew of each of the seventeen rooms away,
+brings it back and raises its level, with the real builders. The played journey
+`obsRoom.play.ts` keeps hold of the canvas through three crew changes and reads
+that it never left the page. Time and memory on a real phone are not measured.
