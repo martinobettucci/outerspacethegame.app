@@ -5772,17 +5772,18 @@ changes only at the back of its closed housing. The accessory has a clock of its
 an order does not wait for the line.
 
 **Files.** `interior/lab.ts` the facts. In `scenes/three/sideview/`: `labPlan.ts` the
-places and the motions, `labCrew.ts` the work, `labShell.ts` the openings, the plants
-and what is seen outside, `labLooks.ts` the colours, jars and packs, `labCore.ts` the
-core of the building, `labLines.ts` cabins, reactors, tables and packing, `labBench.ts`
-the accessory, `labWorks.ts` lamps and props of each state, `labMoves.ts` what moves,
-`lab.ts` the room, its marks and its readings.
+places and the motions, `labCrew.ts` the work, `labShell.ts` the terrace, the pods, the
+bridges, the glass roofs and the plants, `labCore.ts` the core, its stair, its shaft and
+the lantern, `labLift.ts` the cabin and its doors, `labLooks.ts` the colours, jars and
+packs, `labLines.ts` cabins, reactors, tables, tubes and packing, `labBench.ts` the
+accessory, `labWorks.ts` lamps and props of each state, `labMoves.ts` what moves, `lab.ts`
+the place, its marks and its readings. The place itself is in §14.232.
 
 **Checks.** `interior/lab.test.tsx` the facts, the words and the way to each control.
 `labPlan.test.ts` the places, the clock and the ways. `roomCheck.lab.test.ts` the
 volumes at each level, for each recipe and in each state. `lab.test.ts` the marks, the
-picture against the readings, the stops and the sounds. `labSky.test.ts` the sky, the
-ground and the edges of the openings. `codex/labInside.test.ts` the passage of the
+picture against the readings, the stops and the sounds. `labSky.test.ts` the sky and the
+ground to the edges of the widest screens, and the lines inside their pods. `codex/labInside.test.ts` the passage of the
 manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with
 the owner. `proof/labRoom.play.ts` the visit on its own seeded worlds (`labRoom.sql`).
 See DESIGN_SYSTEM_APP §14.223 and MANUAL_PLAN §10.201.
@@ -6683,6 +6684,45 @@ the light. Four checks too: the edges against the outside model, a cover over ev
 post, no drop under a roof, and a mark on a real object for each option of
 `plan.objects`.
 
+
+## 14.232 — The lab stands in its own building (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 | docs/ANIMATION.md §35 -->
+
+The facts, the clock of the lines and the reading of the stops are those of §14.212.
+This section gives the place.
+
+**Metres.** `UNIT = 30` in `labPlan.ts`: one unit of `architecture/lab.ts` is 30 m, and
+`tall(y)` puts a height of the model over the terrace. A pod is then 8.3 m wide and one
+storey high, its floor at 2.7, 5.7 or 8.7 m. `labPlan.test.ts` builds the real model and
+compares the floors, the width of a pod, the core, its cap and the lantern.
+
+**The three pods are there at every level**, as in the model. A pod whose line is not
+built yet grows plants. Line `i` is in pod `i`, so a level opens a line and never draws
+one that the building does not have.
+
+**Spread for the cut.** Seen from the front, the lowest pod of the model would hide the
+foot of the core. The three keep their heights, their order from left to right (middle,
+lowest, highest) and touch the core by their bridges, but the lowest one stands to the
+right, so that stair and lift stay in sight.
+
+**The way of a batch.** Water: tank, main, brass spiral of the core, bridge, reactor.
+Ingredient: rack of jars, lift, bridge, stand of the pod, dosing cabin. Medicine:
+filling table, closed tube down to the terrace, packer, belt, rack. The machines of a
+line are those of the former room, set round the wall of their pod.
+
+**Under cover.** Nobody stops in the open. `roofOver(x, z)` gives the height that stops a
+drop: a pod, a bridge, the cap of the core, one of the three `AWNINGS` over the terrace
+or one of the `COVERS` over the bridges. These glass roofs are not in the model: the
+cover is a rule of the game. Only the case of jars crosses three metres of open terrace,
+without a stop. The same function keeps every drop out.
+
+**Up and down.** `Stairs.bend` in `gait.ts` turns a flight round a post: its treads follow
+the angle and no longer a straight line. A walker still has one flight. One worker takes
+the spiral, one the lift, whose cabin follows the feet of its rider (`labLift.ts`).
+
+**The camera.** `deep: 0`: over several floors the eye is at the middle of the view, or a
+floor would hide its own people.
 
 ### 14.229 The Autonomous Generic Mine (O5.51)
 

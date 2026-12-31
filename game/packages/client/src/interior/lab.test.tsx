@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -19,10 +21,10 @@ import { showDesk } from './useInterior';
 const site = { key: 'lab', id: 'lab', level: 1, status: 'active', workforce: 100, workforceOptimal: 100, recipe: 'med_1', limiting: 'ok', runPct: 100 } as PlanetBuilding;
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const ticket = (itemKey: string, more: object = {}) => ({ id: itemKey, itemKey, hostId: 'lab', completesAt: null, order: { status: 'running' }, ...more });
-function read(patch: object = {}, world: object = {}, load = 0.6, tickets: object[] = []) {
+function read(patch: object = {}, world: object = {}, load = 0.6, tickets: object[] = [], more: Partial<RoomState> = {}) {
   const building = { ...site, ...patch } as PlanetBuilding;
   const planet = { buildings: [building], stock: { water: flow(1e4), lithium: flow(50), sulfur: flow(9), med_1: flow(30) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
-  return roomPlan({ building, planet, craft: null, gear: { items: [], capacity: 50, fabricating: tickets } as unknown as RoomState['gear'], vehicles: null, load });
+  return roomPlan({ building, planet, craft: null, gear: { items: [], capacity: 50, fabricating: tickets } as unknown as RoomState['gear'], vehicles: null, load, ...more });
 }
 const desks = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'desk' ? o.desk : []));
 const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk' ? o.resource : []));
@@ -69,6 +71,13 @@ describe('what the lab reads', () => {
     if (['works', 'refit', 'repair', 'closed', 'unstaffed'].includes(state)) expect(plan).toMatchObject({ active: false, crew: 0, lab: { pace: 0 } });
     else expect(plan.crew).toBe(6);
     expect(standsBy(plan)).toBe(['paused', 'full'].includes(state));
+  });
+  it('stands under the sky that its owner sees, by day until it is read, and an hour or a shower builds nothing again', () => {
+    expect(read().lab!.outside).toEqual({ daylight: 1, fall: null });
+    const storm = { daylight: 0.1, fall: { kind: 'rain', strength: 1 } } as const, wet = read({}, {}, 0.6, [], { outside: storm });
+    expect(wet.lab!.outside).toEqual(storm);
+    expect(contentSignature(wet)).toBe(contentSignature(read()));
+    expect(read({ workforce: 0 }, {}, 0, [], { outside: storm }).lab!.outside).toEqual(storm);
   });
   it('names what is missing, and turns on what still arrives', () => {
     const none = read({ limiting: 'input:lithium' }, { stock: { water: flow(50) } }, 0);

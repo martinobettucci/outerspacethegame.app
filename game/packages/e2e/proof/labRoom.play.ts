@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 | docs/ANIMATION.md §35 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 | docs/ANIMATION.md §35 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with labRoom.sql, at
@@ -131,12 +133,14 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await press(apply);
         await expect(apply).toHaveAttribute('data-preview', 'false');
       };
-      const machines = ['belt', 'cable', 'slide', 'dose', 'vent', 'room/stir', 'room/fill'];
+      /** Up along the core to its top: each press climbs a quarter of the way. */
+      const climb = async () => { for (let i = 0; i < 5; i++) await move(up); };
+      const machines = ['belt', 'cable', 'dose', 'vent', 'room/stir', 'room/fill'];
       const REACTOR = say(/^Reactors/, /^Réacteurs/), BENCH = say(/^Accessory bench/, /^Établi des accessoires/), DESK = say(/^Control desk/, /^Pupitre de commande/), DUTY = say(/^Duty board/, /^Tableau de service/), PLATE = say(/^Level plate/, /^Plaque de niveau/);
       const stockOf = (resource: 'water' | 'lithium' | 'sulfur' | 'phosphor' | 'med_1' | 'med_2' | 'med_3') => new RegExp(`^${resourceName(lang, resource)} ·`, 'i');
       const make = blockOf(panel, 'make'), hands = make.locator('.production-workforce input'), retool = button(panel, say('Retool', 'Changer d’outillage'));
 
-      // 1. The first medicine at level one: from the tank and the jars to the gate.
+      // 1. The first medicine at level one: from the tank and the jars to the bench, under the plants of the two other pods.
       await picture('01-colony');
       await lab(1);
       await picture('02-door');
@@ -151,7 +155,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await bring(stockOf('med_1'));
       const packing = await hear('05-packing', 26_000);
       await toTheEnd();
-      await picture('06-bench-and-gate');
+      await picture('06-bench');
+      await first();
+      await climb();
+      await picture('06b-capped-core');
 
       // 2. The rack of jars opens its stock, with a pointer or with the keys.
       const inspection = page.getByRole('dialog', { name: say('Stock inspection', 'Inspection des stocks') });
@@ -193,7 +200,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await seek(BENCH);
       const bench = await hear('12-bench-at-work', 16_000);
 
-      // 5. A pause: lights out, the crew under its lamps. The bench goes on.
+      // 5. A pause: lights out, the crew under its lamps. Whoever rides comes down with the case first. The bench goes on.
       await setRate('Home', '0');
       await expect(notes).toHaveText(words.labPaused, { timeout: 30_000 });
       await fold();
@@ -201,9 +208,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.waitForTimeout(8000);
       const paused = clips(await hear('13-paused', 9000));
       for (const clip of machines) expect(paused, clip).not.toContain(clip);
-      // The last ones arrive within a minute of the stop.
-      await page.waitForTimeout(45_000);
-      await picture('14-hall-at-rest');
+      // The last ones arrive within a minute and a half of the stop.
+      await page.waitForTimeout(85_000);
+      await picture('14-terrace-at-rest');
       await seek(BENCH);
       await picture('15-bench-goes-on');
       await setRate('End', '100');
@@ -242,7 +249,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       expect(clips(await hear('19-refit-silent', 4000))).toBe('');
       await goOut();
 
-      // 7. Level two on the second medicine: a second line, the extractors, a split pipe behind its barrier.
+      // 7. Level two on the second medicine: a second line in its pod, the extractors, the open lattice, a split pipe behind its barrier.
       await travel(WORLDS.sarn, 'hot');
       await lab(2);
       await goIn(2);
@@ -256,7 +263,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('21-boxes-on-the-rack');
       await goOut();
 
-      // 8. Level three on the third medicine: three lines and the crown of the core.
+      // 8. Level three on the third medicine: three lines, and the lantern at the end of the climb.
       await travel(WORLDS.ilmar, 'cold');
       await lab(3);
       await goIn(3);
@@ -270,6 +277,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const three = await hear('23-three-lines', 24_000);
       await bring(stockOf('med_3'));
       await picture('24-cold-boxes');
+      await first();
+      await climb();
+      await picture('24b-lantern');
+      await page.waitForTimeout(5000);
+      await picture('24c-crystal-higher');
       await goOut();
       const loud = [dosing, packing, bench, pair, three].flatMap(heard);
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.

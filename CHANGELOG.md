@@ -103,6 +103,8 @@
 
 ## [Non publié]
 
+- L’intérieur du laboratoire est maintenant le laboratoire lui-même, ouvert en coupe : le noyau avec son escalier et son ascenseur, trois nacelles de verre reliées par des passerelles et, plus haut, la lanterne et son cristal. Chaque ligne travaille dans sa nacelle, sous le ciel de votre monde (O1.122).
+
 - **Deux mots corrigés.** L’annonce de fin des travaux commence par une majuscule. Le défenseur d’un assaut lit « Vos défenseurs » et non plus « Votre groupe au sol » (O1.127).
 - Le casino et le siège de faction ne réclament plus d’équipe : elle n’y change rien. Vous pouvez toujours y poster des habitants pour éviter le chômage (O5.48).
 
@@ -115,6 +117,7 @@
 - Quand les derniers humains et Vess meurent, ouvrez Population pour appeler un vaisseau civil et échanger des marchandises contre des habitants et leurs provisions, une fois par capitaine en 24 heures réelles (O3.18).
 
 - Quand plus personne n’est de service, la salle devient vraiment silencieuse. Un pont roulant ou un clavier pouvait continuer à s’entendre alors que rien ne bougeait (O1.59).
+
 
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
 

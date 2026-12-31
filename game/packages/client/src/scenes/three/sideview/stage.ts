@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -153,8 +154,8 @@ export const contentSignature = (plan: RoomPlan) =>
     : plan.clinic && key === 'state' && ['missing', 'short'].includes(value as string) ? 'running'
     // A market: the trades and the reserves of a pool move in place. A stop closes a shutter, which is built.
     : plan.market && ['amount', 'pace', 'shares'].includes(key) ? undefined
-    // A lab: a stop, its stocks and the progress of its article move in place.
-    : plan.lab && ['amount', 'share', 'pace', 'short', 'done'].includes(key) ? undefined
+    // A lab: a stop, its stocks, the progress of its article and the sky move in place.
+    : plan.lab && ['outside', 'amount', 'share', 'pace', 'short', 'done'].includes(key) ? undefined
     : plan.lab && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
     // A shipyard: stocks, paces, the progress of the bench and the sky move in place. A stop keeps the hull as it is.
     : plan.yard && ['outside', 'amount', 'share', 'pace', 'main', 'side', 'short', 'missing', 'making', 'done'].includes(key) ? undefined

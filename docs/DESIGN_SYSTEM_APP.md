@@ -4992,27 +4992,34 @@ languages, on a wide screen, a small one and a phone held sideways.
 
 ### 14.223 · Inside the lab (O1.59)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/MANUAL_PLAN.md §10.201
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.212, 14.232 | docs/MANUAL_PLAN.md §10.201
 
-A clean production hall, precise and calm: blue-grey walls, dark steel, glass and brass
-in a cool light. It never looks like the clinic: no bed, no seat, no warm pearl hall.
-Read it from left to right.
+The building of the colony, cut open at the size of a person: the visitor stands on its
+terrace. Pearl plates, bronze frames, clear glass and dark stone, under the sky of the
+world. No hall, no sheet metal, and nothing of the clinic: no bed, no seat.
 
-1. **The stocks.** The water tank with its glass, then the rack of sealed jars: silver
-   lithium, yellow sulfur or pale phosphor.
-2. **The core** that the building wears on the colony: dark shaft, pearl armour, lit
-   slots and a brass spiral.
-3. **The lines.** In each one, a glass dosing cabin weighs the ingredient in a cup, the
-   cup climbs its mast and empties into the closed head of a glass reactor. Behind each
-   reactor, a tall window with its plants. In front, a round table brings each pack
-   under the filling head, then under the press that closes it.
-4. **The control table**, with its samples and its two screens.
-5. **The packing**, which sends trays of packs to the rack of the finished medicine.
-6. **The bench** of the accessories, and the gate.
+1. **The core**, in the middle: pearl shaft open to the front, with its galleries, its
+   spiral stair and its lift. Over it the lantern, the largest thing in the place. The
+   first view shows its foot and the pods, and the camera climbs to its top.
+2. **The three pods**, round, glazed, on their columns, each at its own height and joined
+   to the core by a bridge. Their front panes are off. In the pod of a line, from left to
+   right: a glass dosing cabin weighs the ingredient in a cup, the cup climbs its mast and
+   empties into the closed head of a glass reactor, and a round table brings each pack
+   under the filling head, then under the press that closes it. A pod whose line is not
+   built grows plants on steps.
+3. **The terrace**, from left to right: duty board, control desk with the water tank
+   behind it, control table with its samples and its two screens, rack of sealed jars
+   (silver lithium, yellow sulfur or pale phosphor), place of a site or of damage, packing
+   belt, rack of the finished medicine, accessory bench, level plate.
+4. **The way of a batch** is followed by eye: jars up in the lift and over a bridge, packs
+   down a glass tube from each pod to the packing belt.
+5. **Glass roofs on bronze posts** cover the work of the terrace and the open part of each
+   bridge: nobody works in the rain.
 
-**Levels.** One: one reactor. Two: a second one, higher, the extractors on their roofs
-and the blue cradle on the core. Three: a third one, higher again, and the crystal
-crown with its three blue lights. Nothing grows, and what a level had stays.
+**Levels.** One: a line in the lowest pod, a capped core. Two: a line in the middle pod,
+an extractor on each roof, the brass feeds, the open lattice and its hovering sample.
+Three: a line in the highest pod, the closed crown and its three blue lights. The
+furniture never grows, and what a level had stays.
 
 **Recipes.** Never by colour alone.
 
@@ -5032,9 +5039,9 @@ crown with its three blue lights. Nothing grows, and what a level had stays.
 | Paused | The same rest, the blue lamp of the desk |
 | Another recipe being fitted | A reactor glass on its trestle behind a barrier, work lamps |
 | Works | Scaffold, blocks on a pallet and a barrier, work lamps |
-| Damage | A split pipe behind a barrier, a beacon, the rest goes on |
+| Damage | A split pipe behind a barrier, a beacon, a boarded pane on the lowest pod, the rest goes on |
 | Repair | The same place with a scaffold and work lamps, the rest dark |
-| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Nobody, closed, abandoned | Dark, still, silent, empty, under the same sky |
 
 **The bench.** The article stands in its own shape and size. A light hoop goes along it
 while it is made. Ten lamps above it fill with the work done. An order does not wait
@@ -5532,9 +5539,8 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
 |---|---|---|
-| Homes, mine, smelter, observation station, telescope | match | – |
+| Homes, mine, smelter, observation station, telescope, lab | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
-| Lab | absurd: a line in a shed | The round glazed pods around the central core, joined by bridges, the crystal lantern above. Each level opens a pod |
 | Farm | wrong place | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, tanks outside against the end wall |
 | Clinic | absurd: a barn | Curved storeys around the healing garden, white walls and glass, the recovery dome beside, the analysis tower above |
 | Market | absurd: a barn | The open square: stalls and scales under their awnings around the globe, two arcades behind, the tower at the centre. The sky above |

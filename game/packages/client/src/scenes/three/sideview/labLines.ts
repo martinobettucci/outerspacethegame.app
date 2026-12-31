@@ -1,11 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 import * as T from 'three';
 import type { LabRecipe } from '../../../interior/lab';
 import type { Plates } from './frame';
 import type { Kit, V3 } from './kit';
-import { finished, jar, LOOKS, shine, tone } from './labLooks';
+import { jar, LOOKS, shine, tone } from './labLooks';
 import {
-  bayAt, BELT, BENCH, CONSOLE, consolesAt, CONTROL, CORE, DOSER, endOf, HOUSE, JARS, labRoom, linesOf, RACK, REACTOR, reactorAt, standsAt, TABLE, TANK, TUBE, wheelsAt,
+  BELT, BENCH, CONSOLE, CONTROL, CORE, DOSER, HEAD, HOUSE, JARS, linesOf, PODS, RACK, REACTOR, standsAt, TABLE, TANK, TUBE, tubeOf, wheelsAt,
 } from './labPlan';
 import { hue, lamp, screen, stand } from './machines';
 import { STAND_TOP } from './storeCrew';
@@ -13,6 +14,8 @@ import { WHEEL } from './tools';
 import { flangeOf, pipe } from './waterLine';
 
 const STEEL = 0x9aa6ac;
+/** One named part of a line, drawn from the middle of the floor of its pod. */
+const inside = (k: Kit, i: number, name: string, draw: (k: Kit) => void) => k.part(name + ' ' + (i + 1), () => k.at([PODS[i]!.x, PODS[i]!.floor, PODS[i]!.z], 0, draw));
 /** Tiers of the sealed jars. The jars are apart: their number follows the stock. */
 export function jarRack(k: Kit, on: number) {
   const { x, z, width: w, depth: d, tiers, top } = JARS;
@@ -22,14 +25,14 @@ export function jarRack(k: Kit, on: number) {
     k.box('panel', tone.pearl, [x, top + 0.05, z], [w + 0.06, 0.1, d + 0.06]);
     for (const y of tiers) {
       k.box('steel', 0x7a858a, [x, y - 0.025, z + 0.02], [w - 0.17, 0.04, d - 0.08], { bevel: 0.01 }); k.box('paint', tone.brass, [x, y - 0.05, z + d / 2 - 0.02], [w - 0.17, 0.09, 0.04]);
-      lamp(k, tone.ice, 2.4 * on, [x, y + 0.7, z + d / 2 - 0.1], [w - 0.3, 0.025, 0.03]);
+      lamp(k, tone.ice, 2.4 * on, [x, y + 0.6, z + d / 2 - 0.1], [w - 0.3, 0.025, 0.03]);
     }
   });
 }
 /** Glass cabin where the ingredient is weighed, its mast, and the hood where the cup is emptied. */
 export function dosing(k: Kit, i: number, recipe: LabRecipe, on: number) {
-  const x0 = bayAt(i), { from, to, cup, z, back, front, ledge, top } = DOSER, { lid } = reactorAt(i), mid = x0 + (from + to) / 2, w = to - from, c = x0 + cup;
-  k.part('dosing ' + (i + 1), () => {
+  const { from, to, cup: c, z, back, front, ledge, top } = DOSER, { lid } = REACTOR, mid = (from + to) / 2, w = to - from;
+  inside(k, i, 'dosing', (k) => {
     k.box('machine', tone.carbon, [mid, 0.05, (back + front) / 2], [w - 0.06, 0.1, front - back - 0.06]);
     k.box('machine', tone.slate, [mid, 0.53, (back + front) / 2], [w, 0.86, front - back], { bevel: 0.03 });
     for (const s of [-0.28, 0.28]) { k.box('panel', tone.pearl, [mid + s, 0.52, front + 0.012], [0.5, 0.7, 0.024], { bevel: 0.008 }); k.box('steel', tone.brass, [mid + s, 0.76, front + 0.035], [0.26, 0.025, 0.02], { bevel: 0 }); }
@@ -40,15 +43,15 @@ export function dosing(k: Kit, i: number, recipe: LabRecipe, on: number) {
     for (const s of [-1, 1]) for (const a of [back + 0.03, front - 0.02]) k.box('paint', tone.brass, [mid + s * (w / 2 - 0.02), 1.8, a], [0.05, 1.56, 0.05]);
     k.box('paint', tone.brass, [mid, 2.58, front - 0.02], [w, 0.06, 0.05]); lamp(k, tone.ice, 5 * on, [mid, 2.53, front - 0.02], [w - 0.2, 0.03, 0.03]);
     // The sealed jar over the balance, and its spout.
-    const j = x0 + 0.85;
+    const j = c - 0.5;
     k.box('steel', STEEL, [j, 1.93, z - 0.24], [0.3, 0.04, 0.72]); k.at([j, 1.95, z - 0.1], 0, (a) => jar(a, recipe, on));
     k.rod('steel', STEEL, [j + 0.03, 1.91, z - 0.02], [c - 0.21, 1.55, z], 0.045, 0.028, 12);
     // The balance and its reading.
     k.rod('steel', STEEL, [c, top, z], [c, top + 0.05, z], 0.14, 0.12, 20); k.rod('steel', 0xc9d1d4, [c, top + 0.05, z], [c, top + 0.1, z], 0.13, 0.15, 24);
     k.box('machine', tone.carbon, [j + 0.02, top + 0.09, front - 0.16], [0.36, 0.18, 0.08], { bevel: 0.01 }); lamp(k, 0x7affbb, 1.8 * on, [j + 0.02, top + 0.1, front - 0.115], [0.26, 0.08, 0.008]);
     // The mast of the cup, and the closed head at its top.
-    const hood = lid + 0.35, high = lid + 1.1, hy = (hood + high) / 2, half = 0.32, near = -10.47, far = -11.32, hz = (near + far) / 2, t = 0.04;
-    for (const s of [-0.12, 0.12]) k.rod('steel', 0xc2c8c8, [c + s, top, -11.2], [c + s, high - t, -11.2], 0.018, 0.018, 10);
+    const hood = lid + 0.35, high = lid + 1.1, hy = (hood + high) / 2, half = 0.32, near = z + 0.28, far = z - 0.57, hz = (near + far) / 2, t = 0.04;
+    for (const s of [-0.12, 0.12]) k.rod('steel', 0xc2c8c8, [c + s, top, z - 0.45], [c + s, high - t, z - 0.45], 0.018, 0.018, 10);
     k.box('panel', tone.pearl, [c, high - t / 2, hz], [2 * half, t, near - far], { bevel: 0.01 });
     for (const s of [-1, 1]) { k.box('panel', tone.pearl, [c + s * (half - t / 2), hy, hz], [t, high - hood, near - far], { bevel: 0.01 }); k.box('panel', tone.pearl, [c, hy, hz + s * ((near - far) / 2 - t / 2)], [2 * half - 2 * t, high - hood, t], { bevel: 0.01 }); }
     k.box('paint', tone.brass, [c, hood + 0.05, near + 0.008], [2 * half, 0.08, 0.016], { bevel: 0 }); lamp(k, LOOKS[recipe].dust, 2.6 * on, [c, hy + 0.12, near + 0.006], [0.3, 0.05, 0.012]);
@@ -61,12 +64,10 @@ const circle = (k: Kit, color: number, x: number, y: number, z: number, r: numbe
 export const SLIM = { at: [-0.6, 0, 0.6], radius: 0.27 } as const;
 export const GLOBE = { radius: 0.98, y: 1.05 } as const;
 /** A closed glass on its pedestal. What moves in it is in `labMoves.ts`. */
-export function reactor(k: Kit, plates: Plates, i: number, recipe: LabRecipe, on: number) {
-  const { x, deck: F, lid } = reactorAt(i), { z, deck: r } = REACTOR, { kind, deep } = LOOKS[recipe], out = (a: number, d: number, y: number): V3 => [x + Math.cos(a) * d, y, z + Math.sin(a) * d];
-  k.part('reactor ' + (i + 1), () => {
-    k.rod('machine', tone.carbon, [x, 0, z], [x, 0.34, z], 0.95, 0.8, 40); k.rod('machine', tone.slate, [x, 0.34, z], [x, F - 0.2, z], 0.46, 0.46, 32);
-    for (let j = 0; j < 3; j++) { const a = Math.PI / 6 + (j * Math.PI * 2) / 3; k.rod('paint', tone.carbon, out(a, 0.72, 0.3), out(a, 0.98, F - 0.22), 0.06, 0.06, 12); }
-    k.rod('machine', tone.carbon, [x, F - 0.32, z], [x, F - 0.12, z], 0.7, r - 0.06, 40); k.rod('panel', tone.pearl, [x, F - 0.12, z], [x, F, z], r, r, 44); circle(k, tone.brass, x, F - 0.06, z, r + 0.006, 0.028);
+export function reactor(k: Kit, i: number, recipe: LabRecipe, on: number) {
+  const { x, z, foot: F, lid, deck: r } = REACTOR, { kind, deep } = LOOKS[recipe], out = (a: number, d: number, y: number): V3 => [x + Math.cos(a) * d, y, z + Math.sin(a) * d];
+  inside(k, i, 'reactor', (k) => {
+    k.rod('machine', tone.carbon, [x, 0, z], [x, F - 0.12, z], 0.95, r - 0.08, 40); k.rod('panel', tone.pearl, [x, F - 0.12, z], [x, F, z], r, r, 44); circle(k, tone.brass, x, F - 0.06, z, r + 0.006, 0.028);
     for (let j = 0; j < 7; j++) lamp(k, tone.amber, 3 * on, out(Math.PI / 2 + (j - 3) * 0.36, r + 0.012, F - 0.06), [0.05, 0.05, 0.05]);
     // The pearl shell behind the glass, and its brass ribs.
     for (let j = -2; j <= 2; j++) { const a = -Math.PI / 2 + j * 0.42; k.box('panel', tone.pearl, out(a, 1.07, F + 1.05), [0.05, 2.1, 0.43], { rot: [0, -a, 0], bevel: 0.01 }); }
@@ -76,7 +77,7 @@ export function reactor(k: Kit, plates: Plates, i: number, recipe: LabRecipe, on
     k.rod('machine', tone.slate, [x, lid, z], [x, lid + 0.3, z], 0.26, 0.24, 24); k.rod('steel', tone.brass, [x, lid + 0.3, z], [x, lid + 0.34, z], 0.27, 0.27, 24);
     lamp(k, on ? 0x7affbb : 0x33423c, 2.4 * on, [x, lid + 0.16, z + 0.262], [0.12, 0.05, 0.012]);
     // The slide from the head of the mast.
-    k.rod('steel', STEEL, [bayAt(i) + 1.75, lid + 0.6, -10.9], [x - 0.5, lid - 0.02, -11.35], 0.1, 0.1, 16); k.box('steel', STEEL, [bayAt(i) + 1.7, lid + 0.62, -10.9], [0.03, 0.32, 0.3]);
+    k.rod('steel', STEEL, [DOSER.cup + 0.4, HEAD + 0.05, z + 0.7], [x - 0.5, lid - 0.02, z + 0.25], 0.1, 0.1, 16); k.box('steel', STEEL, [DOSER.cup + 0.35, HEAD + 0.07, z + 0.7], [0.03, 0.32, 0.3]);
     if (kind === 0) { k.add('glass', 0xd8ecf2, new T.CylinderGeometry(REACTOR.radius, REACTOR.radius, 2.08, 44, 1, true).translate(x, F + 1.05, z)); for (const y of [0.04, 2.06]) circle(k, tone.brass, x, F + y, z, REACTOR.radius + 0.01, 0.03); }
     else if (kind === 1) {
       const { radius: q, y } = GLOBE;
@@ -89,12 +90,11 @@ export function reactor(k: Kit, plates: Plates, i: number, recipe: LabRecipe, on
       k.add('paint', deep, new T.CylinderGeometry(SLIM.radius + 0.016, SLIM.radius + 0.016, 0.04, 28, 1, true).translate(x + dx, F + 1.05, z));
     }
   });
-  plates.put(String(i + 1), [x, F - 0.62, z + 0.5], 0.4);
 }
 /** The closed housing round the back of a table: packs come in open, go out filled, and change there. */
 export function filler(k: Kit, i: number, recipe: LabRecipe, on: number) {
-  const x = bayAt(i) + TABLE.dx, { z } = TABLE, { half, back, face, low, top } = HOUSE, t = 0.06, c = tone.slate, { clear, band } = LOOKS[recipe];
-  k.part('filler ' + (i + 1), () => {
+  const { x, z } = TABLE, { half, back, face, low, top } = HOUSE, t = 0.06, c = tone.slate, { clear, band } = LOOKS[recipe];
+  inside(k, i, 'filler', (k) => {
     k.rod('machine', tone.carbon, [x, 0, z], [x, 0.12, z], 0.62, 0.56, 32); k.rod('machine', tone.slate, [x, 0.12, z], [x, TABLE.top - 0.075, z], 0.42, 0.36, 32);
     for (const s of [-1, 1]) k.box('machine', c, [x + s * (half - t / 2), top / 2, z - (back + face) / 2], [t, top, back - face]);
     k.box('machine', c, [x, top / 2, z - back + t / 2], [2 * (half - t), top, t]);
@@ -109,8 +109,8 @@ export function filler(k: Kit, i: number, recipe: LabRecipe, on: number) {
   });
 }
 /** The packer, its short belt, and the lift that gives the trays to the rack. */
-export function packing(k: Kit, plates: Plates, level: number, on: number) {
-  const e = endOf(level), { z, half, y } = BELT, c = tone.slate, wall = half + 0.16, t = 0.06;
+export function packing(k: Kit, plates: Plates, on: number) {
+  const e = BELT.x - 4.7, { z, half, y } = BELT, c = tone.slate, wall = half + 0.16, t = 0.06;
   k.part('pack belt', () => {
     const a = e + 4.24, b = e + 8.76;
     k.box('rubber', 0x24272a, [(a + b) / 2, y - 0.025, z], [b - a, 0.05, 2 * half - 0.12], { bevel: 0 });
@@ -128,21 +128,22 @@ export function packing(k: Kit, plates: Plates, level: number, on: number) {
     lamp(k, tone.ice, 3 * on, [mid, 1.54, z + wall + 0.012], [w - 0.4, 0.03, 0.02]); k.box('paint', tone.cobalt, [mid, top - 0.12, z + wall + 0.006], [w - 0.1, 0.08, 0.012], { bevel: 0 });
   });
   hood('packer', e + 4.1, e + 5.5, -1, 1.95); hood('pack lift', e + 7.4, e + 8.9, 1, 1.95);
-  k.part('pack lift', () => { k.box('machine', tone.slate, [e + 8.12, 1.7, z - wall - 0.55], [0.92, 3.4, 1.06], { bevel: 0.04 }); lamp(k, tone.amber, 3 * on, [e + 8.12, 3, z - wall - 0.01], [0.5, 0.05, 0.02]); });
-  plates.put('A', [e + TUBE.end, 1.72, z + wall + 0.01], 0.2); plates.put('B', [e + 8.15, 1.72, z + wall + 0.01], 0.2);
+  // The trays go on to the rack through a closed joint.
+  k.part('pack lift', () => { k.box('machine', tone.slate, [e + 9.12, 1.05, z], [0.44, 1.3, 0.7], { bevel: 0.03 }); lamp(k, tone.amber, 3 * on, [e + 9.12, 1.5, z + 0.36], [0.26, 0.05, 0.02]); });
+  plates.put('A', [e + 4.8, 1.72, z + wall + 0.01], 0.2); plates.put('B', [e + 8.15, 1.72, z + wall + 0.01], 0.2);
 }
 /** Shelves of the finished medicine. */
-export function packRack(k: Kit, x: number, on: number) {
-  const { z, width: w, depth: d, tiers, top } = RACK;
+export function packRack(k: Kit, on: number) {
+  const { x, z, width: w, depth: d, tiers, top } = RACK;
   k.part('pack rack', () => {
     for (const s of [-1, 1]) for (const b of [-1, 1]) k.box('paint', tone.carbon, [x + s * (w / 2 - 0.04), top / 2, z + b * (d / 2 - 0.04)], [0.08, top, 0.08]);
-    for (const y of tiers) { k.box('steel', 0x7a858a, [x, y - 0.025, z], [w - 0.18, 0.04, d - 0.02], { bevel: 0.01 }); k.box('paint', tone.brass, [x, y - 0.07, z + d / 2 - 0.02], [w - 0.17, 0.09, 0.05]); lamp(k, tone.ice, 2.4 * on, [x, y + 0.56, z + d / 2 - 0.06], [w - 0.3, 0.025, 0.03]); }
+    for (const y of tiers) { k.box('steel', 0x7a858a, [x, y - 0.025, z], [w - 0.18, 0.04, d - 0.02], { bevel: 0.01 }); k.box('paint', tone.brass, [x, y - 0.07, z + d / 2 - 0.02], [w - 0.17, 0.09, 0.05]); lamp(k, tone.ice, 2.4 * on, [x, y + 0.45, z + d / 2 - 0.06], [w - 0.3, 0.025, 0.03]); }
     k.box('panel', tone.pearl, [x, top + 0.04, z], [w + 0.04, 0.08, d + 0.04]);
   });
 }
 /** Table of the samples, one small rack of tubes for each line, and its two screens. */
 export function controlTable(k: Kit, level: number, recipe: LabRecipe, on: number) {
-  const { z, width: w, depth: d, top } = CONTROL, x = endOf(level) + CONTROL.dx, { clear } = LOOKS[recipe];
+  const { x, z, width: w, depth: d, top } = CONTROL, { clear } = LOOKS[recipe];
   k.part('control table', () => k.at([x, 0, z], 0, (a) => {
     for (const s of [-1, 1]) a.box('machine', tone.slate, [s * (w / 2 - 0.36), (top - 0.06) / 2, -0.03], [0.56, top - 0.06, d - 0.16], { bevel: 0.03 });
     a.box('panel', tone.pearl, [0, top - 0.03, 0], [w, 0.06, d], { bevel: 0.015 });
@@ -150,33 +151,43 @@ export function controlTable(k: Kit, level: number, recipe: LabRecipe, on: numbe
     for (const i of linesOf(level)) for (let j = 0; j < 4; j++) { const at = -0.24 + i * 0.24, dz = -0.26 + j * 0.07; if (!j) a.box('steel', STEEL, [at, top + 0.05, -0.155], [0.14, 0.08, 0.3], { bevel: 0.008 }); a.rod('gauge', shine(clear, 0.2 + 0.9 * on), [at, top + 0.092, dz], [at, top + 0.17, dz], 0.02, 0.02, 8); a.rod('paint', LOOKS[recipe].band, [at, top + 0.17, dz], [at, top + 0.2, dz], 0.024, 0.024, 8); }
   }));
 }
-/** Water, liquor and packs from one machine to the next, and the air of the reactors. */
-export function mains(k: Kit, level: number, recipe: LabRecipe, on: number) {
-  const e = endOf(level), { deep } = LOOKS[recipe], { height: H } = labRoom(level), rear = -13.6, last = reactorAt(level - 1).x;
+/** The water of the building: from the tank to the core, round its back and up, with one branch to each pod. */
+export function main(k: Kit) {
+  const { x, z, wall } = CORE, r = wall + 0.42, side = 1.5, y0 = 1.75, high = [2.25, 5.25, 8.25] as const, p = (a: number, y: number): V3 => [x + Math.sin(a) * r, y, z + Math.cos(a) * r], left = p(-side, y0);
   k.part('water main', () => {
-    pipe(k, tone.brass, [[TANK.x, 1.6, TANK.z - 1.12], [TANK.x, 1.6, rear], [TANK.x, 0.9, rear], [last, 0.9, rear]], 0.1);
-    for (const i of linesOf(level)) { const { x, deck: F } = reactorAt(i); pipe(k, tone.brass, [[x, 0.9, rear], [x, F + 2.3, rear], [x, F + 2.3, -12.68]], 0.075); }
-    k.add('paint', tone.brass, new T.SphereGeometry(0.13, 12, 8).translate(last, 0.9, rear));
+    pipe(k, tone.brass, [[TANK.x + 0.9, 0.34, TANK.z - 0.35], [TANK.x + 0.9, 0.34, -9.75], [10.7, 0.34, -9.75], [10.7, 0.34, left[2]], [10.7, y0, left[2]], left], 0.1);
+    // It goes to and fro behind the plates, as the spiral of the model does, and shows at both sides.
+    const way: V3[] = [];
+    [y0, ...high].slice(0, 3).forEach((low, i) => { const to = high[i]!, from = i % 2 ? -(2 * Math.PI - side) : -side, end = i % 2 ? -side : -(2 * Math.PI - side); for (let j = i ? 1 : 0; j <= 16; j++) way.push(p(from + ((end - from) * j) / 16, low + ((to - low) * j) / 16)); });
+    k.hose('paint', tone.brass, way, 0.09, 190, 10);
+    const branch = (i: number, a: number, points: V3[]) => { const at = p(a, high[i]!); pipe(k, tone.brass, [at, ...points], 0.075); k.add('paint', tone.brass, new T.SphereGeometry(0.14, 12, 8).translate(...at)); };
+    branch(0, side, [[18.35, high[0], -13.2], [18.35, high[0], -11.95]]); branch(1, -side, [[PODS[1].x + 3.75, high[1], PODS[1].z + 0.1]]); branch(2, side, [[PODS[2].x - 3.75, high[2], PODS[2].z + 0.1]]);
   });
-  for (const i of linesOf(level)) {
-    const x0 = bayAt(i), { x, deck: F, lid } = reactorAt(i), z = REACTOR.z;
-    k.part('liquor line ' + (i + 1), () => { pipe(k, deep, [[x + REACTOR.deck + 0.05, F - 0.06, z], [x0 + 5.3, F - 0.06, z], [x0 + 5.3, 0.3, z], [x0 + 6.5, 0.3, z], [x0 + 6.5, 2.95, z], [x0 + 6.5, 2.95, -7.9], [x0 + 6.5, HOUSE.top + 0.03, -7.9]], 0.065); flangeOf(k, [x0 + 5.05, F - 0.06, z], [1, 0, 0], 0.12); });
-    if (level > 1) k.part('extractor ' + (i + 1), () => {
-      pipe(k, tone.frost, [[x, lid + 0.36, z], [x, H - 1.35, z], [x, H - 1.35, -12.92]], 0.17); k.rod('steel', tone.brass, [x, lid + 0.36, z], [x, lid + 0.42, z], 0.21, 0.21, 22);
-      k.rod('machine', tone.cobalt, [x, H - 1.35, -12.34], [x, H - 1.35, -12.92], 0.36, 0.36, 26); lamp(k, tone.blue, 3 * on, [x, H - 1.72, -12.63], [0.3, 0.04, 0.2]);
-    });
-  }
-  // The packs leave each housing by its top.
-  k.part('pack tube', () => {
-    const { y } = TUBE, { z } = BELT, x = (i: number) => bayAt(i) + TUBE.dx;
-    k.add('glass', 0xcfe8f0, new T.CylinderGeometry(0.19, 0.19, e + TUBE.end - x(0), 20, 1, true).rotateZ(Math.PI / 2).translate((e + TUBE.end + x(0)) / 2, y, z));
-    for (let a = x(0) + 0.9; a < e + 4.6; a += 1.3) k.add('steel', tone.brass, new T.CylinderGeometry(0.205, 0.205, 0.06, 22, 1, true).rotateZ(Math.PI / 2).translate(a, y, z));
-    for (const a of [...linesOf(level).map(x), e + TUBE.end]) { k.add('paint', tone.slate, new T.SphereGeometry(0.23, 18, 12).translate(a, y, z)); k.rod('paint', tone.slate, [a, 2.12, z], [a, y, z], 0.19, 0.19, 20); }
+}
+/** Water, liquor and air of one line, in its pod. */
+export function pipes(k: Kit, level: number, i: number, recipe: LabRecipe) {
+  const { x, z, foot: F, deck: r, lid } = REACTOR, { deep } = LOOKS[recipe];
+  inside(k, i, 'water pipe', (k) => pipe(k, tone.brass, [[x, 0, -3.44], [x, F + 2.3, -3.44], [x, F + 2.3, z - 1.08]], 0.075));
+  inside(k, i, 'liquor line', (k) => { const px = 1; pipe(k, deep, [[x + r + 0.05, F - 0.06, z], [px, F - 0.06, z], [px, 2.6, z], [px + 0.95, 2.6, z], [px + 0.95, 2.6, -1.35], [px + 0.95, HOUSE.top + 0.03, -1.35]], 0.065); flangeOf(k, [px - 0.12, F - 0.06, z], [1, 0, 0], 0.11); });
+  if (level > 1) inside(k, i, 'extractor', (k) => { k.rod('panel', tone.frost, [x, lid + 0.36, z], [x, 5.13, z], 0.17, 0.17, 20); k.rod('steel', tone.brass, [x, lid + 0.36, z], [x, lid + 0.42, z], 0.21, 0.21, 22); });
+}
+/** The closed tube of each line. Its glass shows every capsule on its way down to the packer. */
+export function tubes(k: Kit, level: number) {
+  for (const i of linesOf(level)) k.part('pack tube', () => {
+    const way = tubeOf(i), r = TUBE.radius;
+    for (let j = 1; j < way.length; j++) {
+      const a = way[j - 1]!, b = way[j]!, l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), d = [0, 1, 2].map((n) => (b[n]! - a[n]!) / l) as unknown as V3, on = (s: number): V3 => [a[0] + d[0] * s, a[1] + d[1] * s, a[2] + d[2] * s];
+      k.rod('glass', 0xcfe8f0, a, b, r, r, 18, false);
+      for (let s = 0.75; s < l - 0.4; s += 1.5) k.rod('steel', tone.brass, on(s - 0.03), on(s + 0.03), r + 0.015, r + 0.015, 20, false);
+      if (j > 1) k.add('paint', tone.slate, new T.SphereGeometry(r + 0.035, 18, 12).translate(...a));
+    }
+    // Hung from the front of its pod.
+    const [, , top] = way as [V3, V3, V3]; for (const y of [-0.45, 1.4]) { const h = PODS[i]!.floor + y; k.box('steel', tone.brass, [top[0], h, top[2] - r - 0.02], [0.3, 0.08, 0.05], { bevel: 0.008 }); }
   });
 }
 /** The low plinth of the accessory, its rails, and the board where its ten lamps are. */
-export function benchFrame(k: Kit, x: number, on: number) {
-  const { z, top, width: w, depth: d, rail } = BENCH;
+export function benchFrame(k: Kit, on: number) {
+  const { x, z, top, width: w, depth: d, rail } = BENCH;
   k.part('accessory bench', () => k.at([x, 0, z], 0, (a) => {
     a.box('machine', tone.carbon, [0, 0.1, 0], [w - 0.16, 0.2, d - 0.16]); a.box('panel', tone.slate, [0, (top + 0.2) / 2, 0], [w, top - 0.2, d], { bevel: 0.025 });
     for (const s of [-1, 1]) { a.box('steel', STEEL, [0, 0.05, s * rail], [w + 0.4, 0.1, 0.1]); for (const b of [-1, 1]) a.box('paint', hue.hazard, [b * (w / 2 + 0.17), 0.15, s * rail], [0.06, 0.1, 0.12]); }
@@ -189,36 +200,19 @@ export function benchFrame(k: Kit, x: number, on: number) {
 }
 /** Consoles, wheels and stands: every place where somebody works. */
 export function posts(k: Kit, level: number, recipe: LabRecipe, on: number) {
-  const { z, depth: d, top } = CONSOLE, low = (name: string, x: number, at: number) => k.part('console ' + name, () => k.at([x, 0, at], 0, (a) => {
+  const { depth: d, top } = CONSOLE, low = (name: string, x: number, y: number, z: number) => k.part('console ' + name, () => k.at([x, y, z], 0, (a) => {
     a.box('machine', tone.slate, [0, (top - 0.05) / 2, -0.02], [0.84, top - 0.05, d - 0.06]); a.box('paint', tone.carbon, [0, top - 0.025, 0], [0.92, 0.05, d]);
     for (const s of [-0.28, 0, 0.28]) lamp(a, s ? tone.ice : 0x7affbb, 2.4 * on, [s, top - 0.2, d / 2 - 0.044], [0.14, 0.05, 0.012]);
   }));
-  consolesAt(level).forEach((x, i) => low(String(i), x, z)); for (const s of [-0.5, 0.5]) low('bench ' + (s < 0 ? 1 : 2), endOf(level) + BENCH.dx + s, BENCH.console);
-  wheelsAt(level).forEach((p, i) => k.part('wheel post ' + i, () => {
-    const at = p.z - WHEEL.ahead, back = i ? -11.5 : -13.46;
-    k.rod('machine', tone.carbon, [p.x, 0, at], [p.x, 0.62, at], 0.15, 0.11, 18); k.rod('steel', hue.steel, [p.x, 0.62, at], [p.x, WHEEL.height - 0.03, at], 0.026, 0.026, 10);
-    k.rod('paint', i ? LOOKS[recipe].deep : tone.brass, [p.x, 0.3, at], [p.x, 0.3, back], 0.065, 0.065, 12); flangeOf(k, [p.x, 0.3, at - 0.24], [0, 0, 1], 0.12);
-    if (!i) { k.rod('paint', tone.brass, [p.x, 0.3, back], [p.x, 0.78, -13.6], 0.065, 0.065, 12); k.add('paint', tone.brass, new T.SphereGeometry(0.085, 12, 8).translate(p.x, 0.3, back)); }
-  }));
-  standsAt(level).flat().forEach((s, i) => k.part('case stand ' + i, () => k.at([s.x, 0, s.z], 0, (a) => stand(a, STAND_TOP))));
-}
-/** Air, cold and spares along the back wall. */
-export function services(k: Kit, level: number, height: number, recipe: LabRecipe, on: number) {
-  const e = endOf(level), { depth: D } = labRoom(level);
-  // Cold cabinets: a few packs of each day are kept behind their glass.
-  for (let i = 0; i < 4; i++) k.part('cold cabinet ' + (i + 1), () => k.at([e + 2 + i * 2.5, 0, -D + 0.94], 0, (a) => {
-    a.box('machine', tone.carbon, [0, 0.07, 0], [1.9, 0.14, 0.72]); a.box('panel', i % 2 ? tone.frost : tone.pearl, [0, 1.6, -0.3], [2, 2.92, 0.12]);
-    for (const s of [-1, 1]) a.box('panel', i % 2 ? tone.frost : tone.pearl, [s * 0.95, 1.6, 0.06], [0.1, 2.92, 0.6]);
-    a.box('panel', tone.slate, [0, 3.12, 0.02], [2.04, 0.14, 0.78], { bevel: 0.03 }); a.box('panel', tone.slate, [0, 0.2, 0.06], [1.8, 0.12, 0.6]);
-    for (let j = 0; j < 4; j++) { const y = 0.36 + j * 0.68; a.box('steel', STEEL, [0, y - 0.02, 0.03], [1.79, 0.03, 0.5], { bevel: 0 }); lamp(a, tone.ice, 3 * on, [0, y + 0.6, -0.2], [1.6, 0.03, 0.04]); for (let q = 0; q < 4; q++) if ((q * 3 + j + i) % 4) a.at([-0.63 + q * 0.42, y, 0.02], 0, (b) => finished(b, recipe)); }
-    a.box('glass', 0xcfe8f0, [0, 1.62, 0.35], [1.8, 2.82, 0.016], { bevel: 0 }); a.box('steel', tone.brass, [0, 1.62, 0.37], [0.05, 2.7, 0.03]);
-  }));
-  for (let i = 0; i < 3; i++) k.part('air unit ' + (i + 1), () => k.at([1.6 + i * 3, 0, -D + 1.08], 0, (a) => {
-    a.box('machine', i % 2 ? tone.slate : 0x5d6b75, [0, 1.3, 0], [2.3, 2.6, 0.9], { bevel: 0.04 }); a.box('panel', tone.pearl, [0, 2.64, 0], [2.36, 0.08, 0.96]);
-    for (let j = 0; j < 9; j++) a.box('steel', 0x39444a, [-0.4, 0.5 + j * 0.16, 0.455], [1.1, 0.05, 0.03], { bevel: 0 });
-    for (let j = 0; j < 3; j++) lamp(a, j ? tone.ice : 0x7affbb, 2.4 * on, [0.72, 1.9 - j * 0.16, 0.46], [0.22, 0.05, 0.012]);
-    a.rod('panel', tone.frost, [0, 2.68, 0], [0, height - 2.2, 0], 0.24, 0.24, 20);
-  }));
-  // The brass rail of the building, from its core to the gate.
-  k.part('brass rail', () => k.rod('steel', tone.brass, [CORE.x + 1.2, 7.35, -D + 0.7], [e + 15.9, 7.35, -D + 0.7], 0.06, 0.06, 14));
+  for (const i of linesOf(level)) { const p = PODS[i]!; low(String(i), p.x + TABLE.x, p.floor, p.z + CONSOLE.z); }
+  low('pack', BELT.console.x, 0, BELT.console.z); for (const s of [-0.5, 0.5]) low('bench ' + (s < 0 ? 1 : 2), BENCH.x + s, 0, BENCH.console);
+  wheelsAt(level).forEach((p, i) => k.part('wheel post ' + i, () => k.at([p.x, p.y, p.z], 0, (a) => {
+    const at = -WHEEL.ahead, back = i ? REACTOR.z + 0.78 - (p.z - PODS[i - 1]!.z) : TANK.z - 0.35 - p.z;
+    a.rod('machine', tone.carbon, [0, 0, at], [0, 0.62, at], 0.15, 0.11, 18); a.rod('steel', hue.steel, [0, 0.62, at], [0, WHEEL.height - 0.03, at], 0.026, 0.026, 10);
+    a.rod('paint', i ? LOOKS[recipe].deep : tone.brass, [0, 0.3, at], [0, 0.3, back], 0.065, 0.065, 12); flangeOf(a, [0, 0.3, at - 0.24], [0, 0, 1], 0.12);
+    // To the foot of the reactor, or of the tank.
+    if (i) { a.add('paint', LOOKS[recipe].deep, new T.SphereGeometry(0.085, 12, 8).translate(0, 0.3, back)); a.rod('paint', LOOKS[recipe].deep, [0, 0.3, back], [-0.22, 0.3, back - 0.1], 0.065, 0.065, 12); }
+    else { a.add('paint', tone.brass, new T.SphereGeometry(0.085, 12, 8).translate(0, 0.3, back)); a.rod('paint', tone.brass, [0, 0.3, back], [TANK.x + 0.98 - p.x, 0.3, back], 0.065, 0.065, 12); }
+  })));
+  standsAt(level).forEach((s, i) => k.part('case stand ' + i, () => k.at([s.x, s.y, s.z], s.face, (a) => stand(a, STAND_TOP))));
 }

@@ -686,3 +686,25 @@ three detailed freighters add six unchanged quads.
 
 See JOURNAL for the comparison. A physical phone and its graphics
 budget still need the played check.
+
+## 35. The lab in its building (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.212, 14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 -->
+
+**The lines** keep their clock and their pace (§18). A capsule leaves each filling table
+in each lap and goes down its own tube at one speed to the packer, so none meets another.
+The fans of the roofs turn with the lines, from the second level.
+
+**The sample** of the lantern is the one of the colony: it rises 0.54 m, holds and comes
+back in 13 s, from the second level. At the third, three points of light go round it in
+4 s. It makes nothing. It stands when the lines stand.
+
+**The lift** goes at the pace of its rider. A door opens only while the cabin is behind it.
+When the lines stop, the rider ends the trip under way,
+comes down with the case, then stays under the lamps of the terrace.
+
+**The spiral stair.** Fourteen treads in 315°, then a landing of 45° at each floor. Every
+foot lands on its own tread, up and down. On a landing the climber turns where they
+stand, so that no leg crosses the other.
+
+**Weather** as at the telescope (§33). Nothing blinks.

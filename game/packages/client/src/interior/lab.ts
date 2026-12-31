@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** What the inside of a lab shows, read from what its owner already sees. */
 import { BUILDINGS, FEED_DAYS, RECIPES, type ResourceId } from '@atg/shared';
 import type { RoomState } from './roomPlan';
+import type { TelescopeFacts } from './telescope';
 
 export const LAB_RECIPES = ['med_1', 'med_2', 'med_3'] as const;
 export type LabRecipe = (typeof LAB_RECIPES)[number];
@@ -19,12 +21,14 @@ export interface LabFacts {
   product: { resource: ResourceId; share: number };
   /** The accessory ordered here. `making` is false while its order waits, `done` is the share of its work that is done. */
   bench: { item: string; making: boolean; done: number } | null;
+  /** The hour and what falls from the sky, as the owner sees them on the surface. */
+  outside: TelescopeFacts['outside'];
 }
 
 const part = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 
 /** `open` and `crew` come from the shift that every room reads the same way. */
-export function labFacts({ building: b, planet: w, load, gear }: RoomState, open: boolean, crew: number): LabFacts {
+export function labFacts({ building: b, planet: w, load, gear, outside }: RoomState, open: boolean, crew: number): LabFacts {
   // An unknown recipe reads as the first one that the building offers.
   const recipe = LAB_RECIPES.find((r) => r === b.recipe) ?? LAB_RECIPES[0], { inputs, outputs } = RECIPES[recipe];
   const goods = Object.keys(inputs) as ResourceId[], made = Object.keys(outputs)[0] as ResourceId;
@@ -49,5 +53,6 @@ export function labFacts({ building: b, planet: w, load, gear }: RoomState, open
     })),
     product: { resource: made, share: stored ? stored / (stored + free) : 0 },
     bench: order ? { item: order.itemKey, making: open && crew > 0 && running(order), done: part((order.order?.stepsDone ?? 0) / (order.order?.stepsTotal ?? 1)) } : null,
+    outside: outside ?? { daylight: 1, fall: null },
   };
 }

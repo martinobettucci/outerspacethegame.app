@@ -27,7 +27,7 @@ function placed(root: T.Object3D) {
 }
 
 const places: [string, RoomPlan][] = [
-  ...(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad', 'shipyard'] as const).map((key) => [key, sampleRoom(key, 3, 1)] as [string, RoomPlan]),
+  ...(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope', 'probe_pad', 'shipyard', 'lab'] as const).map((key) => [key, sampleRoom(key, 3, 1)] as [string, RoomPlan]),
   ...(['grounds', 'structure', 'semi'] as const).map((stage) => ['site, ' + stage, sampleSite('casino', stage)] as [string, RoomPlan]),
 ];
 describe.each(places)('%s: only what moves is placed again', (_, plan) => {

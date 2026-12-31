@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 | docs/ANIMATION.md §35 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §§14.223, 14.237 | docs/ANIMATION.md §35 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -8,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LAB_RECIPES } from '../../../interior/lab';
 import { LAB_HITS } from '../../../interior/useRoomSound';
 import { Kit } from './kit';
-import { BENCH, endOf, jarred, lampsAt, reactorAt, REACTOR, shelved, shownOf } from './labPlan';
+import { BENCH, FLOORS, gardensOf, inPod, jarred, lampsAt, linesOf, PODS, REACTOR, roofOver, shelved, shownOf } from './labPlan';
 import { hear } from './microphone';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
@@ -26,7 +28,7 @@ const sceneOf = (level: number, pace: number, options: Options = {}) => {
   return { ...scene, plan, named, part: (name: string) => named(name)[0]!, people: () => named('Person') };
 };
 /** The places of everything that a machine moves. */
-const machines = /^(Cup|Rotor|Liquor|Round|Table|Filling head|Press|Valve) |^(Hoop|Core sample)$/;
+const machines = /^(Cup|Rotor|Liquor|Round|Table|Filling head|Press|Valve) |^(Hoop|Core sample|Lift)$|^Fan /;
 const pose = (root: T.Object3D) => {
   const out: string[] = [];
   for (const o of root.children) {
@@ -61,7 +63,7 @@ describe('inside the lab', () => {
     // Every reactor opens what the lab makes, every table its rate.
     expect(marks.get('desk-reactor')!.pins).toHaveLength(level);
     expect(marks.get('desk-control')!.pins).toHaveLength(level + 2);
-    const { room, start, narrow } = rooms.lab.place(level), view = new SideView(room, start, narrow);
+    const { room, start, narrow, deep } = rooms.lab.place(level), view = new SideView(room, start, narrow, deep);
     for (const [w, h, aside] of screens) {
       view.aside = aside;
       const top = w === 601 ? 136 : 92;
@@ -81,15 +83,30 @@ describe('inside the lab', () => {
       }
     }
   });
-  it('adds a reactor at each level, the cradle and the extractors at the second, the crown at the third', () => {
+  it.each(levels)('level %i: keeps every option of the building, in the same words and with the same way to open it', (level) => {
+    const { plan } = sceneOf(level, 1);
+    expect(plan.objects.map((o) => [o.id, o.action]).sort()).toEqual([
+      ['bench', { open: 'desk', desk: 'bench' }], ...['lithium', 'med_1', 'water'].map((resource) => ['bulk-' + resource, { open: 'stock', resource }]),
+      ['desk-control', { open: 'desk', desk: 'control' }], ...(level < 3 ? [['desk-level', { open: 'desk', desk: 'level' }]] : []), ['desk-reactor', { open: 'desk', desk: 'reactor' }], ['desk-shift', { open: 'desk', desk: 'shift' }],
+    ].sort());
+  });
+  it('fills one more pod at each level, grows plants in the others, and adds the lattice at the second and the crown at the third', () => {
     const lines = levels.map((level) => drawn(level, {})), has = (name: string) => lines.map((l) => under(l, name) !== '');
-    for (const name of ['dosing', 'reactor', 'filler']) { expect(has(name + ' 1')).toEqual([true, true, true]); expect(has(name + ' 2')).toEqual([false, true, true]); expect(has(name + ' 3')).toEqual([false, false, true]); }
+    for (const name of ['dosing', 'reactor', 'filler', 'liquor line', 'water pipe']) { expect(has(name + ' 1')).toEqual([true, true, true]); expect(has(name + ' 2')).toEqual([false, true, true]); expect(has(name + ' 3')).toEqual([false, false, true]); }
+    for (const level of levels) for (const i of [0, 1, 2]) expect(has('garden ' + (i + 1))[level - 1], `garden ${i} at ${level}`).toBe(gardensOf(level).includes(i));
     expect(has('extractor 1')).toEqual([false, true, true]);
-    const cradle = lines.map((l) => under(l, 'cradle').length);
-    expect(cradle[0]).toBe(0);
-    expect(cradle[2]).toBeGreaterThan(cradle[1]!);
+    expect(has('cradle')).toEqual([false, true, true]);
+    expect(has('crown')).toEqual([false, false, true]);
+    expect(levels.map((level) => { const { named } = sceneOf(level, 1); return [named('Core sample').length, named('Fan 1').length, named('Crown light').length]; })).toEqual([[0, 0, 0], [1, 1, 0], [1, 1, 1]]);
     // The furniture of a level is the same at the next one: never bigger.
-    for (const name of ['dosing 1', 'reactor 1', 'filler 1', 'core', 'jar rack']) expect(new Set(lines.map((l) => under(l, name))).size, name).toBe(1);
+    for (const name of ['dosing 1', 'reactor 1', 'filler 1', 'flight', 'lift shaft', 'jar rack', 'pack rack', 'accessory bench', 'awning']) expect(new Set(lines.map((l) => under(l, name))).size, name).toBe(1);
+  });
+  it('keeps each line in its own pod, and the stores, the tables and the bench on the terrace', () => {
+    for (const level of levels) {
+      const { marks } = sceneOf(level, 1);
+      expect(marks.get('desk-reactor')!.boxes.map((b) => b.min.y)).toEqual(linesOf(level).map((i) => PODS[i]!.floor));
+      for (const [id, mark] of marks) if (!['desk-reactor', 'desk-control'].includes(id)) expect(mark.pins[0]!.y, id).toBeLessThan(4);
+    }
   });
   it('tells the three medicines apart by glass, jar and pack, not by their colour alone', () => {
     const lines = LAB_RECIPES.map((recipe) => drawn(1, { recipe }));
@@ -148,16 +165,17 @@ describe('the lab follows the readings', () => {
 });
 
 describe('the lab while it stands', () => {
-  const lampOf = (p: T.Object3D, level: number) => { const { front, back } = lampsAt(level); return Math.min(...(p.position.z > -6 ? front : back).map((l) => Math.hypot(p.position.x - l.x, p.position.z - l.z))); };
+  /** Metres to the nearest lamp of their own floor. */
+  const lampOf = ({ position: p }: T.Object3D, level: number) => Math.min(...lampsAt(level).filter((l) => l.y > p.y && l.y < p.y + 4).map((l) => Math.hypot(p.x - l.x, p.z - l.z)));
   const stops: [string, Options][] = [['paused', { patch: { runPct: 0, limiting: 'paused' } }], ['full', { patch: { limiting: 'storage_full', runPct: 100 } }], ['missing', { stock: { water: 0 }, patch: { limiting: 'input:water', runPct: 100 } }]];
   it.each(stops)('%s from the first look: the crew under its lamps, every machine and tool at rest', (state, options) => {
     for (const level of [1, 3]) {
       const { root, people, tick, service, shafts, plan, heard, named: _, part: __, ...rest } = sceneOf(level, 0, options), before = pose(root);
       expect(plan.lab!.state).toBe(state);
       const light = sourcesOf({ ...rest, shafts, service }, { hall: 0, wait: 1 });
-      expect(light.pools).toHaveLength(2 * level + 2);
+      expect(light.pools).toHaveLength(5 + level);
       expect(light.openings).toEqual([]);
-      for (const p of people()) expect(lampOf(p, level)).toBeLessThan(8);
+      for (const p of people()) expect(lampOf(p, level)).toBeLessThan(4);
       for (let i = 0; i < 200; i++) { tick(0.1, all); expect([...heard!.voices, ...heard!.strikes]).toEqual([]); }
       expect(pose(root)).toEqual(before);
     }
@@ -170,29 +188,31 @@ describe('the lab while it stands', () => {
     expect(halt).toEqual([0, 0]);
   });
   it('keeps the bench at work: an order does not wait for the lines', () => {
-    const { root, tick, part, people } = sceneOf(1, 0, { item: 'med_synth' }), bench = endOf(1) + BENCH.dx, at = part('Hoop').position.x, before = pose(root).filter((l) => l.startsWith('Cup'));
+    const { root, tick, part, people } = sceneOf(1, 0, { item: 'med_synth' }), bench = BENCH.x, at = part('Hoop').position.x, before = pose(root).filter((l) => l.startsWith('Cup'));
     let far = 0;
     for (let i = 0; i < 100; i++) { tick(0.1, all); far = Math.max(far, Math.abs(part('Hoop').position.x - at)); }
     expect(far).toBeGreaterThan(0.6);
     expect(pose(root).filter((l) => l.startsWith('Cup'))).toEqual(before);
-    expect(people().filter((p) => Math.abs(p.position.x - bench) < 1.2 && p.position.z < -3.5)).toHaveLength(1);
+    expect(people().filter((p) => Math.abs(p.position.x - bench) < 1.2 && p.position.z < -2.4)).toHaveLength(1);
     // An order that waits for its turn is on the bench, and nothing goes along it.
     const queued = sceneOf(1, 1, { item: 'med_synth', waits: true }), stood = queued.part('Hoop').position.x;
     for (let i = 0; i < 50; i++) queued.tick(0.1, all);
     expect([queued.part('Hoop').position.x, queued.named('Article').length]).toEqual([stood, 1]);
   });
-  it('gathers everybody in their own aisle and sends them back, with the same people and models', () => {
-    const { root, read, tick, people } = sceneOf(2, 1), before = [...root.children], crew = people(), rear = crew.map((p) => p.position.z < -7);
+  it('gathers everybody under the lamps of their own floor and sends them back, with the same people and models', () => {
+    const { root, read, tick, people } = sceneOf(2, 1), before = [...root.children], crew = people();
     for (let i = 0; i < 100; i++) tick(0.1, all);
     expect(read!(sampleLab(2, 0))).toBe(true);
-    const ahead = () => people().filter((_, i) => !rear[i]);
+    const far = () => people().filter((p) => lampOf(p, 2) > 4).length;
     let seconds = 0;
-    while (Math.min(...ahead().map((p) => p.position.z)) < -3.2 && seconds < 120) { tick(0.1, all); seconds += 0.1; }
-    expect(seconds).toBeLessThan(60);
-    expect(people().map((p) => p.position.z < -7)).toEqual(rear);
+    // Whoever is on the stair or rides with a case ends that way first.
+    while (far() && seconds < 200) { tick(0.1, all); seconds += 0.1; }
+    expect(seconds).toBeLessThan(150);
+    for (let i = 0; i < 100; i++) tick(0.1, all);
+    const waits = people().map((p) => p.position.clone());
     expect(read!(sampleLab(2, 1))).toBe(true);
     for (let i = 0; i < 400; i++) tick(0.1, all);
-    expect(Math.min(...ahead().map((p) => p.position.z))).toBeLessThan(-4);
+    expect(people().filter((p, i) => p.position.distanceTo(waits[i]!) > 0.6).length).toBeGreaterThan(12);
     expect(root.children).toEqual(before);
     expect(people().every((p, i) => p === crew[i])).toBe(true);
   });
@@ -201,12 +221,60 @@ describe('the lab while it stands', () => {
     expect(read!(sampleLab(3, 0), true)).toBe(true);
     tick(0, all);
     const rest = pose(root);
-    for (const p of people()) expect(lampOf(p, 3)).toBeLessThan(8);
+    for (const p of people()) expect(lampOf(p, 3)).toBeLessThan(4);
     for (let i = 0; i < 50; i++) tick(0.1, all);
     expect(pose(root)).toEqual(rest);
+    const waits = people().map((p) => p.position.clone());
     expect(read!(sampleLab(3, 1), true)).toBe(true);
     tick(0, all);
-    expect(Math.min(...people().filter((p) => p.position.z > -7).map((p) => p.position.z))).toBeLessThan(-4);
+    expect(people().filter((p, i) => p.position.distanceTo(waits[i]!) > 0.6).length).toBeGreaterThan(12);
+  });
+});
+
+describe('the lab under the sky of its world', () => {
+  const falls = (root: T.Group) => root.children.filter((o) => o.name === 'Weather').flatMap((g) => g.children).filter((o) => o.visible).map((o) => o.name);
+  it('follows the hour and what falls, and builds nothing', () => {
+    const { root, read, part, plan } = sceneOf(3, 1), before = [...root.children], day = () => ((part('Sky') as T.Mesh).material as T.ShaderMaterial).uniforms.day!.value as number;
+    expect([day(), part('Stars').visible, falls(root)]).toEqual([1, false, []]);
+    const night = sampleLab(3, 1, { outside: { daylight: 0, fall: null } }), rain = sampleLab(3, 1, { outside: { daylight: 0.8, fall: { kind: 'rain', strength: 1 } } });
+    for (const next of [night, rain]) expect(contentSignature(next)).toBe(contentSignature(plan));
+    expect(read!(night)).toBe(true);
+    expect([day(), part('Stars').visible]).toEqual([0, true]);
+    expect(read!(night)).toBe(false);
+    read!(rain);
+    expect(day()).toBeLessThan(0.8);
+    expect(new Set(falls(root))).toEqual(new Set(['Fall rain']));
+    expect(root.children).toEqual(before);
+  });
+  it('lets no drop through a roof, from over the lantern down', () => {
+    const { root, tick } = sceneOf(3, 1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'rain', strength: 1 } } }), m = new T.Matrix4(), p = new T.Vector3();
+    let high = 0, wet = 0, seen = 0;
+    for (let i = 0; i < 20; i++) {
+      tick(0.13, all);
+      for (const g of root.children.filter((o) => o.name === 'Weather')) for (const o of g.children as T.InstancedMesh[]) if (o.visible) for (let q = 0; q < o.count; q++) {
+        o.getMatrixAt(q, m);
+        if (!m.elements[0]) continue;
+        p.setFromMatrixPosition(m); p.y += g.position.y; seen++; high = Math.max(high, p.y);
+        const roof = roofOver(p.x, p.z);
+        if (roof !== null && p.y < roof) wet++;
+      }
+    }
+    expect(seen).toBeGreaterThan(1000);
+    expect(wet).toBe(0);
+    expect(high).toBeGreaterThan(rooms.lab.place(3).room.height);
+  });
+  it('takes its rider with the cabin, behind doors that open only on their floor', () => {
+    const { tick, part, named, people } = sceneOf(3, 1), cabin = part('Lift'), doors = named('Lift door'), shut = doors.map((d) => d.position.x), floors = new Set<number>();
+    expect(doors).toHaveLength(2 * FLOORS.length);
+    for (let i = 0; i < 4200; i++) {
+      tick(0.1, all);
+      const open = [...new Set(doors.flatMap((d, k) => (Math.abs(d.position.x - shut[k]!) > 0.02 ? [Math.floor(k / 2)] : [])))];
+      expect(open.length).toBeLessThan(2);
+      if (open.length) { expect(cabin.position.y).toBeCloseTo(FLOORS[open[0]!]!, 1); floors.add(open[0]!); }
+      // Somebody between two floors is on the stair, or in the cabin.
+      for (const p of people()) if (Math.abs(p.position.x - cabin.position.x) < 0.3 && p.position.z < -13.8) expect(Math.abs(p.position.y - cabin.position.y)).toBeLessThan(0.05);
+    }
+    expect([...floors].sort()).toEqual([0, 1, 2, 3]);
   });
 });
 
@@ -215,9 +283,9 @@ describe('a lab that nobody serves', () => {
     ['no crew', { workforce: 0 }], ['works', { patch: { status: 'constructing', upgradeTo: 3 } }], ['refit', { patch: { status: 'retooling' } }],
     ['repair', { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }], ['abandoned', { patch: { condition: { hp: 0, maxHp: 9, abandoned: true } } }],
   ] as [string, Options][])('is still, dark and silent: %s', (_, options) => {
-    const { root, tick, heard, shafts, glows, openings, people, part } = sceneOf(2, 1, { ...options, item: 'med_synth' }), before = pose(root);
+    const { root, tick, heard, lamps, openings, people, part } = sceneOf(2, 1, { ...options, item: 'med_synth' }), before = pose(root);
     expect(people()).toHaveLength(0);
-    expect(shafts.every((s) => !s.power) && glows.every((g) => !g.power)).toBe(true);
+    expect([...lamps!.pools, ...lamps!.glows].every((l) => !l.power)).toBe(true);
     expect(openings).toEqual([]);
     for (let i = 0; i < 200; i++) tick(0.1, all);
     expect(pose(root)).toEqual(before);
@@ -236,7 +304,7 @@ describe('the sound of the lab', () => {
     const { heard, tick } = sceneOf(level, 1, options), clips = new Set<string>(), hits = new Set<string>();
     for (let i = 0; i < seconds * 10; i++) {
       tick(0.1, all);
-      for (const v of heard!.voices) { clips.add(v.clip); expect(v.power).toBeLessThan(1); if (v.id === 'stir 0') expect(Math.abs(v.at[0] - reactorAt(0).x)).toBeLessThan(0.1); }
+      for (const v of heard!.voices) { clips.add(v.clip); expect(v.power).toBeLessThan(1); if (v.id === 'stir 0') expect(Math.abs(v.at[0] - PODS[0].x - REACTOR.x)).toBeLessThan(0.1); }
       for (const s of heard!.strikes) hits.add(s.hit);
     }
     return { clips, hits };
@@ -260,11 +328,12 @@ describe('the sound of the lab', () => {
     read!(sampleLab(1, 0));
     run(6);
     const walk = run(60);
-    for (const clip of ['belt', 'cable', 'slide', 'dose', 'room/stir', 'room/fill']) expect(walk, clip).not.toContain(clip);
+    // Whoever rides comes down with the case: the doors of the lift still slide.
+    for (const clip of ['belt', 'cable', 'dose', 'room/stir', 'room/fill']) expect(walk, clip).not.toContain(clip);
     expect([...run(20)]).toEqual([]);
-    const { room, start, narrow } = rooms.lab.place(1), view = new SideView(room, start, narrow);
+    const { room, start, narrow, deep } = rooms.lab.place(1), view = new SideView(room, start, narrow, deep);
     view.resize(1440, 780);
-    const at = [reactorAt(0).x, 2, REACTOR.z] as const, first = hear(at, view.shot(), room).x;
+    const at = inPod(0, REACTOR.x, 1.5, REACTOR.z), first = hear(at, view.shot(), room).x;
     for (let i = 0; i < 6; i++) view.key('ArrowRight');
     expect(hear(at, view.shot(), room).x).toBeLessThan(first);
   });

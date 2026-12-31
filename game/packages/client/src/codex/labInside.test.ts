@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/MANUAL_PLAN.md §10.201 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/MANUAL_PLAN.md §10.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/MANUAL_PLAN.md §10.201 */
 import { ACCESSORY_NODES, FEED_DAYS, RECIPES, technologySubject, type ResourceId } from '@atg/shared';
 import { readFileSync } from 'node:fs';

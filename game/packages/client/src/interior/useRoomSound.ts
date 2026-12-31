@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
@@ -44,7 +45,7 @@ export const CLINIC_HITS = ['step', 'lift', 'case'] as const satisfies readonly 
 /** Every short sound that the inside of a market makes. */
 export const MARKET_HITS = ['step', 'lift', 'case', 'scale', 'rest', 'release'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a lab makes. */
-export const LAB_HITS = ['step', 'lift', 'case', 'coupling', 'release', 'seal'] as const satisfies readonly RoomHit[];
+export const LAB_HITS = ['step', 'tread', 'lift', 'case', 'coupling', 'release', 'seal'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a telescope makes. */
 export const TELESCOPE_HITS = ['step', 'tread', 'lift', 'case'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of an observation station makes. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/ANIMATION.md §35 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
@@ -20,7 +21,7 @@ export const seated = ({ seat, rest = 0 }: Stop, since: number) => (!seat ? 0 : 
 export interface Touch { y: number; z: number; wide: number; flat?: boolean; /** Flat hands on something that has no keys. */ quiet?: boolean }
 /** One place of a round, in metres. `carry` and `pace` belong to the way that leaves it.
  * A gesture on a thing is `exact`: its place never changes. `load` is where a case lies. */
-export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; pace?: number; exact?: boolean; touch?: Touch; load?: readonly [number, number, number]; /** Name of the fixed tool under both hands (`tools.ts`). */ uses?: string; /** Whoever leaves does not turn first: they step back. */ keep?: boolean; seat?: Seat }
+export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; pace?: number; exact?: boolean; touch?: Touch; load?: readonly [number, number, number]; /** Name of the fixed tool under both hands (`tools.ts`). */ uses?: string; /** Whoever leaves does not turn first: they step back. */ keep?: boolean; /** Whoever keeps apart may also leave from here when the lines stop: they stand where their round begins. */ leaves?: boolean; seat?: Seat }
 export interface Beat { x: number; y: number; z: number; yaw: number; deed: Deed; since: number; stop: number; moving: boolean; /** Metres left to a place that must be reached exactly. */ left: number; /** Metres left to the next place where somebody stands still, 0 when they do. */ ends: number; /** Between two such places nobody steps aside. */ strict?: boolean }
 
 /** Somebody comes to a thing from the front, does what they have to do, then steps back before

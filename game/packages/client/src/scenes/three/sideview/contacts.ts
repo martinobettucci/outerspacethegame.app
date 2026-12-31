@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
@@ -57,7 +58,10 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['*link upper', '*link fore', 7, 'an arm turns on the pin of its elbow'],
   ['*link fore', '*link head', 7, 'an arm turns on the pin of its wrist'],
   ['*coolant', 'coolant tank', 80, 'the coolant fills its tank'],
-  ['Capsule/capsule', 'pack tube', 8, 'a capsule leaves and reaches its tube inside a closed joint'],
+  ['Capsule/capsule', 'pack tube', 24, 'a capsule leaves its tube, and goes round each corner, inside a closed joint'],
+  ['Capsule/capsule', 'packer', 7, 'a capsule comes down through the lid of the packer'],
+  ['Capsule/capsule', 'filler *', 5, 'a capsule leaves through the roof of its housing'],
+  ['*cabin', 'Floor', 7, 'the cabin of a lift comes to rest in the floor'],
   ['*coincidence', 'timing column', 8, 'a lit lens closes round its lamp'],
   ['*signals', 'timing column', 40, 'a signal climbs inside the glass of its column'],
   ['*wing', 'probe body', 14, 'a wing turns on the shaft in the side of its probe'],
@@ -85,6 +89,14 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['*hull plate', '*plate clamp', 10, 'the pads of the clamp hold the plate'],
   ['*forming roll', 'roll stand', 13, 'the shaft of a roll turns in its bearings'],
   ['*weld light', '*', 5, 'the light of a weld is where the torch meets the steel'],
+  // The lab in its own building.
+  ['wheel post *', 'reactor *', 7, 'the pipe of a wheel ends in the foot of its reactor'],
+  ['pack tube', 'packer', 7, 'the tubes end in the lid of the packer'],
+  ['cover', 'house', 5, 'the posts of a cover are bolted to the edge of its bridge'],
+  ['water main', 'house', 8, 'the water goes through the wall of the core'],
+  ['extractor *', 'house', 6, 'the air leaves through the roof of the pod'],
+  ['cradle', 'house', 5, 'the lantern stands on the cap'],
+  ['cradle', 'crown', 14, 'the crown is let into the lattice'],
   // Somebody lies or sits there: soft under them.
   ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
   ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],
