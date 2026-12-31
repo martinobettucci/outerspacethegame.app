@@ -1,8 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §§14.154, 14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** What the inside of a building site shows, read from what its owner already sees. */
-import { builtMs, ROOM_CREW_STEPS, WORK_CREWS, WORKS_SHARES, type ResourceId, type WorksStage } from '@atg/shared';
+import { builtMs, isStanding, ROOM_CREW_STEPS, WORK_CREWS, WORKS_SHARES, type ResourceId, type WorksStage } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
-import { isStanding } from '../scenes/berthPlan';
 import { siteProgress, takenNow, worksNow } from '../scenes/three/works/progress';
 import { folkOf, type RoomNote, type RoomPlan, type RoomState } from './roomPlan';
 import type { TelescopeFacts } from './telescope';
