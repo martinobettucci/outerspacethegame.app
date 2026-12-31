@@ -94,7 +94,10 @@
 
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 
+- Le télescope se visite en plein air, au pied de sa grande parabole : elle a sa vraie taille à côté des gens, tourne et s’incline sous le ciel de votre monde, et la caméra monte jusqu’à la coupe (O1.122).
+
 - Une salle ne devient plus noire un instant quand son équipe ou son niveau change. Sur les cartes de construction, plus rien ne recouvre les coûts : la description se raccourcit s’il le faut (O1.59, O1.114).
+
 
 - Le bilan et le départ signalent quand une réserve va manquer, même si sa production suffit aujourd’hui. Appuyez sur l’ingrédient qui va manquer en premier pour voir son stock et où en trouver (O2.59).
 

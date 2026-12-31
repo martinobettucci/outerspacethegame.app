@@ -62,3 +62,45 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la collecte d’une écope est calculée au départ. Si l’étoile disparaît avant le passage du vaisseau, le carburant est tout de même recueilli.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
+
+### Une attaque pendant une rencontre verrouille un monde trop tard
+
+- Status: open
+- Constat : une attaque née d’une rencontre ouvre la guerre après avoir verrouillé les vaisseaux. La mise à jour des alliances parcourt alors les unités de tous les mondes et prend un verrou de monde en dernier. Deux actions croisées peuvent se bloquer.
+- Mesure : mission `inventory-fill`, 31 décembre, lecture seule : `meetingAttack.ts:75`, `combatOrders.ts:221`, `combatOperations.ts:247`, `diplomacyAccess.ts:155`, `combatGround.ts:130`. Aucun blocage observé.
+- Issue retenue : passer la liste des joueurs à la mise à jour des unités et prendre les mondes avant les vaisseaux, avec un essai à deux connexions. Rattaché à O6.74.
+
+### Huit pièces de soute demandées ne se montent sur aucune des coques prévues
+
+- Status: open
+- Constat : `VARIANTS.md` demande les deux grades de soute sur le Crusader et sur les trois coques civiles. La règle du jeu les réserve aux trois cargos.
+- Mesure : mission `inventory-fill`, 31 décembre : 192 pièces essayées sur neuf coques. `VARIANTS.md:111`, `GEAR_CATALOG.md:108`, `items.ts:447`, `gear.ts:324`.
+- Issue retenue : le catalogue et le serveur s’accordent, ils font foi. Retirer les huit cas de `VARIANTS.md` et contrôler le registre par la règle de montage.
+
+### Un vaisseau posé au sol est dit « à quai » dans l’expédition et la recherche
+
+- Status: open
+- Constat : l’état du serveur couvre le quai et le sol. L’expédition et la recherche de la flotte affichent toujours le quai.
+- Mesure : mission `inventory-fill`, 31 décembre : `ExpeditionDesk.tsx:551`, `fleetIndex.ts:18`, comparés à `whereabouts.ts:30`.
+- Issue retenue : lire partout la position donnée par `whereabouts.ts`. Rattaché à O1.57.
+
+### Un ancien catalogue d’articles sert encore deux textes
+
+- Status: open
+- Constat : `recipes.ts` garde huit articles. Le niveau du collecteur affiché vient de lui, alors que le serveur lit le catalogue d’équipement. Les deux valeurs sont égales aujourd’hui.
+- Mesure : mission `inventory-fill`, 31 décembre : `recipes.ts:178`, `DebrisWatch.tsx:62`, `codex/facts.ts:229`, `debris-field.spec.ts:84`.
+- Issue retenue : lire le catalogue d’équipement aux trois endroits, puis retirer l’ancien.
+
+### Des pourcentages français gardent une espace ordinaire
+
+- Status: open
+- Constat : le schéma de population du Codex écrit ses pourcentages avec une espace qui peut couper la ligne.
+- Mesure : mission `inventory-fill`, 31 décembre : `codex/diagrams.tsx:123`. À vérifier aussi : `ConditionRack.tsx:564`, `PassageDesk.tsx:141` et `:233`, `FleetOrders.tsx:268`, `VehicleReadout.tsx:93`.
+- Issue retenue : passer par le format commun des pourcentages, comme O1.101.
+
+### Le contrôle des inventaires accepte un fichier vide
+
+- Status: open
+- Constat : un inventaire sans aucune ligne passe avec un total nul. Une ligne imbriquée du backlog échappe au contrôle, et rien ne l’appelle avant un commit.
+- Mesure : mission `inventory-fill`, 31 décembre : `scripts/inventory.mjs:89` et `:189`.
+- Issue retenue : refuser un tableau vide ou sans en-tête, lire les lignes imbriquées et appeler le contrôle dans la garde locale et l’intégration continue. Rattaché à O6.97.

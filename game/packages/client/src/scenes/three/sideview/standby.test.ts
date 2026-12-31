@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
@@ -7,9 +9,9 @@
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleFarm, sampleMine, sampleRoom, sampleSmelter, sampleWater } from './sampleRoom';
+import { sampleFarm, sampleMine, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
-import { glide, lightOf, sourcesOf, standsBy } from './standby';
+import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
 const mood = rooms.waterworks.mood;
 
@@ -126,5 +128,28 @@ describe('the lamps of a smelter that stands', () => {
       expect(standsBy(sampleSmelter(level, 0, { job }))).toBe(true);
     }
     for (const plan of [sampleSmelter(1, 0.02), sampleSmelter(1, 0, { workforce: 0 }), sampleSmelter(1, 0, { patch: { status: 'retooling' } })]) expect(standsBy(plan)).toBe(false);
+  });
+});
+
+describe('a place in the open', () => {
+  const { mood: air } = rooms.telescope, at = (daylight: number, options: Parameters<typeof sampleTelescope>[1] = {}) => sampleTelescope(1, { outside: { daylight, fall: null }, ...options });
+  it('keeps the light of its sky when service stops, and only its lamps go out', () => {
+    for (const day of [0, 0.5, 1]) {
+      const [open, shut] = [at(day), at(day, { workforce: 0 })].map((plan) => byDay(lightOf(air, plan.active && plan.crew > 0, 1, underSky(plan)), air.keyColor, daylightOf(plan)));
+      expect(shut).toEqual({ ...open, hall: 0 });
+      expect(open!.hall).toBe(1);
+    }
+    const scene = openRoom(rooms.telescope.build, at(1, { active: false })), dark = sourcesOf(scene, lightOf(air, false, 1, true));
+    expect([...dark.pools, ...dark.glows].every((l) => l.power === 0)).toBe(true); expect([...dark.shafts, ...dark.openings]).toEqual([]);
+  });
+  it('has the very hour of its world, darker at night than by day', () => {
+    for (const day of [0, 0.3, 1]) expect(daylightOf(at(day))).toBe(day);
+    const key = (day: number) => byDay(lightOf(air, true, 1, true), air.keyColor, day).key;
+    expect(key(0)).toBeLessThan(key(0.5)); expect(key(0.5)).toBeLessThan(key(1));
+  });
+  it('is a rule of the telescope alone, and its picture goes on for the rain, not for an empty calm sky', () => {
+    for (const key of ['depot', 'warehouse', 'spaceport', 'residential', 'mine', 'waterworks'] as const) expect(underSky(sampleRoom(key, 1, 0.5)), key).toBe(false);
+    expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
+    expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'snow', strength: 0.2 } } }))).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
@@ -20,7 +21,7 @@ function placed(root: T.Object3D) {
   try { root.updateMatrixWorld(); return spy.mock.calls.length; } finally { spy.mockRestore(); }
 }
 
-describe.each(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center'] as const)('%s: only what moves is placed again', (key) => {
+describe.each(['spaceport', 'warehouse', 'depot', 'waterworks', 'residential', 'farm', 'obs_station', 'research_center', 'telescope'] as const)('%s: only what moves is placed again', (key) => {
   const scene = openRoom(rooms[key].build, sampleRoom(key, 3, 1)), { root } = scene;
   root.updateMatrixWorld(true);
   scene.tick(0.1, () => true);
