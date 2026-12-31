@@ -317,3 +317,7 @@ valeurs, l’univers naît avec les inscriptions des joueurs. `pnpm runDev` et
   à `UNIVERSE_SEED`, il PEUT être tourné à tout moment (les poches déjà nées
   ne bougent pas — seule la géométrie dépend d'`UNIVERSE_SEED`) : une rotation
   ne fait que re-tirer la luck des FUTURES inscriptions.
+- Sur un téléphone en version pour ordinateur, le jeu s'ouvre dans un cadre de
+  sa propre origine (DAT §14.228). Un hébergeur qui ajoute `X-Frame-Options` ou
+  `frame-ancestors` doit autoriser cette origine (`SAMEORIGIN`, `'self'`).
+  Sinon, ce téléphone garde la mise en page d'une petite fenêtre.

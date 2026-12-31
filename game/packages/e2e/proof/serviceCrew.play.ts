@@ -11,7 +11,7 @@
  * opens at once and the cargo moves.
  */
 import { SERVICE_FLOOR, telescopeRangePc } from '@atg/shared';
-import { expect as check, test, type Locator, type Page } from '@playwright/test';
+import { devices, expect as check, test, type Locator, type Page } from '@playwright/test';
 import { collectClipping } from '../tests/clipping';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
@@ -20,7 +20,7 @@ import { blockOf } from '../tests/panelBlocks';
 // The first scene is long to draw on a busy machine.
 const expect = check.configure({ timeout: 45_000 });
 const phone = { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true,
-  hasTouch: true, deviceScaleFactor: 3 };
+  hasTouch: true, deviceScaleFactor: 3, userAgent: devices['Pixel 7'].userAgent };
 
 for (const [name, lang, use] of [
   ['wide-en', 'en', { viewport: { width: 1440, height: 900 } }],

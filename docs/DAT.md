@@ -73,7 +73,7 @@
 ## 2. Components
 
 - **Web client** — browser game, for desktop and tablets, shown whole and
-  scaled on a phone (§14.69). React +
+  scaled on a phone (§14.228). React +
   Vite. The map and colony use one orthographic three.js camera with
   planar navigation, orbit and tilt. Inspect hulls in perspective. A
   common material library carries the albedo, registered normals, relief
@@ -3786,7 +3786,7 @@ Never replay an uncertain write. A completed operation is read-only.
 
 ## 14.171 — Reading a narrow or short station (O6.90)
 
-Keep the phone viewport of §14.69. A window that gives the client only
+Keep the phone viewport of §14.228. A window that gives the client only
 390 CSS pixels must also work. Give each band of Fleet and Defense the
 available width after the rail, padding and borders. Only long tables have
 a local horizontal scroll. Measure the bands as well as the window, since
@@ -6216,18 +6216,73 @@ that it never left the page. Time and memory on a real phone are not measured.
 
 ### 14.228 Desktop mode of a phone browser (O1.126)
 
-A phone browser in desktop mode announces a computer, ignores the `viewport`
-of the page and uses its own layout width, about 980 px. Media queries, units
-and `matchMedia` all read that width. A scale on the page alone would leave them
-wrong, so the whole document must be laid out at the width of §14.239 in
-DESIGN_SYSTEM_APP.
+A phone browser in desktop mode announces a computer. What it does with the
+`viewport` tag depends on its engine:
 
-- Detection happens once, before the first paint, from the screen, the touch and
-  the width that the browser really applied. It never relies on the name of the
-  browser alone. A small computer window or a tablet is not a phone.
-- One mechanism gives the document its width. It keeps the address, the history,
-  the login, the sound, the full screen, the keyboard, the pinch and the pointer
-  coordinates of the 3D scenes. The mission records the choice and its measure.
-- Turning the phone recomputes the size without reloading and without losing an
-  entry.
-- Nothing is stored on the device.
+| Browser | Announces | `viewport` tag | Layout width | Source |
+|---|---|---|---|---|
+| Chrome on Android | `X11; Linux`, no `Mobile` | ignored | 980 px at least | `web_contents_impl.cc` (`viewport_meta_enabled`), developer.chrome.com/blog/desktop-mode |
+| Samsung Internet | `X11; Linux`, no `Mobile` | ignored, by its Chromium engine (not stated by Samsung) | as Chrome | developer.samsung.com/browser/user-agent-string-format.html |
+| Firefox on Android | a desktop system | ignored | the larger of 980 px and the screen | `GeckoSessionSettings.java` (`VIEWPORT_MODE_DESKTOP`), `Document.cpp` (`GetViewportInfo`) |
+| Safari on an iPhone | `Macintosh` | **obeyed** | the 1280 px that `index.html` asks for | `WebPageProxyIOS.mm` (`desktopClassBrowsingSupported` is false on a small screen) |
+
+Read in the public sources of the engines on 2026-12-31. No real phone was used.
+
+**The rule** (`desktopPage/rule.ts`) is read once, when `main.tsx` starts and
+before anything is drawn. The page is laid out as a computer when all of this is
+true:
+
+1. it is the top page, never a page already in a frame;
+2. the short side of the screen is under 768 px and the main pointer is a finger;
+3. the browser names neither `Mobi` nor `Android`. A small Android tablet names
+   the second without the first and keeps its view;
+4. the width really applied is greater than the width of the screen. Some phones
+   are over 980 px long: held sideways, a screen longer than 1.9 times its short
+   side also passes when the applied width reaches 980 px.
+
+A touch window as wide as its screen, a computer and a tablet each fail one of them.
+
+**The mechanism** (`desktopPage/frame.ts`) is the game in a frame of the same
+origin, laid out at the size of a computer and scaled to the page. Inside it the
+media queries, `vw`, `vh`, `matchMedia`, `innerWidth` and the coordinates of a
+finger are all those of that size, with no other change. The scale is the
+smaller of `width / 1440` and `height / 800`. A page of 980 × 441 px becomes
+1778 × 800, one of 980 × 2177 px becomes 1440 × 3199.
+
+Compared:
+
+- **The `viewport` tag** reaches the iPhone only. The frame serves both cases
+  with one path.
+- **Rewriting the media rules** touches 142 rules in 61 sheets, 221 lengths in
+  `vw` or `vh` and each `matchMedia`, and every future rule.
+- **A scale on the page** leaves the media queries at 980 px.
+
+What the frame keeps:
+
+- **Address and history.** The frame opens the same address with `?desktop`
+  added: a browser may refuse a frame that has the address of its parent. The
+  address bar does not change, and the game writes no history.
+- **Login.** Same origin, so the `HttpOnly`, `SameSite=Lax` cookie is sent.
+- **Headers.** The game sends no `X-Frame-Options` and no `frame-ancestors`. A
+  host that adds one must allow its own origin (`SAMEORIGIN`, `'self'`). If the
+  frame cannot open the game, the page removes it and starts the game by itself.
+- **Sound.** The touch that unlocks it happens in the frame that plays it.
+- **Full screen and clipboard.** The game asks for neither. The full screen of
+  the browser changes the size only.
+- **Hot reload.** Each of the two pages has its own link to Vite.
+- **Turning the phone** changes the size of the frame, not its page: no reload,
+  no lost entry.
+- **Keyboard of the phone.** While a text field has the focus, a page that gets
+  shorter is the keyboard: the size stays. A turn is told by the sides or the
+  orientation of the screen, because Android gives 980 px of width both ways up.
+- **Pinch.** The scenes receive their own fingers, elsewhere the browser enlarges.
+
+**Pixels of the 3D scenes** (`desktopPage/density.ts`). Every scene takes its
+density from `pictureDensity(limit)`: the smaller of its limit and the density of
+the screen, multiplied in the frame by `1280 / width`. A scene therefore draws as
+many pixels as in the ordinary phone view, and the same as before everywhere else.
+The light grade of a touch device and light weather apply in the frame.
+
+Nothing is stored on the device. Known limits: a page zoomed in the browser before
+it opens sideways can stay narrow until it is reopened upright, and the four
+exercise pages under `/studies/` open in their own tab with their own layout.

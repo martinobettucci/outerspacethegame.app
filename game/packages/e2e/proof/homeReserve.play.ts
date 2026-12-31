@@ -4,7 +4,7 @@
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { HOME_RESERVE_WARNING_DAYS } from '@atg/shared';
-import { expect as check, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { devices, expect as check, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { enter } from './channelSteps';
 import { reveal } from './reach';
 import { openTab } from './shipTabs';
@@ -15,7 +15,7 @@ const expect = check.configure({ timeout: 40_000 });
 const sizes = [['1440', 1440, 900], ['1152', 1152, 720]] as const;
 // A phone shows the whole desktop layout scaled (O6.46): only a mobile context reproduces it.
 const phone = { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true,
-  hasTouch: true, deviceScaleFactor: 3, reducedMotion: 'reduce' as const };
+  hasTouch: true, deviceScaleFactor: 3, userAgent: devices['Pixel 7'].userAgent, reducedMotion: 'reduce' as const };
 test.use({ viewport: { width: 1440, height: 900 }, contextOptions: { reducedMotion: 'reduce' } });
 
 type Lang = 'en' | 'fr';

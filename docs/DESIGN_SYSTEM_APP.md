@@ -547,6 +547,7 @@ readable, tooltip explains *why*) · destructive (danger ramp + confirmation).
 The reference window is 1280×800. Tablets get touch pan and zoom on the
 canvas scenes. A phone shows the whole bridge at 1280 px scaled to its
 screen (O6.46). Landscape leaves more room and a pinch enlarges a detail.
+In the desktop mode of its browser, it shows the page of a computer (§14.239).
 When the window itself offers fewer CSS pixels, the bands wrap and the
 columns of Fleet, Defense, the colony and the Technology window stack (§14.172). The page keeps
 its width. Long tables scroll within their own frame.
@@ -612,7 +613,7 @@ reference was adopted; none changes the interface.
 | APP-DS-003 | 2026-07-12 | §3 system fonts, 15 px body | Orbitron, Inter and JetBrains Mono, 14 px base (§3) | Sci-fi identity and dense management screens |
 | APP-DS-004 | 2026-07-12 | §4.2, §4.3 radii and card shadow | Cards 12 px, hand cards 16 px, glow and hairline (§4) | Grey shadows are invisible on a near-black canvas |
 | APP-DS-005 | 2026-07-12 | §5 sidebar, tabs and page layout | HUD frame, canvas scenes and command deck (§5, §5.1) | The galaxy and the planet are the main surface, not a page |
-| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 reference. A phone shows the whole layout scaled. Narrow windows follow §§7, 14.172 | Owner decisions of 2026-07-12 and 2026-12-25 |
+| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 reference. A phone shows the whole layout scaled, at 1440 px or more in the desktop mode of its browser (§14.239). Narrow windows follow §§7, 14.172 | Owner decisions of 2026-07-12 and 2026-12-25 |
 | APP-DS-007 | 2026-12-23 | §3, §4 plain surfaces | Realistic picture with a tube treatment and a retro bridge (§§14.1–14.4). A direct picture is available | Owner decision |
 
 ## 13. Audio
@@ -5448,9 +5449,13 @@ goes on living until the new room is ready, then both change places at once
 
 - A phone in desktop mode shows the layout of a computer, scaled: full menu with
   names and keys, screen name in the top bar, columns side by side.
-- The reference is a computer window of 1440 × 900. Held sideways, the page is
-  never lower than 800 px of layout, so no low-screen folding applies. Held
-  upright it keeps 1440 px of width.
+- The page is never narrower than 1440 px nor lower than 800 px, so no layout of
+  a narrow or low window applies. A phone of 412 × 915 px gives about 1778 × 800
+  held sideways and 1440 × 3199 held upright. The page fills the glass both ways.
+- A tap, a drag and a pinch work on the picture as in the ordinary view.
+  Turning the phone keeps the screen, the scene and the text being typed.
+- 3D pictures draw as many pixels as in the ordinary view of the phone. Weather
+  keeps its light form.
 - Text becomes small. That is what the player asks for; a pinch enlarges it.
 - Nothing in the game offers this mode: it is the choice of the browser.
 - Without that choice, a phone keeps the view of §7, unchanged. So do tablets and

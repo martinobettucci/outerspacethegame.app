@@ -200,6 +200,9 @@ pnpm stopDev       # stop the dev database container
 prints the address to type on a phone. Use it only on a trusted network: the
 demonstration accounts have public passwords.
 
+A phone shows the whole bridge scaled to its screen. With « desktop site » chosen in
+its browser, it shows the page of a computer, at least 1440 × 800 (DAT §14.228).
+
 The launcher uses a separate database for each clock speed. For example,
 `TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
 root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.
@@ -1150,6 +1153,10 @@ asset leaves the development universe.
   a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
 * For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
 * For the inside of the port and of the warehouse, prepare `commerce` at `TIME_SCALE=600` on a new `atg_dev_proof_*` database and run `proof/interiors.play.ts` at the same scale within 25 minutes. Later, the visiting hull has left. For both rooms at level 3, prepare `commerce rooms` on another database and add `ATG_PROOF_ROOMS=1`. Its test « Hear both rooms » records what the speakers play and needs PulseAudio with `parec`. To play ten minutes of every room and measure its volumes, run `ROOM_SECONDS=600 pnpm --filter @atg/client exec vitest run src/scenes/three/sideview/roomCheck.store.test.ts` and the same with `roomCheck.port.test.ts` and `roomCheck.depot.test.ts`.
+* For the desktop version on a phone, prepare `commerce` at `TIME_SCALE=600` on a new
+  `atg_dev_proof_*` database and run `proof/phoneDesktop.play.ts` at the same scale. It
+  changes nothing. `tests/phone-desktop.spec.ts` plays the one and two finger gestures and
+  counts the pixels of the pictures on the ordinary technical stack.
 * For the three battlefields, prepare `damage battery` at `TIME_SCALE=3` on a new `atg_dev_proof_damage_*` database. Give each test of `proof/battlefields.play.ts` its own copy of that database and choose it with `-g "orbit: "`, `-g "hover: "` or `-g "landing: "`. The landing also needs the fixture of DAT §14.91. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720, `ATG_PHONE=1` on a phone.
 * For the upper decks of a Crusader, prepare `carrier decks` on a fresh
   `atg_dev_proof_carrier_*` database at `TIME_SCALE=300`. This builds Northlight,

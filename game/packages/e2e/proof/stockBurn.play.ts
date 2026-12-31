@@ -8,14 +8,14 @@
  * TIME_SCALE=1440 (one game day is a minute).
  */
 import { resourceName } from '@atg/shared';
-import { expect, test, type Locator } from '@playwright/test';
+import { devices, expect, test, type Locator } from '@playwright/test';
 import { burnLabels } from '../../client/src/i18n/burnLabels';
 import { collectClipping } from '../tests/clipping';
 import { tabTo } from './tabTo';
 import { LANGUAGES, VIEWS } from './views';
 
 // The phone held upright is a fourth frame of this window.
-const frames = [...VIEWS, ['portrait', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]] as const;
+const frames = [...VIEWS, ['portrait', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: devices['Pixel 7'].userAgent }]] as const;
 
 for (const [size, options] of frames) {
   test.describe(size, () => {

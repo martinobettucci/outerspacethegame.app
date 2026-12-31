@@ -27,6 +27,8 @@
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import { gameNow } from '../../hooks/devClock';
 import { harbour } from './harbour';
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -330,7 +332,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     const width = mount.clientWidth,
       height = mount.clientHeight;
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio, Math.sqrt(4_000_000 / width / height)));
+    renderer.setPixelRatio(Math.min(pictureDensity(1.6), Math.sqrt(4_000_000 / width / height)));
     renderer.setSize(width, height);
     // The title and the map share an offset parent. On a narrow window
     // the title has its own row and covers no part of the picture.

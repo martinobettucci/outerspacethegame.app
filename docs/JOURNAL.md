@@ -14918,3 +14918,39 @@ purse is read under the same lock as before and still refuses to the
 millionth of a dollar. Rejected: an option to lift the weekly limit, one more
 setting for a rule that no longer refuses anything. All 155 checks of the
 five tools pass, the dashboard page included.
+
+
+<!-- @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 -->
+## 2026-12-31 — The desktop version on a phone (O1.126)
+
+Problem: a phone in desktop mode showed the layout of a small window. The
+browser ignores the 1280 px of `index.html` and lays the page out at 980 px.
+
+Observations, read in the public sources of the engines (DAT §14.228): Chrome
+and Firefox on Android ignore the `viewport` tag. Safari on an iPhone obeys it and
+changes only the name it announces. Samsung does not state its width.
+
+Options compared: the tag alone reaches the iPhone only. Rewriting the media rules
+touches 142 rules in 61 sheets, 221 lengths and every future rule. A scale on the
+page leaves the media queries at 980 px.
+
+Decision: the game opens in a frame of the same origin, laid out at 1440 × 800
+or more and scaled. The rule rests on the width really applied by the browser. The
+name it announces only tells a phone in its ordinary view. The scenes multiply their
+density by `1280 / width`, so they draw as many pixels as before on that phone.
+
+Consequences: `main.tsx` decides before the first drawing. Every other device keeps
+its page. A simulated phone needs the name of a phone: four journeys announced a
+computer on a page wider than their screen and now name a phone (`homeReserve`,
+`serviceCrew`, `stockUses`, `stockBurn`). A host that forbids frames must allow its
+own origin (PROD_MIGRATIONS).
+
+Checks: 51 unit tests cover the rule, the frame and the densities. A first version
+took a turn of the phone during typing for its keyboard, because Android gives the
+same width both ways up. A test showed it and the screen now tells the turn. The
+client suite passes 16,337 of its 16,340 tests in one run. The three others
+(`clearanceRefinery`) compute for over a minute without a pause: the runner lost
+them under load, and they pass alone. Types of the client and of the journeys, the
+client build and the 124 campaign configuration checks pass.
+Not run: `phoneDesktop.play.ts`, `phone-desktop.spec.ts`, the pictures before and
+after, and a real phone.

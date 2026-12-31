@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../desktopPage/density';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 import * as T from 'three';
@@ -82,7 +84,7 @@ export function armProjector(
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (w <= 0 || h <= 0) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8, 1800 / Math.max(w, h)));
+    renderer.setPixelRatio(Math.min(pictureDensity(1.8), 1800 / Math.max(w, h)));
     renderer.setSize(w, h, false);
     paint();
   }

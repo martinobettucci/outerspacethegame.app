@@ -8,6 +8,8 @@
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import { gameNow } from '../../hooks/devClock';
 import { hiddenArc, hitSignal, plotDiscs, type Plot } from './signalBerths';
 import { arcPoint } from '../debrisField';
@@ -394,7 +396,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     const w = mount.clientWidth,
       h = mount.clientHeight;
     if (w < 1 || h < 1) return;
-    const ratio = Math.min(1.75, window.devicePixelRatio);
+    const ratio = pictureDensity(1.75);
     screen.width = Math.round(w * ratio);
     screen.height = Math.round(h * ratio);
     screen.style.width = w + 'px';
