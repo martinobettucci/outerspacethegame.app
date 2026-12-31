@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** A world that shows everything Planet stats can say: three peoples, a building
- * of each kind of employer, a generic mine, an input that lacks, a building in
+ * of each kind of employer, an Autonomous Generic Mine, an input that lacks, a building in
  * ruins, works under way, worn Forged with no workshop and food that runs out. */
 import {
-  BASIC_RESOURCES, emptyResidents, FORECAST_DAYS, GENERIC_MINE, headcount, industryEfficiency, residentNeeds, residentTotals,
+  assignableAdults, BASIC_RESOURCES, emptyResidents, FORECAST_DAYS, freeWorkers, GENERIC_MINE, headcount, industryEfficiency,
+  residentNeeds, residentTotals, TRACE_MINING_T_PER_DAY, unemploymentRate,
   type AgeForecast, type AgeMovements, type LedgerLine, type Residents, type ResourceId, type ResourceLedger,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -62,7 +64,7 @@ export function statsWorld(change: Partial<PlanetDetail> = {}): PlanetDetail {
   const buildings = [
     site('farm', 'farm', 2, 26, 120, { recipe: 'food_1', effBatchesPerDay: 0.21, limiting: 'input:water' }),
     site('water', 'waterworks', 1, 16, 50, { recipe: 'water', effBatchesPerDay: 1.4, limiting: 'understaffed' }),
-    site('mine', 'mine', 3, 45, 250, { recipe: GENERIC_MINE.recipe, effBatchesPerDay: 9.6, limiting: 'understaffed' }),
+    site('mine', 'mine', 3, 0, 0, { recipe: GENERIC_MINE.recipe, effBatchesPerDay: GENERIC_MINE.totalPerDay, limiting: 'ok' }),
     site('smelter', 'smelter', 1, 26, 50, { recipe: 'steel_l', effBatchesPerDay: Math.round(steel * 100) / 100, runPct: 50, limiting: 'ok' }),
     site('solar', 'solar_field', 1, 0, 0, { limiting: 'ok' }),
     site('port', 'spaceport', 2, 10, 72, service(0.31, 9.7, 50)),
@@ -74,7 +76,7 @@ export function statsWorld(change: Partial<PlanetDetail> = {}): PlanetDetail {
     site('depot', 'warehouse', 1, 0, 20, { status: 'constructing', workforceU: null }),
   ];
   const ledger: ResourceLedger = {};
-  for (const good of BASIC_RESOURCES) ledger[good] = { made: [{ source: { kind: 'building', id: 'mine' }, tPerDay: 0.8 }], used: [], daily: [] };
+  for (const good of BASIC_RESOURCES) ledger[good] = { made: [{ source: { kind: 'building', id: 'mine' }, tPerDay: TRACE_MINING_T_PER_DAY }], used: [], daily: [] };
   for (const [good, id, t] of [['water', 'water', 1.4], ['food_1', 'farm', 0.21], ['fuel_cells', 'solar', 0.19], ['steel_l', 'smelter', steel]] as const) {
     (ledger[good] ??= { made: [], used: [], daily: [] }).made.push({ source: { kind: 'building', id }, tPerDay: t });
   }
@@ -88,11 +90,17 @@ export function statsWorld(change: Partial<PlanetDetail> = {}): PlanetDetail {
     ratePerDay: [...line!.made].reduce((n, l) => n + l.tPerDay, 0) - line!.used.reduce((n, l) => n + l.tPerDay, 0) }]));
   const trades = { active: { engineer: 14, medic: 5, official: 0, soldier: 0 }, training: { engineer: 4 },
     target: { civilian: 80, engineer: 12, medic: 8, official: 0, soldier: 0 } };
+  const assigned = buildings.reduce((sum, b) => sum + b.workforce, 0);
+  const standby = 4, awake = total.actives - standby, attending = trades.training.engineer;
+  const onWorks = 26, waitingOnWorks = 8;
+  // Pupils keep their jobs. A waiting crew holds its places without working.
+  const employedActives = assigned + onWorks - waitingOnWorks;
   return {
     id: 'home', name: 'Kepler Verde', climate: 'arid', size: 'm', quality: 'common', tiles: 12, population, popCap: 1200, illness: 0.046,
     pyramid: total, ageForecast: forecast(), clockDeadlines: {},
     demographics: {
-      employedActives: 161, onWorks: 26, waitingOnWorks: 8, onShift: 143, employmentRate: 0.69, unemploymentRate: 0.17,
+      employedActives, onWorks, waitingOnWorks, onShift: assigned - attending,
+      employmentRate: employedActives / awake, unemploymentRate: unemploymentRate(employedActives, awake),
       consumingIdleShare: 0.38, meanEfficiency: 0.832, clinicLevel: 1, clinicReduction: 0.22, effectiveIllness: 0.036,
       residentialLevel: 2, efficiencyModulator: 0.916, lifeModulator: 0.85, growthModulator: 0.78, birthsPerDay: 2.03,
     },
@@ -103,15 +111,16 @@ export function statsWorld(change: Partial<PlanetDetail> = {}): PlanetDetail {
       oxygen: { family: 'oxygen', amountT: 63.9, ratePerDay: 0.42, dryAt: null, deathAt: null, state: 'stable', instantDeath: false },
     },
     peoples: {
-      counts: residents, boardable: residents, forged: { awake: 24, standby: 4, awakeShare: 24 / 28, maintained: 0.4 },
+      counts: residents, boardable: residents, forged: { awake: residents.forged.actives - standby, standby, awakeShare: (residents.forged.actives - standby) / residents.forged.actives, maintained: 0.4 },
       table: { served: { human: needs.meals.human * 0.72, vess: needs.meals.vess }, eaten: { human: { food_1: 0.2 }, vess: { food_1: 0.05 } } },
       needs, next: { supply: 'parts', at: new Date(NOW).toISOString(), now: true }, trades,
       workshop: { capacity: 0, order: 0, overhauls: 0, hold: 'workshop', crew: { state: 'none', crew: 0, best: 0 },
         recycle: { order: 0, today: { worn: 0, inService: 0 }, posts: 0 } },
     },
     table: { needs: needs.meals, arrivals: {}, guests: [], training: { charged: {}, cellsPerDay: 0.00025, kept: {} } },
-    workforceAssigned: 147, workforceAssignable: 215, governance: { g: 0.95 }, stock, ledger, buildings, orders: [], deposits: [],
-    worksStore: { stock: { food_2: 6, food_4: 6, fuel_cells: 6 }, base: {}, kept: {}, queue: [], dayMs: DAY, freeWorkers: 38 },
+    workforceAssigned: employedActives, workforceAssignable: assignableAdults(total.actives, awake, onWorks),
+    governance: { g: 0.95 }, stock, ledger, buildings, orders: [], deposits: [],
+    worksStore: { stock: { food_2: 6, food_4: 6, fuel_cells: 6 }, base: {}, kept: {}, queue: [], dayMs: DAY, freeWorkers: freeWorkers(awake, assigned, attending, onWorks) },
     power: { preview: {}, sites: [{ buildingId: 'solar', key: 'solar_field', level: 1, weather: 'clear', sunMinutes: 700, stop: null,
       reading: { now: 0.19, average: 0.17, units: 8, reasons: { sun: 1, cover: 1, wind: 0, stop: null } } }] },
     storageU: 0.61, storageCapT: 1000, storageUsedT: 610, storagePooledT: 0, storageNext: null,

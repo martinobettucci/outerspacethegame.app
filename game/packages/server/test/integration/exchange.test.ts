@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @verifies docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -553,7 +555,7 @@ describe('Public sales, sealed custody and title transfer', () => {
     } finally { config.TIME_SCALE = deployed; }
   });
 
-  it.each([1, 3600])('sells the world with its generic mine and last instant change at ×%i', async speed => {
+  it.each([1, 3600])('sells the world with its Autonomous Generic Mine and last instant change at ×%i', async speed => {
     const deployed = config.TIME_SCALE;
     try {
       config.TIME_SCALE = speed;
@@ -564,9 +566,9 @@ describe('Public sales, sealed custody and title transfer', () => {
       await pool.query(`UPDATE bodies SET config=config || jsonb_build_object('lastInstantRetoolMs',$2::bigint)
         WHERE id=$1`, [port, used]);
       await buy(first, (await sale(port)).id);
-      expect(await row(`SELECT w.owner_id, w.config AS world, b.recipe, b.level, b.run_pct, b.config FROM buildings b
+      expect(await row(`SELECT w.owner_id, w.config AS world, b.recipe, b.level, b.run_pct, b.workforce, b.config FROM buildings b
         JOIN bodies w ON w.id=b.body_id WHERE b.id=$1`, [mine.id])).toMatchObject({
-        owner_id: first.id, world: { lastInstantRetoolMs: used }, recipe: 'generic_mine', level: 3, run_pct: 60,
+        owner_id: first.id, world: { lastInstantRetoolMs: used }, recipe: 'generic_mine', level: 3, run_pct: 60, workforce: 0,
         config: { investedPaid: { ore: 128, carbon: 24, silicon: 24 } },
       });
     } finally { config.TIME_SCALE = deployed; }

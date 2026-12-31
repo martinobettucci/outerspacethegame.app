@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
@@ -54,7 +55,8 @@ import { useSkyTable } from './useSkyTable';
 import { objectName, roomLine, settleSigns, signText } from './signs';
 import type { SiteReading } from '../scenes/three/worksite/site';
 import type { useInterior } from './useInterior';
-import { useRoomSound } from './useRoomSound';
+import { mineWords } from '../i18n/genericMine';
+import { roomAudible, useRoomSound } from './useRoomSound';
 import '../styles/interior.css';
 import { routeValue } from '../i18n/issuedNames';
 import { FoldingConsole } from '../components/FoldingConsole';
@@ -141,7 +143,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
     [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value],
   );
-  const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
+  const ear = useRoomSound(site, roomAudible(plan));
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const live = useRef<RoomStage | null>(null);
   const [view, setView] = useState<{ pins: Pin[]; pose: StagePose } | null>(null);
@@ -206,7 +208,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   useEffect(() => live.current?.reconcile(plan), [plan]);
   // The camera keys appear with the first picture, and the panel comes and goes.
   useEffect(() => live.current?.fit(), [!!view, room.folded]);
-  const name = t.inside[building.key as RoomKey];
+  const separator = plan.mine?.look === 'generic';
+  const name = separator ? mineWords[lang].name : t.inside[building.key as RoomKey];
   useEffect(() => {
     mount.current?.querySelector('canvas')?.setAttribute('aria-label', t.canvas(name));
   }, [t, name, !!view]);
@@ -251,8 +254,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const target = plan.objects.find((o) => o.id === aimed), spot = target && (settled.get(target.id) ?? pins.get(target.id));
   const tagBottom = spot && (spot.y - 18 < top + 30 ? spot.y + 46 : spot.y - 18);
   const tagRight = corner && tagBottom && tagBottom > corner.y ? corner.x : width;
-  const notes = (building.holder || plan.notes.length > 0) && <div className="room-notes">
-    {building.holder && <div className="building-post__person">
+  const notes = ((!separator && building.holder) || plan.notes.length > 0) && <div className="room-notes">
+    {!separator && building.holder && <div className="building-post__person">
       <CrewPortrait {...building.holder} size={40} />
       <span>
         <strong>{postWords[lang].held} · {characterName(building.holder.id)}</strong>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
@@ -10,9 +11,10 @@
 import { useEffect,useState } from 'react';
 import { ArrowUpRight, Boxes, Factory, Globe2, Landmark, Orbit, Shield, ShieldAlert, Warehouse } from 'lucide-react';
 import {
-  BUILDING_HP_BY_LEVEL, UNIT_INSTALL_CONCURRENCY, UNIT_UPKEEP_CELLS_PER_DAY, unitStats,
+  BUILDING_HP_BY_LEVEL, GENERIC_MINE, UNIT_INSTALL_CONCURRENCY, UNIT_UPKEEP_CELLS_PER_DAY, unitStats,
   type CombatBoard, type CombatShip, type DefenseWorld, type GroundVehicle, type GroundWorld,
 } from '@atg/shared';
+import { sitePicture } from '../scenes/three/siteActivity';
 import { useAudio } from '../audio/useAudio';
 import { useAppState } from '../state';
 import { useCombatText } from './copy';
@@ -66,9 +68,9 @@ export function GroundLedger({ world }: { world: GroundWorld }) {
     {!!world.structures.length && <details className="def-fold">
       <summary>{copy.buildings} · {world.structures.length}</summary>
       {world.structures.map((b,i) => <div key={i} className="def-token">
-        <img className="def-art" src={`/generated/models/building-${b.name}-${b.level}.webp`}
+        <img className="def-art" src={sitePicture({ key: b.name, level: b.level, recipe: b.genericMine ? GENERIC_MINE.recipe : null })}
           alt="" width={54} height={54} loading="lazy" decoding="async" />
-        <Readout label={format.grade(format.titleCase(b.name),b.level)}>
+        <Readout label={format.grade(format.titleCase(b.genericMine ? GENERIC_MINE.recipe : b.name),b.level)}>
           {format.integrity(b.hp,BUILDING_HP_BY_LEVEL[b.level-1]!)}
         </Readout>
       </div>)}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -19,7 +20,7 @@
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { surfaceRotation, fireAtSurface, type ActiveRotation } from './groundRotation.js';
 import { lockFleets } from './hullLocks.js';
-import { compareTurn, term } from '@atg/shared';
+import { compareTurn, term, GENERIC_MINE } from '@atg/shared';
 import { hitStore, hitWorld } from '../custody/incidents.js';
 import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
@@ -92,12 +93,13 @@ async function defendingSite(
   let objective: Combatant | null = null;
   if (battle.focus_building_id) {
     const { rows: buildings } = await c.query(
-      'SELECT id,key,level,combat_hp FROM buildings WHERE body_id=$1 AND id=$2'+(lock?' FOR UPDATE':''),
+      `SELECT id,key,level,combat_hp,recipe='generic_mine' OR config @> '{"genericMine":true}' AS separator
+         FROM buildings WHERE body_id=$1 AND id=$2`+(lock?' FOR UPDATE':''),
       [site.id, battle.focus_building_id],
     );
     const b = buildings[0];
     if (b) objective = {
-      id: b.id, name: `${term('en', b.key)} L${b.level}`,
+      id: b.id, name: `${term('en', b.separator ? GENERIC_MINE.recipe : b.key)} L${b.level}`,
       hp: b.combat_hp ?? COMBAT.buildingHp[b.level - 1], threat: 0, mitigation: 0,
     };
   }

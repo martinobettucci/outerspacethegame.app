@@ -1,5 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -36,7 +36,7 @@
 import { landPower, type LandPower } from './artificialLand.js';
 import { generatorOutput, powerStop, type Generation } from './skyPower.js';
 import { industryEfficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
-import { GENERIC_MINE } from './genericMine.js';
+import { GENERIC_MINE, isGenericMine } from './genericMine.js';
 import { hostMenus, NEED_RESOURCE, TABLE_ORDER, type Watch } from './crewSupplies.js';
 import { FARM_KEY, farmLines, lineRuns, shareBatches, type FarmLine } from './farmLines.js';
 import { FOOD_VALUE, FOODS, isFood, type Diner, type FoodId, type FoodStock, type Meals, type Plates } from './meals.js';
@@ -270,39 +270,30 @@ function ratesForService(input: RatesInput, inService: number, detail: FlowDetai
   const flows: Flow[] = [];
   const farms: Farm[] = [];
   for (const ind of input.industries) {
-    // v2 (chunk BB) : l'optimum dérive avec la population totale
-    // (DG §3.2-v2 e — le « point qui shifte »).
+    const runFrac = Math.min(100, Math.max(0, ind.runPct)) / 100;
+    let limiting: LimitingFactor = brake === 0 ? 'storage_full'
+      : runFrac === 0 ? 'paused' : brake < 1 ? 'storage_brake' : 'ok';
+    const trace = !input.artificial && input.planetMultiplier > 0
+      ? TRACE_MINING_T_PER_DAY * runFrac * brake : 0;
+    if (isGenericMine(ind.key, ind.recipe) && ind.level === GENERIC_MINE.level) {
+      // Twelve simultaneous outlets. The separator reads neither a shift
+      // nor a deposit, even when a staffed seam works beside it.
+      flows.push({
+        buildingId: ind.buildingId, inputs: {},
+        outputs: Object.fromEntries(BASIC_RESOURCES.map(resource => [resource, trace])),
+        potential: trace * BASIC_RESOURCES.length, workforceU: 0, limiting,
+      });
+      continue;
+    }
+
     const optimal = jobsOptimal(ind.key, ind.level, input.population);
     const workforceU = optimal > 0 ? ind.workforce / optimal : 0;
     const base = ind.baseBatchesPerDay * (1 + (ind.postBonus ?? 0));
-    const runFrac = Math.min(100, Math.max(0, ind.runPct)) / 100;
-
-    let limiting: LimitingFactor = 'ok';
-    if (brake === 0) limiting = 'storage_full';
-    else if (brake < 1) limiting = 'storage_brake';
-    else if (workforceU < 0.35) limiting = 'understaffed';
-    // @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129
-    // At 0 % the building is paused, unless what stops it would still do so after.
-    if (runFrac === 0 && brake > 0) limiting = 'paused';
-
-    // @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185
-    // Only an ordinary mine on a missing seam skips the bell. All twelve
-    // outputs of the separator share the actual level 3 shift.
     const resource = ind.recipe.startsWith('extract:') ? ind.recipe.slice('extract:'.length) as ResourceId : null;
     const isTrace = resource !== null && !(resource in input.deposits);
     const eWork = industryEfficiency(workforceU, isTrace);
     if (eWork === 0) limiting = 'no_team';
-    const trace = !input.artificial && input.planetMultiplier > 0
-      ? TRACE_MINING_T_PER_DAY * eWork * runFrac * brake : 0;
-    if (ind.key === 'mine' && ind.level === GENERIC_MINE.level && ind.recipe === GENERIC_MINE.recipe) {
-      // One source, twelve simultaneous flows. No fromDeposit, even above a rich seam.
-      flows.push({
-        buildingId: ind.buildingId, inputs: {},
-        outputs: Object.fromEntries(BASIC_RESOURCES.map(resource => [resource, trace])),
-        potential: trace * BASIC_RESOURCES.length, workforceU, limiting,
-      });
-      continue;
-    }
+    else if (limiting === 'ok' && workforceU < 0.35) limiting = 'understaffed';
 
     const team = teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1);
     // @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5. The team alone
@@ -333,7 +324,7 @@ function ratesForService(input: RatesInput, inService: number, detail: FlowDetai
       }
       // An ordinary mine needs hands even on traces (§3.3).
       const rate = isTrace
-        ? trace
+        ? trace * eWork
         : base * eWork * runFrac * input.planetMultiplier * brake * team.output;
       flows.push({
         buildingId: ind.buildingId,

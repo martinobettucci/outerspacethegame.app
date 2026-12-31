@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 import { readFileSync } from 'node:fs';
@@ -13,6 +15,8 @@ import { objectName, roomLine } from './signs';
 import { showDesk } from './useInterior';
 
 const site = { key: 'mine', id: 'pit', level: 1, status: 'active', workforce: 100, workforceOptimal: 100, recipe: 'extract:ore', limiting: 'ok', runPct: 100 } as PlanetBuilding;
+const separator = { level: 3, recipe: GENERIC_MINE.recipe, workforce: 0, workforceOptimal: 0, workforceU: null,
+  effBatchesPerDay: GENERIC_MINE.totalPerDay };
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const bed = (resource: string, remainingT: number, initialT = 1000) => ({ resource, remainingT, initialT, ratePerDay: 0, dryAt: null });
 function read(patch: object = {}, world: object = {}, load = 0.6) {
@@ -52,12 +56,30 @@ describe('what the mine reads', () => {
     expect(read({ limiting: 'deposit_dry' }, { deposits: [] }, 0).mine).toMatchObject({ state: 'dry', seams: [{ kind: 'none', left: 0 }] });
   });
   it('gives a generic mine twelve equal seams that draw on no deposit', () => {
-    const plan = read({ level: 3, recipe: GENERIC_MINE.recipe });
+    const plan = read(separator);
     expect(plan.mine!.look).toBe('generic');
     expect(goods(plan)).toEqual([...BASIC_RESOURCES]);
     expect(plan.mine!.seams.every((s) => s.kind === 'trace' && s.left === 1)).toBe(true);
     // Its panel holds no change of extraction and no higher level.
-    expect(desks(plan)).toEqual(['shift', 'winder']);
+    expect(desks(plan)).toEqual(['winder']);
+    expect(plan).toMatchObject({ active: true, crew: 0, mine: { state: 'running', pace: 0.6 }, notes: [] });
+    expect(read({ ...separator, workforce: 175, workforceOptimal: 250, limiting: 'no_team' }, { population: 0 }, 1))
+      .toMatchObject({ active: true, crew: 0, mine: { state: 'running', pace: 1 }, notes: [] });
+  });
+  it.each([
+    ['full', { limiting: 'storage_full' }], ['paused', { runPct: 0 }], ['paused', { limiting: 'stopped' }],
+    ['closed', { condition: { hp: 0, maxHp: 10 } }], ['closed', { condition: { abandoned: true } }],
+    ['works', { status: 'demolishing' }], ['works', { works: { state: 'suspended' } }],
+    ['repair', { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }], ['closed', {}],
+  ] as const)('leaves a silent separator dark when %s, without blaming an empty shift', (state, patch) => {
+    const plan = read({ ...separator, ...patch, effBatchesPerDay: 0 }, {}, 0);
+    expect(plan).toMatchObject({ active: false, crew: 0, mine: { state, pace: 0 } });
+    expect(desks(plan)).not.toContain('shift');
+    expect(plan.notes).not.toContainEqual({ say: 'unstaffed' });
+  });
+  it('lets the separator run while damaged and cuts it on a sealed world', () => {
+    expect(read({ ...separator, condition: { hp: 1, maxHp: 9 } })).toMatchObject({ active: true, crew: 0, mine: { damaged: true, pace: 0.6 } });
+    expect(read(separator, { hibernation: { mode: 'sealed' } })).toMatchObject({ active: false, crew: 0, mine: { state: 'closed', pace: 0 } });
   });
   it('fills the stores with the room that is left in the colony', () => {
     expect(read().mine!.goods).toEqual([{ resource: 'ore', share: 30 / 70 }]);
@@ -112,8 +134,8 @@ describe('the words of the mine', () => {
   it('names what comes out and the pace under the title', () => {
     expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'ore')} · 60% of full pace`);
     expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'ore')} · 60\\s%\\s?du plein rythme$`, 'u'));
-    expect(roomLine(read({ level: 3, recipe: GENERIC_MINE.recipe }), 'en')).toBe('12 resources · 60% of full pace');
-    expect(roomLine(read({ level: 3, recipe: GENERIC_MINE.recipe }), 'fr')).toMatch(/^12 ressources · 60/);
+    expect(roomLine(read(separator), 'en')).toBe('12 resources · 60% of full pace');
+    expect(roomLine(read(separator), 'fr')).toMatch(/^12 ressources · 60/);
     expect(objectName(read().objects.find((o) => o.id === 'bulk-ore')!, 'fr')).toMatch(/30/);
   });
   it('has every state and control in both languages, one short sentence or two', () => {

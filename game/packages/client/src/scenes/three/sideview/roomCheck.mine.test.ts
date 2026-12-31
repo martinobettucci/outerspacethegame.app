@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
@@ -14,7 +16,7 @@ describe('mine: nothing goes through anything, slides, jumps or appears', () => 
   it.each(cases)('level $level, $recipe', ({ level, recipe }) => {
     const { findings, people, still } = watchRoom(build, sampleMine(level, 1, { recipe }), { seconds: LONG || 60, dt: LONG ? 0.1 : 0.15, rehearsal: 150 });
     expect(report(findings)).toEqual([]);
-    expect(people).toBe(6 * (level + 1));
+    expect(people).toBe(recipe === 'generic_mine' ? 0 : 6 * (level + 1));
     expect(still).toBeGreaterThan(1000);
   }, LONG ? 900_000 : 120_000);
 

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -288,9 +290,9 @@ describe('What an order is worth once supplied (§14.216)', () => {
     const input = world([line], { storageBaseT: 100 }, { stocks: { ore: 50 * share, carbon: 50 * share } });
     expect(of(settleShift(input).rates, 'steel_l')).toBeLessThan(of(full(line), 'steel_l'));
     expect(of(suppliedRates(input, 'b'), 'steel_l')).toBeCloseTo(of(full(line), 'steel_l'), 9);
-    const ring = { ...post('mine', 3, GENERIC_MINE.recipe), workforce: 100 };
+    const ring = { ...post('mine', 3, GENERIC_MINE.recipe), workforce: 0 };
     expect(suppliedRates(world([ring], { storageBaseT: 100 }, { stocks: { ore: 100 }, deposits: {} }), 'b')
-      .industries[0]!.effBatchesPerDay).toBeGreaterThan(0);
+      .industries[0]!.effBatchesPerDay).toBe(GENERIC_MINE.totalPerDay);
   });
 
   it('changes nothing of what an order or the ground holds itself', () => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
@@ -33,10 +34,12 @@ import {
   type ReactNode,
 } from 'react';
 import { CircleHelp } from 'lucide-react';
+import { mineWords } from '../i18n/genericMine';
 import { useLanguage } from '../i18n/session';
 import type { CodexSectionId } from './route';
 
 export const HELP_TOPICS = {
+  separator: { section: 'deposits', en: mineWords.en.name, fr: mineWords.fr.name },
   shift: { section: 'efficiency', en: 'Staff and output', fr: 'Personnel et cadence' },
   service: { section: 'efficiency', en: 'Services and their crew', fr: 'Les services et leur équipe' },
   power: { section: 'buildings', en: 'Fuel cells from sun and wind', fr: 'Des piles grâce au soleil et au vent' },

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/AUDIO_PLAN.md §13 */
@@ -19,6 +20,7 @@ import { useEffect, useRef } from 'react';
 import { siteVoices } from '../audio/locations';
 import { useAudio } from '../audio/useAudio';
 import { roomMicrophone, type RoomMicrophone, type Tone } from '../scenes/three/sideview/microphone';
+import type { RoomPlan } from './roomPlan';
 import type { SiteReading } from '../scenes/three/worksite/site';
 
 /** Every short sound that the inside of a mine makes. */
@@ -47,8 +49,12 @@ export const OBS_HITS = ['step', 'contact'] as const satisfies readonly RoomHit[
 export const RESEARCH_HITS = ['step', 'lift', 'case'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
-/** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
- * A room where nobody serves is silent. */
+/** A home follows its residents. The separator follows the served output alone. */
+export function roomAudible(plan: RoomPlan) {
+  return plan.homes || plan.mine?.look === 'generic' ? plan.active : plan.crew > 0;
+}
+
+/** Keep the same voice as on the colony, so it never plays twice. */
 export function roomTone({ building, staffed, frozenAt, load, works, scale }: SiteReading, served: boolean, ms: number): Tone {
   const at = { x: 0, y: 0, selected: false };
   const { sources } = siteVoices(building, served && staffed && frozenAt === null, works ?? load, building.status !== 'active', at, at, ms, scale);

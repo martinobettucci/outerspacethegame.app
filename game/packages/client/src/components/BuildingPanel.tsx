@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
@@ -7,7 +8,6 @@
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-111 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.197 | docs/MANUAL_PLAN.md §10.175 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -140,7 +140,7 @@ export function BuildingPanel(props: PanelProps) {
   // The yard fits the engine of its tooling, or the one of its star.
   const yardEngine = recipeEngine(building.recipe) ?? props.launchWorld?.natalEngine;
   const { service } = building;
-  const team = active && building.workforce > 0 && world?.peoples?.forged && world.demographics
+  const team = active && !runsAlone(key, building.recipe) && building.workforce > 0 && world?.peoples?.forged && world.demographics
     ? crewShares(world) : undefined;
   const sleeping = (team?.standby ?? 0) * building.workforce;
   const shared = sleeping > 0 || (service?.standby ?? 0) >= 0.05
@@ -159,7 +159,7 @@ export function BuildingPanel(props: PanelProps) {
         {isIndustry &&
           <ProductionBlock sleeping={sleeping > 0} building={building} world={world} lang={lang} levelCap={levelCap} assigned={assigned} adults={adults}
             farmOrders={props.farmOrders} onApply={onApply} />}
-        {!isIndustry && !runsAlone(key) && active &&
+        {!isIndustry && !runsAlone(key, building.recipe) && active &&
           <ServiceShift current={building.workforce} optimal={building.workforceOptimal} rule={serviceRule(key)} pooled={shared}
             help={key === 'telescope' ? 'telescope' : isService(key) ? 'service' : 'shift'}
             assigned={assigned} adults={adults} value={workforce} edit={setWorkforce} commit={() => onApply({ workforce })}
@@ -171,7 +171,7 @@ export function BuildingPanel(props: PanelProps) {
             </>} />}
         {generator && <GeneratorPanel site={generator} lang={lang} onRun={active ? (pct) => onApply({ runPct: pct }) : undefined} />}
 
-        {key === 'mine' && level === GENERIC_MINE.level && building.recipe !== GENERIC_MINE.recipe && world && props.onGenericMine &&
+        {key === 'mine' && level === GENERIC_MINE.level && building.recipe !== GENERIC_MINE.recipe && building.works?.kind !== 'generic' && world && props.onGenericMine &&
           <MineOrder world={world} site={building} lang={lang} ask={props.onGenericMine} />}
         {key === 'workshop' && active && world && <WorkshopDesk planet={world} lang={lang} onOrdered={refresh} />}
         {key === ARTIFICIAL_LAND && world && <LandDesk world={world} lang={lang} />}

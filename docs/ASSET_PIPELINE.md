@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 -->
 <!-- @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-59 | docs/AUDIO_PLAN.md §16 | docs/ASSET_PIPELINE.md §10.19 | docs/DAT.md §14.188 -->
 <!-- @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 -->
@@ -147,12 +148,13 @@ directory and Git. Build new geometry, decals and materials for ATG.
   including shade, vegetation, snow or water where appropriate. Carry
   this principle through the industrial yards and civic structures.
   Distinguish functions by shape and changing machinery.
-* O5.34 · The generic mine has a circular distributor and twelve bins
+* O5.34, O5.51 · The Autonomous Generic Mine has a circular distributor and twelve bins
   at level 3. Both distances share the casting in `architecture/genericMine.ts`.
   The yard adds guards, inspection catches and an exposed feed head.
   Its fallback is `public/generated/models/generic-mine-3.webp`, a transparent
   512 px portrait from the same geometry, camera and crop as §10.1.
   The mine bed and rotor have their own recordings (AUDIO_PLAN §§14–15).
+  Both run on output alone. The room has no worker or duty board.
 * Preserve warm windows, indigo ceramic, turquoise navigation glass,
   amber freight paint and occasional saturated livery under realistic
   illumination. Hangars, access stairs, guard rails, loading equipment,

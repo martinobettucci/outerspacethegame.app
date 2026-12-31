@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/GAME_BOOK.md §§3, 9, 18 | docs/DAT.md §14.183 */
 /** One rule for the simulation, the requests, the drawing and the Codex. */
 import { BUILDINGS, type BuildingKey } from './buildings.js';
+import { isGenericMine } from './genericMine.js';
 import { isGenerator } from './skyPower.js';
 import type { Climate, PlanetSize } from './types.js';
 
@@ -42,7 +44,8 @@ export const needsNaturalGround = (key: BuildingKey) => NATURAL.includes(key);
 export const foreignPlot = (key: BuildingKey) => BUILDINGS[key].usesTile && !needsNaturalGround(key);
 
 /** Nobody works here: no shift, no holder, nobody to fight for. */
-export const runsAlone = (key: string) => isGenerator(key) || key === ARTIFICIAL_LAND;
+export const runsAlone = (key: string, recipe?: string | null) =>
+  isGenerator(key) || key === ARTIFICIAL_LAND || isGenericMine(key, recipe);
 
 export const landUpkeep = (plots: number) => plots * LAND_UPKEEP_CELLS;
 

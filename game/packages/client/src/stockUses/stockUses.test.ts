@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @verifies docs/BACKLOG.md#O2-57 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -37,6 +39,14 @@ const at = (changes: Changes, more: Partial<UsesReading> = {}) => () => reading(
 const all = <T extends object>(record: T) => Object.keys(record) as (keyof T & string)[];
 
 describe('every price of the shared catalogues has its use', () => {
+  it.each(['en', 'fr'] as const)('names the conversion beside each good in its price (%s)', lang => {
+    const view = at({ buildings: [building('mine', { level: GENERIC_MINE.level, recipe: 'extract:ore' })] })();
+    for (const good of goods(GENERIC_MINE.cost)) {
+      expect(stockUses(good, view, lang).find(u => u.id === 'generic')?.name)
+        .toBe(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
+    }
+  });
+
   it('placing each building that stands on a plot or a berth', () => {
     const rows = all(BUILDINGS).map((key) => ({
       id: 'build:' + key, cost: BUILDINGS[key].placementCost,

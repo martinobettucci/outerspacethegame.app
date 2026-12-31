@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O6-72 */
@@ -12,6 +14,7 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import type {ReactNode} from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { GroundLedger } from './Garrison';
 import { LanguageScope } from '../i18n/session';
 import { AudioProvider } from '../audio/useAudio';
 import { describe, expect, it } from 'vitest';
@@ -361,3 +364,10 @@ describe('the reasons sent by the server for a foreign world',()=>{
     expect(planetLocks({...world,occupyDetail:undefined},'fr').occupy).toBe(initialBond.en)
   })
 })
+
+it.each(['en', 'fr'] as const)('names the owner’s damaged separator in the garrison · %s', lang => {
+  const report: GroundWorld = { ...world, structures: [{ name: 'mine', level: 3, hp: 17, genericMine: true }] };
+  const panel = render(<LanguageScope lang={lang}><GroundLedger world={report} /></LanguageScope>);
+  expect(panel).toContain(lang === 'fr' ? 'Mine générique autonome N3' : 'Autonomous Generic Mine L3');
+  expect(panel).toContain('/generated/models/generic-mine-3.webp');
+});

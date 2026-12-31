@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -3230,7 +3231,8 @@ export async function listNpcs(
 > {
   const { rows } = await pool.query(
     `SELECT n.id,n.people,n.role,n.rarity,n.gender,n.face,n.stat_rolls,n.bound_host_type,n.bound_host_id,
-            n.account_bound_until,b.key,b.tile_index,w.id AS world,w.name
+            n.account_bound_until,b.key,b.tile_index,w.id AS world,w.name,
+            b.recipe='generic_mine' OR b.config @> '{"genericMine":true}' AS separator
        FROM npcs n LEFT JOIN buildings b ON b.id=n.building_id
        LEFT JOIN bodies w ON w.id=b.body_id AND w.owner_id=$1
       WHERE n.owner_id=$1 AND NOT EXISTS (SELECT 1 FROM custody_receipts r
@@ -3247,7 +3249,7 @@ export async function listNpcs(
     statRolls: r.stat_rolls ?? {},
     boundHostType: r.bound_host_type,
     boundHostId: r.bound_host_id,
-    ...(r.world && { post: { world: r.world, name: r.name, key: r.key, tileIndex: r.tile_index } }),
+    ...(r.world && { post: { world: r.world, name: r.name, key: r.key, tileIndex: r.tile_index, ...(r.separator && { genericMine: true }) } }),
     accountBoundUntil: r.account_bound_until
       ? new Date(r.account_bound_until).toISOString()
       : null,

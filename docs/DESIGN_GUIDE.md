@@ -4,7 +4,7 @@
 <!-- @spec docs/BACKLOG.md#O5-44 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
@@ -363,15 +363,15 @@ modulated):
   `1 ≤ ρ < 1.5 → 1.0`; `ρ ≥ 1.5 → 1.15` per resource, product capped at
   1.5 [TUNE].
 
-#### e) Employment — staffed buildings and the two automatic sites
+#### e) Employment — staffed buildings and automatic sites
 ```
 jobsOptimal(building) = baseJobs(type) × levelMult × popScale
 levelMult = 1 / 2.4 / 5        (L1/L2/L3 — higher levels absorb more
                                 AND out-produce at equal staff) [TUNE]
 popScale  = clamp( (P / 2 000)^0.5 , 1.0 , 2.0 )              [TUNE]
 ```
-`popScale` is THE shifting-optimum mechanic: as `P` grows, every
-building's optimum drifts up; unattended staff slides LEFT on the bell →
+`popScale` is THE shifting-optimum mechanic: as `P` grows, each staffed
+building's optimum drifts up, and unattended staff slides LEFT on the bell →
 production **erodes** (neglect ≠ stagnation). The floor of 1.0 keeps small
 worlds from losing jobs, so the shift bites beyond 2 000 people only.
 
@@ -380,7 +380,7 @@ worlds from losing jobs, so the shift bites beyond 2 000 people only.
 | type | jobs | type | jobs | type | jobs |
 |---|---|---|---|---|---|
 | telescope | 10 | probe_pad | 15 | depot | 10 |
-| warehouse | 20 | mine | 50 | farm | 50 |
+| warehouse | 20 | ordinary mine | 50 | farm | 50 |
 | waterworks | 50 | smelter | 50 | crystal_extractor | 50 |
 | refinery | 50 | fuelcell_plant | 50 | spaceport | 30 |
 | workshop | 40 | market | 30 | residential | 15 |
@@ -389,15 +389,15 @@ worlds from losing jobs, so the shift bites beyond 2 000 people only.
 | diplomatic_district | 40 | casino | 50 | commerce_district | 50 |
 | faction_hq | 40 | stargate_yard | 80 | terraformer | 60 |
 | artificial_planet_yard | 100 | clinic | 30 | solar_field | 0 |
-| wind_turbine | 0 | | | | |
+| wind_turbine | 0 | Autonomous Generic Mine | 0 | artificial_land | 0 |
 
-The optimum of an industry is 50 at level 1 and `popScale = 1`.
+The optimum of a staffed industry is 50 at level 1 and `popScale = 1`. Sites with no posts are excluded from assignment, employment and the average staffing curve.
 
 #### f) Production formula
 ```
 flow = batches(level) × I(workforcePresent / jobsOptimal) × runPct × brake × G
 ```
-For industry, `I` is zero without a team and follows the full tilted bell
+For staffed industry, `I` is zero without a team and follows the full tilted bell
 `E(u)` with any hands at work (§3.4.1). There is no planet-wide multiplier by population: crowding is
 handled by h), scale by `popScale`. Governance `G` is in §4.1 and the storage
 `brake` in §3.3b.
@@ -611,7 +611,9 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
   clamp(√(P/2000), 1, 2)` [TUNE]. Assignable workforce is the ACTIVES cohort.
   Industry has a 50/120/250 optimum at `popScale = 1`; 29 of the 32
   building types participate in employment and Ē. The solar field, the
-  wind turbine and the artificial land have no posts (§§6.1–6.4).
+  wind turbine and the artificial land have no posts (§§6.1–6.4). A mine
+  keeps its posts until its conversion ends. The Autonomous Generic Mine
+  has zero posts and its output bypasses the curve (§3.3).
 - Storage acts through the one-sided brake of §3.3b. Markets and depots use the
   service rule in §3.4.1.
 - There is **no planet-wide `E_planet` multiplier**. Effective production is
@@ -619,16 +621,16 @@ E(u) = max(0.12, exp( −(u−μ)² / (2σ(u)²) ))
   Population scale lives in `jobsOptimal`; crowding lives in the §3.2-v2
   illness/mortality parabola.
 
-**Expected behavior/UI (canon):** every resource/unit view
-renders its curve with the live position marked; the planet stats list
-every building's crew and best crew, output, service level and dominant
-limiting factor, plus the ages of each people, the work of the adults,
+**Expected behavior/UI (canon).** Each curve marks the current value.
+Planet stats list crew and best crew for staffed buildings. Industry marks
+the separator and the sky generators as automatic. The readings include
+output, service level, the dominant limiting factor, the ages of each people, the work of the adults,
 illness/natality factors, signed net flows and projected survival-loss alarms.
 
 #### 3.4.1 Industry and services (O5.38, O5.23)
 
-**Industry.** On a building with a recipe, use `I(u) = 0` with nobody
-at work and `I(u) = E(u)` for every positive utilisation. A mine,
+**Industry.** On a staffed building with a recipe, use `I(u) = 0` with nobody
+at work and `I(u) = E(u)` for every positive utilisation. An ordinary mine,
 crystal extractor, waterworks, smelter, refinery, fuel cell plant, laboratory
 or farm then makes and uses nothing at zero. No deposit moves. Stock already
 made stays available. A foreman, a trade bonus and a high run setting cannot
@@ -888,7 +890,8 @@ Round 60 of BALANCE_LOG sets the limits.
 
 | Building | Who and why | What changes |
 |---|---|---|
-| `mine`, `crystal_extractor` | Engineer or scientist, machinery or geology | Deposit batches +P. Trace mining keeps its fixed yield. |
+| Ordinary `mine`, `crystal_extractor` | Engineer or scientist, machinery or geology | Deposit batches +P. Trace mining keeps its fixed yield. |
+| Autonomous Generic Mine | No appointment | A character already bound to the mine stays with the site under the permanent rule. There is no bonus. |
 | `waterworks`, `smelter`, `refinery`, `fuelcell_plant` | Engineer or scientist, machines or chemistry | Batches +P |
 | `farm` | Scientist or engineer, crops or irrigation | Batches +P before sharing between foods |
 | `lab` | Scientist, medicines | Batches +P |

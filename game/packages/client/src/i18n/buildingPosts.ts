@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.159 | docs/MANUAL_PLAN.md §10.136 */
 import {
-  BUILDING_POSTS, SeededStream, localeFor, percentSign, specialityHails, term,
+  BUILDING_POSTS, GENERIC_MINE, SeededStream, localeFor, percentSign, specialityHails, term,
   type BuildingEffect, type BuildingKey, type Language, type PostAddress,
 } from '@atg/shared';
 
@@ -86,7 +87,7 @@ export function characterName(id: string): string {
 }
 
 export const addressOf = (lang: Language, post: PostAddress) =>
-  [term(lang, post.key), post.name || postWords[lang].unnamed, post.tileIndex === null ? null : postWords[lang].plot(post.tileIndex + 1)]
+  [term(lang, post.genericMine ? GENERIC_MINE.recipe : post.key), post.name || postWords[lang].unnamed, post.tileIndex === null ? null : postWords[lang].plot(post.tileIndex + 1)]
     .filter(Boolean).join(' · ');
 
 export const postRoles = (lang: Language, key: BuildingKey) =>

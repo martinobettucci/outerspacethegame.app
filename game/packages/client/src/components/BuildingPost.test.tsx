@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @verifies docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -6,7 +8,7 @@
 import { act } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ALL_BUILDING_KEYS, BUILDING_POSTS, emptyResidents, runsAlone, type BuildingKey, type Language, type ShiftInput } from '@atg/shared';
+import { ALL_BUILDING_KEYS, BUILDING_POSTS, GENERIC_MINE, emptyResidents, runsAlone, type BuildingKey, type Language, type ShiftInput } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { addressOf, characterName, postEffect, postRoles, postWords } from '../i18n/buildingPosts';
 import { mountScreen } from '../testkit/liveScreen';
@@ -46,6 +48,17 @@ it('gives a roster short, stable names a player can type, without exposing ident
 });
 
 describe.each(['fr', 'en'] as const)('the building post · %s', (lang) => {
+  it('offers no appointment to the separator and shows any permanent holder without a production bonus', () => {
+    const mine = site('mine', { level: 3, recipe: GENERIC_MINE.recipe, workforce: 0 });
+    expect(show(lang, mine, [engineer])).toBe('');
+    const held = show(lang, { ...mine, holder: { ...engineer, supplied: true, bonus: 0 } });
+    expect(held).toContain(characterName(engineer.id));
+    expect(held).not.toContain('post-result');
+    expect(held).not.toContain('30%');
+    expect(addressOf(lang, { key: 'mine', genericMine: true, world: 'w', name: 'Sirius', tileIndex: 2 }))
+      .toContain(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
+    expect(held).not.toContain('<button');
+  });
   const figure = (building: PlanetBuilding, person: PostPerson, input: ShiftInput, peers: PlanetBuilding[] = []) => renderToStaticMarkup(
     <LanguageScope lang={lang}><PostFigure building={building} person={person}
       world={{ ...world, shift: input, buildings: [building, ...peers] }} /></LanguageScope>);
