@@ -26,12 +26,13 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/yard-room-u/MISSION.md` | `yard-room` (O1.59, intérieur du chantier naval ; textes DAT §14.220, DSA §14.231, MANUAL §10.209) ; 100 min prévues, 3 Go | livré le 31/12 à 17:17, fusion sur le pas de tir en cours |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/yard-room-u/MISSION.md` | `yard-room` (O1.59, intérieur du chantier naval ; textes DAT §14.220, DSA §14.231, MANUAL §10.209) ; 100 min prévues, 3 Go | livré le 31/12 à 17 h 17, intégration en cours ; faux ralentissement d’un chantier abîmé corrigé, visites à rejouer |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/people-rescue-u/MISSION.md` | `people-rescue` (O3.18, achat de population pour un monde mort ; migration 174, manche 93, textes DAT §14.225, DSA §14.236, MANUAL §10.213) ; 150 min prévues, 3 Go | livré le 31/12 à 19:54, en cours d’intégration (repo5) |
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/site-visit-u/MISSION.md` | `site-visit` (O1.123, visiter un chantier ; textes DAT §14.227, DSA §14.238, MANUAL §10.214, ANIMATION §34) ; 120 min prévues, 4 Go | livré le 31/12 à 19:07, intégration à faire |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `launchcx.sh`, Codex Astra persistant, forfait | `.tmp/claude/auto-mine-u/MISSION.md` | `auto-mine` (O5.51, mine générique autonome sans équipe ; migration 175, manche 94, textes DAT §14.229, DSA §14.240, MANUAL §10.215) ; 100 min prévues, 3 Go | livré et publié à 20 h 19 ; la mission finit sa propre suite du client |
 | `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude (dix écrans et un champ serveur, au-delà des modèles gratuits) | `.tmp/claude/landed-words-u/MISSION.md` | `landed-words` (O1.57, un vaisseau posé n’est plus dit à quai ; textes DAT §14.230, DSA §14.241, MANUAL §10.217) ; 60 min prévues, 3 Go | livré le 31/12 à 20 h 11, intégration en cours |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/lab-place-u/MISSION.md` | `lab-place` (O1.122, le laboratoire refait dans son vrai lieu depuis son dessin ; textes DAT §14.232, ANIMATION §35) ; départ de la version du chantier naval 9b780ffda ; 110 min prévues, 3 Go, 0 $ | en cours, lancé le 31/12 à 20 h 32 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
