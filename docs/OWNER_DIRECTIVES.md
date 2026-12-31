@@ -56,7 +56,7 @@ completes steps. »
 - A building under construction can be visited during its three unfinished
   stages: grounds, structure, semi-finished. BACKLOG O1.123. To do.
 
-### 12 h 25 — Artwork first, then the interiors built from it
+### 12 h 22 — Artwork first, then the interiors built from it
 
 Verbatim: « I think the best way is to ask codex to create an artwork for each
 building and step (save it, or will be used in the artwork menu we will work
@@ -68,7 +68,7 @@ later) then build it based in the artworks »
 - A menu that shows the artwork comes later, to be worked out with the owner.
   BACKLOG O1.125. No code yet.
 
-### 12 h 30 — The building options keep their place and their markers inside
+### 12 h 24 — The building options keep their place and their markers inside
 
 Verbatim: « the building must have the emplacement for the building options like
 they do now with markers like they do now (except during the constructions). »
@@ -79,7 +79,7 @@ with the marker that opens it, as in the rooms of today. A construction site has
 none. The artworks leave room for these places. DESIGN_SYSTEM_APP §§14.237 and
 14.238, BACKLOG O1.122, O1.123, O1.124. To do.
 
-### 12 h 40 — Artwork for the existing interiors too, and an inventory for every task
+### 12 h 28 — Artwork for the existing interiors too, and an inventory for every task
 
 Verbatim: « And you can retrofit artworks on the existing building because some
 will requires redesigns. Yes, keep them animated with machinery, stores, actual
@@ -510,6 +510,18 @@ with the owner.
 - **20:03 · A checkbox instead of typing a name.** « “Type Nil Linirin to confirm.” this way to confirm is not mobile friendly and even on desktop this is tiresome. Make it a checkbox that enables the proceeding button. » Then, 20:04: « All typing confirmations should be a checkbox. » Counted in the code: five screens, eleven decisions, all changed together. BACKLOG O1.117, DESIGN_SYSTEM_APP §14.208.
 - **20:16 · An unlock belongs to its planet.** After unlocking the Signal Mirror, whose text ends with « Fitted for 10 T light steel, on a ship stored in a warehouse of one of your worlds or docked on your large combat hull »: « Which makes me wonder if an unlocks is attached to the account while it is supposed to be attached to the planet and its hulls, items, schemas and buildings. Which means that even a passive unlock like any accessory or study should only apply to the planet where they were unlocked and theirs constructions and never globally. » Checked in the code: `tech_unlocks` holds one row per planet, no table per account exists, and every reader of an unlock asks for one planet. The rule holds; the text hides it. Specified: BACKLOG O1.118, DESIGN_SYSTEM_APP §14.209, MANUAL_PLAN §10.187.
 - **23:40 · Food warning and training, two questions.** (1) « In my game it says that food will run out in a few hours but does it count for all types of foods and their rates per race? » Checked: yes. The date counts the three foods, what each is worth for each people, the farm, the crews fed and the training rations; the Forged eat none. (2) « There seems to always be a running training. I can understand that once a day for the growing children to be trained over a period (which is a great deal to favour simple citizens for faster workforce or value the training as a constant cost) but it seems to always start from 0, and I think there is some kind of queue of training? What for? Only the last setting counts. Tell me what I got right or wrong. » Checked: the daily class and the constant cost are right, and only the last setting counts. There is no queue, and nothing restarts: each day is a new class of one day. The rule stays; the screen misleads. Unit: BACKLOG O2.56.
+
+### 12 h 32 — The artworks may be drawn through the API
+
+Verbatim: « You can use the API version for drawing with the got image 2.6 so
+they will run faster and in parallels of the pending work. »
+
+- The 128 interior artworks (BACKLOG O1.124) are drawn with GPT Image 2.6 through
+  `scripts/media-gen.mjs`, beside the running missions, without waiting for a
+  Codex place. This holds for these artworks even while the Codex plan is open.
+- The spending limits in force are unchanged: 20 $ over seven days for images and
+  voices, and the OpenAI credit. 3.41 $ were left at that hour. The buildings to
+  redo come first; the rest follows when the limit frees or on the Codex plan.
 
 ## 2026-12-30
 
