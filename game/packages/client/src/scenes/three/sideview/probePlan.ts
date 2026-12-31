@@ -84,8 +84,8 @@ export const TRESTLE = { x: 4.05, z: -5.6, width: 1.9, depth: 0.8, top: 0.98 } a
 export const BENCH = { ...SMALL, x: 7.2 } as const;
 export const CONSOLE = { x: 10.9, z: -6.6, front: 0.46, top: 1.05 } as const;
 export const WINCH = { x: 14, z: -6.25, width: 0.8, depth: 0.36, top: 0.95 } as const;
-/** The captain's probes over this world, stowed. `head`: the beam over them. */
-export const RACK = { x: [28.55, 31.05, 33.55], pitch: 2.5, z: -10.6, seat: 0.42, side: 1.13, head: 4.55 } as const;
+/** The captain's probes over this world, stowed. `head`: the beam over them. `rail`: the bar before them, clear of their open dish. */
+export const RACK = { x: [28.55, 31.05, 33.55], pitch: 2.5, z: -10.6, rail: 1.5, seat: 0.42, side: 1.13, head: 4.55 } as const;
 export const ORE = { x: 36, z: -10, width: 2.2, height: 4 } as const, SILICON = { ...ORE, x: 38.6 } as const;
 export const STANDS = [{ x: 35.4, z: -6.3 }, { x: 37.4, z: -6.3 }] as const;
 

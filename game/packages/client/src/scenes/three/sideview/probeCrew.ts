@@ -52,7 +52,7 @@ export function probeShift(level: number, seed: string, making: boolean): Shift 
   const talk = roll() * 6, speaker = (x: number, z: number, face: number, side: 0 | 1, to: number): Walker => ({ stops: [at(x, z, 1e5, face, { deed: 'stand' })], talk: { seed: talk, side }, gather: [{ x, z }, { x: to, z: WAIT, face: BACK }] });
 
   const walkers: Walker[] = [
-    operator, fitter, signer, carry(STANDS, 37.5), ...(making ? [maker] : []), storekeeper, round(28.5, 29.7, -8.55, 28.9, true, [[28.7, -7.6], [28.7, -4]]), winchman, ...(making ? [] : [maker]),
+    operator, fitter, signer, carry(STANDS, 37.5), ...(making ? [maker] : []), storekeeper, round(28.5, 29.7, -8.4, 28.9, true, [[28.7, -7.6], [28.7, -4]]), winchman, ...(making ? [] : [maker]),
     inspector, watcher, speaker(29.85, -4.6, RIGHT, 0, 30), speaker(30.9, -4.6, LEFT, 1, 31.1),
   ];
   if (n > 1) walkers.push(
