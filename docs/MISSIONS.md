@@ -22,13 +22,7 @@ Sessions principales : `outerspacethegame-app-1b` (ex `atg coordinateur`, sessio
 intégrées par la session du jeu. Travail inachevé remis avec elles :
 `.tmp/claude/relais-jeu/RELAIS.md`.
 
-**Pause demandée par le responsable le 30/12 à 10 h 45 : aucune nouvelle mission avant son
-prochain ordre.** Toutes les missions sont finies et
-publiées depuis 13 h 21. Plus rien ne tourne, sauf la version jouable du responsable.
-
-À la reprise, sur ordre du responsable : `uptime -s` d'abord, puis les visites restantes de
-`civicMoves`, `supplyAlarm`, `labRoom`, `telescopeRoom` et `obsRoom`, puis les intérieurs
-suivants (`docs/INTERIORS.md`). O3.18 attend son accord.
+Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son accord.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|

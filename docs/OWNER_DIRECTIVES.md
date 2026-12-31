@@ -15,6 +15,14 @@ last. Written before any action (CLAUDE_PROJECT.md, « Persister d’abord, agir
 ensuite »). Each entry says what was asked, where it is specified and whether it
 is in the game. Between two entries on one subject, the most recent one wins.
 
+## 2026-12-31
+
+### 11 h 05 — Resume development
+
+Verbatim: « server is back up, resume development »
+
+The pause of 2026-12-30, 10 h 45, is lifted. New missions may start again.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The
