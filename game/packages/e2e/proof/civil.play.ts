@@ -146,6 +146,7 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
     await aim();
     await shot('07-build');
     await cardsKeepApart(page, shot);
+    await aim();
     await button('Place', hand).click();
     await pressTile(button(/Tile \d+ — build terraformer/i).first());
     await confirmSpend(page);
