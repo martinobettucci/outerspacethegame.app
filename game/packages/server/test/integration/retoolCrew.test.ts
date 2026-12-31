@@ -222,7 +222,6 @@ describe.each([1, 3600])('crews on retools at ×%i', timeScale => {
   it('refuses a stranger, too many adults, a part of a person and a world without free adults over HTTP', async () => {
     const original = (await building(deep))!;
     const cookie = async (id: string) => 'atg_session=' + (await createSession(pool, id)).token;
-    const original = (await building(deep))!;
     const ours = await cookie(owner), theirs = await cookie(rival);
     const post = (url: string, who: string, payload: object, lang = 'en') => api.inject({
       method: 'POST', url: '/planets/' + world + url, payload, headers: { cookie: who, 'x-atg-language': lang } });
