@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
@@ -58,6 +59,7 @@ export const contacts: readonly (readonly [a: string, b: string, cm: number, why
   ['Capsule/capsule', 'pack tube', 8, 'a capsule leaves and reaches its tube inside a closed joint'],
   ['*coincidence', 'timing column', 8, 'a lit lens closes round its lamp'],
   ['*signals', 'timing column', 40, 'a signal climbs inside the glass of its column'],
+  ['*wing', 'probe body', 14, 'a wing turns on the shaft in the side of its probe'],
   // Somebody lies or sits there: soft under them.
   ['person/*', 'blanket', 40, 'the blanket lies over somebody asleep'],
   ['person/*', 'bedding', 12, 'the mattress and the pillow give way'],

@@ -23,7 +23,13 @@ if git cat-file -e ':docs/BACKLOG.md' 2>/dev/null; then
 fi
 
 violations=0
+inventory_check_needed=false
+
 while IFS= read -r -d '' path; do
+  if [[ "$path" == "docs/BACKLOG.md" || "$path" == "scripts/inventory.mjs" || "$path" == docs/inventory/* ]]; then
+    inventory_check_needed=true
+  fi
+
   if factory_is_forbidden_env_path "$path"; then
     factory_error "fichier d'environnement sensible indexé : $path"
     violations=$((violations + 1))
@@ -74,6 +80,15 @@ while IFS= read -r -d '' path; do
     violations=$((violations + 1))
   fi
 done < <(git diff --cached --name-only --diff-filter=ACMRT -z)
+
+# docs/BACKLOG.md#O6-97
+if [[ "$inventory_check_needed" == true && -f scripts/inventory.mjs ]]; then
+  if ! inventory_output="$(node scripts/inventory.mjs 2>&1)"; then
+    factory_error "node scripts/inventory.mjs a échoué :"
+    echo "$inventory_output" >&2
+    violations=$((violations + 1))
+  fi
+fi
 
 [[ "$violations" -eq 0 ]] || factory_die "$violations violation(s) détectée(s) dans l'index"
 

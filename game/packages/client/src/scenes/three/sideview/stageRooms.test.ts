@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
 import { rooms } from './rooms';
 import {
-  sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs,
+  sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs, sampleProbe,
   sampleRefinery, sampleResearch, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop,
 } from './sampleRoom';
 import { openStage, type RoomStage } from './stage';
@@ -78,6 +78,7 @@ const plans: Record<RoomKey, (level: number, served: boolean) => RoomPlan> = {
   market: (level, served) => sampleMarket(level, [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], nobody(served)),
   lab: (level, served) => sampleLab(level, 1, crewed(served)),
   telescope: (level, served) => sampleTelescope(level, nobody(served)),
+  probe_pad: (level, served) => sampleProbe(level, nobody(served)),
   obs_station: (level, served) => sampleObs(level, nobody(served)),
   research_center: (level, served) => sampleResearch(level, nobody(served)),
 };

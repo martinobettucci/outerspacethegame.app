@@ -711,6 +711,16 @@ The film with its sound is in `research-room/`. Look at the pictures against the
 of DESIGN_SYSTEM_APP §14.229. Repair, rain and snow behind the windows are not in this
 visit: `researchRoom.test.ts` proves them.
 
+For the inside of the probe pad (O1.59, O1.122), use `proof/probeRoom.sql` and
+`proof/probeRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has one
+pad, so five worlds have one each: level one at home, a damaged level two on Sarn, level
+three on Ilmar, one on Tovik that is short of silicon, and one on Varna whose starts of
+the day are used. Each title sends the crew of the first away and back, orders a probe on
+the chart and finds it on the rack, raises the pad of Tovik and orders an article on
+Ilmar. The film with its sound is in `probe-room/`. It climbs along the tower to the crane. Look at the pictures
+against the table of DESIGN_SYSTEM_APP §14.230 and beside the pad on the colony. A pause, repair, rain and storm are not in this visit:
+`probe.test.ts` and `probe.test.tsx` prove them.
+
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

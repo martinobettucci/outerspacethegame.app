@@ -94,6 +94,8 @@
 
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 
+- Un ancien catalogue de pièces disparaît : le niveau d’atelier du collecteur de débris vient du même endroit que la règle du serveur. Le registre des variantes ne demande plus de soute agrandie sur les coques qui la refusent (O6.97, O1.94).
+
 - Le télescope se visite en plein air, au pied de sa grande parabole : elle a sa vraie taille à côté des gens, tourne et s’incline sous le ciel de votre monde, et la caméra monte jusqu’à la coupe (O1.122).
 
 - Une salle ne devient plus noire un instant quand son équipe ou son niveau change. Sur les cartes de construction, plus rien ne recouvre les coûts : la description se raccourcit s’il le faut (O1.59, O1.114).
@@ -104,6 +106,7 @@
 - Dans Machines, ouvrez chacun des 32 bâtiments et choisissez une pièce sur le modèle ou dans la liste pour voir à quoi elle sert (O1.91, O1.94).
 
 - La station OBS se visite : sa lunette sous le dôme, la table de guidage qui montre vos garnisons et les vaisseaux que vous voyez, l’établi de ses accessoires, et la salle en alerte pendant un combat au-dessus de votre monde (O1.59).
+- La rampe de sondes se visite en plein air, au pied de sa tour : la sonde que vous pouvez commander est essayée sur son propulseur sous le ciel de votre monde, une lampe compte chaque départ de la journée, et vos sondes en attente sont au râtelier (O1.59, O1.122).
 
 - Le bilan montre les postes des Forgés en veille. Le bâtiment indique ce qui leur manque pour reprendre le travail (O2.60).
 

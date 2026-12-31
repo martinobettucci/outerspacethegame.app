@@ -4,7 +4,7 @@
 /** Debris on the chart: five families, every zoom, mouse, finger and index, and silence beyond the radar. */
 import { randomUUID } from 'node:crypto';
 import { devices, expect, test } from '@playwright/test';
-import { ITEMS, JUNK_CELL_PC, JUNK_HIT_MAX_HP, junkWearMost } from '@atg/shared';
+import { GEAR, JUNK_CELL_PC, JUNK_HIT_MAX_HP, junkWearMost } from '@atg/shared';
 import { createPool } from '../../server/src/db/pool.js';
 import { debrisFamilies, debrisFamily } from '../../client/src/scenes/debrisField.js';
 import { debrisLabels } from '../../client/src/i18n/debrisLabels.js';
@@ -81,7 +81,7 @@ for (const [name, use] of [
         for (const [cost, most] of [[words.pass, words.hit(JUNK_HIT_MAX_HP)], [words.stay, words.wear(junkWearMost())]] as const)
           await expect(card.locator('dt').filter({ hasText: cost }).locator('+ dd')).toHaveText(most);
         await expect(card).toContainText(words.noCollector);
-        await expect(card).toContainText(words.where(ITEMS.junk_collector.producerMinLevel));
+        await expect(card).toContainText(words.where(GEAR.junk_collector!.fabricatorMinLevel!));
         await page.waitForTimeout(700);
         await shot('1-' + family);
       }

@@ -1741,7 +1741,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station and research center, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station and research center and probe pad, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2028,7 +2028,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, probe pad, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. Until an interior exists, including during first construction, nothing takes that place: no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -5214,6 +5214,96 @@ Check a calm watch, an attack, an accessory under way, a short crew and damage o
 1152 and a phone held sideways, in both languages, against the table above.
 
 
+### 14.230 · Inside the probe pad (O1.59, O1.122)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/MANUAL_PLAN.md §10.208
+
+The launch pad itself, in the open, seen by somebody who stands beside it. No hall and no
+roof over the pad: the sky, the hour, the weather and the land of the world are all round.
+The workshop, the console, the rack and the stores are two low open houses, one at each side.
+Machines leave from here without anybody aboard: a precise, windy place, never a small
+spaceport. No berth, no fuel hose for a crew.
+
+**One scale.** Fifteen metres for one unit of the outside model, as for the telescope. The
+round table is 1 m high and 4.3 m across. The main booster stands on it, 4.8 m up to its
+collar, and the probe on that. The tower is 10.5 m high, its crane beam hangs at 11 m.
+
+From the left to the right:
+
+1. **The control house.** The duty board, a trestle where a wing panel is fitted by hand,
+   the low bench of the two ship accessories under its arm, the test console. On its roof
+   the glass cupola and the antenna of the model.
+2. **The service tower**, with its pearl plates, its lit windows, its two arms and the
+   segmented crane. Two galleries at its front, each under a roof, for whoever signs the
+   start and whoever watches the crane. The winch console is at its foot, under the first.
+3. **The pad.** Two stairs lead up to the round table. The probe stands bow up on the collar
+   of the main booster, between four ochre clamps, its wings spread, under the spreader of
+   the crane. In the cut ground under it, the flame trench. In front, the trolley on its
+   rails and the row of ramp lamps.
+4. **The store house.** The rack with the captain's probes that hover over this world, wings
+   stowed, then ore and silicon in two bins with a gauge, and the cases.
+5. **The level plate**, in the open at the end of the deck.
+
+**The probe.** It is the model of the chart at its size: 2.7 m, 3.3 m or 3.7 m tall, 8 m
+across. The booster holds the highest kind that can be ordered now. It is bare as soon as
+nothing can be ordered. No progress is shown, because an order takes no time. The booster
+belongs to the building and stays.
+
+**The row of ramp lamps.** One lamp for each start of the day, along the edge of the deck
+before the pad. Those that are left burn ice blue, a spent one is dark in its socket. No
+figure and no sentence repeats them.
+
+**Levels.** As on the colony. One: all of the above. Two: a second booster on the table, its
+nose under the tanks of the largest probe, two spheres of frost on the control house, and in
+the store house the optical bench of the telescope probe, a lens on a rail before a mint
+target. Three: the umbilical mast at the right of the pad, whose arm holds the probe by its
+collar, and a last bay with the coupling post of the tanker and its ochre jaws. The lamps at
+the corners go from ice to teal to violet. Nothing grows, and what a level had stays.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| Ready | The probe on its booster moves its wings, the crane trolley runs, lamps on |
+| Only a smaller kind can be paid for | The smaller probe on the booster, the lens or the jaws hold still |
+| Every start used | Bare booster, a dark row of ramp lamps, an amber lamp on the console, the crew waits under the duty lamps |
+| Ore or silicon missing | Bare booster, a red frame round the gauge of the bin, a red lamp on the console, the crew waits |
+| Paused | Bare booster, blue lamp on the console, the crew waits |
+| Nobody, closed, abandoned | Lamps out, still, silent, empty. Sky, land and weather stay |
+| Works | Bare ribs instead of the booster, scaffolds, stacked panels, work lamps |
+| Damage | An arm of the tower lies broken behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+
+**People.** Engineers in work clothes and pilots with a slate: fitting a panel, checking a
+lens, bringing a case, reading the rack, signing the start. **Whoever stops, stops under a
+roof.** The open is only walked through. Nobody goes under the crane or in the sweep of a
+wing: the clear ground is painted round the pad.
+
+**The sky.** Hour, clouds, rain, snow, dust and storm are those of the colony. They fall down
+to the first roof and never under it. Lightning is two soft pulses at most in a second, none
+under reduced motion.
+
+**The first view** shows the whole probe, both stairs and the foot of the tower. The camera
+climbs to the crane. The smallest zoom shows the whole height, on every screen. A phone held
+sideways is too low for all of it: it opens on the booster, the stairs and the crew at a size
+that one can read, and the climb brings the probe.
+
+**Words.** The heading names the kind that is ready, or says that the cradle is empty. One
+short sentence names a stop, and nothing repeats it. The figures stay in the panel.
+
+**Selecting.** The probe on its booster opens the chart on this world, where a probe is
+ordered. The ramp lamps open the block of the starts, each probe its ship, a bin its stock,
+the bench its order, the duty board the number of the crew, the plate the level. The block
+that holds the control unfolds (§14.196). Nothing is ordered by a click on the picture. The
+keyboard, the list and the screen reader have the same objects and names.
+
+**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a window of
+1920 px and beyond. No slit of light shows under the floor.
+
+Check a pad that is ready, a used allowance, a missing good, an accessory under way and
+damage on 1440, 1152 and a phone held sideways, in both languages, against the table above.
+
+
 ### 14.228 Posts held by sleeping Forged (O2.60)
 
 Work keeps the world total on the adults bar. Hatch the sleeping fraction
@@ -5349,9 +5439,9 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 | Water plant | wrong place | Under the aqueduct: its arches carry the canal across the picture, the open round tanks below, the sails above |
 
 Rooms not built yet follow the same rule from their brief on. The research
-center passes. The probe pad is corrected before it is served: the probe stands
-on its pad in the open between the two gantries, the preparation rooms are low
-beside it.
+center passes. The probe pad is served in its own place (§14.230): the probe
+stands on its pad in the open between the tower and the mast, the preparation
+rooms are low beside it.
 
 ## 14.238 — Inside a building site (O1.123)
 

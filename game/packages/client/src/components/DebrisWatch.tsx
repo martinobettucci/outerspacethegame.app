@@ -3,7 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import { useId, useState } from 'react';
 import { Check, ChevronDown, ChevronRight, Send, TriangleAlert } from 'lucide-react';
-import { ITEMS, JUNK_CELL_PC, junkHitHp, junkWearHpPerDay } from '@atg/shared';
+import { GEAR, JUNK_CELL_PC, junkHitHp, junkWearHpPerDay } from '@atg/shared';
 import type { JunkFieldView, ShipView } from '../api';
 import { debrisFamily } from '../scenes/debrisField';
 import { hullPortrait } from '../scenes/three/VesselStage';
@@ -59,7 +59,7 @@ export function DebrisWatch({
         <p className="watch-lacking">
           <TriangleAlert size={16} aria-hidden />
           <span>
-            <b>{words.noCollector}</b> {words.where(ITEMS.junk_collector.producerMinLevel)}
+            <b>{words.noCollector}</b> {words.where(GEAR.junk_collector!.fabricatorMinLevel!)}
           </span>
         </p>
       )}

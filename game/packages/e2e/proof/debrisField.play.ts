@@ -5,7 +5,7 @@
  * Prepare the database once with `prepareCareer.ts debris`, at the same TIME_SCALE. */
 /** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 import { devices, expect, test, type Locator } from '@playwright/test';
-import { ITEMS } from '@atg/shared';
+import { GEAR } from '@atg/shared';
 import { debrisLabels } from '../../client/src/i18n/debrisLabels.js';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
@@ -84,7 +84,7 @@ for (const [name, lang, email, use] of [
       await read(page.getByText(w.field));
       await shot('0-codex-field');
       await read(page.getByText(w.salvage));
-      await expect(page.getByText(w.salvage)).toContainText(String(ITEMS.junk_collector.producerMinLevel));
+      await expect(page.getByText(w.salvage)).toContainText(String(GEAR.junk_collector!.fabricatorMinLevel!));
       await shot('1-codex-order');
       await page.keyboard.press('Escape');
 
@@ -133,7 +133,7 @@ for (const [name, lang, email, use] of [
         if (equipped) await expect(card).not.toContainText(say.noCollector);
         else {
           await expect(card).toContainText(say.noCollector);
-          await expect(card).toContainText(say.where(ITEMS.junk_collector.producerMinLevel));
+          await expect(card).toContainText(say.where(GEAR.junk_collector!.fabricatorMinLevel!));
         }
         await shot(`2-${place}`);
         await point(code);
