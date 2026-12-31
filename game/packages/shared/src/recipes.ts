@@ -8,7 +8,7 @@
  * instance choisit UNE recette à la construction ; changer = retool 24 h.
  */
 import type { BuildingKey } from './buildings.js';
-import type { CostBundle, ResourceBundle, ResourceId } from './resources.js';
+import type { ResourceBundle, ResourceId } from './resources.js';
 
 export type RecipeId =
   | 'steel_l'
@@ -150,94 +150,6 @@ export function recipesForBuilding(key: BuildingKey): RecipeDef[] {
     r.buildings.includes(key),
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Items dérivés (entités non fongibles, GB §8) — v0 COMPLET           */
-/* ------------------------------------------------------------------ */
-
-export type ItemKey =
-  | 'beam_laser'
-  | 'harvest_rig'
-  | 'junk_collector'
-  | 'claim_rig'
-  | 'scanner'
-  | 'shield_hot'
-  | 'shield_cold'
-  | 'shield_radio';
-
-export interface ItemDef {
-  key: ItemKey;
-  /** Bâtiment producteur (workshop L2+ pour accessoires ; foundry pour armes). */
-  producer: BuildingKey;
-  /** Niveau minimal du bâtiment producteur. */
-  producerMinLevel: 1 | 2 | 3;
-  cost: CostBundle;
-  effects: string;
-}
-
-export const ITEMS: Record<ItemKey, ItemDef> = {
-  beam_laser: {
-    key: 'beam_laser',
-    producer: 'weapon_foundry',
-    producerMinLevel: 1,
-    cost: { steel_h: 4, crystal_hot: 2, gold: 1, fuel_cells: 20 },
-    effects: 'weapon upgrade component (per-unit derived item)',
-  },
-  harvest_rig: {
-    key: 'harvest_rig',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_l: 20, crystal_any: 5, gold: 5 },
-    effects:
-      'star harvesting yield per day = R_max × (1 − d/d_max)², with hull damage near the star',
-  },
-  junk_collector: {
-    key: 'junk_collector',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_l: 15, silicon: 5 },
-    effects: 'collects 30 T junk/day',
-  },
-  claim_rig: {
-    key: 'claim_rig',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_l: 25, gold: 5 },
-    effects: 'claims ownerless hulls after 2 h proximity',
-  },
-  scanner: {
-    key: 'scanner',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    // [TUNE-GAP] coût non chiffré par le guide — proposition.
-    cost: { steel_l: 15, silicon: 5, lithium: 5 },
-    effects: 'ship-mounted scanning accessory',
-  },
-  shield_hot: {
-    key: 'shield_hot',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_l: 15, crystal_hot: 5 },
-    effects: 'negates hot-environment hull wear (5%/day without it)',
-  },
-  shield_cold: {
-    key: 'shield_cold',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_l: 15, crystal_cold: 5 },
-    effects: 'negates cold-environment hull wear',
-  },
-  shield_radio: {
-    key: 'shield_radio',
-    producer: 'workshop',
-    producerMinLevel: 2,
-    cost: { steel_l: 15, crystal_nox: 5 },
-    effects:
-      'negates poison-harvest / black-hole / flare-zone hull wear (radiation shielding)',
-  },
-};
-
-export const ALL_ITEM_KEYS = Object.keys(ITEMS) as ItemKey[];
 
 /** Usure environnementale sans bouclier : 5 % des HP max/jour. [TUNE] DG §8.8 */
 export const CLIMATE_WEAR_RATIO_PER_DAY = 0.05;

@@ -17,7 +17,6 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ALL_BUILDING_KEYS, BUILDINGS } from './buildings.js';
 import {
-  ALL_ITEM_KEYS,
   ALL_RECIPE_IDS,
   RECIPES,
   recipesForBuilding,
@@ -109,9 +108,8 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
     expect(HULLS.combat_l.nickname).toBe('crusader');
   });
 
-  it('16 recettes fongibles + 8 items dérivés, colonisateur géré par GEAR', () => {
+  it('16 recettes fongibles, les pièces étant décrites par GEAR', () => {
     expect(ALL_RECIPE_IDS).toHaveLength(16);
-    expect(ALL_ITEM_KEYS).toHaveLength(8);
     // Nox → 4 cellules, les autres cristaux → 2 (DG §6).
     expect(RECIPES.cells_from_nox.outputs.fuel_cells).toBe(4);
     expect(RECIPES.cells_from_temperate.outputs.fuel_cells).toBe(2);
