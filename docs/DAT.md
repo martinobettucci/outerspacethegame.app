@@ -6116,3 +6116,21 @@ good in the catalogue. This also terminates a cycle of emptying and
 refilling. Each cause is a resource id and an offset in game days.
 The server turns offsets into dates with the career clock once, for
 the owner only. A launch review keeps game days for its time display.
+
+### 14.228 Desktop mode of a phone browser (O1.126)
+
+A phone browser in desktop mode announces a computer, ignores the `viewport`
+of the page and uses its own layout width, about 980 px. Media queries, units
+and `matchMedia` all read that width. A scale on the page alone would leave them
+wrong, so the whole document must be laid out at the width of §14.239 in
+DESIGN_SYSTEM_APP.
+
+- Detection happens once, before the first paint, from the screen, the touch and
+  the width that the browser really applied. It never relies on the name of the
+  browser alone. A small computer window or a tablet is not a phone.
+- One mechanism gives the document its width. It keeps the address, the history,
+  the login, the sound, the full screen, the keyboard, the pinch and the pointer
+  coordinates of the 3D scenes. The mission records the choice and its measure.
+- Turning the phone recomputes the size without reloading and without losing an
+  entry.
+- Nothing is stored on the device.

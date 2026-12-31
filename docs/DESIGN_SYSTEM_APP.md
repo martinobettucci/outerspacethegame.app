@@ -5352,3 +5352,15 @@ finished one, with the same key, the same side view and the same way back.
   of the building and no marker. The panel beside it keeps the orders of the works.
 - **Every building.** All 32, those without a finished interior included. A new
   level of a standing building keeps its own room, with its works in it.
+
+## 14.239 — The desktop version on a phone (O1.126)
+
+- A phone in desktop mode shows the layout of a computer, scaled: full menu with
+  names and keys, screen name in the top bar, columns side by side.
+- The reference is a computer window of 1440 × 900. Held sideways, the page is
+  never lower than 800 px of layout, so no low-screen folding applies. Held
+  upright it keeps 1440 px of width.
+- Text becomes small. That is what the player asks for; a pinch enlarges it.
+- Nothing in the game offers this mode: it is the choice of the browser.
+- Without that choice, a phone keeps the view of §7, unchanged. So do tablets and
+  computers.

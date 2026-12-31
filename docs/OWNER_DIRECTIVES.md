@@ -98,6 +98,17 @@ changes which were only partially applied. »
 - Rule in CLAUDE_PROJECT.md. One inventory for each open unit in `docs/inventory/`.
   Those of the units already open are written by BACKLOG O6.97.
 
+### 14 h 45 — The desktop version on a phone
+
+Verbatim: « My mobile browser is asking for the desktop version but it is still
+served the mobile UI. »
+
+Expected: a phone that asks for the desktop version gets the layout of a
+computer. Measured in a simulated browser the same day: the game asks for a
+width of 1280 px on a phone. In desktop mode the browser takes its own width,
+about 980 px, and the narrow layouts take over: menu reduced to icons, screen
+name gone. Unit O1.126, DAT §14.228, DESIGN_SYSTEM_APP §14.239.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The
