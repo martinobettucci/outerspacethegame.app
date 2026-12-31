@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -12,7 +13,7 @@
 import { pictureDensity } from '../../desktopPage/density';
 import { gameNow } from '../../hooks/devClock';
 import { hiddenArc, hitSignal, plotDiscs, type Plot } from './signalBerths';
-import { arcPoint } from '../debrisField';
+import { arcPoint, drawClosedCargo } from '../debrisField';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -190,7 +191,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     }
     for (const p of plots) {
       const lost = p.kind === 'wreck';
-      if (p.arc) {
+      if (p.arc && p.fragments !== false) {
         // Fragments along the orbit, heavier in the middle.
         c.fillStyle = '#c59f75';
         for (let i = -9; i <= 9; i++) {
@@ -198,8 +199,9 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
             size = i ? 1.6 + (Math.abs(i * 7) % 4) * 0.5 : 5;
           c.fillRect(at.x - size / 2, at.y - size / 2, size, size);
         }
-        continue;
       }
+      if (p.containers) drawClosedCargo(c, p.x, p.y, p.r, !p.arc && p.fragments);
+      if (p.arc || p.containers) continue;
       circle(p.x, p.y, lost ? 9 : 5, lost ? '#ffc677' : '#c59f75');
       if (lost) {
         c.strokeStyle = '#ffae57';

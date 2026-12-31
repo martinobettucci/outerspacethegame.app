@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/BALANCE_LOG.md Round 92 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/BALANCE_LOG.md Round 85 */
 /** Is trading in person worth the risk, and what does an ambush earn?
  * Combat uses the rules of the server: one shot a side, simultaneous damage,
@@ -5,7 +6,8 @@
  * tonne of any material has the same census value. */
 import { AMM_FEE_HOUSE_BP, AMM_FEE_LP_BP } from '../amm.js';
 import { BOURSE_HOUSE_BP } from '../bourse.js';
-import { COMBAT, combatStats, escapeRound, type FireOrder } from '../combat.js';
+import { battleFragments } from '../battleCargo.js';
+import { combatStats, escapeRound, type FireOrder } from '../combat.js';
 import { CONVERSIONS } from '../conversions.js';
 import { fleetAfter, fleetVolley, type FleetStatus, type FleetTactic } from '../fleetVolley.js';
 import type { ResourceBundle } from '../resources.js';
@@ -18,6 +20,7 @@ export type EscortOrder = 'leave' | 'stand' | 'cover';
 export interface Ambush {
   hauler: HullSize;
   escorts?: number;
+  escortGun?: HullSize;
   order?: EscortOrder;
   raiders: number;
   /** Size of the ambushers' hulls. */
@@ -42,13 +45,13 @@ function vessel(id: string, side: 'attack' | 'defense', category: 'cargo' | 'com
 
 /** One battle at the point. The ambushers aim at the hauler first and ask
  * to leave as soon as they may. Everyone enters at round zero. */
-export function ambush({ hauler, escorts = 0, order = 'leave', raiders, gun = 'm', fill = 1 }: Ambush) {
+export function ambush({ hauler, escorts = 0, escortGun = 'm', order = 'leave', raiders, gun = 'm', fill = 1 }: Ambush) {
   const used = HULLS[`cargo_${hauler}`].containers * fill;
   let fleet = [
     ...Array.from({ length: raiders }, (_, i) => vessel(`a${i}`, 'attack', 'combat', gun, 'transports', true)),
     vessel('d-hauler', 'defense', 'cargo', hauler, 'battery', true, used),
     ...Array.from({ length: escorts }, (_, i) =>
-      vessel(`e${i}`, 'defense', 'combat', 'm', order === 'cover' ? 'escort' : 'battery', order === 'leave')),
+      vessel(`e${i}`, 'defense', 'combat', escortGun, order === 'cover' ? 'escort' : 'battery', order === 'leave')),
   ];
   const lost: Vessel[] = [], fled: Vessel[] = [];
   let round = 0;
@@ -73,13 +76,19 @@ export function ambush({ hauler, escorts = 0, order = 'leave', raiders, gun = 'm
   const saved = !dead('d').length;
   const cargo = saved ? 0 : used;
   const built = (ships: Vessel[]) => ships.reduce((sum, v) => sum + mass(v.size, v.category), 0);
-  const debris = (cargo + built(lost)) * COMBAT.salvageFraction;
-  const { input, output } = CONVERSIONS.smelting_run as { input: Record<string, number>; output: Record<string, number> };
+  // The historical Round 85 bound assumes the entire hold is destroyed.
+  // Round 92 prices these same losses after separating the intact share.
+  const debris = battleFragments(cargo + built(lost));
   return { rounds: round, saved, haulerHp: [...fled, ...fleet].find(v => v.status.id === 'd-hauler')?.status.hp ?? 0,
     escortsLost: dead('e').length, raidersLost: dead('a').length,
     victimLoss: cargo + built([...dead('d'), ...dead('e')]), raiderLoss: built(dead('a')), debris,
     /** An upper bound: a freighter with a collector takes all of it at once. */
-    recovered: debris * output.steel_l! / input.junk! };
+    recovered: salvageSteel(debris) };
+}
+
+export function salvageSteel(debris: number) {
+  const { input, output } = CONVERSIONS.smelting_run as { input: Record<string, number>; output: Record<string, number> };
+  return debris * output.steel_l! / input.junk!;
 }
 
 /** Fuel of the warships for one round trip, in tonnes. They bring no
@@ -107,8 +116,8 @@ export const AMBUSH_CASES = {
   covering: { escorts: 1, order: 'cover' }, pair: { escorts: 2, order: 'cover' },
 } as const satisfies Record<string, Partial<Ambush>>;
 
-export function ambushRound(oneWayPc = 40) {
+export function ambushRound(oneWayPc = 40, guns: readonly HullSize[] = ['m', 'l']) {
   return (['s', 'm', 'l'] as const).flatMap(hauler => (Object.keys(AMBUSH_CASES) as (keyof typeof AMBUSH_CASES)[]).flatMap(guard =>
-    (['m', 'l'] as const).flatMap(gun => [1, 2, 3].map(raiders => ({
+    guns.flatMap(gun => [1, 2, 3].map(raiders => ({
       hauler, guard, gun, raiders, ...ambushProfit({ hauler, gun, raiders, ...AMBUSH_CASES[guard] }, oneWayPc) })))));
 }

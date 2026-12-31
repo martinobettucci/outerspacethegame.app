@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
@@ -24,6 +25,7 @@ export interface Incident {
 export interface SalvoSubject {
   owner: string;
   shape: CombatSilhouette;
+  floating?: CombatHit['floating'];
   name: string;
 }
 
@@ -49,17 +51,23 @@ export function projectSalvo(
     }
     return { name: subject.name, shape: subject.shape };
   };
+  const reported = new Set<string>();
   const visible = hits.map((hit,n): CombatHit => {
     const { sourceId, targetId } = pairs[n]!;
     const source = project(sourceId);
     const target = project(targetId);
     const counter = index.get(targetId+'/'+sourceId);
     const returnDamage = counter !== undefined && pairs[counter]?.targetId === sourceId ? hits[counter]!.damage : 0;
+    // Several hits may name the same wreck. A second reader gets a fresh projection.
+    const floating = lost.has(targetId) && target.shape.kind === 'ship' && !reported.has(targetId)
+      ? subjects.get(targetId)?.floating : undefined;
+    if (floating) reported.add(targetId);
     // What a shot spent is told to the owner of the world and of the gun.
     const paid = hit.ammo && (observer === host || observer === subjects.get(sourceId)!.owner);
     return {
       source: source.name, target: target.name, damage: hit.damage,
       ...(paid && { ammo: hit.ammo }),
+      ...(floating && Object.keys(floating).length > 0 && { floating }),
       replay: {
         from: source.shape, to: target.shape, returnDamage,
         sourceLost: lost.has(sourceId), targetLost: lost.has(targetId),

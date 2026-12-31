@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @verifies docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -6,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GEAR, JUNK_HIT_MAX_HP, junkHitHp, junkWearHpPerDay } from '@atg/shared';
 import type { JunkFieldView, ShipView } from '../api';
 import { debrisFamilies, debrisFamily } from '../scenes/debrisField';
-import { debrisLabels } from '../i18n/debrisLabels';
+import { cargoWords, debrisLabels } from '../i18n/debrisLabels';
 import { DebrisWatch } from './DebrisWatch';
 
 const session = vi.hoisted(() => ({ lang: 'en' as 'en' | 'fr' }));
@@ -58,4 +59,28 @@ describe('Debris card', () => {
     for (const { families } of Object.values(debrisLabels))
       expect(new Set(debrisFamilies.map((f) => families[f])).size).toBe(debrisFamilies.length);
   });
+});
+
+it.each(['en', 'fr'] as const)('shows closed cargo separately from dangerous fragments in %s', lang => {
+  session.lang = lang;
+  const words = debrisLabels[lang];
+  const loaded = { ...field, amountT: 0, floating: { ore: 1.5, water: 0.45 } };
+  const show = (point: JunkFieldView) => renderToStaticMarkup(
+    <DebrisWatch field={point} fleet={[ship({ x: field.x })]} codes={new Map([[field.id, 'ACC']])} select={() => {}} />);
+  const html = show(loaded);
+  expect(html).toContain(lang === 'fr' ? 'Minerai' : 'Ore');
+  expect(html).toContain(lang === 'fr' ? '0,45' : '0.45');
+  expect(html).not.toContain(words.noCollector);
+  expect(html).not.toContain(words.pass);
+  expect(html).not.toContain(words.stay);
+  expect(html).not.toContain(field.id);
+  const distant = show({ ...field, amountT: 0 });
+  expect(distant).toContain(words.send);
+  expect(distant).not.toContain(cargoWords[lang].closed);
+  expect(distant).not.toContain(words.noCollector);
+  expect(distant).not.toContain(words.pass);
+  const mixed = show({ ...loaded, amountT: 10 });
+  expect(mixed).toContain(words.hit(junkHitHp(10)));
+  expect(mixed).toContain(words.wear(junkWearHpPerDay(10)));
+  expect(mixed).not.toContain(words.noCollector);
 });

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
+/** @verifies docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @verifies docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useEffect } from 'react';
@@ -8,6 +10,7 @@ import {
 } from '@atg/shared';
 import { AppStateProvider, useAppState } from '../../state';
 import { mountScreen, type LiveScreen, type Service } from '../../testkit/liveScreen';
+import { pressCheck } from '../../testkit/pressCheck';
 import { CombatScreen } from '../CombatScreen';
 
 const world = 'home-id', civil = 'civil-id', enemy = 'other-id', actor = 'guard-id';
@@ -171,6 +174,7 @@ it('never silently discards a refused standing call or exposes it after a change
   await ui.type(field,'006');
   const before = count;
   await press('Save standing orders');
+  await pressCheck(ui,ui.all('input[type=checkbox]')[0]!);
   await press('Confirm order');
   expect(orders()).toEqual([{action:'standing',bodyId:world,version:3,
     instructions:{...instructions,call:tradeCounts({soldier:6},6)}}]);
@@ -501,4 +505,142 @@ it('keeps the latest stored answer when a standing order changes before touchdow
   await press('Confirm order');
   expect(orders()).toEqual([{ action:'defend',operationId:reading.id,version:reading.version,
     instructions:{...reading.instructions,call:tradeCounts({soldier:4},4)} }]);
+});
+
+const responseDue = {phase:'offered',dueAt:2_000_000} as const;
+const negotiate = (reading: GroundReading) => ({...reading,hour:36,nextAt:50_000});
+const tick = (ui:LiveScreen) => pressCheck(ui,ui.all('input[type=checkbox]')[0]!);
+
+it('replaces an offer with its clock, suppresses new landings and requires fresh consent',async () => {
+  let reading:GroundReading = {...negotiate(front),leaflet:{phase:'ready'}};
+  const {ui,content,press,orders,button} = await start(() => ({...desk,operations:[reading]}),{
+    service:r => {
+      if (r.method!=='POST') return;
+      reading = {...reading,version:8,leaflet:responseDue};
+      return {body:{accepted:true}};
+    },
+  });
+  await press('Ask for surrender');
+  expect(button('Confirm order').disabled).toBe(true);
+  await tick(ui);
+  await press('Cancel');
+  expect(orders()).toEqual([]);
+  await press('Ask for surrender');
+  expect(button('Confirm order').disabled).toBe(true);
+  await tick(ui);
+  await press('Confirm order');
+  expect(orders()).toEqual([{ action:'offer',operationId:front.id,version:7 }]);
+  expect(content()).toContain('Waiting for the defender');
+  expect(content('.gd-link')).not.toContain('Truce');
+  expect(content('.gd-terms')).toContain('If the defender surrenders');
+  expect(ui.all('.gd-when')).toHaveLength(1);
+  expect(content()).not.toMatch(/Ask for surrender|Next posting|Send priorities|Send relief|Withdraw from the assault|Give up the world/);
+  expect(ui.all('.gd-notice')).toHaveLength(0);
+  await ui.speak('fr');
+  expect(content()).toContain('Réponse de la défense attendue');
+  expect(content()).not.toContain('Waiting for the defender');
+});
+
+it.each(['Give up the world','Request withdrawal','Refuse'] as const)('reviews and signs only %s', async label => {
+  const reading = {...negotiate(defence),leaflet:responseDue};
+  const {ui,content,press,orders,button} = await start(() => ({...desk,operations:[reading]}));
+  expect(content()).not.toMatch(/Answer the assault|Next posting/);
+  expect(ui.all('.gd-when')).toHaveLength(1);
+  await press(label);
+  expect(ui.all('[role=dialog] .gd-when')).toHaveLength(1);
+  expect(content('[role=dialog] .gd-when')).toBe(content('.gd-station .gd-when'));
+  expect(button('Confirm order').disabled).toBe(true);
+  await tick(ui);
+  await press('Confirm order');
+  expect(orders()).toEqual([{ action:'answer',operationId:reading.id,version:reading.version,
+    answer:label === 'Refuse' ? 'refuse' : label === 'Request withdrawal' ? 'counter' : 'accept' }]);
+});
+
+it('gives a counter to the attacker alone and invalidates a checked review at the deadline',async () => {
+  let reading:GroundReading = {...negotiate(front),leaflet:{...responseDue,phase:'countered'}};
+  const {ui,press,content,button,orders} = await start(() => ({...desk,operations:[reading]}));
+  expect(content()).not.toMatch(/Give up the world|Request withdrawal|Send relief/);
+  await ui.speak('fr');
+  await press('Accepter le retrait');
+  await tick(ui);
+  expect(button('Confirmer l’ordre').disabled).toBe(false);
+  reading = {...reading,leaflet:{phase:'refused'},version:8};
+  await ui.wait(6500);
+  expect(button('Confirmer l’ordre').disabled).toBe(true);
+  await press('Annuler');
+  expect(orders()).toEqual([]);
+  expect(content()).not.toContain('Envoyer des renforts');
+  expect(content()).toContain('Envoyer les priorités');
+});
+
+it('saves an explicit standing choice with the same call and priorities',async () => {
+  const {ui,press,orders,button} = await start(() => desk);
+  await press(/^Velix/);
+  expect(button('Give up the world').getAttribute('aria-pressed')).toBe('true');
+  await press('Refuse');
+  await press('Save standing orders');
+  expect(button('Confirm order').disabled).toBe(true);
+  await tick(ui);
+  await press('Confirm order');
+  expect(orders()).toEqual([{action:'standing',bodyId:world,version:3,
+    instructions:{...instructions,leaflet:'refuse'}}]);
+});
+
+it('distinguishes orders for the next assault from the reply already in force',async () => {
+  const reading = {...negotiate(defence),leaflet:responseDue};
+  const {ui,content,press,orders} = await start(() => ({...desk,operations:[reading]}));
+  await press(/^Velix$/);
+  expect(content('.gd-station')).toContain('These orders apply to the next assault.');
+  await press('Refuse');
+  await press('Save standing orders');
+  expect(content('[role=dialog]')).toContain('These orders apply to the next assault.');
+  await ui.speak('fr');
+  expect(content('[role=dialog]')).toContain('Ces consignes valent pour le prochain assaut.');
+  await press('Annuler');
+  expect(orders()).toEqual([]);
+});
+
+it('stops a checked answer when the clock runs out between readings and on reopening the operation',async () => {
+  const reading = {...negotiate(defence),nextAt:2_400,leaflet:{...responseDue,dueAt:2_400}};
+  const {ui,content,press,button,orders} = await start(() => ({...desk,operations:[reading]}));
+  await press('Refuse');
+  await tick(ui);
+  expect(button('Confirm order').disabled).toBe(false);
+  await ui.wait(2100);
+  expect(button('Confirm order').disabled).toBe(true);
+  await press('Cancel');
+  await press(/^Velix$/);
+  await ui.press(ui.all('button.gd-link')[0]!);
+  expect(button('Refuse').disabled).toBe(true);
+  expect(content('.gd-when')).toContain('Awaiting the result');
+  expect(orders()).toEqual([]);
+});
+
+it('stops a checked offer in the last open hour before the next reading',async () => {
+  const reading = {...front,hour:95,nextAt:2400,leaflet:{phase:'ready' as const}};
+  const {ui,press,button,orders} = await start(() => ({...desk,operations:[reading]}));
+  await press('Ask for surrender');
+  await tick(ui);
+  await ui.wait(2100);
+  expect(button('Confirm order').disabled).toBe(true);
+  await press('Cancel');
+  expect(button('Ask for surrender').disabled).toBe(true);
+  expect(orders()).toEqual([]);
+});
+
+it('requires a new review if the current landing gets its own orders before the signature',async () => {
+  let reading:GroundDesk = {...desk,operations:[{ ...defence,phase:'descent',hour:0,nextAt:undefined }]};
+  const {ui,content,press,orders,button} = await start(() => reading);
+  await press(/^Velix$/);
+  await press('Save standing orders');
+  await tick(ui);
+  expect(button('Confirm order').disabled).toBe(false);
+  reading = {...desk,operations:[defence]};
+  await ui.wait(3000);
+  expect(button('Confirm order').disabled).toBe(true);
+  await press('Cancel');
+  await press('Save standing orders');
+  expect(content('[role=dialog]')).toContain('These orders apply to the next assault.');
+  expect(button('Confirm order').disabled).toBe(true);
+  expect(orders()).toEqual([]);
 });

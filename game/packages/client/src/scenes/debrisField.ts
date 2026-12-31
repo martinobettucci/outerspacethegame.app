@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 */
 import type { GalaxyBody, JunkFieldView } from '../api';
 import { seedOf, TAU } from './three/atelier';
@@ -8,6 +9,16 @@ export type DebrisFamily = (typeof debrisFamilies)[number];
 /** The identifier alone decides, so every captain sees the same wreckage and
  * a reload changes nothing. */
 export const debrisFamily = (id: string): DebrisFamily => debrisFamilies[seedOf(id) % debrisFamilies.length]!;
+
+// The reading of a pile thins at every poll. Rebuild the models only
+// when the field or its outline has changed.
+export function sameDebrisPicture(a: readonly JunkFieldView[], b: readonly JunkFieldView[]) {
+  return a === b || (a.length === b.length && a.every((field, i) => {
+    const next = b[i]!;
+    return field.id === next.id && field.x === next.x && field.y === next.y &&
+      field.amountT === next.amountT && !!field.floating === !!next.floating;
+  }));
+}
 
 /** A field this close to a planet lies on its orbit. */
 export const ORBIT_FIELD_PC = 1;
@@ -139,4 +150,58 @@ export function placeArc(
     }
   }
   return choice!;
+}
+
+/** Side, lid, ribs and the two door bars of the same stacked boxes on
+ * displays where the three-dimensional chart cannot start. */
+export function drawClosedCargo(
+  c: CanvasRenderingContext2D, x: number, y: number, width: number, scattered = false,
+) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(-0.12);
+  c.scale(width / 24, width / 24);
+  if (scattered) {
+    // In orbit the arc already carries the fragments. In open space
+    // leave the paired roofs clear inside the same field radius.
+    c.fillStyle = '#c59f75';
+    for (let n = 0; n < 8; n++) {
+      const a = n * Math.PI / 4 + 0.15, d = n % 2 ? 17 : 19;
+      const s = n % 3 ? 1.8 : 2.8;
+      c.fillRect(d * Math.cos(a) - s / 2, d * Math.sin(a) - s / 2, s, s);
+    }
+  }
+  c.lineWidth = 0.9;
+  for (const tier of [1, -1]) {
+    const left = -11 + tier, top = tier * 4 - 2;
+    c.fillStyle = tier > 0 ? '#39625f' : '#9a6a36';
+    c.fillRect(left, top, 19, 6);
+    c.strokeStyle = '#eddab8';
+    c.strokeRect(left, top, 19, 6);
+    c.beginPath();
+    for (const dx of [3, 7, 11, 15]) {
+      c.moveTo(left + dx, top + 0.5);
+      c.lineTo(left + dx, top + 5.5);
+    }
+    c.stroke();
+    c.beginPath();
+    c.moveTo(left, top);
+    c.lineTo(left + 3, top - 2);
+    c.lineTo(left + 22, top - 2);
+    c.lineTo(left + 19, top);
+    c.closePath();
+    c.fillStyle = '#908778';
+    c.fill();
+    c.stroke();
+    c.beginPath();
+    c.moveTo(left + 22, top - 2);
+    c.lineTo(left + 22, top + 4);
+    c.lineTo(left + 19, top + 6);
+    c.lineTo(left + 19, top);
+    c.closePath();
+    c.fillStyle = '#414d53';
+    c.fill();
+    c.stroke();
+  }
+  c.restore();
 }

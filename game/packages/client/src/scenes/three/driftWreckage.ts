@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-75 | docs/DAT.md §14.113 | docs/DESIGN_SYSTEM_APP.md §14.130 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
@@ -59,12 +60,16 @@ function stream(seed: number, index: number): () => number {
 export const pieceCount = (tonnes: number) =>
   tonnes > 0 ? Math.min(FIELD_PIECES, Math.round(0.877 + 2.9078 * Math.sqrt(tonnes))) : 0;
 
-export function driftWreckage(seed: number, tonnes: number, family: DebrisFamily) {
-  const total = pieceCount(tonnes);
+export function driftWreckage(seed: number, tonnes: number, family: DebrisFamily, mark?: 'debris' | 'containers') {
+  // A reported field keeps a visible centre even after the last scoop.
+  // Its ordinary family is the only shape the distant viewer can read.
+  const loaded = mark === 'containers';
+  const total = Math.max(mark ? 1 : 0, pieceCount(tonnes));
   const root = new T.Group(),
     orbit = new T.Group(),
     pieces: Piece[] = [];
-  const models = wreckage(family);
+  const models = wreckage(family, loaded);
+  const eye = new T.Quaternion(), lid = new T.Euler();
   const batch = ({ skin, geometry }: Plate, count: number, name: string) => {
     const material = new T.MeshStandardMaterial({ vertexColors: true });
     const mesh = new T.InstancedMesh(geometry, material, count);
@@ -95,7 +100,7 @@ export function driftWreckage(seed: number, tonnes: number, family: DebrisFamily
       meshes = i ? [shards[kind]!] : centre,
       slot = i ? Math.floor((i - 1) / kinds) : 0;
     // The centrepiece grows with the field, up to a full load of sixty tonnes.
-    const s = i ? 0.42 + 0.68 * rnd() ** 1.6 : 0.62 + 0.38 * Math.min(1, Math.sqrt(tonnes / 60)),
+    const s = i ? 0.42 + 0.68 * rnd() ** 1.6 : loaded ? 1 : 0.62 + 0.38 * Math.min(1, Math.sqrt(tonnes / 60)),
       sway = i ? 0.05 + 0.07 * rnd() : 0.03;
     const radius = Math.max(...meshes.map((mesh) => {
       const ball = mesh.geometry.boundingSphere!;
@@ -152,9 +157,15 @@ export function driftWreckage(seed: number, tonnes: number, family: DebrisFamily
     for (const p of pieces) {
       const a = p.phase + p.drift * t;
       at.set(p.home.x + Math.cos(a) * p.sway, p.home.y, p.home.z - Math.sin(a) * p.sway);
-      q.setFromAxisAngle(p.axis, p.turn + p.precess * t).multiply(
-        r.setFromAxisAngle(xAxis, p.roll + p.spin * t),
-      );
+      if (loaded && p === pieces[0]) {
+        // Keep the paired outline and doors in view as the chart turns.
+        lid.set(0.25, -0.42 + 0.08 * Math.cos(a), 0.12 + 0.04 * Math.sin(a));
+        q.copy(orbit.quaternion).invert().multiply(eye).multiply(r.setFromEuler(lid));
+      } else {
+        q.setFromAxisAngle(p.axis, p.turn + p.precess * t).multiply(
+          r.setFromAxisAngle(xAxis, p.roll + p.spin * t),
+        );
+      }
       m.compose(at, q, p.scale);
       for (const mesh of p.meshes) mesh.setMatrixAt(p.slot, m);
     }
@@ -167,7 +178,8 @@ export function driftWreckage(seed: number, tonnes: number, family: DebrisFamily
   return {
     root,
     /** Lay the fragments along an orbit, or back in their cloud. */
-    settle(orbitSpread?: OrbitSpread) {
+    settle(orbitSpread?: OrbitSpread, heading?: T.Quaternion) {
+      if (heading) eye.copy(heading);
       spread = !!orbitSpread;
       for (const p of pieces) {
         if (!orbitSpread) {

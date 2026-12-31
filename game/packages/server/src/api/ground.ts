@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import { gameNow } from '../sim/devClock.js';
@@ -30,6 +31,8 @@ export const groundSchema: z.ZodType<GroundRequest> = z.discriminatedUnion('acti
   z.object({action:z.literal('relieve'),...current,partyId:id,shipId:id}).strict(),
   z.object({action:z.literal('priorities'),...current,priority}).strict(),
   z.object({action:z.literal('withdraw'),...current}).strict(),
+  z.object({action:z.literal('offer'),...current}).strict(),
+  z.object({action:z.literal('answer'),...current,answer:z.enum(['accept','counter','refuse'])}).strict(),
   z.object({action:z.literal('defend'),...current,instructions}).strict(),
 ]);
 

@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -1187,8 +1189,10 @@ asset leaves the development universe.
   | `occupation` | 600 | occupation.play.ts, landing.play.ts | the review of an unknown approach (landing), a forced landing held for a day, the captured reserve, the founder's claims |
   | `ground` | 1 | groundAssault.play.ts | Battalion’s Civil party ashore against Ringwright on Rysh, both private alerts and the rules of the hold in the Codex |
   | `ground desk` | 1200 | groundDesk.play.ts | embark, return, embark again, cross the sector, land, answer, redirect, reinforce and withdraw from two bridges |
+  | `leaflet` | 1 | groundLeaflet.play.ts | a diplomat offers terms at Rysh, the two commanders sign a cession, a refusal or a withdrawal |
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
+  | `cargo` | 120 | battleCargo.play.ts | a loaded hauler lost in combat, its private report and the third captain taking ore without a collector. Start afresh on each of the six visits in the campaign. |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
   | `posts` | 1 | depotRoom.play.ts | visit the first and the last of the three depots on Rysh, inspect a tank and find the crew and storage controls. If the first depot is idle, visit it at rest and assign the available crew before recording. Use a fresh copy for each language and view. The wide French visit uses the sound setup of the other rooms and writes `depot.mp4` with stereo sound. Match the roller bed to both journeys and the scale to the top of the lift. |
   | `posts` | 1 | buildingPosts.play.ts | a keeper at a depot, a recruit for the ore mine, the change in output, demolition warning and duty on the card |
@@ -1210,6 +1214,16 @@ asset leaves the development universe.
   Rysh saves standing orders. The Velix telescope supplies the survey.
   Check the alert, the Operations list, the two sides' private readings and
   the final report. The campaign entry lists all six visits.
+
+  For the surrender order, use `prepareCareer.ts conquest leaflet` at
+  `TIME_SCALE=1` on a fresh local database for each visit. The mines pay
+  for recruits before the shipyard opens. The diplomat serves aboard
+  Comet Watch. The first party has landed and the protected hours have
+  elapsed. Play `proof/groundLeaflet.play.ts` within one game day. In
+  each language the wide visit cedes Rysh, the small visit refuses
+  and the phone visit signs the attacker's withdrawal. Both commanders
+  read the result in Reports. The wide visit also checks both fleets
+  and the title after reconnecting. Use the six views in the campaign entry.
 
   For `posts`, keep a fresh copy for each appointment. Choose `ATG_PROOF_LANG=en` or
   `ATG_PROOF_LANG=fr` for each of the three views (wide, `ATG_SMALL_VIEW=1`,

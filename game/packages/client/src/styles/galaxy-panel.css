@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /* @spec docs/BACKLOG.md#O6-73 | docs/DESIGN_SYSTEM_APP.md §14.96 */
 /* The panels over the galaxy chart: a painted plate, one glass per subject. */
@@ -277,4 +278,61 @@
   .gx-slip {
     border: 1px solid CanvasText;
   }
+}
+
+/* The field, the ship and the loss report use the same material reading. */
+.drift-goods,
+.drift-piles {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.drift-goods > strong {
+  color: var(--light-warm);
+  font: 600 13px/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.drift-piles {
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+}
+.drift-piles .drift-pile {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px;
+  gap: 6px;
+  color: #dfebf7;
+  font: 500 12px/1.35 var(--font-body);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.drift-pile > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.drift-pile b {
+  display: block;
+  color: var(--light-blue);
+  font: 600 12px/1.4 var(--font-mono);
+}
+.drift-pile > svg,
+.drift-pile .cmd-resource-icon {
+  flex-shrink: 0;
+}
+.galaxy-panel .chart-key:is(.drift-pile, .drift-fragments)[aria-pressed='true'] {
+  background: linear-gradient(#ffc75c1f, #ff9e290d), var(--smoke);
+  box-shadow: var(--well), inset 0 -3px #ffbd61;
+  color: var(--light-warm);
+}
+.galaxy-panel .drift-max > input.gx-field {
+  min-height: 44px;
+}
+.gx-slip[data-use-target='scoop'] p {
+  margin: 0;
+}
+.gx-slip[data-use-target='scoop'] [data-full] {
+  color: #ffb39c;
 }

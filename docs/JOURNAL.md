@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
@@ -15112,3 +15114,69 @@ to end, on a wide window and a phone.
 - **Question.** The unit asked to remove the Nox recipe of the extractor, which can never run.
 - **Checked in the source.** No such recipe exists: `RecipePicker.tsx` offers the crystal of the climate when the ground holds it. A toxic world has no plot, so the extractor never stands there. The other mentions are samples of tests, `factoryMoves.sql` and the model catalogue.
 - **Decision.** No change. A special refusal would add a rule for a case that nobody can reach. If toxic worlds ever get a plot, the extractor will simply work.
+
+## 2026-12-31 — The hold after a battle (O4.27)
+
+Round 92 uses the 90 fights of Round 85. Five of the 180 short runs
+pay with the warships alone, all against a large hauler full of gold.
+None of the 180 long runs pays. A pilot covering in the attacker's
+class saves every hauler. Even choosing the cheapest return hull for
+the second account costs the pair at least 89.92 cells over both losses.
+
+A destroyed ship leaves 15 % of each loose material. Only the broken
+mass makes fragments. One field holds both balances. The report keeps
+the goods at the loss for its readers. A ship stopped or hovering in the
+cell reveals the closed containers. The first free hold takes a chosen
+material through Systems, within the same daily receipt limit as trade.
+
+The checks cover the loss calculation, three withdrawals of every
+material at both clock speeds, the reading at a distance, the two
+outlines, the account and the order in both languages. Taking the last
+pile leaves the collector waiting for a new choice.
+
+All four packages pass type checking and the workspace builds.
+The unit suites pass all 3,470 shared, 4,291 server and 16,317 client
+tests. The 125 campaign configuration checks pass.
+
+The database checks at both speeds, direct requests against the
+installation, the return of migration 173, the six visits from login,
+review of the pictures and the full campaign remain open.
+
+
+## 2026-12-31 — The battle leaflet (O4.24)
+
+An awake diplomat on the occupying M can ask for surrender once,
+from hour 36 through 95. Both commanders stop firing on each other
+here. Fighting elsewhere and the colony's ordinary life continue.
+The attacker gives up further landings and spends the quiet hours
+inside the original 120. A counter asks for withdrawal on the same
+clock. Only the original request can use the private standing answer.
+The default is refusal.
+
+A cession uses the ground award and its census. The old owner keeps
+one eligible reserve ship for collection, if present. The same
+transaction covers its crew and cargo. The two commanders read the
+offer and answer in Defense and can look up the terms in either
+language. Migration 172 records the signer and interval on the front.
+
+Round 91 pairs 2,048 orders on each of two seeds. Moving the deadline
+would put 752 and 766 fights over the limit. Waiting for the default
+refusal gives the attackers 851 and 839 titles, against 904 and 894
+without an offer. Giving up every time costs the defenders 799 and
+826 worlds that would hold. When both sides use their own losses to
+decide, 312 and 343 orders spare lives.
+
+At both clock speeds a service check intercepts the writes for
+240 offers and 5,760 quiet hours. It checks the first and last
+millisecond of every opening hour, the refusal of a late reply
+and the date of the next posting. A ground report advances from its
+own receipt even on an accelerated calendar. The assault and its
+confirmation share a clock and drop consent when the terms expire.
+
+The four packages pass type checking and the workspace builds.
+The shared suite passes 3,457 tests, the server 4,294 and the
+client 16,299. All 125 campaign configuration checks pass.
+
+The migration and its return, 29 new database cases at both speeds,
+the two captains' six visits to Rysh, review of the pictures and
+the full campaign remain open.

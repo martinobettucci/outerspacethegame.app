@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @verifies docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @verifies docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -6,7 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { HULLS, JUNK_DECAY_KEEP_PER_DAY, junkHitHp, type CombatBoard } from '@atg/shared';
+import { COMBAT, HULLS, JUNK_DECAY_KEEP_PER_DAY, junkHitHp, type CombatBoard } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { depositJunkAt } from '../../src/services/junk.js';
@@ -255,13 +256,15 @@ describe('O4 · targeting, sensors and movement', () => {
     expect(await s.count('SELECT 1 FROM ships WHERE id=ANY($1::uuid[])', [[left,right]])).toBe(0);
     expect(await s.count('SELECT 1 FROM npcs WHERE bound_host_id=ANY($1::uuid[])', [[left,right]])).toBe(0);
     expect((await s.row('SELECT npc_id FROM pod_openings WHERE player_id=$1', [a]))?.npc_id).toBeNull();
-    expect((await s.row('SELECT amount_t FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [s.x * 2, s.y * 2]))?.amount_t)
-      .toBeCloseTo(0.15 * (150 + 150 + 5), 6);
+    const field = await s.row('SELECT amount_t,floating FROM junk_fields WHERE cell_x=$1 AND cell_y=$2', [s.x * 2, s.y * 2]);
+    expect(field?.amount_t).toBeCloseTo(COMBAT.salvageFraction * (150 + 150 + 5 * (1 - COMBAT.cargoSurvival)), 6);
+    expect(field?.floating).toEqual({ ore: 5 * COMBAT.cargoSurvival });
     const outsider=await s.player();
     for (const [recipient,own,other] of [[a,left,right],[b,right,left]] as const) {
       const reports=await combatReports(pool,recipient);
       const loss=reports.find((r)=>r.kind==='lost');
       expect(loss?.hits).toHaveLength(2);
+      expect(loss?.hits.filter(hit => hit.floating)).toMatchObject([{ target: 'A', floating: field?.floating }]);
       expect(JSON.stringify(loss?.hits)).toContain(own);
       expect(JSON.stringify(loss?.hits)).not.toContain(other);
       for (const shot of loss!.hits) {

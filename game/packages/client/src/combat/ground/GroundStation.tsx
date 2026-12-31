@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useEffect, useRef } from 'react';
 import { AlertTriangle, Check, Globe2, History, Rocket, Shield, Swords, X } from 'lucide-react';
@@ -10,9 +11,9 @@ import { HullArt } from '../Instruments';
 import { useDefenseFeed } from '../useDefense';
 import { Front, Standing } from './Front';
 import { GroundReview } from './GroundReview';
-import { activeFront, blankEntry, editOrder, type Selection } from './model';
+import { activeFront, blankEntry, editOrder, pendingTerms, type Selection } from './model';
 import type { Form } from './orders';
-import { useGroundText } from './Readings';
+import { useGroundText, useReadingTime } from './Readings';
 import { Transport } from './Transport';
 import { useGroundOrders } from './useGroundOrders';
 import './ground.css';
@@ -35,7 +36,8 @@ export function GroundLink({ front, select, picked }: {front:GroundReading;selec
     onClick={() => select({kind:'operation',id:front.id})}>
     <Icon size={19} aria-hidden/>
     <span className="def-ident"><strong>{front.name}</strong>
-      <small>{t.side[front.side]} · {t.phase[front.phase]}</small>
+      <small>{t.side[front.side]}{(!picked || !front.leaflet) &&
+        <> · {pendingTerms(front) ? t.terms.truce : t.phase[front.phase]}</>}</small>
       {picked === undefined && <span>{t.open}</span>}
     </span>
   </button>;
@@ -125,11 +127,13 @@ function Selected({ desk,choice,board,viewer,choose,reload,revision,feed,stale,r
   const key = [viewer,choice.kind,id,carrier?.bodyId,carrier?.manifest?.id].join('/');
   const source = subject?.name ?? ship?.name ?? carrier?.name ?? t.tab;
   const due = front?.phase === 'fighting' && front.nextAt != null && front.nextAt <= desk.nowMs;
-  const outdated = feed.stale || archive || due;
+  const clock = useReadingTime(desk.nowMs);
+  const deadline = front && (front.leaflet?.phase==='ready' ? front.nextAt : pendingTerms(front)?.dueAt);
+  const outdated = feed.stale || archive || due || (deadline != null && deadline <= clock);
   const disabled = stale || outdated;
   const orders = useGroundOrders({viewer,board,desk,key,source,stale:disabled,choose,reload,loseSession});
   const entry = orders.entry ?? (subject ? editOrder(subject) : blankEntry());
-  const form:Form = { board,desk,entry,choose,ask:orders.ask,locked:disabled || orders.busy,
+  const form:Form = { board,desk,now:clock,entry,choose,ask:orders.ask,locked:disabled || orders.busy,
     frozen:outdated || orders.busy,
     edit:change => orders.update({...entry,...change}) };
   const failed = orders.notice?.error;
@@ -167,7 +171,7 @@ function Selected({ desk,choice,board,viewer,choose,reload,revision,feed,stale,r
           <GroundSignal failure={archive ? older.error : t.missing} retry={reload}/>
         </div>}
     </div>
-    {orders.pending && <GroundReview pending={orders.pending} board={board} desk={desk}
+    {orders.pending && <GroundReview pending={orders.pending} board={board} desk={desk} now={clock}
       stale={disabled} cancel={orders.cancel} accept={orders.accept}/>}
   </>;
 }

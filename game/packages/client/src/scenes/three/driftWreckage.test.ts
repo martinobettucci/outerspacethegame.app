@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 import * as T from 'three';
 import { describe, expect, it } from 'vitest';
-import { debrisFamilies } from '../debrisField';
+import { debrisFamilies, sameDebrisPicture } from '../debrisField';
 import { driftWreckage as field, FIELD_REACH } from './driftWreckage';
 
 const driftWreckage = (seed: number, tonnes: number, family = debrisFamilies[0] as (typeof debrisFamilies)[number]) =>
@@ -200,4 +201,60 @@ describe('driftWreckage', () => {
     cloud.settle();
     expect(largestStep(drifting, snapshot(cloud.root))).toBeLessThan(1e-6);
   });
+});
+
+describe('intact cargo at the centre of one field', () => {
+  it('keeps an anonymous debris mark for a distant field with zero dangerous mass', () => {
+    const ordinary = field(7, 8, 'hull');
+    const remote = field(7, 0, 'hull', 'debris');
+    expect(countOf(remote.root)).toBe(1);
+    expect(meshesOf(remote.root)[0]!.geometry === meshesOf(ordinary.root)[0]!.geometry).toBe(true);
+  });
+
+  it('keeps the boxes alone after the fragments have gone and uses the same steel in every family', () => {
+    const boxes = field(7, 0, 'hull', 'containers');
+    expect(countOf(boxes.root)).toBe(1);
+    expect(extent(boxes.root)).toBeGreaterThan(2);
+    const centre = (root: T.Object3D) => meshesOf(root).filter(m => m.name === 'centre').map(m => m.geometry);
+    const shape = centre(boxes.root);
+    expect(shape.length).toBeLessThanOrEqual(4);
+    for (const family of debrisFamilies) {
+      const loaded = field(9, 8, family, 'containers');
+      expect(countOf(loaded.root)).toBe(countOf(field(9, 8, family).root));
+      expect(centre(loaded.root)[0]).toBe(shape[0]);
+      expect(centre(field(9, 8, family).root)[0]).not.toBe(shape[0]);
+      expect(extent(loaded.root)).toBeLessThanOrEqual(FIELD_REACH);
+    }
+  });
+
+  it('keeps closed doors readable at every heading and pauses without a jump', () => {
+    const scene = field(31, 0, 'cargo', 'containers');
+    const eye = new T.Quaternion().setFromEuler(new T.Euler(1.2, 0.6, -1.7));
+    scene.settle(undefined, eye);
+    scene.tick(3, false);
+    const atRest = snapshot(scene.root);
+    scene.tick(600, true);
+    expect(snapshot(scene.root)).toEqual(atRest);
+    scene.tick(600 + FRAME, false);
+    expect(largestStep(atRest, snapshot(scene.root))).toBeLessThan(0.01);
+    const m = new T.Matrix4(), normal = new T.Vector3(0, 0, 1);
+    const box = meshesOf(scene.root)[0]!;
+    for (const t of [621, 2840, 8204]) {
+      scene.tick(t, false);
+      scene.root.updateMatrixWorld(true);
+      box.getMatrixAt(0, m);
+      normal.set(0, 0, 1).transformDirection(m.premultiply(box.matrixWorld)).applyQuaternion(eye.clone().invert());
+      expect(normal.z).toBeGreaterThan(0.7);
+    }
+  });
+});
+
+it('keeps the chart models while amounts in the crates change and replaces them on a change of shape', () => {
+  const ordinary = { id: 'field', amountT: 8, x: -0.25, y: 1.25 };
+  const full = { ...ordinary, floating: { ore: 1.5 } };
+  expect(sameDebrisPicture([full], [{ ...full, floating: { water: 0.4 } }])).toBe(true);
+  for (const other of [ordinary, { ...full, amountT: 0 }, { ...full, x: 1 }, { ...full, id: 'next' }]) {
+    expect(sameDebrisPicture([full], [other])).toBe(false);
+  }
+  expect(sameDebrisPicture([full], [])).toBe(false);
 });

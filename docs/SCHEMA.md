@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DAT.md §14.194 | docs/DESIGN_GUIDE.md §6.0 -->
@@ -1481,6 +1483,42 @@ work: recall it first.
 `fuel` and `tonnes`. The unique index `works_burn` keeps one open burning for a
 smelter. `migrations/return/171_burn_stock.sql` restores the former kinds; it
 refuses while a burning is open: stop it in the game first.
+
+### 173 — Loose goods in a debris field (O4.27)
+
+`173_battle_cargo.sql` adds `junk_fields.floating`, a non-null JSON object
+of resource keys and positive tonnes at `as_of`. Its empty default leaves
+existing fields alone. The unique cell and its lock cover both balances.
+`amount_t` measures fragments only and can be zero while goods remain.
+The ordinary probe projection reads only the fragments. No source, claim
+or new receipt table. A private loss hit in `combat_reports.hits` may hold
+a `floating` bundle at the time of loss (DAT §14.224).
+
+With writers stopped, the return refuses to discard live goods. For a
+nonempty map supply the saved clock and scale as for §169. Empty fields
+with no fragments can then go. The return preserves fragment epochs,
+holds, past reports and daily receipts.
+
+
+### 172 — A surrender during a landing (O4.24)
+
+The offer belongs to the single row of `ground_operations` (§155).
+Before signing, all five new fields are null. `leaflet_phase` goes
+from `offered` to an optional `countered`, then to `refused`,
+`surrendered`, `withdrawn` or `void`. Keep the original `leaflet_envoy`
+as a historical UUID even after a death. `leaflet_sent_at` and
+`leaflet_due_at` bound both signatures. While open the front must be
+fighting. `leaflet_closed_at` marks the first instant outside the
+truce. `ground_leaflet_site` serves the local test for a late contact.
+An answered offer still bars a second offer and new relief. The
+private instruction and next hourly event already belong to §155.
+
+Stop writers, back up and ship the migration with simulation, API and
+client. The return refuses while any front that sent an offer is still
+open. Let those assaults finish first. In a transaction apply
+`migrations/return/172_ground_leaflet.sql` before restoring the former
+code. Existing titles, reports, collection rights, people and goods stay.
+
 
 ### 175 — The generic mine frees its crew (O5.51)
 

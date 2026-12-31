@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DAT.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
 /** @spec docs/BACKLOG.md#O1-113 | docs/DAT.md §14.195 */
@@ -2041,10 +2042,22 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
 
   app.post('/ships/:id/collect-junk', async (req, reply) => {
     const player = await requirePlayer(req);
-    const { id } = req.params as { id: string };
+    const viewer = req.headers['x-atg-viewer'];
+    if (viewer !== undefined && viewer !== player.id) return reply.code(403).send({ error: 'session_changed' });
+    const ship = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const order = z.union([
+      z.object({}).strict(),
+      z.object({
+        fieldId: z.string().uuid(),
+        resource: z.enum(ALL_RESOURCE_IDS as [ResourceId, ...ResourceId[]]),
+        tons: z.number().finite().positive().optional(),
+      }).strict(),
+    ]).safeParse(req.body === undefined ? {} : req.body);
+    if (!ship.success || !order.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, () =>
-      collectJunk(deps.pool, player.id, id, {
+      collectJunk(deps.pool, player.id, ship.data.id, {
         timeScale: deps.config.TIME_SCALE,
+        pick: 'resource' in order.data ? order.data : undefined,
       }),
     );
   });

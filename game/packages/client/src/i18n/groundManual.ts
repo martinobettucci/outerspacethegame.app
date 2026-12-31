@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import {
-  BPS_BASE, DESCENT, GROUND, HABITAT, INTEL_TIER_STRATEGIC, LANDING_SEATS, people, percentSign,
+  BPS_BASE, DESCENT, GROUND, HABITAT, INTEL_TIER_STRATEGIC, LANDING_SEATS, LEAFLET, people, percentSign,
 } from '@atg/shared';
 import { groundLabels } from './groundLabels';
 import { routeValue } from './issuedNames';
@@ -9,7 +10,7 @@ import type { Language } from './terms';
 /** Reuse the engraved labels so a reader can find each order on the bridge. */
 export function groundManual(lang: Language): [string,string][] {
   const t = groundLabels(lang);
-  const a = t.action;
+  const a = t.action, p = t.terms;
   const seats = Object.values(LANDING_SEATS).join(' / ');
   const minimum = people(LANDING_SEATS.s,lang);
   const reserve = people(HABITAT.leaveAtHome,lang);
@@ -27,6 +28,10 @@ export function groundManual(lang: Language): [string,string][] {
     [t.control, 'Chaque heure de jeu, les soldats se disputent les bâtiments. Les ingénieurs affaiblissent ou maintiennent la protection. Les médecins limitent les pertes. Les fonctionnaires freinent l’avancée en défense et hâtent la réouverture en attaque. Les civils occupent des postes sans donner de force de combat. Les défenseurs peuvent reprendre un site. ' + t.rules(share) + ' Un chantier peut figurer parmi les repères sans compter pour la conquête. Dépliez « ' + t.posted + ' » pour voir vos effectifs par métier. « Inconnu » indique une information manquante.'],
     [a.relieve, 'Envoyez un autre Civil chargé survoler cette planète. Choisissez-le dans l’assaut, vérifiez la descente et confirmez. Un groupe affecté ne peut servir que cet assaut. ' + t.waitRelief + ' Dépliez chaque descente pour distinguer les pertes en vol des pertes au sol.'],
     [a.standing, 'Même en temps de paix, sélectionnez une de vos planètes. Fixez les effectifs à appeler par métier et les bâtiments à défendre en premier. ' + t.standing + ' ' + t.cost],
+    [p.standing, 'Choisissez « ' + p.refuse + ' » par défaut ou « ' + p.cede + ' » pour céder sans réponse de votre part. Cochez la case et confirmez les consignes. Au posé, la réponse est fixée pour cet assaut.'],
+    [a.offer, 'Le diplomate doit rester éveillé à bord du M qui tient le passage. Terminez les descentes et les combats de vos vaisseaux sur place. ' + p.window + ' ' + p.cost + ' Cochez et confirmez. La trêve dure au plus ' + LEAFLET.hours + ' heures de jeu, heure en cours comprise. ' + p.pause + ' Les autres adversaires restent libres de tirer.'],
+    [p.cede, 'Dans l’assaut, lisez le temps restant et l’effet de votre silence. ' + p.transfer + ' La défense peut retirer ' + p.stock + ' des stocks et garder au plus ' + LEAFLET.ships + ' vaisseau de sa réserve, si elle en a un. ' + p.collect],
+    [p.counter, 'La défense peut demander le retrait au lieu de céder. ' + p.response + ' Les assaillants choisissent « ' + p.withdraw + ' » ou « ' + p.refuse + ' ». En cas de retrait, la défense garde la planète et les survivants au sol. Sans réponse, la demande de retrait est refusée. Après un refus ou la perte du diplomate, le combat reprend à la prochaine heure de jeu. Cochez la case avant de confirmer chaque réponse.'],
     [a.defend, 'Pendant la descente, votre réponse fixe le premier appel. Après le posé, demandez des adultes supplémentaires pour la prochaine heure. ' + t.replacement + ' Pour modifier seulement les priorités, conservez l’appel en attente. S’il est déjà appliqué, laissez les quantités à zéro. Seuls les adultes disponibles répondent.'],
     [t.next, t.protection + ' Si les assaillants échouent à prendre la planète en ' + GROUND.hours + ' heures de jeu, la défense l’emporte. Le travail cesse sur un site disputé. Les stocks restent sur place. Une école occupée suspend cours et rations supplémentaires. Si elle reste fermée au prochain recensement, la classe prend fin sans remboursement.'],
     [t.reuse, 'Si un ordre plus récent vous devance, relisez les consignes en vigueur. Reprenez votre saisie, corrigez-la et confirmez à nouveau. Fermer la fenêtre avant confirmation vous laisse modifier les quantités et les priorités.'],
@@ -42,6 +47,10 @@ export function groundManual(lang: Language): [string,string][] {
     [t.control, 'Each game hour, soldiers contest the buildings. Engineers weaken or sustain cover. Medics reduce losses. Officials slow the advance in defense and help reopen workplaces in attack. Civilians can fill posts but add no fighting strength. Defenders can win a site back. ' + t.rules(share) + ' A construction site may be visible without counting towards conquest. Expand “' + t.posted + '” to read your numbers by trade. “Unknown” means the reading is missing.'],
     [a.relieve, 'Bring another loaded Civil into hover here. Choose it in the assault, check the descent and confirm. An assigned party can only serve its own assault. ' + t.waitRelief + ' Expand a descent to distinguish flight losses from losses ashore.'],
     [a.standing, 'Select one of your worlds even in peacetime. Set how many adults to call by trade and which buildings to hold first. ' + t.standing + ' ' + t.cost],
+    [p.standing, 'Keep the default “' + p.refuse + '” or choose “' + p.cede + '” to surrender if you miss the deadline. Tick the box and confirm your orders. Touchdown fixes the answer for this assault.'],
+    [a.offer, 'Keep an awake diplomat aboard the M holding the corridor. Finish any descents and local battles involving your ships first. ' + p.window + ' ' + p.cost + ' Tick the box and confirm. The truce lasts up to ' + LEAFLET.hours + ' game hours including the current hour. ' + p.pause + ' Other opponents can still fire.'],
+    [p.cede, 'In the assault, check the time left and what happens if you stay silent. ' + p.transfer + ' The defender can collect ' + p.stock + ' of the stores and keep up to ' + LEAFLET.ships + ' ship of their own from the reserve, if available. ' + p.collect],
+    [p.counter, 'The defender can ask for withdrawal instead. ' + p.response + ' The attackers choose “' + p.withdraw + '” or “' + p.refuse + '”. On withdrawal the defender keeps the world and everyone alive ashore. An unanswered request for withdrawal fails. After a refusal or the loss of the diplomat, fighting resumes at the next game hour. Tick the box before confirming each answer.'],
     [a.defend, 'During descent your answer sets the first call. After touchdown call extra adults for the next hour. ' + t.replacement + ' To change priorities alone, keep the waiting call. If it has already been applied, leave the counts at zero. Only available adults answer.'],
     [t.next, t.protection + ' If the attackers still fall short after ' + GROUND.hours + ' game hours, the defense holds. A contested site stops work. Its stores stay in place. An occupied school pauses lessons and extra rations. If it stays closed at the next census, the class ends without a refund.'],
     [t.reuse, 'If a newer order overtakes yours, compare the orders in force with your entry. Reuse it, make corrections and confirm again. Closing a review before confirmation lets you adjust counts and priorities.'],

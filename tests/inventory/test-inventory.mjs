@@ -83,7 +83,7 @@ test('problems: good proof vs empty/dash proofs for done/not concerned', () => {
 // Rule 5: Open unit missing table vs empty table (Good and Bad)
 test('problems: open unit missing table or empty table is flagged', () => {
   const backlog = '<a id="O1-1"></a>\n- [ ] O1.1 · Test';
-  
+
   // Bad 1: no header / no table
   const filesNoTable = {
     'O1-1': 'Some text without table\nCount: 0 places, 0 done, 0 to do.'

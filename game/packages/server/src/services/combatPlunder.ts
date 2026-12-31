@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O5-35 | docs/BACKLOG.md#O5-37 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.154 */
 /** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 */
@@ -14,7 +15,7 @@ import { stored,display } from '../observatory/clocks.js';
 import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§5 | docs/DESIGN_GUIDE.md §6/§10.3/§11.5 | docs/MANUAL_PLAN.md §6 */
-import { GEAR, censusValue, plunderSelection, unitBuildCost } from '@atg/shared';
+import { GEAR, LEAFLET, censusValue, plunderSelection, unitBuildCost } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
@@ -93,17 +94,29 @@ async function plunderReserves(c: pg.PoolClient, hold: Hold, nowMs: number) {
   return { seized: seized.size, protected: items.length + units.length - seized.size };
 }
 
-async function transferHosts(c: pg.PoolClient, hold: Hold) {
+/** Only at cession, after sales close. A reserve is usually uncrewed.
+ * The existing guest exit lets its owner prepare and retrieve it without
+ * inventing a launch, a berth, supplies or permission to store another. */
+async function reserveExit(c: pg.PoolClient, hold: Hold): Promise<string[]> {
+  const { rows } = await c.query(
+    `UPDATE ships SET guest_parked=true,port_collection=true,warehouse_id=NULL,auto_trade='[]'::jsonb
+       WHERE id IN (SELECT id FROM ships WHERE docked_body_id=$1 AND owner_id=$2
+         AND status='warehoused' AND hull_category<>'personal' ORDER BY id LIMIT $3)
+       RETURNING id`, [hold.body_id,hold.defender_id,LEAFLET.ships]);
+  return rows.map(r => r.id);
+}
+
+async function transferHosts(c: pg.PoolClient, hold: Hold, exits: string[]) {
   const bodyId = hold.body_id;
   const winner = hold.owner_id;
   const { rows: stored } = await c.query(
     `SELECT id,owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'
         AND hull_category<>'personal' ORDER BY id FOR UPDATE`, [bodyId],
   );
-  const ids = stored.map((s) => s.id);
+  const ids = stored.map((s) => s.id).filter(id => !exits.includes(id));
   await c.query(
     `DELETE FROM events WHERE kind IN ('ship_retrieved','auto_trade_check') AND processed_at IS NULL
-       AND payload->>'shipId'=ANY($1::text[])`, [ids],
+       AND lower(payload->>'shipId')=ANY($1::text[])`, [[...ids,...exits]],
   );
   await c.query(
     `UPDATE ships SET owner_id=$1,guest_parked=false,auto_trade='[]'::jsonb WHERE id=ANY($2::uuid[])`, [winner, ids],
@@ -121,12 +134,12 @@ async function transferHosts(c: pg.PoolClient, hold: Hold) {
        transition_at=NULL,warehouse_id=NULL WHERE body_id=$1 AND status IN ('installed','returning','impounded')`,
     [bodyId, winner],
   );
-  return stored.length;
+  return ids.length;
 }
 
-export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, nowMs: number) {
+export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, nowMs: number, ceded = false) {
   await settleClimate(c,hold.body_id,nowMs);
-  const { rows: guests } = await c.query(
+  const { rows: guests } = ceded ? {rows:[]} : await c.query(
     `SELECT owner_id FROM ground_units WHERE body_id=$1 AND status<>'escrow'
      UNION SELECT owner_id FROM ships WHERE docked_body_id=$1 AND status='warehoused'`,
     [hold.body_id],
@@ -137,19 +150,21 @@ export async function conquer(c: pg.PoolClient, hold: Hold, worldName: string, n
     await recomputePlanetRates(c, hold.body_id, nowMs);
   await loseHost(c,hold.body_id,nowMs,'capture');
   await voidExchangeAtPlanet(c, hold.body_id, nowMs, { nextOwner: hold.owner_id, plunder:true });
+  const exits = ceded ? await reserveExit(c,hold) : [];
   // Burn sealed freight before the captured stock is split. Neither a
   // parcel nor its replacement is available to the plunder calculation.
   const { rows: freighters } = await c.query(
     `SELECT s.id FROM ships s WHERE s.docked_body_id=$1 AND s.status='warehoused'
-       AND s.owner_id IS DISTINCT FROM $2 AND EXISTS (SELECT FROM bourse_parcels p WHERE p.ship_id=s.id)
-     ORDER BY s.id FOR UPDATE`, [hold.body_id, hold.owner_id],
+       AND s.owner_id IS DISTINCT FROM $2 AND NOT (s.id=ANY($3::uuid[]))
+       AND EXISTS (SELECT FROM bourse_parcels p WHERE p.ship_id=s.id)
+     ORDER BY s.id FOR UPDATE`, [hold.body_id, hold.owner_id, exits],
   );
   for (const { id } of freighters) await burnFreight(c, id, nowMs);
   // A class may have stopped before this reading. Split only what was left.
   await followWorks(c, hold.body_id, nowMs);
   const stock = await plunderStock(c, hold, nowMs);
   const articles = await plunderReserves(c, hold, nowMs);
-  const captured = await transferHosts(c, hold);
+  const captured = await transferHosts(c, hold, exits);
   await observe(c,'piracy','award:'+hold.id,nowMs,{kind:'conquest',operation:hold.id,ship:hold.actor_id,world:hold.body_id,
     owner:hold.owner_id,collected:stock.retained,items:articles.seized,hulls:captured})
   // Preserve demographics, colony grants, starter origin, technology,

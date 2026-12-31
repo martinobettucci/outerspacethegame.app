@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
@@ -101,6 +102,8 @@ export async function flyTransport(c: pg.PoolClient, hold: pg.QueryResultRow, ac
     const lost = result.status === 'wreck';
     const { power, spent } = shot;
     await chargeShot(c, world.id, spent, now);
+    // Project the goods from the actual wreck for the same private readers.
+    if (lost) await destroyShip(c, actor.row, actor.position, now, 'combat', undefined, subjects.get(actor.id));
     for (const player of new Set([...recipients, gun.owner_id])) {
       const view = projectSalvo(player, world.owner_id, subjects,
         [{source:name, target:actor.name, damage:shot.damage, ammo:{world:world.id, power, spent}}],
@@ -112,10 +115,7 @@ export async function flyTransport(c: pg.PoolClient, hold: pg.QueryResultRow, ac
         detail:`1 hit · ${shot.damage.toFixed(1)} HP of fire`,
       });
     }
-    if (lost) {
-      await destroyShip(c, actor.row, actor.position, now);
-      return result;
-    }
+    if (lost) return result;
     await damageHull(c, actor.id, result.hp, now);
   }
   if (result.status === 'landed' && step === DESCENT.bands.length - 1) {
