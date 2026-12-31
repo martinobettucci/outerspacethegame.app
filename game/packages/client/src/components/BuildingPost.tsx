@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -108,14 +109,15 @@ export function PostFigure({ building, person, world }: Reading) {
   const lang = useLanguage();
   const rule = BUILDING_POSTS[building.key];
   if (!rule) return null;
-  const share = buildingBonus(building.key, person);
-  const reading = result(lang, { building, person, world }, share);
+  const automatic = runsAlone(building.key, building.recipe);
+  const share = automatic ? 0 : buildingBonus(building.key, person);
+  const reading = automatic ? null : result(lang, { building, person, world }, share);
   return <span className="building-post__person">
     <CrewPortrait {...person} size={48} />
     <span>
       <strong>{characterName(person.id)}</strong>
       <span>{characterTerm(lang, person.gender, person.people)} · {characterTerm(lang, person.gender, person.role)} · {characterTerm(lang, person.gender, person.rarity)}</span>
-      <b>{postEffect(lang, rule.effect, share)}</b>
+      {!automatic && <b>{postEffect(lang, rule.effect, share)}</b>}
       {reading && <span data-testid="post-result">{reading}</span>}
     </span>
   </span>;
@@ -159,8 +161,8 @@ export function BuildingPost({ building, world, hand, refresh }: Site & {
   const [chosen, choose] = useState<PostPerson | null>(null);
   const [open, expand] = useState(false);
   const rule = BUILDING_POSTS[building.key];
-  // Nobody works at a solar field, a wind turbine or on artificial land: nothing to say about a post.
-  if (runsAlone(building.key) || !rule) return null;
+  // A permanent appointment survives conversion. There is no new vacancy or bonus.
+  if (!rule || (!building.holder && runsAlone(building.key, building.recipe))) return null;
   const score = (p: PostPerson) => buildingBonus(building.key, p, !world.shift
     || buildingPostSupply(p.people, world.shift.world.stocks, breathesFromStock(world.climate)));
   const candidates = hand?.filter((p) => rule.roles.includes(p.role)).sort((a, b) => score(b) - score(a)) ?? [];

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 */
@@ -481,6 +482,8 @@ export async function planetDetail(
       const mine = buildingRows.find(b => b.id === snap.deliveredMine!.buildingId)!;
       mine.status = 'active';
       mine.recipe = GENERIC_MINE.recipe;
+      mine.workforce = 0;
+      mine.staffed_at = null;
       mine.completes_at = null;
       mine.condition_revision++;
     }
@@ -758,6 +761,7 @@ export async function planetDetail(
           b.key,
           b.level as 1 | 2 | 3,
           snap.population,
+          b.recipe,
         );
         const workforceU =
           b.status === 'active' && optimal > 0
@@ -796,7 +800,7 @@ export async function planetDetail(
             snap.deliveredMine?.buildingId === b.id ? snap.deliveredMine : site),
           // Keep the paid shift and the assigned posts separate. Rounding
           // a small positive shift here would turn it off on the screen.
-          workforceU: r?.workforceU ?? workforceU,
+          workforceU: optimal > 0 ? r?.workforceU ?? workforceU : null,
           service: snap.serviceCrews[b.id] ? { ...snap.serviceCrews[b.id]!,
             ...(lineMs && { lineHours: lineMs * config.TIME_SCALE / 3_600_000 }),
             articleRate: articleRate(snap.serviceRates, b.key, b.id),
@@ -1542,11 +1546,16 @@ export async function setBuildingSettings(
     // Materialise a due conversion before changing its former run setting.
     if (settings.runPct !== undefined || settings.workforce !== undefined) await followWorks(client, bodyId, nowMs);
     const { rows } = await client.query(
-      `SELECT id, key, level, config, workforce, run_pct FROM buildings
+      `SELECT id, key, level, recipe, config, workforce, run_pct FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
     if (!rows[0]) throw new CommandError('not_found', notices.buildingNotFound);
+
+    if (rows[0].recipe === GENERIC_MINE.recipe && (settings.workforce ?? 0) > 0)
+      throw new CommandError('workforce_invalid', notices.autonomousMine);
+    if (rows[0].config?.genericMine && settings.workforce !== undefined && settings.workforce !== rows[0].workforce)
+      throw new CommandError('workforce_invalid', notices.mineCrewReserved);
 
     // Same four admission policies here and in the Comms access dossier.
     if (settings.landing !== undefined) {

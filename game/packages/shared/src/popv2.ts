@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -16,6 +17,7 @@
  * Suivi post-BD : burn médical optionnel pondéré C/A/S, hors natalité et
  * hors horloges de survie (décision responsable 2026-07-20).
  */
+import { isGenericMine } from './genericMine.js';
 import type { Climate } from './types.js';
 
 /* ------------------------------------------------------------------ */
@@ -351,7 +353,9 @@ export function jobsOptimal(
   buildingKey: string,
   level: 1 | 2 | 3,
   totalPop: number,
+  recipe?: string | null,
 ): number {
+  if (isGenericMine(buildingKey, recipe)) return 0;
   const base = BASE_JOBS[buildingKey] ?? 0;
   return base * (JOBS_LEVEL_MULT[level - 1] ?? 1) * popScale(totalPop);
 }

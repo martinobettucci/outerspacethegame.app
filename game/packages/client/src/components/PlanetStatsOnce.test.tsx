@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
@@ -81,6 +83,12 @@ describe.each(['en', 'fr'] as const)('Planet stats says each fact once (%s)', (l
     const { panels } = await readTabs(lang), mine = panels[2]!.querySelectorAll('[data-site="mine"]')[0]!;
     for (const good of BASIC_RESOURCES) expect(mine.textContent.toLowerCase()).not.toContain(resourceName(lang, good).toLowerCase());
     expect(mine.textContent).toContain(String(BASIC_RESOURCES.length));
+    const name = lang === 'en' ? 'Autonomous Generic Mine' : 'Mine générique autonome';
+    expect(mine.textContent).toContain(name);
+    expect(mine.querySelectorAll('.industry-gives b')[0]!.textContent).toContain('24');
+    expect(mine.querySelectorAll('.industry-crew')[0]!.textContent)
+      .toBe(panels[2]!.querySelectorAll('[data-site="solar"] .industry-crew')[0]!.textContent);
+    expect(panels[1]!.textContent).not.toContain(name);
   });
 
   it('shows no part of the adults at zero', async () => {

@@ -2,7 +2,7 @@
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§08, 13–15, 22 | docs/ANIMATION.md §29 | docs/DAT.md §14.209 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.220 | docs/MANUAL_PLAN.md §10.198 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 -->
 <!-- @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 -->
@@ -29,7 +29,7 @@ The states below come from reading the code. The machine stages await side-by-si
 
 ## Buildings: 32 types, three levels, 96 variants
 
-The large view keeps the map building at the back. The open machine shows the work hidden from the map. A level keeps the earlier stages. In front of the waterworks the filter feeds a beam pump. A second pump and then a meter join it. The feed vessels and return distinguish heavy water. In a pit the seam and the skip feed open rolls, a second delivery lane and then a second drilling station. A well has a single inlet, a fork or a return, then an open cold column and a second stage of compression. The rotary separator fits only the generic mine at level 3 on natural ground. Its horizontal drum feeds individual bins and bottles. The farm exposes roots or culture vats, a tray per fitted food, then a nursery and raised dosing tanks.
+The large view keeps the map building at the back. The open machine shows the work hidden from the map. A level keeps the earlier stages. In front of the waterworks the filter feeds a beam pump. A second pump and then a meter join it. The feed vessels and return distinguish heavy water. In a pit the seam and the skip feed open rolls, a second delivery lane and then a second drilling station. A well has a single inlet, a fork or a return, then an open cold column and a second stage of compression. The rotary separator fits only the Autonomous Generic Mine at level 3 on natural ground. Its horizontal drum feeds individual bins and bottles while it produces, without a crew. The farm exposes roots or culture vats, a tray per fitted food, then a nursery and raised dosing tanks.
 
 The map keeps the solar leaves and the wind blades. Inside the solar field the tracking gears, electrical panel and cell rack serve an inverter bank, then a second bank and raised distribution bars. The turbine opens along its yaw ring, gearbox, brake and generator. It gains a cooling circuit, then a power converter. Both use the sky of the placed building.
 
@@ -51,7 +51,7 @@ The diplomatic exchange has sockets and sharing keys, then shutters and a high r
 | probe pad | — | own | Wing test, probe optics, anchoring coupling | — | own | own | own | 3 | fitted |
 | depot | — | own | Bulk storage gallery | — | own | own | own | 3 | fitted |
 | warehouse | — | own | Automated aisle | — | own | own | own | 3 | fitted |
-| mine | each mined resource and the generic mine at L3 | own | Underground haulage and rolls, cut gas column or sorting drum | — | own | own | own | 37 | fitted |
+| mine | each mined resource and the Autonomous Generic Mine at L3 | own | Underground haulage and rolls, cut gas column or sorting drum | — | own | own | own | 37 | fitted |
 | farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | own | Roots and vats, one tray per fitted food | — | own | own | own | 27 | fitted |
 | waterworks | water, heavy water | own | Filter and beam pump, opposed pump, meter and extra sample | — | own | own | own | 6 | fitted |
 | smelter | light steel, heavy steel | own | Cut furnace, casting line, rolls and filter tower | — | own | own | own | 6 | fitted |

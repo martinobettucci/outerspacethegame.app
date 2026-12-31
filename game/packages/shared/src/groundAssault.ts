@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§4–5, 29 | docs/DAT.md §14.141 | docs/BALANCE_LOG.md Round 53 */
@@ -32,6 +33,7 @@ export const groundMajority = (held: number, total: number) =>
 export interface GroundSite {
   id: string;
   key: BuildingKey;
+  recipe?: string | null;
   level: 1 | 2 | 3;
   status: 'active' | 'constructing' | 'demolishing';
   hp?: number | null;
@@ -133,10 +135,9 @@ export function groundTurn({ limit, level, armed, attack, defence, heroes }: Con
   };
 }
 
-// Nobody works at a solar field or a wind turbine (DESIGN_GUIDE §6.3): there is
-// no post to hold there and no gun to silence. The site follows the world.
+// Automatic sites have no post to hold and no gun to silence. They follow the world.
 const standingSite = (s: GroundSite) =>
-  s.status === 'active' && !s.abandoned && (s.hp ?? 1) > 0 && !runsAlone(s.key);
+  s.status === 'active' && !s.abandoned && (s.hp ?? 1) > 0 && !runsAlone(s.key, s.recipe);
 
 /** Neither the order of a query nor an extra unfinished building changes the
  * control point of an emplacement. Store this map once, at touchdown. */
@@ -166,9 +167,11 @@ export function beginGround(input: GroundStart): GroundBattle {
   partySize(input.party);
   const population = headcount(residentTotals(input.colony.residents));
   const posts = sites.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0).map(site => {
-    const limit = crewNeeded(site.key, site.level, population);
+    const limit = crewNeeded(site.key, site.level, population, site.recipe);
     if (!limit) throw new RangeError('Unknown workplace');
-    return { ...site, limit, control: 0, attack: blank(), defence: blank(),
+    // A defender needs the building, never the owner's product.
+    const { recipe: _recipe, ...position } = site;
+    return { ...position, limit, control: 0, attack: blank(), defence: blank(),
       attackLost: 0, defenceLost: 0, attackCarry: 0, defenceCarry: 0, idle: false, idleHours: 0, restart: 0 };
   });
   const order = input.command ?? input.standing;

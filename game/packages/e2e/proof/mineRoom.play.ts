@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
@@ -9,7 +11,7 @@
  * window uses up the last ore. Every title is filmed with its sound. */
 import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
-import { siteName } from '../../client/src/i18n/genericMine';
+import { mineWords, siteName } from '../../client/src/i18n/genericMine';
 import { blockOf, openBlock } from '../tests/panelBlocks';
 import { button } from './channelSteps';
 import { places } from './earGauge';
@@ -34,7 +36,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     }, async ({ page, press, picture, hear, panel, marker, openPlot, closePanel, fits }) => {
       const errors: string[] = [];
       page.on('pageerror', e => errors.push(e.message));
-      const room = page.getByRole('region', { name: say('Inside the mine', 'Dans la mine'), exact: true });
+      const room = page.getByRole('region', { name: say('Inside the mine', 'Dans la mine'), exact: true })
+        .or(page.getByRole('region', { name: mineWords[lang].name, exact: true }).and(page.locator('.room-view')));
       const camera = page.locator('.room-console'), signs = room.locator('.room-sign');
       const enter = button(panel, say('Go inside', 'Entrer'));
       const line = room.locator('.room-plate > div:first-of-type > p'), notes = room.locator('.room-notes');
@@ -275,13 +278,22 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await reach(FLOW, rate, '28-flow');
       await goOut();
 
-      // 9. The generic mine: a seam on each face, a gas pipe in each gallery.
+      // 9. The Autonomous Generic Mine has a seam on each face, a gas pipe in each gallery.
       await mine(3);
-      await goIn(14);
+      await goIn(13);
+      await expect(room).toHaveAccessibleName(mineWords[lang].name);
+      await expect(room.getByRole('button', { name: say(/^Duty board/, /^Tableau de service/) })).toHaveCount(0);
+      await expect(hands).toHaveCount(0);
+      await expect(notes).toHaveCount(0);
       await expect(line).toContainText(running(say('12 resources', '12 ressources')));
       await fold();
       await first();
       const wide = await hear('29-every-seam', 16_000);
+      const automatic = (take: typeof wide) => {
+        expect(take.sources.some(s => s.gain > 0 && s.rms > -80 && machines.includes(s.clip))).toBe(true);
+        expect(clips(take)).not.toMatch(/room\/(step|cage)/);
+      };
+      automatic(wide);
       for (const [i, way] of [down, down, down].entries()) {
         if (await button(camera, way).isEnabled()) await move(way);
         await picture(`${30 + i}-gallery-${i + 1}`);
@@ -290,23 +302,21 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
       for (const clip of ['mine', 'drill', 'belt', 'crusher', 'cable', 'compressor', 'separator', 'bottle', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
-      // 10. Nobody serves: dark, still, silent and empty.
-      await unfold();
-      await openBlock(panel, 'make', pressLine);
-      const apply = button(make, say('Apply', 'Appliquer'));
-      await wheelTo(hands);
-      await press(hands);
-      await page.keyboard.press('Control+a');
-      await page.keyboard.type('0');
-      await wheelTo(apply);
-      await press(apply);
-      await expect(notes).toHaveText(say('No one is on duty here.', 'Personne n’est de service ici.'), { timeout: 30_000 });
-      await expect(signs).toHaveCount(14, { timeout: 60_000 });
+      // 10. Only the rate changes. The room stays empty as the machines stop and start.
+      await setRate('Home', '0');
+      await expect(notes).toHaveText(say('The mine is paused. The production rate starts it again.', 'La mine est en pause. Le rythme de production la relance.'), { timeout: 30_000 });
+      await expect(signs).toHaveCount(13, { timeout: 60_000 });
       await fold();
       await first();
       await page.waitForTimeout(5000);
-      await picture('33-nobody');
-      expect(clips(await hear('34-nobody-silent', 4000))).toBe('');
+      await picture('33-separator-paused');
+      expect(clips(await hear('34-separator-silent', 4000))).toBe('');
+      await setRate('End', '100');
+      await expect(notes).toHaveCount(0, { timeout: 30_000 });
+      await expect(line).toContainText(running(say('12 resources', '12 ressources')));
+      await fold();
+      await first();
+      automatic(await hear('34-separator-running', 16_000));
       await goOut();
 
       // 11. A mine that its empty deposit had stopped before the visit.

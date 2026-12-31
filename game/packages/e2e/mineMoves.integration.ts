@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -9,7 +9,7 @@
 /** Run against proof/mineMoves.sql on a fresh world at each clock speed.
  * The service test takes the request fixture only. No played order lives here. */
 import { expect, test } from '@playwright/test';
-import { GENERIC_MINE, industryEfficiency, storageBrake, type FoodId } from '@atg/shared';
+import { GENERIC_MINE, storageBrake, type FoodId } from '@atg/shared';
 import type { Me, PlanetBuilding, PlanetDetail } from '../client/src/api';
 import { BuildingDrives } from '../client/src/scenes/three/architecture/buildingDrive';
 import { siteActivity } from '../client/src/scenes/three/siteActivity';
@@ -50,7 +50,7 @@ test('Saved production, stops and line changes reach both views and the listener
   expect(initial.slice(7, 10).map(f => f.lines!.map(l => l.recipe))).toEqual([
     ['food_1'], ['food_1', 'food_2'], ['food_1', 'food_2', 'food_3'],
   ]);
-  expect(initial[6]!.workforce).toBeGreaterThan(0);
+  expect(initial[6]).toMatchObject({ workforce: 0, workforceOptimal: 0, workforceU: null, effBatchesPerDay: GENERIC_MINE.totalPerDay });
   expect(initial[10]!.limiting).toBe('deposit_dry');
   const motors = new BuildingDrives(home.id);
   motors.reconcile(initial, home.tiles);
@@ -67,11 +67,11 @@ test('Saved production, stops and line changes reach both views and the listener
     motors.reconcile(plants, planet.tiles);
     const readings = plants.map((b, i) => {
       const rate = b.effBatchesPerDay ?? 0, separator = b.recipe === GENERIC_MINE.recipe;
-      const active = b.runPct > 0 && b.workforce > 0 && i !== 10;
+      const active = b.runPct > 0 && (separator || b.workforce > 0) && i !== 10;
       const plot = siteActivity(b, planet), site = readWorksite(planet, b, me.timeScale, motors);
       expect(mechanismFor(b)).toBe(plans[i]![0]);
       expect(rate > 0, action + ' rate on ' + i).toBe(active);
-      if (!b.workforce)
+      if (!separator && !b.workforce)
         expect(b).toMatchObject({ limiting: 'no_team', workforceU: 0, effBatchesPerDay: 0 });
       expect(plot.load > 0, action + ' power on ' + i).toBe(active);
       expect(site.load).toBe(plot.load);
@@ -96,8 +96,9 @@ test('Saved production, stops and line changes reach both views and the listener
       }
       expect(sources.some(p => p.power > 0)).toBe(active);
       if (separator) {
-        const daily = GENERIC_MINE.totalPerDay * industryEfficiency(b.workforceU!) * b.runPct / 100 *
-          storageBrake(planet.storageU);
+        expect(b).toMatchObject({ workforce: 0, workforceOptimal: 0, workforceU: null });
+        expect(b.limiting).not.toBe('no_team');
+        const daily = GENERIC_MINE.totalPerDay * b.runPct / 100 * storageBrake(planet.storageU);
         expect(rate).toBe(Math.round(daily * 100) / 100);
         expect(sources.map(p => p.clip)).toEqual(active ? ['mine', 'separator'] : ['mine']);
         expect(motor.activity).toBeCloseTo(Math.sqrt(rate / GENERIC_MINE.totalPerDay), 4);
@@ -129,7 +130,7 @@ test('Saved production, stops and line changes reach both views and the listener
   for (const i of [2, 5, 6, 9]) {
     const target = initial[i]!;
     const orders = [{ runPct: 0 }, { runPct: 100 }];
-    const team = [{ workforce: 0 }, { workforce: target.workforce }];
+    const team = target.recipe === GENERIC_MINE.recipe ? [] : [{ workforce: 0 }, { workforce: target.workforce }];
     for (const data of [...team, ...orders]) {
       const saved = await request.patch(url(target), { data });
       expect(saved.ok()).toBe(true);

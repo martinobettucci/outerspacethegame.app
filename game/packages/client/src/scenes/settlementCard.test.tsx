@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
@@ -67,7 +69,7 @@ it.each(['en', 'fr'] as const)('shows the separator and the correct mine name wh
   await screen.wait(20);
   const image = screen.all('.surface-fallback img')[0]!;
   expect(image.getAttribute('src')).toBe('/generated/models/generic-mine-3.webp');
-  expect(image.parentElement!.textContent).toContain(lang === 'fr' ? 'Mine générique' : 'Generic mine');
+  expect(image.parentElement!.textContent).toContain(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
 });
 
 describe('settlement dome on the surface', () => {

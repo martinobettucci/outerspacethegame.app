@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** The short blocks: the reserve of a warehouse, the probes of a pad, the
  * garrison, the storage of the colony and the figures of the building. */
@@ -8,6 +9,7 @@ import { colonyLabels } from '../../i18n/colonyLabels';
 import { localeFor } from '../../i18n/catalogue';
 import { textFor } from '../../i18n/language';
 import type { Language } from '../../i18n/terms';
+import { plantRecipe } from '../../scenes/three/siteActivity';
 import { About, buildingSays } from '../About';
 import { BuildingCondition, type ConditionProps } from '../BuildingCondition';
 import { OperationTimer } from '../OperationTimer';
@@ -89,10 +91,11 @@ export function StorageBlock({ storage, lang }: { storage: StorageReading; lang:
 
 export function EffectsBlock({ building, world, lang }: { building: PlanetBuilding; world?: PlanetDetail; lang: Language }) {
   // The limit « one per planet » helps to choose a building. This one already stands.
-  if (!buildingSays(building.key, world, building.recipe, lang)) return null;
+  const recipe = plantRecipe(building);
+  if (!buildingSays(building.key, world, recipe, lang)) return null;
   return (
     <PanelBlock id="effects" icon={Info}>
-      <About kind="building" itemKey={building.key} world={world} recipe={building.recipe} bare said={{ one: true }} />
+      <About kind="building" itemKey={building.key} world={world} recipe={recipe} bare said={{ one: true }} />
     </PanelBlock>
   );
 }

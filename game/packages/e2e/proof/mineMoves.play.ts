@@ -1,8 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
@@ -128,35 +128,44 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await closePanel();
       }
 
-      // Sending the crew home stops output, both pictures and the ear together.
+      // Stop and restart the two mines with their own controls. Listen in both views.
       for (const plot of [2, 6]) {
         await approach(page, ids[plot]!, press);
         await open(plot);
-        const crew = panel.locator('.production-workforce input');
-        const initial = await crew.inputValue();
+        const separator = plot === 6;
+        const field = separator ? panel.getByRole('slider', { name: fr ? 'Régime' : 'Run at', exact: true })
+          : panel.locator('.production-workforce input');
+        const initial = await field.inputValue();
         expect(Number(initial)).toBeGreaterThan(0);
+        if (separator) {
+          expect(initial).toBe('100');
+          await expect(panel.locator('.production-workforce, .crew-slider, [data-action="assign-crew"]')).toHaveCount(0);
+        }
         for (const value of ['0', initial]) {
-          const active = value !== '0', tag = (plot === 6 ? '05-separator-crew-' : '05-crew-') + running(active);
-          await wheelTo(crew);
-          await press(crew);
-          await page.keyboard.press('Control+a');
-          await page.keyboard.type(value);
-          await expect(crew).toHaveValue(value);
-          if (!active) await expect(panel.locator('.shift-forecast')).toContainText(
-            noTeam[lang].stop);
+          const active = value !== '0', tag = (separator ? '05-separator-rate-' : '05-crew-') + running(active);
+          await wheelTo(field);
+          await press(field);
+          if (separator) await page.keyboard.press(active ? 'End' : 'Home');
+          else {
+            await page.keyboard.press('Control+a');
+            await page.keyboard.type(value);
+          }
+          await expect(field).toHaveValue(value);
+          if (!active && !separator) await expect(panel.locator('.shift-forecast')).toContainText(noTeam[lang].stop);
           const apply = button(panel, fr ? 'Appliquer' : 'Apply');
           await expect(apply).toHaveAttribute('data-preview', 'true');
           await wheelTo(apply);
           await press(apply);
           await expect(apply).toHaveAttribute('data-preview', 'false');
-          if (plot === 6) {
+          if (separator) {
             const alert = page.locator('.site-alarm[data-state="no-team"]').filter({ hasText: mineWords[lang].name });
-            await expect(alert).toHaveCount(active ? 0 : 1);
-            if (!active) {
-              await expect(panel.getByTestId('panel-stop')).toContainText(noTeam[lang].stop);
-              await wheelTo(panel.locator('.mine-yield > strong'));
-              await picture(tag + '-empty-bins');
-            }
+            await expect(alert).toHaveCount(0);
+            await expect(panel).not.toContainText(noTeam[lang].stop);
+            const total = panel.locator('.mine-yield p b');
+            await expect.poll(async () => parseFloat((await total.innerText()).replace(',', '.')))
+              .toBe(active ? GENERIC_MINE.totalPerDay : 0);
+            await wheelTo(total);
+            await picture(tag + '-bins');
           }
           await closePanel();
           await expect.poll(async () => (await places(page)).some(p =>

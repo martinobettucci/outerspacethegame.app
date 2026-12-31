@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DAT.md §14.191 | docs/DESIGN_SYSTEM_APP.md §14.193 | docs/MANUAL_PLAN.md §10.171 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -18,6 +19,7 @@ import type { WorkReading } from '../api';
 import { useId, useMemo, useState } from 'react';
 import { Sun, Wind, ChevronDown, Crosshair, Factory, Flame, Fuel, GraduationCap, Hammer, HelpCircle, Package, Recycle, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { GENERIC_MINE } from '@atg/shared';
+import { siteLimit } from './serviceLevel';
 import { teamAdvice } from '../i18n/noTeam';
 import { siteName } from '../i18n/genericMine';
 import type { DailyTake, MachiningOrder, ResourceId, UnitKey } from '@atg/shared';
@@ -69,12 +71,13 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
     case 'building': {
       const site = buildings.find((b) => b.id === source.id);
       if (!site) return { icon: Factory, name: words.other };
+      const limit = siteLimit(site);
       const recipe = site.recipe === GENERIC_MINE.recipe ? ` · ${resourceName(lang, resource)}` : site.recipe ? ` · ${recipeName(lang, site.recipe)}` : '';
       const twin = buildings.some((b) => b.id !== site.id && b.key === site.key && b.level === site.level && b.recipe === site.recipe);
       return { icon: site.key === 'solar_field' ? Sun : site.key === 'wind_turbine' ? Wind : Factory,
         name: `${siteName(lang, site)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
-        note: site.limiting === 'no_team' ? teamAdvice(lang, site.workforce)
-          : site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
+        note: limit === 'no_team' ? teamAdvice(lang, site.workforce)
+          : limit && limit !== 'ok' ? limitingText(lang, limit) : undefined };
     }
     // @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
     case 'works': {

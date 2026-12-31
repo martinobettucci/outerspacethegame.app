@@ -21,7 +21,7 @@
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
@@ -58,7 +58,7 @@ ATG is a deep systems game (finite deposits, three-age demographics with
 death clocks, efficiency curves, employment mortality, storage brakes, an AMM
 market). New players face a dense HUD and **emergent caveats that live only in
 code**. An ordinary mine on a dry seam yields **0 forever**. It gathers
-traces only where that basic material has no deposit. A generic mine
+traces only where that basic material has no deposit. An Autonomous Generic Mine
 gathers traces independently of the seams (§10.134). The Codex explains
 these rules as the player reaches them.
 
@@ -184,7 +184,7 @@ they have discovered.
 1. **Deposits & mining** — natural deposits (the 3–7 on a planet), finite &
    deplete, **dry = 0 forever** on that seam. Ordinary mines gather traces
    of absent basics. Crystals need a matching deposit. At the point defined
-   in §10.134, explain the generic mine and its separate trace supply.
+   in §10.134, explain the Autonomous Generic Mine and its separate trace supply.
    Sources include `TRACE_MINING_T_PER_DAY`, `GENERIC_MINE` and the deposit model.
 2. **Population** — three ages (children/actives/seniors), aging on fixed
    epochs, only actives work; natality needs residential + good management;
@@ -1156,22 +1156,22 @@ with a candidate on Rysh in the `conquest posts` career. Play both
 languages on the wide bridge, at 1152 and on a phone,
 including the output before and after and the named dismantling warning.
 
-## 10.134 — A generic mine (O5.34)
+## 10.134 — The Autonomous Generic Mine (O5.34, O5.51)
 
-In the deposit chapter, only for someone who can see a level 3 mine, show
-how to open the permanent change, compare output with the former seam
-and confirm. Give its shared price, base duration, single place per planet,
-daily rate per material and total. It keeps its crew and plot, stops during
-works and releases the seam only at the end. Explain payment as work
-progresses, waiting and the half returned on abandonment or demolition.
-All basic materials arrive together even over a dry or worked seam. No
-deposit shrinks. No crystal is produced. Explain the level 3 crew, the
-peak, the loss from excess hands and the stop at zero. Point out the
-actual yield beside the recommendation before confirmation. Even with
-the same assignments, fresh supplies can wake the Forged. Compare the
-people present in each column. Run and storage affect every material together.
-Point to the named lines in the forecast and planet ledger. Use shared
-figures in both languages and keep this paragraph out of earlier discoveries.
+In the deposit chapter, on a natural world with a level 3 mine, show how
+to open the comparison, read the total and the deposit left and confirm
+the permanent change. Give the shared price, base duration, single place
+per planet, daily rate per material and total. The mine keeps its plot,
+level and setting. It stops during works and releases the seam and its
+crew at delivery. Explain progressive payment, waiting for supplies, the
+crew that shortens the works and the half returned on abandonment or
+demolition. Giving up before delivery keeps the original mine.
+
+All basic materials arrive together even over a dry or worked seam.
+No deposit shrinks. No crystal is produced. Run and storage affect every
+material together. Point to the total and the named lines in Production.
+Explain the different seams and pipes inside, with machines, light and
+sound while it produces. Use shared figures in both languages (§10.215).
 
 ## 10.133 — Services of a port (O3.10)
 
@@ -1270,7 +1270,7 @@ destroyed, and how to recognise work in a still picture.
 
 ## 10.148 — Follow the material (O1.91, O1.94)
 
-On the production page, connect the pit, the gas trap and the rotary separator to their visible handoffs. Explain the extra equipment by level, the common stop without hands, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
+On the production page, connect the pit, the gas trap and the rotary separator to their visible handoffs. Explain the extra equipment by level, the stop without hands on an ordinary mine, the separator that runs alone, and how to identify a part on the machine. On the farm name the foods by their shape and explain that each tray, lamp and sound follows its own line. A shortage or a refit on one line leaves the others at work. Explain the difference between a stopped process and a held picture. Give no production or stock estimate from a stroke. Use the same words in the two languages as the inspection.
 
 ## 10.147. Walking the upper decks (O1.70)
 
@@ -1325,10 +1325,10 @@ sides of the forecast and assign a team. Explain when to free workers
 elsewhere or bring settlers. Explain the difference between
 assigned and present, the return of pupils, supplies for standby and the
 effect on every food line. The first hand restores the bell. Distinguish
-a staffed flat single trace from the generic mine on the bell. The
-surface warning opens its crew directly, even before an oxygen shortage.
-Only the solar field and wind turbine work without hands. The plate of a
-site on the map names what stops it.
+a staffed ordinary mine on traces from the Autonomous Generic Mine (§10.134).
+Only staffed sites can raise the warning that opens the crew control. The
+separator, solar field and wind turbine run alone. The plate of a site on
+the map names what stops it.
 Keep service and military rates separate, and explain what happens to
 stock, orders and the workshops of a Crusader. Read figures from shared.
 
@@ -1444,7 +1444,7 @@ Population chapter, both languages, and the help keys of the window.
 - **No team.** The passage on a stopped building sends to Industry.
 - **Solar fields and turbines.** Industry gives their service level, Resources their fuel cells.
 - **Workshop.** Its passage opens from the panel of the building, where the order is.
-- **Generic mine.** Its goods are in its own panel, its total in the forecast (§10.134).
+- **Autonomous Generic Mine.** Its panel gives the total and each material, its forecast the new total (§10.134).
 
 Every figure is read from `@atg/shared`. No more words than the screen needs: the drawing explains itself. Name no people or building that the captain has not met.
 
@@ -1560,7 +1560,7 @@ serves a construction, a level and a retool, and gives the full crew by the
 level of the building. The passage on changing the recipe says that free adults
 shorten a timed change, before the confirmation or while it runs, and gives the
 floor of the normal time. Its building staff is called « staff », to keep
-« crew » for the works. The guide of the generic mine, shown under its usual
+« crew » for the works. The guide of the Autonomous Generic Mine, shown under its usual
 discovery condition, gives the full crew of the conversion and says that the
 price stays the same. The text of each Prefabrication study names retools.
 All figures come from the shared rules.
@@ -1608,7 +1608,7 @@ the faces, what a dark mine means and which object opens which control.
 
 The number of galleries comes from the highest level of `@atg/shared`. The
 passage names no resource, since a reader may not have met all of them, gives no
-tonnage, and never says that a world hides something. The generic mine keeps its
+tonnage, and never says that a world hides something. The Autonomous Generic Mine keeps its
 own passage (§10.134), which gains one sentence on its faces.
 
 ## 10.179 — Inside the farm (O1.59)
@@ -1637,7 +1637,7 @@ no passage of the Codex describes them, so none changes.
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.208. Every passage that told the player to type
 a name to confirm now says to tick the box, in both languages: the post of a
-building, the generic mine and the sale of a world.
+building, the Autonomous Generic Mine and the sale of a world.
 
 ## 10.184 — Inside the refinery (O1.59)
 
@@ -1919,7 +1919,7 @@ COMBAT §29.5, DESIGN_SYSTEM_APP §14.233, DAT §14.222.
 
 ## 10.215 — The Autonomous Generic Mine (O5.51)
 
-The guide of the mine uses the new name, says that it works alone and that the
-former crew becomes free at the end of the works. It drops the recommended crew
-and the alert that led to Workforce. The crew that shortens the works stays
-explained. Both languages.
+Use « Autonomous Generic Mine » and « Mine générique autonome » in the
+deposit guide (§10.134). Explain that it runs alone and the original crew
+becomes free when the conversion ends. The construction crew shortens
+the work. Keep both readings distinct in English and French.

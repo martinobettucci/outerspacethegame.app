@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** How much of its level each building gives now, and what holds it back first.
  * Every input is a figure of the server; the rules are those shared with it. */
 import {
-  BUILDINGS, crewNeeded, GENERATOR_CELLS, GENERIC_MINE, industryEfficiency, isGenerator, isService, levelThreeMineCrew, recommendedCrew,
+  BUILDINGS, crewNeeded, GENERATOR_CELLS, GENERIC_MINE, industryEfficiency, isGenerator, isService, jobsOptimal, recommendedCrew,
   runsAlone, SERVICE_EFFECTS, settleShift, standbyShare, type StandbyLack, teamMix, teamWork, TRACE_MINING_T_PER_DAY, type BuildingKey, type ResourceId,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -35,7 +36,7 @@ export const isSite = (b: Pick<PlanetBuilding, 'status' | 'upgradeTo'>) => b.sta
 
 /** Share of the posted hands that really work: pupils and Forged on standby are away. */
 export function handsAtWork(world: World): number {
-  const posted = world.buildings.reduce((sum, b) => sum + (b.status === 'active' ? b.workforce : 0), 0);
+  const posted = world.buildings.reduce((sum, b) => sum + (b.status === 'active' && !runsAlone(b.key, b.recipe) ? b.workforce : 0), 0);
   return posted > 0 ? Math.max(0, Math.min(1, (world.demographics.onShift ?? posted) / posted)) : 1;
 }
 
@@ -48,7 +49,7 @@ export function crewShares(world: World) {
   const awake = forged?.awakeShare ?? 1;
   if (hands === 1 || awake === 1) return { hands, standby: 0, lacks: [] };
   const shift = world.shift;
-  const assigned = shift?.assigned ?? world.buildings.reduce((n, b) => n + b.workforce, 0);
+  const assigned = shift?.assigned ?? world.buildings.reduce((n, b) => n + (runsAlone(b.key, b.recipe) ? 0 : b.workforce), 0);
   const residents = censusOf(world);
   const adults = shift?.actives ?? residents.human.actives + residents.vess.actives + residents.forged.actives;
   const pupils = shift?.attending ?? Object.values(world.peoples.trades?.training ?? {}).reduce((sum, n) => sum + n, 0);
@@ -66,16 +67,17 @@ export function crewShares(world: World) {
 
 /** The crew that brings a building to its best, the same as in its panel.
  * Null: the number of workers changes nothing there. */
-export function bestCrew(b: Pick<PlanetBuilding, 'key' | 'level' | 'workforceOptimal'>, population: number): number | null {
-  if (runsAlone(b.key) || (isService(b.key) && SERVICE_EFFECTS[b.key] === 'none')) return null;
-  if (isService(b.key) && SERVICE_EFFECTS[b.key] !== 'clock') return crewNeeded(b.key, b.level as 1 | 2 | 3, population);
-  return b.key === 'mine' && b.level === GENERIC_MINE.level ? levelThreeMineCrew(population) : recommendedCrew(b.workforceOptimal);
+export function bestCrew(b: Pick<PlanetBuilding, 'key' | 'level' | 'workforceOptimal' | 'recipe'>, population?: number): number | null {
+  if (runsAlone(b.key, b.recipe) || (isService(b.key) && SERVICE_EFFECTS[b.key] === 'none')) return null;
+  if (population !== undefined && isService(b.key) && SERVICE_EFFECTS[b.key] !== 'clock') return crewNeeded(b.key, b.level as 1 | 2 | 3, population);
+  const best = population !== undefined && b.key === 'mine' && b.level === GENERIC_MINE.level
+    ? jobsOptimal(b.key, GENERIC_MINE.level, population, b.recipe) : b.workforceOptimal;
+  return recommendedCrew(best);
 }
 
 /** What the building would make a day with its best crew, used to work
  * together and at full rate. */
 function fullOutput(b: PlanetBuilding, world: World): number {
-  if (b.recipe === GENERIC_MINE.recipe) return GENERIC_MINE.totalPerDay;
   const seam = b.recipe?.startsWith('extract:') ? b.recipe.slice('extract:'.length) : null;
   if (seam && !world.deposits?.some((d) => d.resource === seam)) return TRACE_MINING_T_PER_DAY;
   const post = world.shift?.posts.find((p) => p.buildingId === b.id);
@@ -89,6 +91,11 @@ function fullOutput(b: PlanetBuilding, world: World): number {
 
 const HELD: Record<string, Hold> = { no_team: 'crew', understaffed: 'crew', paused: 'paused', stopped: 'paused',
   storage_brake: 'slowing', storage_full: 'full', deposit_dry: 'deposit' };
+
+/** A previous world reading can still carry a crew notice when the conversion ends. */
+export function siteLimit(b: Pick<PlanetBuilding, 'key' | 'recipe' | 'limiting'>) {
+  return runsAlone(b.key, b.recipe) && (b.limiting === 'no_team' || b.limiting === 'understaffed') ? null : b.limiting;
+}
 
 /** The goods a building waits for. */
 export const missingInputs = (b: Pick<PlanetBuilding, 'limiting' | 'lines'>): ResourceId[] =>
@@ -108,6 +115,11 @@ export function serviceLevel(b: PlanetBuilding, world: World, team = crewShares(
     const { stop } = reading.reasons;
     return level(reading.now / GENERATOR_CELLS[b.level - 1]!,
       stop === 'paused' ? 'paused' : stop === 'storage_full' ? 'full' : stop === 'stopped' || stop === 'sealed' ? 'damage' : 'weather');
+  }
+  if (b.recipe === GENERIC_MINE.recipe) {
+    const limit = siteLimit(b);
+    const hold = limit && HELD[limit];
+    return level((b.effBatchesPerDay ?? 0) / GENERIC_MINE.totalPerDay, hold || (b.runPct === 0 ? 'paused' : 'rate'));
   }
   const missing = b.workforce > 0 && (team.standby > 0 ? team.lacks[0]
     : !world.shift && b.service?.standby ? b.service.lacks[0] : undefined);

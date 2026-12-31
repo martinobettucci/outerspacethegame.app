@@ -6,7 +6,7 @@
 <!-- @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 86 -->
 <!-- @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/BALANCE_LOG.md Round 88 -->
 <!-- @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/BALANCE_LOG.md Rounds 62, 84 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 | docs/BALANCE_LOG.md Round 94 -->
 <!-- @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 -->
 <!-- @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §§29–30 | docs/DAT.md §14.166 | docs/BALANCE_LOG.md Rounds 80–82 -->
 <!-- @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/BALANCE_LOG.md Rounds 71–73 -->
@@ -2829,7 +2829,7 @@ missing load useful even to a world that has ore. The job takes as long as
 the last level before the usual reduction for a government or engineer.
 
 Run the shared rule for works and the storage brake with a steady census,
-the peak crew (175k of 250k posts), a full run setting and no other work or consumption. For comparison
+the original mine at its peak (175k of 250k posts), a full run setting and no other work or consumption. For comparison
 only, add the tonnes without pricing them. A dry mine makes 0, an absent
 seam gives 2 and a good seam gives 40 T/day. The conversion gives nothing
 while it runs, then 12 × 2 = 24 T/day. With price P, work time D in days
@@ -2850,8 +2850,8 @@ for each of the others, hence day 27 with room in store. A good vein wins
 throughout its life. The gap after the works is 216 T including the price,
 then widens by 16 T/day overall and by 38 T/day on its own material.
 
-**Small world.** One existing plot and one level 3 crew (175k at
-population factor one, Round 84) replace a dead outlet. A separate trace for every
+**Small world.** The same plot replaces a dead outlet and frees the
+175k workers of the original mine at population factor one. A separate trace for every
 basic good would need twelve plots even where all twelve were absent.
 On a three-deposit world with two good seams and one dry, keep both good
 mines. Output goes from 80 to 104 T/day, including 18 T spread over the
@@ -3575,78 +3575,17 @@ The ageing case holds supplies available through the first census.
 review after a loss and offer a settler delivery when no whole adult
 can take a post. The small colony cannot solve that shortage with a slider.
 
-## Round 84. A crew for the generic mine (O5.41)
+## Round 84. Choosing a seam to convert (O5.34, O5.51) [TUNE]
 
-**Keep the price, duration and output.** A dry level 3 mine is worth
-converting for a range of materials when the colony can spare a team.
-Keep a working rich seam. For one missing material alone, an ordinary
-trace mine reaches the same 2 T/day with just 1k workers and a free plot.
-
-The shared tests in `src/genericMine.test.ts` and
-`src/balance/genericMine.test.ts` and the server units in
-`test/unit/genericMine.test.ts` reproduce this comparison. Take a steady
-population of 1,000k, neutral production, all workers present and enough
-room. Compare gross tonnes from one plot, excluding other consumption,
-prices and wages. A level 3 mine has 250k posts. Its peak is 175k.
-For output Q, previous daily rate R, total bill P and work lasting D days,
-the crossing day from the order is `D + (P + R × D) / (Q − R)` when
-Q exceeds R. During the work the mine keeps the team and produces nothing.
-
-| Crew present | T/day each | T/day total | Day ahead of dry | Day ahead of single trace | Gain over dry on day 10, T |
-|---:|---:|---:|---:|---:|---:|
-| 0 | 0 | 0 | never | never | −96 |
-| 1k | 0.277 | 3.32 | 31.89 | 80.10 | −72.74 |
-| 35k | 0.556 | 6.67 | 17.39 | 24.83 | −49.29 |
-| 100k | 1.385 | 16.62 | 8.78 | 9.98 | +20.35 |
-| 125k | 1.699 | 20.38 | 7.71 | 8.55 | +46.69 |
-| **175k** | **2** | **24** | **7** | **7.64** | **+72** |
-| 200k | 1.601 | 19.22 | 8.00 | 8.92 | +38.52 |
-| 250k | 0.271 | 3.25 | 32.56 | 84.73 | −73.26 |
-| 350k | 0.240 | 2.88 | 36.33 | 118.91 | −75.84 |
-
-Across all 351 whole settings from 0 to 350k the separator recovers its
-mass by day 10 with 83–214k against a dry seam, or 100–207k against
-a single trace. An absent team also stops the single trace. At the peak
-the bill of 48 T ore, 24 T carbon and 24 T silicon over 72 hours returns
-in four producing days by mass. The actual basket takes until day 27
-for ore and day 15 for each other good. Half run pushes the mass crossing
-from dry to day 11. The other prices in Round 62 give the same comparison
-at the peak.
-
-| Bill in T (ore, carbon, silicon) | Hours | From dry, days | From single trace, days | Day 10 gain over dry, T |
-|---|---:|---:|---:|---:|
-| 48, 0, 0 | 24 | 3 | 3.27 | +168 |
-| 48, 24, 24 | 72 | 7 | 7.64 | +72 |
-| 96, 48, 48 | 144 | 14 | 15.27 | −96 |
-
-**The cost of moving people.** Two good mines and one dry give 80 T/day
-with 350k on the two good seams. The conversion adds nothing until
-staffed. Giving it another 175k raises the sum to 104, with 18 T spread
-over nine absent goods. Moving one whole crew from a good mine to the
-separator instead leaves 64. With three good mines and the same 525k,
-conversion cuts 120 to 104. At delivery a good vein is already 216 T
-ahead including the bill. Its advantage grows by 16 T/day overall and
-38 on its own material. A buyer needing 20 T/day of a missing good
-still needs another 18. Twelve separate traces would need twelve plots,
-even if all twelve were absent.
-
-**Payment and storage at ×1 and ×3600.** The daily draw is 16, 8 and
-8 T. Abandoning halfway gives back 12, 6 and 6 T. No supply means no
-finish. With the other goods covered and silicon coming at 2 T/day,
-0, 12 and 24 T in stock give completion on days 12, 6 and 3. A late
-reading gives a second work its lithium only after a staffed delivery.
-
-From an empty store at completion the small world would fill in 33.33
-days without a brake. The server projects the following crossings from
-the saved rates. At 85% a peak shift gives 1.213 T/day per material,
-14.56 in all. Half run doubles each time. Half the crew gives a different
-result because the curve is nonlinear. With nobody, no edge is due.
-
-| Capacity, T | 70%, days | 85%, days | Full, days | Full at half run | Full with 87.5k present |
-|---:|---:|---:|---:|---:|---:|
-| 800 | 23.33 | 28.33 | 36.58 | 73.15 | 60.31 |
-| 1,000 | 29.17 | 35.42 | 45.72 | 91.44 | 75.38 |
-| 1,200 | 35.00 | 42.50 | 54.87 | 109.73 | 90.46 |
+With 1,000k inhabitants, two good level 3 mines employ 350k and
+produce 80 T/day together. Converting a third, dry mine adds 24 T/day
+on delivery with no extra workers. Moving a team off one of the good
+seams leaves 64 T/day across the three plots. A single ordinary trace
+needs only one working hand to reach 2 T/day. Keep it when that one
+material is all that matters. The payment and storage crossings are in
+Round 62. The shared comparison in `src/balance/genericMine.test.ts`
+and the server storage projection in `test/unit/genericMine.test.ts`
+use the same rates.
 
 ## Round 85. An attack at a meeting (O3.17) [TUNE]
 
@@ -3862,7 +3801,7 @@ refund, and abandoning it gives back the old recipe only. Changing back and
 forth always loses the production of each stop: at the floor, one change a day
 still costs a level 3 mine a quarter of its day. The instant change of a
 government of industrialists, once a day and without loss, stays much
-stronger. A mine keeps one deposit at a time; two mines or a generic mine
+stronger. A mine keeps one deposit at a time; two mines or an Autonomous Generic Mine
 still do better than one that alternates.
 
 **Farm.** A line in refit is out of service and the other lines take its
@@ -4120,3 +4059,36 @@ Attackers gain 9 / 14 titles and lose 12 / 6 against the live control.
 further losses or cost it the last hours needed to win. A commander
 who needs the world has reason to fight on. These decisions illustrate
 the trade and give neither side a forecast of the other.
+
+## Round 94. The Autonomous Generic Mine (O5.51) [TUNE]
+
+**Keep 2 T/day per material.** The mine gives 24 T/day with no posts
+on each size of world. It beats a dry seam (0), leaves a rich vein
+ahead (40 T/day at its best crew), and supplies only 2 T/day of any
+one good. The solar field and wind turbine need no crew either. At
+level 3 under clear skies with twelve hours of daylight and full wind
+each gives 0.42 T/day of fuel cells. The mine produces no cells and
+the generators supply no raw material. Compare what each plot yields
+in its own goods, without assigning an exchange price.
+
+`shared/src/balance/genericMine.test.ts` runs the production and census
+rules at the base population by size, with a stable human age mix,
+neutral government, full pace, room in store and no other demands on
+the mine. The seam and the farm are level 3. The employment change
+holds all other jobs fixed and starts with a full team on the seam.
+
+| World | Residents (k) | Free at delivery (k) | Rise in unemployment (points) | Daily food need (T of preserved food) | Served by one farm (T/day) |
+|---|---:|---:|---:|---:|---:|
+| Small | 2,000 | 175 | 16.04 | 1.64 | 1.64 |
+| Medium | 12,000 | 350 | 5.35 | 9.82 | 2 |
+| Large | 60,000 | 350 | 1.07 | 49.09 | 2 |
+
+A release alone can take the small world past the 7% tolerance. The
+adults keep eating, and an empty seam frees nobody if it had no team.
+With water in store, transferring the whole team to an idle farm restores
+employment and makes 2 T/day of preserved food from the carbon and
+sulfur, enough for the small example with a little left. The water supply
+must last for both residents and farm. The other two worlds still need
+more food. The single conversion per planet, competing use of the plot
+and 96 T bill over 72 hours before savings (Round 62) keep a reason to
+work rich seams and trade for bulk supplies.

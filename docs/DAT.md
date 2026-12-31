@@ -21,7 +21,7 @@
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
 <!-- @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 -->
-<!-- @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_GUIDE.md §§3.3, 3.4.1 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/SCHEMA.md §163 -->
+<!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/SCHEMA.md §162 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 -->
 <!-- @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/SCHEMA.md §158 -->
 <!-- @spec docs/BACKLOG.md#O3-14 | docs/EXCHANGE.md §13 | docs/DAT.md §14.179 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.179 | docs/MANUAL_PLAN.md §10.156 | docs/SCHEMA.md §160 -->
@@ -3103,10 +3103,10 @@ and sale transfer the bindings with the world in the same transaction.
 The change of title between two owners fires the trigger of §143, including
 a transfer for no payment. The game has no separate order to give a world.
 
-## 14.153 — The generic mine (O5.34)
+## 14.153 — The Autonomous Generic Mine (O5.34, O5.51)
 
 **One change of plant.** `POST /planets/:id/buildings/:buildingId/generic-mine`
-takes no recipe, price or time from the player. It returns `completesAt`
+takes only an optional construction crew (§14.194). It returns `completesAt`
 (UTC or null while waiting). In the order transaction `restructureMine`
 holds the owned world and the building. Only an active level 3 mine on
 natural ground can start. Ownership and the availability of the world come
@@ -3115,18 +3115,19 @@ changing or changed on this world each give a reason. Pausing by the run
 control is allowed. No goods are needed to give the order.
 
 **Keep the concession until delivery.** The building keeps its key, level,
-plot, crew, seniority, run setting and armour. It enters construction with
+plot, crew, seniority, run setting and armour during the works. It enters construction with
 its former extraction recipe and a reservation on that same row (SCHEMA
 §147). One index covers both phases even for competing orders. A full
 store pays the price in 72 game hours before the usual government and
-engineer reductions (Round 62). One `generic` row uses §14.143, so the mine
+engineer and construction crew reductions (Round 62). One `generic` row uses §14.143, so the mine
 stops immediately and a missing good delays the work. Abandoning returns
 half the actual take once, removes the reservation and wakes the old mine.
 No other building can claim its deposit in the meantime.
 
 **At the paid end**, materialise the old rates through the exact instant,
 add the price once to `investedPaid`, switch the recipe to `generic_mine`,
-clear the reservation and rebase from that instant. A read ahead of the event shows the same change
+set `workforce` to zero, clear `staffed_at` and the reservation in that same
+update and rebase from that instant. A read ahead of the event shows the same change
 without writing. A late reading splits the stock lines at delivery so that
 another site can use the new flow only from that instant. An obsolete event
 cannot complete unpaid work. The old deposit is now free. Demolition
@@ -3137,11 +3138,11 @@ retool list contains this recipe. The level remains at its ceiling.
 
 **One source, twelve flows.** The shared rule posts each basic resource,
 including a zero line when paused. The daily figure for the machine is
-the sum. Each line uses the trace rate times industrial efficiency,
-run fraction and storage brake on a producing natural world (§14.185).
+the sum. Each line uses the trace rate times the run fraction and the
+storage brake on a producing natural world (§14.229).
 Trades, training and the presence of a deposit leave this base intact. There is
 no deposit debit or crystal. The same lines feed consumers, stock edges,
-ledger, shift previews and the first ore warning. The idle post forecasts
+ledger, shift previews and the first ore warning. The preview forecasts
 the new output during works, while the review excludes the former mine's
 income from the paying store. No independent clock or recipe per material.
 
@@ -3557,7 +3558,7 @@ as specified in [MOVEMENTS](MOVEMENTS.md#forty-buildings-in-view).
 
 Use §14.165 for both views. The building id owns the drive. The chosen recipe, level and ordered list of fitted foods own the geometry. A change of load, a line switch or a shortage leaves the geometry in place. In a farm the building reading supplies common services and each fitted food takes its share of the same visible interval. A food that is off, refitting or without effective output takes zero. An input restriction on one food can coexist with positive output on another. Never use a global shortage as a stop for its neighbours.
 
-Use served effective batches over nominal capacity, square root capped at one, then multiply by remaining integrity once. Reject a closed, empty, abandoned or repairing site. An absent team gives zero served batches (§14.173). The rotary separator uses the served total over the shared daily ceiling. No production calculation, deposit debit or simulated delivery is added. A works crew never powers a production tool. For sound, identify each food by site and food, follow the rotary distributor on the plot and the active outlet on the open drum and let the existing listener choose the view.
+Use served effective batches over nominal capacity, square root capped at one, then multiply by remaining integrity once. Reject a closed, abandoned or repairing site. An absent team gives zero served batches on staffed equipment (§14.173). The rotary separator uses the served total over the shared daily ceiling even on an empty world. No production calculation, deposit debit or simulated delivery is added. A works crew never powers a production tool. For sound, identify each food by site and food, follow the rotary distributor on the plot and the active outlet on the open drum and let the existing listener choose the view.
 
 For an active farm with output on several lines, take the site speed times the square root of the share of each line in total delivered output. The squares sum to the squared site speed. A line with no supply holds its phase and goes dark. A switch can leave the total unchanged. Advance the listener revision when any one bearing changes activity. Keep the pose and read the sound and lights even under Reduce. See [AUDIO_PLAN §14.2](AUDIO_PLAN.md#142-what-sounds-and-where).
 
@@ -3882,11 +3883,11 @@ For repeatable inspection, the development yard accepts the nine service entries
 The only test for an empty industrial shift is `industryEfficiency(u)` in
 the shared formulas. Use the actual utilisation after `settleShift` counts
 attendance and standby, before display rounding. A zero result closes the
-recipe, including ordinary trace extraction and the generic separator.
-Both generators and the service bell are independent.
+staffed recipe, including ordinary trace extraction. The Autonomous Generic
+Mine (§14.229), both sky generators and the service bell are independent.
 
 `computeRates` returns zero batches, zero inputs and outputs, no deposit
-draw and `no_team` on a runnable recipe with no hands. A dry seam stays dry.
+draw and `no_team` on a runnable staffed recipe with no hands. A dry seam stays dry.
 Disabled and refitting foods keep their own reasons. Other enabled foods
 share the same stop. The ledger keeps the sides of each good. A staffed
 team can still hit a pause, a full store or a missing good.
@@ -4475,32 +4476,21 @@ belongs to the plot. A welding point follows the seam of the part on order.
 
 The files `oreConveyor.ts`, `retortBank.ts`, `assemblerLine.ts` and `deuteriumLoop.ts` stay in `machinery/` with their own tests. No building uses them.
 
-## 14.185 — A crew for the generic mine (O5.41)
+## 14.185 — Mine forecasts and stops (O5.41, O5.51)
 
-Keep one level 3 post through conversion (§14.153). In `computeRates`
-use `industryEfficiency` once with the unrounded share at work (§14.173).
-Only ordinary extraction of a missing material uses the flat single-trace
-option. Multiply the generic base by the same bell as a worked seam, the
-run fraction and the common storage brake. Report twelve gross lines,
-their sum as effective batches and `no_team` with no hands. With a team
-the ceiling is 24 T per game day. No deposit, training or other production
-bonus enters this basket. Local consumers, power accounts, paid works,
-storage edges and projections read the same settlement.
+An ordinary mine needs someone at work, even to extract traces (§14.173).
+Its owner can reach the crew control from the alert. The Autonomous Generic
+Mine uses the twelve gross lines of §14.153 and the stops of §14.229.
+The site reports zero workers, zero optimal posts and null `workforceU`.
+The world index excludes the recipe, including a stale entry during a reload.
 
-For the comparison change only the recipe in the current shift and settle
-again. Keep the assigned crew. Read attendance separately from each
-settlement, since silicon supplied to a cell plant can wake workers on
-standby. Show the recommendation and the output with that attendance.
-A paid conversion can open empty. The owner index distinguishes `generic_mine` from `mine`. The surface alert opens the
-crew field even when oxygen is plentiful. A shortage also names this
-source. Only confirmed output drives the arm, drum, lamps and sound.
-
-At migration 163 take one universe instant under the timeline lock
-(SCHEMA §163). On open owned worlds with active generic mines, settle
-the saved rates through this instant before replacing them and their
-next events. Keep the roster unchanged, including empty posts. A sealed
-world keeps its clock until wake-up. A conversion in progress uses the
-same rule at delivery.
+For the comparison, replace the recipe in the current shift, remove the
+original mine's workforce from the assigned total and set the site's
+workforce and production bonus to zero. Settle the two shifts separately.
+Silicon supplied to a cell plant can wake workers on standby. Apply the same
+release once when forecasting delivery during the work. The original mine
+keeps its crew in the actual census until the end. Use confirmed output for
+the arm, drum, lamps and sound.
 
 ## 14.186 — The table of exchange (O3.16)
 
@@ -4880,7 +4870,7 @@ of those who dumped.
 **One engine.** `constructionPace` takes a subject: the building of a
 construction or level, or a work of fixed length, `FIXED_WORK_HOURS`
 (`retool` 24 h, `generic` 72 h). The level sets the full crew: the level
-built, the level of the building that retools, 3 for a generic mine.
+built, the level of the building that retools, 3 for the conversion to an Autonomous Generic Mine.
 `quoteConstruction` signs the terms and the crew of all four works, after
 `checkCrew`: owner of the world, whole number, no more than the full crew
 nor than the free adults. A retool and a conversion therefore use the same
@@ -5026,14 +5016,16 @@ See DESIGN_SYSTEM_APP §14.201 and MANUAL_PLAN §10.179.
   `recipe`. The twelve `extract:*` recipes and `GENERIC_MINE.recipe` are all
   covered. An unknown recipe reads as ore.
 - `seams`: one entry for the resource of the recipe, twelve equal ones for the
-  generic mine. `left` is `remainingT / initialT` of the deposit that the planet
+  Autonomous Generic Mine. `left` is `remainingT / initialT` of the deposit that the planet
   panel already lists. `kind` is `deposit`, `trace` (the world lists none, or the
-  mine is generic) or `none` (`deposit_dry` without a deposit). No other deposit
+  mine is autonomous) or `none` (`deposit_dry` without a deposit). No other deposit
   of the world is read.
 - `pace`: the `load` of `readWorksite`, the same number as on the surface view,
-  0 without a crew.
+  zero without a crew for an ordinary mine. For the separator the drive
+  advances the machinery directly. The room has no walker or duty board.
 - `state`: one of `works`, `refit`, `repair`, `closed`, `unstaffed`, `paused`,
-  `dry`, `full`, `running`, read in that order. `dry` is `deposit_dry`.
+  `dry`, `full`, `running`, read in that order. Only an ordinary mine can be
+  `unstaffed` or `dry` (`deposit_dry`).
 - `goods`: each product and the share of the free store that it fills, as the
   product glass of §14.181.
 
@@ -5052,7 +5044,7 @@ back along it. `Scene.service.also` holds the lamps of the other floors.
 surface at `STOREY × level`: a level digs one gallery under the others. The
 shaft is on the left, the galleries go right, the hall stands over all of it.
 Three faces a gallery: 3, 6, 9. The nine faces of level 3 are the nine solid
-seams of a generic mine, and each gallery carries one gas line of it.
+seams of an Autonomous Generic Mine, and each gallery carries one gas line of it.
 
 **Short sounds.** `MINE_HITS` in `useRoomSound.ts` names every short recording of
 the room. The page loads these on entry and `mine.test.ts` compares them with what
@@ -5078,7 +5070,7 @@ room, its marks and its clock.
 **Checks.** `interior/mine.test.tsx` the facts, the words and the way to each
 control. `minePlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.mine.test.ts` the volumes: each level with the five looks, every
-recipe, the generic mine, stops and starts, each state. `mine.test.ts` the
+recipe, the Autonomous Generic Mine, stops and starts, each state. `mine.test.ts` the
 marks, the picture against the facts, the lamps and the sounds. `mineSky.test.ts`
 the joints between the rock walls. The whole view follows §14.206.
 `codex/mineInside.test.ts` the passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts`
@@ -5254,7 +5246,8 @@ never drawn from a trace, so the room has no trace to show.
 - `share`: the crystal in stock as a share of what the store can still hold, as
   the product glass of §14.181.
 - `state`: one of `refit`, `works`, `repair`, `closed`, `unstaffed`, `paused`,
-  `dry`, `full`, `running`, read in that order. `dry` is `deposit_dry`.
+  `dry`, `full`, `running`, read in that order. Only an ordinary mine can be
+  `unstaffed` or `dry` (`deposit_dry`).
 - `damaged`: the structure is hurt, still stands and is not under repair.
 
 **Live and rebuilt.** Level, recipe, works, damage, crew and service build the
@@ -6393,15 +6386,17 @@ Owner decision, 2026-12-31. Decided from it:
   reads the staffing curve: twelve goods at the trace rate × run × storage
   brake. The other stops keep their effect: ruin, abandonment, works, suspension.
 - Nobody can be assigned. The server refuses a crew above 0 on it, also by a
-  direct request, and automatic assignment skips it. An idle slider would only
-  let the player waste adults.
+  direct request, and automatic assignment skips it. Reject a mixed request
+  before saving its run setting. During conversion the original operating
+  crew is reserved. The workforce and the construction crew are distinct.
 - The crew of the original mine leaves when the conversion ends, in the same
   transaction. During the works nothing changes: the construction crew that
   shortens them stays (§6.0) and abandoning gives the original mine and its
   crew back.
 - Migration 175 settles the rates of open worlds that own one, frees the
-  people assigned there and recomputes the rates, as migration 163 did.
+  people assigned there and recomputes the rates under the locks of §163.
+  SCHEMA §175 covers the check and return.
 - The key `generic_mine` stays in the database and in the code. Only the names
-  shown change.
+  shown in the panel, ledger, warnings and mail come from one catalogue.
 - The mine leaves every count of posts, needed crew and unemployment, and
   every « nobody at work » alert.

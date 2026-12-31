@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -9,7 +10,9 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import type { ColonyCraft } from '../scenes/colonyCraft';
 import { resourceName } from '../i18n/terms';
-import { levelMark, term } from '../i18n/catalogue';
+import { isGenericMine } from '@atg/shared';
+import { levelMark } from '../i18n/catalogue';
+import { siteName } from '../i18n/genericMine';
 import { formatPeople } from '../i18n/displayUnits';
 import { useEffect, useState } from 'react';
 import { useAppState } from '../state';
@@ -128,11 +131,11 @@ export function WinterSurface({
           {b && (
             <section aria-live="polite">
               <b>
-                {term(lang, b.key)} · {levelMark(lang, b.level)}
+                {siteName(lang, b)} · {levelMark(lang, b.level)}
               </b>
-              <p>
+              {!isGenericMine(b.key, b.recipe) && <p>
                 {t('Assigned staff', 'Personnel affecté')} · {formatPeople(lang, b.workforce)}
-              </p>
+              </p>}
               <span>
                 {b.condition?.repairOre
                   ? t('Damage recorded', 'Dégâts enregistrés')

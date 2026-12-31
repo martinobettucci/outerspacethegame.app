@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -146,6 +147,7 @@ export const frenchOf = (name: string): string => (/^(?!hangar)[aeiouyhàâéè�
 
 /** The name of a catalogue key, or undefined when nobody wrote it. */
 export function knownTerm(lang: Language, key: string): string | undefined {
+  if (key === GENERIC_MINE.recipe) return lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine';
   // Only a schema that the catalogue holds: `engine_l2` keeps its own name.
   // Its level is the limit it carries, so every list, hold and offer shows it.
   if (key.startsWith('plan_')) {
@@ -175,7 +177,6 @@ export function term(lang: Language, key: string): string {
 
 /** A line makes a resource or an engine, or digs a resource out of a deposit. */
 export function recipeName(lang: Language, recipe: string): string {
-  if (recipe === GENERIC_MINE.recipe) return lang === 'fr' ? 'mine générique' : 'generic mine';
   if (recipe.startsWith('extract:')) return term(lang, recipe.slice(8));
   if (/^engine_(cold|hot|gas)$/.test(recipe)) return term(lang, recipe.slice(7) + '_engine');
   return Object.hasOwn(recipeNames[lang], recipe) ? recipeNames[lang][recipe as RecipeId] : term(lang, recipe);

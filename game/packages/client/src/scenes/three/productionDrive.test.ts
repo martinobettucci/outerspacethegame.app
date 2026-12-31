@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §23 | docs/AUDIO_PLAN.md §15 */
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
@@ -26,7 +26,7 @@ const farm = { ...specimen('farm', 'hot', 'food_1', 3, 1).building, effBatchesPe
   lines: [crop('food_1', 10), crop('food_2', 30), crop('food_3', 0)] };
 const pit = { ...specimen('mine', 'hot', 'extract:ore', 3, 1).building, effBatchesPerDay: 40 };
 const well = { ...pit, recipe: 'extract:oxygen' };
-const separator = { ...pit, recipe: GENERIC_MINE.recipe, workforce: 175, workforceOptimal: 250, workforceU: .7, effBatchesPerDay: GENERIC_MINE.totalPerDay };
+const separator = { ...pit, recipe: GENERIC_MINE.recipe, workforce: 0, workforceOptimal: 0, workforceU: null, effBatchesPerDay: GENERIC_MINE.totalPerDay };
 const world = { id: 'W', buildings: [farm], tiles: 1, population: 1200, climate: 'hot' } as PlanetDetail;
 
 describe.each([pit, well, separator, farm])('Production at $recipe', site => {
@@ -48,13 +48,13 @@ describe.each([pit, well, separator, farm])('Production at $recipe', site => {
       expect(reading(patch, { machining: [{ status: 'running', hostId: site.id }] } as PlanetDetail)).toBe(0);
     for (const status of ['retooling', 'constructing', 'demolishing'] as const)
       expect(reading({ status, completesAt: new Date(5000).toISOString() })).toBe(0);
-    expect(reading({}, { population: 0 })).toBe(0);
+    expect(reading({}, { population: 0 })).toBe(site === separator ? 1 : 0);
     expect(reading({}, { hibernation: { mode: 'sealed', sealedMs: 200 } } as PlanetDetail)).toBe(0);
-    // Both an empty roster and a reserved post without hands carry the settled reason.
+    // An obsolete crew warning cannot stop a separator with confirmed output.
     for (const workforce of [0, site.workforce]) {
       const readingAtRest = { workforce, workforceU: 0, limiting: 'no_team', effBatchesPerDay: 0 };
       expect(reading(readingAtRest)).toBe(0);
-      expect(reading({ ...readingAtRest, effBatchesPerDay: site.effBatchesPerDay })).toBe(0);
+      expect(reading({ ...readingAtRest, effBatchesPerDay: site.effBatchesPerDay })).toBe(site === separator ? 1 : 0);
     }
     if (site === pit || site === well) expect(reading({ limiting: 'deposit_dry' })).toBe(0);
   });

@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** The head of a building panel. It never folds and it alone says what the
  * building is, its level, its state and why it stands still. */
 import { hasLivingResidents } from '@atg/shared';
 import { censusOf } from '../colonyCensus';
-import { serviceLevel, type crewShares } from '../serviceLevel';
+import { serviceLevel, siteLimit, type crewShares } from '../serviceLevel';
 import { CrewSupplies, Standby, supplyName } from '../Standby';
 import type { ReactNode, RefObject } from 'react';
 import { UsersRound, X } from 'lucide-react';
@@ -30,8 +31,10 @@ export const limitWords = (lang: Language, limit: string) => {
 };
 
 /** The state of the building already says that it is being refitted. */
-export const stopOf = (building: PlanetBuilding) =>
-  building.limiting && building.limiting !== 'ok' && building.limiting !== building.status ? building.limiting : null;
+export const stopOf = (building: PlanetBuilding) => {
+  const limit = siteLimit(building);
+  return limit && limit !== 'ok' && limit !== building.status ? limit : null;
+};
 
 function Stop({ limit, building, lang, crewLimit, showCrew }: {
   limit: string; building: PlanetBuilding; lang: Language; crewLimit: number; showCrew: () => void;
@@ -72,7 +75,7 @@ export function PanelHead({ team, building, site, world, lang, crewLimit, closeK
     && serviceLevel(building, world, team).hold === `input:${team.lacks[0]}`;
   const living = !held || hasLivingResidents(censusOf(world));
   const reason = held ? team.lacks.map(good => supplyName(lang, good, living)).join(' · ')
-    : building.limiting ? limitWords(lang, building.limiting) : '';
+    : limit ? limitWords(lang, limit) : '';
   const lamp = building.status === 'active' ? 'success' : building.status === 'demolishing' ? 'danger' : 'warning';
   const land = world?.land?.buildingId;
   return (

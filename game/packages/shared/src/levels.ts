@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 */
@@ -20,6 +21,7 @@ import { spaceportDocks } from './docks.js';
 import { AUCTION_MARKET_LEVEL, CASINO_HOUSE_BONUS, COMMERCE_DAILY_BONUS } from './exchange.js';
 import { ammLpFeeBp } from './amm.js';
 import { EFFICIENCY_MU, industryEfficiency } from './formulas.js';
+import { isGenericMine } from './genericMine.js';
 import { GEAR } from './items.js';
 import { MARKET_SLOTS_BY_LEVEL } from './market.js';
 import { CLINIC_REDUCTION, NATALITY_BY_RESIDENTIAL } from './popv2.js';
@@ -213,6 +215,8 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
  * The table of a building: its figures at each level. The recommended staff and
  * the garrison depend on a world and are left out where none is read. */
 export function levelLines(key: BuildingKey, context?: LevelContext): LevelLine[] {
+  // Only an ordinary mine can be built and compared across levels.
+  if (isGenericMine(key, context?.recipe)) return [];
   const levels = BUILDING_LEVELS.map((level) => figures(key, level, context ?? { population: 0, tiles: 0 }));
   const ids = new Set(levels.flatMap((level) => Object.keys(level) as LevelRowId[]));
   return [...ids]

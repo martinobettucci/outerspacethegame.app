@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/BACKLOG.md#O5-25 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -33,8 +34,8 @@ export const isService = (key: string): key is ServiceKey => Object.hasOwn(SERVI
 export const SERVICE_FLOOR = efficiency(0);
 
 /** Whole workers of the recommended crew. */
-export const crewNeeded = (key: BuildingKey, level: 1 | 2 | 3, population: number) =>
-  Math.floor(EFFICIENCY_MU * jobsOptimal(key, level, population) + 1e-9);
+export const crewNeeded = (key: BuildingKey, level: 1 | 2 | 3, population: number, recipe?: string | null) =>
+  Math.floor(EFFICIENCY_MU * jobsOptimal(key, level, population, recipe) + 1e-9);
 
 export const serviceRate = (present: number, needed: number) =>
   present + 1e-9 >= needed ? 1 : efficiency(EFFICIENCY_MU * Math.max(0, present) / needed);
@@ -158,10 +159,11 @@ export const probeStartsPerDay = (level: number, rate: number) =>
  * A building taken over keeps its level: `levels` follows `keys`, 1 by default. */
 export function openingCrews(
   keys: readonly BuildingKey[], population: number, adults: number, levels: readonly (1 | 2 | 3)[] = [],
+  recipes: readonly (string | null)[] = [],
 ): number[] {
   let free = Math.max(0, Math.floor(adults));
   return keys.map((key, i) => {
-    const crew = Math.min(free, Math.round(EFFICIENCY_MU * jobsOptimal(key, levels[i] ?? 1, population)));
+    const crew = Math.min(free, Math.round(EFFICIENCY_MU * jobsOptimal(key, levels[i] ?? 1, population, recipes[i])));
     free -= crew;
     return crew;
   });

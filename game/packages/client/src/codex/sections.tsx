@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
 /** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
@@ -22,7 +23,6 @@
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/MANUAL_PLAN.md §§5, 10.158 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§04–07, 23 | docs/ANIMATION.md §27 | docs/DAT.md §14.184 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.184 | docs/MANUAL_PLAN.md §10.161 */
@@ -269,25 +269,24 @@ function Fact({ label, value }: { label: string; value: string }) {
 function MineGuide({ planetId }: CodexBodyContext) {
   const { lang, pct, perDay, count } = useBook();
   const { genericMine, basicMaterials, traceRatePerDay, workedSeam } = CODEX_FACTS;
-  const { guide, name, review, cost, rule } = mineWords[lang];
-  const [known, setKnown] = useState<{ id: string; crew: number } | null>(null);
+  const { guide, name, review, cost } = mineWords[lang];
+  const [known, setKnown] = useState<string | null>(null);
   useEffect(() => {
     if (!planetId) return;
     let cancelled = false;
     api.planet(planetId).then(world => {
       if (!cancelled && world.id === planetId && !world.civil?.artificial &&
         world.buildings.some(b => b.key === 'mine' && b.level === genericMine.level)) {
-        setKnown({ id: planetId, crew: CODEX_FACTS.levelThreeMineCrew(world.population) });
+        setKnown(planetId);
       }
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [planetId, genericMine]);
-  if (!planetId || known?.id !== planetId) return null;
+  if (!planetId || known !== planetId) return null;
   return (
     <section data-part="generic-mine-guide">
       <h3>{name}</h3>
       <p>{guide.trade(basicMaterials, perDay(traceRatePerDay), perDay(genericMine.totalPerDay), perDay(workedSeam))}</p>
-      <p>{rule(formatPeople(lang, known.crew))}</p>
       <p>{guide.where(genericMine.level, review)}</p>
       <p>{guide.paid}</p>
       <p>{guide.crew(formatPeople(lang, WORK_CREWS[genericMine.level - 1]!))}</p>

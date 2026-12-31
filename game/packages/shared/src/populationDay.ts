@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 // The census used by the daily event, the age graph and the supply projection.
 import { BUILDINGS, type BuildingKey } from './buildings.js';
@@ -109,6 +110,7 @@ export function populationIndicators(
       building.key,
       building.level,
       snap.population,
+      building.recipe,
     );
     if (optimal <= 0) continue;
     const staff = building.workforce * snap.hands;

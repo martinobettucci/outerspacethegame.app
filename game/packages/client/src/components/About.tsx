@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-118 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.209 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -6,7 +7,7 @@
 /** The purpose of a thing before its price: one sentence, then its figures. A
  * building shows them at each level, in a table, with the limit that helps. */
 import {
-  ALL_HULL_KEYS, ALL_RESOURCE_IDS, BUILDING_LEVELS, BUILDINGS, foreignPlot, GEAR, levelGains, levelLines, schemaLevel, gearEffect,
+  ALL_HULL_KEYS, ALL_RESOURCE_IDS, BUILDING_LEVELS, BUILDINGS, foreignPlot, GEAR, isGenericMine, levelGains, levelLines, schemaLevel, gearEffect,
   gearHulls, gearPrior, hullFigures, purposeOf, unitFigures,
   type BuildingKey, type Figure, type HullKey, type LevelContext, type PurposeKind, type UnitKey,
 } from '@atg/shared';
@@ -108,8 +109,9 @@ function BuildingFigures({ building, world, recipe, said }: {
   building: BuildingKey; world?: World; recipe?: string | null; said?: Said;
 }) {
   const lang = useLanguage(), copy = aboutCopy[lang], spend = spendCopy[lang];
-  const lines = levelLines(building, world && worldContext(world, recipe));
-  const limit = limitLine(lang, building, said);
+  const separator = isGenericMine(building, recipe);
+  const lines = separator ? [] : levelLines(building, world && worldContext(world, recipe));
+  const limit = separator ? '' : limitLine(lang, building, said);
   // The accessories have their own list, and the limit speaks of the sanctuary.
   const opens = ([2, 3] as const).map((level) => ({
     level, texts: levelGains(building, level).flatMap((gain) =>

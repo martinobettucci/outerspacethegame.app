@@ -1,8 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
 /** @verifies docs/BACKLOG.md#O5-38 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -261,12 +261,12 @@ describe('Every case of an order that the world holds (§14.216)', () => {
   });
 
   it('gives the generic mine its goods once there is room', async () => {
-    const ring: IndustryState = { ...mineOre(), buildingId: 's', level: 3, recipe: GENERIC_MINE.recipe };
-    await at(made([ring], { stocks: { ore: 10_000 } }, 10_000), 35, 100, { known: 'storage_full' });
+    const ring: IndustryState = { ...mineOre(), buildingId: 's', level: 3, recipe: GENERIC_MINE.recipe, workforce: 0 };
+    await at(made([ring], { stocks: { ore: 10_000 } }, 10_000), 0, 100, { known: 'storage_full' });
     expect(headers()).toEqual(['Good', 'Now', 'If unblocked']);
     expect(rows()).toHaveLength(1);
     expect(rows()[0]![1]).toBe('0');
-    expect(Number(rows()[0]![2])).toBeGreaterThan(0);
+    expect(Number(rows()[0]![2])).toBe(GENERIC_MINE.totalPerDay);
   });
 
   it('keeps the reading of a dry seam: no store and no good would revive it', async () => {

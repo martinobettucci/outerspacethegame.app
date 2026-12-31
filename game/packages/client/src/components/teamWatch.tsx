@@ -1,10 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
-import { GENERIC_MINE, hasLivingResidents, type ResourceId } from '@atg/shared';
+import { hasLivingResidents, type ResourceId } from '@atg/shared';
 import { useCalendarClock } from '../hooks/useGameClock';
 import { useTimeBasis, remainingPair } from '../hooks/durations';
 import { SupplyCauseKey } from './SupplyCause';
@@ -35,7 +35,7 @@ export function stoppedSupply(b: PlanetBuilding): Supply | null {
   if (b.limiting !== 'no_team') return null;
   if (b.key === 'farm') return 'food';
   if (b.recipe === 'water') return 'water';
-  if (b.recipe === 'extract:oxygen' || b.recipe === GENERIC_MINE.recipe) return 'oxygen';
+  if (b.recipe === 'extract:oxygen') return 'oxygen';
   return null;
 }
 
@@ -49,9 +49,7 @@ export function teamAlerts(world: Supplies) {
     const coolant = !living && good === 'water' && (world.peoples?.needs?.coolant ?? 0) > 0;
     const supply = (living || coolant) && world.survivalForecasts?.[good];
     const alarm = supply && supply.state !== 'stable' ? supply : null;
-    // The separator also supplies eleven other goods. It always needs attention,
-    // even on worlds with a secure oxygen supply.
-    if (!alarm && b.recipe !== GENERIC_MINE.recipe) return [];
+    if (!alarm) return [];
     const first = !dated.has(good);
     dated.add(good);
     return [{ b, good, alarm: first ? alarm : null, free, coolant }];

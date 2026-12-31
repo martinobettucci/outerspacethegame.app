@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** Who works on a world, where, and who will: the figures of the Work tab. */
-import { FORECAST_DAYS, forgedParts, headcount, PEOPLES, teamMix, type People } from '@atg/shared';
+import { FORECAST_DAYS, forgedParts, headcount, PEOPLES, runsAlone, teamMix, type People } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { censusOf } from './colonyCensus';
 import { apportion } from './resourceReading';
@@ -42,7 +43,7 @@ export function adultParts(planet: Pick<PlanetDetail, 'demographics' | 'worksSto
 export function employers(planet: PlanetDetail): { kind: Employer | 'sites'; by: Record<People, number>; total: number; standby: number }[] {
   const { hands, standby } = crewShares(planet), mix = teamMix(censusOf(planet), planet.peoples.forged.awakeShare ?? 1);
   const count = (kind: Employer) => planet.buildings.reduce(
-    (sum, b) => sum + (b.status === 'active' && EMPLOYER_OF[b.key] === kind ? b.workforce : 0), 0);
+    (sum, b) => sum + (b.status === 'active' && !runsAlone(b.key, b.recipe) && EMPLOYER_OF[b.key] === kind ? b.workforce : 0), 0);
   // One precision for every line: a small team among large ones keeps its figure.
   const adults = planet.pyramid.actives, unit = adults < 10 ? 1000 : adults < 1000 ? 10 : 1;
   return [...EMPLOYERS.map((kind) => [kind, count(kind)] as const), ['sites', planet.demographics.onWorks ?? 0] as const]
@@ -57,7 +58,7 @@ export function employers(planet: PlanetDetail): { kind: Employer | 'sites'; by:
 /** The adults of each date of the forecast against the posts of today. */
 export function workersAhead(planet: PlanetDetail) {
   if (!planet.ageForecast) return null;
-  const running = planet.buildings.filter((b) => b.status === 'active' && !b.condition?.abandoned);
+  const running = planet.buildings.filter((b) => b.status === 'active' && !b.condition?.abandoned && !runsAlone(b.key, b.recipe));
   const filled = running.reduce((sum, b) => sum + b.workforce, 0);
   const best = running.reduce((sum, b) => sum + (bestCrew(b, planet.population) ?? 0), 0);
   const points = planet.ageForecast.points.map(({ day, residents, forgedTotal }) => {

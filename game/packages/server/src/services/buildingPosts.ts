@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/SCHEMA.md §143 | docs/DAT.md §14.134 | docs/GAME_BOOK.md §12 */
 import { gameNow } from '../sim/devClock.js';
-import { BUILDING_POSTS, type BuildingKey } from '@atg/shared';
+import { BUILDING_POSTS, isGenericMine, type BuildingKey } from '@atg/shared';
 import type pg from 'pg';
 import { assertMovable } from '../custody/mobileGuard.js';
 import { requireWorldService } from '../custody/worldAccess.js';
@@ -25,7 +26,7 @@ export function assignBuildingPost(
   return orderTransaction(pool, async (c) => {
     await lockGround(c, { ports: [world] });
     const { rows: [site] } = await c.query(
-      `SELECT t.key,t.status,t.combat_hp,t.abandoned_at
+      `SELECT t.key,t.recipe,t.status,t.combat_hp,t.abandoned_at
          FROM buildings t JOIN bodies b ON b.id=t.body_id
         WHERE t.id=$1 AND t.body_id=$2 AND b.owner_id=$3 AND b.body_type='planet'
           AND NOT b.awaiting_founders FOR UPDATE OF t`,
@@ -36,6 +37,7 @@ export function assignBuildingPost(
     if (site.status !== 'active' || site.abandoned_at || (site.combat_hp ?? 1) <= 0) {
       throw new CommandError('not_available', notices.postNeedsWorkingSite);
     }
+    if (isGenericMine(site.key, site.recipe)) throw new CommandError('not_available', notices.autonomousMine);
     const post = BUILDING_POSTS[site.key as BuildingKey];
     if (!post) throw new CommandError('not_available', notices.noBuildingPost);
     if (await postHolder(c, building)) throw new CommandError('not_available', notices.postTaken);

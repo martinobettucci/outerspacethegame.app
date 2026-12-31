@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import type { ResourceId } from '@atg/shared';
 import * as T from 'three';
@@ -111,7 +112,7 @@ export function* buildMine(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   root.add(m.mesh(plant, 'Plant'));
   yield;
   const post = new Kit();
-  posts(post, plates, S, level, on, canUpgrade);
+  posts(post, plates, S, level, on, canUpgrade, !mixed);
   siteProps(post, facts, level, lit);
   if (!mixed) { post.at([GOODS.x, S, GOODS.z], 0, (k) => container(k, main, on)); spot('bulk-' + main, [GOODS.x - 1.05, S, GOODS.z - 0.7], [GOODS.x + 1.05, S + 2, GOODS.z + 0.7], [GOODS.x, S + 1.6, GOODS.z + 0.6]); }
   yield;
@@ -128,7 +129,7 @@ export function* buildMine(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   for (const t of gear) if (t.kind === 'drill') drillStand(post, t.post);
   root.add(m.mesh(post, 'Work posts'));
   const control = well ? 'flow' : 'winder';
-  spot('desk-shift', [ROSTER.x - 0.58, S, ROSTER.z - 0.32], [ROSTER.x + 0.58, S + 2.18, ROSTER.z + 0.32], [ROSTER.x, S + 2.1, ROSTER.z]);
+  if (!mixed) spot('desk-shift', [ROSTER.x - 0.58, S, ROSTER.z - 0.32], [ROSTER.x + 0.58, S + 2.18, ROSTER.z + 0.32], [ROSTER.x, S + 2.1, ROSTER.z]);
   spot('desk-level', [PLATE.x - 0.58, S, PLATE.z - 0.32], [PLATE.x + 0.58, S + 2.18, PLATE.z + 0.32], [PLATE.x, S + 2.1, PLATE.z]);
   spot('desk-' + control, [DESK.x - 1.05, S, DESK.z - 0.4], [DESK.x + 1.05, S + 1.6, DESK.z + 0.45], [DESK.x, S + 1.5, DESK.z]);
   spot('desk-' + control, [DRUM.x - 1.2, S, DRUM.z - 0.8], [DRUM.x + 1.2, S + DRUM.y + DRUM.r, DRUM.z + 0.7], [DRUM.x, S + 2.2, DRUM.z + 0.6]);
@@ -167,7 +168,20 @@ export function* buildMine(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   for (const tool of tools.values()) tool.move(0, 9);
   yield;
   let tick: Scene['tick'] = () => undefined;
-  if (plan.crew) {
+  if (mixed) {
+    // The winder, belts, gas riser and drills have their own drive.
+    // The passenger cage stays parked. No footsteps or carried cases.
+    const drills = gear.filter(t => t.kind === 'drill').map(t => tools.get(t.id)!);
+    let elapsed = 0;
+    tick = dt => {
+      heard.begin(dt);
+      pose(dt, pace);
+      if (pace <= 0) return;
+      elapsed += dt * pace;
+      // Stagger the strokes so the faces do not all strike at once.
+      drills.forEach((bit, i) => bit.move((elapsed + i * 2) % 12, 10));
+    };
+  } else if (plan.crew) {
     const team = crew = yield* crewOf(stage, root, shift, crewShown(plan.crew, level), plan.folk, () => { throw new Error('no vehicle in a mine'); }, heard, tools);
     const rider = team.team.find((one) => one.w === shift.walkers[riding]);
     team.every((_, dt) => {

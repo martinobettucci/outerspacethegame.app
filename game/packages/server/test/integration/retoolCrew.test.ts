@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 */
 /** @verifies docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 */
 /**
- * A retool and the conversion of a generic mine take a crew, on the real base:
+ * A retool and the conversion to an Autonomous Generic Mine take a construction crew, on the real base:
  * the order, the running works, their abandon, the refusals and the migration.
  * With three foods a farm has at most one line in refit, so two lines with
  * their own crew are proved on the engine (`test/unit/constructionPace`).
@@ -155,9 +157,10 @@ describe.each([1, 3600])('crews on retools at ×%i', timeScale => {
       code: 'workforce_invalid', refusal: refusals.notices.worksCrewAvailable(50) });
   });
 
-  it('gives a generic mine its crew of level 3, keeps its price and frees everybody when given up', async () => {
+  it('speeds up the conversion with a level 3 crew and keeps the original crew on abandonment', async () => {
     for (const good of Object.keys(GENERIC_MINE.cost)) await site.stock(world, good, 120);
     await rebase(site.now);
+    const original = (await building(deep))!;
     const { completesAt } = await restructureMine(pool, owner, world, deep, { nowMs: site.now, timeScale, workers: 100 });
     const length = Math.round(0.7 * GENERIC_MINE.hours * hour);
     expect(completesAt!.getTime()).toBe(site.now + length);
@@ -169,7 +172,8 @@ describe.each([1, 3600])('crews on retools at ×%i', timeScale => {
     const receipt = await abandonWork(pool, owner, world, work.id, { nowMs: middle, timeScale });
     expect(receipt.returned.ore).toBeCloseTo(GENERIC_MINE.cost.ore / 4, 4);
     expect(await onWorks(middle)).toBe(0);
-    expect(await building(deep)).toMatchObject({ status: 'active', recipe: 'extract:gold' });
+    expect(await building(deep)).toMatchObject({ status: 'active', recipe: 'extract:gold',
+      workforce: original.workforce, staffed_at: original.staffed_at });
   });
 
   it('frees the crew of an abandoned retool and keeps the old recipe', async () => {
@@ -240,7 +244,8 @@ describe.each([1, 3600])('crews on retools at ×%i', timeScale => {
     expect(none.json().message).toBe(refusals.notices.worksCrewAvailable(0).en);
     // A refused order changes nothing.
     expect(await building(mine)).toMatchObject({ status: 'active', recipe: 'extract:ore' });
-    expect(await building(deep)).toMatchObject({ status: 'active', recipe: 'extract:gold' });
+    expect(await building(deep)).toMatchObject({ status: 'active', recipe: 'extract:gold',
+      workforce: original.workforce, staffed_at: original.staffed_at });
     expect(await site.count('SELECT FROM works WHERE body_id=$1', [world])).toBe(0);
     expect((await post(retoolUrl, ours, { recipe: 'extract:silicon', workers: 0 })).statusCode).toBe(200);
     const { id } = (await works(mine))!;

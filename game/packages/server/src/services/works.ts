@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_GUIDE.md §6.5 | docs/DAT.md §14.192 | docs/SCHEMA.md §171 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/SCHEMA.md §170 */
@@ -401,9 +402,10 @@ async function tellStops(
   for (const work of stopped) {
     const site = rows.find(r => r.id === (work.order?.hostId ?? work.buildingId)) ?? rows[0];
     if (!site) continue;
+    const name = work.kind === 'generic' ? GENERIC_MINE.recipe : site.key ?? orderSubject(work)?.name ?? work.kind;
     await reportCombat(client, [world.ownerId], {
       incident: work.id, when: nowMs, kind: 'world', title: `${site.name} · works stopped`,
-      detail: `${capital(term('en', site.key ?? orderSubject(work)?.name ?? work.kind))} waits for ${work.waitingFor.map((r) => term('en', r)).join(', ')}.`,
+      detail: `${capital(term('en', name))} waits for ${work.waitingFor.map((r) => term('en', r)).join(', ')}.`,
     });
   }
 }
@@ -440,9 +442,10 @@ export async function finishSite(client: pg.PoolClient, buildingId: string, at: 
   await client.query(
     `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
        recipe=coalesce($7::text, recipe),
+       workforce=CASE WHEN $7::text IS NOT NULL THEN 0 ELSE workforce END,
        config=(coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs'-'genericMine')||jsonb_build_object(
          'investedPaid',$4::jsonb, 'completedWorks',coalesce(config->'completedWorks','[]'::jsonb)||to_jsonb($8::text)),
-       staffed_at=CASE WHEN $5 THEN $6 ELSE staffed_at END,
+       staffed_at=CASE WHEN $7::text IS NOT NULL THEN NULL WHEN $5 THEN $6 ELSE staffed_at END,
        condition_revision=condition_revision+CASE WHEN level=$2 AND $7::text IS NULL THEN 0 ELSE 1 END
      WHERE id=$1`,
     [buildingId, target, armourAt(target) - armourAt(current),

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -15,7 +16,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { GENERIC_MINE, ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, GalaxyBody, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import type { MarketBoard } from '../../../interior/market';
@@ -160,9 +161,12 @@ export const sampleFuelcell = (level: number, pace: number, { patch = {}, ...opt
 export function sampleMine(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'extract:ore', left = 0.7, stock = 300, patch = {}, planet = {} }: {
   id?: string; active?: boolean; workforce?: number; recipe?: string; left?: number; stock?: number; patch?: object; planet?: object;
 } = {}): RoomPlan {
+  const separator = recipe === GENERIC_MINE.recipe;
   const building = {
-    id, key: 'mine', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
-    recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0, ...patch,
+    id, key: 'mine', level, status: active ? 'active' : 'disabled', upgradeTo: null,
+    workforce: active && !separator ? workforce : 0, workforceOptimal: separator ? 0 : 100,
+    recipe, limiting: pace ? 'ok' : 'paused', runPct: pace ? 100 : 0,
+    ...(separator && { workforceU: null, effBatchesPerDay: GENERIC_MINE.totalPerDay * pace ** 2 }), ...patch,
   } as RoomState['building'];
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 }), goods = mined(recipe);
   return roomPlan({

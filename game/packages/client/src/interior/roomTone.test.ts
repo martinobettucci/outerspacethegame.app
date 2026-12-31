@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
@@ -10,10 +12,23 @@
 import { describe, expect, it } from 'vitest';
 import { siteVoices } from '../audio/locations';
 import { specimen } from '../../studies/yard/specimen';
-import { LOW, roomTone } from './useRoomSound';
+import { GENERIC_MINE } from '@atg/shared';
+import { sampleMine } from '../scenes/three/sideview/sampleRoom';
+import { LOW, roomAudible, roomTone } from './useRoomSound';
 
 const at = { x: 0, y: 0, selected: false };
 describe('the sound of the building itself', () => {
+  it('hears the separator with zero workers only while it produces', () => {
+    for (const pace of [1, 0.5, 0]) {
+      const room = sampleMine(3, pace, { recipe: GENERIC_MINE.recipe, workforce: 0 });
+      const site = specimen('mine', 'hot', GENERIC_MINE.recipe, 3, pace);
+      expect(room.crew).toBe(0);
+      expect(roomAudible(room)).toBe(pace > 0);
+      expect(roomTone(site, roomAudible(room), 0).power > 0).toBe(pace > 0);
+      expect(roomTone({ ...site, frozenAt: 100 }, roomAudible(room), 100).power).toBe(0);
+    }
+    expect(roomAudible(sampleMine(3, 1, { recipe: 'extract:ore', workforce: 0 }))).toBe(false);
+  });
   it.each(['depot', 'warehouse', 'waterworks', 'residential', 'mine', 'smelter', 'crystal_extractor', 'fuelcell_plant'] as const)('is the voice of the %s on the colony, low', (key) => {
     const site = specimen(key, 'temperate', null, 2, 1), [own] = siteVoices(site.building, true, site.load, false, at, at, 0, 1).sources;
     expect(roomTone(site, true, 0)).toMatchObject({ id: own!.id, clip: key, rate: own!.rate });

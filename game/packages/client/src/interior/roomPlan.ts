@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -462,15 +463,17 @@ function residential(state: RoomState): Reading {
 const mineNotes = { works: 'mineWorks', refit: 'mineRefit', repair: 'mineRepair', paused: 'minePaused', full: 'mineFull', dry: 'mineDry', closed: 'closed', unstaffed: 'unstaffed' } as const;
 /** One resource, or the twelve of a generic mine. A gas has wells and a flow, the others a face and a winder. */
 function mine(state: RoomState): Reading {
-  const { planet: w, building: b } = state, { open, crew, folk } = onDuty(state), facts = mineFacts(state, open, crew);
-  const well = isWell(facts.seams[0]!.resource) && facts.look !== 'generic', generic = b.recipe === GENERIC_MINE.recipe;
-  const gone: readonly Desk[] = [...(well ? ['seam', 'winder'] as const : ['well', 'flow'] as const), ...(generic ? ['seam', 'level'] as const : canRise(state) ? [] : ['level'] as const)];
+  const { planet: w, building: b } = state, duty = onDuty(state), { open, folk } = duty;
+  const generic = b.recipe === GENERIC_MINE.recipe, crew = generic ? 0 : duty.crew;
+  const facts = mineFacts(state, open, crew);
+  const well = isWell(facts.seams[0]!.resource) && !generic;
+  const gone: readonly Desk[] = [...(well ? ['seam', 'winder'] as const : ['well', 'flow'] as const), ...(generic ? ['shift', 'seam', 'level'] as const : canRise(state) ? [] : ['level'] as const)];
   const notes: RoomNote[] = facts.state === 'running' ? [] : [{ say: mineNotes[facts.state] }];
   if (facts.damaged) notes.push({ say: 'mineDamaged' });
   const objects = deskObjects('mine', open).filter((o) => o.kind !== 'desk' || !gone.includes(o.desk));
   for (const { resource } of facts.goods)
     objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
-  return { mine: facts, objects, notes, crew, active: open && crew > 0, folk };
+  return { mine: facts, objects, notes, crew, active: generic ? facts.pace > 0 : open && crew > 0, folk };
 }
 
 const crystalNotes = { works: 'crystalWorks', refit: 'crystalRefit', repair: 'crystalRepair', paused: 'crystalPaused', full: 'crystalFull', dry: 'crystalDry', closed: 'closed', unstaffed: 'unstaffed' } as const;

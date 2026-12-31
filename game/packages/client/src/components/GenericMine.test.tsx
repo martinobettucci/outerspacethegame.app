@@ -1,10 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @verifies docs/BACKLOG.md#O1-116 | docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM_APP.md §14.198 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
-/** @spec docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
-/** @verifies docs/BACKLOG.md#O5-41 | docs/DAT.md §14.185 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.157, 14.174 | docs/MANUAL_PLAN.md §§10.134, 10.152 */
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/DESIGN_GUIDE.md §§3.3, 6.0 */
 /** @verifies docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
@@ -24,6 +24,8 @@ import { LanguageScope } from '../i18n/session';
 import { noTeam } from '../i18n/noTeam';
 import { mineWords } from '../i18n/genericMine';
 import { readWorksite } from '../scenes/three/worksite/site';
+import { afterMineWork } from './GenericMine';
+import { DamageAlarm } from './DamageAlarm';
 import { BuildingPanel } from './BuildingPanel';
 import { routeResources } from './route';
 import { ResourceLedger } from './ResourceLedger';
@@ -32,7 +34,7 @@ import { shiftScope } from './shiftScope';
 
 /** A game day at the clock of these reviews, one game hour a second. */
 const DAY_MS = 24_000;
-const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workforce = 175, attending = 0) => {
+const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workforce = recipe === GENERIC_MINE.recipe ? 0 : 175, attending = 0) => {
   const post: IndustryState = { buildingId: 'site', key: 'mine', level: 3, recipe, workforce, runPct, baseBatchesPerDay: 40 };
   const shift: ShiftInput = {
     world: { population: 1000, planetMultiplier: 1, stocks: { ore: stock, silicon: 24, carbon: 24 },
@@ -40,7 +42,7 @@ const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0, workfo
     posts: [post], services: [], repairs: [], storageBaseT: 1000, depotBonusT: 0, actives: 1000, assigned: workforce, attending,
   };
   const { rates } = settleShift(shift);
-  const building: PlanetBuilding = { ...post, ...rates.industries[0]!, key: 'mine', id: 'site', status: 'active', workforceOptimal: 250,
+  const building: PlanetBuilding = { ...post, ...rates.industries[0]!, key: 'mine', id: 'site', status: 'active', workforceOptimal: recipe === GENERIC_MINE.recipe ? 0 : 250,
     tileIndex: 0, completesAt: null, landing: null, dwellHours: null, reservedForSelf: null,
     visibility: null, marketSlots: null, lines: null };
   return withStore({
@@ -79,18 +81,18 @@ const changing = () => {
     price: GENERIC_MINE.cost, taken: { ore: 24, carbon: 12, silicon: 12 }, returns: { ore: 12, carbon: 6, silicon: 6 },
     perDay: { ore: 16, silicon: 8, carbon: 8 }, stop: null, endsAt: null, prepaid: false, waitingFor: ['ore'],
   };
-  planet.idle = [{ ...planet.shift!.posts[0]!, recipe: GENERIC_MINE.recipe }];
+  planet.idle = [{ ...planet.shift!.posts[0]!, recipe: GENERIC_MINE.recipe, workforce: 0 }];
   planet.shift = { ...planet.shift!, posts: [] };
   return planet;
 };
-async function panel(planet: PlanetDetail, lang: Language) {
+async function panel(planet: PlanetDetail, lang: Language, apply = vi.fn()) {
   const building = planet.buildings[0]!, idle = () => {}, ask = vi.fn();
   screen = await mountScreen(
     <LanguageScope lang={lang}><BuildingPanel lang={lang} bodyId={planet.id} refresh={async () => {}} world={planet}
       site={readWorksite(planet, building, 3600)} building={building} scale={3600} ore={0} repairBlocked={false}
       gearInventory={{ items: [], capacity: 50, privateFree: 50, fabricating: [] }}
       storage={{ storageUsedT: 48, storageCapT: 1000, storagePooledT: 0, storageU: 0.048, storageNext: null }}
-      workforceAssignable={1000} workforceAssigned={building.workforce} maxLevelBySeed={3} onApply={idle} onLocate={idle}
+      workforceAssignable={1000} workforceAssigned={building.workforce} maxLevelBySeed={3} onApply={apply} onLocate={idle}
       onRepair={async () => {}} onLevelUp={idle} onDemolish={idle} onClose={idle} onAbandon={idle}
       onGenericMine={ask} onRetool={idle}
       colony={{ researched: true, issued: false, stored: 0, port: true, cost: {} }}
@@ -100,33 +102,28 @@ async function panel(planet: PlanetDetail, lang: Language) {
 
 describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
   it.each([[0, 0], [175, 175], [175, 50], [250, 0]] as const)(
-    'compares the live roster (%s posted, %s in class) with the recommendation before confirmation',
+    'releases the assigned crew once in the table (%s posted, %s in class)',
     async (workers, pupils) => {
       const planet = world('extract:ore', 100, 300, 48, workers, pupils);
       await open(planet, lang);
       const change = text('[data-part="mine-change"]');
-      // The review keeps the figure. The panel behind it says the rule.
-      expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
-      expect(change).not.toContain(mineWords[lang].rule(formatPeople(lang, 175)));
       const listed = screen!.all('[data-part="mine-change"] tbody tr');
       expect(listed).toHaveLength(3);
-      expect(screen!.all('[data-part="mine-change"] p').map(p => p.textContent)).not.toContain(mineWords[lang].name);
       expect(change).toContain(mineWords[lang].permanent);
-      expect(listed[1]!.textContent).toContain(formatPeople(lang, workers - pupils));
-      const none = workers === pupils;
-      if (none) expect(change).toContain(noTeam[lang].stop);
-      if (pupils === 175) expect(change).toContain(noTeam[lang].away);
-      const daily = none ? '0' : workers === 250 ? '3.25' : '20.38';
-      // The total stands in the comparison alone, the goods below it.
-      expect(screen!.all('[data-part="mine-change"] tbody tr')[0]!.children[2]!.textContent.replace(/\s/gu, ' '))
-        .toBe((lang === 'fr' ? daily.replace('.', ',') : daily) + ' T');
+      expect(listed[1]!.children[1]!.textContent).toBe(formatPeople(lang, workers));
+      const released = lang === 'fr' ? 'Libre' : 'Free';
+      expect(listed[1]!.children[2]!.textContent).toBe(workers ? released : formatPeople(lang, 0));
+      expect(change.split(released)).toHaveLength(workers ? 2 : 1);
+      expect(change).not.toContain(noTeam[lang].stop);
+      expect(screen!.all('.mine-crew, .mine-refusal')).toHaveLength(0);
+      expect(listed[0]!.children[2]!.textContent.replace(/\s/gu, ' ')).toBe('24 T');
       expect(screen!.all('.mine-yield p')).toHaveLength(0);
       expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
       expect(screen!.orders()).toHaveLength(0);
     },
   );
 
-  it('keeps today’s attendance distinct when the new silicon supplies cells for the posted Forged', async () => {
+  it('shows the released posts even if nobody is awake before the new silicon supplies cells', async () => {
     const planet = world();
     const residents = emptyResidents();
     residents.forged.actives = 250;
@@ -143,43 +140,49 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     planet.ledger = gatherFlows(current.rates.flows);
     await open(planet, lang);
     const rows = screen!.all('[data-part="mine-change"] tbody tr');
-    const people = (row: number) => Array.from(rows[row]!.children).slice(1).map(cell => cell.textContent);
-    expect(text('.mine-crew')).toContain(formatPeople(lang, 175));
-    expect(people(1)).toEqual([formatPeople(lang, 0), formatPeople(lang, 175)]);
+    expect(rows[1]!.children[1]!.textContent).toBe(formatPeople(lang, 175));
+    expect(rows[1]!.children[2]!.textContent).toBe(lang === 'fr' ? 'Libre' : 'Free');
     expect(rows[0]!.children[2]!.textContent).toMatch(/^24\sT$/u);
     expect(screen!.orders()).toHaveLength(0);
   });
 
-  it('names the staffed separator in the shift chart and removes its marker at zero attendance', () => {
-    const view = (attending: number) => shiftScope({
-      ...world(GENERIC_MINE.recipe, 100, 0, 0, 175, attending),
-      workforceAssignable: 1000, planetEfficiency: 1,
+  it('omits the separator from the shift chart and keeps the ordinary mine', () => {
+    const view = (planet: PlanetDetail) => shiftScope({
+      ...planet, workforceAssignable: 1000, planetEfficiency: 1,
     }, lang);
-    expect(view(0).markers).toMatchObject([{ id: 'site', name: mineWords[lang].name + ' · 1', u: 0.7, e: 1 }]);
-    expect(view(50).markers[0]?.u).toBe(0.5);
-    expect(view(175).markers).toEqual([]);
+    expect(view(world(GENERIC_MINE.recipe))).toMatchObject({ assigned: 0, average: null, markers: [] });
+    expect(view(world()).markers).toMatchObject([{ id: 'site', u: 0.7, e: 1 }]);
+    expect(view(changing())).toMatchObject({ assigned: 175, markers: [] });
   });
 
-  it('shows a stopped separator on the curve, with the direct route to its crew', async () => {
-    await panel(world(GENERIC_MINE.recipe, 100, 0, 0, 0), lang);
+  it('offers only the run setting with a single total, even if a stale team warning arrives', async () => {
+    const planet = world(GENERIC_MINE.recipe);
+    planet.buildings[0]!.limiting = 'no_team';
+    const apply = vi.fn();
+    await panel(planet, lang, apply);
+    expect(text('.cmd-building-title')).toBe(lang === 'fr' ? 'Mine générique autonome' : 'Autonomous Generic Mine');
+    expect(text('.ls-command-panel')).not.toContain(noTeam[lang].stop);
+    expect(screen!.all('.production-workforce, .crew-slider, .ls-efficiency, [data-action="assign-crew"], [data-block=shift]')).toHaveLength(0);
+    expect(screen!.all('[data-block=effects] .about-levels, [data-block=effects] .about-limit').length).toBe(0);
+    expect(screen!.all('[data-block=effects] .about-opens')).toHaveLength(1);
+    expect(text('.mine-yield p')).toMatch(/24[,.]00 T/);
+    expect(screen!.all('.mine-yield li b').every(n => /^2[,.]00\sT$/u.test(n.textContent))).toBe(true);
+    expect(screen!.all('.shift-forecast')).toHaveLength(0);
+    expect(screen!.all('[data-block=make] input')).toHaveLength(1);
+    await screen!.type(screen!.all('[data-block=make] input')[0]!, '50');
+    expect(text('.shift-forecast')).toContain('−12');
+    await screen!.press(screen!.all('[data-block=make] [data-use-key]')[0]!);
+    expect(apply.mock.calls).toEqual([[{ runPct: 50 }]]);
+  });
+
+  it('still leads from an empty ordinary mine to the crew slider', async () => {
+    await panel(world('extract:ore', 100, 100, 0, 0), lang);
     expect(text('.ls-limiting-line')).toContain(noTeam[lang].stop);
     expect(text('.crew-slider')).toContain(formatPeople(lang, 175));
-    expect(text('.ls-efficiency')).toMatch(/(Output|Rendement) ?0/);
-    expect(text('.mine-yield li b')).toMatch(lang === 'fr' ? /^(0,00 T ?)+$/ : /^(0\.00 T ?)+$/);
-    const edit = screen!.all('[data-action="assign-crew"]')[0]!;
-    await screen!.press(edit);
+    expect(screen!.all('[data-block=effects] .about-levels')).toHaveLength(1);
+    await screen!.press(screen!.all('[data-action="assign-crew"]')[0]!);
     expect(screen!.focused()).toBe(screen!.all('.production-workforce input')[0]);
     expect(screen!.orders()).toHaveLength(0);
-  });
-
-  it('shows the last worker leaving on the total before Apply', async () => {
-    const planet = world(GENERIC_MINE.recipe);
-    screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
-      order={{ workforce: 0, runPct: 100 }} limit={1000} />, undefined, lang);
-    expect(text('.shift-forecast__why')).toContain(noTeam[lang].stop);
-    const forecast = screen.all('.shift-forecast tbody tr');
-    expect(forecast).toHaveLength(1);
-    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['24', '0', '−24']);
   });
 
   it('offers the full cost on dry ground, even with no ore', async () => {
@@ -194,11 +197,29 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(ask).toHaveBeenCalledOnce();
   });
 
+  it('frees only the original reservation in the completed forecast', () => {
+    for (const planet of [world(), changing()]) {
+      const shift = planet.shift!;
+      shift.assigned += 30;
+      const after = afterMineWork(shift, planet.buildings[0]!);
+      expect(after.assigned).toBe(30);
+      expect(shift.assigned).toBe(205);
+      if (shift.posts.length) expect(after.posts[0]).toMatchObject({ recipe: GENERIC_MINE.recipe, workforce: 0 });
+    }
+  });
+
+  it('names an injured separator in the alarm and its accessible label', async () => {
+    const b = world(GENERIC_MINE.recipe).buildings[0]!;
+    b.condition = { hp: 100, maxHp: 1200, revision: 1, incidentAt: null, abandoned: false, repairDueAt: null, repairOre: 6 };
+    screen = await mountScreen(<DamageAlarm b={b} scale={1} onLocate={() => {}} />, undefined, lang);
+    expect(text('.site-alarm')).toContain(mineWords[lang].name);
+    expect(screen.all('.site-alarm')[0]!.getAttribute('aria-label')).toContain(mineWords[lang].name);
+  });
+
   it('names the blocked work, its stage and the reason and forecasts its total', async () => {
     await panel(changing(), lang);
-    const key = screen!.all('[data-testid="generic-mine-review"]')[0]!;
-    expect(key.hasAttribute('disabled')).toBe(true);
-    expect(text('.mine-refusal')).toContain(refusals.notices.siteBeActiveFreeStructural[lang]);
+    expect(screen!.all('[data-testid="generic-mine-review"], .production-workforce, .ls-efficiency')).toHaveLength(0);
+    expect(screen!.all('[data-block=effects] .about-levels, [data-block=effects] .about-limit').length).toBe(0);
     expect(text('.site-stage [aria-live]')).toContain(mineWords[lang].name);
     expect(screen!.all('.shift-forecast tbody tr')).toHaveLength(1);
   });
@@ -218,16 +239,14 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(text('.cmd-building-title')).toContain(mineWords[lang].name);
     expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
     for (const good of BASIC_RESOURCES) expect(text('.mine-yield')).toContain(resourceName(lang, good));
-    expect(text('.mine-yield')).not.toContain(lang === 'fr' ? '12,00 T' : '12.00 T');
-    // The forecast of the setting compares the total, never the goods a second time.
-    expect(screen!.all('.shift-forecast tbody tr')).toHaveLength(1);
-    for (const good of BASIC_RESOURCES) expect(text('.shift-forecast')).not.toContain(resourceName(lang, good));
+    expect(text('.mine-yield p')).toMatch(/12[,.]00 T/);
+    expect(screen!.all('.shift-forecast')).toHaveLength(0);
   });
 
   it('forecasts the stop before Apply and the loss on the total', async () => {
     const planet = world(GENERIC_MINE.recipe);
     screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
-      order={{ workforce: 175, runPct: 0 }} />, undefined, lang);
+      order={{ workforce: 0, runPct: 0 }} />, undefined, lang);
     const forecast = screen.all('.shift-forecast tbody tr');
     expect(forecast).toHaveLength(1);
     for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['24', '0', '−24']);
@@ -294,7 +313,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
     expect(routeResources(GENERIC_MINE.recipe)).toEqual(BASIC_RESOURCES);
     screen = await mountScreen(<>
       <ResourceLedger world={planet} lang={lang} />
-      <ShiftForecast shift={planet.shift!} idle={[]} buildingId="site" order={{ workforce: 175, runPct: 50 }} />
+      <ShiftForecast shift={planet.shift!} idle={[]} buildingId="site" order={{ workforce: 0, runPct: 50 }} />
     </>, undefined, lang);
     const forecast = screen.all('.shift-forecast tbody tr');
     expect(forecast).toHaveLength(1);
@@ -304,7 +323,7 @@ describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
       const name = resourceName(lang, good);
       const entry = screen.all('.ledger-row').find(node => node.textContent.includes(name))!;
       await screen.press(entry);
-      expect(text('.ledger-source').toLowerCase()).toContain(lang === 'fr' ? 'mine générique' : 'generic mine');
+      expect(text('.ledger-source')).toContain(mineWords[lang].name);
     }
   });
 });

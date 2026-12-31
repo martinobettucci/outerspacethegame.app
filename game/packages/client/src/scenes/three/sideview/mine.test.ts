@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
-import { BASIC_RESOURCES, roomCrewSize } from '@atg/shared';
+import { BASIC_RESOURCES, GENERIC_MINE, roomCrewSize } from '@atg/shared';
 import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { MINE_HITS } from '../../../interior/useRoomSound';
@@ -113,6 +115,45 @@ describe('the mine follows the readings', () => {
     expect(read!(next)).toBe(true);
     for (const i of [1, 2]) expect(part('Contents ' + i).scale.y).toBeCloseTo(next.mine!.goods[0]!.share);
     expect(part('Contents 1').scale.y).toBeGreaterThan(was);
+  });
+  it('moves and lights the separator galleries without people or a duty board', () => {
+    const options = { recipe: GENERIC_MINE.recipe };
+    const { plan, root, tick, marks, people, read, heard, part, glows } = sceneOf(3, 1, options);
+    expect(plan.crew).toBe(0);
+    expect(people()).toHaveLength(0);
+    expect(marks.has('desk-shift')).toBe(false);
+    expect(under(drawn(3, options), 'duty board')).toBe('');
+    expect(glows.some(g => g.power > 0)).toBe(true);
+    expect(burning(root)).toBe('Lamp running');
+    const roll = () => part('Roll').rotation.z, start = roll();
+    const voices = new Set<string>(), hits = new Set<string>();
+    for (let n = 0; n < 180; n++) {
+      tick(0.1, all);
+      heard!.voices.forEach(v => voices.add(v.clip));
+      heard!.strikes.forEach(h => hits.add(h.hit));
+    }
+    expect(roll()).not.toBe(start);
+    for (const clip of ['crusher', 'belt', 'bottle', 'drill', 'cable']) expect(voices, clip).toContain(clip);
+    expect(voices).not.toContain('room/cage');
+    for (const hit of ['step', 'lift', 'case']) expect(hits).not.toContain(hit);
+    const still = pose(root);
+    tick(0, all);
+    expect(pose(root)).toEqual(still);
+    expect(heard!.voices).toEqual([]);
+    read!(sampleMine(3, 0, options), true);
+    for (let n = 0; n < 15; n++) tick(0.1, all);
+    const idle = pose(root);
+    tick(0.1, all);
+    expect(pose(root)).toEqual(idle);
+    expect(heard!.voices).toEqual([]);
+    expect(burning(root)).toBe('Lamp paused');
+    read!(sampleMine(3, 1, options), true);
+    tick(0.1, all);
+    expect(roll()).not.toBe(start);
+    expect(heard!.voices.length).toBeGreaterThan(0);
+    const stopped = sceneOf(3, 0, options);
+    expect(stopped.glows.every(g => g.power === 0)).toBe(true);
+    expect(stopped.people()).toHaveLength(0);
   });
   it('turns twice as fast at twice the pace, and stands at zero', () => {
     for (const recipe of ['extract:ore', 'extract:hydrogen']) {
@@ -225,7 +266,7 @@ describe('the cage', () => {
 
 describe('the sound of the mine', () => {
   it('follows the sliding leaves at their landing and the cage rope between floors', () => {
-    const { heard, tick, named, part } = sceneOf(2, 1, { recipe: 'generic_mine' });
+    const { heard, tick, named, part } = sceneOf(2, 1, { recipe: 'extract:oxygen' });
     const leaves = named('Gate').filter((_, i) => i % 2 === 0);
     const seen = new Set<string>();
     for (let i = 0; i < 1200; i++) {
