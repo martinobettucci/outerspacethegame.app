@@ -35,8 +35,13 @@ it('sends the inside of a building site, its crew, its goods and its stop to its
       payload: { building: 'depot', tileIndex: 3, workers: crew } });
     expect(placed.statusCode, placed.body).toBe(200);
     const site = placed.json().buildingId as string, url = '/planets/' + world;
-    const read = async () => (await app.inject({ method: 'GET', url, headers: owner.headers })).json()
-      .buildings.find((b: { id: string }) => b.id === site);
+    // The hour of the reading itself is left out: it is the only fact that moves on a stopped site.
+    const read = async () => {
+      const found = (await app.inject({ method: 'GET', url, headers: owner.headers })).json().buildings.find((b: { id: string }) => b.id === site);
+      const { asOf, ...works } = found.works;
+      expect(asOf).toEqual(expect.any(String));
+      return { ...found, works };
+    };
     const running = await read();
     expect(running).toMatchObject({ key: 'depot', status: 'constructing', works: { kind: 'build', state: 'running', workers: crew } });
     const order = (action: string, headers: Record<string, string>, payload?: object) => app.inject({
