@@ -14853,3 +14853,63 @@ purse is read under the same lock as before and still refuses to the
 millionth of a dollar. Rejected: an option to lift the weekly limit, one more
 setting for a rule that no longer refuses anything. All 155 checks of the
 five tools pass, the dashboard page included.
+
+## 2026-12-31 — The slip of the shipyard (O1.59, O1.122)
+
+**Problem.** The shipyard needs an inside whose first sight is the hull that is really
+ordered, at its true size, without a rule that the game does not have.
+
+**Read in the source.** Level one builds small and medium hulls already, level two makes a
+medium one cheaper, level three adds large ones. No hull takes 48 hours: that figure
+belongs to one accessory. The client had no staged construction of a hull. The surface
+reading (`yardOrders`) already chooses the job, its pace and its stop.
+
+**Measured.** The 9 hulls at their length in the port are 13.5, 19 and 26 m long, up to
+11.7 m high and 14.3 m wide, for 26,000 to 128,000 triangles.
+
+**Decided.**
+
+- The hull lies in profile along the room. The port shows noses, the yard shows flanks.
+  A hull seen from the front would hide its own construction.
+- The slip stands in the open. A first version put it in a closed hall with a gate, and the
+  owner refused it: the shipyard of the map has no hall. The hull now lies on a raised deck
+  under the sky, the yard at its foot, as in the artwork.
+- The gantry stays across the hull, as on the outside model. The artwork draws it along the
+  hull. The model wins, and the weld head keeps its way over the section of the hull.
+- The rail that hung from the roof becomes the jib of the right crane, on the same line. The
+  tower crane carries the lamps of the slip. The gauge moves from the wall of the gate to two masts.
+- The deck is 2.2 m over the yard. The benches and stocks at its foot no longer hide the hull,
+  and each keeps its place. A flat yard would have put them before the blocks.
+- The work goes on in the rain. No rule of the game stops it, so the room adds none.
+- The stages are cut from the model that flies. Hand-drawn stages for nine hulls would
+  never match it, and would need nine more models to keep.
+- A step builds the room again, with the camera kept. A hull that grows in place would
+  need every volume to be checked while it changes.
+- A bay is filled against the dearest hull of the level, with or without an order. A
+  share of the current price would change the bay without any steel moving.
+- One gantry and one crane that carries. Two loads over one hull would cross.
+- The weld seam is measured on each step of each hull. The nine hulls have fins, pods and
+  overhangs, and one common curve would go through some of them.
+- The people of the lane share the lamps by the shortest ways, and two who go the same way
+  keep a strip of floor each. A fixed place for each one made ways that crossed.
+- The engine stand gives the keyboard the choice of the engine. The key that confirms the
+  choice is disabled until another engine is picked, and a disabled key takes no focus.
+
+**Demonstration.** One yard is needed for each reading, and a world has one yard. The seed
+opens five worlds: no order at level one, a combat hull with damage at level two, a cargo
+at level three, a civil hull short of light steel, and a civil hull that is nearly closed.
+Works are ordered during the visit, from level one to level two, on that last world. The
+third level needs a government that only the home world has. The hour and the weather of
+the visit are those of each world: none is planted.
+
+**Checked.** Ten minutes of game on eleven readings, one of them a night of rain, and on
+four series of stops and starts. Then each hull at each step on each level that builds it,
+357 slips, one minute each. The volumes found a post of the bench roof in the way of the
+fitter and the wheels of the trolley inside the lattice of the jib. The sweep found the
+portal against the end of its rail and its holder in the ladder, at the first plate of a
+small hull. The rail is longer at the bow, the ladder stands past the stern, and that
+case is a test. The sky test found the
+end of the sky on a window of 1920 by 520: the yard is higher than the telescope, so its
+sky is wider. The gantry, both cranes and the house are measured against the map model. The
+software picture was looked at for each level and state beside the artwork and that model.
+The visit, the database test and the sound are checked by the integration.

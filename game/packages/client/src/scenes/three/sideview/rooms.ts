@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -33,6 +34,7 @@ import { buildStore, storePlace } from './store';
 import { buildTelescope, telescopePlace } from './telescope';
 import { buildWater, waterPlace } from './water';
 import { buildWorkshop, workshopPlace } from './workshop';
+import { buildYard, yardPlace } from './yard';
 
 /** O1.59 adds one line here for each further building. */
 export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Builder; mood: Mood }> = {
@@ -53,6 +55,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   lab: { place: labPlace, build: buildLab, mood: { key: 2.45, keyColor: 0xf2f6ff, rim: 1.45, fill: 0.84, haze: 0.009, dust: 0.004, exposure: 1.0, low: 0x3f5260, high: 0x1e2b38 } },
   telescope: { place: telescopePlace, build: buildTelescope, mood: { key: 1.75, keyColor: 0xdfe8f4, rim: 1.5, fill: 0.72, haze: 0.01, dust: 0.008, exposure: 1.0, low: 0x2c3e50, high: 0x141d2a } },
   obs_station: { place: obsPlace, build: buildObs, mood: { key: 2.4, keyColor: 0xf4eee2, rim: 1.4, fill: 0.92, haze: 0.007, dust: 0.006, exposure: 1.0, low: 0x46545e, high: 0x26323e } },
+  shipyard: { place: yardPlace, build: buildYard, mood: { key: 2.3, keyColor: 0xffe6c4, rim: 1.5, fill: 0.8, haze: 0.008, dust: 0.008, exposure: 1.0, low: 0x46525c, high: 0x222e3c } },
 };
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.

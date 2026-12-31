@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -54,6 +55,7 @@ import { refineryFacts, type RefineryFacts } from './refinery';
 import { smelterFacts, type SmelterFacts } from './smelter';
 import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
 import { workshopFacts, type CouchJob, type WorkshopFacts } from './workshop';
+import { yardFacts, type YardFacts } from './yard';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
   'mine', 'farm',
@@ -66,6 +68,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'lab',
   'telescope',
   'obs_station',
+  'shipyard',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -83,7 +86,8 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'furnace' | 'burner'
   | 'spires' | 'beams'
   | 'forged' | 'recycle'
-  | 'slot' | 'pool';
+  | 'slot' | 'pool'
+  | 'engine' | 'slip';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -124,7 +128,9 @@ export type Content =
   /** The plotting table of a telescope. */
   | { kind: 'table' }
   /** The guidance table of a station: garrisons, ships that the captain already reads, and the hostile one that the sight follows. */
-  | { kind: 'guidance'; garrisons: number; ships: number; target: string | null };
+  | { kind: 'guidance'; garrisons: number; ships: number; target: string | null }
+  /** The slip of a shipyard, with the hull that it carries. */
+  | { kind: 'slip'; hull: YardFacts['hull'] };
 export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
@@ -159,6 +165,8 @@ export type RoomNote =
   | { say: 'labMissing'; goods: ResourceId[] }
   | { say: 'telescopeWorks' | 'telescopeRepair' | 'telescopeDamaged' | 'telescopeShort' }
   | { say: 'obsWorks' | 'obsRepair' | 'obsDamaged' | 'obsShort' }
+  | { say: 'yardWorks' | 'yardRepair' | 'yardRefit' | 'yardDamaged' | 'yardPaused' | 'yardSuspended' | 'yardQueued' | 'yardDelivery' | 'yardIdle' }
+  | { say: 'yardMissing'; goods: ResourceId[] }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -204,6 +212,7 @@ export interface RoomPlan {
   lab?: LabFacts;
   telescope?: TelescopeFacts;
   obs?: ObsFacts;
+  yard?: YardFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -213,7 +222,8 @@ export interface RoomState {
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders' | 'machining'
-    | 'illness' | 'ledger' | 'id' | 'groundUnits'>>;
+    | 'illness' | 'ledger' | 'id' | 'groundUnits'
+    | 'natalEngine' | 'planetEfficiency' | 'serverNowMs'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -228,7 +238,7 @@ export interface RoomState {
   sky?: { hour: number; height: number; parts?: SkyPart[] };
   /** What the galaxy chart holds, for the table of a telescope. Null until the first reading and after a failed one. */
   chart?: ChartReading | null;
-  /** The light of the hour and what falls outside a telescope. */
+  /** The light of the hour and what falls on a telescope or a shipyard. */
   outside?: TelescopeFacts['outside'];
   /** The board of the defence console, for a building that watches the sky. */
   board?: CombatBoard | null;
@@ -270,6 +280,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   lab: ['shift', 'reactor', 'control', 'level'],
   telescope: ['shift', 'level'],
   obs_station: ['shift', 'level'],
+  shipyard: ['shift', 'engine', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -624,8 +635,26 @@ function lookout(state: RoomState): Reading {
   return { obs, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+const yardNotes = { works: 'yardWorks', repair: 'yardRepair', refit: 'yardRefit', closed: 'closed', unstaffed: 'unstaffed', paused: 'yardPaused', suspended: 'yardSuspended', queued: 'yardQueued', delivery: 'yardDelivery', idle: 'yardIdle' } as const;
+/** The slip with the hull of the order, the goods of a hull, the engine that the yard is set to and the bench of the accessories. */
+function yardSlip(state: RoomState): Reading {
+  const { open, crew, folk } = onDuty(state), yard = yardFacts(state, open, crew), { bench } = yard, notes: RoomNote[] = [];
+  if (yard.state === 'missing') notes.push({ say: 'yardMissing', goods: yard.missing });
+  else if (yard.state !== 'running') notes.push({ say: yardNotes[yard.state] });
+  if (yard.damaged) notes.push({ say: 'yardDamaged' });
+  const objects = deskObjects('shipyard', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  // The orders of the panel close with the service.
+  if (open) {
+    objects.push({ id: 'slip', kind: 'slip', hull: yard.hull, action: { open: 'desk', desk: 'slip' } });
+    objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  }
+  for (const { resource } of yard.feeds)
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, state.planet.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { yard, objects, notes, crew, active: open && crew > 0, folk };
+}
+
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'yard'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -637,6 +666,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   lab: labHall,
   telescope: observatory,
   obs_station: lookout,
+  shipyard: yardSlip,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

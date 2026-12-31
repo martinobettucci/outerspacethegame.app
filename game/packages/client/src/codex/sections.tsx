@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/MANUAL_PLAN.md §10.209 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/MANUAL_PLAN.md §10.202 */
@@ -689,6 +690,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       {c.buildings.insideLab(FEED_DAYS).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideTelescope.split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       {c.buildings.insideObs(COMBAT.stationRadiiPc).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      {c.buildings.insideYard(CODEX_FACTS.yardSizes).split('\n\n').map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

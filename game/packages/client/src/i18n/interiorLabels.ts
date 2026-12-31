@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -16,6 +17,7 @@
 import type { DayPart } from '../interior/homes';
 import type { CareRoom, Desk, HomePlace, RoomKey } from '../interior/roomPlan';
 import type { CouchJob } from '../interior/workshop';
+import type { HullStage } from '../interior/yard';
 
 const en = {
   enter: 'Go inside',
@@ -35,7 +37,8 @@ const en = {
     market: 'Inside the market',
     lab: 'Inside the lab',
     telescope: 'Inside the telescope',
-    obs_station: 'Inside the OBS station' } as Record<RoomKey, string>,
+    obs_station: 'Inside the OBS station',
+    shipyard: 'Inside the shipyard' } as Record<RoomKey, string>,
   fold: 'Fold the panel',
   unfold: 'Show the panel',
   objects: 'Objects in this room',
@@ -85,6 +88,8 @@ const en = {
     recycle: 'Forged bay · orders to recycle',
     slot: 'Market counter · what it trades',
     pool: 'Market counter · its pool',
+    engine: 'Engine stand · engine of the next hulls',
+    slip: 'Slip · hull orders',
   } as Record<Desk, string>,
   bank: (size: string, stored: number, capacity: number) => `Size ${size} bays: ${stored} stored, ${capacity} places`,
   itemBank: (stored: number, capacity: number) => `Articles: ${stored} stored, ${capacity} places`,
@@ -216,6 +221,18 @@ const en = {
   obsRepair: 'The station is under repair. It guides no ship until it is done.',
   obsDamaged: 'The station is damaged. The broken dome panel is behind the barrier.',
   obsShort: 'Too few people on duty: ships are guided less far.',
+  slip: (hull: string | null, stage?: HullStage) => `Slip · ${hull && stage ? `${hull}, ${{ keel: 'keel laid', frames: 'frames going up', plates: 'plates going on', engine: 'engine going in', closed: 'hull closed' }[stage]}` : 'no hull'}`,
+  yardLine: (hull: string | null, share: string) => `${hull ? hull + ' · ' : ''}${share} of full pace`,
+  yardWorks: 'Work on the shipyard is under way. Its orders wait until it is done.',
+  yardRepair: 'The shipyard is under repair. Its orders wait until it is done.',
+  yardRefit: 'The engine stand is being changed. The orders wait until it is done.',
+  yardDamaged: 'The shipyard is damaged. The fallen girder is behind the barrier.',
+  yardPaused: 'The shipyard is stopped. Its orders wait.',
+  yardSuspended: 'You have suspended the order of this yard.',
+  yardQueued: 'The order waits for its turn.',
+  yardDelivery: 'The hull is finished. It waits for a way out of the yard.',
+  yardIdle: 'No hull is ordered here.',
+  yardMissing: (goods: string) => `Work in the yard waits for: ${goods}.`,
   smelterBurning: (good: string) => (good ? `Burning ${good}` : 'Burning'),
   smelterWorks: 'No metal is cast until the works are done.',
   smelterRefit: 'No metal is cast until the new moulds are in place.',
@@ -245,7 +262,8 @@ const fr: typeof en = {
     market: 'Dans le marché',
     lab: 'Dans le laboratoire',
     telescope: 'Dans le télescope',
-    obs_station: 'Dans la station OBS' },
+    obs_station: 'Dans la station OBS',
+    shipyard: 'Dans le chantier naval' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',
@@ -295,6 +313,8 @@ const fr: typeof en = {
     recycle: 'Baie des Forgés · ordres de recyclage',
     slot: 'Comptoir du marché · ce qu’il échange',
     pool: 'Comptoir du marché · son fonds d’échange',
+    engine: 'Support de moteur · moteur des prochaines coques',
+    slip: 'Cale · commandes de coques',
   },
   bank: (size, stored, capacity) => `Baies de taille ${size} : ${stored} en réserve, ${capacity} places`,
   itemBank: (stored, capacity) => `Articles : ${stored} en réserve, ${capacity} places`,
@@ -426,6 +446,18 @@ const fr: typeof en = {
   obsRepair: 'La station est en réparation. Elle ne guide aucun vaisseau jusqu’à la fin.',
   obsDamaged: 'La station est endommagée. Le panneau brisé du dôme est derrière la barrière.',
   obsShort: 'Trop peu de personnel : les vaisseaux sont guidés moins loin.',
+  slip: (hull, stage) => `Cale · ${hull && stage ? `${hull}, ${{ keel: 'quille posée', frames: 'membrures en montage', plates: 'bordé en pose', engine: 'moteur en montage', closed: 'coque fermée' }[stage]}` : 'aucune coque'}`,
+  yardLine: (hull, share) => `${hull ? hull + ' · ' : ''}${share} du plein rythme`,
+  yardWorks: 'Le chantier naval est en travaux. Ses commandes attendent la fin.',
+  yardRepair: 'Le chantier naval est en réparation. Ses commandes attendent la fin.',
+  yardRefit: 'Le support de moteur est en cours de changement. Les commandes attendent la fin.',
+  yardDamaged: 'Le chantier naval est endommagé. La poutre tombée est derrière la barrière.',
+  yardPaused: 'Le chantier naval est arrêté. Ses commandes attendent.',
+  yardSuspended: 'Vous avez suspendu la commande de ce chantier.',
+  yardQueued: 'La commande attend son tour.',
+  yardDelivery: 'La coque est finie. Elle attend une sortie.',
+  yardIdle: 'Aucune coque n’est commandée ici.',
+  yardMissing: (goods) => `Le chantier attend : ${goods}.`,
   smelterBurning: (good) => (good ? `Incinération · ${good}` : 'Incinération'),
   smelterWorks: 'Aucune coulée avant la fin des travaux.',
   smelterRefit: 'Aucune coulée avant la pose des nouveaux moules.',

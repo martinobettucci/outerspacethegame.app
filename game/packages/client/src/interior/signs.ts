@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -27,6 +28,9 @@ import type { RoomObject, RoomPlan } from './roomPlan';
 
 const mass = (lang: Language, tonnes: number) => tonnes > 0 && tonnes < 0.001
   ? '< ' + formatTonnes(lang, 0.001) : formatTonnes(lang, tonnes);
+
+/** The kind and the size of a hull, as the panel writes them. */
+const hullName = ({ category, size }: { category: string; size: string }, lang: Language) => `${titleTerm(lang, category)} ${size.toUpperCase()}`;
 
 /** What a counter is for. The price and the limits stay in the panel. */
 function counterWords(c: Counter, lang: Language): string {
@@ -81,6 +85,8 @@ export function objectName(o: RoomObject, lang: Language): string {
       return t.skyTable;
     case 'guidance':
       return t.table(o.garrisons, o.ships, o.target);
+    case 'slip':
+      return t.slip(o.hull && hullName(o.hull, lang), o.hull?.stage);
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -95,7 +101,7 @@ export function signText(o: RoomObject, lang: Language): string | null {
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
   if (o.kind === 'line' || o.kind === 'counter') return String(o.n);
-  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' || o.kind === 'table' || o.kind === 'guidance' ? '' : null;
+  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' || o.kind === 'table' || o.kind === 'guidance' || o.kind === 'slip' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -133,6 +139,10 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   // The figure of the panel, written the same way.
   if (plan.telescope) return plan.telescope.range > 0 ? t.telescopeLine(formatMetric(lang, plan.telescope.range, 'pc', plan.telescope.digits)) : t.telescopeDark;
   if (plan.obs) return t.obsLine(routeValue(Math.round(plan.obs.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  if (plan.yard) {
+    const { pace, hull } = plan.yard;
+    return t.yardLine(hull && hullName(hull, lang), pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;
     return used > cap ? t.excess(mass(lang, used - cap)) : t.free(mass(lang, free));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -14,7 +15,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type HullCategory, type EngineType, type ExchangeListing, type ExchangeLot, type ExchangePair, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
 import type { FarmLineReading, GalaxyBody, ShipView } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import type { MarketBoard } from '../../../interior/market';
@@ -22,6 +23,7 @@ import type { LabRecipe } from '../../../interior/lab';
 import { mined } from '../../../interior/mine';
 import type { RefineryRecipe } from '../../../interior/refinery';
 import type { ObsFacts } from '../../../interior/obs';
+import type { YardFacts } from '../../../interior/yard';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
 import type { ChartReading, TelescopeFacts } from '../../../interior/telescope';
 import { portBerths } from '../../berthPlan';
@@ -61,6 +63,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'clinic') return sampleClinic(level, 0.5 * fill, { id, active, workforce });
   if (key === 'market') return sampleMarket(level, busySlots(level), { id, active, workforce });
   if (key === 'obs_station') return sampleObs(level, { id, active, workforce, ships: Math.round(4 * fill) });
+  if (key === 'shipyard') return sampleYard(level, { id, active, workforce, ...(fill ? { hull: HEAVIEST[Math.min(3, level) - 1]!, done: 0.6 } : { hull: null }) });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
   for (const s of ['s', 'm', 'l'] as const) for (let i = 0; i < n(s); i++) {
@@ -389,4 +392,28 @@ export function sampleObs(level: number, { id = 'a', active = true, workforce = 
       battles: battle ? [{ id: 'battle', mode: 'raid', side: 'defense', round: 1, nextAt: 0, world: { id: 'here', name: 'Here' }, ships: [], contacts: enemy ? ['foe'] : [], targets: [], ground: units.map((u) => ({ ...u, hp: 100, ready: true })), ...(last && { last }) }] : [], ...board,
     } as unknown as RoomState['board'],
   }) as RoomPlan & { obs: ObsFacts };
+}
+
+/** The hull with the most shapes that each level can build. */
+export const HEAVIEST = ['combat m', 'combat m', 'combat l'] as const;
+/** A yard with this hull on its slip, this much of it done, and this accessory on its bench. */
+export function sampleYard(level: number, { id = 'a', active = true, workforce = 100, rate = 1, hull = 'cargo m', done = 0.6, status = 'running', waitingFor = [], engine = 'cold', item = '', itemDone = 0.4, itemStatus = 'running', itemWaits = [], stock = {}, load, outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; rate?: number; hull?: `${HullCategory} ${HullSize}` | null; done?: number; status?: string; waitingFor?: readonly ResourceId[]; engine?: EngineType;
+  item?: string; itemDone?: number; itemStatus?: string; itemWaits?: readonly ResourceId[]; stock?: Partial<Record<ResourceId, number>>; load?: number; outside?: RoomState['outside']; patch?: object; planet?: object;
+} = {}): RoomPlan & { yard: YardFacts } {
+  const crew = active ? workforce : 0, asOf = '2026-12-31T00:00:00.000Z', now = Date.parse(asOf);
+  const building = { id, key: 'shipyard', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, runPct: 100, recipe: 'engine_' + engine, service: { rate, effective: rate, articleRate: rate, present: crew, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
+  const [category, size] = (hull ?? '').split(' '), order = (kind: 'ship' | 'item', name: string, share: number, state: string, waits: readonly ResourceId[], more: object = {}) => ({
+    id: 'w-' + kind, kind, subject: { name, hostId: id, store: 'world', ...more }, prepaid: true, price: {}, taken: {}, perDay: {}, returns: {}, waitingFor: [...waits], stop: null, endsAt: null, state, asOf, doneMs: share * 1e9, totalMs: 1e9,
+  });
+  const orders = [...(hull ? [order('ship', 'Lark', done, status, waitingFor, { category, size })] : []), ...(item ? [order('item', item, itemDone, itemStatus, itemWaits)] : [])];
+  const held = { steel_l: 100, steel_h: level > 2 ? 300 : 20, fuel_cells: level > 2 ? 150 : 30, ...stock };
+  return roomPlan({
+    building, craft: null, gear: null, vehicles: null, load, outside,
+    planet: {
+      id: 'here', buildings: [building], population: 800, planetEfficiency: 1, serverNowMs: now, natalEngine: 'cold', orders, machining: [],
+      stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])),
+      peoples: { counts: { human: folk([70, 110, 40]), forged: folk([0, 90, 0]), vess: folk([20, 60, 12]) }, forged: { awake: 90, standby: 0 } }, ...planet,
+    } as unknown as RoomState['planet'],
+  }) as RoomPlan & { yard: YardFacts };
 }

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -27,7 +29,7 @@ import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
-import { byDay, daylightOf, glide, glowOf, lightOf, peopled, sourcesOf, standsBy, type Source } from './standby';
+import { byDay, daylightOf, glide, glowOf, lightOf, peopled, sourcesOf, standsBy, underSky, type Source } from './standby';
 import { FOV, SideView, type Shot } from './view';
 import { createRenderer } from '../renderer';
 
@@ -122,7 +124,7 @@ export const contentSignature = (plan: RoomPlan) =>
     // A telescope: its table, its range and the sky outside move in place.
     plan.telescope && { state: plan.telescope.state === 'short' ? 'running' : plan.telescope.state, damaged: plan.telescope.damaged, bench: plan.telescope.bench },
     // A station: ships, target, exchanges, reach and sky move in place. An attack changes who stands where.
-    plan.obs && { state: plan.obs.state, damaged: plan.obs.damaged, posts: plan.obs.posts, item: plan.obs.bench?.item, alert: !!plan.obs.fight, dark: plan.obs.daylight < DARK }], (key, value) =>
+    plan.obs && { state: plan.obs.state, damaged: plan.obs.damaged, posts: plan.obs.posts, item: plan.obs.bench?.item, alert: !!plan.obs.fight, dark: plan.obs.daylight < DARK }, plan.yard], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
@@ -139,6 +141,9 @@ export const contentSignature = (plan: RoomPlan) =>
     // A lab: a stop, its stocks and the progress of its article move in place.
     : plan.lab && ['amount', 'share', 'pace', 'short', 'done'].includes(key) ? undefined
     : plan.lab && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'
+    // A shipyard: stocks, paces, the progress of the bench and the sky move in place. A stop keeps the hull as it is.
+    : plan.yard && ['outside', 'amount', 'share', 'pace', 'main', 'side', 'short', 'missing', 'making', 'done'].includes(key) ? undefined
+    : plan.yard && key === 'state' && ['paused', 'missing', 'suspended', 'queued', 'delivery', 'idle'].includes(value as string) ? 'running'
     // Lamps are lit at dusk, once.
     : plan.homes && key === 'daylight' ? (value as number) < DARK
     // A line that stops keeps its hall: only its lamps change.
@@ -184,7 +189,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   let made: Scene = { marks: new Map(), shafts: [], pools: [], glows: [], openings: [], tick: () => undefined };
   const view = new SideView(room, start, narrow, deep);
   // From work (1) to rest (0): the lamps, the haze and the reflections follow one number.
-  let work = standsBy(first) ? 0 : 1, glare = byDay(lightOf(mood, on, work), mood.keyColor, daylightOf(first)), mirrored = false;
+  let work = standsBy(first) ? 0 : 1, glare = byDay(lightOf(mood, on, work, underSky(first)), mood.keyColor, daylightOf(first)), mirrored = false;
   lens.set({ back: room.depth, haze: mood.haze, exposure: mood.exposure * lamps });
 
   const key = new T.DirectionalLight(mood.keyColor);
@@ -197,7 +202,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   scene.add(key, key.target, rim, rim.target, fill);
   /** Everything that a stop of the line dims, without building anything. */
   function dim(level: number) {
-    work = level; glare = byDay(lightOf(mood, on, level), mood.keyColor, daylightOf(plan));
+    work = level; glare = byDay(lightOf(mood, on, level, underSky(plan)), mood.keyColor, daylightOf(plan));
     key.color.setHex(glare.tint ?? mood.keyColor);
     key.intensity = glare.key; rim.intensity = glare.rim; fill.intensity = glare.fill; matter.rim.value = glare.side;
     lens.set({ dust: glare.dust, hazeLow: glare.low, hazeHigh: glare.high });
@@ -215,7 +220,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   const asleep = new WeakSet<T.Material>();
   function sleep(root: T.Object3D) {
     root.traverse((o) => {
-      if (!(o instanceof T.Mesh)) return;
+      // Stars and rain are not lamps of the building.
+      if (!(o instanceof T.Mesh) || o.userData.sky) return;
       for (const m of [o.material].flat() as T.Material[]) {
         if (asleep.has(m)) continue;
         asleep.add(m);
