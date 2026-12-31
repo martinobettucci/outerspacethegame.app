@@ -72,7 +72,7 @@ export interface Light {
  * `sky`: the place is in the open. Only its lamps go out, when service stops as when the work stands. */
 export function lightOf(mood: Mood, on: boolean, level: number, sky = false): Light {
   const hall = part((level - TURN) / (1 - TURN)), wait = part((TURN - level) / TURN);
-  if (sky) return { ...lightOf(mood, true, 1), hall: on ? hall : 0, wait: on ? wait : on ? part((level - TURN) / (1 - TURN)) : 0, wait: on ? part((TURN - level) / TURN) : 0 };
+  if (sky) return { ...lightOf(mood, true, 1), hall: on ? hall : 0, wait: on ? wait : 0 };
   if (!on) return { hall: 0, wait: 0, ...NIGHT, around: AROUND.closed };
   const mix = (a: number, b: number) => (level >= 1 ? b : a + (b - a) * level), tint = (a: number, b: number) => (level >= 1 ? b : new T.Color(a).lerp(new T.Color(b), level).getHex());
   return {
