@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
-/** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @spec docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 | docs/MANUAL_PLAN.md §10.177 */
 /**
@@ -287,15 +287,15 @@ export function stockUses(good: ResourceId, reading: UsesReading, lang: Language
     const def = BUILDINGS[site.key];
     const pace = def.batchesPerDayByLevel?.[site.level - 1];
     if (!pace) continue;
-    const daily = (recipe: RecipeId, lines: number) => (RECIPES[recipe].inputs[good] ?? 0) * pace / lines;
-    const work = (id: string, recipe: RecipeId, lines: number, mark: string) => {
-      const amount = daily(recipe, lines);
+    const daily = (recipe: RecipeId, lines: number, inputShare = 1) => (RECIPES[recipe].inputs[good] ?? 0) * pace / lines * inputShare;
+    const work = (id: string, recipe: RecipeId, lines: number, mark: string, inputShare = 1) => {
+      const amount = daily(recipe, lines, inputShare);
       if (amount > 0) add({ id, group: 'production', per: 'day', amount,
         name: named(building(site.key), recipeName(lang, recipe)), picture: buildingPicture(site.key), place: panel(site, mark) });
     };
     if (site.lines) {
       const busy = site.lines.filter((line) => line.on).length || 1;
-      for (const line of site.lines) work('run:' + site.key + ':' + line.recipe, line.recipe, busy, 'line:' + line.recipe);
+      for (const line of site.lines) work('run:' + site.key + ':' + line.recipe, line.recipe, busy, 'line:' + line.recipe, line.inputShare);
       if (!canRetool(site)) continue;
       const free = site.lines.length < farmLineLimit(site.level);
       for (const food of FOODS) {

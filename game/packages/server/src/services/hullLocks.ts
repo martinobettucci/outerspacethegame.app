@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
@@ -74,11 +75,14 @@ const GROUND = `WITH named AS (
 /** Prend en une fois tout ce qu'un chemin va écrire, avant son premier verrou. La liste
  * est lue sans verrou, prise dans l'ordre, puis relue sous les verrous. Si une coque a
  * bougé entre-temps, les verrous sont rendus et l'essai recommence, cinq fois au plus. */
-export async function lockGround(c: pg.PoolClient, ground: Ground): Promise<void> {
+export async function lockGround(c: pg.PoolClient, source: Ground | (() => Promise<Ground>)): Promise<void> {
   const list = async (ids: Ground['hulls']) => [...new Set((typeof ids === 'function' ? await ids() : ids ?? [])
     .filter((id): id is string => !!id))];
   // Requête préparée : la planifier coûte quatre fois son exécution.
+  let moved: Notice | undefined;
   const read = async () => {
+    const ground = typeof source === 'function' ? await source() : source;
+    moved = ground.moved;
     const point = ground.near ? await ground.near() : null;
     const { rows } = await c.query<{ id: string; world: boolean }>({ name: 'lock_ground', text: GROUND, values: [
       await list(ground.hulls), await list(ground.worlds), ground.owner ?? null, !!ground.fleet, !!ground.port, await list(ground.ports),
@@ -99,7 +103,7 @@ export async function lockGround(c: pg.PoolClient, ground: Ground): Promise<void
     await c.query('RELEASE SAVEPOINT ground_locks');
     if (settled) return;
   }
-  throw new CommandError('not_available', ground.moved ?? notices.berthChangedCheckFleetRetrying);
+  throw new CommandError('not_available', moved ?? notices.berthChangedCheckFleetRetrying);
 }
 
 /** Verrouille les coques et leurs porteurs, après le monde ou l'étoile où ils sont. La

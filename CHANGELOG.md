@@ -1,3 +1,10 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
+
+<!-- @spec docs/BACKLOG.md#O5-50 | docs/DESIGN_SYSTEM_APP.md §14.190 -->
+- When the crew of a farm saves on its supplies, the daily needs shown in the stock window and the stores of the farm room count it.
+
+<!-- @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 -->
+
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
@@ -93,6 +100,10 @@
 
 - La Mine générique autonome libère votre équipe à la fin des travaux. À plein régime, avec de la place en réserve, elle produit seule 2 tonnes de chacune des 12 matières de base par jour de jeu (O5.51).
 
+- Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
+
+- Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
+
 - Pendant un assaut, un diplomate à bord du vaisseau de combat M peut demander la reddition. Le feu cesse le temps de répondre. Vous pouvez céder le monde, refuser ou demander le retrait de l’attaquant (O4.24).
 
 - Après une bataille, des conteneurs restent parmi les débris. Arrêtez votre vaisseau sur place et choisissez ce que vous emportez, sans collecteur (O4.27).
@@ -110,6 +121,7 @@
 - Dans Machines, ouvrez chacun des 32 bâtiments et choisissez une pièce sur le modèle ou dans la liste pour voir à quoi elle sert (O1.91, O1.94).
 
 - La station OBS se visite : sa lunette sous le dôme, la table de guidage qui montre vos garnisons et les vaisseaux que vous voyez, l’établi de ses accessoires, et la salle en alerte pendant un combat au-dessus de votre monde (O1.59).
+- La rampe de sondes se visite en plein air, au pied de sa tour : la sonde que vous pouvez commander est essayée sur son propulseur sous le ciel de votre monde, une lampe compte chaque départ de la journée, et vos sondes en attente sont au râtelier (O1.59, O1.122).
 
 - Le bilan montre les postes des Forgés en veille. Le bâtiment indique ce qui leur manque pour reprendre le travail (O2.60).
 

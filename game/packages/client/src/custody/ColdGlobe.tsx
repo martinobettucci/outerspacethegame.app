@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../desktopPage/density';
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three';
 import { celestial } from '../scenes/three/celestials';
@@ -121,7 +123,7 @@ export function ColdGlobe({ stock, lang }: { stock: Magazine; lang: Lang }) {
       if (closed || renderer.getContext().isContextLost()) return;
       const px = Math.max(
         2,
-        Math.min(1000, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2))),
+        Math.min(1000, Math.round(canvas.clientWidth * pictureDensity(2))),
       );
       if (sizePx !== px) {
         renderer.setSize(px, px, false);

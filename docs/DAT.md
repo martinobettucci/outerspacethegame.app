@@ -1,4 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
@@ -75,7 +77,7 @@
 ## 2. Components
 
 - **Web client** — browser game, for desktop and tablets, shown whole and
-  scaled on a phone (§14.69). React +
+  scaled on a phone (§14.228). React +
   Vite. The map and colony use one orthographic three.js camera with
   planar navigation, orbit and tilt. Inspect hulls in perspective. A
   common material library carries the albedo, registered normals, relief
@@ -2714,6 +2716,8 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 **Guard.** `test/setup/lockOrder.ts` runs with every integration test. It wraps the client of PostgreSQL, notes the worlds, stars and hulls that each transaction takes, by `FOR UPDATE`, `UPDATE` or `DELETE`, and fails the test that leaves the order. A second group of hulls fails even when its identifiers happen to come later: the next draw would not be so kind. `LOCK_ORDER_LOG=<file>` writes the faults instead of failing. A new path needs no registration.
 
+**Diplomatic rights.** §14.231 includes the worlds of guest units and the hulls at workshops in the first lock of an attack or a change of access.
+
 **Trade (O3.12).** Sales, bids and proposals call `lockGround` before the market, listing or offer. The set includes the paying hull, the stored hulls read for a display, and the berths and orbit of any world whose accounts change. Transferring a planet includes its stored ships. The guard applies to every caller.
 
 **Left as it is.**
@@ -3794,7 +3798,7 @@ Never replay an uncertain write. A completed operation is read-only.
 
 ## 14.171 — Reading a narrow or short station (O6.90)
 
-Keep the phone viewport of §14.69. A window that gives the client only
+Keep the phone viewport of §14.228. A window that gives the client only
 390 CSS pixels must also work. Give each band of Fleet and Defense the
 available width after the rail, padding and borders. Only long tables have
 a local horizontal scroll. Measure the bands as well as the window, since
@@ -4666,8 +4670,9 @@ consequences, the attacker's ships with their arms and berths, the berths
 opposite and the last exchange. A ship opposite without a berth joins the
 battle, and neither the reading nor a refusal reveals it.
 
-**Locks.** Timeline, two captains by id, meeting, worlds and hulls by id,
-table, then the battle. This is the order of §14.186, so an exchange and an
+**Locks.** Timeline, two captains by id, channel, meeting, worlds by id
+(including the worlds of §14.231), then hulls by id. The new battle is
+created before the table closes. This is the order of §14.186, so an exchange and an
 attack never wait for each other in a circle. The hulls are read once to be
 locked and once more under the lock; only the second reading is compared with
 the signature. The transaction voids the table, closes the meeting, opens the
@@ -5967,6 +5972,97 @@ budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
 See DESIGN_SYSTEM_APP §14.225 and MANUAL_PLAN §10.203.
 
 
+## 14.219 — Inside the probe pad (O1.59, O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 | docs/MANUAL_PLAN.md §10.208 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 | docs/MOVEMENTS.md#21--probe_pad -->
+
+**The rule that the room shows.** An order of a probe is served at once: `assembleProbe`
+takes ore and silicon and puts the probe over the world in the same transaction. There is
+no queue and no assembly time, so the room never shows a probe that grows. It shows the
+readiness test of what can be ordered now, as the pad on the colony does. The pad allows
+a number of starts in a rolling game day, by level and service (`probeStartsPerDay`), and
+each level adds a kind of probe. A world has one pad. Two ship accessories are made there
+over time: they alone have progress to show.
+
+**Readings.** `probeFacts()` in `interior/probe.ts` is pure and gives `plan.probe`. It
+reads the world, the fleet as the colony already sorts it (`colonyCraft`), the private
+list of fabrications and the sky of the colony. No route, field or migration is added.
+
+- `state`: `works`, `repair`, `closed`, `unstaffed`, `paused`, `allowance`, `missing` or
+  `running`, read in that order. From `paused` on, it is the answer of `flightService()`,
+  the reading of the pad on the colony: both views say the same thing.
+- `grade`: the highest kind that can be ordered now, from 0 to 3. Zero in every stop.
+- `pace`: the load of that service, zero when no kind can be ordered.
+- `starts`: the starts of the day and those that are left.
+- `feeds`: ore and silicon. `share` is the stock over what a full day of the dearest kind
+  on offer takes, after the discount of the post. `short` names what the first kind lacks.
+- `craft`: the captain's probes that hover over this world, in the order of the fleet, at
+  most `RACK_PLACES`. `waiting` counts all of them.
+- `daylight`, `weather` and `world`: the sky of this world, read as for the observation
+  station (§14.214).
+- `bench`: the accessory ordered in this building, whether its order runs, and how much of
+  it is done, in tenths.
+
+A world whose quota or stock has not arrived gives an empty cradle and no sentence.
+
+**Live and rebuilt.** Level, state of the building, the kind in the cradle, the probes on
+the rack, the article, the crew and dusk build the room again. Starts, stocks, pace, sky
+and progress go through `read()`: `contentSignature` leaves them out.
+
+**The place.** `probePlan.ts` holds every measure. `UNIT` is 15 m for one unit of
+`architecture/probePad.ts` and `tall()` turns a height of the model into metres over the
+deck, so the pad, its boosters, its tower, its crane and its mast follow the outside model.
+Five places differ from it. For the view from the side, both stairs are turned by an eighth
+so that both are seen, the mast keeps its distance but stands further to the right, clear of
+the wing, and the cooler stands behind the pad. For the probe, which is wider here than the
+small one of the model, the second booster ends 0.45 m lower and the arm of the mast holds the
+collar 0.5 m lower: the tanks of the third kind pass over both. The two galleries of the tower come from the
+artwork: people need a roof. `roofOver(level, x, z)` gives the height of the roof over a
+place, nothing in the open. Rain, snow and dust ask it, and so do the tests of the crew.
+
+**The open air.** `openAir.ts` (land, tall sky, stars, what falls) and `houses.ts` (the low
+house) are shared with the telescope. `fallOf()` turns the weather of the facts into what
+falls: the strongest of rain, snow and dust. `underSky(plan)` keeps the light of the sky when
+service stops: only the lamps of the building go out.
+
+**The probe.** `buildTracker(level)`, the model of the chart and of the flight, at
+`PROBE_SCALE` metres for one unit, bow up on the collar of the booster. Its wings turn on
+their own root hinges. The probes on the rack are the same model with its wings stowed. The
+scale is one figure for all kinds, so a tanker is larger than a scout, and its open wings end
+short of the tower.
+
+**The clock of the tests.** `testsAt()` gives the periods and strokes of MOVEMENTS §21:
+wings 5 s and 29°, trolley and umbilicals 8 s, lens 6 s, jaws 4 s, each multiplied by the
+pace. The lens moves from the second kind on, the jaws at the third. A test that waits
+holds its position.
+
+**Standing by.** `paceOf()` reads `plan.probe`. When nothing can be ordered the lamps
+go down and the crew waits under the duty lamps, each one under a roof. Whoever makes the accessory stays at it.
+
+**Selecting.** The cradle opens the chart on this world, where a probe is ordered. The row
+of ramp lamps opens the block « Probes » of the panel (`data-block="probes"`). Each probe
+on the rack opens its own ship. No new action is added, only the desk `probes`.
+
+**No departure.** The colony draws no launch, and the reading of an order comes after it
+is served. The room shows none either.
+
+**Files.** `interior/probe.ts` the facts. In `scenes/three/sideview/`: `probePlan.ts` the
+places and the clocks, `probeCrew.ts` the work, `probeShell.ts` the deck, the houses, the
+pad, the tower and the mast, `probeStand.ts` the probe, what holds it, the crane trolley and
+the rack, `probePosts.ts` the desks, the bench and the machines of each level,
+`probeWorks.ts` the props of each state, `probe.ts` the room, its marks and its clock.
+
+**Checks.** `interior/probe.test.tsx` the facts, the words and the way to each control.
+`probePlan.test.ts` the measures against the outside model, the roof over every stop, the
+ways, the sweep of the wings, the first view and the climb on eight screens.
+`roomCheck.probe.test.ts` the volumes at each level and in each state. `probe.test.ts`
+the picture against the facts and the sounds. `probeSky.test.ts` and `roomSky.test.ts`
+the sky and the ground. `spared.test.ts` what is placed again. `rooms.test.ts` the budget.
+`codex/probeInside.test.ts` the passage of the manual. `interiorPrivacy.test.ts` that the
+facts stay with the owner. `proof/probeRoom.play.ts` the visit on its own seeded worlds
+(`probeRoom.sql`). See DESIGN_SYSTEM_APP §14.230 and MANUAL_PLAN §10.208.
+
+
 ## 14.217 — Posts during standby (O2.60)
 
 The shift keeps the assigned workforce. Only the hands present contribute
@@ -6220,21 +6316,76 @@ that it never left the page. Time and memory on a real phone are not measured.
 
 ### 14.228 Desktop mode of a phone browser (O1.126)
 
-A phone browser in desktop mode announces a computer, ignores the `viewport`
-of the page and uses its own layout width, about 980 px. Media queries, units
-and `matchMedia` all read that width. A scale on the page alone would leave them
-wrong, so the whole document must be laid out at the width of §14.239 in
-DESIGN_SYSTEM_APP.
+A phone browser in desktop mode announces a computer. What it does with the
+`viewport` tag depends on its engine:
 
-- Detection happens once, before the first paint, from the screen, the touch and
-  the width that the browser really applied. It never relies on the name of the
-  browser alone. A small computer window or a tablet is not a phone.
-- One mechanism gives the document its width. It keeps the address, the history,
-  the login, the sound, the full screen, the keyboard, the pinch and the pointer
-  coordinates of the 3D scenes. The mission records the choice and its measure.
-- Turning the phone recomputes the size without reloading and without losing an
-  entry.
-- Nothing is stored on the device.
+| Browser | Announces | `viewport` tag | Layout width | Source |
+|---|---|---|---|---|
+| Chrome on Android | `X11; Linux`, no `Mobile` | ignored | 980 px at least | `web_contents_impl.cc` (`viewport_meta_enabled`), developer.chrome.com/blog/desktop-mode |
+| Samsung Internet | `X11; Linux`, no `Mobile` | ignored, by its Chromium engine (not stated by Samsung) | as Chrome | developer.samsung.com/browser/user-agent-string-format.html |
+| Firefox on Android | a desktop system | ignored | the larger of 980 px and the screen | `GeckoSessionSettings.java` (`VIEWPORT_MODE_DESKTOP`), `Document.cpp` (`GetViewportInfo`) |
+| Safari on an iPhone | `Macintosh` | **obeyed** | the 1280 px that `index.html` asks for | `WebPageProxyIOS.mm` (`desktopClassBrowsingSupported` is false on a small screen) |
+
+Read in the public sources of the engines on 2026-12-31. No real phone was used.
+
+**The rule** (`desktopPage/rule.ts`) is read once, when `main.tsx` starts and
+before anything is drawn. The page is laid out as a computer when all of this is
+true:
+
+1. it is the top page, never a page already in a frame;
+2. the short side of the screen is under 768 px and the main pointer is a finger;
+3. the browser names neither `Mobi` nor `Android`. A small Android tablet names
+   the second without the first and keeps its view;
+4. the width really applied is greater than the width of the screen. Some phones
+   are over 980 px long: held sideways, a screen longer than 1.9 times its short
+   side also passes when the applied width reaches 980 px.
+
+A touch window as wide as its screen, a computer and a tablet each fail one of them.
+
+**The mechanism** (`desktopPage/frame.ts`) is the game in a frame of the same
+origin, laid out at the size of a computer and scaled to the page. Inside it the
+media queries, `vw`, `vh`, `matchMedia`, `innerWidth` and the coordinates of a
+finger are all those of that size, with no other change. The scale is the
+smaller of `width / 1440` and `height / 800`. A page of 980 × 441 px becomes
+1778 × 800, one of 980 × 2177 px becomes 1440 × 3199.
+
+Compared:
+
+- **The `viewport` tag** reaches the iPhone only. The frame serves both cases
+  with one path.
+- **Rewriting the media rules** touches 142 rules in 61 sheets, 221 lengths in
+  `vw` or `vh` and each `matchMedia`, and every future rule.
+- **A scale on the page** leaves the media queries at 980 px.
+
+What the frame keeps:
+
+- **Address and history.** The frame opens the same address with `?desktop`
+  added: a browser may refuse a frame that has the address of its parent. The
+  address bar does not change, and the game writes no history.
+- **Login.** Same origin, so the `HttpOnly`, `SameSite=Lax` cookie is sent.
+- **Headers.** The game sends no `X-Frame-Options` and no `frame-ancestors`. A
+  host that adds one must allow its own origin (`SAMEORIGIN`, `'self'`). If the
+  frame cannot open the game, the page removes it and starts the game by itself.
+- **Sound.** The touch that unlocks it happens in the frame that plays it.
+- **Full screen and clipboard.** The game asks for neither. The full screen of
+  the browser changes the size only.
+- **Hot reload.** Each of the two pages has its own link to Vite.
+- **Turning the phone** changes the size of the frame, not its page: no reload,
+  no lost entry.
+- **Keyboard of the phone.** While a text field has the focus, a page that gets
+  shorter is the keyboard: the size stays. A turn is told by the sides or the
+  orientation of the screen, because Android gives 980 px of width both ways up.
+- **Pinch.** The scenes receive their own fingers, elsewhere the browser enlarges.
+  `PlanCamera.attach` treats a second finger as a pinch for every scene, on any
+  touch screen. It was an option that only the decks used.
+
+**Pixels of the 3D scenes** (`desktopPage/density.ts`). Every scene takes its
+density from `pictureDensity(limit)`: the smaller of its limit and the density of
+the screen, multiplied in the frame by `1280 / width`. A scene therefore draws as
+many pixels as in the ordinary phone view, and the same as before everywhere else.
+The light grade of a touch device and light weather apply in the frame.
+
+Nothing is stored on the device. Known limits: a page zoomed in the browser before
 
 
 ## 14.224 — Intact cargo in a debris field (O4.27)
@@ -6334,6 +6485,8 @@ exception with it. An agreed withdrawal uses the usual end of a hold.
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
 
 **Metres.** `UNIT = 15` in `telescopePlan.ts`: one unit of `architecture/telescope.ts`
+it opens sideways can stay narrow until it is reopened upright, and the four
+exercise pages under `/studies/` open in their own tab with their own layout.
 is 15 m, the measure of the tools of the colony. `tall(y)` puts a height of the model in
 the place. `telescopePlan.test.ts` builds the real outside model and compares the edges
 of its rotor with those of the great dish: they agree within 6 cm.
@@ -6400,3 +6553,91 @@ Owner decision, 2026-12-31. Decided from it:
   shown in the panel, ledger, warnings and mail come from one catalogue.
 - The mine leaves every count of posts, needed crew and unemployment, and
   every « nobody at work » alert.
+
+
+## 14.221 — One reading for a hull (O1.92)
+
+[Study and permission table](MOVEMENTS.md#hull-sheets) · ANIMATION §32 ·
+DESIGN_SYSTEM_APP §14.232 · AUDIO_PLAN §21 · MANUAL_PLAN §10.210.
+
+Use the current fleet response without another service, timer or game
+rule. Keep the independent flight log and mechanical history by ship in
+the view that owns the model. The same sample supplies the painted pose,
+the service, watch, heat, beacon and receiver lights and the near voices. A layout rebuild does not
+confirm lading. A change of id, world, custody, or a gap between visits
+forgets old manifests. Port service can gate the port lights without
+feeding a dead ship. Do not copy the host's watch, fuel or repairs.
+
+1. Gate on status, custody, actual health, crew and service. Only a
+   positive maximum defines an integrity fraction. A pilot craft and
+   an automatic probe need no hired hands. Idle in space pays from the
+   tank. A supplied hover can draw from the world. The server takes
+   payment before flight. Keep an actual leg even when the tank reads
+   empty. The leg ends at `flightEndsAt` if present. A terminated flight
+   loses its future end. The encounter takes only the actor information
+   already known in that record. Carry a condition fraction, a known watch
+   and empty supply as optional signals. The tactical fleet can bind the
+   owner's roster by id. Do not fetch a ship to complete a report.
+   A working shift with active citizens or the active Defence station
+   can keep the upper deck alive. Bridge light still needs a watch.
+2. Keep the hull motion independent of simulation speed. Compare actual
+   deadlines with the game clock. A free probe only connects its hose on
+   the donor reading for a transfer. For flying berths read the occupied
+   count of each size. A collector takes an idle stellar order or a
+   dated Nox pull in hover. The recovery gear takes a live claim in
+   idle or hover up to its deadline. Ignore stale orders on a wreck.
+   A workpiece, a hull in sealed custody, a covered
+   visitor and an anonymous contact cannot supply another ship's state.
+3. Accept freight and people changes only in consecutive readings of
+   the same accessible ship at the same landing. Exclude ambiguous work
+   and rearrangements. Use a one-way change in stock, packed items
+   or vehicle containers for freight and a change of crew or settlers
+   for passage. Ignore reversals within one sample, a local job using
+   the hold, conversions and installation. One stroke for the change. The display never
+   predicts a move at a scheduled quay opening. A new monitor cannot
+   repeat the preceding stroke.
+4. Bind the real welded solids to local joints. Edit only the moving
+   spans and their normals from rest, and the light colours on a change
+   of circuit. The mobile chart and the distant dock can omit joints
+   below the scale of a window. The chart keeps full hulls through
+   eight entries. The ground does so through six field and port places
+   together. Above that limit, batch the docked metal and the lamp
+   ranges, retaining each ship's circuit. Inspection keeps full detail. Do not submit a jet for a cold berth.
+   Release the geometry, subscriptions and emitter ids with the view.
+
+Compare `hullMoves.integration.ts` at ×1 and ×3600. The played proof
+`hullMoves.play.ts` visits a field, port, chart flight and inspection in
+both languages on wide, small and phone. Keep its pictures and sound for
+review. Count actual geometry including instances and both drawing passes.
+Local update time excludes the display and graphics card.
+
+## 14.231 — War and the garrisons of former allies (O6.74)
+
+A meeting can open a war far from a world where one captain hosts the
+other's vehicles. A world order can need one of the ships at the meeting.
+Waiting for that world with the ship already held would close a circle.
+
+Every path in `inventory/O6-74.md` that changes rights uses
+`lockDiplomaticGround` before taking any hull. It adds to the order's own
+set in `lockGround` (§14.134), including the firing world, the founding
+seat or the carrier of a landing party when applicable. The diplomatic
+prelude takes the affected captains by id as a meeting does (§14.189).
+Otherwise a declaration could hold a garrison world while waiting for
+the captains already held by a meeting waiting for that world.
+
+- A war or peace concerns both captains. A permit concerns the guest,
+  facilities the host, a charter its founders and a change of membership
+  the member. Either end can own the world or the visiting unit.
+- Include worlds with foreign units installing, installed or returning.
+  Include active workshop ports with a foreign ship at the quay and take
+  their docked and hovering hulls together with the order's hulls.
+- Read again under the locks. A larger set gives back the savepoint and
+  starts again. The refresh checks permissions on the held worlds in the
+  same transaction. A change outside the held set cannot add a late lock.
+  A deployment returns to reserve and a fielded unit is impounded under
+  the ordinary siege and service rules. Storage and repairs keep their clocks.
+
+`diplomaticGround.test.ts` records the queries. `meetingAttack.test.ts`
+crosses the attack and a garrison order in both directions on two connections.
+The blocking backend identifies the wait. No random delay decides who goes
+first. Both clock speeds use the same meeting window. No migration.

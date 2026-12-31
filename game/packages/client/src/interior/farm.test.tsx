@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
-/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
+/** @verifies docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
 import { readFileSync } from 'node:fs';
 import { BUILDINGS, FEED_DAYS, FOODS, farmLineLimit, RECIPES, type FoodId, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -75,6 +75,14 @@ describe('what the farm reads', () => {
     expect(at({ phosphor: days / level / 2 })[0]!.feeds[2]!.share).toBeCloseTo(0.5);
     expect(at({ phosphor: days * 9 })[0]!.feeds[2]!.share).toBe(1);
     expect(at({}).every((l) => l.feeds.every((f) => f.share === 0) && l.product.share === 0)).toBe(true);
+  });
+  it('adjusts feed requirements by inputShare and keeps default when absent', () => {
+    const days = batches(1) * FEED_DAYS;
+    const stock = { carbon: days * 0.8 };
+    const planShare = read({ level: 1, lines: [line('food_1', { inputShare: 0.8 })] }, { stock: { carbon: flow(days * 0.8) } });
+    const planDefault = read({ level: 1, lines: [line('food_1')] }, { stock: { carbon: flow(days * 0.8) } });
+    expect(planShare.farm!.lines[0]!.feeds[0]!.share).toBeCloseTo(1);
+    expect(planDefault.farm!.lines[0]!.feeds[0]!.share).toBeCloseTo(0.8);
   });
   it('fills the packed food with the room that is left for it in the colony', () => {
     expect(read().farm!.lines[0]!.product).toEqual({ resource: 'food_1', share: 8 / 48 });

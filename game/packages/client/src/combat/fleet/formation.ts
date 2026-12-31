@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -13,7 +14,7 @@ import {
   type CombatReport,
   type CombatSilhouette,
 } from '@atg/shared';
-import { replayEncounter, surfaceFigure } from '../encounter';
+import { contactModel, replayEncounter, surfaceFigure } from '../encounter';
 import type { ScopeActor } from './FleetScope';
 import type { StageShot } from './fleetStage';
 import type { english } from '../copy';
@@ -36,15 +37,7 @@ export function rosters(battle: CombatWatch, board: CombatBoard, labels: Text, f
       kind: labels.format.hull(h),
       hp: info?.hp,
       max: info?.maxHp,
-      model: {
-        hullCategory: h.category,
-        hullSize: h.size,
-        probeLevel: h.probeLevel,
-        status: h.status,
-        engineType: info?.engineType,
-        accessories: info?.accessories,
-        upgrades: info?.upgrades,
-      },
+      model: contactModel(h),
     };
   }
   for (const id of battle.ships) {

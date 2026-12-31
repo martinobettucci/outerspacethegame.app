@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§09, 10, 12 | docs/ANIMATION.md §24 | docs/DAT.md §14.172 | docs/DESIGN_SYSTEM_APP.md §14.173 | docs/MANUAL_PLAN.md §10.151 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
@@ -317,6 +318,13 @@ export class Atelier {
     for (let i = 1; i < 7; i++)
       xyz.push(...a[0]!, ...a[i + 1]!, ...a[i]!, ...b[0]!, ...b[i]!, ...b[i + 1]!);
     return this.part({ position: new Float32Array(xyz) }, c, [0, 0, 0], undefined, lit);
+  }
+  /** Bottom of the assembled load before its supports are added. */
+  underside() {
+    let y = Infinity;
+    for (const batch of this.batches.values()) for (const { position } of batch)
+      for (let i = 1; i < position.length; i += 3) y = Math.min(y, position[i]!);
+    return y;
   }
   finish(name: string, singleFinish = false) {
     // A small joint on the inspection rig owns one colour batch. Keep the

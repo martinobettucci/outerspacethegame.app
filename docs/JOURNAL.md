@@ -1,6 +1,10 @@
+<!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -14626,6 +14630,101 @@ service speeds, the six visits from login, the review of the pictures
 and stereo recordings in play and timing on a phone remain open.
 
 
+## 2026-12-31 — The probe pad in the open (O1.122)
+
+**The place was refused.** The first version of the room (entry below) put a small probe in a
+closed shed. Its facts, posts, crew, stops, words and tests were accepted. The inside of a
+building is the inside of that building: the pad stands in the open, so the room does too.
+
+**Decisions.**
+
+- Fifteen metres for one unit of the outside model, the scale of the telescope. The table,
+  the boosters, the tower, the crane and the mast take their measures from it.
+- The probe is still the model of the chart, now at 2.25 m for one unit: the widest span that
+  ends short of the tower. It stands on the collar of the main booster, as on the model.
+- The booster is part of the building and stays at every stop. What says « nothing can be
+  ordered » is the bare collar with its open clamps.
+- The artwork shows the umbilical mast, the spheres of frost and the second booster together.
+  The model has no mast before level three and no spheres before level two: the model wins.
+- The artwork has people on a lift in the open and at the pad. The game lets nobody work
+  under the rain: they work on two roofed galleries of the tower and in the houses.
+- The row of ramp lamps lies along the edge of the deck before the pad, where the artwork has
+  its small lights. On the rim of the table a stair would hide a part of it.
+- Both stairs are turned by an eighth, as in the artwork: one of the two would be hidden. The
+  mast keeps its distance and stands more to the right, or the wing hides it.
+- The tanker of the chart has round tanks at its foot. The second booster and the arm of the
+  mast are half a metre lower than on the model, or the tanks would stand inside them.
+- The scout stows its wings 2 m behind it, so the rack stands 2.3 m from the back wall.
+- The sea, the pier and the great opening are gone: the land of the world is there instead.
+
+**Found on the way.** The volume check failed on its first run in the open, in every state: 16
+real contacts, all from the new place. Among them the tanks of the tanker in the second booster
+and in the arm of the mast, a wing in the hose of the mast, the stowed wings of the scout in
+the back wall, and hands on the rail and the lamp of a gallery. Each part or stop was moved. No
+exception was added to the list of allowed joints.
+
+**Proof.** Ten game minutes at each level with a full rack, with the smallest kind and damage,
+and with a used allowance: nobody and nothing goes through anything. The same check runs for
+each stop, the works, the repair and an abandoned pad. The sizes are read from the model of the
+colony itself. Nine faults were then put in copies of the code, a roof over the pad, a stop in
+the open, rain under a roof, a smaller scale, a lost marker among them: all nine were seen.
+The largest view has 251 parts and 388,510 triangles, for a budget of 300 and 2.2 million.
+Units: client 16450 of 16450, shared 3453 of 3453, server 4283 of 4283, campaign settings 125
+of 125. Types and build pass. At integration the database test of the privacy passed at both
+speeds and three of the six visits. Three visits are to replay after a fault of the test
+itself. The opening time and the sound in the ear are still to be done.
+
+## 2026-12-31 — Inside the probe pad (O1.59)
+
+**Read in the source.** An order of a probe is served in one transaction
+(`assembleProbe`): no queue, no step, no share done. The pad allows 5, 10 or 15 starts in a
+rolling game day at full service (`PROBE.startsPerDay.pad`), never less than one while it
+stands. The kinds cost 15, 35 and 75 of ore and 10, 20 and 45 of silicon before the
+discount of the post. A world has one pad (`maxInstances`). The only work that takes time
+there is the probe cradle, a ship accessory, and its enhanced variant. The colony draws no
+launch.
+
+**Decisions.**
+
+- The cradle holds the highest kind that can be ordered now and tests it, as the pad of the
+  colony does. A probe that grows would show a time that the game does not have.
+- The cradle is empty when nothing can be ordered. It is the first thing that the eye
+  meets, and it makes the four stops different from a pad that is ready.
+- What can be ordered is read by `flightService`, the function of the colony view. A second
+  reading could tell another story in the room than outside.
+- One scale for the three kinds: two metres for one unit of the model. The game gives no
+  length for a probe. At this scale the widest wings fit the hall, a person reaches the
+  cradle, and a tanker is larger than a scout.
+- The probe stands bow up and its wings swing backwards, away from the visitor. The crew
+  works in front and at the sides.
+- The row of ramp lamps is the allowance of the day: one lamp for each start. The panel
+  keeps the figure and the hour of the next one.
+- The rack shows the captain's own probes that hover over this world, which the fleet
+  already gives. A probe that waits elsewhere, or that belongs to somebody else, is not
+  there.
+- The cradle opens the chart, where a probe is ordered, and the lamps open the block of the
+  starts. Each object leads straight to its own control.
+- No departure is shown. The colony has none, and the order is served before it is read.
+- With nothing to order the hall goes dark and the crew waits, like every hall that makes
+  nothing. Whoever makes the accessory stays at the bench.
+
+**Defects found by the checks.** `roomSky.test.ts` saw a line of void five pixels high at
+the horizon, between the sea and the far shore: the shore now goes down into the water. The
+broken arm of a damaged pad lay outside its barrier. Ten faults were then put in copies of
+the code. Eight were seen. One changed nothing: without `settle` the room is only dearer to
+draw, while a late `settle` is seen. The last one was missed: the colours of the lamps on
+the console could change places. A test now holds the colour of each stop.
+
+**Proof.** Ten game minutes at each level with a full rack, with the smallest kind and
+damage, and with a used allowance: nobody and nothing goes through anything. The same check
+runs for each stop, the works, the repair and an abandoned pad. The facts, places, sky,
+sounds and drawings are tested in `interior/probe.test.tsx`, `probePlan.test.ts`,
+`probeSky.test.ts`, `probe.test.ts` and `roomCheck.probe.test.ts`. Units: client 16404 of
+16404, shared 3453 of 3453, server 4283 of 4283. Types and build pass. The database test of the
+privacy, the visit `probeRoom.play.ts`, the pictures in the browser, the opening time and
+the sound in the ear are still to be done.
+
+
 ## 2026-12-30 — Inside the observation station (O1.59)
 
 **Read in the source.** `supportFor` (`combatHulls.ts`) gives the help of a station to
@@ -14923,6 +15022,43 @@ setting for a rule that no longer refuses anything. All 155 checks of the
 five tools pass, the dashboard page included.
 
 
+<!-- @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 -->
+## 2026-12-31 — The desktop version on a phone (O1.126)
+
+Problem: a phone in desktop mode showed the layout of a small window. The
+browser ignores the 1280 px of `index.html` and lays the page out at 980 px.
+
+Observations, read in the public sources of the engines (DAT §14.228): Chrome
+and Firefox on Android ignore the `viewport` tag. Safari on an iPhone obeys it and
+changes only the name it announces. Samsung does not state its width.
+
+Options compared: the tag alone reaches the iPhone only. Rewriting the media rules
+touches 142 rules in 61 sheets, 221 lengths and every future rule. A scale on the
+page leaves the media queries at 980 px.
+
+Decision: the game opens in a frame of the same origin, laid out at 1440 × 800
+or more and scaled. The rule rests on the width really applied by the browser. The
+name it announces only tells a phone in its ordinary view. The scenes multiply their
+density by `1280 / width`, so they draw as many pixels as before on that phone.
+
+Consequences: `main.tsx` decides before the first drawing. Every other device keeps
+its page. A simulated phone needs the name of a phone: four journeys announced a
+computer on a page wider than their screen and now name a phone (`homeReserve`,
+`serviceCrew`, `stockUses`, `stockBurn`). A host that forbids frames must allow its
+own origin (PROD_MIGRATIONS).
+
+Checks: 51 unit tests cover the rule, the frame and the densities. A first version
+took a turn of the phone during typing for its keyboard, because Android gives the
+same width both ways up. A test showed it and the screen now tells the turn. The
+client suite passes 16,337 of its 16,340 tests in one run. The three others
+(`clearanceRefinery`) compute for over a minute without a pause: the runner lost
+them under load, and they pass alone. Types of the client and of the journeys, the
+client build and the 124 campaign configuration checks pass.
+Not run: `phoneDesktop.play.ts`, `phone-desktop.spec.ts`, the pictures before and
+after, and a real phone.
+
+
+
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 -->
 ## 2026-12-31 — The telescope stands in the open (O1.122)
 
@@ -14980,6 +15116,56 @@ to end, on a wide window and a phone.
 - **Question.** The unit asked to remove the Nox recipe of the extractor, which can never run.
 - **Checked in the source.** No such recipe exists: `RecipePicker.tsx` offers the crystal of the climate when the ground holds it. A toxic world has no plot, so the extractor never stands there. The other mentions are samples of tests, `factoryMoves.sql` and the model catalogue.
 - **Decision.** No change. A special refusal would add a rule for a case that nobody can reach. If toxic worlds ever get a plot, the extractor will simply work.
+
+
+## 2026-12-31 — The ship at rest and at work (O1.92)
+
+[MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets) follows the nine sized
+hulls, the Sovereign and the three probe levels. The same reading
+drives fittings, lights and close sound in flight, on the ground, at
+the quay, in the inspection and at the battery. A visitor under cover
+keeps that cover. A report keeps the information of its own turn.
+The bridge needs a waking watch. The service of a paid leg continues
+with the last fuel already spent.
+
+The clearance check catches a blocked blade, a gun stop, a displaced
+pin, an overlong rail, a short foot and a jaw past its guide. On a
+probe it checks each hinge, the cover, dish and folded transfer boom.
+A first sweep exposed interference at the gun seats, reflectors and
+drums. The seats keep their plan positions. The bearings clear the
+other fittings, including the 89 accessories that can be mounted.
+The colonizer travels as freight. The full deck has 28 cooling leaves,
+the outside 19 turning hoods and 18 working places at the collars.
+
+For the comparison in [ANIMATION §32](ANIMATION.md), read each pair
+as colour and shadow. The reference is `3bd227fe`. The times are
+the median and 95th percentile of 360 local updates in milliseconds.
+Alternate the release and the candidate over three pairs, taking the
+median of the three results for each figure.
+
+| Ships | Calls before → after | Triangles before → after | Time before → after |
+|---|---:|---:|---:|
+| 52 on the chart | 524 / 200 → 329 / 52 | 68,328 / 57,120 → 68,528 / 57,856 | 0.541 / 0.651 → 0.590 / 0.980 |
+| 6 at a full port | 43 / 37 → 43 / 37 | 275,804 / 231,248 → 289,988 / 246,536 | 0.009 / 0.016 → 0.079 / 0.131 |
+| 60 in ten ports | 11 / 1 → 11 / 1 | 99,920 / 68,840 → 100,520 / 84,680 | 0.002 / 0.003 → 0.007 / 0.014 |
+
+The 390 × 844 check places all 52 centres on screen. Sharing the metal
+finish saves submissions on the chart. The median update takes 0.049 ms
+more on the chart and 0.070 ms more in the detailed port. Cold bells
+retain their clearance for the port. Otherwise extinguishing a glow
+changes the scale and puts the load through its stand. Joined ports
+retain per-ship light. The readings exclude painting and browser
+lettering. These times depend on the processor and its load. The
+offline boards show both sides at rest and in service, with details
+of handling, clamps and transfer.
+
+The client passes 16,385 tests across 776 files, including all eleven
+port arrangements. All 125 campaign configuration checks pass. The four
+packages pass type checking and the workspace builds. The service
+comparison at both speeds, the six visits from sign-in, review of
+the films and stereo recordings, timing on a physical phone and the
+full campaign remain open.
+
 
 ## 2026-12-31 — The hold after a battle (O4.27)
 
@@ -15061,3 +15247,21 @@ settles open worlds through one instant of the saved clock. The review shows
 the release in one row. The three views follow output without workers.
 [O5.51](inventory/O5-51.md) keeps the checks on a real database, recorded
 visits, picture review and listening open.
+
+
+## 2026-12-31 — World locks when an attack opens a war (O6.74)
+
+A late check of guest vehicles can wait for a world while holding the
+ships of a meeting. Refreshing workshop accounts can also take a second
+group of ships. Both lists belong in the first read of the order, before
+the hulls, so the existing savepoint can return the whole set together.
+The same players scope the search and the refresh on either side of a
+visit. The rule of war, impoundment and recovery stays the same.
+
+The meeting already holds its captains, so other changes of rights take
+them in the same order before the worlds. On the original services the
+meeting test finds neither the pair passed to the unit check nor the
+ordered world lock. Three further cases fail for boarding, landing and
+direct war. All 32 focused cases pass at ×1 and ×3600 and the campaign
+configuration passes 128 checks. The two database crossings, the
+unrelated garrison and the played visits still need a run.

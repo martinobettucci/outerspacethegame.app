@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { Atelier, type XYZ as V, paint as C } from './atelier';
+import { finishHull, travel } from './hullMechanism';
+import { berthSizes } from './hullDrive';
 import { crusaderDocks } from '@atg/shared';
 
 type Berths = ReturnType<typeof crusaderDocks>;
@@ -17,12 +20,23 @@ export function addCollars(state?: Berths) {
   ] as const) {
     const used = Math.min(places[size], Math.max(0, Math.floor(state?.[size] ?? 0)));
     counts[size] = used;
+    const bank = berthSizes.indexOf(size);
     const pos = ([x, y, z]: V): V => [ox + f * x, oy + f * y, oz + f * z];
     const scale = ([x, y, z]: V): V => [f * x, f * y, f * z];
     frame.box(C.joint, [ox, oy, oz - 0.074], [0.95 * f, 0.344 * f, 0.168]);
     for (const sign of [-1, 1]) {
       frame.beam(C.slate, pos([0.44 * sign, 0.105, -0.2]), pos([0.42 * sign, 0.14, 0.006]), 0.042, 0.024);
       frame.beam(C.terra, pos([0.44 * sign, -0.1, -0.2]), pos([0.42 * sign, -0.168, 0.006]), 0.038, 0.018);
+    }
+    // Each guide is fixed to the top rail. The moving outside jaw
+    // rises at the same occupied index as the strip below it.
+    for (let i = 0; i < places[size]; i++) {
+      const x = ((i + 0.5) / places[size] - 0.5) * 0.9;
+      frame.box(C.steel, pos([x, 0.268, 0.029]), scale([0.062, 0.104, 0.022]));
+      travel(frame, 'clamp', [0, 0.056 * f, 0], state => state.clamps[bank]! - i, () => {
+        frame.box(C.ochre, pos([x, 0.24, 0.061]), scale([0.084, 0.044, 0.042]));
+        frame.box(C.frost, pos([x, 0.254, 0.09]), scale([0.078, 0.016, 0.022]));
+      });
     }
     collar(used, places[size], {
       box: (c, p, size, r) => frame.box(c, pos(p), scale(size), r),
@@ -32,7 +46,7 @@ export function addCollars(state?: Berths) {
       ball: (c, p, size) => frame.ball(c, pos(p), scale(size)),
     });
   }
-  const result = frame.finish('flying-berths');
+  const result = finishHull(frame, 'flying-berths');
   result.userData.docked = counts;
   return result;
 }

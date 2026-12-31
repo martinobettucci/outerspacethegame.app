@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -8,7 +9,11 @@ import * as T from 'three';
 import { Atelier, halo, paint as alloy, randomFrom, TAU, type XYZ } from '../scenes/three/atelier';
 import { buildVessel } from '../scenes/three/vessels';
 import { buildUnit } from '../scenes/three/colonyModels';
-import { plumeClock } from '../scenes/three/exhaust';
+import { HullDrive, type HullFrame, type HullReading } from '../scenes/three/hullDrive';
+import { mountHull } from '../scenes/three/hullMechanism';
+import { gameNow } from '../hooks/devClock';
+import { hullNoise } from '../audio/hullVoices';
+import { detailAt } from '../audio/aimMix';
 import { planetSight, type OrbitalWeather } from './planetSight';
 import type { Actor } from './encounter';
 
@@ -135,6 +140,12 @@ export function assembleActor(
     : unit
       ? buildUnit(f.key, f.level)
       : concealed(f.kind === 'screen');
+  const drive = flying ? new HullDrive() : undefined;
+  const paint = drive && mountHull(model);
+  let reading: HullReading | undefined = flying ? f.model : undefined;
+  let leader: HullReading | undefined;
+  let frame: HullFrame | undefined;
+  if (reading && paint) paint(new HullDrive().sample(reading, gameNow(), 0, true));
   const { size, center, bottom } = bounds(model);
   const base = flying
     ? f.model.hullCategory === 'probe'
@@ -168,7 +179,6 @@ export function assembleActor(
   const barrel = model.getObjectByName('barrel');
   const neutralYaw = turret?.rotation.y ?? 0;
   const neutralElevation = barrel?.rotation.z ?? 0;
-  const tickJets = flying ? plumeClock(model) : null;
   const tip = barrel?.getObjectByName('muzzle');
   const barrelHome = barrel?.position.x ?? 0;
   const planted = surface && !flying;
@@ -208,18 +218,21 @@ export function assembleActor(
     ground.visible = !lost;
     const t = still ? 0 : clock;
     const shift = planted || landing ? 0 : side * (recoil * 0.112 + hit * 0.04);
-    aim.position.x = shift;
-    aim.position.z = -shift * 0.37;
+    const frozen = still && frame;
+    if (!frozen) {
+      aim.position.x = shift;
+      aim.position.z = -shift * 0.37;
+    }
     pin.material.opacity = still ? 0.68 : 0.55 + 0.19 * Math.sin(t * 2.6);
-    if (flying) {
-      aim.position.y = 0.044 * Math.sin(t * 0.79) * side;
-      aim.rotation.x = (still ? 0 : 0.013 * Math.sin(t * 0.944)) * side + hit * 0.082;
-      aim.rotation.z = (still ? 0 : 0.022 * Math.cos(t * 0.683)) * side + recoil * 0.045;
-      if (landing) {
-        aim.position.y = 0;
-        aim.rotation.x = aim.rotation.z = 0;
-      }
-      tickJets?.(t, f.model.status === 'transit');
+    if (flying && drive && reading && paint) {
+      frame = drive.sample(reading, gameNow(), clock, still, leader, !lost);
+      paint(frame);
+      if (frozen) return;
+      // The service supplies the drift. A recorded strike still moves
+      // an unpowered target. The field keeps a landed keel on the soil.
+      aim.position.y = landing ? 0 : frame.rise;
+      aim.rotation.x = landing ? 0 : frame.roll + hit * 0.082;
+      aim.rotation.z = landing ? 0 : frame.pitch + recoil * 0.045;
     } else {
       aim.position.y = moving && !still ? 0.05 + 0.042 * Math.sin(t * 1.14) : 0;
       if (turret)
@@ -233,6 +246,18 @@ export function assembleActor(
   }
   return {
     planet: false,
+    get changing() { return !!frame?.changing; },
+    read(next: HullReading, host?: HullReading) {
+      reading = next;
+      leader = host;
+    },
+    sound(id: string, camera: T.Camera, zoom: number, selected: boolean, inspect = false) {
+      if (!frame?.power || !reading || !stand.visible || !aim.visible) return [];
+      const p = stand.getWorldPosition(new T.Vector3()).project(camera);
+      const detail = inspect ? 1 : detailAt(p.x, p.y, zoom);
+      return hullNoise({ ...reading, id }, frame, { x: p.x, y: -p.y }, selected, inspect,
+        gameNow(), { model, camera, detail });
+    },
     stand,
     muzzle,
     bow,

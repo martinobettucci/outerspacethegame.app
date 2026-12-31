@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
@@ -1839,6 +1840,21 @@ and no kind of ship that the reader has not met, and says nothing of what a tabl
 show later. The page of the building gives the same rule in its first line.
 
 
+## 10.208 — Inside the probe pad (O1.59, O1.122)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237
+
+The chapter of the buildings says, in one passage, what the inside of a probe pad shows:
+where the visitor stands, in the open at the foot of the tower, the cradle on its booster and
+what stands in it, the row of ramp lamps, the bench in the left house, the rack and the two
+bins in the right one, the way to look up to the crane, and which object opens which control.
+It says that rain stops nobody and why the cradle can be empty.
+
+The starts of a day at each level are read from `@atg/shared`. The passage says that a
+probe is ready as soon as it is ordered. It names no accessory, no world and nothing that a
+probe might find.
+
+
 ## 10.206 — A crew on standby (O2.60)
 
 In both languages, explain the hatching in Work, the mark beside the
@@ -1895,6 +1911,13 @@ study is unlocked at once. It takes the discount of a level and its cap from
 `@atg/shared`, names no technology and does not hint that something waits to be found.
 The card of the building says what the center does: cheaper studies on its own world.
 
+## 10.216 — Two fingers on a picture (O1.126)
+
+> @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM_APP.md §14.239
+
+The passages on the view of a world, on close contacts and on the inspection of a
+site say that two fingers zoom on a touch screen, beside the wheel and the keys.
+
 ## 10.212 — Take cargo after a battle (O4.27)
 
 In both languages link the lost ship's report to the closed containers at
@@ -1923,3 +1946,14 @@ Use « Autonomous Generic Mine » and « Mine générique autonome » in the
 deposit guide (§10.134). Explain that it runs alone and the original crew
 becomes free when the conversion ends. The construction crew shortens
 the work. Keep both readings distinct in English and French.
+
+## 10.210 — Read a working ship (O1.92)
+
+In the ship chapter describe how the feet and locks show the landing,
+the open hatch marks a change aboard, crew light differs from a hot
+engine, and a probe on a transfer extends its arm. At rest an on-duty
+ship can still be heard. Explain why a stored hull or wreck is silent,
+how to hear the machines up close and how to keep a steady picture.
+One short reading in both languages, with no second panel, timings,
+new control or hidden statistics. See DESIGN_SYSTEM_APP §14.232 and
+[MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets).

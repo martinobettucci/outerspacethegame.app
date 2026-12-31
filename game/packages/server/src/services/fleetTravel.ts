@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
@@ -60,7 +61,8 @@ import { CommandError } from './planets.js';
 import { dispatchFlight, effectiveDrive, knownStars, scheduleTrip, type WingDeparture } from './ships.js';
 import { companyHulls, carriesCompany, describeCompany } from './orbitCompany.js';
 import { lockGround } from './hullLocks.js';
-import { battleHulls, pursuitHulls } from './strikeGround.js';
+import { lockDiplomaticGround } from './diplomaticGround.js';
+import { battleHulls, pursuitHulls, type LockedStrike } from './strikeGround.js';
 import { fleetObjective, type RallyPoint } from './fleetObjective.js';
 
 type Berth = { resource: string; floor: number };
@@ -85,11 +87,13 @@ type Run = {
   shared?: PoolShare;
   hold?: Berth;
 };
+type LockedRally = RallyPoint & { strike?: LockedStrike };
+
 export interface FlightReview {
   draft: ExpeditionDraft;
   fleet: CommandFleet;
   plan: DeparturePlan;
-  rally: RallyPoint;
+  rally: LockedRally;
   destination: FlightDestination;
   runs: Run[];
   reserve: number;
@@ -121,18 +125,32 @@ export async function lockedWing(
  * reach, and the hulls they may fire on. The aim is read, taken, then read again. */
 export async function lockWing(
   c: pg.PoolClient, player: string, ids: string[], goal: ExpeditionDraft['goal'], now: number, approved?: Vec2, fire = false,
-): Promise<RallyPoint> {
+): Promise<LockedRally> {
   const rally = await fleetObjective(c, player, goal, now, approved);
-  await lockGround(c, {
-    worlds: [rally.orbit], port: true, fleet: fire && (!!rally.fight || !!rally.target),
-    hulls: async () => [
-      ...await companyHulls(c, player, ids),
-      rally.target ?? null,
-      ...fire && rally.fight ? await battleHulls(c, rally.fight.id) : [],
-      ...fire && rally.target ? await pursuitHulls(c, player, ids, rally.target, now) : [],
-    ].filter((id) => id !== null),
-  });
-  return rally.target ? fleetObjective(c, player, goal, now, approved, true) : rally;
+  const targetId = rally.target;
+  let screen: string[] = [];
+  const ground = {
+    worlds: [rally.orbit], port: true, fleet: fire && (!!rally.fight || !!targetId),
+    hulls: async () => {
+      const company = await companyHulls(c, player, ids);
+      if (targetId) company.push(targetId);
+      if (fire && rally.fight) company.push(...await battleHulls(c, rally.fight.id));
+      if (fire && targetId) {
+        const pursuit = await pursuitHulls(c, player, ids, targetId, now);
+        screen = pursuit.screen;
+        company.push(...pursuit.hulls);
+      }
+      return company;
+    },
+  };
+  if (fire && targetId) {
+    const held = await lockDiplomaticGround(c, { actor: player, targetId }, ground);
+    const latest = await fleetObjective(c, player, goal, now, approved, true);
+    if (latest.target !== targetId) throw new CommandError('not_available', notices.fleetCheck);
+    return { ...latest, strike: { screen, ground: held } };
+  }
+  await lockGround(c, ground);
+  return targetId ? fleetObjective(c, player, goal, now, approved, true) : rally;
 }
 
 async function support(

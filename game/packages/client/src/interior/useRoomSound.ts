@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -47,6 +48,8 @@ export const TELESCOPE_HITS = ['step', 'tread', 'lift', 'case'] as const satisfi
 export const OBS_HITS = ['step', 'contact'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a research center makes. */
 export const RESEARCH_HITS = ['step', 'lift', 'case'] as const satisfies readonly RoomHit[];
+/** Every short sound that the inside of a probe pad makes. */
+export const PROBE_HITS = ['step', 'lift', 'case'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** A home follows its residents. The separator follows the served output alone. */
@@ -100,6 +103,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         : building.key === 'telescope' ? [...TELESCOPE_HITS]
         : building.key === 'obs_station' ? [...OBS_HITS]
         : building.key === 'research_center' ? [...RESEARCH_HITS]
+        : building.key === 'probe_pad' ? [...PROBE_HITS]
         : building.key === 'farm' ? ['step', 'tread', 'lift', 'case', 'pallet', 'dip', 'press', 'rest', 'release']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']
         : ['step', 'tread', 'lift', 'case', 'pallet', 'hook', 'rest', 'release']);

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -28,6 +29,7 @@ import {
   roomCrewSize,
   type ResourceId,
   type SkyPart,
+  type ProbeLevel,
   headcount,
   roomCapacity,
   type CombatBoard,
@@ -52,6 +54,7 @@ import { labFacts, type LabFacts } from './lab';
 import { isWell, mineFacts, type MineFacts } from './mine';
 import { fuelcellFacts, type FuelcellFacts } from './fuelcell';
 import { obsFacts, type ObsFacts } from './obs';
+import { probeFacts, probesHere, RACK_PLACES, kindOf, type ProbeFacts } from './probe';
 import { refineryFacts, type RefineryFacts } from './refinery';
 import { researchFacts, type ResearchFacts } from './research';
 import { smelterFacts, type SmelterFacts } from './smelter';
@@ -70,6 +73,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'telescope',
   'obs_station',
   'research_center',
+  'probe_pad',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
@@ -87,7 +91,8 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'furnace' | 'burner'
   | 'spires' | 'beams'
   | 'forged' | 'recycle'
-  | 'slot' | 'pool';
+  | 'slot' | 'pool'
+  | 'probes';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -132,7 +137,15 @@ export type Content =
   /** The guidance table of a station: garrisons, ships that the captain already reads, and the hostile one that the sight follows. */
   | { kind: 'guidance'; garrisons: number; ships: number; target: string | null }
   /** The reading table of a research center. */
-  | { kind: 'study' };
+  | { kind: 'study' }
+  /** The cradle of a probe pad, and the highest kind that can be ordered now. */
+  | { kind: 'cradle'; grade: 0 | ProbeLevel }
+  /** The row of ramp lamps: the starts that are left of the day. */
+  | { kind: 'starts'; left: number }
+  /** A probe of the captain that waits over this world. */
+  | { kind: 'probe'; ship: ShipView; level: ProbeLevel }
+  /** All of them, when the rack has no place for each. */
+  | { kind: 'rack'; count: number };
 export type CareRoom = 'seats' | 'consult' | 'ward';
 export type HomePlace = 'homes' | 'circle' | 'children' | 'seniors';
 export type RoomObject = Content & { id: string; action: Action };
@@ -168,6 +181,8 @@ export type RoomNote =
   | { say: 'telescopeWorks' | 'telescopeRepair' | 'telescopeDamaged' | 'telescopeShort' }
   | { say: 'obsWorks' | 'obsRepair' | 'obsDamaged' | 'obsShort' }
   | { say: 'researchWorks' | 'researchRepair' | 'researchDamaged' | 'researchShort' }
+  | { say: 'probeWorks' | 'probeRepair' | 'probeDamaged' | 'probePaused' | 'probeAllowance' }
+  | { say: 'probeMissing'; goods: ResourceId[] }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'smelterWorks' | 'smelterRefit' | 'smelterRepair' | 'smelterDamaged' | 'smelterPaused' | 'smelterFull' | 'smelterHeld' };
 
@@ -214,6 +229,7 @@ export interface RoomPlan {
   telescope?: TelescopeFacts;
   obs?: ObsFacts;
   research?: ResearchFacts;
+  probe?: ProbeFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -223,7 +239,7 @@ export interface RoomState {
     'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders' | 'machining'
-    | 'illness' | 'ledger' | 'id' | 'groundUnits'>>;
+    | 'illness' | 'ledger' | 'id' | 'groundUnits' | 'probes' | 'planetEfficiency'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -281,6 +297,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   telescope: ['shift', 'level'],
   obs_station: ['shift', 'level'],
   research_center: ['shift', 'level'],
+  probe_pad: ['shift', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -636,6 +653,26 @@ function lookout(state: RoomState): Reading {
   if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
   return { obs, objects, notes, crew, active: open && crew > 0, folk };
 }
+const probeNotes = { works: 'probeWorks', repair: 'probeRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'probePaused', allowance: 'probeAllowance' } as const;
+/** The cradle leads to the chart, where a probe is ordered. Each probe over this world has its own place, then its own ship. */
+function preparation(state: RoomState): Reading {
+  const { building: b, planet: w } = state, { open, crew, folk } = onDuty(state), probe = probeFacts(state, open, crew), { bench } = probe, notes: RoomNote[] = [];
+  if (probe.state === 'missing') notes.push({ say: 'probeMissing', goods: probe.feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (probe.state !== 'running') notes.push({ say: probeNotes[probe.state] });
+  if (probe.damaged) notes.push({ say: 'probeDamaged' });
+  const objects = deskObjects('probe_pad', open).filter((o) => o.id !== 'desk-level' || canRise(state));
+  // The panel has the starts of the day, and the key of the chart, as long as the building is in service.
+  if (b.status === 'active' && w.probes) {
+    objects.push({ id: 'cradle', kind: 'cradle', grade: probe.grade, action: { open: 'chart' } });
+    objects.push({ id: 'starts', kind: 'starts', left: probe.starts.left, action: { open: 'desk', desk: 'probes' } });
+  }
+  if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
+  for (const ship of probesHere(state.craft).slice(0, RACK_PLACES)) objects.push({ id: 'probe-' + ship.id, kind: 'probe', ship, level: kindOf(ship.probeLevel), action: { open: 'ship', ship } });
+  if (probe.waiting > RACK_PLACES) objects.push({ id: 'rack', kind: 'rack', count: probe.waiting, action: { open: 'chart' } });
+  for (const { resource } of probe.feeds)
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
+  return { probe, objects, notes, crew, active: open && crew > 0, folk };
+}
 
 /** One reading per building key. A further building adds a line here and one in `rooms.ts`. */
 const researchNotes = { works: 'researchWorks', repair: 'researchRepair', closed: 'closed', unstaffed: 'unstaffed', short: 'researchShort' } as const;
@@ -651,7 +688,7 @@ function studyHall(state: RoomState): Reading {
   return { research, objects, notes, crew, active: open && crew > 0, folk };
 }
 
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research' | 'probe'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -664,6 +701,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   telescope: observatory,
   obs_station: lookout,
   research_center: studyHall,
+  probe_pad: preparation,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

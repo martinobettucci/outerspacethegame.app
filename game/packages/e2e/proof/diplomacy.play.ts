@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O1-119 | docs/DESIGN_SYSTEM_APP.md §14.214 */
 /** @verifies docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§7 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §5 | docs/DESIGN_SYSTEM_APP.md §5. */
@@ -439,6 +441,7 @@ async function warAndPeace(host: Page, north: Page, proof: TestInfo) {
   await button(host, 'Declare war').click();
   await confirm(host, 'Declare war', 'Northwatch');
   await notice(host, 'At war with Northwatch.');
+  await expect(button(host, 'Offer peace')).toHaveCount(1);
   await button(host, 'Offer peace').click();
   await confirm(host, 'Offer peace');
   await expect(read(host, 'Your peace offer is pending.')).toBeVisible();
@@ -472,6 +475,7 @@ async function warAndPeace(host: Page, north: Page, proof: TestInfo) {
   await notice(host, 'At peace with Northwatch.');
   await refresh(north);
   await expect(read(north, 'You are at peace with all known Sovereigns.')).toBeVisible();
+  await expect(button(north, 'Offer peace')).toHaveCount(0);
   await frame(north, proof, '27-peace-restored');
 }
 

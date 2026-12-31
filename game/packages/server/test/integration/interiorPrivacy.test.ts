@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -26,7 +28,7 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_GUIDE.md §3.3b */
 /** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { BASE_STORAGE_ALLOWANCE_T, depotStorageT, type AmmSlot } from '@atg/shared';
+import { BASE_STORAGE_ALLOWANCE_T, depotStorageT, probeStartsPerDay, type AmmSlot } from '@atg/shared';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -40,7 +42,7 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop, a clinic, a market, a lab, a telescope, an observation station and a research center to their owner alone', async () => {
+it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop, a clinic, a market, a lab, a telescope, an observation station and a research center and a probe pad to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
     const join = async (displayName: string) => {
@@ -111,6 +113,14 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       [JSON.stringify({ bodyId: world, itemKey: 'course_optimizer', hostId: center, foundry: false })]);
     // A turret in position without a shot in store: the garrison that the table shows.
     const gun = await s.unit(owner.id, world, 'turret_light', 1, true, false);
+    // A probe pad with an accessory on its bench, a probe of the captain above, and the receipt of its order.
+    // The receipt is dated far ahead: it stays within the day of the pad at any speed of the clock.
+    const pad = await s.building(world, 'probe_pad', 2);
+    await pool.query("INSERT INTO events(due_at,kind,payload) VALUES (now() + interval '902 days','item_fabricated',$1)",
+      [JSON.stringify({ bodyId: world, itemKey: 'probe_cradle', hostId: pad, foundry: false })]);
+    const probe = await s.ship(owner.id, 'Far Lantern', { hover: world, category: 'probe' as never });
+    await pool.query('UPDATE ships SET probe_level=2 WHERE id=$1', [probe]);
+    await pool.query('INSERT INTO probe_builds(probe_id,body_id,built_at) VALUES ($1,$2,$3)', [probe, world, new Date(s.now + 900 * 86_400_000)]);
     // Gold has no flow. The clock cannot change either reading while the captain visits.
     await s.stock(world, 'gold', 123.5);
     const market = await s.building(world, 'market', 2);
@@ -125,7 +135,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // The date is far ahead, so the trade stays within the day of the board at any speed of the clock.
     await pool.query(`INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,got_resource,got_t,created_at)
       VALUES ($1,$2,$3,0,'gold',7.125,'steel_h',4.5,$4)`, [market, world, guest.id, new Date(s.now + 900 * 86_400_000)]);
-    await pool.query('UPDATE buildings SET workforce=0 WHERE id=ANY($1)', [[workshop, clinic, telescope, lookout, center]]);
+    await pool.query('UPDATE buildings SET workforce=0 WHERE id=ANY($1)', [[workshop, clinic, telescope, lookout, center, pad]]);
     await setBuildingSettings(pool, owner.id, world, store, { visibility: 'private' }, s.now);
     const berthed = await s.ship(owner.id, 'Quiet Berth', { dock: world, category: 'cargo', size: 's' });
     const kept = await s.ship(owner.id, 'Hidden Hull', { dock: world, category: 'civil', size: 'm', status: 'warehoused' });
@@ -148,6 +158,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       telescope, 'signal_mirror',
       lookout, 'obs_station', 'flare_dampers', 'groundUnits', gun,
       center, 'research_center', 'course_optimizer',
+      pad, 'probe_pad', 'probe_cradle', 'probes', probe, 'Far Lantern',
       'runPct', 'birthsPerDay', 'employmentRate', 'popCap', 'survivalForecasts', 'clockDeadlines', 'limiting', 'storageUsedT', 'storagePooledT', 'storageCapT', '123.5',
       berthed, kept, unit, port, store, 'Quiet Berth', 'Hidden Hull', 'tank_ground', 'armor_l3', 'visibility', 'privateFree'];
     const own = await Promise.all(readings.map((url) => app.inject({ method: 'GET', url, headers: owner.headers })));
@@ -181,11 +192,11 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // The same for a lab: its medicine, why it stands, and the article on its bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === lab)).toMatchObject({ key: 'lab', level: 2, recipe: 'med_3', runPct: 0, limiting: expect.any(String) });
     const benches = own[1]!.json().fabricating;
-    expect(benches).toHaveLength(7);
+    expect(benches).toHaveLength(8);
     expect(benches).toEqual(expect.arrayContaining([
       expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
       expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }), expect.objectContaining({ itemKey: 'cryo_larder', hostId: lab }), expect.objectContaining({ itemKey: 'signal_mirror', hostId: telescope }), expect.objectContaining({ itemKey: 'flare_dampers', hostId: lookout }),
-      expect.objectContaining({ itemKey: 'course_optimizer', hostId: center }),
+      expect.objectContaining({ itemKey: 'course_optimizer', hostId: center }), expect.objectContaining({ itemKey: 'probe_cradle', hostId: pad }),
     ]));
     // What the couches of a workshop are drawn from: its orders, the work of the day and what holds it.
     expect(detail.buildings.find((b: { id: string }) => b.id === workshop)).toMatchObject({ key: 'workshop', level: 2 });
@@ -201,6 +212,12 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // What the reading table, the bands and the desk lamps of a research center are drawn from: its level and its service.
     expect(detail.buildings.find((b: { id: string }) => b.id === center)).toMatchObject({ key: 'research_center', level: 2, service: { rate: expect.any(Number), present: 0 } });
     expect(detail.groundUnits).toEqual([expect.objectContaining({ id: gun, key: 'turret_light', level: 1, powered: true })]);
+    // What the ramp lamps, the cradle and the rack of a probe pad are drawn from: the starts of the day, and the fleet of the captain.
+    expect(detail.buildings.find((b: { id: string }) => b.id === pad)).toMatchObject({ key: 'probe_pad', level: 2, service: { rate: expect.any(Number), present: 0 } });
+    expect(detail.probes).toMatchObject({ built: 1, capacity: probeStartsPerDay(2, detail.buildings.find((b: { id: string }) => b.id === pad).service.rate), maxLevel: 2 });
+    const craft = await app.inject({ method: 'GET', url: '/fleet', headers: owner.headers });
+    expect(craft.statusCode).toBe(200);
+    expect(craft.json().ships).toEqual(expect.arrayContaining([expect.objectContaining({ id: probe, hullCategory: 'probe', probeLevel: 2, status: 'hovering', hoverBodyId: world })]));
     // The captain also has the home given at registration.
     const board = await app.inject({ method: 'GET', url: '/combat', headers: owner.headers });
     expect(board.statusCode).toBe(200);
@@ -252,6 +269,8 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     for (const word of [lookout, 'obs_station', 'flare_dampers', 'groundUnits', gun]) expect(seen, word).toContain(word);
     for (const word of [center, 'research_center', 'course_optimizer']) expect(seen, word).toContain(word);
 
+    for (const word of [pad, 'probe_pad', 'probe_cradle', 'probes']) expect(seen, word).toContain(word);
+
     // The guest at the dock has no more rights on the inside than a stranger.
     for (const [who, headers] of [['guest', guest.headers], ['stranger', stranger.headers], ['nobody', {}]] as const) {
       for (const url of readings) {
@@ -261,7 +280,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
         for (const word of secrets) expect(res.body, who + ' ' + url).not.toContain(word);
       }
       const fleet = await app.inject({ method: 'GET', url: '/fleet', headers });
-      for (const word of [berthed, kept, 'Quiet Berth', 'Hidden Hull']) expect(fleet.body, who).not.toContain(word);
+      for (const word of [berthed, kept, 'Quiet Berth', 'Hidden Hull', probe, 'Far Lantern']) expect(fleet.body, who).not.toContain(word);
       // The board of the guidance table is the one of its reader: neither the station nor its garrison is on it.
       const theirs = await app.inject({ method: 'GET', url: '/combat', headers });
       expect(theirs.statusCode, who).toBe(who === 'nobody' ? 401 : 200);

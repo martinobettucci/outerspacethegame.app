@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
@@ -233,10 +234,10 @@ export function ColonyBoard(props: BoardProps) {
         live && !props.covered && !error ? { zoom, project: live.projectPart } : undefined,
       );
       // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2
-      sources.push(
-        ...garrisonNoise(planet.groundUnits ?? [], posts, layer.clientWidth, layer.clientHeight),
-        ...berthedNoise(craft ? [...craft.ground, ...craft.docked] : [], moored, layer.clientWidth, layer.clientHeight),
-      );
+      sources.push(...garrisonNoise(planet.groundUnits ?? [], posts, layer.clientWidth, layer.clientHeight));
+      if (craft && (craft.ground.length || craft.docked.length))
+        sources.push(...(live?.dockSounds(zoom) ??
+          berthedNoise([...craft.ground, ...craft.docked], moored, layer.clientWidth, layer.clientHeight)));
       followsParts.current = follow;
       const deck = planet.civil?.artificial ? live?.deck() : null;
       const position = (p: { x: number; y: number }) => project(p, layer.clientWidth, layer.clientHeight);

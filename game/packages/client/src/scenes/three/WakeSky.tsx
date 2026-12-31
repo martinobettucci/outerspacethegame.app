@@ -1,7 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
-import { plumeClock } from './exhaust';
+import { HullDrive } from './hullDrive';
+import { mountHull } from './hullMechanism';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 import { ownViewport } from './viewport';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -50,9 +54,13 @@ export function WakeSky() {
       const ship = buildVessel({ hullCategory: 'combat', hullSize: 's' }, false, true);
       ship.scale.setScalar(i === 0 ? 0.025 : 0.014);
       ship.rotation.set(0.43, Math.PI + 0.41, 0.13);
-      const jets = plumeClock(ship);
+      const paint = mountHull(ship);
+      const drive = new HullDrive();
       scene.add(ship);
-      return { ship, jets };
+      // This distant flight belongs to the opening scene. It has no
+      // pilot record, microphone, launch time or destination.
+      const sight = { hullCategory: 'combat', hullSize: 's', status: 'transit', sighting: {} };
+      return { ship, paint, drive, sight };
     });
     const dust = new T.BufferGeometry();
     const rand = randomFrom(1891);
@@ -87,7 +95,7 @@ export function WakeSky() {
         h = canvas.clientHeight,
         a = w / h,
         b = sky.image.width / sky.image.height;
-      renderer.setPixelRatio(Math.min(1.35, window.devicePixelRatio, 1920 / w));
+      renderer.setPixelRatio(Math.min(pictureDensity(1.35), 1920 / w));
       renderer.setSize(w, h, false);
       camera.left = -a;
       camera.right = a;
@@ -109,8 +117,8 @@ export function WakeSky() {
       if (reduced.matches || now - last >= 33) {
         if (!reduced.matches) flight += Math.min(0.07, (now - last) / 1000);
         const t = flight % 42;
-        for (const [i, { ship: obj, jets }] of wing.entries()) {
-          jets(t + i * 0.183, true);
+        for (const [i, { ship: obj, paint, drive, sight }] of wing.entries()) {
+          paint(drive.sample(sight, 0, flight, reduced.matches));
           const p = t / 21 - 0.17 - i * 0.037;
           obj.position.set(
             camera.right * (1.275 - p * 2.85),

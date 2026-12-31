@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -27,6 +28,7 @@ import { CommandError } from './planets.js';
 import { localTruce } from './groundTruce.js';
 import { declareHostility, isPlanetAlly } from './diplomacyAccess.js';
 import { separateHull } from './combatDamage.js';
+import { lockDiplomaticGround, type DiplomaticGround } from './diplomaticGround.js';
 import { lockFleets, lockGround } from './hullLocks.js';
 import { visibleShipOwner } from './combatIntel.js';
 import { fighters, hullRows, READY_STATES, type Fighter } from './combatHulls.js';
@@ -183,18 +185,26 @@ async function holdHulls(c: pg.PoolClient, predicate: string, values: unknown[])
 /** A party order includes the Civil and any interrupted holds in this
  * same sorted set, before reading either ship or clearing an older hold. */
 export async function lockOperation(c: pg.PoolClient, playerId: string, order: Operation, carrier?: string) {
-  await lockGround(c, {
-    port: true, fleet: !!carrier, hulls: async () => order.action === 'cancel'
-      ? holdHulls(c, 'id=$1 AND owner_id=$2', [order.operationId, playerId])
-      : [order.shipId, ...carrier ? [carrier] : [], ...order.action === 'board' ? [order.targetId] : [],
-        ...await holdHulls(c, 'interrupted AND (actor_id=$1 OR target_id=$2 OR body_id=$3)',
-          [order.shipId, order.action === 'board' ? order.targetId : null, order.action === 'occupy' ? order.bodyId : null])],
-    ports: order.action === 'occupy' ? [order.bodyId] : [],
+  if (order.action === 'cancel') {
+    await lockGround(c, { port: true, hulls: () => holdHulls(c, 'id=$1 AND owner_id=$2', [order.operationId, playerId]) });
+    return;
+  }
+  const targetId = order.action === 'board' ? order.targetId : null;
+  const bodyId = order.action === 'occupy' ? order.bodyId : null;
+  const side = order.action === 'board' ? { actor: playerId, targetId: order.targetId } : { actor: playerId, bodyId: order.bodyId };
+  return lockDiplomaticGround(c, side, {
+    port: true, fleet: !!carrier,
+    hulls: async () => [order.shipId, ...carrier ? [carrier] : [], ...targetId ? [targetId] : [],
+      ...await holdHulls(c, 'interrupted AND (actor_id=$1 OR target_id=$2 OR body_id=$3)',
+        [order.shipId, targetId, bodyId])],
+    ports: bodyId ? [bodyId] : [],
   });
 }
 
-export async function operationOrder(c: pg.PoolClient, playerId: string, order: Operation, nowMs: number, withParty = false) {
-  if (!withParty) await lockOperation(c,playerId,order);
+export async function operationOrder(
+  c: pg.PoolClient, playerId: string, order: Operation, nowMs: number, withParty?: DiplomaticGround,
+) {
+  const ground = withParty ?? await lockOperation(c, playerId, order);
   if (order.action === 'cancel') {
     const { rows } = await c.query(
       'SELECT * FROM combat_operations WHERE id=$1 AND owner_id=$2 FOR UPDATE', [order.operationId, playerId],
@@ -249,7 +259,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
   );
   if (duplicate.length) throw new CommandError('not_available', notices.holdAlreadyProgress);
   await voidShield(c, playerId, nowMs);
-  await declareHostility(c, playerId, defender, nowMs);
+  await declareHostility(c, playerId, defender, nowMs, ground);
   if (bodyId) {
     // Set posture before inserting the hold. A later departure, even one
     // followed by a return, then irrevocably trips combat_break_hold.

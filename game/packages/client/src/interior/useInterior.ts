@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -106,6 +107,8 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   // The panel has put the slot of the counter in this block already.
   slot: '[data-use-target="market"]',
   pool: '[data-use-target="pool"]',
+  // The starts of the day, with the key of the chart.
+  probes: '[data-block="probes"]',
 };
 /** Unfolds the block that holds these controls, brings it under the eyes and
  * gives the keyboard to its first control. `item` tells one line of a farm, or one accessory, from the others. */
