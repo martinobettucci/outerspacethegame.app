@@ -11,10 +11,11 @@ import { orderWords } from '../i18n/orderWorks';
 import { workTitle } from '../i18n/workTitle';
 import { CircleCheck, Hammer, Hourglass, Pause, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
-import { builtMs, newWork, usedGrams, type ResourceId } from '@atg/shared';
+import { builtMs, type ResourceId } from '@atg/shared';
 import type { PlanetBuilding, WorkReading } from '../api';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
+import { takenNow } from '../scenes/three/works/progress';
 import { siteName } from '../i18n/genericMine';
 import { crewWords } from '../i18n/construction';
 import { percentText } from '../i18n/tradeLabels';
@@ -38,25 +39,6 @@ const faceOf = (w: WorkReading): Face =>
 
 export const workPercent = (share: number, lang: Language) =>
   percentText(lang, Math.floor(share * 100 + 1e-9));
-
-/** What a work has taken now, from the progress of the instant. */
-export function takenNow(w: WorkReading, good: ResourceId, doneMs: number) {
-  const price = w.price[good] ?? 0;
-  if (w.prepaid) return price;
-  if (w.steel) {
-    const clock = { ...newWork({}, w.totalMs), ...w.steel };
-    return (usedGrams(clock, Math.floor(doneMs))[good] ?? 0) / 1e6;
-  }
-  const prior = w.subject?.prior?.[good] ?? 0;
-  // Order clocks have whole milliseconds. Use the same integer products
-  // as the store even for the full cost of an orbital structure. A building
-  // with a changed crew can have an equivalent fractional clock.
-  const grams = w.subject && Number.isSafeInteger(w.totalMs) && Number.isFinite(doneMs)
-    ? usedGrams(newWork({ [good]: price - prior }, w.totalMs), Math.floor(doneMs))[good] ?? 0
-    : Math.floor((price - prior) * (doneMs / w.totalMs) * 1e6 + 1e-6);
-  const now = (Math.round(prior * 1e6) + grams) / 1e6;
-  return Math.min(price, Math.max(w.taken[good] ?? 0, now));
-}
 
 /** On the panel of a waiting work: the amount that starts it, and when. A good
  * that an older work claims while the store holds enough keeps its name alone. */

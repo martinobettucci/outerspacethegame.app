@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { AUCTION_MARKET_LEVEL, MARKET_SLOTS_BY_LEVEL } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
@@ -18,10 +19,10 @@ const only = (slot: SampleSlot, options: Parameters<typeof sampleMarket>[2] = {}
 const pace = (c: Counter) => ('pace' in c ? c.pace : undefined);
 
 describe('what the market reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     const site = { key: 'market', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('has one counter for each slot of the level, set up or not', () => {
     for (const level of levels) {

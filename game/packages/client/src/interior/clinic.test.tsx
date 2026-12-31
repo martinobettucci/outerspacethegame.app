@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { ALL_RESOURCE_IDS, effectiveIllness, FEED_DAYS, MEDICINE_RESOURCES, NEW_TEAM_LOSS, serviceRate } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
@@ -19,10 +20,10 @@ const count = (plan: RoomPlan) => plan.clinic!.patients.length;
 const none = [0, 0, 0] as const;
 
 describe('what the clinic reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     const site = { key: 'clinic', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('shows more patients with more illness, one at the first sign, none without any', () => {
     for (const level of levels) {

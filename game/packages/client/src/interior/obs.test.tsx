@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 | docs/MANUAL_PLAN.md §10.203 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 | docs/MANUAL_PLAN.md §10.203 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { COMBAT, NEW_TEAM_LOSS, serviceRate, SKY_WEATHERS, UNITS } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
@@ -18,10 +19,10 @@ const marks = (plan: ReturnType<typeof sampleObs>) => Object.fromEntries(plan.ob
 const contact = (id: string, dx: number, more = {}) => ({ id, name: id, x: 40 + dx, y: 25, category: 'cargo', size: 'l', status: 'flying', protected: false, tier: 1, ownerName: 'Other', ...more });
 
 describe('what the station reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     const site = { key: 'obs_station', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('guides as far as the rule says: the radius of the level times its service', () => {
     for (const level of levels) {

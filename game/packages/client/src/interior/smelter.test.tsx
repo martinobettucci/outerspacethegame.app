@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { ALL_RESOURCE_IDS, BUILDINGS, BURN_FUEL_PER_T, BURN_T_PER_DAY, burnPrice, FEED_DAYS, RECIPES, STAR_FUELS, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -31,9 +32,9 @@ const desks = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'desk'
 const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk' ? o.resource : []));
 
 describe('what the smelter reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
     expect(hasInterior({ ...site, status: 'constructing', upgradeTo: 3 })).toBe(true);
   });
   it('knows every steel of the game', () => expect(steels).toEqual(['steel_l', 'steel_h']));

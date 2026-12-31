@@ -12,7 +12,7 @@ import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
 const DT = 1 / 30;
 interface Told { hits: { hit: RoomHit; t: number; x: number; y: number; z: number; power: number }[]; voices: Map<string, { t: number; x: number; rate: number; clip: MachineSound; power: number }[]> }
 function listen(plan: RoomPlan, seconds: number, seen: (x: number) => boolean = () => true, each?: (t: number) => void): Told {
-  const room = openRoom(rooms[plan.key].build, plan), told: Told = { hits: [], voices: new Map() };
+  const room = openRoom(rooms[plan.key as RoomKey].build, plan), told: Told = { hits: [], voices: new Map() };
   for (let t = DT; t < seconds; t += DT) {
     room.tick(DT, seen);
     for (const { hit, at, power } of room.heard!.strikes) told.hits.push({ hit, t, x: at[0], y: at[1], z: at[2], power });

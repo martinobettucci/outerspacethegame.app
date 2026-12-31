@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 | docs/MANUAL_PLAN.md §10.201 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { BUILDINGS, FEED_DAYS, GEAR, RECIPES, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -28,9 +29,9 @@ const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk'
 const bench = (plan: RoomPlan) => plan.objects.find((o) => o.kind === 'bench');
 
 describe('what the lab reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('knows every recipe of the building: water, one ingredient, one medicine', () => {
     expect([...LAB_RECIPES].sort()).toEqual(Object.values(RECIPES).filter((r) => r.buildings.includes('lab')).map((r) => r.id).sort());

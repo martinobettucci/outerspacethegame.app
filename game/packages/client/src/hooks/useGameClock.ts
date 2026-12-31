@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Deterministic sim core”; docs/GAME_BOOK.md §15; docs/DESIGN_GUIDE.md §1. */
@@ -48,7 +49,8 @@ function handleVisibilityChange() {
   startTicker();
 }
 
-function subscribe(listener: () => void) {
+/** Calls back at each tick of the shared clock, for a reader that keeps its own snapshot. */
+export function watchGameClock(listener: () => void) {
   listeners.add(listener);
 
   if (listeners.size === 1 && typeof document !== 'undefined') {
@@ -78,7 +80,7 @@ function getSnapshot() {
  */
 export function useCalendarClock(): number {
   useClockSetting();
-  const value = useSyncExternalStore(subscribe, getSnapshot, gameNow);
+  const value = useSyncExternalStore(watchGameClock, getSnapshot, gameNow);
   return typeof value === 'number' ? value : value.now;
 }
 
