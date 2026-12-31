@@ -118,11 +118,18 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(key).toHaveAttribute('data-shown', 'true');
         return key;
       };
+      /** A place under the camera console cannot be touched: slide the room until it comes out. */
+      const clearWay = async (key: Locator) => {
+        const { x, y, area, way } = await placeOf(key), console = await camera.boundingBox();
+        const px = area.x + x, py = area.y + y;
+        const under = console && px > console.x - 12 && px < console.x + console.width + 12 && py > console.y - 12 && py < console.y + console.height + 12;
+        return way ?? (under ? right : null);
+      };
       /** A stock carries no sign of its own: the camera goes to its place. */
       const bring = async (name: RegExp) => {
         const key = button(room, name);
-        for (let i = 0; i < 20; i++) { const { way } = await placeOf(key); if (!way) break; await move(way); }
-        expect((await placeOf(key)).way).toBeNull();
+        for (let i = 0; i < 20; i++) { const way = await clearWay(key); if (!way) break; await move(way); }
+        expect(await clearWay(key)).toBeNull();
         return key;
       };
       const review = page.getByTestId('spend-review');
