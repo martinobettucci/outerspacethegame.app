@@ -267,8 +267,8 @@ bench goes on with its order. No lamp changes with the clock.
 never stops or reverses while somebody serves. Only the climber goes under it: up the
 stairs with a hand on the rail, two turns of the hand wheel, a look at the dish, and
 down again. Whoever plots or points keeps both hands on the desk, then steps back to
-look. A case of plates goes from one stand to the other and back. Rain, snow and dust
-fall outside the opening only, and no light changes faster than the hour.
+look. A case of plates goes from one stand to the other and back. The dish, the
+weather and the light are in §33.
 
 **In the observation station (O1.59).** On watch the sight swings on its fork by 8° in
 32 s and its tube by 3° in 16 s, from the attitude of the model on the colony. It turns
@@ -564,3 +564,23 @@ that starting the work leaves the framing unchanged.
 Compare the packed beams against their individual poses on a forward
 and a backward seek. Only changed spans go to the renderer. The same halted pose keeps the load on its seat and
 extinguishes the sparks.
+
+## 33. A place in the open: the telescope (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 -->
+
+**The great dish.** One turn on its ring at the speed of the colony, always the same way.
+The bowl tilts by 3.7° to each side in 20 s on the pins of the fork, and the receiver
+slides on its guides in 6 s. The two comparison dishes look to each side in 14 and 12 s.
+While nobody serves, all of it stands still in the attitude of the first view.
+
+**Clearances.** The sweep of the bowl, at every bearing and tilt, passes over both roofs
+and over whoever stands on the landing.
+
+**Weather.** Rain falls at 15 m/s, snow at 1.5 m/s and drifts, dust runs along the
+ground. A drop ends on a roof, on the bowl where it is at that moment, or on the ground.
+With nobody on duty the weather goes on alone: it is not a work of the building.
+
+**People.** Nobody works under the rain: the climber stands under the bowl, the others
+under a roof. They cross the open only on the stairs, at a walk. The light follows the
+hour of the world and nothing in it blinks.

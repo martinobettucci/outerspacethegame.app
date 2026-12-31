@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 import type { TelescopeFacts } from '../../../interior/telescope';
 import type { Kit } from './kit';
@@ -19,7 +20,7 @@ export function siteProps(k: Kit, { state, damaged }: Pick<TelescopeFacts, 'stat
     k.part('loose petal', () => {
       loosePetal(k, x, z, state !== 'works');
       // A new one still has its frame round it.
-      if (state === 'works') for (const s of [-1, 1]) { k.box('concrete', 0x8a6a45, [x + s * 0.6, 0.72, z + 0.12], [0.07, 1.4, 0.07], { bevel: 0.008 }); k.box('concrete', 0x8a6a45, [x, 0.72 + s * 0.66, z + 0.12], [1.13, 0.07, 0.07], { bevel: 0.008 }); }
+      if (state === 'works') for (const s of [-1, 1]) { k.box('concrete', 0x8a6a45, [x + s * 0.94, 1.05, z + 0.06], [0.07, 1.62, 0.07], { bevel: 0.008 }); k.box('concrete', 0x8a6a45, [x, 1.05 + s * 0.78, z + 0.06], [1.81, 0.07, 0.07], { bevel: 0.008 }); }
     });
     barrier(k, x, z, hx, hz, lit ? 7 : NIGHT);
   }
