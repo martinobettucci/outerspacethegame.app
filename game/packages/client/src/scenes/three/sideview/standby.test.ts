@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
@@ -74,21 +76,21 @@ describe('the fade between work and rest', () => {
   });
 });
 
-describe('the real lights of the water plant', () => {
-  const scene = openRoom(rooms.waterworks.build, sampleWater(2, 1));
+describe('the real lights of a hall with doors, the farm', () => {
+  const scene = openRoom(rooms.farm.build, sampleFarm(2, 1));
   const total = (list: readonly { power: number }[]) => list.reduce((n, l) => n + l.power, 0);
   it('are those of the hall at work', () => {
     const at = sourcesOf(scene, lightOf(mood, true, 1));
-    expect([at.pools.length, at.glows.length, at.shafts.length, at.openings.length]).toEqual([scene.pools.length, scene.glows.length, scene.shafts.length, 1]);
+    expect([at.pools.length, at.glows.length, at.shafts.length, at.openings.length]).toEqual([scene.pools.length, scene.glows.length, scene.shafts.length, scene.openings.length]);
     expect(at.pools.every((p) => p.power === 88)).toBe(true);
     expect(total(at.glows)).toBeCloseTo(total(scene.glows));
     expect(total(at.openings)).toBeCloseTo(total(scene.openings));
   });
-  it('are one lamp at the pump desk once the line stands', () => {
-    const at = sourcesOf(scene, lightOf(mood, true, 0)), desk = scene.marks.get('desk-pace')!.pins[0]!;
+  it('are one service lamp once the line stands', () => {
+    const at = sourcesOf(scene, lightOf(mood, true, 0));
     for (const list of [at.pools, at.glows, at.shafts]) { expect(list).toHaveLength(1); expect(list[0]!.power).toBeGreaterThan(0); }
     expect(at.openings).toEqual([]);
-    expect(Math.abs(at.pools[0]!.at.x - desk.x)).toBeLessThan(2);
+    expect(at.pools[0]!.at).toBe(scene.service!.at);
     // Over the heads, far under the lamps of the hall.
     expect(at.pools[0]!.at.y).toBeGreaterThan(3);
     expect(at.pools[0]!.at.y).toBeLessThan(6);
@@ -150,9 +152,30 @@ describe('a place in the open', () => {
     expect(key(0)).toBeLessThan(key(0.5)); expect(key(0.5)).toBeLessThan(key(1));
   });
   it('is a rule of the telescope alone, and its picture goes on for the rain, not for an empty calm sky', () => {
-    for (const key of ['depot', 'warehouse', 'spaceport', 'residential', 'mine', 'waterworks'] as const) expect(underSky(sampleRoom(key, 1, 0.5)), key).toBe(false);
+    for (const key of ['depot', 'warehouse', 'spaceport', 'residential', 'mine'] as const) expect(underSky(sampleRoom(key, 1, 0.5)), key).toBe(false);
     expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
     expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'snow', strength: 0.2 } } }))).toBe(true);
+  });
+});
+
+describe('a place in the open: the water plant', () => {
+  const at = (day: number, options: Parameters<typeof sampleWater>[2] = {}) => sampleWater(1, 1, { outside: { daylight: day, fall: null }, ...options });
+  it('lives by the hour of its world, and only its lamps go out with its service', () => {
+    for (const day of [0, 0.3, 1]) {
+      expect(daylightOf(at(day))).toBe(day);
+      const [open, shut] = [at(day), at(day, { workforce: 0 })].map((plan) => byDay(lightOf(mood, plan.active && plan.crew > 0, 1, underSky(plan)), mood.keyColor, daylightOf(plan)));
+      expect(shut).toEqual({ ...open, hall: 0 }); expect(open!.hall).toBe(1);
+    }
+  });
+  it('has two lamps while its line stands: one by the pump desk, one along the canal', () => {
+    const scene = openRoom(rooms.waterworks.build, at(0)), rest = sourcesOf(scene, lightOf(mood, true, 0, true)), work = sourcesOf(scene, lightOf(mood, true, 1, true));
+    expect(rest.pools.map((l) => l.at.y > 8)).toEqual([false, true]);
+    expect(work.pools).toHaveLength(3);
+    expect(work.openings).toEqual([]);
+  });
+  it('goes on with its picture for the rain, not for an empty calm sky', () => {
+    expect(underSky(at(1))).toBe(true); expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
+    expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'rain', strength: 0.3 } } }))).toBe(true);
   });
 });
 
@@ -171,7 +194,7 @@ describe('a place in the open: the probe pad', () => {
     expect(daylightOf(at(-1))).toBe(0); expect(daylightOf(at(1))).toBe(1); expect(key(-1)).toBeLessThan(key(1));
   });
   it('is no rule of a room under a roof, and its picture goes on for the rain, not for an empty calm sky', () => {
-    for (const key of ['depot', 'warehouse', 'spaceport', 'residential', 'mine', 'waterworks'] as const) expect(underSky(sampleRoom(key, 1, 0.5)), key).toBe(false);
+    for (const key of ['depot', 'warehouse', 'spaceport', 'residential', 'mine'] as const) expect(underSky(sampleRoom(key, 1, 0.5)), key).toBe(false);
     expect(underSky(at(1))).toBe(true); expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
     expect(peopled(at(1, { workforce: 0, sky: { height: 1, parts: [{ weather: 'snowfall', strength: 0.4 }] } as never }))).toBe(true);
   });

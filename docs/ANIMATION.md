@@ -708,3 +708,21 @@ foot lands on its own tread, up and down. On a landing the climber turns where t
 stand, so that no leg crosses the other.
 
 **Weather** as at the telescope (§33). Nothing blinks.
+
+
+## 36. A place in the open: the water plant (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 -->
+
+**The line.** One clock, which runs at the pace of the reading, moves the water, the
+stirrers, the two rotors, the bridge and its probe, the arm and the needle. A stop leaves
+each part where it is after about three seconds, like a flywheel.
+
+**The wind.** The sails swing by 3° in 6 s and the nets bow by a few centimetres in 5 s, as
+on the colony. They belong to the weather: a stop of the line does not hold them.
+
+**People.** One of the crew climbs the stair to the walkway behind the canal and comes down
+again. The others up there have a stretch of their own and never cross. Nobody steps over
+the water: the bridge runs inside the rails, the walkway outside them. When the line stands,
+whoever is up there waits under the lamp of the walkway. The others wait on one row at the
+front of the terrace, between both ends of the run of the tug.

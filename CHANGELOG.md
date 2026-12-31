@@ -1,3 +1,5 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/MANUAL_PLAN.md §10.158 -->
+
 <!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 | docs/MANUAL_PLAN.md §10.209 -->
@@ -106,6 +108,8 @@
 
 ## [Non publié]
 
+- La station d’eau se visite en plein air, comme sur la carte : vous êtes sous son aqueduc, l’eau court dans le canal au-dessus des arches et tombe dans les cuves rondes, et les voiles bougent au vent (O1.122).
+
 - L’intérieur du laboratoire est maintenant le laboratoire lui-même, ouvert en coupe : le noyau avec son escalier et son ascenseur, trois nacelles de verre reliées par des passerelles et, plus haut, la lanterne et son cristal. Chaque ligne travaille dans sa nacelle, sous le ciel de votre monde (O1.122).
 
 - **Deux mots corrigés.** L’annonce de fin des travaux commence par une majuscule. Le défenseur d’un assaut lit « Vos défenseurs » et non plus « Votre groupe au sol » (O1.127).
@@ -118,6 +122,7 @@
 - Un bâtiment en premier chantier se visite : vous voyez ses fondations, sa charpente puis ses murs monter au rythme réel des travaux, avec votre équipe, vos matières, le ciel de votre monde et ce qui arrête le chantier (O1.123).
 
 - Quand les derniers humains et Vess meurent, ouvrez Population pour appeler un vaisseau civil et échanger des marchandises contre des habitants et leurs provisions, une fois par capitaine en 24 heures réelles (O3.18).
+
 
 - Quand plus personne n’est de service, la salle devient vraiment silencieuse. Un pont roulant ou un clavier pouvait continuer à s’entendre alors que rien ne bougeait (O1.59).
 

@@ -588,11 +588,11 @@ picture. Run `test/integration/residentPeoples.test.ts` and
 `test/integration/crusaderLedger.test.ts` on the test database at
 `TIME_SCALE=1` and `TIME_SCALE=3600`.
 
-For the inside of the water plant (O1.59), use the same local setup with
+For the inside of the water plant (O1.59, O1.122), use the same local setup with
 `proof/waterRoom.sql` and `proof/waterRoom.play.ts`, one title per database.
 Three plants stand on the seeded world: water, water with a damaged
-structure, and heavy water. Each title visits the three halls, opens every
-control from the hall, pauses, changes the recipe, sends the crew away and
+structure, and heavy water. Each title visits the three places, climbs to the
+canal and the sails, opens every control from the picture, pauses, changes the recipe, sends the crew away and
 keeps its film with sound in `water-room/`. Look at the pictures against the
 states of DESIGN_SYSTEM_APP §14.181.
 

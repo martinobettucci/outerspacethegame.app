@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -141,7 +142,7 @@ export const contentSignature = (plan: RoomPlan) =>
     plan.probe && { state: ['works', 'repair', 'closed', 'unstaffed'].includes(plan.probe.state) ? plan.probe.state : 'running', damaged: plan.probe.damaged, grade: plan.probe.grade, craft: plan.probe.craft, item: plan.probe.bench?.item, making: plan.probe.bench?.making, dark: plan.probe.daylight < DARK }, plan.yard], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
-    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short'].includes(key))
+    || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short', 'outside'].includes(key))
     || ((plan.mine || plan.crystal) && ['amount', 'share', 'left', 'pace'].includes(key))
     || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
     // A workshop: a job that waits keeps its body on the couch, and an article its bench.

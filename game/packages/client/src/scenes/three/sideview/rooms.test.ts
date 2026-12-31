@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -50,8 +51,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'depot') return sampleRoom(key, level, 1);
   // The table is laid, every shelf is full, somebody repairs and the third panel is down.
   if (key === 'residential') return sampleHomes(level, 'evening', { births: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
-  // Heavy water has one more machine, and a leak its barrier.
-  if (key === 'waterworks') return sampleWater(level, 1, { recipe: 'heavy_water', patch: { condition: { hp: 50, maxHp: 100 } } });
+  // Heavy water has one more machine, and a leak its barrier. The heaviest rain falls on it.
+  if (key === 'waterworks') return sampleWater(level, 1, { recipe: 'heavy_water', outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // The rarest crystal, a full store, and a broken guard its barrier.
   if (key === 'crystal_extractor') return sampleExtractor(level, 1, { crystal: 'crystal_nox', left: 1, stock: 900, patch: { condition: { hp: 50, maxHp: 100 } } });
   // The generic mine has every seam, twelve stores and its gas lines, and a broken prop its barrier.

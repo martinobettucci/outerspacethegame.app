@@ -818,8 +818,8 @@ it into what the player hears. All of it is machine sound: it follows the
 | Crane | The bridge travels, the winch turns | `room/crane`, `room/hoist` |
 | Weighing gantry (O1.59) | The winch winds, the head locks and releases, the lot rests on the rollers | `room/hoist`, `exchange/load-1`, `delivery-1`, `load-3` |
 | Depot rollers and scale | Travel with the lot and strike at the top of the lift | `room/rollers`, `room/scale` |
-| Water plant (§14.181 of DAT) | The beams rock, water falls on the bed, the fans turn, the bridge travels, the return bend runs | `pump`, `channel`, `fan`, `sampler`, `return` |
-| Water plant | The probe enters the water, the arm comes down, seats, draws and lets go | `dip`, `slide`, `coupling`, `draw`, `release` |
+| Water plant (§§14.181, 14.233 of DAT) | The first rotor turns, water falls from the canal into the tanks, the second rotor turns, the bridge travels, the return bend runs | `pump`, `channel`, `fan`, `sampler`, `return` |
+| Water plant | The probe enters the canal, the arm comes down, seats, draws and lets go | `dip`, `slide`, `coupling`, `draw`, `release` |
 | Homes (§14.187 of DAT) | The ladle turns in the pot, water leaves the can, the fire glows in the circle | `tap`, `irrigation`, `vent` |
 | Homes | A block is set down, two residents talk: a murmur with no words | `room/case`, `room/talk` |
 | Mine (§14.197 of DAT) | The drills bite, the belts run, the winder turns, the crusher works, the skip takes stone and tips it | `drill`, `belt`, `cable`, `crusher`, `tip` |
@@ -1279,7 +1279,7 @@ peak dBFS for singles. Times follow the drive in each view.
 | `machine/saw` | Diamond rim grinding crystal, 3 m | loop 10 s | −25 | Extractor at each fitted cutter only while biting, stroke above 0.86 |
 | `machine/press-1` | Hydraulic ram seating on steel, 3 m | single 0.25–0.7 s | −15 | Cell heads reach bottom at 0.8, 4.8 and 8.8 s, workshop L2 ram at 2.4 s in section |
 | `machine/shaker` | Loaded steel bed vibrating against mineral chips, 3 m | loop 10 s | −24 | Extractor bed at 0.2–15.8 s and moving L3 sorting comb |
-| `machine/rake` | Steel teeth dragging through wet sand, 2 m | loop 10 s | −26 | Water hall at the moving rake on the filter bed |
+| `machine/rake` | Steel teeth dragging through wet sand, 2 m | loop 10 s | −26 | Water plant, at the screen of the canal raked from its walkway |
 | `machine/jet` | Pressurised water striking sheet metal, 2 m | loop 10 s | −25 | Water hall at the lance while the jet is open |
 | `machine/wheel` | Stiff handwheel turning a packed bronze stem, 1.5 m | loop 10 s | −26 | Water hall at the valve while turned by hand |
 | `machine/platform` | Low motors loading a steel deck over water, 8 m | loop 10 s | −26 | Artificial land, while its plots have power |
