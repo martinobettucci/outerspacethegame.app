@@ -16,11 +16,16 @@ export async function cardsKeepApart(page: Page, shot?: (name: string) => Promis
   for (const [width, height] of SCREENS) {
     await page.setViewportSize({ width, height });
     await page.mouse.move(2, 2);
-    await cards.first().click({ position: { x: 16, y: 48 } });
-    await expect(cards.first()).toBeFocused();
-    const count = await cards.count();
+    const start = async () => {
+      await cards.first().click({ position: { x: 16, y: 48 } });
+      await expect(cards.first()).toBeFocused();
+      return cards.count();
+    };
+    let count = await start();
     let pictured = false;
     for (let i = 0; i < count; i++) {
+      // A building that is finished meanwhile takes its card away: the hand is read again.
+      if (await cards.count() !== count) { count = await start(); i = 0; }
       const card = cards.nth(i);
       if (i) await page.keyboard.press('ArrowRight');
       await expect(card).toBeFocused();
