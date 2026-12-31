@@ -1,3 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 | docs/MANUAL_PLAN.md §10.209 -->
+- Le chantier naval se visite en plein air, comme sur la carte : sous son portique et ses deux grues, la coque que vous avez commandée grandit sur sa cale, à sa vraie taille, avec l’acier de vos stocks et le moteur que vous avez choisi (O1.59, O1.122).
+
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 
 <!-- @spec docs/BACKLOG.md#O5-50 | docs/DESIGN_SYSTEM_APP.md §14.190 -->
@@ -104,6 +107,8 @@
 - La Mine générique autonome libère votre équipe à la fin des travaux. À plein régime, avec de la place en réserve, elle produit seule 2 tonnes de chacune des 12 matières de base par jour de jeu (O5.51).
 
 - Un bâtiment en premier chantier se visite : vous voyez ses fondations, sa charpente puis ses murs monter au rythme réel des travaux, avec votre équipe, vos matières, le ciel de votre monde et ce qui arrête le chantier (O1.123).
+
+- Quand plus personne n’est de service, la salle devient vraiment silencieuse. Un pont roulant ou un clavier pouvait continuer à s’entendre alors que rien ne bougeait (O1.59).
 
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
 

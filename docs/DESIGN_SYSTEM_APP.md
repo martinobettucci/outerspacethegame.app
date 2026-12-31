@@ -5312,6 +5312,100 @@ keyboard, the list and the screen reader have the same objects and names.
 Check a pad that is ready, a used allowance, a missing good, an accessory under way and
 damage on 1440, 1152 and a phone held sideways, in both languages, against the table above.
 
+### 14.231 · Inside the shipyard (O1.59, O1.122)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/MANUAL_PLAN.md §10.209
+
+The shipyard of the map is an open slip, so its inside is out of doors. A hull lies along
+the picture at its true size on a deck of concrete, under the ochre gantry, two lattice
+cranes over it, the sky and the land of its world behind. The yard at the foot of the deck
+is open too, cut in the front. The people are small beside the hull.
+
+**From the outside model**, at one measure: 36 m for a unit of the third level.
+
+- The gantry stands across the slip, one pair of legs before the hull and one behind it:
+  ochre legs that lean together, black caps at both ends of the beam, a white trolley on
+  top. The third level has its second beam.
+- The tower crane at the back on the left, the jib crane on the right, black lattice with
+  an ochre pivot and a pale cab. A red beacon tops the tower crane at the third level.
+- The control house on the left of the deck, black below, pale above, its windows lit. The
+  second level sets a storey on it, the third a dish.
+- The dark deck, its rails and keel beams, a black block with a strip of light at each
+  corner, one, two or three amber lamps on the front edge for the level. The strips are
+  ice blue, then violet at the third level. White tanks with a brass cap, one then two,
+  with their green and ochre pipes.
+
+The artwork draws the gantry along the hull. The model wins: it stands across.
+
+1. **The foot of the deck, on the left**, in the open. The duty board, then fuel cells, light
+   steel and heavy steel in three bays against the wall of the deck, under the jib.
+2. **The deck.** The hull shows its side, bow to the left, on blocks that follow its belly. The
+   gantry stands over the place where the work is. Before the deck, on the low floor, the control desk and
+   the easels where a panel is welded by hand.
+3. **The foot of the deck, on the right**, a room cut deeper under the end of the slip. The engine that the
+   yard is set to waits on its stand until the hull takes it, in the colour and shape of its
+   kind: cobalt fins for cold, a flared brass bell for hot, two mint tanks for gas. Then the
+   bench of the accessories under its small roof, the tanks and the plate rolls.
+
+**The hull.** It is the hull that will fly, in five stages: a keel on its blocks, frames
+one by one, plates from the bow to the stern, the stern with its engines, then the closed
+hull. Its colours come with its plates. Without an order the slip is bare and still. An
+order that waits before its first step leaves it bare too.
+
+**Work.** The gantry welds along the real side of the hull. Light and sparks come only
+while the head touches. The jib crane takes a plate from the bay of the steel in use and
+hangs it in the holder of the gantry, over the edge of the deck. Its strip is hatched, and nobody ever stands there.
+A welder closes a panel on an easel with a torch on its swivel, others check a joint,
+guide the plate, prepare the engine, build the accessory, carry a case, keep the desk or
+read the plans in the control house.
+
+**Sky and weather.** The hour, the stars, the rain, the snow and the dust are those of the
+world, as at the telescope (§14.224). Nothing falls under the roof of the bench, in the control
+house or under the belly of a plated hull. The work goes on in the rain, at the pace of the order.
+
+**Levels.** One: a slip for medium hulls, the gantry, both cranes, the engine stand and the
+bench. Two: the plate line with its two forming rolls. Three: a slip long enough for a
+large hull, a higher gantry, a second easel and, behind the hull, the rail and its red
+gauge on two masts. Nothing that a level had grows or goes, but the gantry and its cranes, which
+follow the hulls.
+
+**Stocks.** A full bay is the price of the dearest hull that the level can build. A bay
+that an order waits for is marked in red over its empty places.
+
+**States at first sight.** Never by colour alone.
+
+| State | What is seen |
+|---|---|
+| At work | Lamps on, light at the weld, plates in the air |
+| Good missing | The hull stands as it was, red mark over the bay, crew under their lamps |
+| Paused, suspended, queued | The hull stands as it was, crew under their lamps |
+| No order | Bare slip, crew under their lamps |
+| Finished, no way out | The closed hull, still |
+| Nobody, closed, abandoned | Every lamp and window out, silent, empty, under the light of the sky |
+| Works | Scaffold and new girders behind a barrier, work lamps |
+| Damage | A fallen girder behind a barrier, a beacon, the rest goes on |
+| Repair | The same place with a scaffold and work lamps, the rest dark |
+| Engine setting | The covers of the three engines behind a barrier in the first view, work lamps, the rest dark |
+
+**Words.** The heading names the hull and its pace. The sign of the slip names the hull
+and its stage. The panel keeps the hours, the prices and the share done.
+
+**Selecting.** The slip opens the orders of the panel, a bay its stock, the engine the
+choice of the engine, the bench its order, the duty board the number of the crew, the plate the level.
+The block that holds the control unfolds (§14.196). Nothing is ordered by a click on the
+picture. The keyboard, the list and the screen reader have the same objects and names.
+Under reduced motion the picture stands and still follows the readings.
+
+**First view.** The whole hull and the whole gantry, at every hull size, on a window at least
+700 px high. On a lower or narrower one the view opens on the foot of the gantry and its people, the
+camera climbs to the beam, and one step out shows the whole place. Nobody is less than 62 px high at the front.
+
+**The widest screen.** Sky and land go past both edges at the smallest zoom, on a
+window of 1920 px and beyond. No slit of light shows under the floor.
+
+Check a small, a medium and a large hull at different stages, a bare slip, a missing good
+and damage on 1440, 1152 and a phone held sideways, in both languages, against the table
+above and beside the outside model.
 
 ### 14.228 Posts held by sleeping Forged (O2.60)
 

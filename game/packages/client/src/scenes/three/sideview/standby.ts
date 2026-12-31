@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -22,7 +23,7 @@ import type { Mood, Scene } from './stage';
  * nature has none. Each industry room adds its own facts here. */
 export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
   ?? plan.mine?.pace ?? plan.crystal?.pace ?? plan.farm?.pace ?? plan.refinery?.pace ?? plan.cells?.pace ?? plan.smelter?.pace ?? plan.workshop?.pace
-  ?? plan.lab?.pace ?? plan.probe?.pace;
+  ?? plan.lab?.pace ?? plan.probe?.pace ?? plan.yard?.pace;
 
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a
@@ -32,13 +33,13 @@ export const standsBy = (plan: RoomPlan) => (plan.site ? plan.site.stop !== null
 /** The hour of the world, for a room that lives by it. A research center keeps its own lamps at night:
  * only a part of its light comes from outside. */
 export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs ?? plan.probe)?.daylight ?? (plan.telescope ?? plan.site)?.outside.daylight
-  ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
+  ?? plan.yard?.outside.daylight ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
-/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.219, 14.226 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.219, 14.220, 14.226 */
 /** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
-export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe) || !!plan.site;
+export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe || plan.yard) || !!plan.site;
 /** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */
-export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site)?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather);
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site)?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather) || !!plan.yard?.outside.fall;
 const fallsOn = ({ rain, snow, dust, storm }: { rain: number; snow: number; dust: number; storm: number }) => rain + snow + dust + storm > 0;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */
@@ -68,10 +69,10 @@ export interface Light {
   tint?: number;
 }
 /** The light of a room, from rest (0) to work (1). A room out of service has its own, and keeps it.
- * `sky`: the place is in the open, and only its lamps go out. */
+ * `sky`: the place is in the open. Only its lamps go out, when service stops as when the work stands. */
 export function lightOf(mood: Mood, on: boolean, level: number, sky = false): Light {
   const hall = part((level - TURN) / (1 - TURN)), wait = part((TURN - level) / TURN);
-  if (sky) return { ...lightOf(mood, true, 1), hall: on ? hall : 0, wait: on ? wait : 0 };
+  if (sky) return { ...lightOf(mood, true, 1), hall: on ? hall : 0, wait: on ? wait : on ? part((level - TURN) / (1 - TURN)) : 0, wait: on ? part((TURN - level) / TURN) : 0 };
   if (!on) return { hall: 0, wait: 0, ...NIGHT, around: AROUND.closed };
   const mix = (a: number, b: number) => (level >= 1 ? b : a + (b - a) * level), tint = (a: number, b: number) => (level >= 1 ? b : new T.Color(a).lerp(new T.Color(b), level).getHex());
   return {

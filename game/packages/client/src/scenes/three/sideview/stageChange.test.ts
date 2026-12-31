@@ -111,7 +111,7 @@ const plan = (patch: Partial<Record<string, unknown>> = {}) => ({
 const nobody = () => plan({ active: false, crew: 0 });
 
 let frames: FrameRequestCallback[] = [], clock = 0;
-let heard: string[][] = [], appended: unknown[] = [], lost: unknown[] = [], stage: RoomStage | null = null;
+let heard: string[][] = [], steps: number[] = [], appended: unknown[] = [], lost: unknown[] = [], stage: RoomStage | null = null;
 /** Lets the page take its turns, then draws one picture. */
 const turns = async (n = 1) => { for (let i = 0; i < n; i++) await new Promise((go) => setTimeout(go, 2)); };
 const paint = () => { clock += 100; const due = frames; frames = []; due.forEach((f) => f(clock)); };
@@ -126,7 +126,7 @@ async function opened(first = plan()) {
   const mount = { clientWidth: 1200, clientHeight: 700, append: (c: unknown) => { appended.push(c); } } as unknown as HTMLElement;
   const events: StageEvents = {
     select: () => undefined, hover: () => undefined, view: () => undefined, corner: () => 0,
-    hear: (h) => { heard.push(h.voices.map((v) => v.id)); }, lost: (cause) => { lost.push(cause); },
+    hear: (h, _shot, _room, dt) => { heard.push(h.voices.map((v) => v.id)); steps.push(dt); }, lost: (cause) => { lost.push(cause); },
   };
   stage = openStage(mount, first, events, 'full');
   await stage.ready;
@@ -136,7 +136,7 @@ async function opened(first = plan()) {
 
 beforeEach(() => {
   card.builds.length = 0; card.pictures.length = 0; card.gate = Promise.resolve(); card.fail = false;
-  frames = []; heard = []; appended = []; lost = []; stage = null; clock = 0;
+  frames = []; heard = []; steps = []; appended = []; lost = []; stage = null; clock = 0;
   vi.stubGlobal('window', { devicePixelRatio: 1 });
   vi.stubGlobal('document', { hidden: false });
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
@@ -225,6 +225,20 @@ describe('a room that changes', () => {
     const order = heard.slice(from).map((h) => h[0]);
     expect(order.at(-1)).toBe('room-2');
     expect(order.slice(order.indexOf('room-2'))).not.toContain('room-1');
+  });
+
+  it('tells its microphone once that nothing moves any more when nobody is left', async () => {
+    const live = await opened();
+    live.reconcile(nobody());
+    await until(() => shown()?.join() === 'room-2');
+    // The camera glides, then the picture stands still.
+    live.key('ArrowRight');
+    for (let i = 0; i < 80; i++) paint();
+    expect(steps.some((dt) => dt > 0)).toBe(true);
+    expect(steps.at(-1)).toBe(0);
+    const count = steps.length;
+    for (let i = 0; i < 5; i++) paint();
+    expect(steps).toHaveLength(count);
   });
 
   it('holds two rooms at most, however many changes arrive, and ends on the last one', async () => {
