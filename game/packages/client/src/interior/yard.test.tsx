@@ -23,9 +23,9 @@ const at = (plan: RoomPlan, id: string) => plan.objects.find((o) => o.id === id)
 const ACCESSORY = 'gyro_stabilizers';
 
 describe('what the shipyard reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside from its building site on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('goes through five stages, each step in its order, and never past the last one', () => {
     const seen = Array.from({ length: 1001 }, (_, i) => stageOf(i / 1000)), keys = [...new Set(seen.map((s) => s.stage + s.step))];
