@@ -18,6 +18,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { OrderAccount } from './OrderAccount';
 import { forecastOrder, stockOnly } from '../unlock/worksForecast';
 import { SpendReview, TimeBlock } from '../unlock/SpendReview';
@@ -31,6 +32,7 @@ import { UnitArt } from '../combat/Instruments';
 import { ProbeBench } from './ProbeRack';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { placeWord } from '../scenes/whereabouts';
 import { needsLabels } from '../i18n/needsLabels';
 import { statsLabels } from '../i18n/statsLabels';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -280,7 +282,7 @@ export function CarrierOperations({
         <button type="button" key={g.id} className="chart-key carrier-guest" onClick={() => choose(g)}>
           <img width="44" height="31" alt="" src={hullPortrait(g)} />
           <span>
-            {g.name} · {g.hullSize?.toUpperCase()} {g.status === 'docked' ? legends.berthed : legends.escort}
+            {g.name} · {g.hullSize?.toUpperCase()} {g.status === 'docked' ? placeWord(g, lang, [ship]) : legends.escort}
           </span>
           <ChevronRight size={14} />
         </button>

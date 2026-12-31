@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§9, 14, 17 | docs/DESIGN_GUIDE.md §§5.1, 8.6 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
-import { spaceportDocks, type HullSize } from '@atg/shared';
+import { isStanding, spaceportDocks, type HullSize } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api';
 import type { Craft } from './whereabouts';
 
@@ -20,9 +20,6 @@ export interface Port {
   /** Only an open port counts for the server. A closed one keeps its hulls. */
   open: boolean;
 }
-/** A first construction site has no berth. An upgrade keeps the old ones. */
-export const isStanding = (b: Pick<Building, 'status' | 'upgradeTo'>) =>
-  b.status !== 'constructing' || b.upgradeTo != null;
 export function standingPorts(buildings: readonly Building[]): Port[] {
   return buildings
     .filter((b) => b.key === 'spaceport' && isStanding(b))

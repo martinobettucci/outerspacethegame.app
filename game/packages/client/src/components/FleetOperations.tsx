@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -7,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { lineWords } from '../i18n/lineStops';
-import { stageLabel } from '../watch/fleetIndex';
+import { placeWord } from '../scenes/whereabouts';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { legProgress } from '@atg/shared';
@@ -78,7 +79,7 @@ export function FleetOperations({
         {(expanded?active:active.slice(0,1)).map((ship) => {
           const mission = ship.mission;
           const held = ship.line?.held;
-          const state = held ? lineWords[lang].hold : stageLabel(ship.status, lang);
+          const state = held ? lineWords[lang].hold : placeWord(ship, lang, ships);
           const destination = mission
             ? mission.destBodyId
               ? bodies.find((body) => body.id === mission.destBodyId)?.name ??

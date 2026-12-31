@@ -581,6 +581,9 @@ export interface ShipView {
   hasPortReceipts?: boolean;
   /** Docked on a world without an active spaceport: storage is refused. */
   withoutPort?: boolean;
+  /** Docked: whether the world has a standing spaceport, and so berths.
+   * @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 */
+  standingPort?: boolean;
   autoTrade: import('@atg/shared').AutoTradeRule[];
   fuelLimits?: import('@atg/shared').FuelLimits;
   autoTradeRefusals?: import('@atg/shared').AutoTradeRefusals;

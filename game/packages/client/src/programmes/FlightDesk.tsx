@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O3-9 | docs/EXCHANGE.md §§11.4, 11.7, 12 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.162 | docs/MANUAL_PLAN.md §10.142 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.164 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -11,6 +12,7 @@
 import { formatDeadline } from '../i18n/devClock';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { term } from '../i18n/catalogue';
+import { placeWord } from '../scenes/whereabouts';
 import { resourceName } from '../i18n/terms';
 import { detailText, problemText } from '../i18n/problems';
 import {jointFlight} from '../watch/fleetIndex'
@@ -572,7 +574,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
             <h2 id="fd-title">{fr ? 'Programmes de vol' : 'Flight programmes'}</h2>
             <small>
               {ship.name} · {term(lang, ship.hullCategory ?? '')} {ship.hullSize?.toUpperCase()} ·{' '}
-              {dock?.name ?? term(lang, ship.status)}
+              {dock?.name ?? placeWord(ship, lang, fleet)}
             </small>
           </div>
           <div className="fd-lamp">

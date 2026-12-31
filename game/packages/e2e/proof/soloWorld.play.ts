@@ -15,6 +15,7 @@
 /** @verifies docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-30 | docs/MVP.md §§1–10 | docs/GAME_BOOK.md §§3–4, 9–11, 19 | docs/DESIGN_GUIDE.md §§2.2, 3.2-v2, 3.3–3.4, 5–6 | docs/DESIGN_SYSTEM_APP.md §8/14.30 | docs/MANUAL_PLAN.md §§6, 10.4, 10.8 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { expect as check, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
 import { readTabs } from './statsTabs';
@@ -351,7 +352,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await hand.press(button('Probe level 1', rack));
   await hand.press(button('Build probe', rack));
   await pay();
-  await expect(rack).toContainText('1 hovering');
+  await expect(rack).toContainText('1 in orbit');
   await expect(rack).toContainText('4 / 5 slots');
   const wild = (
     await page.locator('.galaxy-label[data-body=planet]:not(.galaxy-label--owned)').first().innerText()

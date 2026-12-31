@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 import { assertPublicTime } from '../../client/src/i18n/timeDisplayAudit';
 import { collectClipping } from '../tests/clipping';
 import { test, expect } from '@playwright/test';
@@ -53,7 +54,7 @@ test('Follow the same player through each station and the television', async ({ 
       ['Commandement orbital', 'Moteur à l’arrêt', 'coque métamorphe'],
     ],
     defense: [
-      ['Garrison', 'Reports', 'Docked', atParity ? 'Shield expired' : 'Founder shield'],
+      ['Garrison', 'Reports', 'At the dock', atParity ? 'Shield expired' : 'Founder shield'],
       ['Garnison', 'Rapports', 'À quai', atParity ? 'Bouclier expiré' : 'Bouclier fondateur'],
     ],
     market: [

@@ -2,35 +2,23 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
-import { term } from '../i18n/catalogue';
 import { crewSize, totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
 import { classifyWatch, describeEntry, isUrgent } from './classifyWatch';
+import { placeWord, stateWord } from '../scenes/whereabouts';
+import { meetingWords } from '../i18n/meetings';
+import { lineWords } from '../i18n/lineStops';
 import { shipOutlook } from './crewReserves';
 import { tankNow } from '../components/courseTurn';
 import { runFleetSearch } from './fleetSearch';
 import type { Mode } from './WatchMode';
 
 type Lang = 'fr' | 'en';
-const dutyLocation: Record<string, string> = {
-  idle: 'en attente',
-  docked: 'à quai',
-  hovering: 'en survol',
-  warehoused: 'en entrepôt',
-  derelict: 'épave',
-  stranded: 'en panne',
-  transit: 'en vol',
-  colonizing: 'colonisation',
-  sealed: 'sous scellés',
-  packing: 'conditionnement',
-};
 /** The service names the people who live on the ship's own reserves. */
 export function isDrawing({ watch }: Pick<ShipView['survival'], 'watch'>) {
   return !!watch && crewSize(watch) > 0;
-}
-export function stageLabel(stage: string, lang: Lang) {
-  return (lang === 'fr' && dutyLocation[stage]) || term(lang, stage);
 }
 type Manifest = { ship: ShipView; code: string; hull: string; port: string; minimum: number };
 export function fleetIndex(rows: readonly Manifest[], query: string, mode: Mode, now: number, lang: Lang) {
@@ -70,6 +58,7 @@ export function fleetIndex(rows: readonly Manifest[], query: string, mode: Mode,
       ] as const;
     }),
   );
+  const ships = rows.map((m) => m.ship);
   const matches = runFleetSearch(
     rows.map(({ ship: s, code, hull, port }) => ({
       id: s.id,
@@ -77,12 +66,15 @@ export function fleetIndex(rows: readonly Manifest[], query: string, mode: Mode,
       code,
       hull,
       port,
-      status: [
-        s.status,
-        stageLabel(s.status, 'fr'),
-        s.custody ?? '',
-        s.custody ? stageLabel(s.custody, 'fr') : '',
-      ].join(' '),
+      // The words that the screens show, in both languages.
+      status: (['en', 'fr'] as const)
+        .flatMap((l) => [
+          placeWord(s, l, ships),
+          s.custody ? stateWord(s.custody, l) : '',
+          s.meetingAway ? meetingWords[l].away : '',
+          s.line?.held ? lineWords[l].hold : '',
+        ])
+        .join(' '),
     })),
     query,
   ).map(({ id }) => detail.get(id)!);

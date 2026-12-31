@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useEffect, useRef } from 'react';
@@ -17,6 +18,8 @@ import { useGroundText, useReadingTime } from './Readings';
 import { Transport } from './Transport';
 import { useGroundOrders } from './useGroundOrders';
 import './ground.css';
+import { combatCraft, placeTitle } from '../../scenes/whereabouts';
+import { useLanguage } from '../../i18n/session';
 
 export type GroundFeed = ReturnType<typeof useDefenseFeed<GroundDesk>>;
 type Navigate = (selection:Selection) => void;
@@ -46,6 +49,7 @@ export function GroundLink({ front, select, picked }: {front:GroundReading;selec
 function Roster({ desk,board,choice,choose }: {desk:GroundDesk;board:CombatBoard;choice?:Selection;choose:Navigate}) {
   const { t,count } = useGroundText();
   const { format } = useCombatText();
+  const lang = useLanguage();
   const live = desk.operations.filter(activeFront);
   const closed = desk.operations.filter(f => !activeFront(f));
   const link = (front:GroundReading) => <GroundLink key={front.id} front={front} select={choose}
@@ -63,7 +67,7 @@ function Roster({ desk,board,choice,choose }: {desk:GroundDesk;board:CombatBoard
         {ship && <HullArt ship={ship} size={45}/>}
         <span className="def-ident">
           <strong>{ship?.name ?? c.name}</strong>
-          <small>{ship ? format.titleCase(ship.status) : t.unknown}</small>
+          <small>{ship ? placeTitle(combatCraft(ship), lang, board.ships.map(combatCraft)) : t.unknown}</small>
           <span>{c.manifest ? t.aboard : t.capacity} · {count(c.manifest
             ? rollSize(c.manifest.aboard.trades) : c.capacity)}</span>
         </span>

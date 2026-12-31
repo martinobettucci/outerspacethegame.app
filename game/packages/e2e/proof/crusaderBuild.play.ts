@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -125,7 +126,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
     await openTab(helm(ferry), 'Berth');
     await button('Undock', helm(ferry)).click();
     await button('Dock at Crusader', port).click();
-    await expect(port).toContainText('Docked at Crusader');
+    await expect(port).toContainText('Aboard the Crusader');
   };
   const toShore = async () => {
     await openTab(helm(ferry), 'Berth');

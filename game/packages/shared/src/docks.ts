@@ -48,6 +48,12 @@ export function spaceportDocks(level: number): DockCounts {
   };
 }
 
+/** Whether a spaceport stands, and so has berths. A first construction site
+ * has none. An upgrade, a demolition or a closed port keeps the old ones.
+ * @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 */
+export const isStanding = (b: { status: string; upgradeTo?: unknown }) =>
+  b.status !== 'constructing' || b.upgradeTo != null;
+
 /** La coque occupe-t-elle un dock ? (exemptions GB §14/§21.) */
 export function occupiesDock(category: string, size: string | null): boolean {
   if (category === 'personal' || category === 'probe') return false;

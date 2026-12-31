@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -48,7 +49,7 @@ test('each tab holds an order, opens by keyboard and keeps what was typed', asyn
 
   // Name, state and launch key belong to the ship, not to a family.
   await expect(ship.getByRole('heading', { name: 'First hauler' })).toBeVisible();
-  await expect(ship.locator('.helm-signal')).toContainText('docked');
+  await expect(ship.locator('.helm-signal')).toContainText('on the ground');
   await expect(ship.getByRole('button', { name: 'Send ship' })).toBeVisible();
 
   const hold = await openTab(ship, 'Hold');
@@ -140,7 +141,7 @@ test('a closed tab shows a lamp and an order that removes its key keeps the keyb
   const store = ship.getByRole('button', { name: 'Warehouse', exact: true });
   await expect(store).toBeEnabled({ timeout: 20_000 });
   await store.press('Enter');
-  await expect(ship.locator('.helm-signal')).toContainText('warehoused');
+  await expect(ship.locator('.helm-signal')).toContainText('in the warehouse');
   await expect
     .poll(() => page.evaluate(() => document.activeElement?.closest('.helm') !== null && document.activeElement !== document.body))
     .toBe(true);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-115 | docs/DESIGN_SYSTEM_APP.md §14.204 | docs/MANUAL_PLAN.md §10.182 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -10,7 +11,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { stageLabel } from '../watch/fleetIndex';
+import { placeWord } from '../scenes/whereabouts';
 import { term } from '../i18n/catalogue';
 import { readCrew, tellCrew, type CrewNotice } from './crewNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -146,7 +147,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
       aria-label={`${legends.crewManifestFor} `+ship.name} ref={focus}>
       <header>
         <div><Users size={24}/><div>
-          <small>Personnel · {stageLabel(ship.status, lang)}{host && ' · '+host.name}</small>
+          <small>Personnel · {placeWord(ship, lang, fleet)}{host && ' · '+host.name}</small>
           <h2>{ship.name}</h2>
         </div></div>
         <div className="crew-signal" data-ok={full}>

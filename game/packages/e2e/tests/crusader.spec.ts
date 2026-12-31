@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8 (W8e); JOURNAL 2026-07-22 (plan W8e persisté). */
@@ -91,7 +92,7 @@ test('Crusader : panneau de bord, fabrication, amarrage, installation, quille', 
     await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
     await openTab(page, 'Berth');
     await expect(
-      haulerPanel.getByText('Docked at Crusader'),
+      haulerPanel.getByText('Aboard the Crusader'),
     ).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await shot(page, 'cr-03-docked-at-crusader');

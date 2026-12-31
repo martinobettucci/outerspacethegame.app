@@ -98,7 +98,10 @@
 
 ## [Non publié]
 
+- Un vaisseau posé dans un champ n’est plus dit « à quai » : chaque écran écrit le même lieu, au sol, à quai, en entrepôt, à bord, en orbite ou en vol, et la recherche de la flotte trouve l’appareil par ce mot (O1.57).
+
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).
+
 
 - Sur un téléphone, demander la « version pour ordinateur » dans le navigateur affiche maintenant la vraie page d’un ordinateur, entière, dans les deux sens. Tourner le téléphone garde l’écran et le texte saisi (O1.126). Deux doigts agrandissent maintenant toutes les images en 3D, dans les deux affichages.
 

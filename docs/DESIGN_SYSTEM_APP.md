@@ -5674,3 +5674,16 @@ picture steady while the clock, light and listening continue. Use the
 existing Reduce choice. Add no meter, legend or second status. Explain
 the signs once in the ship chapter. See MOVEMENTS H01–H13, ANIMATION §32,
 DAT §14.221, AUDIO_PLAN §21 and MANUAL_PLAN §10.210.
+
+
+<!-- @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.217 -->
+### 14.241 One place, one word (O1.57)
+
+- Every screen that states where a craft stands writes the words of the world list (§14.92): « On the ground » / « Au sol », « At the dock » / « À quai », « In the warehouse » / « En entrepôt », « Aboard » / « À bord », « In orbit » / « En orbite », « In flight » / « En vol ».
+- A craft on the ground is never called docked. A small combat ship, a personal ship and a probe are never at a dock.
+- The word takes the case of the state words beside it: lower case where a state is written inline, a capital on the defence screens, as in the world list.
+- A state that says more than a place keeps its word: stranded, derelict, colonizing, packing, sealed, on passage, at a stop. A craft at anchor in open space keeps the word of its status.
+- The place stands where the state word stood: same element, same style, no new line and no second mention (§14.190). An order that needs a dock keeps its rule.
+- A count of craft takes the word of their place: aboard for the bays of a carrier, in orbit for the probes above a world, « in orbit here » / « en orbite ici » for a craft that waits near a departing carrier.
+- The search of the fleet finds a craft by the word on screen, in either language.
+- The reading of another captain's craft tells no port. It is on the ground when its class takes no berth, at the dock otherwise.

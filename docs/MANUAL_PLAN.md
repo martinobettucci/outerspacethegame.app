@@ -1957,3 +1957,9 @@ how to hear the machines up close and how to keep a steady picture.
 One short reading in both languages, with no second panel, timings,
 new control or hidden statistics. See DESIGN_SYSTEM_APP §14.232 and
 [MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets).
+
+
+<!-- @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/DAT.md §14.230 -->
+## 10.217 — One word for the place of a craft (O1.57)
+
+The Codex already names the places of the world list: on the ground, at the dock and in the warehouse. It changes only where it called the personal ship docked, because that ship stands on the ground: the instant change of buildings and the sale of a world. Both languages. No new passage.

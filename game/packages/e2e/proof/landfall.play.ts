@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -154,7 +155,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await button('Land', helm).click();
     if (narrow && name === 'Ormir') {
       await expect(page.locator('.galaxy-notice')).toContainText('Landing refused');
-      await expect(helm.locator('.helm-signal')).toContainText(/hovering/i);
+      await expect(helm.locator('.helm-signal')).toContainText(/in orbit/i);
       expect(errors).toEqual([
         expect.stringMatching(/server responded with a status of 409 \(Conflict\)/),
       ]);
@@ -162,7 +163,8 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
       await shot('08-denied');
       return;
     }
-    await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
+    // Ormir has a spaceport; the world to settle has none.
+    await expect(helm.locator('.helm-signal')).toContainText(name === 'Ormir' ? 'at the dock' : 'on the ground');
   };
   const shipping = async (direction: 'Load' | 'Unload') => {
     const roster = page.getByRole('complementary', { name: 'Fleet roster' });
@@ -170,7 +172,8 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await button('Command ship').click();
     helm = page.getByRole('complementary', { name: /Freightline/i });
     hold = helm.getByRole('region', { name: 'Cargo hold' });
-    await expect(helm.locator('.helm-signal')).toContainText(/docked/i);
+    // The load is taken at the home port, the unload made on the new colony.
+    await expect(helm.locator('.helm-signal')).toContainText(direction === 'Load' ? 'at the dock' : 'on the ground');
     await openTab(helm, 'Hold');
     if (printed) {
       if (direction === 'Load') {

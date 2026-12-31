@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
 /** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/MANUAL_PLAN.md §10.202 */
@@ -293,7 +294,7 @@ export const codexFr = {
     retoolYard:
       'Un chantier naval change ses moteurs de la même façon. Il ne peut pas commencer de nouvelle coque pendant l’arrêt.',
     retoolGovernment: (hours: number) =>
-      `Les industriels raccourcissent l’arrêt. Quand ils gouvernent seuls, tous les bâtiments du monde se partagent un changement immédiat toutes les ${hours} heures de jeu. Votre vaisseau personnel compte tant qu’il est à quai. « Immédiatement » signifie sans arrêt. Une fois ce privilège utilisé, même ailleurs sur ce monde, vous voyez la durée de l’arrêt et le délai avant le prochain changement immédiat. Ajouter une nourriture sur une ligne libre ne consomme pas ce privilège.`,
+      `Les industriels raccourcissent l’arrêt. Quand ils gouvernent seuls, tous les bâtiments du monde se partagent un changement immédiat toutes les ${hours} heures de jeu. Votre vaisseau personnel compte tant qu’il est au sol. « Immédiatement » signifie sans arrêt. Une fois ce privilège utilisé, même ailleurs sur ce monde, vous voyez la durée de l’arrêt et le délai avant le prochain changement immédiat. Ajouter une nourriture sur une ligne libre ne consomme pas ce privilège.`,
     press: (hours: number) =>
       `Pour transmettre une technologie, choisissez un spatioport actif et ouvrez Fabrication d’équipement : la Presse à plans s’y trouve. Sélectionnez un bâtiment connu de ce monde. Vérifiez les matériaux et imprimez un exemplaire. La presse prélève l’équivalent du coût de recherche dans le stock local au fil de l’impression. L’impression prend normalement ${hours} heures de jeu. Consultez la file de fabrication avant le chargement. Un plan imprimé occupe une place en soute. Vous ne pouvez ni l’installer ni le démonter.`,
     reader:

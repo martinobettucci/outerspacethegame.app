@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -22,6 +23,11 @@ const record = (code: string, port: string, status = 'docked', drawing = false) 
     tankU: 60,
     fuel: { hot: 18 },
     status,
+    hullCategory: 'cargo',
+    hullSize: 's',
+    dockedBodyId: status === 'docked' || status === 'warehoused' ? 'world' : null,
+    hoverBodyId: status === 'hovering' ? 'world' : null,
+    followShipId: null,
   } as unknown as ShipView,
 });
 describe('Roster receiving a signed fleet reading', () => {
@@ -57,6 +63,46 @@ describe('Roster receiving a signed fleet reading', () => {
     expect(fleetIndex(active, 'quai:eridan etat:quai', 'all', 0, 'fr').hits[0]).toBe(a.ship);
     expect(fleetIndex(active, 'code:cd8920', 'stored', 0, 'fr').hits).toEqual([b.ship]);
     expect(fleetIndex([a], 'code:cd8920', 'all', 0, 'fr').hits).toEqual([]);
+  });
+});
+
+describe('the search finds a craft by the word that the screen shows', () => {
+  const named = (name: string, status: string, over: Partial<ShipView> = {}) => {
+    const row = record(name, 'Ornev', status);
+    Object.assign(row.ship, { name }, over);
+    return row;
+  };
+  const rows = [
+    named('field', 'docked', { standingPort: false }),
+    named('quay', 'docked', { standingPort: true }),
+    named('store', 'warehoused'),
+    named('carried', 'docked', { dockedBodyId: null, followShipId: 'carrier-00' }),
+    named('circling', 'hovering'),
+    named('flying', 'transit'),
+    named('escort', 'idle', { followShipId: 'flying-00' }),
+    named('held', 'idle', { line: { held: { until: 1 } } as ShipView['line'] }),
+    named('envoy', 'idle', { meetingAway: true }),
+    named('sealed', 'docked', { custody: 'sealed', standingPort: true }),
+  ];
+  const found = (query: string, lang: 'en' | 'fr') =>
+    fleetIndex(rows, query, 'all', 0, lang).hits.map((ship) => ship.name).sort();
+  it.each([
+    ['en', '"on the ground"', ['field']],
+    ['fr', 'etat:"au sol"', ['field']],
+    ['en', '"at the dock"', ['quay', 'sealed']],
+    ['fr', 'etat:"à quai"', ['quay', 'sealed']],
+    ['en', '"in the warehouse"', ['store']],
+    ['fr', 'entrepôt', ['store']],
+    ['en', 'aboard', ['carried']],
+    ['fr', '"à bord"', ['carried']],
+    ['en', '"in orbit"', ['circling']],
+    ['fr', '"en orbite"', ['circling']],
+    ['en', '"in flight"', ['escort', 'flying']],
+    ['fr', '"en vol"', ['escort', 'flying']],
+    ['fr', 'scellés', ['sealed']],
+    ['en', 'status:docked', []],
+  ] as const)('%s %s', (lang, query, names) => {
+    expect(found(query, lang)).toEqual(names);
   });
 });
 

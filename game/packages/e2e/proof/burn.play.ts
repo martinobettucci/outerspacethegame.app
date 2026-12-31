@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
@@ -38,7 +39,7 @@ test('Fly one hauler from a cold berth to a hovering stop', async ({ page }, inf
   const telemetry = page.getByRole('region', { name: 'Fleet telemetry' });
   await key('f');
   await selected.click();
-  await expect(telemetry).toContainText('docked');
+  await expect(telemetry).toContainText('on the ground');
   await wait(1450);
   const phase = page.locator('.drive-indicator span');
   await expect(phase).toHaveText('idle');
@@ -57,7 +58,7 @@ test('Fly one hauler from a cold berth to a hovering stop', async ({ page }, inf
   await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.');
   await shot('03-ignition');
   await key('f');
-  await expect(telemetry).toContainText('transit');
+  await expect(telemetry).toContainText('in flight');
   const orders = telemetry.locator('.fleet-orders');
   await expect(orders.getByRole('progressbar')).toBeVisible();
   await expect(orders).toContainText('Game');
@@ -78,7 +79,7 @@ test('Fly one hauler from a cold berth to a hovering stop', async ({ page }, inf
   await shot('08-flare');
   await expect(phase).toHaveText('Cooling');
   await shot('08a-shutdown');
-  await expect(telemetry).toContainText(/idle|hovering/i, { timeout: 49000 });
+  await expect(telemetry).toContainText(/idle|in orbit/i, { timeout: 49000 });
   console.log('Stopped', Date.now() - launch);
   await shot('09-cutoff');
   await wait(5500);

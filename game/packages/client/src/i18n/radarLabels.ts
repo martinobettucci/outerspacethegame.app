@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 import { installedUpgradeKeys, type Language, type RadarReport, type ShipContact } from '@atg/shared';
 import { aircraft } from '../watch/expeditionReadings';
-import { stageLabel } from '../watch/fleetIndex';
+import { contactCraft, placeWord } from '../scenes/whereabouts';
 import { formatWatch } from './displayUnits';
 import { levelMark } from './catalogue';
 import { routeValue } from './issuedNames';
@@ -50,7 +51,7 @@ export function radarLines(row: ShipContact, lang: Language): [string, string][]
   const lines: [string, string][] = [
     [t.owner, row.ownerName],
     [t.hull, aircraft({ hullCategory: row.category, hullSize: row.size, probeLevel: row.probeLevel }, lang)],
-    [t.status, [stageLabel(row.status, lang), row.protected ? j.safe : j.exposed].join(' · ')],
+    [t.status, [placeWord(contactCraft(row), lang), row.protected ? j.safe : j.exposed].join(' · ')],
     [t.point, journalPosition(row, lang)],
     [t.measure, row.tier ? levelMark(lang, row.tier) : t.base],
   ];

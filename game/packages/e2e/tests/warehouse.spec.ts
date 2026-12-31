@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @verifies docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
@@ -103,7 +104,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   await expect(page.getByRole('status').and(page.locator(':not(.radar-announcement)'))).toContainText(
     'Hull warehoused — crew released to your hand.',
   );
-  await expect(haulerPanel.getByText('warehoused', { exact: true })).toBeVisible();
+  await expect(haulerPanel.getByText('in the warehouse', { exact: true })).toBeVisible();
   // L'équipage est LIBÉRÉ : le pilote libre réapparaît comme assignable.
   await openTab(haulerPanel, 'Flight');
   await expect(manifest).toContainText('0/1');
@@ -175,7 +176,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
     await page
       .getByLabel('Galaxy contact index')
       .selectOption(`ship:${haulerId}`);
-    await expect(haulerPanel.getByText('docked', { exact: true })).toBeVisible({
+    await expect(haulerPanel.getByText('at the dock', { exact: true })).toBeVisible({
       timeout: 1_500,
     });
   }).toPass({ timeout: 20_000 });

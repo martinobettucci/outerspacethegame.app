@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -179,7 +180,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await wait(800);
     await shot('06-return-to-track');
 
-    await expect(signal).toContainText('hovering', { timeout: 230_000 });
+    await expect(signal).toContainText('in orbit', { timeout: 230_000 });
     await expect(signal).toContainText('Orrur');
     await expect(page.locator('.galaxy-label').filter({ hasText: 'Orrur' })).toBeInViewport();
     await openTab(ship, 'Trade');
@@ -250,7 +251,7 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     await plot('Nuvon', '12-return');
     await wait(1900);
     await shot('13-homebound');
-    await expect(signal).toContainText('hovering', { timeout: 230_000 });
+    await expect(signal).toContainText('in orbit', { timeout: 230_000 });
     await expect(signal).toContainText('Nuvon');
     await expect.poll(fuel).toBeGreaterThan(10);
     await expect.poll(fuel).toBeLessThan(14);

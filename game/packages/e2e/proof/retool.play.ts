@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
 /** @verifies docs/BACKLOG.md#O5-36 | docs/DAT.md §14.157 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.161 | docs/MANUAL_PLAN.md §10.138 */
@@ -82,7 +83,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await choose(/silicon|silicium/i);
       const stop = say('this building does not work', 'le bâtiment ne fonctionne pas');
       await expect(review).toContainText(say('At once', 'Immédiatement'));
-      await expect(review).toContainText(say('docked personal ship', 'vaisseau personnel à quai'));
+      await expect(review).toContainText(say('personal ship on the ground', 'vaisseau personnel au sol'));
       await expect(review).toContainText(say('24 game hours', '24 heures de jeu'));
       await expect(review).not.toContainText(stop);
       await shot('01-free');

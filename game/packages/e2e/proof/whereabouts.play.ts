@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §§5, 10.74 */
-/** @verifies docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §§5, 10.74 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §§14.77, 14.230 | docs/DESIGN_SYSTEM_APP.md §§14.92, 14.241 | docs/MANUAL_PLAN.md §§5, 10.74, 10.217 */
+/** @verifies docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §§14.77, 14.230 | docs/DESIGN_SYSTEM_APP.md §§14.92, 14.241 | docs/MANUAL_PLAN.md §§5, 10.74, 10.217 */
 /** Prepared `flight` career, from the home page. A wide desk, a small desk by
  * keyboard, and a phone held sideways, in both languages. The last visit puts
  * the hauler in the warehouse: that releases its pilot, so prepare a new
@@ -16,6 +16,7 @@ const words = {
     off: 'Undock', land: 'Land', keep: 'Warehouse', back: 'Retrieve',
     port: /^Spaceport \d+: \d+ of \d+ berths taken/, bay: /^Warehouse: 1 /,
     planets: 'Planets', galaxy: 'Galaxy',
+    fleet: /^Fleet/, filter: 'Filter fleet', atDock: 'at the dock', onGround: 'on the ground',
   },
   fr: {
     mark: /^(\d+) de vos appareils posés? sur /,
@@ -24,6 +25,7 @@ const words = {
     off: 'Décoller', land: 'Atterrir', keep: 'Remiser', back: 'Récupérer',
     port: /^Spatioport \d+ : \d+ quais? occupés? sur \d+/, bay: /^Entrepôt : 1 /,
     planets: 'Planètes', galaxy: 'Galaxie',
+    fleet: /^Flotte/, filter: 'Filtrer la flotte', atDock: 'à quai', onGround: 'au sol',
   },
 };
 /** The control is on the screen and nothing covers its middle. */
@@ -75,6 +77,31 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   const count = (n: number) => expect(mark).toHaveText(String(n), { timeout: 20_000 });
 
   const nav = await aboard(page, lang === 'fr');
+
+  // The fleet list and its search write the word of the place.
+  await press(nav.getByRole('button', { name: w.fleet }));
+  const row = (name: string) => page.locator('.fleet-choice').filter({ hasText: name });
+  await expect(row(w.hauler).locator('em')).toContainText(w.atDock);
+  await expect(row(w.anchor).locator('em')).toContainText(w.onGround);
+  await shot('0-fleet');
+  const search = page.getByRole('searchbox', { name: w.filter });
+  if (keyboard) {
+    const here = search.and(page.locator(':focus'));
+    for (let i = 0; i < 160 && !(await here.count()); i++) await page.keyboard.press('Tab');
+    await expect(search).toBeFocused();
+  } else await search.click();
+  await page.keyboard.type('"' + w.onGround + '"');
+  await expect(row(w.anchor)).toBeVisible();
+  await expect(row(w.hauler)).toHaveCount(0);
+  await shot('0-fleet-ground');
+  // Escape empties the field, which keeps the keyboard.
+  await page.keyboard.press('Escape');
+  await page.keyboard.type('"' + w.atDock + '"');
+  await expect(row(w.hauler)).toBeVisible();
+  await expect(row(w.anchor)).toHaveCount(0);
+  await shot('0-fleet-dock');
+  await page.keyboard.press('Escape');
+
   await press(nav.getByRole('button', { name: w.galaxy }));
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await page.waitForTimeout(3000);
@@ -90,6 +117,8 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await press(button(w.command + w.hauler + ' · ' + w.dock));
   const desk = page.getByRole('complementary', { name: w.hauler });
   await expect(desk).toBeVisible();
+  await expect(desk.locator('.helm-signal strong')).toHaveText(w.atDock);
+  await shot('2b-panel-dock');
 
   // Off the berth, the hull comes back on the chart and circles the world.
   await openTab(desk, 'Berth');
@@ -144,7 +173,9 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await press(world);
   await page.waitForTimeout(4000);
   await press(button(w.command + w.anchor + ' · ' + w.ground));
-  await expect(page.getByRole('complementary', { name: w.anchor })).toBeVisible();
+  const sovereign = page.getByRole('complementary', { name: w.anchor });
+  await expect(sovereign).toBeVisible();
+  await expect(sovereign.locator('.helm-signal strong')).toHaveText(w.onGround);
   await shot('7-anchor');
   expect(errors).toEqual([]);
 }

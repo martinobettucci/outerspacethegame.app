@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
@@ -17,7 +18,7 @@ import { fleetLabels } from '../i18n/fleetLabels';
 import { deckLabels } from '../i18n/deckLabels';
 import { useLanguage } from '../i18n/session';
 import { readChart, type ChartNotice } from '../scenes/chartNotice';
-import { stageLabel } from '../watch/fleetIndex';
+import { placeWord } from '../scenes/whereabouts';
 import { areas, first, register, type Area, type Entry } from './layout';
 import { type Deck } from './manifest';
 import { condition, Reading, title } from './readings';
@@ -186,7 +187,7 @@ export function CrusaderView({ deck, delayed, manager, close, panel, defence, ..
     <header className="upper-head">
       <button type="button" className="upper-back" onClick={close}><ArrowLeft size={18} aria-hidden />{t.close}</button>
       <div className="upper-plate"><small>{t.title}</small><h2>{ship.name}</h2></div>
-      <span className="upper-state">{stageLabel(ship.status, lang)}</span>
+      <span className="upper-state">{placeWord(ship, lang)}</span>
       <span className="upper-hull" data-warning={deck.damage > 0 || undefined}>
         <Shield size={16} aria-hidden />{t.hull} · {condition(ship, lang)}
       </span>

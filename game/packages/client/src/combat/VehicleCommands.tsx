@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -24,6 +25,7 @@ import { StandingOrders } from './StandingOrders';
 import { UnitProfile } from './UnitProfile';
 import { firingBand } from './tactics';
 import type { Controls } from './useDefense';
+import { contactCraft, placeTitle } from '../scenes/whereabouts';
 
 type CommandProps = { unit: GroundVehicle; world: GroundWorld; controls: Controls };
 
@@ -116,6 +118,7 @@ function Freight({ unit, world, carriers, controls }: CommandProps & { carriers:
 
 function GroundFire({ unit, world, controls }: CommandProps) {
   const {copy, format}=useCombatText();
+  const lang=usePanelLanguage();
   const [picked, setPicked] = useState('');
   const candidates = firingBand(world,unit);
   const selected = picked ? candidates.find((s) => s.id === picked) : candidates.find((s) => !s.protected) ?? candidates[0];
@@ -131,7 +134,7 @@ function GroundFire({ unit, world, controls }: CommandProps) {
         </select>
       </label>
       {selected && <div className="def-token"><HullArt ship={selected} size={54} />
-        {format.hull(selected)} · {format.titleCase(selected.status)}
+        {format.hull(selected)} · {placeTitle(contactCraft(selected), lang)}
       </div>}
     </>}
     <button type="button" className="def-btn def-danger" disabled={!!reason || controls.busy}

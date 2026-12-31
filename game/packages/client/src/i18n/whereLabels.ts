@@ -1,8 +1,10 @@
-/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §§14.92, 14.241 | docs/MANUAL_PLAN.md §§10.74, 10.217 */
 const en = {
   craftHere: 'Your craft here',
-  places: { ground: 'On the ground', dock: 'At the dock', warehouse: 'In the warehouse', orbit: 'In orbit' },
-  reading: 'Reading the port…',
+  places: {
+    ground: 'On the ground', dock: 'At the dock', warehouse: 'In the warehouse', aboard: 'Aboard',
+    orbit: 'In orbit', flight: 'In flight',
+  },
   mark: (world: string, n: number) => `${n} of your craft landed on ${world}`,
   command: (name: string, place: string) => `Command ${name} · ${place}`,
   portSign: (site: string, taken: number, berths: number, over: number) =>
@@ -20,8 +22,10 @@ const en = {
 };
 const fr: typeof en = {
   craftHere: 'Vos appareils ici',
-  places: { ground: 'Au sol', dock: 'À quai', warehouse: 'En entrepôt', orbit: 'En orbite' },
-  reading: 'Lecture du port…',
+  places: {
+    ground: 'Au sol', dock: 'À quai', warehouse: 'En entrepôt', aboard: 'À bord',
+    orbit: 'En orbite', flight: 'En vol',
+  },
   mark: (world, n) => (n === 1 ? `1 de vos appareils posé sur ${world}` : `${n} de vos appareils posés sur ${world}`),
   command: (name, place) => `Commander ${name} · ${place}`,
   portSign: (site, taken, berths, over) =>

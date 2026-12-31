@@ -7,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11.1–§11.5 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import { gameNow } from '../sim/devClock.js';
 import {
   EXCHANGE_MAX_RECENT, tradableAboveFloor, type InnateOffer, type ResourceId,
@@ -25,6 +26,7 @@ import { saleRates } from './fuelRates.js';
 import { exchangeMarkets } from './exchangeBook.js';
 import { listPositions } from './exchangePools.js';
 import { openBerthSql, rateSql } from './serviceRates.js';
+import { standingPortWorlds } from './diplomacyPorts.js';
 
 type Selected = NonNullable<ExchangeBoard['selected']>;
 
@@ -50,10 +52,13 @@ async function ports(c: Reader, player: string,nowMs:number): Promise<ExchangePo
        FROM ships s WHERE owner_id=$1 AND status IN ('docked','hovering')
        ORDER BY status,name,id`, [player],
   );
+  // The deck says where each craft stands: at the dock only where a port stands.
+  const standing = await standingPortWorlds(c,
+    fleet.filter((s) => s.status === 'docked' && s.docked_body_id).map((s) => s.docked_body_id));
   return rows.map((r) => ({
     id: r.id, name: r.name, own: !!r.own,
     ships: fleet.filter((s) => (s.status === 'docked' ? s.docked_body_id : s.hover_body_id) === r.id)
-      .map(ship=>shipView(ship,nowMs)),
+      .map(ship=>({ ...shipView(ship,nowMs), ...(ship.status === 'docked' && { standingPort: standing.has(r.id) }) })),
   }));
 }
 

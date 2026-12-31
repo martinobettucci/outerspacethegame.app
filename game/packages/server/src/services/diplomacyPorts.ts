@@ -4,7 +4,7 @@
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 import { gameNow } from '../sim/devClock.js';
-import { PORT_LEAVE_HOURS, type PortOrder } from '@atg/shared';
+import { PORT_LEAVE_HOURS, isStanding, type PortOrder } from '@atg/shared';
 import { collectVisit } from './portSale.js';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -159,6 +159,20 @@ export async function hasSpaceport(db: Db, bodyId: string): Promise<boolean> {
   return !!(await db.query(
     `SELECT 1 FROM buildings WHERE body_id=$1 AND key='spaceport' LIMIT 1`, [bodyId],
   )).rowCount;
+}
+
+/** Which of these worlds have a standing port, by the rule that gives a port
+ * its berths. The sheets of the captain's own craft say it, so that a screen
+ * never writes « at the dock » for a craft in a field.
+ * @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230. */
+export async function standingPortWorlds(db: Db, bodyIds: readonly string[]): Promise<Set<string>> {
+  if (!bodyIds.length) return new Set();
+  const { rows } = await db.query(
+    `SELECT body_id,status,config->>'upgradeTo' AS upgrade_to FROM buildings
+       WHERE key='spaceport' AND body_id=ANY($1::uuid[])`, [bodyIds],
+  );
+  return new Set(rows.filter((r) => isStanding({ status: r.status, upgradeTo: r.upgrade_to }))
+    .map((r) => String(r.body_id)));
 }
 
 /** Include a reserved ship in the dock ledger as soon as its launch starts.

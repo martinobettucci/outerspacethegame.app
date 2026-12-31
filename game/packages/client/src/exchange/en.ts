@@ -12,6 +12,7 @@
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.230 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 import {
   AUTO_TRADE_MAX_COST_PER_T, AUCTION_BOND_RATE, AUCTION_MARKET_LEVEL, AUCTION_RELIST_HOURS, AUCTION_SECOND_PRICE_BUMP,
   MANUAL_OFFER_DAILY_MAX, MANUAL_OFFER_TTL_HOURS, REPRICE_MIN_INTERVAL_MS,
@@ -29,8 +30,6 @@ export const exchangeText = {
   auctions: 'Auctions',
   port: 'Trading port',
   vessel: 'Trading vessel',
-  docked: 'Docked',
-  orbit: 'Orbit',
   visitor: 'Visitor',
   home: 'Home',
   pickup: 'Pickup',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.166 | docs/MANUAL_PLAN.md §10.144 */
@@ -181,8 +182,8 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
     await button('Undock', quay).click();
     await expect(button('Dock at Crusader', port)).toBeVisible();
     await button('Dock at Crusader', port).click();
-    await expect(port).toContainText('Docked at Crusader');
-    await expect(port).toContainText('1/6 berthed');
+    await expect(port).toContainText('Aboard the Crusader');
+    await expect(port).toContainText('1/6 aboard');
   };
   const shore = async () => {
     await openTab(quay, 'Berth');
@@ -266,7 +267,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await enterFleet(ferry);
   await command(ferry);
   await openTab(helm(ferry), 'Berth');
-  await expect(port).toContainText('Docked at Crusader');
+  await expect(port).toContainText('Aboard the Crusader');
   await expect(port).toContainText('Under way');
   await expect(button(/Return to orbit/i, port)).toHaveCount(0);
   await wait(700);
@@ -286,7 +287,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await expect(button('Escort Crusader', port)).toBeVisible();
   await button('Escort Crusader', port).click();
   await expect(port).toContainText('Escorting Crusader');
-  await expect(port).toContainText('0/6 berthed');
+  await expect(port).toContainText('0/6 aboard');
   await shot('20-escort');
   await enterFleet(host);
   await command(host);

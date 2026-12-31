@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @verifies docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
@@ -162,7 +163,7 @@ test('Witness Starfall, read the one-way warning and take Daybreak into open spa
   await waitForSurvey();
   await choose('Daybreak');
   await expect(index).not.toContainText('First hauler');
-  await expect(traveller.getByText('docked', { exact: true })).toBeVisible();
+  await expect(traveller.getByText('at the dock', { exact: true })).toBeVisible();
   await expect(traveller.locator('.helm-signal')).toContainText(home);
   await openTab(traveller, 'Berth');
   const exit = button(
