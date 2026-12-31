@@ -31,6 +31,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/water-place-u/MISSION.md` | `water-place` (O1.122, la station d’eau refaite sous son aqueduc depuis son dessin ; textes DAT §14.233, ANIMATION §36) ; départ de la version du chantier naval 9d834b0eb ; 110 min prévues, 3 Go, 0 $ | en cours, lancé le 31/12 à 21 h 33 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/farm-place-u/` | `farm-place` (O1.122, la ferme sous ses voûtes vitrées ; textes DAT §14.234, ANIMATION §37) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 22 h 27 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
