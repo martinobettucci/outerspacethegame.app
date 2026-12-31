@@ -674,6 +674,8 @@ One pier builds uncrewed probes and consumes no plot. The crew targets before po
 
 **People and sound.** The fitter stands at the test console clear of the wings. The `ambience/probe_pad` bed (-22.8 LUFS, -7.2 dBFS peak) accompanies the active fixture. Hear the wing hinges, travelling tackle and permitted tests. There is no engine start.
 
+**Inside** (O1.59, O1.122, DAT §14.219). The visitor stands on the pad itself, in the open. The probe stands bow up on its booster and keeps the same strokes and periods. The cradle holds the highest kind that can be ordered now, and is empty as soon as none can.
+
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
 | Hold on exhausted allowance | Empty desk, dark and still | Stop at the first missing ore or silicon, keep affordable tests running | Reduce the drive once, lock on repair | Stop the stand, keep earlier fittings on upgrade | Hold the clamped pose, keep the live circuits |

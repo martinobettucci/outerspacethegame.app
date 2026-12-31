@@ -1,4 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 | docs/MANUAL_PLAN.md §10.208 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -14622,6 +14624,100 @@ and the workspace builds.
 The paired boards use the actual geometry outside the game. The two
 service speeds, the six visits from login, the review of the pictures
 and stereo recordings in play and timing on a phone remain open.
+
+
+## 2026-12-31 — The probe pad in the open (O1.122)
+
+**The place was refused.** The first version of the room (entry below) put a small probe in a
+closed shed. Its facts, posts, crew, stops, words and tests were accepted. The inside of a
+building is the inside of that building: the pad stands in the open, so the room does too.
+
+**Decisions.**
+
+- Fifteen metres for one unit of the outside model, the scale of the telescope. The table,
+  the boosters, the tower, the crane and the mast take their measures from it.
+- The probe is still the model of the chart, now at 2.25 m for one unit: the widest span that
+  ends short of the tower. It stands on the collar of the main booster, as on the model.
+- The booster is part of the building and stays at every stop. What says « nothing can be
+  ordered » is the bare collar with its open clamps.
+- The artwork shows the umbilical mast, the spheres of frost and the second booster together.
+  The model has no mast before level three and no spheres before level two: the model wins.
+- The artwork has people on a lift in the open and at the pad. The game lets nobody work
+  under the rain: they work on two roofed galleries of the tower and in the houses.
+- The row of ramp lamps lies along the edge of the deck before the pad, where the artwork has
+  its small lights. On the rim of the table a stair would hide a part of it.
+- Both stairs are turned by an eighth, as in the artwork: one of the two would be hidden. The
+  mast keeps its distance and stands more to the right, or the wing hides it.
+- The tanker of the chart has round tanks at its foot. The second booster and the arm of the
+  mast are half a metre lower than on the model, or the tanks would stand inside them.
+- The scout stows its wings 2 m behind it, so the rack stands 2.3 m from the back wall.
+- The sea, the pier and the great opening are gone: the land of the world is there instead.
+
+**Found on the way.** The volume check failed on its first run in the open, in every state: 16
+real contacts, all from the new place. Among them the tanks of the tanker in the second booster
+and in the arm of the mast, a wing in the hose of the mast, the stowed wings of the scout in
+the back wall, and hands on the rail and the lamp of a gallery. Each part or stop was moved. No
+exception was added to the list of allowed joints.
+
+**Proof.** Ten game minutes at each level with a full rack, with the smallest kind and damage,
+and with a used allowance: nobody and nothing goes through anything. The same check runs for
+each stop, the works, the repair and an abandoned pad. The sizes are read from the model of the
+colony itself. Nine faults were then put in copies of the code, a roof over the pad, a stop in
+the open, rain under a roof, a smaller scale, a lost marker among them: all nine were seen.
+The largest view has 251 parts and 388,510 triangles, for a budget of 300 and 2.2 million.
+Units: @UNITS@. Types and build pass. The database test of the privacy, the visit
+`probeRoom.play.ts`, the pictures in the browser, the opening time and the sound in the ear are
+still to be done.
+
+## 2026-12-31 — Inside the probe pad (O1.59)
+
+**Read in the source.** An order of a probe is served in one transaction
+(`assembleProbe`): no queue, no step, no share done. The pad allows 5, 10 or 15 starts in a
+rolling game day at full service (`PROBE.startsPerDay.pad`), never less than one while it
+stands. The kinds cost 15, 35 and 75 of ore and 10, 20 and 45 of silicon before the
+discount of the post. A world has one pad (`maxInstances`). The only work that takes time
+there is the probe cradle, a ship accessory, and its enhanced variant. The colony draws no
+launch.
+
+**Decisions.**
+
+- The cradle holds the highest kind that can be ordered now and tests it, as the pad of the
+  colony does. A probe that grows would show a time that the game does not have.
+- The cradle is empty when nothing can be ordered. It is the first thing that the eye
+  meets, and it makes the four stops different from a pad that is ready.
+- What can be ordered is read by `flightService`, the function of the colony view. A second
+  reading could tell another story in the room than outside.
+- One scale for the three kinds: two metres for one unit of the model. The game gives no
+  length for a probe. At this scale the widest wings fit the hall, a person reaches the
+  cradle, and a tanker is larger than a scout.
+- The probe stands bow up and its wings swing backwards, away from the visitor. The crew
+  works in front and at the sides.
+- The row of ramp lamps is the allowance of the day: one lamp for each start. The panel
+  keeps the figure and the hour of the next one.
+- The rack shows the captain's own probes that hover over this world, which the fleet
+  already gives. A probe that waits elsewhere, or that belongs to somebody else, is not
+  there.
+- The cradle opens the chart, where a probe is ordered, and the lamps open the block of the
+  starts. Each object leads straight to its own control.
+- No departure is shown. The colony has none, and the order is served before it is read.
+- With nothing to order the hall goes dark and the crew waits, like every hall that makes
+  nothing. Whoever makes the accessory stays at the bench.
+
+**Defects found by the checks.** `roomSky.test.ts` saw a line of void five pixels high at
+the horizon, between the sea and the far shore: the shore now goes down into the water. The
+broken arm of a damaged pad lay outside its barrier. Ten faults were then put in copies of
+the code. Eight were seen. One changed nothing: without `settle` the room is only dearer to
+draw, while a late `settle` is seen. The last one was missed: the colours of the lamps on
+the console could change places. A test now holds the colour of each stop.
+
+**Proof.** Ten game minutes at each level with a full rack, with the smallest kind and
+damage, and with a used allowance: nobody and nothing goes through anything. The same check
+runs for each stop, the works, the repair and an abandoned pad. The facts, places, sky,
+sounds and drawings are tested in `interior/probe.test.tsx`, `probePlan.test.ts`,
+`probeSky.test.ts`, `probe.test.ts` and `roomCheck.probe.test.ts`. Units: client 16404 of
+16404, shared 3453 of 3453, server 4283 of 4283. Types and build pass. The database test of the
+privacy, the visit `probeRoom.play.ts`, the pictures in the browser, the opening time and
+the sound in the ear are still to be done.
 
 
 ## 2026-12-30 — Inside the observation station (O1.59)

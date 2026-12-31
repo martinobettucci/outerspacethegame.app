@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -19,7 +21,7 @@ import type { Mood, Scene } from './stage';
  * nature has none. Each industry room adds its own facts here. */
 export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
   ?? plan.mine?.pace ?? plan.crystal?.pace ?? plan.farm?.pace ?? plan.refinery?.pace ?? plan.cells?.pace ?? plan.smelter?.pace ?? plan.workshop?.pace
-  ?? plan.lab?.pace;
+  ?? plan.lab?.pace ?? plan.probe?.pace;
 
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a
@@ -28,14 +30,15 @@ export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (pac
 
 /** The hour of the world, for a room that lives by it. A research center keeps its own lamps at night:
  * only a part of its light comes from outside. */
-export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? plan.telescope?.outside.daylight
+export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs ?? plan.probe)?.daylight ?? plan.telescope?.outside.daylight
   ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
-/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.219, 14.226 */
 /** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
-export const underSky = (plan: RoomPlan) => !!plan.telescope;
+export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe);
 /** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */
-export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!plan.telescope?.outside.fall;
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!plan.telescope?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather);
+const fallsOn = ({ rain, snow, dust, storm }: { rain: number; snow: number; dust: number; storm: number }) => rain + snow + dust + storm > 0;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */
 const RATE = 1.3;

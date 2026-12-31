@@ -810,7 +810,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station`, `ambience/research_center` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station`, `ambience/research_center`, `ambience/probe_pad` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -969,6 +969,16 @@ leaves nothing. `researchRoom.test.ts` ties each sound to its part and
 `researchRoom.play.ts` films the visit. Recordings of its own that the center would gain:
 a page or a sheet turned, a cloth on glass, a glass turntable that stops on its notch, a
 file drawer on its rails, and the breath of a cold store.
+
+The probe pad stands in the open. Each sound comes from its machine: the wings and the
+trolley over the table, the umbilicals at the tower. `machine/vent` is the pair of wings, as loud as
+they are fast, `machine/sampler` the trolley, the umbilicals and the lens carriage,
+`machine/slide` the jaws of the coupling, `room/finish` the tool of the bench while an
+article is made, `room/keys` the test console, and `room/step`, `room/lift` and
+`room/case` the crew and its cases. No engine is heard, because nothing leaves. A stop
+leaves nothing. `probe.test.ts` ties each sound to its part and `probeRoom.play.ts` films
+the visit. Recordings of its own that the pad would gain: wind along a tall tower, the hinge of a folding sail, a fine carriage on a rail, and the relay of a
+ramp lamp.
 
 
 ## 14. A working place is heard (O1.90)
