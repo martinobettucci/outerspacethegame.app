@@ -6,6 +6,8 @@
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import { gameNow } from '../../hooks/devClock';
 import { useLanguage as usePanelLanguage } from '../../i18n/session';
 import { fleetLabels } from '../../i18n/fleetLabels';
@@ -269,7 +271,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
       if (!el?.clientHeight || !el.clientWidth || dead) return;
       const w = el.clientWidth,
         h = el.clientHeight;
-      renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio, 1680 / w));
+      renderer.setPixelRatio(Math.min(pictureDensity(1.75), 1680 / w));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();

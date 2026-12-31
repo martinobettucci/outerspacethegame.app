@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../desktopPage/density';
 import { gameNow } from '../hooks/devClock';
 import * as T from 'three';
 import { motionSignal } from '../access/motionSignal';
@@ -109,7 +111,7 @@ function attach(
     }
     const quality = grades[governor.grade];
     canvas.dataset.grade = governor.grade;
-    renderer.setPixelRatio(Math.min(quality.ratio, window.devicePixelRatio || 1, Math.sqrt(4000000 / w / h)));
+    renderer.setPixelRatio(Math.min(pictureDensity(quality.ratio), Math.sqrt(4000000 / w / h)));
     renderer.setSize(Math.round(w), Math.round(h), false);
     space.resize(w, h);
     const size = Math.min(2048, quality.shadow[0]);

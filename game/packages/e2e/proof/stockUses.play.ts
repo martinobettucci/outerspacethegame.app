@@ -20,7 +20,7 @@ const views = [
   ['wide', 'mouse', { viewport: { width: 1440, height: 900 } }],
   ['small', 'keys', { viewport: { width: 1152, height: 720 } }],
   ['pixel', 'finger', pixel],
-  ['portrait', 'finger', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }],
+  ['portrait', 'finger', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: pixel.userAgent }],
 ] as const;
 
 const words = {

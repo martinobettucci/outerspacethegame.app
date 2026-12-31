@@ -10,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../desktopPage/density';
 import { gameNow } from '../../hooks/devClock';
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -297,7 +299,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     const w = mount.clientWidth,
       h = mount.clientHeight;
     if (!w || !h) return;
-    const density = Math.min(window.devicePixelRatio, 1.65, Math.sqrt(4_000_000 / (w * h)));
+    const density = Math.min(pictureDensity(1.65), Math.sqrt(4_000_000 / (w * h)));
     renderer.setPixelRatio(density);
     renderer.setSize(w, h);
     frame(w, h);

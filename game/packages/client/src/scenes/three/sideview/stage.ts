@@ -12,6 +12,8 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity, pictureShare } from '../../../desktopPage/density';
 import * as T from 'three';
 import { motionSignal } from '../../../access/motionSignal';
 import { DARK } from '../../../interior/homes';
@@ -375,7 +377,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const w = mount.clientWidth, h = mount.clientHeight;
     if (!w || !h) return;
     view.aside = events.corner();
-    renderer.setPixelRatio(Math.min(q.ratio, Math.max(1, window.devicePixelRatio) * (q.ratio < 1 ? q.ratio : 1), Math.sqrt(3.4e6 / w / h)));
+    renderer.setPixelRatio(Math.min(q.ratio < 1 ? pictureShare() * q.ratio : Math.max(pictureShare(), pictureDensity(q.ratio)), Math.sqrt(3.4e6 / w / h)));
     if (view.w !== w || view.h !== h) { view.resize(w, h); Object.assign(eye, { x: view.x, lift: view.lift, zoom: view.zoom }); }
     else view.settle();
     renderer.setSize(w, h);

@@ -18,6 +18,8 @@
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../../../desktopPage/density';
 import { gameNow, scheduleCalendar } from '../../../hooks/devClock';
 import * as T from 'three';
 import { ARTIFICIAL_LAND, isGenerator } from '@atg/shared';
@@ -400,7 +402,7 @@ export async function inspectWorksite(
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (dead || !w || !h) return;
-      renderer.setPixelRatio(Math.min(1.8, window.devicePixelRatio || 1, 1800 / w, 1160 / h));
+      renderer.setPixelRatio(Math.min(pictureDensity(1.8), 1800 / w, 1160 / h));
       renderer.setSize(w, h, false);
       camera.resize(w, h);
       invalidate();

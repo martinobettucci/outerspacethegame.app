@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity, pictureShare } from '../desktopPage/density';
 import { useEffect, useRef } from 'react';
 import { Crosshair, LocateFixed, Maximize, Minus, Plus } from 'lucide-react';
 import type { Plot } from '@atg/shared';
@@ -34,7 +36,7 @@ export function PlaceChart({ choose, locked, why, label, ...picture }: ChartPict
     const fit = () => {
       const width = surface.clientWidth, height = surface.clientHeight;
       if (!width || !height) return;
-      const dense = Math.max(2, window.devicePixelRatio || 1);
+      const dense = Math.max(2 * pictureShare(), pictureDensity(Infinity));
       surface.width = Math.round(width * dense);
       surface.height = Math.round(height * dense);
       if (rig.current) rig.current.resize(width, height, 1);

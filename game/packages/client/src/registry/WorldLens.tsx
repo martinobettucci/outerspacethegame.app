@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../desktopPage/density';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import * as T from 'three';
@@ -93,7 +95,7 @@ export function WorldLens(props: Props) {
       if (!canvas.clientWidth || !canvas.clientHeight) return;
       const width = canvas.clientWidth,
         height = canvas.clientHeight;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75, 1280 / width));
+      renderer.setPixelRatio(Math.min(pictureDensity(1.75), 1280 / width));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov =

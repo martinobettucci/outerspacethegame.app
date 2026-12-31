@@ -13,6 +13,7 @@ import './styles/french-case.css';
 
 // @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
 import { startMotion } from './access/motionChoice';
+import { openDesktopPage } from './desktopPage/frame';
 import { directSignal } from './scenes/three/pictureSignal';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -26,8 +27,14 @@ if (!rootEl) {
   throw new Error('Élément #root introuvable');
 }
 
-createRoot(rootEl).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+function start(mount: HTMLElement) {
+  createRoot(mount).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM_APP.md §14.239
+// A phone in desktop mode opens the game in a page of the size of a computer.
+if (!openDesktopPage(window, () => start(rootEl))) start(rootEl);
