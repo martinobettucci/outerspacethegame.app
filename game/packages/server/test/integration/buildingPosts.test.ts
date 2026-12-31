@@ -333,6 +333,18 @@ describe('the service used by an order', () => {
     expect(taken.houseBp).toBeCloseTo(base.houseBp * (1 + roll), 9);
   });
 
+  it('never asks for a crew where a crew changes nothing', async () => {
+    const { s, world, read } = await setup('market');
+    await s.building(world, 'casino');
+    await s.building(world, 'faction_hq');
+    await pool.query('UPDATE buildings SET workforce=0 WHERE body_id=$1', [world]);
+    const view = await read();
+    const getLimiting = (key: string) => view.buildings.find((b) => b.key === key)?.limiting;
+    expect(getLimiting('casino')).toBe('ok');
+    expect(getLimiting('faction_hq')).toBe('ok');
+    expect(getLimiting('market')).toBe('understaffed');
+  });
+
   it('compares the scientist and the diplomat with the strongest existing specialist instead of adding them', async () => {
     const { s, owner, world, site, read, appoint } = await setup('research_center', 'l');
     const district = await s.building(world, 'diplomatic_district');

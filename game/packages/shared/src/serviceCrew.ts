@@ -30,6 +30,9 @@ export type ServiceEffect = (typeof SERVICE_EFFECTS)[ServiceKey];
 
 export const isService = (key: string): key is ServiceKey => Object.hasOwn(SERVICE_EFFECTS, key);
 
+/** False for the buildings whose crew slows, limits and shortens nothing. */
+export const crewMatters = (key: string) => !isService(key) || SERVICE_EFFECTS[key] !== 'none';
+
 /** Share of the service left with nobody at work. */
 export const SERVICE_FLOOR = efficiency(0);
 

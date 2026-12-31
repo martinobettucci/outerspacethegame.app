@@ -98,6 +98,8 @@
 
 ## [Non publié]
 
+- Le casino et le siège de faction ne réclament plus d’équipe : elle n’y change rien. Vous pouvez toujours y poster des habitants pour éviter le chômage (O5.48).
+
 - La Mine générique autonome libère votre équipe à la fin des travaux. À plein régime, avec de la place en réserve, elle produit seule 2 tonnes de chacune des 12 matières de base par jour de jeu (O5.51).
 
 - Approchez-vous d’un vaisseau ou d’une sonde pour voir et entendre ses machines. Les hublots s’éclairent quand l’équipage est de quart (O1.92).

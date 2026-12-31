@@ -7,7 +7,7 @@
 /** @spec docs/BACKLOG.md#O5-42 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.190 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/SCHEMA.md §162 | docs/DAT.md §14.183 */
 import {
-  ARTIFICIAL_LAND, foreignPlot, isArtificialPlot, landLevelLimit, landPlots, needsNaturalGround, plotGround, schemaGain,
+  ARTIFICIAL_LAND, foreignPlot, isArtificialPlot, landLevelLimit, landPlots, needsNaturalGround, plotGround, schemaGain, crewMatters,
   type LandReading, type SchemaLevel,
 } from '@atg/shared';
 import { darkenPlots, landReading, type LandRow } from '../sim/landPower.js';
@@ -813,7 +813,7 @@ export async function planetDetail(
                 ? 'storage_full'
                 : b.run_pct === 0 && (generator || BUILDINGS[b.key as BuildingKey].batchesPerDayByLevel)
                 ? 'paused'
-                : workforceU !== null && workforceU < 0.35
+                : workforceU !== null && workforceU < 0.35 && crewMatters(b.key)
                 ? 'understaffed'
                 : 'ok'
               : null,

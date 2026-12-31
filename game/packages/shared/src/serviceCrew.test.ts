@@ -12,6 +12,7 @@ import { dailyCapT, remainingInputs, type ExchangePair } from './exchange.js';
 import { SHIP_RETRIEVE_HOURS } from './docks.js';
 import { telescopeRangePc } from './radar.js';
 import {
+  crewMatters,
   crewDayLimitT, crewNeeded, isService, openingCrews, probeStartsPerDay, quayWaitHours, SERVICE_EFFECTS, SERVICE_FLOOR, serviceRate,
   serviceRates, standbyShare, type ServicePost,
 } from './serviceCrew.js';
@@ -25,6 +26,10 @@ describe('a service follows its staff', () => {
     expect(services).toHaveLength(21);
     expect(Object.keys(SERVICE_EFFECTS).sort()).toEqual([...services].sort());
     expect(ALL_BUILDING_KEYS.filter(isService).sort()).toEqual([...services].sort());
+  });
+
+  it('names the two buildings whose crew changes nothing', () => {
+    expect(ALL_BUILDING_KEYS.filter((key) => !crewMatters(key)).sort()).toEqual(['casino', 'faction_hq']);
   });
 
   it('gives the full service from the recommended crew, at any level and population, and never more', () => {
