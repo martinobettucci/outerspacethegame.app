@@ -5281,6 +5281,10 @@ crews, their gestures and their sounds were right; the place was not. **The
 place now comes first: the great shape of the outside model, cut open, at the
 size of a person.**
 
+- **The picture comes first** (owner, 2026-12-31, O1.124). Each inside, finished and
+  at its three construction stages, has an artwork before any code. The room is
+  built from it: same great shape, place of the main object, light, materials.
+  Where it contradicts a rule of the game, the rule wins and the report says so.
 - **Recognition.** Hide the machines and the title: the space alone says which
   building it is. The outside picture (`generated/models/building-<key>-<level>.webp`)
   and the first view are looked at side by side before delivery.

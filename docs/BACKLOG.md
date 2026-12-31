@@ -883,6 +883,12 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O1-119"></a>
 - [~] O1.119 · A hail awaiting its reply takes the place of its button. DESIGN_SYSTEM_APP §14.214, MANUAL_PLAN §10.192. Owner request, 2026-12-30: while a hail to a captain awaits their reply, the button is gone and the text stands in its place, everywhere a hail is offered. The server keeps its refusal. Proofs: a unit test for each place, a played visit in both languages. Built: the sentence replaces the key on the ship contact, the faction charter, the planet key of the chart, the announcement row and its review; one reading helper on the server (`awaitedHails`), one component on the client (`HailPlace`). Proved by component tests for each place; the client suite passes. `hailWaiting` played in its four views, pictures looked at. Published on 2026-12-30. Left: the corrected journeys (`factionHail`, `announcements`, `diplomacy`, `alliedVault`, `exploreChain`, `scanSale`, `landingClearance`, `game-flow`), the whole browser campaign.
 
+<a id="O1-125"></a>
+- [ ] O1.125 · An artwork menu in the game. Owner, 2026-12-31, 12 h 25: the artwork of O1.124 will be shown in a menu, to be worked out later with the owner. No code before that discussion.
+
+<a id="O1-124"></a>
+- [~] O1.124 · An artwork for the inside of each building and each construction stage, before it is built. Owner request, 2026-12-31, 12 h 25. 32 buildings × 4 pictures (grounds, structure, semi-finished, finished) = 128, made by Codex. Masters kept for the future menu (O1.125). O1.122 and O1.123 build from them. ASSET_PIPELINE §10.21, DESIGN_SYSTEM_APP §14.237.
+
 <a id="O1-123"></a>
 - [ ] O1.123 · Visit a building site. Owner request, 2026-12-31, 12 h 15. « Go inside » also opens a building at its first works, in each of the three unfinished stages of O1.81: grounds, structure, semi-finished. The visit shows the future room of that building at its real progress, with the real construction crew, the materials really paid and what stops the site. All 32 buildings. DESIGN_SYSTEM_APP §14.238, DAT §14.227, MANUAL_PLAN §10.214.
 

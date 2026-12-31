@@ -56,6 +56,18 @@ completes steps. »
 - A building under construction can be visited during its three unfinished
   stages: grounds, structure, semi-finished. BACKLOG O1.123. To do.
 
+### 12 h 25 — Artwork first, then the interiors built from it
+
+Verbatim: « I think the best way is to ask codex to create an artwork for each
+building and step (save it, or will be used in the artwork menu we will work
+later) then build it based in the artworks »
+
+- Codex draws the inside of each of the 32 buildings, finished and at each of its
+  three construction stages: 128 pictures. Each room and each site is then built
+  from its picture. The masters are kept. BACKLOG O1.124. To do.
+- A menu that shows the artwork comes later, to be worked out with the owner.
+  BACKLOG O1.125. No code yet.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The
