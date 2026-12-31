@@ -739,6 +739,9 @@ are built from them. The later artwork menu (O1.125) shows them.
   88 is the one to look at.
 - **Versions.** A redrawn picture takes a suffix (`-b`). Nothing is overwritten.
   The latest one is retained.
+- **Kept.** The retained version of each picture is in
+  `docs/design/interiors/<key>/`. The game does not load it. The PNG masters stay
+  on the working machine.
 - **Record.** `REGISTER.md` keeps for each picture its prompt file, number of
   references, size, digest and time. The inventory `docs/inventory/O1-124.md`
   says which pictures exist.
