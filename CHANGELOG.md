@@ -86,6 +86,8 @@
 
 ## [Non publié]
 
+- Une salle ne devient plus noire un instant quand son équipe ou son niveau change. Sur les cartes de construction, plus rien ne recouvre les coûts : la description se raccourcit s’il le faut (O1.59, O1.114).
+
 - Le bilan et le départ signalent quand une réserve va manquer, même si sa production suffit aujourd’hui. Appuyez sur l’ingrédient qui va manquer en premier pour voir son stock et où en trouver (O2.59).
 
 - Dans Machines, ouvrez chacun des 32 bâtiments et choisissez une pièce sur le modèle ou dans la liste pour voir à quoi elle sert (O1.91, O1.94).

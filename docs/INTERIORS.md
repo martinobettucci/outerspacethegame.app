@@ -16,7 +16,7 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 4. **Heard.** Spatial sound follows each visible movement and stops with it. AUDIO_PLAN §17 and ASSET_PIPELINE §10.20 cover the mine cage and gas line, the farm drum, jar table and tools, the two casting weights and drum feed, the refinery bath and lids, crystal breakage, the charging banks and the workshop plates. The seven mixes need another recorded visit and listening. The visit results below cover the pictures and the earlier mix.
 5. **Its own.** One composition for each row below, not a room with other furniture.
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
-7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until the room opens, a single line says so there.
+7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until a room opens, its panel shows no key and says nothing (DESIGN_SYSTEM_APP §14.115).
 8. **A continuous cut.** Daylight enters through openings and open sides. No sky shows between the pipes under the floor, along the roof or at a corner. The entry in `rooms.ts` puts every level in `roomSky.test.ts` (DAT §14.206).
 
 9. **The inside of this building.** Owner rule, 2026-12-31. Someone who knows the building from outside recognises where they stand: its great shape is the room itself, seen from within and cut open. Inside a telescope one stands under the dish and its mount, at their true size. Never a hall or a warehouse with a small copy of the building in it. Test before building a room: hide its name and its machines; the space alone must still say which building it is. Review of the rooms already served: BACKLOG O1.122.

@@ -1,0 +1,123 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
+/** Every room of the list, with its own builder, through the real stage: its crew leaves, comes
+ * back and its level rises. The card only takes notes, so no picture is judged here. */
+import * as T from 'three';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
+import { rooms } from './rooms';
+import {
+  sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs,
+  sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop,
+} from './sampleRoom';
+import { openStage, type RoomStage } from './stage';
+
+const card = vi.hoisted(() => ({ pictures: [] as unknown[][] }));
+vi.mock('../renderer', () => ({
+  createRenderer: () => {
+    const domElement = { style: {}, dataset: {}, tabIndex: -1, addEventListener: () => undefined, remove: () => undefined };
+    const gl = { fenceSync: () => ({}), clientWaitSync: () => 1, deleteSync: () => undefined, TIMEOUT_EXPIRED: 0 };
+    return {
+      domElement, shadowMap: {}, coordinateSystem: 2000,
+      info: { autoReset: true, reset: () => undefined, render: { calls: 0, triangles: 0 }, programs: [] },
+      setClearColor: () => undefined, setPixelRatio: () => undefined, setSize: () => undefined, getContext: () => gl,
+      compile: () => undefined, render: () => undefined, setRenderTarget: () => undefined, initTexture: () => undefined,
+      dispose: () => undefined, forceContextLoss: () => undefined,
+    };
+  },
+}));
+vi.mock('./lens', async (real) => ({
+  ...(await real<typeof import('./lens')>()),
+  Lens: class {
+    set() {} lights() {} prepare() {} tune() {} dispose() {}
+    draw(scene: T.Scene) { card.pictures.push(scene.children.filter((o) => o.type === 'Group')); }
+  },
+}));
+vi.mock('three', async (real) => ({
+  ...(await real<typeof import('three')>()),
+  PMREMGenerator: class { fromCubemap() { return { texture: {}, dispose: () => undefined }; } dispose() {} },
+  WebGLCubeRenderTarget: class { texture = {}; fromEquirectangularTexture() { return this; } dispose() {} },
+}));
+vi.mock('../surfaces', async (real) => ({
+  ...(await real<typeof import('../surfaces')>()),
+  SurfaceLibrary: class { get ready() { return Promise.resolve(); } finish() {} dispose() {} },
+}));
+vi.mock('../decodedPicture', async () => {
+  const { Texture } = await vi.importActual<typeof import('three')>('three');
+  return { loadPicture: async () => new Texture(), readyForCard: async (t: unknown) => t, closePicture: () => undefined };
+});
+
+beforeAll(() => {
+  vi.spyOn(T.TextureLoader.prototype, 'loadAsync').mockImplementation(() => new Promise(() => undefined));
+  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? (s: string) => ({ width: s.length * 40 }) : () => ({ addColorStop: () => undefined })), set: () => true });
+  vi.stubGlobal('document', { hidden: false, createElement: () => ({ width: 1, height: 1, getContext: () => pen }), createElementNS: () => ({ addEventListener: () => undefined }) });
+  vi.stubGlobal('window', { devicePixelRatio: 1 });
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  vi.stubGlobal('requestAnimationFrame', () => 1);
+  vi.stubGlobal('cancelAnimationFrame', () => undefined);
+});
+afterAll(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+/** One plan of each room, a working building with its crew or with nobody. */
+const crewed = (active: boolean) => ({ workforce: active ? 100 : 0 });
+const nobody = (active: boolean) => (active ? {} : { patch: { workforce: 0 } });
+const plans: Record<RoomKey, (level: number, served: boolean) => RoomPlan> = {
+  spaceport: (level, served) => sampleRoom('spaceport', level, 0.5, crewed(served)),
+  warehouse: (level, served) => sampleRoom('warehouse', level, 0.5, crewed(served)),
+  depot: (level, served) => sampleRoom('depot', level, 0.5, crewed(served)),
+  waterworks: (level, served) => sampleWater(level, 1, crewed(served)),
+  residential: (level, served) => sampleHomes(level, 'evening', crewed(served)),
+  mine: (level, served) => sampleMine(level, 1, crewed(served)),
+  farm: (level, served) => sampleFarm(level, 1, crewed(served)),
+  refinery: (level, served) => sampleRefinery(level, 1, crewed(served)),
+  smelter: (level, served) => sampleSmelter(level, 1, crewed(served)),
+  crystal_extractor: (level, served) => sampleExtractor(level, 1, crewed(served)),
+  fuelcell_plant: (level, served) => sampleFuelcell(level, 1, crewed(served)),
+  workshop: (level, served) => sampleWorkshop(level, 1, crewed(served)),
+  clinic: (level, served) => sampleClinic(level, 1, crewed(served)),
+  market: (level, served) => sampleMarket(level, [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], nobody(served)),
+  lab: (level, served) => sampleLab(level, 1, crewed(served)),
+  telescope: (level, served) => sampleTelescope(level, nobody(served)),
+  obs_station: (level, served) => sampleObs(level, nobody(served)),
+};
+
+const turn = () => new Promise<void>((go) => setTimeout(go, 2));
+/** The shapes that belong to one reading: a body keeps the shape of its wardrobe, a halo the one of three. */
+const shapesOf = (root: T.Object3D) => {
+  const out = new Set<T.BufferGeometry>();
+  root.traverse((o) => { if (o instanceof T.Mesh && !(o instanceof T.SkinnedMesh)) out.add(o.geometry); });
+  return [...out];
+};
+
+it('has a plan for each room of the list', () => expect(Object.keys(plans).sort()).toEqual(Object.keys(rooms).sort()));
+
+describe.each(Object.keys(rooms) as RoomKey[])('the %s', (key) => {
+  it('changes its crew and its level in the same stage, one room in each picture, and frees the former one', async () => {
+    card.pictures.length = 0;
+    const lost: unknown[] = [], freed = new Set<T.BufferGeometry>(), built: T.BufferGeometry[] = [];
+    let appended = 0;
+    const mount = { clientWidth: 1200, clientHeight: 700, append: () => { appended++; } } as unknown as HTMLElement;
+    const first = plans[key](1, true);
+    const stage: RoomStage = openStage(mount, first, { select: () => undefined, hover: () => undefined, view: () => undefined, corner: () => 0, lost: (cause) => { lost.push(cause); } }, 'full');
+    await stage.ready;
+    const room = () => stage.scene.children.find((o) => o.type === 'Group')!;
+    const keep = () => shapesOf(room()).forEach((g) => { built.push(g); g.addEventListener('dispose', () => freed.add(g)); });
+    keep();
+    for (const next of [plans[key](1, false), plans[key](1, true), plans[key](2, true)]) {
+      const before = room(), former = shapesOf(before);
+      stage.reconcile(next);
+      // Nothing changes in the picture until the next room is there.
+      expect(room()).toBe(before);
+      while (room() === before && !lost.length) await turn();
+      expect(lost).toEqual([]);
+      keep();
+      const now = new Set(shapesOf(room()));
+      expect(former.filter((g) => !now.has(g) && !freed.has(g)).length, 'shapes of the former room left behind').toBe(0);
+    }
+    expect(stage.room).toEqual(rooms[key].place(2).room);
+    expect(card.pictures.every((p) => p.length === 1)).toBe(true);
+    expect(appended).toBe(1);
+    stage.dispose();
+    expect(built.filter((g) => !freed.has(g))).toHaveLength(0);
+  }, 120_000);
+});

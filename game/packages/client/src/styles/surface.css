@@ -163,10 +163,6 @@
 .planet-scene .ls-card-title .ls-card-politics{color:#cdbdfa;font-size:10px}
 .planet-scene .ls-card-costs{gap:4px}
 /* @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_SYSTEM_APP.md §14.139 — a limit, not a price: no well around it. */
-/* One more line: the title and the limit both stay inside a short card. */
-.planet-scene .ls-card-body:has(.ls-card-single){gap:2px;padding:0}
-.planet-scene .ls-card-costs:has(.ls-card-single){gap:2px 4px}
-.planet-scene .ls-card-costs:has(.ls-card-single) .ls-cost-chip{min-height:0;padding-block:1px}
 .planet-scene .ls-card-single{align-self:center;color:#c3d6e8;font:500 10px/1.22 var(--font-mono)}
 .planet-scene .ls-cost-chip{color:#ffdc95;border-radius:3px;font-size:10px;line-height:1.22;background:var(--smoke);padding:3px 5px}
 .planet-scene .ls-cost-chip span{color:#d0dce5}

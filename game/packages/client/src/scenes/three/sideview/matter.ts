@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/ASSET_PIPELINE.md §§10.1, 10.3 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { closePicture, loadPicture } from '../decodedPicture';
@@ -74,6 +75,8 @@ function noise() {
 const head = `
 varying vec3 vSpot; varying vec3 vFace; varying float vEdge; varying mat3 vFrame; varying vec3 vRoom;`;
 
+/** The glowing matters of a room that nothing has lit or put out yet. */
+export const UNLIT: Readonly<Record<Glowing, number>> = { lamp: 1, gauge: 1, beacon: 1, standby: 0 };
 export class Matter {
   private made = new Map<string, T.Material>();
   private maps = new Map<string, Promise<T.Texture>>();
@@ -87,6 +90,21 @@ export class Matter {
   constructor() { this.blank.needsUpdate = true; }
   /** Lines painted on the floor: a rebuilt room brings its own. */
   private ink = { marks: { value: this.blank as T.Texture }, plan: { value: new T.Vector4(0, 0, 1, 1) } };
+  private coming?: { map: T.Texture; box: [number, number, number, number] };
+  /** The lines of the room that enters the picture. Until then the former floor keeps its own. */
+  lay() {
+    if (!this.coming) return;
+    const { map, box } = this.coming, was = this.ink.marks.value;
+    if (was !== this.blank && was !== map) was.dispose();
+    this.ink.marks.value = map;
+    this.ink.plan.value.set(...box);
+    this.coming = undefined;
+  }
+  /** The room that was being built will not be shown. */
+  drop() {
+    if (this.coming && this.coming.map !== this.ink.marks.value) this.coming.map.dispose();
+    this.coming = undefined;
+  }
   owns(m: T.Material) { return [...this.made.values()].includes(m); }
   get ready() { return Promise.all(this.waits); }
   /** A picture of the game, shared by all the readings of this room. */
@@ -110,11 +128,7 @@ export class Matter {
   /** `marks` is a plan of painted lines, seen from above, laid over the floor. */
   of(stuff: Stuff, marks?: { map: T.Texture; box: [number, number, number, number] }): T.Material {
     const id = stuff + (marks ? '-marks' : '');
-    if (marks) {
-      if (this.ink.marks.value !== this.blank && this.ink.marks.value !== marks.map) this.ink.marks.value.dispose();
-      this.ink.marks.value = marks.map;
-      this.ink.plan.value.set(...marks.box);
-    }
+    if (marks) this.coming = marks;
     const known = this.made.get(id);
     if (known) return known;
     let m: T.Material;
@@ -127,7 +141,7 @@ export class Matter {
     return m;
   }
   /** How much of its colour each glowing matter keeps. Nothing is built again. */
-  readonly glow: Record<Glowing, number> = { lamp: 1, gauge: 1, beacon: 1, standby: 0 };
+  readonly glow: Record<Glowing, number> = { ...UNLIT };
   shine(part: Partial<Record<Glowing, number>>) {
     Object.assign(this.glow, part);
     for (const stuff of glowing) (this.made.get(stuff) as T.MeshBasicMaterial | undefined)?.color.setScalar(this.glow[stuff]);
@@ -280,6 +294,7 @@ export class Matter {
   dispose() {
     for (const m of this.made.values()) m.dispose();
     for (const p of this.maps.values()) void p.then((t) => t.dispose(), () => undefined);
+    this.drop();
     this.ink.marks.value.dispose();
     this.noise.dispose();
     this.blank.dispose();

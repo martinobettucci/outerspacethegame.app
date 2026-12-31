@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-39 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.180 | docs/MANUAL_PLAN.md §10.157 */
@@ -312,7 +313,7 @@ export function CardHand({
                   </span>
                 )}
               </strong>
-              <PurposeLine kind="building" itemKey={card.key} />
+              <span className="ls-card-purpose"><PurposeLine kind="building" itemKey={card.key} /></span>
               {bill?<div className="project-due">
                 {bill.lines.map(k=><div key={k}>
                  <span>{k==='cores'&&bill.need[k]===1?legends.colonizer:bill.labels[k]}</span>

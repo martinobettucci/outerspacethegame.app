@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 | docs/MANUAL_PLAN.md §10.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 | docs/MANUAL_PLAN.md §10.203 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with obsRoom.sql, at
@@ -162,6 +164,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('05-empty-bench');
 
       // 2. The duty board leads to the number of the crew. Half of it shortens the reach.
+      // From here the room changes three times in the same canvas: a canvas that left the page was a black room.
+      const drawn = (await room.locator('.room-canvas canvas').elementHandle())!;
       await reach(duty, hands, '06-crew');
       await setCrew(12);
       await expect(notes).toHaveText(words.obsShort, { timeout: 30_000 });
@@ -170,9 +174,15 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       await picture('07-short-crew');
       // Nobody serves: dark table, still sight, silence and an empty hall.
+      await fold();
+      await first();
+      await move(right);
+      const where = await along.innerText();
       await setCrew(0);
       await expect(notes).toHaveText(words.unstaffed, { timeout: 30_000 });
       await fold();
+      // The camera stays where the captain left it while the room changes.
+      await expect(along).toHaveText(where);
       await first();
       await page.waitForTimeout(5000);
       await picture('08-nobody');
@@ -184,6 +194,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       await picture('10-served-again');
+      expect(await drawn.evaluate((node) => node.isConnected)).toBe(true);
       await toGarrison(HOME, 2, '11-garrisons');
       await toColony(climate);
 

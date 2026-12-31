@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 */
+/** @verifies docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM_APP.md §14.196 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
@@ -5,6 +7,7 @@
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 | docs/MANUAL_PLAN.md §10.169 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { confirmSpend } from './confirmUnlock';
+import { cardsKeepApart } from './cardBoxes';
 import { blockOf, openBlock } from '../tests/panelBlocks';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -142,11 +145,14 @@ test('Invest materials, earn a permanent grade and preserve it on reconnection',
     await expect(hand).toHaveAttribute('data-state', 'placeable');
     await aim();
     await shot('07-build');
+    await cardsKeepApart(page, shot);
     await button('Place', hand).click();
     await pressTile(button(/Tile \d+ — build terraformer/i).first());
     await confirmSpend(page);
     await button('Inspect terraformer constructing').click();
     await shot('08-site');
+    // The world has its machine: the refusal holds the foot of the card, under its costs.
+    await cardsKeepApart(page, (name) => shot('08b-' + name));
   }
   await openBlock(page, 'climate');
   await expect(control).toBeVisible({ timeout: 35500 });

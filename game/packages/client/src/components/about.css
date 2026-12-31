@@ -134,7 +134,7 @@
 .about-more > .about {
   padding-block: 4px;
 }
-/* A construction card has a fixed height: its sentence and its price both stay whole. */
+/* A construction card has a fixed height and width. */
 .planet-scene .ls-card-dock[data-fan='true'] {
   --card-width: 320px;
 }
@@ -144,6 +144,71 @@
 }
 .ls-card-body .purpose-line {
   line-height: 1.25;
+}
+
+/* @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 — the title,
+   the price and the limit stay whole above the key; the description gives way. */
+.planet-scene .ls-card-dock[data-fan] .ls-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 1px;
+  min-height: 0;
+  overflow: hidden;
+}
+.planet-scene .ls-card-body .ls-card-title {
+  gap: 1px;
+}
+.planet-scene .ls-card-body .project-due {
+  gap: 0;
+  padding: 2px 6px;
+}
+/* Three costs, or the bill of a research: the portrait gives up some width. */
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:has(.ls-cost-chip ~ .ls-cost-chip ~ .ls-cost-chip, .project-due) {
+  grid-template-columns: 90px minmax(0, 1fr);
+}
+.planet-scene .ls-card-body > :not(.ls-card-purpose) {
+  flex: none;
+}
+/* Three lines of 15 px at most, and only whole ones. */
+.planet-scene .ls-card-purpose {
+  flex: 1 1 0;
+  max-height: 45px;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  container-name: card-purpose;
+}
+.ls-card-purpose .purpose-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@container card-purpose (max-height: 44.9px) {
+  .ls-card-purpose .purpose-line {
+    -webkit-line-clamp: 2;
+  }
+}
+@container card-purpose (max-height: 29.9px) {
+  .ls-card-purpose .purpose-line {
+    -webkit-line-clamp: 1;
+  }
+}
+@container card-purpose (max-height: 14.9px) {
+  .ls-card-purpose .purpose-line {
+    display: none;
+  }
+}
+.planet-scene .ls-card-costs {
+  gap: 2px 4px;
+}
+.planet-scene .ls-card-costs .ls-cost-chip {
+  min-height: 0;
+  padding-block: 1px;
+}
+.planet-scene .ls-card-costs .ls-card-single {
+  flex-basis: 100%;
 }
 
 /* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
