@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import type pg from 'pg';
@@ -160,7 +161,14 @@ describe('fleet attempts are authoritative and projected per observer', () => {
     ).toBeCloseTo(1);
     const foreign = (await board(b, battle.nextAt * 2 - s.now)).battles![0]!;
     expect(foreign.last?.hits[0]?.fault).toBe('breach');
+    expect(foreign.last?.hits[0]).not.toHaveProperty('floating');
     expect(JSON.stringify(foreign)).not.toMatch(/fab_bay|steel_l|repair_cassette/);
+    // A later kill splits only the two tonnes of gold and one of ore still aboard.
+    await pool.query('UPDATE ships SET hull_hp=1 WHERE id=$1', [target]);
+    await s.nextRound(one);
+    expect(await read(target)).toBeUndefined();
+    const field = await s.row('SELECT floating FROM junk_fields WHERE abs(x-$1)<1 AND abs(y-$2)<1', [s.x, s.y]);
+    expect(field?.floating).toEqual({ gold: 0.3, ore: 0.15 });
   });
   it('redirects a fan attack to the sole active pilot, pressures five opponents without a pilot and respects the same phase', async () => {
     const { site: s, a, b, prepare, start, turn, board, read } = await arena();

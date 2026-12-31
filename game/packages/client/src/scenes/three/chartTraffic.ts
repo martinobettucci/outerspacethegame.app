@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -13,7 +15,8 @@ import { rescuePulse } from './rescuePulse';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
-import { plumeClock, EngineLog } from './exhaust';
+import { HullDrive, onLeg } from './hullDrive';
+import { mountHull } from './hullMechanism';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.7–§14.8 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -21,6 +24,7 @@ import { plumeClock, EngineLog } from './exhaust';
 import { gateState, gateModel } from './gate';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
 import { halo, paint as p, seedOf, TAU } from './atelier';
 import { driftWreckage, FIELD_REACH } from './driftWreckage';
@@ -59,13 +63,14 @@ export function navigationAids(
   gates: StargateView[],
 ) {
   const group = new T.Group();
+  let driftSeconds = 0;
   const lost = new Map<string, { hull: T.Group; flare: T.Group; marker: T.Group }>();
   const scraps = new Map<string, ReturnType<typeof driftWreckage>>();
   const ties = new Map<string, T.Vector3>();
   const cues: Array<(seconds: number, still: boolean) => void> = [];
   for (const field of junk) {
-    if (!(field.amountT > 0)) continue;
-    const debris = driftWreckage(seedOf(field.id), field.amountT, debrisFamily(field.id));
+    const debris = driftWreckage(seedOf(field.id), field.amountT, debrisFamily(field.id),
+      field.floating ? 'containers' : 'debris');
     debris.root.name = 'scrap-' + field.id;
     debris.root.position.set(field.x, 0, field.y);
     scraps.set(field.id, debris);
@@ -100,7 +105,7 @@ export function navigationAids(
     group.add(dead, beacon.root, pulse.root);
     const drift = 0.036 + (seed % 19) * 0.001;
     const pose = (seconds: number, still: boolean) => {
-      const time = still ? 0 : seconds;
+      const time = driftSeconds;
       dead.rotation.set(
         1.47 + 0.18 * Math.sin(time * 0.084 + (seed % 9)),
         (seed % 10) + time * drift,
@@ -192,6 +197,7 @@ export function navigationAids(
                 return new T.Vector3((spot.x - world.x) / unit, height, (spot.z - world.z) / unit);
               },
             },
+            rig.camera.quaternion,
           );
         }
         occupied.push(...plotDiscs(p));
@@ -221,7 +227,8 @@ export function navigationAids(
     contactAt(x: number, y: number) {
       return relays.find(({ hit }) => Math.hypot(hit.x - x, hit.y - y) < hit.r)?.body;
     },
-    animate(seconds: number, still = seconds === 0) {
+    animate(seconds: number, still = seconds === 0, visible = still ? driftSeconds : seconds) {
+      driftSeconds = visible;
       for (const tick of cues) tick(seconds, still);
       for (const entry of relays) entry.tick(seconds, 1, still);
     },
@@ -292,6 +299,8 @@ function wake() {
       blending: T.AdditiveBlending,
     }),
   );
+  // A single flat sheet has no second transparent layer to sort.
+  trail.material.forceSinglePass = true;
   trail.name = 'wake';
   return trail;
 }
@@ -331,33 +340,27 @@ export const shipReach = (s: ShipView, host?: GalaxyBody) => (chartScale: number
   return px * LOCATOR_R + (host ? cartographicRadius(host) * chartScale + hullReach(px) + ORBIT_ROOM : 0);
 };
 
-export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog()) {
+export function shipMarker(ship: ShipView, fine: boolean, engine = new HullDrive()) {
   const root = new T.Group(),
     model = new T.Group(),
     hull = buildVessel(ship, fine, true);
   model.add(hull);
-  const winch=hangExtractor(hull,ship.noxWork)
-  const jets = plumeClock(hull);
+  const paint = mountHull(hull);
+  const winch = hangExtractor(hull, ship.noxWork);
   const signature = markerSignature(ship) + fine;
   const m = ship.mission;
   if (m) {
     root.add(track(m.originX, m.originY, m.destX, m.destY, 0x93ddec));
     model.rotation.y = -Math.atan2(m.destY - m.originY, m.destX - m.originX);
   }
-  const locator = new T.Group();
-  for (let i = 0; i < 4; i++) {
-    const arc = new T.Mesh(
-      new T.RingGeometry(3.55, LOCATOR_R, 12, 1, (TAU * i) / 4 + 0.48, 0.61),
-      new T.MeshBasicMaterial({
-        color: 0xffc258,
-        transparent: true,
-        opacity: 0.92,
-        side: T.DoubleSide,
-        depthWrite: false,
-      }),
-    );
-    locator.add(arc);
-  }
+  const arcs = Array.from({ length: 4 }, (_, i) =>
+    new T.RingGeometry(3.55, LOCATOR_R, 12, 1, (TAU * i) / 4 + 0.48, 0.61));
+  const locator = new T.Mesh(mergeGeometries(arcs), new T.MeshBasicMaterial({
+    color: 0xffc258, transparent: true, opacity: 0.92, side: T.DoubleSide, depthWrite: false,
+  }));
+  for (const arc of arcs) arc.dispose();
+  locator.material.forceSinglePass = true;
+  locator.name = 'reticle';
   const trail = wake(),
     lamp = anchorLight();
   trail.visible = lamp.visible = false;
@@ -389,6 +392,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
     },
     anchor: model.position,
     hit,
+    hull,
     engine,
     pose(
       s: ShipView,
@@ -399,8 +403,9 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
       anchored = false,
     ) {
       const state = engine.sample(s, at, t, still, leader);
-      jets(t, state);
-      winch?.(at,t,still,s.noxWork)
+      paint(state);
+      if (!state.power) trail.visible = lamp.visible = false;
+      winch?.(at, state.time, still, state.power && s.status === 'hovering' ? s.noxWork : null);
       if (anchored) {
         hull.position.set(0, 0, 0);
         hull.rotation.set(0, 0, 0);
@@ -408,7 +413,6 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
         hull.position.set(state.surge, state.rise, 0);
         hull.rotation.set(state.roll, state.yaw, state.pitch, 'YXZ');
       }
-      hull.userData.pose?.(t, 1);
       return state;
     },
     tick(
@@ -471,7 +475,7 @@ export function shipMarker(ship: ShipView, fine: boolean, engine = new EngineLog
         const { originX, originY, destX, destY } = leader.mission;
         model.rotation.y = -Math.atan2(destY - originY, destX - originX);
       } else if (!m) model.rotation.y = (rig.view.yaw * Math.PI) / 180 + 0.27;
-      trail.visible = !!(leader ?? s).mission;
+      trail.visible = onLeg(leader ?? s, now);
       lamp.visible = !trail.visible;
       settle(rig, s, active);
     },

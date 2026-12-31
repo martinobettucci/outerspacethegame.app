@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
 import * as T from 'three';
 import { paint as p, TAU } from '../scenes/three/atelier';
@@ -138,15 +139,5 @@ export function drive(k: Kit) {
         [aft, y + c * 1.16, z + b * 1.16], r * 0.055, r * 0.074, 6);
     }
     k.rod('paint', p.joint, [aft, y, z], [aft - 0.18, y, z], r * 0.87, r * 0.93, 18);
-  }
-  for (const s of sides) {
-    // Tall heat exchangers run lengthwise above the engine room.
-    k.box('tiles', p.carbon, [-100, 8, s * 22], [15.8, 1.4, 28]);
-    for (let j = 0; j < 14; j++) {
-      const z = (9 + j * 2) * s;
-      k.box('steel', j % 4 === 1 ? copper : p.steel, [-100, 10.36, z], [14, 3.26, 0.4],
-        { rot: [0, 0, -0.09], bevel: 0.1 });
-      k.box('paint', p.frost, [-100, 11.96, z], [14, 0.22, 0.49], { rot: [0, 0, -0.09] });
-    }
   }
 }

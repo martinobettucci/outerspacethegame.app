@@ -1,3 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -1923,9 +1926,49 @@ study is unlocked at once. It takes the discount of a level and its cap from
 `@atg/shared`, names no technology and does not hint that something waits to be found.
 The card of the building says what the center does: cheaper studies on its own world.
 
+## 10.216 — Two fingers on a picture (O1.126)
+
+> @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM_APP.md §14.239
+
+The passages on the view of a world, on close contacts and on the inspection of a
+site say that two fingers zoom on a touch screen, beside the wheel and the keys.
+
+## 10.212 — Take cargo after a battle (O4.27)
+
+In both languages link the lost ship's report to the closed containers at
+a debris field. Explain where to stop, how to choose a material and maximum
+in Systems, what fits and what the collector alone takes. Distinguish the
+goods at the loss from the amount still there. Mention the first ship,
+the daily limit and fading. Read every figure from the shared combat and
+field rules. Use the existing chapters on battle and recovery.
+
+
+## 10.211 — The surrender order (O4.24)
+
+In both versions of the landing party entry, follow the keys in
+Defense, Assaults. Show who can make an offer, its hours and cost, the
+two standing choices, when they take effect, what stops, who answers after a counter and what
+happens on silence. Describe the checkbox, collection of a reserve ship
+and the survivors. Use the same labels and the shared figures for the
+window, term, final hour, retained stock and ships. Never quote a victory
+rate, the other commander's order or the presence of a hidden defence.
+COMBAT §29.5, DESIGN_SYSTEM_APP §14.233, DAT §14.222.
+
+
 ## 10.215 — The Autonomous Generic Mine (O5.51)
 
 The guide of the mine uses the new name, says that it works alone and that the
 former crew becomes free at the end of the works. It drops the recommended crew
 and the alert that led to Workforce. The crew that shortens the works stays
 explained. Both languages.
+
+## 10.210 — Read a working ship (O1.92)
+
+In the ship chapter describe how the feet and locks show the landing,
+the open hatch marks a change aboard, crew light differs from a hot
+engine, and a probe on a transfer extends its arm. At rest an on-duty
+ship can still be heard. Explain why a stored hull or wreck is silent,
+how to hear the machines up close and how to keep a steady picture.
+One short reading in both languages, with no second panel, timings,
+new control or hidden statistics. See DESIGN_SYSTEM_APP §14.232 and
+[MOVEMENTS H01–H13](MOVEMENTS.md#hull-sheets).

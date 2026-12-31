@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { ArrowRight, Check, ClipboardList, PlaneLanding, Rocket } from 'lucide-react';
 import { LANDING_SEATS, rollSize, type CombatShip } from '@atg/shared';
@@ -141,7 +142,7 @@ export function Transport(props:Sailing) {
         <button type="button" className="def-btn" onClick={() => choose({kind:'operation',id:front.id})}>
           {t.open} · {front.name}<ArrowRight size={17} aria-hidden/>
         </button>
-        <p>{t.waitRelief}</p>
+        <p>{front.leaflet && !openAttack(front) ? t.terms.closed : t.waitRelief}</p>
       </> : <p>{assigned ? t.ended : !manifest ? t.dock : shipProblem(ship) ? t[shipProblem(ship)!] : t.fly}</p>}
     {manifest && !offered && !assigned && home && <p>{t.fly}</p>}
     {manifest && !home && <p className="def-hint">{t.dock}</p>}

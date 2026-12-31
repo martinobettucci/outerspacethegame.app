@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import { useEffect, useRef, useState } from 'react';
 import { type CombatBoard, type GroundDesk, type GroundReply } from '@atg/shared';
@@ -7,7 +8,7 @@ import { useAppState } from '../../state';
 import { actionOf, reviewCheck, sameDraft, type Action, type Pending, type Proposal } from './orders';
 import type { Entry, Selection } from './model';
 
-interface Notice { source:string; done?:Action; error?:unknown }
+interface Notice { source:string; done?:Exclude<Action,'offer'|'answer'>; error?:unknown }
 export function useGroundOrders({ viewer,board,desk,choose,reload,stale,key,source,loseSession }: {
   viewer:string; board:CombatBoard; desk:GroundDesk; choose:(s:Selection) => void; reload:() => void;
   stale:boolean; key:string; source:string; loseSession:() => void;
@@ -64,8 +65,11 @@ export function useGroundOrders({ viewer,board,desk,choose,reload,stale,key,sour
         return;
       }
       if (!('accepted' in result) || !result.accepted) throw new Error();
-      report({source,done:actionOf(order)});
-      if (order.action !== 'withdraw' && order.action !== 'relieve') groundEntries.delete(key);
+      const done = actionOf(order);
+      if (done !== 'offer' && done !== 'answer') {
+        report({source,done});
+        if (done !== 'withdraw' && done !== 'relieve') groundEntries.delete(key);
+      }
       if (order.action === 'land' && result.operationId && key === current.current)
         choose({kind:'operation',id:result.operationId});
     } catch (error) {

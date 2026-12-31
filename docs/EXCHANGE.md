@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 | docs/BALANCE_LOG.md Round 85 -->
 <!-- @spec docs/BACKLOG.md#O3-16 | docs/EXCHANGE.md §13.2 | docs/DAT.md §14.186 | docs/SCHEMA.md §165 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.186 | docs/MANUAL_PLAN.md §10.165 -->
 <!-- @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.182 | docs/MANUAL_PLAN.md §10.159 -->
@@ -932,8 +933,9 @@ witness that nobody can chase away. Characters aboard travel with it and its
 world regains its help on landing.
 
 **The stake.** Cargo, and the escorts themselves. A destroyed hull is lost
-with its fit, its passengers and its freight. Debris keeps 15% of its build
-mass and 15% of its cargo. A hull without fuel or crew can be boarded after
+with its fit and passengers. Of each loose good 15% floats intact for
+the first ship with room (COMBAT §32). Debris keeps 15% of the build
+mass and of the rest of the hold. A hull without fuel or crew can be boarded after
 the battle and keeps its cargo for whoever takes it (COMBAT §5). A ship that
 gets away loses nothing. Survivors stay at the point and wait for orders.
 
@@ -955,12 +957,12 @@ the two, by the existing rule.
 **Absence.** A captain who is away finds the reports that any attack
 leaves, and the message. Its ships act on their standing orders.
 
-**Is it worth the risk.** An ambush costs its captain more fuel than the
-debris gives back, and a lone small hauler does not survive it. For ordinary
-goods with a stranger the port is the better way. An escort with a pilot,
-told to protect cargo, saves the load from medium warships. Figures and
-proposals in BALANCE_LOG, Round 85, all [TUNE]. No value of ordinary combat
-changes.
+**Is it worth the risk?** A short ambush on an unescorted hauler full of
+scarce goods can pay. On average hauling the same distance pays better.
+A medium warship needs help to carry the prize. A pilot in an escort of
+the attacker's class, ordered to protect cargo, saves the load in the
+study. For ordinary goods with a stranger the port is safer. Figures in
+BALANCE_LOG Rounds 85 and 92 [TUNE].
 
 ## 14. People for a world that has died
 

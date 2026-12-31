@@ -92,6 +92,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         for (let i = 0; i < 30 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
         await expect(along).toContainText(/100\s*%/);
       };
+      const toTheStart = async () => {
+        for (let i = 0; i < 30 && !/\b0\s*%/.test(await along.innerText()); i++) await move(left);
+        await expect(along).toContainText(/\b0\s*%/);
+      };
       const canvas = room.locator('.room-canvas canvas');
       /** The place of an object on the glass, seen or not, and the way that brings it nearer. */
       const placeOf = async (key: Locator) => {
@@ -108,10 +112,17 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(key).toHaveAttribute('data-shown', 'true');
         return key;
       };
+      /** A place under the camera console cannot be touched: slide the room until it comes out. */
+      const clearWay = async (key: Locator) => {
+        const { x, y, area, way } = await placeOf(key), console = await camera.boundingBox();
+        const px = area.x + x, py = area.y + y;
+        const under = console && px > console.x - 12 && px < console.x + console.width + 12 && py > console.y - 12 && py < console.y + console.height + 12;
+        return way ?? (under ? right : null);
+      };
       /** A stock carries no sign of its own: the camera goes to its place. */
       const bring = async (key: Locator) => {
-        for (let i = 0; i < 20; i++) { const { way } = await placeOf(key); if (!way) break; await move(way); }
-        expect((await placeOf(key)).way).toBeNull();
+        for (let i = 0; i < 20; i++) { const way = await clearWay(key); if (!way) break; await move(way); }
+        expect(await clearWay(key)).toBeNull();
         return key;
       };
       const pressLine = async (row: Locator) => { await wheelTo(row); await press(row); };
@@ -310,6 +321,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       await seek(button(room, bench));
+      // From the edge of the picture, seven nearer sounds cover the tool: stand before the bench.
+      await toTheStart();
+      await expect(button(room, bench)).toHaveAttribute('data-shown', 'true');
       const work = await hear('25-bench-at-work', 16_000);
       await toTheEnd();
       const jaws = await hear('26-coupling', 16_000);

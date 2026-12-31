@@ -1,9 +1,16 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { decimal, pair } from './facts.js';
 export const guards = {
+  groundTalks: pair('The terms have changed. Check the ground assault.',
+    'Les conditions ont changé. Consultez l’assaut au sol.'),
+  groundTruce: pair('A truce is in force here. Wait for the answer.',
+    'Une trêve est en cours ici. Attendez la réponse.'),
+  groundClosed: pair('This assault takes no more reinforcements.',
+    'Cet assaut ne reçoit plus de renforts.'),
   groundStale: pair('The order has changed. Check the latest reading and confirm again.',
     'L’ordre a changé. Relisez le bilan et confirmez à nouveau.'),
   groundPending: pair('An hour or landing is due. Wait for the report and try again.',

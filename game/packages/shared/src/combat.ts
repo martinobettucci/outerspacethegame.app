@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -31,7 +32,10 @@ export const COMBAT = {
   escapeRatio: 3,
   escapeCap: 8,
   armorMitigation: 0.15,
+  /** Share of what broke up that becomes dangerous debris. */
   salvageFraction: 0.15,
+  /** Share separated first from each loose resource, before debris. */
+  cargoSurvival: 0.15,
   plunderFraction: 0.25,
   stationRadiiPc: [5, 8, 12],
   flagshipRadiusPc: 5,
@@ -233,6 +237,8 @@ export interface FireOrder {
 }
 
 export interface CombatHit {
+  /** Intact goods from this lost target alone, at the instant of the shot. */
+  floating?: import('./resources.js').ResourceBundle;
   /** Own raid receipt only; never identifies a battery. */
   raidSite?: string;
   /** Signed local film positions, scoped to this report only. */

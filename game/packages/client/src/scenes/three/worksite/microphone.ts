@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 | docs/AUDIO_PLAN.md §18 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
@@ -16,6 +17,7 @@ import { project, siteVoices } from '../../../audio/locations';
 import { deckY, houseX, rigX, yardWidth } from './mount';
 import type { SiteReading } from './site';
 import type { WorkLens } from './workLens';
+import type { dockVisit } from './dockVisit';
 
 export function monitorMix(
   { building, staffed, load, flight, yard, civic, works, frozenAt, scale }: SiteReading,
@@ -55,12 +57,13 @@ export function sitePickup(desk: ListeningDesk, token: object) {
   let last = '',
     closed = false;
   return {
-    place(site: SiteReading, lens: WorkLens, ms: number, motor?: number | DriveFrame) {
+    place(site: SiteReading, lens: WorkLens, ms: number, motor?: number | DriveFrame,
+      dock?: ReturnType<typeof dockVisit>) {
       if (closed) return;
       const { building: b } = site;
       const { x, z, yaw, tilt, zoom } = lens.rig.view;
       const key = [
-        site.load,
+        site.load, dock?.revision,
         site.yard && yardAt(site.yard, ms).next,
         site.civic && civicAt(site.civic, ms).load,
         typeof motor === 'object' ? motor.revision : motor,
@@ -84,6 +87,7 @@ export function sitePickup(desk: ListeningDesk, token: object) {
       if (last === key) return;
       last = key;
       const mix = monitorMix(site, lens, ms, motor);
+      if (dock) mix.points.push(...dock.listen(lens.rig.camera, mix.zoom, true));
       desk.field(token, mix.points, mix.zoom, 15, true, mix.contacts);
     },
     release() {

@@ -1,3 +1,6 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
+<!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 -->
+<!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§11, 19–21 | docs/ANIMATION.md §28 | docs/DAT.md §14.208 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.219 | docs/MANUAL_PLAN.md §10.197 -->
@@ -199,6 +202,9 @@ pnpm stopDev       # stop the dev database container
 `ATG_LAN=1 ./runDev` also opens the game to devices on the same network and
 prints the address to type on a phone. Use it only on a trusted network: the
 demonstration accounts have public passwords.
+
+A phone shows the whole bridge scaled to its screen. With « desktop site » chosen in
+its browser, it shows the page of a computer, at least 1440 × 800 (DAT §14.228).
 
 The launcher uses a separate database for each clock speed. For example,
 `TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
@@ -832,6 +838,23 @@ views, touch and list, the rolls after the upgrade, and the still,
 dark foundry when the crew leaves. Listen at each tool and on return.
 `yardCost.test.ts` measures one opened machine and forty plots offline.
 
+For the hulls (O1.92), migrate and seed a fresh local `atg_dev_proof_*`
+database for each speed, apply `game/packages/e2e/proof/hullMoves.sql`
+and keep test endpoints off. From `game/` run
+`pnpm --filter @atg/e2e exec playwright test --config playwright.hulls.ts`
+with `TIME_SCALE=1` and again with `TIME_SCALE=3600` on both sides.
+The service test takes the two issued ships, changes the hauler’s cargo,
+lifts, lands and orders a flight. It samples the returned departure and
+end times without waiting days for arrival. Keep the attached readings.
+For the six separate visits from login run
+`node game/scripts/browserCampaign.mjs run --only hullMoves --keep`
+from the repository root. Each starts at ×1 on its own prepared world.
+Watch the landing feet, locks, crew light, thrust and inspection.
+Listen for the cooler at rest, the same ship under way on the chart
+and the change of direction in the monitor. Keep the stereo take,
+levels, pictures and synchronised film. `hullCost.test.ts` measures
+the chart and two full dock scenes offline. See [the hull sheets](docs/MOVEMENTS.md#hull-sheets).
+
 For the diplomatic district, casino, faction HQ, terraformer, artificial
 planet yard and artificial land (O1.91 and O1.94), migrate and seed a fresh
 local `atg_dev_proof_*` database for each speed. Apply
@@ -1160,6 +1183,10 @@ asset leaves the development universe.
   a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
 * For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
 * For the inside of the port and of the warehouse, prepare `commerce` at `TIME_SCALE=600` on a new `atg_dev_proof_*` database and run `proof/interiors.play.ts` at the same scale within 25 minutes. Later, the visiting hull has left. For both rooms at level 3, prepare `commerce rooms` on another database and add `ATG_PROOF_ROOMS=1`. Its test « Hear both rooms » records what the speakers play and needs PulseAudio with `parec`. To play ten minutes of every room and measure its volumes, run `ROOM_SECONDS=600 pnpm --filter @atg/client exec vitest run src/scenes/three/sideview/roomCheck.store.test.ts` and the same with `roomCheck.port.test.ts` and `roomCheck.depot.test.ts`.
+* For the desktop version on a phone, prepare `commerce` at `TIME_SCALE=600` on a new
+  `atg_dev_proof_*` database and run `proof/phoneDesktop.play.ts` at the same scale. It
+  changes nothing. `tests/phone-desktop.spec.ts` plays the one and two finger gestures and
+  counts the pixels of the pictures on the ordinary technical stack.
 * For the three battlefields, prepare `damage battery` at `TIME_SCALE=3` on a new `atg_dev_proof_damage_*` database. Give each test of `proof/battlefields.play.ts` its own copy of that database and choose it with `-g "orbit: "`, `-g "hover: "` or `-g "landing: "`. The landing also needs the fixture of DAT §14.91. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720, `ATG_PHONE=1` on a phone.
 * For the upper decks of a Crusader, prepare `carrier decks` on a fresh
   `atg_dev_proof_carrier_*` database at `TIME_SCALE=300`. This builds Northlight,
@@ -1180,8 +1207,10 @@ asset leaves the development universe.
   | `occupation` | 600 | occupation.play.ts, landing.play.ts | the review of an unknown approach (landing), a forced landing held for a day, the captured reserve, the founder's claims |
   | `ground` | 1 | groundAssault.play.ts | Battalion’s Civil party ashore against Ringwright on Rysh, both private alerts and the rules of the hold in the Codex |
   | `ground desk` | 1200 | groundDesk.play.ts | embark, return, embark again, cross the sector, land, answer, redirect, reinforce and withdraw from two bridges |
+  | `leaflet` | 1 | groundLeaflet.play.ts | a diplomat offers terms at Rysh, the two commanders sign a cession, a refusal or a withdrawal |
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
+  | `cargo` | 120 | battleCargo.play.ts | a loaded hauler lost in combat, its private report and the third captain taking ore without a collector. Start afresh on each of the six visits in the campaign. |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
   | `posts` | 1 | depotRoom.play.ts | visit the first and the last of the three depots on Rysh, inspect a tank and find the crew and storage controls. If the first depot is idle, visit it at rest and assign the available crew before recording. Use a fresh copy for each language and view. The wide French visit uses the sound setup of the other rooms and writes `depot.mp4` with stereo sound. Match the roller bed to both journeys and the scale to the top of the lift. |
   | `posts` | 1 | buildingPosts.play.ts | a keeper at a depot, a recruit for the ore mine, the change in output, demolition warning and duty on the card |
@@ -1203,6 +1232,16 @@ asset leaves the development universe.
   Rysh saves standing orders. The Velix telescope supplies the survey.
   Check the alert, the Operations list, the two sides' private readings and
   the final report. The campaign entry lists all six visits.
+
+  For the surrender order, use `prepareCareer.ts conquest leaflet` at
+  `TIME_SCALE=1` on a fresh local database for each visit. The mines pay
+  for recruits before the shipyard opens. The diplomat serves aboard
+  Comet Watch. The first party has landed and the protected hours have
+  elapsed. Play `proof/groundLeaflet.play.ts` within one game day. In
+  each language the wide visit cedes Rysh, the small visit refuses
+  and the phone visit signs the attacker's withdrawal. Both commanders
+  read the result in Reports. The wide visit also checks both fleets
+  and the title after reconnecting. Use the six views in the campaign entry.
 
   For `posts`, keep a fresh copy for each appointment. Choose `ATG_PROOF_LANG=en` or
   `ATG_PROOF_LANG=fr` for each of the three views (wide, `ATG_SMALL_VIEW=1`,

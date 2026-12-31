@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @verifies docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
@@ -46,6 +49,9 @@ it.each(['en', 'fr'] as const)('teaches the course and the stop on the screens t
     return words(renderToStaticMarkup(<BookLanguage lang={lang}><item.Body lang={lang} planetId={null} /></BookLanguage>));
   };
   const fr = lang === 'fr', flight = page('flight');
+  const signs = fr ? ['patins', 'verrous', 'sas', 'hublots', 'bras de la sonde', 'Machines', 'Réduire']
+    : ['landing feet', 'locks', 'hatch', 'lit windows', 'probe arm', 'Machines', 'Reduce'];
+  for (const sign of signs) expect(flight.includes(sign), sign).toBe(true);
   expect(flight).toContain(LINE_RADIUS_PC + ' pc');
   expect(flight).toContain(LINE_STOP_DAYS + (fr ? ' jour de jeu au moins' : ' game day at least'));
   expect(flight).toContain(LINE_SPARE_DAYS + (fr ? ' jour de marge' : ' spare day'));
@@ -54,6 +60,24 @@ it.each(['en', 'fr'] as const)('teaches the course and the stop on the screens t
   expect(page('deposits')).toContain(fr ? 'Péage d’escale' : 'Stop toll');
   expect(page('exchange')).toContain(fr ? 'péage d’escale' : 'stop toll');
   expect(page('combat')).toContain(fr ? 'Ouvrir les ordres du vaisseau' : 'Open ship orders');
+});
+
+it.each(['en', 'fr'] as const)('ties the private loss reading to the cargo order in %s', lang => {
+  const page = (section: string) => {
+    const item = CODEX_SECTIONS.find(s => s.id === section)!;
+    return words(renderToStaticMarkup(<BookLanguage lang={lang}><item.Body lang={lang} planetId={null} /></BookLanguage>));
+  };
+  const flight = page('flight'), combat = page('combat'), fr = lang === 'fr';
+  const pct = (n: number) => bookFor(lang).pct(n).replace(/\s/g, ' ');
+  expect(flight).toContain(fr ? 'Même sans fragments' : 'Even without fragments');
+  expect(flight).toContain(fr ? 'Conteneurs fermés' : 'Closed containers');
+  expect(flight).toContain(fr ? 'Prendre la cargaison' : 'Take cargo');
+  expect(flight).toContain(fr ? 'La cargaison revient au premier vaisseau qui la prend.' : 'The first ship to collect gets it.');
+  expect(flight).toContain(COMBAT.receiptLimitT + ' T');
+  expect(flight).toContain(COMBAT.shieldDays + (fr ? ' premiers jours réels' : ' real days'));
+  expect(combat).toContain((fr ? 'Part de chaque ressource à la dérive ' : 'Loose resources left intact ') + pct(COMBAT.cargoSurvival));
+  expect(combat).toContain((fr ? 'Masse brisée devenue débris ' : 'Broken mass left as debris ') + pct(COMBAT.salvageFraction));
+  expect(combat).not.toMatch(/everything aboard|tout le chargement|tout ce qui est à bord/);
 });
 
 describe('Field manual in the active bridge language', () => {

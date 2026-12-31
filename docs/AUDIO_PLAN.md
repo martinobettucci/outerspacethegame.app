@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 -->
@@ -1055,7 +1056,7 @@ Other series use the procedure in §10. A new or replaced loop takes a line ther
 | Generic mine (O5.34) | `ambience/mine` at a lower pitch and `machine/separator` at the arm on the plot or the active spout in section | colony and site monitor |
 | 9 hulls, personal ship, probe | `machine/<hull>` | chart, hull monitor, colony (hulls drawn on the ground and at berths), rooms, unit and hull profile |
 | 6 ground units | `machine/<unit>` | colony (posts of the garrison), unit profile, replayed encounter of Defense |
-| Crusader | `machine/civil_l`, the recording of the large civil hull | as a hull |
+| Crusader | `machine/combat_l`, included in the nine hulls | as a hull |
 | Gate | `machine/gate` while charging or active | chart and gate inspection |
 | Artificial world | `machine/orbital` near a claimed platform | chart and colony |
 | Settlement dome | `machine/dome` on a living site | colony |
@@ -1433,3 +1434,35 @@ zero at each reversal. `audio/civicVoices.test.ts` checks the fitted
 joints, positions, silent companions, screen edges and eight-voice
 limit. Review the real stereo samples, including cuts and returns, in
 the six `civicMoves` visits.
+
+## 21. Near a working hull (O1.92)
+
+Use [§14.1](#141-distance), MOVEMENTS H01–H13 and DAT §14.221. The
+existing eleven beds cover the nine sized hulls, personal ship and all
+probe levels. The Crusader takes `machine/combat_l`. The large liner takes
+`machine/civil_l`. Emit once per visible id, with its projected position,
+on Machines. Keep the same ids through a poll. Let the closest monitor
+take over the map. A hull at rest on service has a low bed. Damage reduces
+level and pace. A lost, carried, stored, sealed or unpowered ship has no
+machine voice. A held picture does not mute a working ship.
+
+| Bearing or action | Existing recording | Cut |
+|---|---|---|
+| Jet and counter burn | `machine/hot`, `machine/coast` | End of thrust or return |
+| Legs, locks and flying clamps | `machine/slide` | Stop reached |
+| Airlock, freight panels and probe cover | `machine/shutter` | Each end of travel |
+| Cooler banks | `machine/vent` | Service off |
+| Watch head, dish and crane | `machine/wheel` | Watch off or crane at rest |
+| Gun bearing, tracking panels and arm | `room/servo` | Drive off or at the stop |
+| Live tanker hose | `machine/bottle` | Transfer ends |
+| Lowered extractor | `machine/crystal_extractor` | End of the order |
+| Stellar collector | `machine/pump` | End of collection |
+| Claim drum and grapnel | `machine/cable` | Withdrawal or end of the claim |
+
+Keep small sounds at the mounted part when near. Pool identical bearings
+on one assembly. Respect the shared voice limit. Structure, lamps and
+locked hardware are silent. No replay of combat or conversation comes
+from a working watch. There are no separate recordings for the shock
+strut, magnetic lock, pressure seal, radiator hinge, mast gearbox, turret
+race, induction ring, tracking hinge, folding boom or pump of the tanker.
+The table reuses the existing sounds. No new sample is required.

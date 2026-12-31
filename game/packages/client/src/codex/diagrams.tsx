@@ -120,7 +120,7 @@ export function AgePyramidDiagram() {
         role="img"
         aria-label={
           lang === 'fr'
-            ? `Pyramide des âges stable. Enfants ${Math.round(split.children / 10)} %, actifs ${Math.round(split.actives / 10)} %, seniors ${Math.round(split.seniors / 10)} %. Seuls les actifs travaillent.`
+            ? `Pyramide des âges stable. Enfants ${Math.round(split.children / 10)}${percentSign('fr')}, actifs ${Math.round(split.actives / 10)}${percentSign('fr')}, seniors ${Math.round(split.seniors / 10)}${percentSign('fr')}. Seuls les actifs travaillent.`
             : `Stable age pyramid: children ${Math.round((split.children / 1000) * 100)}%, actives ${Math.round((split.actives / 1000) * 100)}%, seniors ${Math.round((split.seniors / 1000) * 100)}% — only actives work.`
         }
       >

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §§21–22 | docs/DAT.md §14.193 | docs/SCHEMA.md §169 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
@@ -19,7 +20,8 @@ import {waitingCost} from '../observatory/business.js'
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 import {config} from '../config.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { assertShipFree, assertOffSiege } from './combatRules.js';
+import { requireSupplyLine } from './lifeSupport.js';
+import { assertShipFree, assertOffSiege, recordSalvageReceipt } from './combatRules.js';
 import { assertShipUnlisted } from './exchange.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /**
@@ -29,11 +31,12 @@ import { assertShipUnlisted } from './exchange.js';
  */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { preservePassages } from '../sim/legHazards.js';
-import { refreshCell } from '../sim/stoppedHazards.js';
+import { checkDeparture, refreshCell } from '../sim/stoppedHazards.js';
 /** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
 import { beforeDeposit, settleCell } from '../sim/lossSettlement.js';
 import { registerDebris } from './combatWatch.js';
 import {
+  ALL_RESOURCE_IDS, afterCargoPick, cargoIntake, evalFloating, type CargoPick, type ResourceBundle,
   claimTimeMult,
   claimInReach,
   junkScoop,
@@ -48,7 +51,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError } from './planets.js';
-import { evalShipFuel, rebaseShipDrain, survivalOverdue } from '../sim/shipDrain.js';
+import { evalShipFuel, evalShipHull, rebaseShipDrain, survivalOverdue } from '../sim/shipDrain.js';
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 export { releaseClaim };
 import { enqueue, lockTimeline } from '../sim/events.js';
@@ -87,7 +90,8 @@ export async function depositJunkAt(
   y: number,
   tons: number,
   nowMs: number,
-  source?:{ship:string,owner:string}|null,
+  source?: { ship: string; owner: string } | null,
+  floating: ResourceBundle = {},
 ): Promise<void> {
   if (tons <= 0) return;
   await beforeDeposit(client, nowMs);
@@ -104,13 +108,22 @@ export async function depositJunkAt(
     );
     if (field) {
       await preservePassages(client, field, nowMs);
-      const current = evalJunkAmount(Number(field.amount_t), new Date(field.as_of).getTime(), nowMs, config.TIME_SCALE);
-      if (isLiveJunk(current)) {
+      const asOf = field.as_of.getTime();
+      // A late worker can find a scoop already dated after this loss.
+      // Bring the new contribution forward, never wind the cell back.
+      const at = Math.max(nowMs, asOf);
+      const current = evalJunkAmount(Number(field.amount_t), asOf, at, config.TIME_SCALE);
+      const kept = evalFloating(field.floating, asOf, at, config.TIME_SCALE);
+      if (isLiveJunk(current) || Object.keys(kept).length) {
         fieldId = field.id;
+        const added = evalFloating(floating, nowMs, at, config.TIME_SCALE);
+        for (const id of ALL_RESOURCE_IDS) {
+          if (added[id]) kept[id] = (kept[id] ?? 0) + added[id]!;
+        }
+        const fragments = (isLiveJunk(current) ? current : 0) + evalJunkAmount(tons, nowMs, at, config.TIME_SCALE);
         await client.query(
-          `UPDATE junk_fields SET amount_t = $2, as_of = to_timestamp($3 / 1000.0)
-           WHERE id = $1`,
-          [fieldId, current + tons, nowMs],
+          `UPDATE junk_fields SET amount_t=$2, as_of=$3, floating=$4 WHERE id=$1`,
+          [fieldId, fragments, new Date(at), kept],
         );
         await observe(client,'piracy',null,nowMs,{kind:'merge',field:fieldId})
         if(source)await observe(client,'piracy',null,nowMs,{kind:'unresolved',...source})
@@ -119,8 +132,8 @@ export async function depositJunkAt(
       await client.query('DELETE FROM junk_fields WHERE id=$1', [field.id]);
     }
     const { rows: [debris] } = await client.query(
-      `INSERT INTO junk_fields (cell_x, cell_y, x, y, amount_t, as_of)
-       VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0))
+      `INSERT INTO junk_fields (cell_x, cell_y, x, y, amount_t, as_of, floating)
+       VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0), $7)
        ON CONFLICT (cell_x, cell_y) DO NOTHING RETURNING id,x,y`,
       [
         cellX,
@@ -129,6 +142,7 @@ export async function depositJunkAt(
         (cellY + 0.5) * JUNK_CELL_PC,
         tons,
         nowMs,
+        floating,
       ],
     );
     if (!debris) continue;
@@ -181,77 +195,90 @@ export async function collectJunk(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; pick?: CargoPick } = {},
 ): Promise<{ collected: number; fieldLeftT: number }> {
-  const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
+  const timeScale = Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9);
+  const { pick } = opts;
   return orderTransaction(pool, async (client) => {
-    const nowMs = opts.nowMs ?? gameNow();
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
-    if (!ship.junk_collector) {
+    if (!pick && !ship.junk_collector) {
       throw new CommandError('not_available', notices.fitJunkCollectorShipFirst);
     }
     if (!['hovering', 'idle'].includes(ship.status)) {
-      throw new CommandError('not_available', notices.stopOrHoverJunkField);
-    }
-    const cooldownMs = (JUNK_SCOOP_COOLDOWN_HOURS * 3_600_000) / timeScale;
-    if (
-      ship.last_junk_scoop &&
-      nowMs - new Date(ship.last_junk_scoop).getTime() < cooldownMs - 1
-    ) {
-      throw new CommandError(
-        'not_available',
-        notices.collectorNeeds24GameHours,
-      );
+      throw new CommandError('not_available', pick ? notices.cargoDriftBusy : notices.stopOrHoverJunkField);
     }
     const { rows: fields } = await client.query(
       `SELECT * FROM junk_fields WHERE cell_x = $1 AND cell_y = $2 FOR UPDATE`,
       [junkCellOf(Number(ship.x)), junkCellOf(Number(ship.y))],
     );
     const field = fields[0];
-    const available = field
-      ? evalJunkAmount(
-          Number(field.amount_t),
-          new Date(field.as_of).getTime(),
-          nowMs,config.TIME_SCALE,
-        )
-      : 0;
-    if (!isLiveJunk(available)) {
-      throw new CommandError('not_available', notices.noJunkFieldHere);
+    const nowMs = opts.nowMs ?? gameNow();
+    const cooldownMs = (JUNK_SCOOP_COOLDOWN_HOURS * 3_600_000) / timeScale;
+    if (!pick && ship.last_junk_scoop && nowMs - ship.last_junk_scoop.getTime() < cooldownMs - 1) {
+      throw new CommandError('not_available', notices.collectorNeeds24GameHours);
     }
+    if (!field || field.as_of.getTime() > nowMs || (pick && field.id !== pick.fieldId.toLowerCase())) {
+      throw new CommandError('not_available', pick ? notices.cargoDriftGone : notices.noJunkFieldHere);
+    }
+    const asOf = field.as_of.getTime();
+    const mass = evalJunkAmount(Number(field.amount_t), asOf, nowMs, config.TIME_SCALE);
+    const available = isLiveJunk(mass) ? mass : 0;
+    const floating = evalFloating(field.floating, asOf, nowMs, config.TIME_SCALE);
+    const key = pick?.resource ?? 'junk';
+    if (pick) {
+      if (!ALL_RESOURCE_IDS.includes(key) || !floating[key])
+        throw new CommandError('not_available', notices.cargoDriftGone);
+      await requireSupplyLine(client, ship, nowMs);
+      if (ship.meeting_id || ship.line_course)
+        throw new CommandError('not_available', notices.cargoDriftBusy);
+    } else if (!available) throw new CommandError('not_available', notices.noJunkFieldHere);
+
+    // In particular, never reschedule a fuel, crew or hull loss past its due edge.
+    await checkDeparture(client, ship, nowMs);
+    if (survivalOverdue(ship, nowMs)) throw new CommandError('not_available', notices.lifeSupportExpiredWaitDistress);
+    if (evalShipHull(ship, nowMs).hp <= 1e-9 || (ship.fuel_rate_u_per_day < 0 && evalShipFuel(ship, nowMs).units <= 1e-9))
+      throw new CommandError('not_available', notices.cargoDriftBusy);
     await settleStore(client, ship, nowMs);
-    const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
-    // The same rule announces the load and the remainder on the bridge.
-    const { load: scoop } = junkScoop(available, ship.accessories ?? [], holdLoad(ship));
-    if (scoop <= 1e-9) {
-      throw new CommandError('not_available', notices.holdFullFreeContainerCollecting);
-    }
-    cargo.junk = Number(cargo.junk ?? 0) + scoop;
-    await observe(client,'piracy',null,nowMs,{kind:'recovered',wait:await waitingCost(client,shipId,nowMs),field:field.id,ship:shipId,owner:playerId,collected:{junk:scoop}})
+    const hold = holdLoad(ship);
+    const load = pick ? cargoIntake(key, floating[key]!, hold, pick.tons)
+      : junkScoop(available, ship.accessories ?? [], hold).load;
+    if (load <= 1e-9)
+      throw new CommandError('not_available', pick ? notices.cargoDriftFull : notices.holdFullFreeContainerCollecting);
+    if (pick) await recordSalvageReceipt(client, playerId, load, nowMs);
+    const cargo = { ...hold.cargo, [key]: Number(hold.cargo[key] ?? 0) + load };
+    await observe(client, 'piracy', null, nowMs, { kind: 'recovered', wait: await waitingCost(client, shipId, nowMs),
+      field: field.id, ship: shipId, owner: playerId, collected: { [key]: load } });
     await client.query(
-      `UPDATE ships SET cargo = $2, last_junk_scoop = to_timestamp($3 / 1000.0)
-       WHERE id = $1`,
-      [shipId, JSON.stringify(cargo), nowMs],
+      `UPDATE ships SET cargo=$2, last_junk_scoop=coalesce($3::timestamptz, last_junk_scoop) WHERE id=$1`,
+      [shipId, cargo, pick ? null : new Date(nowMs)],
     );
-    const left = available - scoop;
-    await preservePassages(client, field, nowMs);
-    if (!isLiveJunk(left)) {
-      await client.query(`DELETE FROM junk_fields WHERE id = $1`, [field.id]);
+
+    const left = pick ? available : available - load;
+    const remaining = pick ? afterCargoPick(field.floating, floating, key, load) : floating;
+    const empty = !isLiveJunk(left) && !Object.keys(remaining).length;
+    if (!pick || empty) await preservePassages(client, field, nowMs);
+    if (empty) {
+      await client.query('DELETE FROM junk_fields WHERE id=$1', [field.id]);
+    } else if (pick) {
+      await client.query('UPDATE junk_fields SET floating=$2 WHERE id=$1', [field.id, remaining]);
     } else {
       await client.query(
-        `UPDATE junk_fields SET amount_t = $2, as_of = to_timestamp($3 / 1000.0)
-         WHERE id = $1`,
-        [field.id, left, nowMs],
+        'UPDATE junk_fields SET amount_t=$2, as_of=$3, floating=$4 WHERE id=$1',
+        [field.id, isLiveJunk(left) ? left : 0, new Date(nowMs), floating],
       );
     }
-    await refreshCell(client, Number(ship.x), Number(ship.y), nowMs);
+    if (!pick) await refreshCell(client, Number(ship.x), Number(ship.y), nowMs);
+    ship.cargo = cargo;
     await settleStore(client, ship, nowMs);
-    await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
+    await rebaseShipDrain(client, ship, nowMs, 'tank');
+    // Keep the existing scoop receipt. An intact load may be smaller
+    // than a hundredth of a tonne and must agree with the receipt ledger.
     return {
-      collected: Math.round(scoop * 100) / 100,
-      fieldLeftT: Math.round(Math.max(0, left) * 100) / 100,
+      collected: pick ? load : Math.round(load * 100) / 100,
+      fieldLeftT: isLiveJunk(left) ? Math.round(left * 100) / 100 : 0,
     };
   });
 }
@@ -385,19 +412,24 @@ export async function visibleJunkFields(
   playerId: string,
   scopes: { baseSkyPc: number; telescopePcPerLevel: number; probePc: number; shipPc: number },
   nowMs = gameNow(),
-): Promise<{ id: string; x: number; y: number; amountT: number }[]> {
+): Promise<{ id: string; x: number; y: number; amountT: number; floating?: ResourceBundle }[]> {
   const { rows } = await pool.query(
     `
-    ${liveSight()}
-    SELECT DISTINCT j.id, j.x, j.y, j.amount_t, j.as_of
+    ${liveSight()}, here AS (
+      SELECT DISTINCT floor(x / ${JUNK_CELL_PC})::int AS cell_x, floor(y / ${JUNK_CELL_PC})::int AS cell_y
+        FROM ships WHERE owner_id=$1 AND status IN ('idle','hovering') AND follow_ship_id IS NULL
+          AND (hull_category<>'personal' OR meeting_id IS NULL)
+    )
+    SELECT DISTINCT j.id, j.x, j.y, j.amount_t, j.as_of,
+      j.floating, here.cell_x IS NOT NULL AS on_site
      -- Preserve the parameterised cell lookup even for overlapping scopes.
      FROM scopes s CROSS JOIN LATERAL (
-      SELECT id,x,y,amount_t,as_of FROM junk_fields j
+      SELECT id,x,y,cell_x,cell_y,amount_t,as_of,floating FROM junk_fields j
       WHERE j.cell_x BETWEEN floor((s.x-s.radius)/${JUNK_CELL_PC})::int AND floor((s.x+s.radius)/${JUNK_CELL_PC})::int
       AND j.cell_y BETWEEN floor((s.y-s.radius)/${JUNK_CELL_PC})::int AND floor((s.y+s.radius)/${JUNK_CELL_PC})::int
       AND (j.x - s.x)^2 + (j.y - s.y)^2 <= s.radius^2
       OFFSET 0
-     ) j
+     ) j LEFT JOIN here ON here.cell_x=j.cell_x AND here.cell_y=j.cell_y
     `,
     [
       playerId,
@@ -409,10 +441,23 @@ export async function visibleJunkFields(
     ],
   );
   return rows.flatMap(r => {
-    const mass = evalJunkAmount(Number(r.amount_t), new Date(r.as_of).getTime(), nowMs, config.TIME_SCALE);
-    if (!isLiveJunk(mass)) return [];
+    const asOf = r.as_of.getTime();
+    if (asOf > nowMs) return [];
+    const mass = evalJunkAmount(Number(r.amount_t), asOf, nowMs, config.TIME_SCALE);
+    // A distant scope still sees the mark after a scoop. Only an
+    // independent hull in the cell authorizes any goods on the wire.
+    const local = r.on_site === true;
+    const floating = local || !isLiveJunk(mass)
+      ? evalFloating(r.floating, asOf, nowMs, config.TIME_SCALE) : {};
+    const loaded = Object.keys(floating).length > 0;
+    if (!isLiveJunk(mass) && !loaded) return [];
+    // A live trace rounded down to the disappearance threshold would
+    // show neither the hit nor the wear while the server charges both.
+    const rounded = Math.round(mass * 10) / 10;
+    const amountT = !isLiveJunk(mass) ? 0 : isLiveJunk(rounded) ? rounded : mass;
     return [{
-      id: r.id, x: Number(r.x), y: Number(r.y), amountT: Math.round(mass * 10) / 10,
+      id: r.id, x: Number(r.x), y: Number(r.y), amountT,
+      ...(local && loaded && { floating }),
     }];
   });
 }

@@ -1,19 +1,22 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Check, ClipboardCheck, X } from 'lucide-react';
 import {
   NEED_KEYS, resourceName, type CombatBoard, type GroundDesk, type PartyReview, type ResourceId,
 } from '@atg/shared';
+import { ConfirmCheck } from '../../components/ConfirmCheck';
 import { ResourceIcon } from '../../components/InventoryVisuals';
 import { useDialogFocus } from '../../components/useDialogFocus';
 import { useOwnerFocus } from '../../components/useOwnerFocus';
 import { useCombatText } from '../copy';
 import { landingRisk } from '../descent';
+import { ReviewStanding, ReviewTerms } from './Leaflet';
 import type { Carrier, Home } from './model';
 import { actionOf, reviewCheck, type Pending } from './orders';
-import { Facts, Roll, ShipInfo, useGroundText } from './Readings';
-import { digitsApart } from './model';
+import { Deadline, Facts, Roll, ShipInfo, useGroundText } from './Readings';
+import { digitsApart, forNextAssault, pendingTerms } from './model';
 import { Priority, useSiteNames } from './Sites';
 
 function Good({ resource }: { resource:ResourceId }) {
@@ -77,10 +80,13 @@ export function CivilRisk({ carrier,board,first }: {carrier:Carrier; board:Comba
   </section>;
 }
 
-function Summary({ pending:{ order:o,receipt },board,desk }: {pending:Pending; board:CombatBoard; desk:GroundDesk}) {
+function Summary({ pending:{ order:o,receipt },board,desk,now }: {
+  pending:Pending; board:CombatBoard; desk:GroundDesk; now:number;
+}) {
   const { t } = useGroundText();
   const { copy } = useCombatText();
   const front = 'operationId' in o ? desk.operations.find(f => f.id === o.operationId) : undefined;
+  const terms = front && pendingTerms(front);
   if (o.action === 'review') {
     const d = o.draft;
     const home = desk.worlds.find(w => w.bodyId === d.bodyId);
@@ -107,6 +113,11 @@ function Summary({ pending:{ order:o,receipt },board,desk }: {pending:Pending; b
         : <p>{t.waitRelief}</p>}
     </>;
   }
+  if ((o.action === 'offer' || o.action === 'answer') && front) return <>
+    <strong>{front.name}</strong>
+    {terms && <Deadline label={t.terms.due} at={terms.dueAt} scale={desk.timeScale} now={now}/>}
+    <ReviewTerms attack={front.side==='attack'} answer={o.action==='answer' ? o.answer : undefined}/>
+  </>;
   if (o.action === 'withdraw' && front) return <>
     <strong>{front.name}</strong><p data-risk>{t.withdrawn}</p>
     {front.landings?.filter(l => l.phase === 'descent' || l.phase === 'waiting').map(l =>
@@ -124,8 +135,10 @@ function Summary({ pending:{ order:o,receipt },board,desk }: {pending:Pending; b
   const subject = o.action === 'standing' ? desk.worlds.find(w => w.bodyId === o.bodyId) : front;
   return subject && <>
     <strong>{subject.name}</strong>
-    <p>{o.action === 'standing' ? t.standing : front?.phase === 'descent' ? t.firstCall : front?.callPending ? t.keepCall : t.extra}</p>
+    <p>{o.action === 'standing' ? forNextAssault(desk,subject.bodyId) ? t.terms.next : t.standing
+      : front?.phase === 'descent' ? t.firstCall : front?.callPending ? t.keepCall : t.extra}</p>
     {front?.callPending && <p data-risk>{t.replacement}</p>}
+    {o.action==='standing' && <ReviewStanding choice={o.instructions.leaflet}/>}
     <p>{t.cost}</p>
     <Roll title={t.edit} first={[t.call,o.instructions.call]}/>
     <Priority contacts={subject.contacts} priority={o.instructions.priority} label={t.priorities}/>
@@ -133,8 +146,8 @@ function Summary({ pending:{ order:o,receipt },board,desk }: {pending:Pending; b
   </>;
 }
 
-export function GroundReview({ board,desk,pending,cancel,accept,stale }: {
-  board:CombatBoard; desk:GroundDesk; pending:Pending; cancel:() => void; accept:() => void; stale:boolean;
+export function GroundReview({ board,desk,now,pending,cancel,accept,stale }: {
+  board:CombatBoard; desk:GroundDesk; now:number; pending:Pending; cancel:() => void; accept:() => void; stale:boolean;
 }) {
   const { t } = useGroundText();
   const { copy } = useCombatText();
@@ -143,24 +156,34 @@ export function GroundReview({ board,desk,pending,cancel,accept,stale }: {
   const ref = useDialogFocus(cancel);
   const action = actionOf(pending.order);
   const current = !stale && reviewCheck(pending.order,board,desk) === pending.check;
-  const risk = action === 'land' || action === 'withdraw';
+  const order = pending.order;
+  const risk = action === 'land' || action === 'withdraw' || (order.action==='answer' && order.answer==='accept')
+    || (order.action==='standing' && order.instructions.leaflet==='accept');
+  const sign = action==='standing' || action==='offer' || action==='answer';
+  const [checked,check] = useState(false);
+  useEffect(() => { if (!current) check(false); },[current]);
+  const checkId = useId();
+  const heading = order.action==='answer' ? t.terms.choice(order.answer,
+    desk.operations.some(f => f.id===order.operationId && f.side==='attack'))
+    : action === 'load' ? t.confirmLoad : action === 'return' ? t.confirmReturn : t.action[action];
   const Icon = risk ? AlertTriangle : ClipboardCheck;
   return createPortal(<div className="def hw-window-layer gd-layer">
     <div className="hw-window gd-window" ref={ref} role="dialog" aria-modal="true" tabIndex={-1} aria-labelledby={id}>
       <header className="hw-window__header">
         <Icon size={22} aria-hidden/>
         <div className="hw-window__name"><small>{copy.confirmTitle}</small>
-          <h2 id={id}>{action === 'load' ? t.confirmLoad : action === 'return' ? t.confirmReturn : t.action[action]}</h2>
+          <h2 id={id}>{heading}</h2>
         </div>
         <button type="button" className="hw-key" aria-label={copy.dismiss} onClick={cancel}><X size={19} aria-hidden/></button>
       </header>
       <div className="hw-window__glass def-stack" tabIndex={0}>
-        {current ? <Summary pending={pending} board={board} desk={desk}/> : <p role="alert" data-risk>{t.changed}</p>}
+        {current ? <Summary pending={pending} board={board} desk={desk} now={now}/> : <p role="alert" data-risk>{t.changed}</p>}
+        {sign && current && <ConfirmCheck id={checkId} checked={checked} onChange={check}/>}
       </div>
       <footer className="hw-window__footer">
         <button type="button" className="hw-key" onClick={cancel}>{copy.cancel}</button>
-        <button type="button" className="hw-key gd-confirm" data-risk={risk || undefined} disabled={!current}
-          onClick={accept}><Check size={18} aria-hidden/>{copy.confirm}</button>
+        <button type="button" className="hw-key gd-confirm" data-risk={risk || undefined}
+          aria-describedby={sign && current ? checkId : undefined} disabled={!current || (sign && !checked)} onClick={accept}><Check size={18} aria-hidden/>{copy.confirm}</button>
       </footer>
     </div>
   </div>,document.body);

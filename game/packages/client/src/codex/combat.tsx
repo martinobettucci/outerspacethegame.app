@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.103, 14.135 | docs/MANUAL_PLAN.md §10.146 */
@@ -450,6 +451,7 @@ export function CombatBody() {
           [c.pulse, r.roundSeconds],
           [c.defender, c.escapeFormula(r.escapeRatio, r.escapeCap)],
           [c.lock, r.initiatorLock],
+          [c.afloat, pct(r.cargoSurvival)],
           [c.wreck, pct(r.salvageFraction)],
         ]}
       />
@@ -489,8 +491,8 @@ export function CombatBody() {
         ? `L’ordre déclare la guerre. Les tirs restent inconnus. Sans préparation, une défense active vous fait rebrousser chemin. Un blindage de niveau ${DESCENT.armour} ou plus protège la coque et réduit les dégâts de ${pct(DESCENT.shield)}. Autre option : dans les ${DESCENT.coverRounds} dernières manches, détruisez une défense ou faites tirer la garnison sur une autre de vos coques lors d’une attaque ici. Cette diversion remplace la réduction et évite le tir en survol.`
         : `The order declares war. Incoming fire is unknown. An active defence turns back an unprepared ship. Level ${DESCENT.armour} armour or better shields the hull for ${pct(DESCENT.shield)} less damage. Alternatively, in the last ${DESCENT.coverRounds} rounds, destroy a defence or draw fire with another of your ships in a raid here. That diversion replaces the reduction and skips hover fire.`}</p>
       <p>{fr
-        ? `Au plus un tir par manche de ${COMBAT.roundSeconds} secondes de jeu : survol puis ${DESCENT.bands.length - 1} manches de descente. Le dernier tir perd ${pct(DESCENT.finalProtection)} de sa puissance. Le meilleur pilote en survol et le meilleur scientifique en descente évitent chacun jusqu’à ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} des dégâts de leur phase. Aucun n’est requis. Si la coque cède, tous les occupants et tout le chargement sont perdus. Se poser ne suffit pas pour conquérir.`
-        : `At most one shot every ${COMBAT.roundSeconds} game seconds: hover, then ${DESCENT.bands.length - 1} descent rounds. The last shot loses ${pct(DESCENT.finalProtection)} of its power. The best pilot in hover and scientist on descent each save up to ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} of damage in their phase. Neither is required. A wreck takes everyone and everything aboard. Landing alone does not win the world.`}</p>
+        ? `Au plus un tir par manche de ${COMBAT.roundSeconds} secondes de jeu : survol puis ${DESCENT.bands.length - 1} manches de descente. Le dernier tir perd ${pct(DESCENT.finalProtection)} de sa puissance. Le meilleur pilote en survol et le meilleur scientifique en descente évitent chacun jusqu’à ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} des dégâts de leur phase. Aucun n’est requis. ${c.descentLoss} Se poser ne suffit pas pour conquérir.`
+        : `At most one shot every ${COMBAT.roundSeconds} game seconds: hover, then ${DESCENT.bands.length - 1} descent rounds. The last shot loses ${pct(DESCENT.finalProtection)} of its power. The best pilot in hover and scientist on descent each save up to ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} of damage in their phase. Neither is required. ${c.descentLoss} Landing alone does not win the world.`}</p>
       <Passage topic="ground"/>
       {groundManual(lang).map(([label,body]) => <p key={label}><strong>{label}</strong> · {body}</p>)}
       <p>{c.transfer}</p>

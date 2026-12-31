@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.175 */
 /** @spec docs/BACKLOG.md#O1-70 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.167 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.168 | docs/MANUAL_PLAN.md §10.147 */
+// @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228
+import { pictureDensity } from '../desktopPage/density';
 import { gameNow } from '../hooks/devClock';
 import * as T from 'three';
 import { motionSignal } from '../access/motionSignal';
@@ -60,6 +63,7 @@ function attach(
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.info.autoReset = false;
   let closed = false, drawing = false, dirty = true, started = false, editing = false, sized = false;
+  let alarm: ReturnType<typeof setTimeout> | undefined;
   let last = 0, listen = 0, frame = 0, n = 0, revision = deck, current = selected;
   const waiting: (() => void)[] = [];
   const pace = new Pace(() => !closed);
@@ -92,6 +96,7 @@ function attach(
   function resume() {
     last = 0;
     if (document.hidden) {
+      clearTimeout(alarm);
       cancelAnimationFrame(frame);
       frame = 0;
       silence();
@@ -109,7 +114,7 @@ function attach(
     }
     const quality = grades[governor.grade];
     canvas.dataset.grade = governor.grade;
-    renderer.setPixelRatio(Math.min(quality.ratio, window.devicePixelRatio || 1, Math.sqrt(4000000 / w / h)));
+    renderer.setPixelRatio(Math.min(pictureDensity(quality.ratio), Math.sqrt(4000000 / w / h)));
     renderer.setSize(Math.round(w), Math.round(h), false);
     space.resize(w, h);
     const size = Math.min(2048, quality.shadow[0]);
@@ -124,6 +129,7 @@ function attach(
   let maxCalls = 0, maxTriangles = 0, samples = 0, spent = 0;
   function render(now: number) {
     frame = 0;
+    clearTimeout(alarm);
     if (closed || document.hidden || editing || !drawing || !sized) return;
     const still = movement.matches;
     const elapsed = last ? Math.max(0, now - last) : 0;
@@ -136,8 +142,8 @@ function attach(
       const t0 = performance.now();
       const burn = space.step(gameNow(), elapsed * 0.001, still, renderer.getPixelRatio());
       if (fresh || now - listen > 85) {
-        manager.listener.field(mount, emissions(deck, rig, burn, current.area), rig.view.zoom * 1.38, 12);
-        manager.action.visible(mount, deck.active ? 'work' : null);
+        manager.listener.field(mount, emissions(deck, rig, works.signal, current.area, works.companions), rig.view.zoom * 1.38, 12);
+        manager.action.visible(mount, deck.active && burn.power ? 'work' : null);
         listen = now;
       }
       renderer.shadowMap.needsUpdate = fresh || n++ % q.shadowEvery === 0;
@@ -151,7 +157,7 @@ function attach(
       samples++;
       if (fresh || samples % 15 === 0 || !started) {
         Object.assign(canvas.dataset, { calls: maxCalls, triangles: maxTriangles,
-          updateMs: spent / samples, frames: samples, phase: burn.phase,
+          updateMs: spent / samples, frames: samples, phase: works.signal.phase,
           zoom: rig.view.zoom, bearing: rig.view.yaw, still, selected: current.id });
       }
       if (!started) {
@@ -160,6 +166,7 @@ function attach(
       }
       if (!still && elapsed > 0 && governor.frame(elapsed)) resize();
       if (!still) schedule();
+      else if (works.signal.changing || works.companions.some(s => s.frame?.changing)) alarm = setTimeout(paint, 250);
     } catch { failed(); }
   }
 
@@ -183,7 +190,7 @@ function attach(
     });
   }
   const detach = rig.attach(canvas, paint, {
-    wheel: true, pinch: true, select: choose,
+    wheel: true, select: choose,
     hover: (x, y) => { if (drawing && !editing) hover(space.pick(x, y)); },
     leave: () => hover(),
   });
@@ -204,6 +211,7 @@ function attach(
   exits.push(() => {
     closed = true;
     end.abort();
+    clearTimeout(alarm);
     cancelAnimationFrame(frame);
     silence();
   });

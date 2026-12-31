@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import {
   COMBAT, partySize, type GroundBattle, type GroundEdge, type GroundSite,
@@ -11,11 +12,13 @@ import { fighters, hullRows, type Fighter } from './combatHulls.js';
 import { gameHoursMs } from './combatRules.js';
 import { cleared, groundHeroes, stillLegal, transport } from './groundAccess.js';
 import { localReserve, writeReserve } from './groundCensus.js';
+import { quietHour } from './groundLeaflet.js';
 import { alertGround, reportControl } from './groundReports.js';
 import { fireAtSurface, surfaceRotation } from './groundRotation.js';
 import { collectRelief, endFront } from './groundSettlement.js';
 import { openFront, postHour } from './groundSteps.js';
 import { currentBattle, lockFront, noInstructions, storeBattle, workplaces, type Front, type Landing } from './groundStore.js';
+import { pendingTerms } from './groundTerms.js';
 import { otherPassengers, savePassengers, withPassengers } from './groundTravel.js';
 import { lockFleets } from './hullLocks.js';
 
@@ -137,6 +140,9 @@ export const onGroundHour: EventHandler = async (c,event) => {
   const state = await currentBattle(c,front,localReserve(snap));
   const { rows:standing } = await c.query('SELECT id FROM buildings WHERE body_id=$1',[front.body_id]);
   const live = new Set(standing.map(b => b.id));
+  if (pendingTerms(front)) {
+    return quietHour(c,front,at,snap,{ ...state, posts:state.posts.filter(p => live.has(p.id)) });
+  }
   const { rows:units } = await c.query(
     `SELECT id,powered FROM ground_units WHERE body_id=$1 AND status IN ('installed','returning') AND hp>0`,
     [front.body_id]);

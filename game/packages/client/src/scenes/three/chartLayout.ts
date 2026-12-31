@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DESIGN_SYSTEM.md §§6,9 | docs/DESIGN_SYSTEM_APP.md §14.165 | docs/MANUAL_PLAN.md §10.143 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -292,12 +293,13 @@ export function recoveryPlots(
   taken.push(...plots);
   const r = fieldRadius(rig.scale);
   const adrift: Contact[] = [];
-  const fields = scrap.filter((f) => f.amountT > 0).sort((a, b) => (a.id < b.id ? -1 : 1));
+  const fields = scrap.slice().sort((a, b) => (a.id < b.id ? -1 : 1));
   for (const f of fields) {
+    const cargo = f.floating ? { containers: true, fragments: f.amountT > 0 } : {};
     const origin = rig.project(f.x, f.y);
     const world = sky && fieldWorld(f, sky.bodies);
     if (!sky || !world) {
-      adrift.push({ ...origin, r, kind: 'junk', id: f.id });
+      adrift.push({ ...origin, ...cargo, r, kind: 'junk', id: f.id });
       continue;
     }
     const ring = sky.rings.get(world.id) ?? [];
@@ -308,7 +310,7 @@ export function recoveryPlots(
     sky.kept.set(f.id, arc.angle);
     const beads = arcBeads(arc);
     taken.push(...beads);
-    plots.push({ ...arcPoint(arc, 0), r, kind: 'junk', id: f.id, originX: origin.x, originY: origin.y, arc, beads });
+    plots.push({ ...arcPoint(arc, 0), ...cargo, r, kind: 'junk', id: f.id, originX: origin.x, originY: origin.y, arc, beads });
   }
   // A drifting cloud stays out of the rings where craft circle a world.
   if (adrift.length && sky)

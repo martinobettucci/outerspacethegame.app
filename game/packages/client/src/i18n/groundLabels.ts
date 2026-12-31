@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.190, 14.208, 14.233 | docs/MANUAL_PLAN.md §10.211 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
 import {
   COMBAT, GROUND, HABITAT, INTEL_TIER_STRATEGIC, LANDING_SEATS, people,
 } from '@atg/shared';
+import { leafletLabels } from './groundLeaflet';
 import type { Language } from './terms';
 
 export function groundLabels(lang: Language) {
@@ -9,6 +11,7 @@ export function groundLabels(lang: Language) {
   const n = (value: number) => people(value,lang);
   const scope = INTEL_TIER_STRATEGIC;
   return {
+    terms:leafletLabels(lang),
     tab: fr ? 'Assauts' : 'Assaults',
     open: fr ? 'Ouvrir l’assaut' : 'Open assault',
     receipt: fr ? 'Lire le rapport' : 'Read report',
@@ -50,6 +53,8 @@ export function groundLabels(lang: Language) {
       ashore:fr ? 'À terre' : 'Ashore', turned:fr ? 'Demi-tour' : 'Turned back', wreck:fr ? 'Détruit, tous les passagers perdus' : 'Wrecked, everyone aboard lost',
     },
     action: {
+      offer:fr ? 'Demander la reddition' : 'Ask for surrender',
+      answer:fr ? 'Répondre' : 'Answer',
       load:fr ? 'Vérifier l’embarquement' : 'Review embarkation', return:fr ? 'Vérifier le retour' : 'Review return',
       land:fr ? 'Débarquer le groupe' : 'Land the party', relieve:fr ? 'Envoyer des renforts' : 'Send relief',
       priorities:fr ? 'Envoyer les priorités' : 'Send priorities', defend:fr ? 'Répondre à l’assaut' : 'Answer the assault',

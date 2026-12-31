@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 import { gameNow } from '../sim/devClock.js';
@@ -9,9 +10,11 @@ import { combatTransaction, type CombatClock } from './combatRules.js';
 import { knownPriority, requireOpenEdge, stillLegal, surveyed, transport } from './groundAccess.js';
 import { reviewedDraft, staleGround, transferParty } from './groundCensus.js';
 import { beginDescent } from './groundEvents.js';
+import { offerTerms, signTerms } from './groundLeaflet.js';
 import { alertGround } from './groundReports.js';
 import { endFront } from './groundSettlement.js';
 import { lockFront, type Front } from './groundStore.js';
+import { pendingTerms } from './groundTerms.js';
 import { lockFleets } from './hullLocks.js';
 import { CommandError } from './planets.js';
 
@@ -23,6 +26,7 @@ async function home(c: Client, player: string, draft: PartyDraft, clock: CombatC
   if (draft.kind === 'load' && draft.operationId) {
     const front = await lockFront(c,draft.operationId,player,[draft.shipId],[draft.bodyId]);
     if (!front || front.owner_id !== player || !front.battle) throw missing();
+    if (front.leaflet_phase) throw new CommandError('not_available',guards.groundClosed);
     const at = clock();
     await requireOpenEdge(c,front,at);
     if (!await stillLegal(c,front,at)) throw denied();
@@ -96,17 +100,26 @@ export function groundCommand(pool: pg.Pool, player: string, order: GroundReques
         return {accepted:true, operationId:await commitLanding(c,player,order,clock)};
     }
     const front = await lockFront(c,order.operationId,player,order.action==='relieve' ? [order.shipId] : []);
-    const defence = order.action === 'defend';
-    if (!front || player !== (defence ? front.defender_id : front.owner_id)) throw missing();
+    if (!front) throw missing();
+    const pending = pendingTerms(front);
+    if (order.action === 'answer' && !pending) throw staleGround();
+    const defence = order.action === 'defend' || order.action === 'answer' && pending === 'offered';
+    if (player !== (defence ? front.defender_id : front.owner_id)) throw missing();
     if (order.version !== (defence ? front.defence_version : front.attack_version)) throw staleGround();
     const now = clock();
     await requireOpenEdge(c,front,now);
+    if (pending && order.action !== 'answer') throw new CommandError('not_available',guards.groundTruce);
+    if (front.leaflet_phase && order.action === 'relieve') throw new CommandError('not_available',guards.groundClosed);
     if (order.action === 'withdraw') {
       await endFront(c,front,now);
       return {accepted:true};
     }
     if (!await stillLegal(c,front,now)) throw denied();
-    if (order.action === 'relieve') {
+    if (order.action === 'offer') {
+      await offerTerms(c,front,now);
+    } else if (order.action === 'answer') {
+      await signTerms(c,front,now,defence ? 'defence' : 'attack',order.answer);
+    } else if (order.action === 'relieve') {
       if (!front.battle) throw missing();
       const civil = await transport(c,order.shipId,player,front.body_id,order.partyId,now);
       const bound = civil?.row.ground_party?.operationId;

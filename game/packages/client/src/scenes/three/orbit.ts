@@ -23,7 +23,6 @@ export interface PlanInput {
   hover?: (pixelX: number, pixelY: number) => void;
   leave?: () => void;
   wheel?: boolean;
-  pinch?: boolean;
   drag?: 'turn' | 'pan';
 }
 export type PlanPoint = { x: number; z: number };
@@ -219,7 +218,8 @@ export class PlanCamera {
   }
 
   /** A gesture owns its pointer until release. Moving away and back
-   * never becomes a click. A second pointer cancels selection. */
+   * never becomes a click. A second pointer cancels selection. Two fingers
+   * move and enlarge every picture (docs/BACKLOG.md#O1-126 | docs/DESIGN_SYSTEM_APP.md §14.239). */
   attach(surface: HTMLElement, changed: () => void, options: PlanInput = {}) {
     type Grab = { id: number; x: number; y: number; turn: boolean; moved: boolean; select: boolean };
     let grab: Grab | undefined;
@@ -231,7 +231,7 @@ export class PlanCamera {
     const down = (e: PointerEvent) => {
       if (grab) {
         grab.select = false;
-        if (options.pinch && e.pointerType === 'touch' && !second && e.pointerId !== grab.id) {
+        if (e.pointerType === 'touch' && !second && e.pointerId !== grab.id) {
           second = { id: e.pointerId, ...local(e) };
           grab.moved = true;
           options.leave?.();

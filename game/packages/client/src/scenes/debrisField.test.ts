@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import { describe, expect, it } from 'vitest';
 import type { DerelictView, GalaxyBody, JunkFieldView } from '../api';
-import { arcBeads, arcPoint, debrisFamilies, debrisFamily, fieldWorld } from './debrisField';
+import { arcBeads, arcPoint, debrisFamilies, debrisFamily, drawClosedCargo, fieldWorld } from './debrisField';
 import { chartFootprints, fieldRadius, recoveryPlots, type FieldSky } from './three/chartLayout';
 import { orbitLane, orbitReach, outerRing } from './three/chartOrbit';
 import { PlanCamera } from './three/orbit';
@@ -154,9 +155,18 @@ describe('A field in deep space', () => {
     expect(plot.arc).toBeUndefined();
     expect(Math.hypot(plot.x - disc.x, plot.y - disc.y)).toBeGreaterThan(outerRing(disc.r, 3, 30) + 30 + plot.r);
   });
-  it('is absent without mass', () => {
+  it.each([480, 500])('keeps one mark until the last material is gone at x=%d', x => {
     const { rig, discs, sky } = chart(1);
-    expect(recoveryPlots(rig, [], [field('f', 480, 505, 0)], discs, null, sky)).toEqual([]);
+    const plots = (fields: JunkFieldView[]) => recoveryPlots(rig, [], fields, discs, null, sky);
+    const signal = field('f', x, 500, 0);
+    const far = plots([signal]);
+    expect(far).toHaveLength(1);
+    expect(far[0]).not.toHaveProperty('containers');
+    expect(!!far[0]!.arc).toBe(x === 500);
+    const local = { ...signal, floating: { ore: 0.25 } };
+    expect(plots([local])).toMatchObject([{ ...far[0], containers: true, fragments: false }]);
+    expect(plots([{ ...local, amountT: 5 }])).toMatchObject([{ ...far[0], containers: true, fragments: true }]);
+    expect(plots([])).toEqual([]);
   });
 });
 
@@ -170,4 +180,25 @@ it('gives the outer ring that the craft really use', () => {
     expect(outerRing(40, count, 20)).toBeCloseTo(Math.max(...reach), 6);
   }
   expect(orbitReach(100, 1, 20)).toBe(100);
+});
+
+describe('Closed containers on the flat chart', () => {
+  it.each([false, true])('draws the two whole boxes at one mark, loose fragments %s', scattered => {
+    const faces: number[][] = [], outlines: number[][] = [];
+    let depth = 0, lids = 0;
+    const ink = {
+      save: () => { depth++; }, restore: () => { depth--; },
+      translate: (x: number, y: number) => expect([x, y]).toEqual([80, 60]),
+      rotate() {}, scale() {}, moveTo() {}, lineTo() {}, stroke() {}, closePath() {}, beginPath() {},
+      fill: () => { lids++; },
+      fillRect: (...box: number[]) => faces.push(box), strokeRect: (...box: number[]) => outlines.push(box),
+    } as unknown as CanvasRenderingContext2D;
+    drawClosedCargo(ink, 80, 60, 22, scattered);
+    expect(depth).toBe(0);
+    expect(outlines).toHaveLength(2);
+    expect(outlines[0]![1]).not.toBe(outlines[1]![1]);
+    expect(lids).toBe(4); // A roof and an end on each.
+    expect(faces.filter(box => box[2]! > box[3]!)).toEqual(outlines);
+    expect(faces.length > outlines.length).toBe(scattered);
+  });
 });

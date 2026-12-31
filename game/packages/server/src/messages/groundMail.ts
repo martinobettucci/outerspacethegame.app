@@ -1,9 +1,25 @@
+/** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/DESIGN_SYSTEM_APP.md §14.103 | docs/MANUAL_PLAN.md §10.146 */
 import { BPS_BASE, BUILDINGS, GROUND, term, type BuildingKey } from '@atg/shared';
 
 const pct = GROUND.threshold * 100 / BPS_BASE;
 export const groundMail = {
+  offered: ['Surrender requested', 'Reddition demandée',
+    'Fire has stopped here. The defender can yield, ask for a withdrawal or refuse.',
+    'Le feu cesse ici. La défense peut céder la planète, demander le retrait ou refuser.'],
+  countered: ['Withdrawal requested', 'Retrait demandé',
+    'The attacker can withdraw or refuse. The deadline stays the same.',
+    'L’assaillant peut se retirer ou refuser. Le délai reste le même.'],
+  refused: ['Terms refused', 'Accord refusé',
+    'Fighting can resume. No more attacking parties can land.',
+    'Le combat peut reprendre. Les assaillants ne peuvent plus débarquer de renforts.'],
+  surrendered: ['World surrendered', 'Planète cédée',
+    'Survivors join the colony. The former owner may collect one reserve ship if available.',
+    'Les survivants rejoignent la colonie. L’ancien propriétaire peut récupérer un vaisseau en réserve s’il en avait un.'],
+  withdrawn: ['Withdrawal agreed', 'Retrait accepté',
+    'The defender keeps the world. The survivors ashore stay with the colony.',
+    'La défense garde la planète. Les survivants à terre restent dans la colonie.'],
   approach: ['Civil on approach', 'Civil en approche',
     'A combat ship holds the corridor. The landing party is still aboard.',
     'Un vaisseau de combat tient le passage. Le groupe de débarquement est encore à bord.'],

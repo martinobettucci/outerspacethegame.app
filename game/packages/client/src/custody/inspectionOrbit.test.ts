@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
+/** @verifies docs/BACKLOG.md#O1-92 */
 /** @verifies docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 import { describe, it, expect } from 'vitest';
-import { Box3, Vector3 } from 'three';
+import { Box3, Mesh, Vector3 } from 'three';
 import { disposeTree } from '../scenes/three/atelier';
 import { standardView, adjustView, inspectorKey, orbitBy, exhibit } from './inspectionOrbit';
 import type { MobileCard } from './useCustody';
@@ -75,6 +77,10 @@ describe('the reserve turntable', () => {
       expect(Math.max(size.x, size.z)).toBeCloseTo(2);
       expect(box.getCenter(new Vector3()).length()).toBeLessThan(1e-5);
       expect(size.y).toBeGreaterThan(0.1);
+      if (unit.kind === 'ship') body.traverse(m => {
+        if (m instanceof Mesh && m.name === 'lamps')
+          expect(m.geometry.getAttribute('color').array.some((n: number) => n > 0)).toBe(false);
+      });
     } finally {
       disposeTree(body);
     }

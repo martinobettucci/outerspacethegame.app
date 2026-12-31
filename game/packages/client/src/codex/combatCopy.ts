@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 | docs/DESIGN_SYSTEM.md §§1.5, 6–9 | docs/DESIGN_SYSTEM_APP.md §14.195 | docs/MANUAL_PLAN.md §10.173 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §§14.166, 14.169 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.170 | docs/MANUAL_PLAN.md §10.149 */
@@ -34,7 +35,7 @@ export const combatCopy = {
   priority: 'Focus fire follows the chosen contact. Lowest HP and Highest attack redirect each salvo to an eligible opponent. A weapon fires only with enough crew and fuel. An active tanker link silences both hulls.',
   attack: 'Choose Engage to commit your ship. Add nearby ships under Strike group before confirming. Firing declares war. Every living attacker fires in the same round, even if a return shot destroys it. Inspect the event under Reports to see who hit whom and how much damage landed.',
   escape: 'Use Escape when attacked for an automatic attempt or Request retreat during ship combat. A surviving defender can break contact sooner against a slower pursuer. The initiator has a longer commitment. Breaking contact releases the ship where it is. Plot a course to leave.',
-  loss: 'A ship at zero hull takes its crew with it. Surviving craft keep their damage. The wreck leaves debris, which costs a few hull points to whoever lands, takes off or crosses there. Personal ships are immune. A probe can be destroyed, but it cannot take or be taken by boarding. If either ship is destroyed during refuelling, the fuel already pumped stays with the receiving ship. Fuel aboard a destroyed ship is lost with it.',
+  loss: 'A ship at zero hull takes its crew with it. Surviving craft keep their damage. Fragments can damage passing ships. In Reports, look below the hits for loose cargo left adrift at the time of the loss. Anyone can take it. Stop at the field to see what remains. Sealed freight stays out of reach. Personal ships are immune. A probe can be destroyed, but it cannot take or be taken by boarding. If either ship is destroyed during refuelling, the fuel already pumped stays with the receiving ship. Fuel aboard a destroyed ship is lost with it.',
   units: 'Production and deployment',
   district: 'In Garrison, select a world and open Production. Unlock an available unit card using local supplies. The price already includes this world’s research savings and matches the research tree. The review states the price first and what a unit costs afterwards. A staffed military district under militarist government builds the selected model up to its own level. Each district runs an independent queue. The district draws supplies as it builds. You can order with an empty store and deliver what is missing later. A finished vehicle enters an active private warehouse first, then the ground buffer. Public display space cannot take a delivery. If the line is waiting, move a unit or make a warehouse private. The paid order stays in the queue.',
   deployment: 'Under Reserves, choose a stored vehicle and Deploy. A unit already in a warehouse deploys faster. A deployed unit uses garrison slots without using a building tile. The host pays service from local fuel cells at activation and each game day. An unpaid unit stays in place but goes offline and cannot screen buildings. It retries at the next service.',
@@ -50,7 +51,7 @@ export const combatCopy = {
   orbital: 'While hovering above one of your planets, select the ship in Defense and open Orbital refit. Installation draws the equipment and materials from that world. A higher upgrade replaces the previous one. Removing an accessory may dismantle it if storage is full when removal finishes. Travel waits until the refit ends.',
   freight: (weight: string) => `Small, medium and large vehicles occupy ${weight} containers respectively, shared with goods and equipment. Dock your carrier. In Open hull, pick a vehicle under Vehicles ashore. In Open warehouse, select it in Vehicle vaults and choose the carrier. Check its serial and the new hold count, then choose Load vehicle. Ground units also travel through Garrison and Carriers in Defense.`,
   freightArrival: 'After landing, select the vehicle aboard and choose Unload vehicle. It needs one free private slot of its own size. If only public rooms have space, make a warehouse private first. An allied host must allow guest parking on the planet and in a private warehouse. A garrison permit is enough for ground units. A docked visitor may still collect their property after permission ends. A siege stops transfers in both directions.',
-  freightRisk: 'Land settlers and empty the hold before storing a ship. Storage releases the crew. Leave it uncrewed, finish any work, cancel any sale and release any seal before loading. Stowed vehicles stay idle. If stranded, recover the carrier and dock. Its next owner takes the load. Destruction loses everything aboard.',
+  freightRisk: 'Land settlers and empty the hold before storing a ship. Storage releases the crew. Leave it uncrewed, finish any work, cancel any sale and release any seal before loading. Stowed vehicles stay idle. If stranded, recover the carrier and dock. Its next owner takes the load. If the carrier is destroyed, the vehicles and ships it carries are lost.',
   sizes: 'Values separated by slashes follow small, medium, large or ascending level.',
   age: 'Founder shield radius and real duration',
   quota: 'Maximum received per UTC day while new',
@@ -74,7 +75,9 @@ export const combatCopy = {
   pulse: 'Salvo interval in game seconds',
   defender: 'Defender lock in rounds, rounded up',
   lock: 'Initiator lock in rounds',
-  wreck: 'Build mass and cargo becoming debris',
+  afloat: 'Loose resources left intact',
+  wreck: 'Broken mass left as debris',
+  descentLoss: 'Everyone aboard dies if the hull breaks up. Loose cargo can still float away.',
   base: 'Garrison slots per tile',
   extra: 'Slot bonus per active district level',
   charges: 'Slots occupied by unit level',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
@@ -11,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { GEAR, powerSummary, type BuildingKey, type CombatBoard, type GroundWorld, type ResourceId } from '@atg/shared';
 import { BourseStation } from '../bourse/Channel';
+import { cargoWords } from '../i18n/debrisLabels';
 import { resourceName } from '../i18n/terms';
 import { CombatScreen } from '../combat/CombatScreen';
 import { ProbeRack } from '../components/ProbeRack';
@@ -304,6 +306,84 @@ describe('the craft on the chart', () => {
     screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([collector],
       [{ id: '22222222-2222-4222-8222-222222222222', amountT: 12, x: ship.x, y: ship.y }]));
     expect((await onKey('scoop')).closest('[data-bank=Systems]')).not.toBeNull();
+  });
+
+  it.each(['en', 'fr'] as const)('goes from the field to a free hold without a collector in %s', async lang => {
+    const boat = hull({ status: 'hovering', hoverBodyId: home.id });
+    const field = { id: '22222222-2222-4222-8222-222222222222', amountT: 0, x: boat.x, y: boat.y,
+      floating: { ore: 0.15, carbon: 0.15 } };
+    const station = service([boat], [field]), words = cargoWords[lang];
+    bridge.view = { kind: 'galaxy' };
+    screen = await mountScreen((language) => <GalaxyMap lang={language} />, station, lang);
+    await screen.wait(100);
+    const index = screen.find('.galaxy-contact-index select');
+    expect(index.textContent).toContain(words.closed);
+    await screen.type(index, 'junk:' + field.id);
+    expect(screen.all('.recovery-watch .drift-pile').length).toBe(2);
+    await screen.press(screen.find('button', words.here));
+    const craft = screen.find('.watch-fleet button');
+    expect(craft.textContent).toContain(words.room);
+    await screen.press(craft);
+    await screen.wait(100);
+    expect(screen.all('.recovery-watch').length).toBe(0);
+    expect(screen.find('[data-bank=Systems]').hasAttribute('hidden')).toBe(false);
+    expect(screen.all('[data-use-target="scoop"] .drift-pile').length).toBe(2);
+    await screen.press(screen.find('.drift-pile', lang === 'fr' ? /^Minerai/ : /^Ore/));
+    expect(screen.find('button', words.take).disabled).toBe(false);
+    expect(screen.orders()).toEqual([]);
+  });
+
+  it.each(['en', 'fr'] as const)('loads the last box and waits for a new order on the same field in %s', async lang => {
+    const boat = hull({ junkCollector: true, accessories: ['junk_collector'] });
+    const field = { id: '22222222-2222-4222-8222-222222222222', amountT: 5, x: boat.x, y: boat.y };
+    const tons = lang === 'fr' ? '0,025' : '0.025';
+    const words = cargoWords[lang];
+    const before = service([boat], [{ ...field, floating: { ore: 0.12 } }]);
+    const after = service([{ ...boat, cargo: { ore: 0.025 } }], [field]);
+    let taken = false;
+    bridge.view = { kind: 'galaxy', shipId: boat.id, bank: 'Systems' };
+    screen = await mountScreen((language) => <GalaxyMap lang={language} />, r => {
+      if (r.method === 'POST' && r.path.endsWith('/collect-junk')) {
+        taken = true;
+        return { body: { collected: 0.025, fieldLeftT: field.amountT } };
+      }
+      return taken ? after(r) : before(r);
+    }, lang);
+    await screen.wait(100);
+    await screen.press(screen.find('.drift-pile'));
+    await screen.type(screen.find('.drift-max input'), tons);
+    await screen.press(screen.find('button', words.take));
+    await screen.wait(100);
+    expect(screen.orders()).toEqual([{ method: 'POST', path: '/ships/' + boat.id + '/collect-junk',
+      body: { fieldId: field.id, resource: 'ore', tons: 0.025 } }]);
+    expect(screen.find('.galaxy-notice').textContent).toContain(tons);
+    expect(screen.find('[data-bank=Hold]').textContent).toContain(tons);
+    expect(screen.all('.drift-pile').length).toBe(0);
+    expect(screen.all('[data-use-target="scoop"] .gx-start').length).toBe(0);
+    const fragments = screen.find('.drift-fragments');
+    expect(fragments.getAttribute('aria-pressed')).toBe('false');
+    await screen.press(fragments);
+    expect(screen.all('[data-use-target="scoop"] .gx-start').length).toBe(1);
+    expect(screen.orders()).toHaveLength(1);
+  });
+
+  it('closes the field and the order on a change of session', async () => {
+    const boat = hull();
+    const site = { id: '22222222-2222-4222-8222-222222222222', amountT: 5, x: boat.x, y: boat.y, floating: { ore: 1.5 } };
+    const station = service([boat], [site]);
+    bridge.view = { kind: 'galaxy', shipId: boat.id, bank: 'Systems' };
+    let changed = false;
+    screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, r =>
+      changed && r.path === '/galaxy' ? { status: 403, body: { error: 'session_changed' } } : station(r));
+    await screen.wait(100);
+    expect(screen.all('.drift-pile').length).toBe(1);
+    await screen.press(screen.find('.drift-pile'));
+    expect(screen.all('.drift-max').length).toBe(1);
+    changed = true;
+    await screen.wait(5100);
+    expect(screen.all('.drift-pile').length).toBe(0);
+    expect(screen.all('[data-use-target="scoop"]').length).toBe(0);
+    expect(screen.orders()).toEqual([]);
   });
 
   it('the Nox winch on a hovering ship', async () => {
