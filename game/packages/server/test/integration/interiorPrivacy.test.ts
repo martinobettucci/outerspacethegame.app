@@ -192,7 +192,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // The same for a lab: its medicine, why it stands, and the article on its bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === lab)).toMatchObject({ key: 'lab', level: 2, recipe: 'med_3', runPct: 0, limiting: expect.any(String) });
     const benches = own[1]!.json().fabricating;
-    expect(benches).toHaveLength(7);
+    expect(benches).toHaveLength(8);
     expect(benches).toEqual(expect.arrayContaining([
       expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
       expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }), expect.objectContaining({ itemKey: 'cryo_larder', hostId: lab }), expect.objectContaining({ itemKey: 'signal_mirror', hostId: telescope }), expect.objectContaining({ itemKey: 'flare_dampers', hostId: lookout }),
