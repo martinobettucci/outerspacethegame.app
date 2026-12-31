@@ -1,4 +1,6 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -51,6 +53,9 @@ import assert from 'node:assert/strict';
 import { localRun } from './localRun.ts';
 import { dirname, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import {
+  BUILDINGS, buildableSizes, crewNeeded, GEAR, HULLS, planetTechAvailability, SHIP_BUILD_HOURS, shipBuildCost, STARTER_POP, toGrams, WORKFORCE_ASSIGNABLE_SHARE,
+} from '@atg/shared';
 
 describe('local test workstation', () => {
   for (const [suite, api, client] of [
@@ -314,6 +319,45 @@ it('starts each visit of the probe pads on its own seeded worlds at the ordinary
   assert.deepEqual(entry.sql, ['proof/probeRoom.sql']);
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('starts each visit of the shipyards on its own seeded worlds at the ordinary clock', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['shipyardRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.sql, ['proof/shipyardRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('writes each hull of the shipyards at the price, the hours and the level of the rules', () => {
+  const sql = readFileSync(new URL('./proof/shipyardRoom.sql', import.meta.url), 'utf8');
+  const yards = [...sql.matchAll(/\((home\.name|'\w+'), (\d), (\d+), 'engine_(\w+)', ([\d., ]+)\)/g)].map(m => {
+    const [light, heavy, cells, ore] = m[5]!.split(',').map(Number) as [number, number, number, number];
+    return { world: m[1]!.replace(/'/g, ''), level: Number(m[2]) as 1 | 2 | 3, crew: Number(m[3]), engine: m[4], stock: { steel_l: light, steel_h: heavy, fuel_cells: cells, ore } };
+  });
+  assert.deepEqual(yards.map(y => y.level), [1, 2, 3, 1, 1]);
+  const seeds = Object.fromEntries([...sql.matchAll(/\('(\w+)', '(?:hot|cold)', '([\w-]+)'\)/g)].map(m => [m[1]!, m[2]!]));
+  // The works of Orsa end at level two, and Tovik can rise too.
+  for (const y of yards.slice(1)) assert.ok(planetTechAvailability(seeds[y.world]!).maxLevel.get('shipyard')! >= Math.max(2, y.level), y.world);
+  for (const y of yards) assert.ok(y.crew >= .85 * crewNeeded('shipyard', y.level, STARTER_POP) && y.crew <= WORKFORCE_ASSIGNABLE_SHARE * STARTER_POP, y.world);
+  const hulls = [...sql.matchAll(/\('(\w+)', '(combat|cargo|civil)', '([sml])', '[^']+', '(\w+)', '([^']+)'::jsonb, (\d+), [\d.]+, ([\d.]+)\)/g)];
+  assert.equal(hulls.length, 4);
+  for (const [, world, category, size, engine, price, hours, done] of hulls) {
+    const yard = yards.find(y => y.world === world)!, hull = HULLS[`${category}_${size}` as keyof typeof HULLS];
+    assert.ok(buildableSizes(yard.level).includes(hull.size), world);
+    assert.equal(engine, yard.engine, world);
+    assert.equal(Number(hours), SHIP_BUILD_HOURS[hull.size], world);
+    assert.deepEqual(JSON.parse(price!), toGrams(shipBuildCost(hull, yard.level)), world);
+    // Every good lasts longer than the visit, except the light steel that Tovik lacks.
+    for (const good of Object.keys(JSON.parse(price!)) as ('steel_l' | 'steel_h' | 'fuel_cells')[])
+      assert.equal(yard.stock[good] > 1, !(world === 'Tovik' && good === 'steel_l'), `${world} ${good}`);
+    assert.ok(Number(done) > 0 && Number(done) < 1, world);
+  }
+  assert.deepEqual(JSON.parse(/'(\{[^']*"silicon"[^']*\})'/.exec(sql)![1]!), toGrams(GEAR.jump_primer!.fabricationCost));
+  const orsa = yards.at(-1)!, rise = BUILDINGS.shipyard.levelUpCost[0]!;
+  for (const [good, tons] of Object.entries(rise)) assert.ok(orsa.stock[good as keyof typeof orsa.stock] >= tons, good);
 });
 
 it('starts each visit of the workshops on its own seeded worlds at the ordinary clock', () => {

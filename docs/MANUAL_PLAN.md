@@ -1851,6 +1851,21 @@ The starts of a day at each level are read from `@atg/shared`. The passage says 
 probe is ready as soon as it is ordered. It names no accessory, no world and nothing that a
 probe might find.
 
+## 10.209 — Inside the shipyard (O1.59, O1.122)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231
+
+The chapter of the buildings says, in one passage, what the inside of a shipyard shows:
+the deck in the open that the reader knows from the colony, with its portal, its two cranes
+and its control house, the hull on its slip at its true size, the five stages of its construction, why a slip
+stands bare, what fills a bay, what each level adds and which object opens which control. It says that
+the sky and the weather are those of the world, that rain and snow change nothing in the
+work, and which places keep them off.
+
+The sizes of each level are read from `@atg/shared`. The passage names no accessory, and
+no kind of hull that the reader has not met on the page of the building.
+
+
 
 ## 10.206 — A crew on standby (O2.60)
 

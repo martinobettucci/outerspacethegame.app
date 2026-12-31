@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -31,6 +32,7 @@ import {
   Radar,
   BookOpen,
   Satellite,
+  Hammer,
 } from 'lucide-react';
 import type { ExchangeBoard, CombatBoard, FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -71,7 +73,8 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   spires: Gem, beams: Gauge,
   forged: BedDouble, recycle: Recycle,
   slot: Store, pool: Waypoints,
-  probes: Radar };
+  probes: Radar,
+  engine: Waypoints, slip: Hammer };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 const careIcons: Record<CareRoom, LucideIcon> = { seats: Armchair, consult: Stethoscope, ward: BedDouble };
 function SignIcon({ o }: { o: RoomObject }) {
@@ -88,6 +91,7 @@ function SignIcon({ o }: { o: RoomObject }) {
     : o.kind === 'cradle' ? Orbit
     : o.kind === 'starts' ? deskIcons.probes
     : o.kind === 'probe' || o.kind === 'rack' ? Satellite
+    : o.kind === 'slip' ? (o.hull ? Rocket : deskIcons.slip)
     : o.kind === 'place' ? placeIcons[o.place]
     : o.kind === 'berth' ? (o.hull ? Rocket : Anchor)
     : o.kind === 'bulk' ? Cylinder
@@ -135,16 +139,16 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   // What the defence console already reads, for the guidance table of a station.
   const watch = useDefenseFeed<CombatBoard>(building.key === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
-  // The opening of a telescope shows the light of the hour and what falls.
-  const watched = building.key === 'residential' || building.key === 'telescope' || building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad';
-  const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return building.key === 'telescope' ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
+  // A telescope and a shipyard show the light of the hour and what falls.
+  const open = building.key === 'telescope' || building.key === 'shipyard', watched = building.key === 'residential' || open || building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad';
+  const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return open ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   // So does what falls outside the dome of a station and the windows of a research center.
   const readAir = () => partsStep(building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad' ? latestSky(planet.id)?.parts ?? [] : []);
   const air = useSyncExternalStore(watchSky, readAir, readAir);
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
   const reading = useSkyTable(building.key === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
   const plan = useMemo(
-    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(building.key === 'telescope' ? { outside: outsideOf(seen), chart: reading } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
+    () => roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(open ? { outside: outsideOf(seen), chart: building.key === 'telescope' ? reading : undefined } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
     [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value],
   );
   const ear = useRoomSound(site, plan.homes ? plan.active : plan.crew > 0);
@@ -244,7 +248,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'telescope'
     || plan.key === 'obs_station'
     || plan.key === 'research_center'
-    || plan.key === 'probe_pad';
+    || plan.key === 'probe_pad'
+    || plan.key === 'shipyard';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;
@@ -273,7 +278,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
         {t.overflow(note.hulls.length + note.visitors)}{' '}
         {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
         {note.visitors > 0 && t.visitors(note.visitors)}
-      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'probeMissing' ? t.probeMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'marketBare' ? t.marketBare(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'labMissing' ? t.labMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
+      </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : note.say === 'missing' ? t.missing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'yardMissing' ? t.yardMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'farmMissing' ? t.farmMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'probeMissing' ? t.probeMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'marketBare' ? t.marketBare(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'workshopMissing' ? t.workshopMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'labMissing' ? t.labMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'refineryMissing' ? t.refineryMissing(note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'smelterMissing' || note.say === 'smelterBurnMissing' ? t[note.say](note.goods.map((r) => resourceName(lang, r)).join(', ')) : note.say === 'short' ? t.short(note.goods.map((g) => t.vitals[g]).join(', ')) : t[note.say]}
     </p>)}
   </div>;
   const Fold = room.folded ? PanelRightOpen : PanelRightClose;

@@ -810,7 +810,7 @@ it into what the player hears. All of it is machine sound: it follows the
 
 | Thing | When | Recording |
 |---|---|---|
-| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station`, `ambience/research_center`, `ambience/probe_pad` |
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport`, `ambience/depot`, `ambience/waterworks`, `ambience/residential`, `ambience/mine`, `ambience/farm`, `ambience/smelter`, `ambience/crystal_extractor`, `ambience/workshop`, `ambience/refinery`, `ambience/fuelcell_plant`, `ambience/clinic`, `ambience/market`, `ambience/lab`, `ambience/telescope`, `ambience/obs_station`, `ambience/research_center`, `ambience/probe_pad`, `ambience/shipyard` |
 | A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
 | Somebody who welds | While the arc burns | `machine/repair` |
 | Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
@@ -979,6 +979,17 @@ article is made, `room/keys` the test console, and `room/step`, `room/lift` and
 leaves nothing. `probe.test.ts` ties each sound to its part and `probeRoom.play.ts` films
 the visit. Recordings of its own that the pad would gain: wind along a tall tower, the hinge of a folding sail, a fine carriage on a rail, and the relay of a
 ramp lamp.
+
+The shipyard is heard at its slip. `machine/repair` is the torch of the portal, and lower
+the torch of each easel: each one sounds only while it touches. `room/crane` and
+`room/hoist` are the crane and the mast of the portal, `room/servo` the weld trolley,
+`rolling` the forming rolls for a medium hull, `room/rail` the red gauge for a large one,
+`room/finish` the arm of the bench. `room/hook` tells that a plate leaves its bay,
+`room/plate` that the portal holds it, `room/step`, `room/lift` and `room/case` the crew.
+An empty slip leaves nothing but the bench. `yard.test.ts` ties each sound to its part,
+`shipyardRoom.play.ts` films the visit. Recordings of its own that the shipyard would
+gain: the long ring of a large hull that is struck, a heavy plate set against a frame,
+the open air over a high deck, with wind in the lattice of a crane, and the slow roll of a portal on its rails.
 
 
 ## 14. A working place is heard (O1.90)
