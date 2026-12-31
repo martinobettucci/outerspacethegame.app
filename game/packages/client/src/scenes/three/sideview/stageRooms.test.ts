@@ -8,7 +8,7 @@ import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
 import { rooms } from './rooms';
 import {
   sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs,
-  sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop,
+  sampleRefinery, sampleResearch, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop,
 } from './sampleRoom';
 import { openStage, type RoomStage } from './stage';
 
@@ -79,6 +79,7 @@ const plans: Record<RoomKey, (level: number, served: boolean) => RoomPlan> = {
   lab: (level, served) => sampleLab(level, 1, crewed(served)),
   telescope: (level, served) => sampleTelescope(level, nobody(served)),
   obs_station: (level, served) => sampleObs(level, nobody(served)),
+  research_center: (level, served) => sampleResearch(level, nobody(served)),
 };
 
 const turn = () => new Promise<void>((go) => setTimeout(go, 2));
