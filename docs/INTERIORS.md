@@ -19,6 +19,8 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 7. **The same way in everywhere.** The key « Go inside » at the top of its panel. Until the room opens, a single line says so there.
 8. **A continuous cut.** Daylight enters through openings and open sides. No sky shows between the pipes under the floor, along the roof or at a corner. The entry in `rooms.ts` puts every level in `roomSky.test.ts` (DAT §14.206).
 
+9. **The inside of this building.** Owner rule, 2026-12-31. Someone who knows the building from outside recognises where they stand: its great shape is the room itself, seen from within and cut open. Inside a telescope one stands under the dish and its mount, at their true size. Never a hall or a warehouse with a small copy of the building in it. Test before building a room: hide its name and its machines; the space alone must still say which building it is. Review of the rooms already served: BACKLOG O1.122.
+
 How to build one, step by step: [« To add a room »](DESIGN_SYSTEM_APP.md#to-add-a-room) in DESIGN_SYSTEM_APP §14.115. The first two rooms, `spaceport` and `warehouse`, were made that way.
 
 States: to do, next, in progress, served (in the game), finished (movement, sound, both languages, phone and full campaign proved).
@@ -103,6 +105,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 17 served, 39 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+56 interiors: 17 served, 39 to do. A building at its first works will be visited at its three unfinished stages (O1.123, to do).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

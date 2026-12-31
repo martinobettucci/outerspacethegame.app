@@ -40,6 +40,22 @@ ship lands on the captain's world. Fewer people for less, never free. Any world
 the captain owns, once per captain every 24 real hours. A balance round fixes
 the price first. Specified: EXCHANGE §14, BACKLOG O3.18.
 
+### 12 h 15 — Interiors that match their building, and construction sites to visit
+
+Verbatim: « Some of the interiors do not exactly match what you would expecting
+from the building, exemple: the télescope, the interiors are like a warehouse
+with a small télescope inside which is absurde..make a visual review of all
+built interiors for absurd interiors, pay attention to this requirement for the
+missing one and... I would like to visit the chantiers while the building is
+being constructed (think of it like the "interiors" during the three in
+completes steps. »
+
+- An interior is the inside of that building, not a hall that contains a small
+  copy of it. Review every built interior by eye, redo the absurd ones and apply
+  the rule to the missing ones. INTERIORS rule 9, BACKLOG O1.122. To do.
+- A building under construction can be visited during its three unfinished
+  stages: grounds, structure, semi-finished. BACKLOG O1.123. To do.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The
