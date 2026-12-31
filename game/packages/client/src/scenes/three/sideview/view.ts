@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -6,7 +7,7 @@ import { PERSON } from './people';
 
 export const FOV = 34;
 const TAN = Math.tan((FOV * Math.PI) / 360);
-/** What the picture shows under the floor and over the roof, in metres. */
+/** What the picture shows under the floor and over the roof, in metres. A place that goes into the ground says more (`Room.under`). */
 const UNDER = 1.35, OVER = 0.55;
 /** Back of the work lane: the people there are the smallest ones of the first view. */
 const LANE = 6.2;
@@ -31,7 +32,8 @@ export class SideView {
   /** `narrow` is the first place on a screen that shows less than ten metres. `deep` is the height of
    * the ground over a room that goes down under it: the first view shows as much depth as it can. */
   constructor(public room: Room, public start: number, public narrow = start, public deep?: number) { this.x = start; }
-  private get whole() { return this.room.height + UNDER + OVER; }
+  private get under() { return this.room.under ?? UNDER; }
+  private get whole() { return this.room.height + this.under + OVER; }
   /** Zoom of the first view. The whole height of the room, unless people would be too small. */
   get first() {
     const need = this.deep === undefined ? Math.max(LEAST.pixels, Math.min(this.h * LEAST.high, this.w * LEAST.wide)) : LEAST.pixels;
@@ -43,7 +45,7 @@ export class SideView {
   shot(pose: Pose = this): Shot {
     const { zoom, lift } = pose, tall = this.whole / zoom, distance = tall / 2 / TAN, half = (tall / 2) * (this.w / this.h);
     // The cut floor stays low in the picture, whatever the zoom.
-    const low = -UNDER / zoom ** 1.2, high = this.room.height + OVER - tall, bottom = low + Math.max(0, high - low) * lift;
+    const low = -this.under / zoom ** 1.2, high = this.room.height + OVER - tall, bottom = low + Math.max(0, high - low) * lift;
     // Floors over and under each other are seen from the middle: from below, a floor hides its own people.
     return { x: pose.x, eye: this.deep !== undefined ? bottom + tall / 2 : 4.1 / zoom + 1.55 * (1 - 1 / zoom) + (bottom - low) * 0.8, distance, middle: bottom + tall / 2, tall, half };
   }

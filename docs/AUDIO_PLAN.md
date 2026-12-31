@@ -981,6 +981,14 @@ leaves nothing. `probe.test.ts` ties each sound to its part and `probeRoom.play.
 the visit. Recordings of its own that the pad would gain: wind along a tall tower, the hinge of a folding sail, a fine carriage on a rail, and the relay of a
 ramp lamp.
 
+A building site plays recordings that the rooms have. `room/crane` is the load that travels
+under the jib, `room/hoist` its winch, each as loud as it is fast, `repair` the torch while
+it burns, `room/step` the crew. The contacts are the hook that takes, sets down and lets go
+of a load, and a case that is picked up or set down. A stop leaves nothing but the last
+steps to the duty lamp. `siteRoom.test.ts` ties each sound to its part and `siteRoom.play.ts`
+films the visit. Recordings of its own that a site would gain: a digger, soil that falls on a
+heap, a mixer drum, a rake in fresh concrete, and wind in a scaffold.
+
 
 ## 14. A working place is heard (O1.90)
 

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** The real stage, with a card and a room builder that only take notes: what each picture holds
@@ -96,8 +98,10 @@ vi.mock('./rooms', async () => {
     };
   };
   const place = (level: number) => ({ room: { length: 20 * level, height: 6, depth: 10 }, start: 8 });
+  // A site is lower while its ground is dug.
+  const site = (stage: string) => ({ room: { length: 50, height: stage === 'grounds' ? 9 : 20, depth: 24, under: 3 }, start: 30 });
   const mood = { key: 2, keyColor: 0xffffff, rim: 1, fill: 1, haze: 0, dust: 0, exposure: 1, low: 0, high: 0 };
-  return { rooms: { depot: { place, build, mood } } };
+  return { roomOf: (p: RoomPlan) => ({ place: p.site ? site(p.site.stage) : place(p.level), build, mood }) };
 });
 
 const plan = (patch: Partial<Record<string, unknown>> = {}) => ({
@@ -168,6 +172,29 @@ describe('a room that changes', () => {
     expect(card.pictures.every((p) => p.length === 1)).toBe(true);
     expect(alive()).toEqual(['room-2']);
     expect(builds[0]!.freed).toEqual(expect.arrayContaining(['lamp', 'floor', 'picture', 'sprite', 'sprite picture']));
+    expect(lost).toEqual([]);
+  });
+
+  it('follows a site from stage to stage, then into the finished room, with no black picture between', async () => {
+    const site = (stage: string, share: number) => plan({ objects: [], site: { stage, share, stop: null, goods: [], recipe: null, outside: { daylight: 1, fall: null } } });
+    const live = await opened(site('grounds', 0.5));
+    // Progress inside a stage builds nothing again.
+    live.reconcile(site('grounds', 0.9));
+    await turns(3); paint();
+    expect(builds).toHaveLength(1);
+    live.key('ArrowLeft'); paint();
+    const x = live.view.x;
+    live.reconcile(site('structure', 0));
+    await until(() => shown()?.join() === 'room-2');
+    expect(live.view.room.height).toBe(20);
+    expect(live.view.x).toBeCloseTo(x, 5);
+    live.reconcile(plan({ crew: 0, active: false }));
+    await until(() => shown()?.join() === 'room-3');
+    // Another place: the visit starts again at its first view.
+    expect(live.view.room.length).toBe(20);
+    expect(live.view.x).toBe(8);
+    expect(card.pictures.every((p) => p.length === 1)).toBe(true);
+    expect(alive()).toEqual(['room-3']);
     expect(lost).toEqual([]);
   });
 

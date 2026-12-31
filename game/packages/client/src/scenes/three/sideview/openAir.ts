@@ -13,15 +13,17 @@ import { chance } from './water';
 
 /** Sky and land go this far past both ends: beyond the edges of the widest screen. */
 export const SIDE = 125;
+/** The same for a place as high as its building: the widest screen shows more of the land the higher the picture is. */
+export const sideOf = ({ length, height, depth, under = 1.35 }: Room) => { const tall = height + under + 0.55; return Math.ceil(Math.max(SIDE, 2.35 * tall + 0.92 * (depth + 74) - length / 2, tall + 0.92 * (depth + 74)) + 6); };
 const LAND = { temperate: [0x59624a, 0x4a5340], cold: [0x8d9aa2, 0x74818b], hot: [0x8a6c4c, 0x74573c], poison: [0x5f613f, 0x4e5035] } as const;
 
 /** Land behind the deck and at both ends of it, far ridges, a few lamps of the colony.
  * `axis`: the great thing of the place. The ridges are low behind it, so that its shape stays free. */
-export function grounds(k: Kit, { length: L, depth: D }: Room, climate: RoomPlan['climate'], axis: number) {
-  const [near, far] = LAND[climate as keyof typeof LAND] ?? LAND.temperate, mid = L / 2, wide = L + SIDE * 2;
+export function grounds(k: Kit, { length: L, depth: D }: Room, climate: RoomPlan['climate'], axis: number, side = SIDE) {
+  const [near, far] = LAND[climate as keyof typeof LAND] ?? LAND.temperate, mid = L / 2, wide = L + side * 2;
   k.part('yard', () => {
     k.box('concrete', near, [mid, -0.12, -D - 37], [wide, 0.12, 74], { bevel: 0 });
-    for (const [x0, x1] of [[-SIDE, 0], [L, L + SIDE]] as const) k.box('concrete', near, [(x0 + x1) / 2, -0.12, -D / 2 - 0.1], [x1 - x0, 0.12, D + 0.2], { bevel: 0 });
+    for (const [x0, x1] of [[-side, 0], [L, L + side]] as const) k.box('concrete', near, [(x0 + x1) / 2, -0.12, -D / 2 - 0.1], [x1 - x0, 0.12, D + 0.2], { bevel: 0 });
     // A bank at the far end: the sky begins over the land, and nothing may show between them.
     for (const [z, y, c] of [[-73, 2.9, far], [-66, 1.5, near]] as const) k.box('rock', c, [mid, y / 2 - 0.1, -D + z], [wide, y, 1.4], { bevel: 0.4 });
     for (let i = 0; i < 44; i++) {
@@ -38,8 +40,8 @@ export function grounds(k: Kit, { length: L, depth: D }: Room, climate: RoomPlan
 }
 
 /** The sky of the climate, from under the horizon up over the highest line of sight. */
-export function tallSky(stage: Stage, { length, height, depth }: Room) {
-  const sky = vista(stage.matter, length, depth, stage, SIDE), made = (sky.geometry as T.PlaneGeometry).parameters.height, top = 14 + height * 3.8;
+export function tallSky(stage: Stage, { length, height, depth }: Room, side = SIDE) {
+  const sky = vista(stage.matter, length, depth, stage, side), made = (sky.geometry as T.PlaneGeometry).parameters.height, top = 14 + height * 3.8;
   sky.scale.y = top / made; sky.position.y = top / 2 - 1.5;
   return { mesh: sky, look: sky.material as T.ShaderMaterial };
 }

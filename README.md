@@ -697,6 +697,14 @@ next level on Tovik. The film with its sound is in `telescope-room/`. Look at th
 pictures against the table of DESIGN_SYSTEM_APP §14.224. It climbs to the bowl at each level (O1.122).
 Repair, rain and snow are not in this visit: `telescopeRoom.test.ts` proves them.
 
+For the inside of a building site (O1.123), use `proof/siteRoom.sql` and
+`proof/siteRoom.play.ts` with `TIME_SCALE=1`, one title per database. Four first works are on
+the home world. Each title resumes the water plant, sees it go from the grounds to the
+structure, suspends and resumes it, and stays until its finished room follows. It sends a
+crew to the telescope, reads what the smelter lacks, and watches the casino to its end, which
+gives the colony back. The film with its sound is in `site-room/`. Rain and snow are not in
+this visit: `siteSky.test.ts` and `siteRoom.test.ts` prove them.
+
 For the inside of the observation station (O1.59), use `proof/obsRoom.sql` and
 `proof/obsRoom.play.ts` with `TIME_SCALE=1`, one title per database. A world has one
 station, so four worlds have one each: level one at home, a damaged level two on Sarn,

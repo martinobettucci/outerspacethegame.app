@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { BASIC_RESOURCES, GENERIC_MINE, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -29,9 +30,9 @@ const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk'
 const extracts = BASIC_RESOURCES.map((r) => 'extract:' + r);
 
 describe('what the mine reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('knows every extraction of the game, and gives each the look of its kind', () => {
     expect(extracts).toHaveLength(12);

@@ -1947,6 +1947,20 @@ deposit guide (§10.134). Explain that it runs alone and the original crew
 becomes free when the conversion ends. The construction crew shortens
 the work. Keep both readings distinct in English and French.
 
+## 10.214 — Inside a building site (O1.123)
+
+> @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238
+
+The chapter of the buildings says that a building at its first works opens too, and then
+says, in one passage, what to read there: the three stages and the share of the works at
+which each begins, the loads that fill as the works take their goods, the people really sent
+and the one cause of a stop. It says that the orders of the works stay in the panel, and that
+a new level keeps the room of the building.
+
+The shares come from `WORKS_SHARES` in `@atg/shared`. The passage names no building and
+does not say what a finished room will show.
+
+
 ## 10.210 — Read a working ship (O1.92)
 
 In the ship chapter describe how the feet and locks show the landing,

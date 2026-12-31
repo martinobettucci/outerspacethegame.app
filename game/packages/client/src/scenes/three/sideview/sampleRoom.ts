@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
@@ -17,8 +18,8 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 */
-import { GENERIC_MINE, ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, probeStartsPerDay, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
-import type { FarmLineReading, GalaxyBody, ShipView } from '../../../api';
+import { GENERIC_MINE, ALL_RESOURCE_IDS, ALL_GEAR_KEYS, BUILDINGS, FEED_DAYS, MEDICINE_RESOURCES, RECIPES, residentNeeds, WAREHOUSE_L1_CAPACITY, WORKSHOP_CHASSIS_PER_DAY, type BuildingKey, type CrystalResource, type ExchangeListing, type ExchangeLot, type ExchangePair, probeStartsPerDay, type FreightVehicle, type FoodId, type HullSize, type Residents, type ResourceId, type UnitKey } from '@atg/shared';
+import type { FarmLineReading, GalaxyBody, PlanetBuilding, PlanetDetail, ShipView, WorkReading } from '../../../api';
 import type { DayPart } from '../../../interior/homes';
 import type { MarketBoard } from '../../../interior/market';
 import type { LabRecipe } from '../../../interior/lab';
@@ -28,6 +29,7 @@ import type { ObsFacts } from '../../../interior/obs';
 import type { ResearchFacts } from '../../../interior/research';
 import type { ProbeFacts } from '../../../interior/probe';
 import { roomPlan, type RoomKey, type RoomPlan, type RoomState } from '../../../interior/roomPlan';
+import { sitePlan, siteStep, type SiteStage } from '../../../interior/site';
 import type { ChartReading, TelescopeFacts } from '../../../interior/telescope';
 import { portBerths } from '../../berthPlan';
 
@@ -435,3 +437,29 @@ export function sampleProbe(level: number, { id = 'a', active = true, workforce 
     } as unknown as RoomState['planet'],
   }) as RoomPlan & { probe: ProbeFacts };
 }
+
+/** Works of ten hours that began at the hour zero. The hour of a stage is well inside it. */
+export const SITE_HOUR = 3_600_000, SITE_AT = 1_800_000_000_000;
+const stageAt: Record<SiteStage, number> = { grounds: 1.25, structure: 4.25, semi: 8 };
+export interface SampleSite {
+  id?: string; level?: number; recipe?: string | null; /** Hours done, out of ten. */ done?: number; workers?: number; works?: Partial<WorkReading>;
+  outside?: TelescopeFacts['outside']; patch?: object; planet?: object;
+}
+/** A building at its first works, as its owner reads it. */
+export function sampleWorks(key: BuildingKey, { id = 'a', level = 1, recipe = null, done = stageAt.structure, workers = 20, works = {}, patch = {}, planet = {} }: SampleSite = {}) {
+  const price = Object.fromEntries(Object.entries(BUILDINGS[key].placementCost).map(([good, tons]) => [good === 'crystal_any' ? 'crystal_red' : good, tons]));
+  const people = (actives: number) => ({ children: 0, actives, seniors: 0 });
+  const building = {
+    id, key, level, status: 'constructing', upgradeTo: null, workforce: 0, workforceOptimal: 20, recipe, startedAt: new Date(SITE_AT - done * SITE_HOUR).toISOString(), completesAt: new Date(SITE_AT + (10 - done) * SITE_HOUR).toISOString(),
+    works: { id: 'w', kind: 'build', state: 'running', prepaid: false, totalMs: 10 * SITE_HOUR, doneMs: done * SITE_HOUR, asOf: new Date(SITE_AT).toISOString(), price, taken: {}, perDay: {}, waitingFor: [], stop: null, endsAt: null, returns: {}, workers, ...works },
+    ...patch,
+  } as unknown as PlanetBuilding;
+  return { building, planet: { id: 'w', climate: 'temperate', buildings: [building], peoples: { counts: { human: people(300), forged: people(200), vess: people(300) }, forged: { awake: 200 } }, ...planet } as unknown as PlanetDetail };
+}
+/** The same site through its real plan, `hours` after the reading. */
+export function sampleSite(key: BuildingKey, stage: SiteStage, { outside, ...options }: SampleSite = {}, hours = 0): RoomPlan {
+  const read = sampleWorks(key, { done: stageAt[stage], ...options });
+  return sitePlan({ ...read, outside }, siteStep(read.building, read.planet, SITE_AT + hours * SITE_HOUR));
+}
+/** The same place whatever its key: the 32 buildings, then the gas well of a mine. */
+export const ALL_SITES: readonly (readonly [name: string, key: BuildingKey, recipe: string | null])[] = [...(Object.keys(BUILDINGS) as BuildingKey[]).map((key) => [key, key, null] as const), ['gas well', 'mine', 'extract:hydrogen']];

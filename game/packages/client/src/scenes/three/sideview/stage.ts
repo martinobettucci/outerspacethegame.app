@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -33,7 +34,7 @@ import { Matter, UNLIT } from './matter';
 import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
-import { rooms } from './rooms';
+import { roomOf } from './rooms';
 import { byDay, daylightOf, glide, glowOf, lightOf, peopled, sourcesOf, standsBy, underSky, type Source } from './standby';
 import { FOV, SideView, type Shot } from './view';
 import { createRenderer } from '../renderer';
@@ -124,6 +125,8 @@ export interface StageEvents {
 export const contentSignature = (plan: RoomPlan) =>
   JSON.stringify([plan.id, plan.key, plan.level, plan.active, plan.crew, plan.folk, plan.climate, plan.objects, plan.water, plan.homes,
     plan.mine, plan.crystal,
+    // A site: its progress, its goods, what stops it and its sky move in place.
+    plan.site && { stage: plan.site.stage, recipe: plan.site.recipe },
     // A farm that has its crew keeps its hall, whatever stops it. Its lines say which of them is being changed.
     plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop, plan.clinic, plan.market, plan.lab,
     // A telescope: its table, its range and the sky outside move in place.
@@ -174,8 +177,7 @@ const LATE = 8000;
  * models builds the next room out of sight while the former one goes on, then both change places
  * between two pictures. */
 export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEvents, force?: Grade) {
-  const { place, build, mood } = rooms[first.key];
-  let on = first.active, { room, start, narrow, deep } = place(first.level);
+  let { place: { room, start, narrow, deep }, build, mood } = roomOf(first), on = first.active;
   const renderer = createRenderer({ powerPreference: 'high-performance', antialias: false });
   renderer.setClearColor(0x05070a, 1);
   renderer.shadowMap.enabled = true;
@@ -681,7 +683,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const pace = new Pace(() => coming === job), soon = patience(pace);
     if (!(await pace.rest())) return;
     stage.climate = next.climate;
-    const steps = build(stage, next, job.root);
+    const steps = roomOf(next).build(stage, next, job.root);
     let end = await pace.run(steps);
     while (end && !('made' in end)) end = await pace.run(steps);
     if (!end) return;
@@ -698,7 +700,9 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   }
   /** The former room and the next one change places, between two pictures. */
   function change(next: RoomPlan, state: string, group: T.Group, built: Scene) {
-    const relit = next.active !== on, resized = next.level !== shown.level, before = root;
+    const kind = roomOf(next), { length, height } = kind.place.room, relit = next.active !== on, moved = !next.site !== !shown.site, before = root;
+    // A site grows with its crane, from one stage to the next.
+    const resized = moved || next.level !== shown.level || length !== room.length || height !== room.height;
     coming = null;
     root = group; made = built; shown = next; signature = state;
     release(before);
@@ -709,8 +713,10 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
       if (!on) matter.shine(UNLIT);
     }
     if (resized) {
-      ({ room, start, narrow, deep } = place(next.level));
+      ({ place: { room, start, narrow, deep }, build, mood } = kind);
       view.refit(room, start, narrow, deep);
+      // The site is done and its finished room follows: the visit begins again at its first place.
+      if (moved) { view.home(); lens.set({ haze: mood.haze, exposure: mood.exposure * lamps }); }
       Object.assign(eye, { x: view.x, lift: view.lift, zoom: view.zoom });
       lens.set({ back: room.depth });
     }

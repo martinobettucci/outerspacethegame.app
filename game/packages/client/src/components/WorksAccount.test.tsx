@@ -10,7 +10,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { WorkReading } from '../api';
 import { DurationProvider } from '../hooks/durations';
 import { startsWaitingText, takeAtPace } from '../unlock/WorksPrice';
-import { StillWorks, WorksAccount, WorksTakes, takenNow } from './WorksAccount';
+import { takenNow } from '../scenes/three/works/progress';
+import { StillWorks, WorksAccount, WorksTakes } from './WorksAccount';
 
 // One instant for the shared clock and for the readings.
 vi.hoisted(() => vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date'] }));

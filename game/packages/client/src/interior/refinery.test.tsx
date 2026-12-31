@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { readFileSync } from 'node:fs';
 import { BUILDINGS, FEED_DAYS, GEAR, RECIPES, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -28,9 +29,9 @@ const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk'
 const bench = (plan: RoomPlan) => plan.objects.find((o) => o.kind === 'bench');
 
 describe('what the refinery reads', () => {
-  it('has an inside as soon as it stands', () => {
+  it('has an inside, from its first works on', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it('knows every recipe of the building, with its crystal and the real yield', () => {
     expect([...REFINERY_RECIPES].sort()).toEqual(Object.values(RECIPES).filter((r) => r.buildings.includes('refinery')).map((r) => r.id).sort());

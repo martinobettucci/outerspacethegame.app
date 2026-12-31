@@ -49,27 +49,12 @@ const slab = coat.concrete(0xaaa49a);
 const large = (p: Piece) => spread(p)[1] >= 0.075 && spread(p)[2] >= 0.1;
 const roomy = (p: Piece) => spread(p)[2] >= 0.15 && spread(p)[1] >= 0.1;
 
-/** Everything on the plot at one stage of the works. The pieces come from the
- * building itself, so each type has its own site. */
-export function siteOf({ stage, goal, kept, demolishing, colour }: Works): SitePlan {
-  const site = new Survey(16);
-  const old = new Set(kept?.pieces.map((s) => s.piece.key));
-  const fresh = goal.pieces.filter((s) => !old.has(s.piece.key));
-  const wanted = new Set(goal.pieces.map((s) => s.piece.key));
-  const top = Math.max(goal.top, kept?.top ?? 0);
-  const rand = randomFrom(seedOf(goal.pieces.map((s) => s.piece.key).join().slice(0, 900) + stage));
-  const real = (p: Piece) => { p.lay(site); };
-  /** What each part of the building has put on the site so far. */
-  const laid: { piece: Piece; from: number; to: number }[] = [];
-
-  if (!kept) {
-    if (stage === 'grounds') earthworks(site, goal, rand, demolishing);
-    else foundation(site, stage);
-  }
-  if (stage === 'grounds') {
-    // Small shutters beside a finished building wear its paint: no finish is added for them.
-    if (kept) footings(site, fresh.map((s) => s.piece), SLAB, slab.color);
-  } else for (const { piece: p, role, roof } of fresh) {
+/** What each part of the building has put on the site: the pieces `from` to `to` of the survey. */
+interface Laid { piece: Piece; from: number; to: number }
+/** Raises the parts of a building as far as they are at this stage. */
+function raise(site: Survey, fresh: Plan['pieces'], stage: 'structure' | 'semi', top: number): Laid[] {
+  const real = (p: Piece) => { p.lay(site); }, laid: Laid[] = [];
+  for (const { piece: p, role, roof } of fresh) {
     if (role === 'lamp' || role === 'detail') continue;
     laid.push({ piece: p, from: site.pieces.length, to: Infinity });
     if (stage === 'structure') {
@@ -93,8 +78,41 @@ export function siteOf({ stage, goal, kept, demolishing, colour }: Works): SiteP
       cladding(site, p, top);
     } else real(p);
   }
-
   laid.forEach((l, i) => { l.to = laid[i + 1]?.from ?? site.pieces.length; });
+  return laid;
+}
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** The building alone at one stage, on its slab, without the machines of the site: what a visitor
+ * finds inside is what the colony shows from above. */
+export function raised(goal: Plan, stage: 'structure' | 'semi'): Piece[] {
+  const site = new Survey(16);
+  site.box(slab, [0, SLAB / 2, 0], [0.845, SLAB, 0.845]);
+  const base = site.pieces[0]!, laid = raise(site, goal.pieces, stage, goal.top), colour = stage === 'semi' ? paint.steel : PRIMER;
+  let held = standing(site.pieces);
+  for (let round = 0; round < 5 && prop(site, laid, held, colour); round++) held = standing(site.pieces);
+  return held.filter((p) => p !== base);
+}
+
+/** Everything on the plot at one stage of the works. The pieces come from the
+ * building itself, so each type has its own site. */
+export function siteOf({ stage, goal, kept, demolishing, colour }: Works): SitePlan {
+  const site = new Survey(16);
+  const old = new Set(kept?.pieces.map((s) => s.piece.key));
+  const fresh = goal.pieces.filter((s) => !old.has(s.piece.key));
+  const wanted = new Set(goal.pieces.map((s) => s.piece.key));
+  const top = Math.max(goal.top, kept?.top ?? 0);
+  const rand = randomFrom(seedOf(goal.pieces.map((s) => s.piece.key).join().slice(0, 900) + stage));
+
+  if (!kept) {
+    if (stage === 'grounds') earthworks(site, goal, rand, demolishing);
+    else foundation(site, stage);
+  }
+  if (stage === 'grounds') {
+    // Small shutters beside a finished building wear its paint: no finish is added for them.
+    if (kept) footings(site, fresh.map((s) => s.piece), SLAB, slab.color);
+  }
+  const laid = stage === 'grounds' ? [] : raise(site, fresh, stage, top);
+
   const machines = siteWorks(site, { stage, fresh: fresh.map((s) => s.piece), kept, top, colour, demolishing, rand });
   const built = kept ? kept.pieces.map((s) => s.piece) : [];
   // A piece that the new level replaces makes room when its successor is in place.
@@ -110,7 +128,7 @@ export function siteOf({ stage, goal, kept, demolishing, colour }: Works): SiteP
 
 /** Columns under what the missing parts would have carried. Lowest first: a
  * storey that finds its columns carries the next one. */
-function prop(site: Survey, laid: readonly { piece: Piece; from: number; to: number }[], held: readonly Piece[], colour: number) {
+function prop(site: Survey, laid: readonly Laid[], held: readonly Piece[], colour: number) {
   const firm = new Set(held);
   const loose = laid.filter(({ piece: p, from, to }) => to > from && spread(p)[2] >= 0.1 && !site.pieces.slice(from, to).some((q) => firm.has(q)))
     .sort((a, b) => a.piece.box.min.y - b.piece.box.min.y || area(b.piece) - area(a.piece));

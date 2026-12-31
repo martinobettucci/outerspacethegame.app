@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 */
+/** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 */
 /** @verifies docs/BACKLOG.md#O1-92 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 */
@@ -186,7 +187,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
  * movie per title. Keep all measurements alongside the original take. */
 export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'flight' | 'factories' | 'trade' | 'yards' | 'civic'
   | 'mine-room' | 'farm-room' | 'refinery-room' | 'fuelcell-room' | 'smelter-room' | 'extractor-room' | 'workshop-room' | 'clinic-room'
-  | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room' | 'research-room' | 'probe-room' | 'hulls', size: string, lang: Lang,
+  | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room' | 'research-room' | 'probe-room' | 'site-room' | 'hulls', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {
   const folder = info.outputPath(name);
   const fromLogin = name === 'hulls';

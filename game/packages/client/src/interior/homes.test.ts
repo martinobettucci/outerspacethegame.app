@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
+/** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 import { emptyResidents, FEED_DAYS, HOME_CREW, HOME_RESIDENTS, homeCrewSize, residentNeeds, type Residents } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -30,9 +31,9 @@ function read({ patch = {}, counts = people([60, 100, 30], 20, [10, 30, 5]), wor
 const at = (hour: number, height = 0.5) => ({ hour, height });
 
 describe('who is drawn in the homes', () => {
-  it('opens the building, and not its first construction site', () => {
+  it('opens the building, and its first construction site', () => {
     expect(hasInterior(site)).toBe(true);
-    expect(hasInterior({ ...site, status: 'constructing' })).toBe(false);
+    expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
   });
   it.each([1, 2, 3])('keeps the proportions of the world at level %i, within the places of the level', (level) => {
     const counts = people([600, 1000, 300], 200, [100, 300, 50]), all = sampleOf(counts, level), limit = HOME_RESIDENTS[level - 1]!;
