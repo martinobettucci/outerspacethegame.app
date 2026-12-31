@@ -403,7 +403,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `week-advice` (O6.98) | Sonnet 5.6 | forfait Claude | 28 min | 0 $ | acceptée : 155 essais verts ; une phrase du DAT hors mission corrigée à l’intégration |
 | 31/12 | `research-room` (O1.59) | Opus 5.6 | forfait Claude | 91 min | 0 $ | acceptée ; six visites passées du premier coup |
 | 31/12 | `small-screens` (O1.59, O1.114) | Sonnet 5.6 | forfait Claude | 231 min, surtout l’attente du verrou | 0 $ | acceptée ; deux visites de cartes à jouer par le coordinateur |
-| 31/12 | `telescope-place` (O1.122) | Opus | forfait Claude | 92 min | 0 $ | retouchée, parcours corrigé à l’\intégration, publiée |
+| 31/12 | `telescope-place` (O1.122) | Opus | forfait Claude | 92 min | 0 $ | retouchée, parcours corrigé à l’intégration, publiée |
 
 ## Preuves du coordinateur
 
