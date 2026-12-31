@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ALL_BUILDING_KEYS } from './buildings.js';
-import { GEAR } from './items.js';
+import { fitRefusal, GEAR } from './items.js';
 import { ALL_HULL_KEYS, HULLS } from './ships.js';
 import { ALL_UNIT_KEYS } from './units.js';
 import { buildingNames, gearNames, hullNames, unitNames } from './vocabulary/names.js';
@@ -52,6 +52,16 @@ describe('docs/VARIANTS.md matches the catalogue', () => {
       const row = rows.find(([cell]) => cell === hullNames.en[key]);
       expect(row?.slice(1, 8).map(Number), hullNames.en[key])
         .toEqual([engine, armor, fuel, obs, weapon, accessory, cargo]);
+    }
+  });
+
+  it('Upgrades: the hulls of each row are those the server lets take it', () => {
+    const { rows } = section('Upgrades');
+    for (const key of gear('upgrade')) {
+      const takes = ALL_HULL_KEYS.filter((hull) =>
+        !fitRefusal(GEAR[key]!, [], {}, HULLS[hull].slots, HULLS[hull].category)).map((hull) => hullNames.en[hull]);
+      const row = rows.find(([cell]) => cell === gearName(key));
+      expect(row?.[1]?.split(', ').sort(), gearName(key)).toEqual(takes.sort());
     }
   });
 

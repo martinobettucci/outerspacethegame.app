@@ -108,8 +108,8 @@ On combat and civil hulls they come from `outfitting.ts`, on cargo hulls from `f
 
 | Upgrade | Hulls that take it | Placed and large |
 |---|---|---|
-| cargo L1 | large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own on cargo hulls, to do on large combat hull, small civil hull, medium civil hull, large civil hull |
-| cargo L2 | large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own on cargo hulls, to do on large combat hull, small civil hull, medium civil hull, large civil hull |
+| cargo L1 | small cargo hull, medium cargo hull, large cargo hull | own |
+| cargo L2 | small cargo hull, medium cargo hull, large cargo hull | own |
 | engine L2 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
 | engine L3 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
 | armor L2 | fighter, medium combat hull, large combat hull, small cargo hull, medium cargo hull, large cargo hull, small civil hull, medium civil hull, large civil hull | own |
