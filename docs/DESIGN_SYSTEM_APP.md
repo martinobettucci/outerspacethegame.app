@@ -5296,6 +5296,11 @@ size of a person.**
   picture shows its foot and the camera rises along it.
 - **Its materials.** Glass, concrete, steel and colours of the model, never the
   sheet metal of the store by default.
+- **Every option keeps its place and its marker** (owner, 2026-12-31). Each option
+  of the building panel has a real object in the place (duty board, recipe desk,
+  stock, accessory bench, slot, level plate) and the marker above it that opens
+  it, as today. The place is composed around them: near the ground, apart from
+  each other, never hidden by the great object.
 - **What was right stays.** Machines, posts, crews, readings, stops, signs,
   sounds and keys of a room are kept and moved, not rewritten.
 
@@ -5339,5 +5344,7 @@ finished one, with the same key, the same side view and the same way back.
   materials on the ground follow what the works have really taken and still need.
   A site stopped by hand, by a missing material or without crew is still and says
   its cause once. Nobody works there and its lamps are out.
+- **No option markers** (owner, 2026-12-31). A site shows no place for the options
+  of the building and no marker. The panel beside it keeps the orders of the works.
 - **Every building.** All 32, those without a finished interior included. A new
   level of a standing building keeps its own room, with its works in it.

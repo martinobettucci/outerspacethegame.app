@@ -68,6 +68,17 @@ later) then build it based in the artworks »
 - A menu that shows the artwork comes later, to be worked out with the owner.
   BACKLOG O1.125. No code yet.
 
+### 12 h 30 — The building options keep their place and their markers inside
+
+Verbatim: « the building must have the emplacement for the building options like
+they do now with markers like they do now (except during the constructions). »
+
+Every redone or new interior has a real place for each option of its building
+(crew, recipe, stock, accessories, slots, level and the others of its panel),
+with the marker that opens it, as in the rooms of today. A construction site has
+none. The artworks leave room for these places. DESIGN_SYSTEM_APP §§14.237 and
+14.238, BACKLOG O1.122, O1.123, O1.124. To do.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The
