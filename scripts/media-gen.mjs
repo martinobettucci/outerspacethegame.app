@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
-// Images et voix par le crédit API d'OpenAI, sous un plafond de 20 $ sur sept jours glissants.
+// @spec docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
+// Images et voix par le crédit API d'OpenAI. Seule limite : la bourse OpenAI, partagée avec les agents
+// Codex (openai-purse.mjs). 20 $ sur sept jours glissants sont un repère : dit, jamais refusé.
 // Un appel compte sept jours à partir de sa réservation. Le registre garde tout. Node seul.
-// Il doit aussi tenir dans la bourse OpenAI, partagée avec les agents Codex (openai-purse.mjs).
 // Usage : node scripts/media-gen.mjs status
 //         node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size S] [--quality Q] [--transparent] [--ref image]…
 //         node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice V] [--instructions-file F]
@@ -16,10 +16,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
 import { balance, readOutside, readPurse, until } from './openai-purse.mjs';
 
-// Montants en millionièmes de dollar : des entiers, sans arrondi. Aucune variable ni option ne change le plafond.
-export const LIMIT = 20_000_000;
+// Montants en millionièmes de dollar : des entiers, sans arrondi. Aucune variable ni option ne change la bourse.
+export const ADVICE = 20_000_000; // repère conseillé sur sept jours
 export const WINDOW_DAYS = 7;
-const WEEK = WINDOW_DAYS * 24 * 3_600_000; // la fenêtre du plafond, en millisecondes
+const WEEK = WINDOW_DAYS * 24 * 3_600_000; // la fenêtre du repère, en millisecondes
 const TEXT_IN = 5, IMAGE_IN = 8, IMAGE_OUT = 30; // par jeton
 const PER_REFERENCE = 100_000, MOST_CHARACTERS = 4096, FIVE_MINUTES = 300_000;
 const PER_CHARACTER = 100, PER_INSTRUCTION_BYTE = 1, LEAST_VOICE = 1000;
@@ -71,7 +71,7 @@ export const mediaHome = (env) => resolve(env.ATG_MEDIA_HOME || join(homedir(), 
 
 /**
  * Lit le registre. Une ligne douteuse interdit toute dépense : le total serait faux.
- * `spent` et `reserved` : les appels réservés depuis moins de sept jours, ceux que le plafond compte.
+ * `spent` et `reserved` : les appels réservés depuis moins de sept jours, ceux que le repère compte.
  * `total` : la dépense de toujours, réservations gardées comprises.
  */
 export function readLedger(file, now = Date.now()) {
@@ -86,7 +86,7 @@ export function readLedger(file, now = Date.now()) {
     let entry;
     try { entry = JSON.parse(line); } catch { damaged(index + 1); }
     if (typeof entry?.id !== 'string' || !entry.id || !Number.isSafeInteger(entry.microUsd) || entry.microUsd < 0) damaged(index + 1);
-    // Sans date sûre, un appel pourrait sortir du plafond : la ligne est abîmée.
+    // Sans date sûre, un appel pourrait sortir de la période de la bourse : la ligne est abîmée.
     if (typeof entry.at !== 'string' || !DATE.test(entry.at) || !(Date.parse(entry.at) <= now + FIVE_MINUTES)) damaged(index + 1);
     const call = calls.get(entry.id);
     if (entry.type === 'reserve' && !call && entry.microUsd > 0) calls.set(entry.id, { ...entry, paid: null });
@@ -102,17 +102,6 @@ export function readLedger(file, now = Date.now()) {
     total: sum(all, (c) => paid(c) + held(c)),
     calls: all,
   };
-}
-
-/** Date à laquelle `need` millionièmes sortent des sept jours, à la minute supérieure. */
-function freedAt(calls, need, now) {
-  let freed = 0;
-  for (const call of calls.map((c) => ({ at: Date.parse(c.at), microUsd: c.paid ?? c.microUsd })).sort((a, b) => a.at - b.at)) {
-    if (now - call.at >= WEEK) continue;
-    freed += call.microUsd;
-    if (freed >= need) return new Date(Math.ceil((call.at + WEEK) / 60_000) * 60_000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  }
-  return null;
 }
 
 /**
@@ -141,10 +130,10 @@ function append(home, entry) {
   } finally { closeSync(fd); }
 }
 
-/** Ce que le plafond laisse encore, lu sous le verrou. */
-export function creditLeft(home) {
-  const { spent, reserved } = locked(home, () => readLedger(join(home, 'ledger.jsonl')));
-  return Math.max(0, LIMIT - spent - reserved);
+/** Ce que la bourse laisse aux images et aux voix, jusqu'à `to`. `closed` dit pourquoi elle est fermée. */
+export async function creditLeft(env = process.env) {
+  const { left, to, closed } = await readPurse({ env, media: { mediaHome, readLedger } });
+  return closed ? { left: 0, to, closed } : { left: Math.max(0, Math.round(left * 1e6)), to };
 }
 
 /** Inscrit le coût le plus haut avant l'appel, ou refuse. `outside` : la bourse hors registre, ou son erreur. */
@@ -152,12 +141,6 @@ function reserve(home, call, outside, result) {
   return locked(home, () => {
     const now = Date.now();
     const { spent, reserved, calls } = readLedger(join(home, 'ledger.jsonl'), now);
-    const need = spent + reserved + call.microUsd - LIMIT;
-    if (need > 0) {
-      result.limit = true;
-      const when = call.microUsd > LIMIT ? 'Cet appel dépasse à lui seul le plafond : le réduire.' : `Assez de crédit revient le ${freedAt(calls, need, now)}.`;
-      fail(`Plafond de ${dollars(LIMIT)} sur sept jours : dépensé ${dollars(spent)}, réservé ${dollars(reserved)}, cet appel ${dollars(call.microUsd)}. ${when} Aucune requête envoyée.`);
-    }
     if (outside instanceof Error) fail(`Bourse OpenAI fermée : ${outside.message}. Aucune requête envoyée.`);
     const purse = balance(now, calls, outside);
     if (purse.spent + call.microUsd > purse.limit) {
@@ -166,6 +149,8 @@ function reserve(home, call, outside, result) {
     }
     const id = randomUUID();
     append(home, { type: 'reserve', id, at: new Date(now).toISOString(), ...call });
+    const week = spent + reserved + call.microUsd;
+    if (week > ADVICE) result.advice = `Repère de ${dollars(ADVICE)} sur sept jours dépassé : ${dollars(week)} avec cet appel. L'appel part.`;
     return id;
   });
 }
@@ -346,6 +331,7 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn,
   const outside = await readOutside({ env, home, now: Date.now() }).catch((error) => error);
   const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd }, outside, result);
   result.id = id;
+  if (result.advice) warn(result.advice);
   const kept = `La réservation de ${dollars(job.microUsd)} reste comptée. Voir « status » avant de relancer.`;
 
   let answer;
@@ -385,13 +371,10 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn,
 async function status({ env, home, log }) {
   const purse = await readPurse({ env, media: { mediaHome, readLedger } });
   const { spent, reserved, total, calls } = locked(home, () => readLedger(join(home, 'ledger.jsonl')));
-  log(`Dépensé : ${dollars(spent)} · réservé : ${dollars(reserved)} · reste : ${dollars(Math.max(0, LIMIT - spent - reserved))} sur ${dollars(LIMIT)} sur sept jours`);
+  log(`Sur sept jours : dépensé ${dollars(spent)} · réservé ${dollars(reserved)} · repère conseillé ${dollars(ADVICE)}${spent + reserved > ADVICE ? ', dépassé' : ''}`);
   log(`Depuis le début : ${dollars(total)}, réservations gardées comprises`);
   if (purse.closed) log(`Crédit OpenAI : bourse fermée, ${purse.closed}. Aucun appel ne partira.`);
-  else {
-    const left = Math.max(0, Math.min(LIMIT - spent - reserved, Math.round(purse.left * 1e6)));
-    log(`Crédit OpenAI : ${dollars(Math.round(purse.spent * 1e6))} sur ${dollars(purse.limit * 1e6)}, jusqu'au ${until(purse.to)}. Reste pour les images et voix : ${dollars(left)}`);
-  }
+  else log(`Crédit OpenAI : ${dollars(Math.round(purse.spent * 1e6))} sur ${dollars(purse.limit * 1e6)}, jusqu'au ${until(purse.to)}. Reste pour les images et voix : ${dollars(Math.max(0, Math.round(purse.left * 1e6)))}`);
   for (const call of calls.slice(-10)) {
     const cost = call.paid === null ? `réservé ${dollars(call.microUsd)}` : call.paid === 0 ? 'refusé, rien' : `payé ${dollars(call.paid)}`;
     log(redact(oneLine(`${call.at}  ${call.kind}  ${call.mission}  ${cost}  ${call.out}`)));
@@ -401,7 +384,7 @@ async function status({ env, home, log }) {
 /**
  * Rend le code de sortie. `timeoutMs` ne sert qu'aux essais : la ligne de commande attend cinq minutes.
  * `result` est rempli pour un appelant : `id` dès qu'une requête est réservée, puis `status`,
- * `retryAfter` (secondes demandées), `written`, `limit` quand le plafond refuse, ou `purse` quand c'est la bourse.
+ * `retryAfter` (secondes demandées), `written`, `advice` quand la semaine passe le repère, `purse` quand la bourse refuse.
  */
 export async function run(argv, { env = process.env, timeoutMs = FIVE_MINUTES, log = console.log, warn = console.error, result = {} } = {}) {
   try {

@@ -1,12 +1,12 @@
-// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-85 | docs/DAT.md §14.74, §14.75, §14.87, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-98 | docs/DAT.md §14.74, §14.75, §14.87, §14.105 | CLAUDE_PROJECT.md
 // Les règles des missions, en français simple, pour l'aide du tableau de bord. Les nombres viennent des outils.
 // Une règle sans constante est écrite ici, une seule fois, avec sa source.
 // `quote` : la phrase de CLAUDE_PROJECT.md qui fonde la règle. Un essai vérifie qu'elle y est toujours.
-import { LIMIT, WINDOW_DAYS } from './media-gen.mjs';
+import { ADVICE, WINDOW_DAYS } from './media-gen.mjs';
 import { CODEX_MODEL, period, PURSE } from './openai-purse.mjs';
 import { LIMITS, memoryFits } from './ventilation.mjs';
 
-export const CONSTANTS = { limits: LIMITS, purse: PURSE, model: CODEX_MODEL, media: { usd: LIMIT / 1e6, days: WINDOW_DAYS } };
+export const CONSTANTS = { limits: LIMITS, purse: PURSE, model: CODEX_MODEL, media: { usd: ADVICE / 1e6, days: WINDOW_DAYS } };
 
 const PROJECT = 'CLAUDE_PROJECT.md';
 /** Règle du contrat : sa source est la phrase citée. */
@@ -67,10 +67,10 @@ export function rules({ limits: L, purse: P, model, media } = CONSTANTS) {
     { title: 'L’argent', rules: [
       local(`Bourse OpenAI, pour les images, les voix et les agents Codex ensemble : ${P.firstLimit} $ du ${at(P.since)} au ${at(period(P.since).to)} (heure de Paris).`,
         `Crédit OpenAI, images, voix et agents Codex ensemble : ${P.firstLimit} $ du`),
-      local(`Ensuite ${P.limit} $ du ${P.day} de chaque mois au ${P.day} suivant, à minuit à Paris.`, `puis ${P.limit} $ du ${P.day} de chaque mois au suivant.`),
+      local(`Ensuite ${P.limit} $ du ${P.day} de chaque mois au ${P.day} suivant, à minuit à Paris.`, `puis ${P.limit} $ du ${P.day} de chaque mois au suivant, réservations comprises.`),
       from('docs/DAT.md §14.75', `Aucun agent Codex ne part s’il reste moins de ${P.agentMinimum} $ dans la bourse. Un compte illisible la ferme.`),
       from('docs/DAT.md §14.75', 'Le compte d’un agent Codex n’est connu qu’après sa dépense.'),
-      local(`Images et voix : ${media.usd} $ au plus sur ${media.days} jours glissants, réservations comprises. La bourse s’applique aussi.`, `Images et voix, ${media.usd} $ sur sept jours glissants`),
+      local(`Images et voix : ${media.usd} $ conseillés sur ${media.days} jours glissants, réservations comprises. Au-delà, l’outil le dit et l’appel part : seule la bourse OpenAI arrête.`, `${media.usd} $ par semaine sont un repère conseillé, pas une limite`),
       local(`Claude par l’API (Sonnet et Haiku) : ${L.budgetMonth} $ du ${L.budgetDay} de chaque mois au suivant à minuit à Paris, et ${L.budgetWeek} $ au plus sur sept jours glissants.`, `Sonnet et Haiku par l'API ensemble : ${L.budgetMonth} $ du ${L.budgetDay} de chaque mois au suivant et ${L.budgetWeek} $ sur sept jours glissants.`),
       from('docs/DAT.md §14.75', `Sur le mois, Sonnet ne part plus par l’API dès ${L.budgetHaikuOnly} $ et Haiku dès ${L.budgetStop} $. La limite de sept jours bloque les deux dès qu’elle est atteinte. Par précaution, le relevé couvre huit dates entières.`),
       local('Aucun dépassement. On n’estime jamais un solde qui manque.', 'Ne jamais estimer un solde manquant.'),
@@ -127,7 +127,7 @@ export function openNow({ plans, running, machine, complete }, L = LIMITS) {
     codexApi: codexWay?.reason ?? (codexWay ? null : 'non relevée'),
     media: ways.codex !== 'ferme' ? 'le forfait Codex d’abord'
       : !purse || purse.closed || purse.left <= 0 ? 'bourse OpenAI fermée ou épuisée'
-      : !media || media.used >= media.limit ? 'plafond des images et voix atteint ou non relevé' : null,
+      : !media ? 'registre des images et voix non relevé' : null,
   };
   return Object.fromEntries(names.map((name) => [name, say(reasons[name])]));
 }

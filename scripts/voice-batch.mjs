@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-98 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Une série de voix d'après une table. Node et ffmpeg. Tout paiement passe par media-gen.mjs, son
-// registre et son plafond. Les originaux, sous .tmp/voices/masters/, ne sont jamais changés ni effacés.
+// registre et la bourse. Les originaux, sous .tmp/voices/masters/, ne sont jamais changés ni effacés.
 // Usage : node scripts/voice-batch.mjs check --table T [--effects E]
 //         node scripts/voice-batch.mjs plan --table T [choix]
 //         node scripts/voice-batch.mjs make --table T --max-usd N --mission M [--retry-uncertain] [choix]
@@ -14,8 +14,8 @@ import { join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { creditLeft, LIMIT, mediaHome, redact, run as mediaRun, VOICE_MODEL, voiceCost } from './media-gen.mjs';
-import { readPurse, until } from './openai-purse.mjs';
+import { creditLeft, mediaHome, redact, run as mediaRun, VOICE_MODEL, voiceCost } from './media-gen.mjs';
+import { until } from './openai-purse.mjs';
 
 const MASTERS = join(import.meta.dirname, '..', '.tmp/voices/masters');
 const JOURNAL = join(MASTERS, 'journal.jsonl');
@@ -239,25 +239,20 @@ function leftover(row) {
 
 const costOf = (rows) => rows.reduce((total, row) => total + voiceCost(row.text, row.instructions), 0);
 
-/** Le plus petit des deux plafonds, avec ce qui le borne. Une bourse illisible ne laisse rien. */
-async function available(env, home) {
-  const week = creditLeft(home), purse = await readPurse({ env });
-  if (purse.closed) return { left: 0, where: `: bourse OpenAI fermée, ${purse.closed}` };
-  const inPurse = Math.max(0, Math.round(purse.left * 1e6));
-  return inPurse < week ? { left: inPurse, where: `dans la bourse OpenAI jusqu'au ${until(purse.to)}` }
-    : { left: week, where: 'sur sept jours' };
+/** Ce que la bourse laisse, avec ses mots. Une bourse illisible ne laisse rien. */
+async function available(env) {
+  const { left, to, closed } = await creditLeft(env);
+  return { left, where: closed ? `: bourse OpenAI fermée, ${closed}` : `dans la bourse OpenAI jusqu'au ${until(to)}` };
 }
 
 async function plan(rows, { env, log }) {
   const state = states(rows), of = (...names) => rows.filter((row) => names.includes(state.get(row)));
   const todo = of('à faire', 'modifiée'), changed = of('modifiée'), doubts = of('incertaine');
-  const home = mediaHome(env);
-  mkdirSync(home, { recursive: true, mode: 0o700 });
   log(`Choix : ${rows.length} répliques`);
   log(`À faire : ${todo.length} (dont ${changed.length} modifiées) · déjà faites : ${of('faite').length} · incertaines : ${doubts.length}`);
   log(`Caractères : ${todo.reduce((total, row) => total + row.text.length, 0)} · coût le plus haut : ${dollars(costOf(todo))}`);
-  const { left, where } = await available(env, home);
-  log(where === 'sur sept jours' ? `Crédit restant : ${dollars(left)} sur ${dollars(LIMIT)} sur sept jours` : `Crédit restant : ${dollars(left)} ${where}`);
+  const { left, where } = await available(env);
+  log(`Crédit restant : ${dollars(left)} ${where}`);
   for (const row of changed) log(`  modifiée   ${row.id}`);
   for (const row of doubts) log(`  incertaine ${row.id}${leftover(row)}`);
   if (doubts.length) log(`Avec --retry-uncertain : ${dollars(costOf(doubts))} de plus.`);
@@ -296,7 +291,7 @@ function keep(written, target) {
 }
 
 /** Demande une réplique. `kind` : `made`, `refused` (gratuit), `doubt` (peut-être facturée) ou `stop`. */
-async function produce(row, work, { env, mission, log, warn, sleep, doubtful }) {
+async function produce(row, work, { env, mission, log, warn, sleep, doubtful, advise }) {
   // Une reprise sans rien de compté laisse incertaine une ligne qui l'était.
   const free = doubtful ? 'doubt' : 'freed';
   const textFile = join(work, 'text.txt'), toneFile = join(work, 'instructions.txt');
@@ -309,7 +304,9 @@ async function produce(row, work, { env, mission, log, warn, sleep, doubtful }) 
     const result = {}, said = [];
     note(row, 'sent');
     const code = await mediaRun(args, { env, result, log: () => {}, warn: (text) => said.push(text) });
-    const message = said.join(' ');
+    // Le repère dépassé n'est pas l'affaire de cette réplique : la série le dit une fois.
+    const message = said.filter((text) => text !== result.advice).join(' ');
+    if (result.advice) advise(result.advice);
     if (code === 0) {
       keep(result.written, master(row));
       note(row, 'done');
@@ -338,8 +335,8 @@ async function make(rows, given, context) {
   const amount = given['max-usd'][0];
   if (!/^\d+(\.\d+)?$/.test(amount)) fail('--max-usd attend un montant en dollars, par exemple 2.50.');
   const max = Math.floor(Number(amount) * 1e6 + 1e-3);
-  const home = mediaHome(env);
-  mkdirSync(home, { recursive: true, mode: 0o700 });
+  // Le dossier du registre doit exister avant la première lecture de la bourse.
+  mkdirSync(mediaHome(env), { recursive: true, mode: 0o700 });
   mkdirSync(MASTERS, { recursive: true });
   const release = lockMake();
   const work = mkdtempSync(join(tmpdir(), 'voice-batch-'));
@@ -354,19 +351,19 @@ async function make(rows, given, context) {
       if (found) log(`Incertaine, reprise demandée : ${row.id}${found}`);
     }
 
-    const total = costOf(todo), { left, where } = await available(env, home);
+    const total = costOf(todo), { left, where } = await available(env);
     if (total > max) fail(`Coût le plus haut ${dollars(total)} au-dessus de --max-usd ${dollars(max)}. Aucune requête : monter --max-usd ou réduire le choix.`);
     if (total > left) fail(`Coût le plus haut ${dollars(total)} au-dessus du crédit restant ${dollars(left)} ${where}. Aucune requête : réduire le choix ou attendre.`);
 
     const tally = { made: 0, refused: [], doubt: [] };
-    let spent = 0, tried = 0, inARow = 0, stopped = null;
+    let spent = 0, tried = 0, inARow = 0, stopped = null, advised = false;
+    const advise = (text) => { if (!advised) warn(text); advised = true; };
     for (const row of todo) {
-      const cost = voiceCost(row.text, row.instructions), now = creditLeft(home);
-      if (spent + cost > max) stopped = `--max-usd atteint : ${dollars(spent)} comptés.`;
-      else if (cost > now) stopped = `Plafond atteint : crédit restant ${dollars(now)}, réplique suivante ${dollars(cost)}.`;
-      if (stopped) break;
+      // La bourse, elle, est contrôlée par media-gen à chaque appel, sous son verrou.
+      const cost = voiceCost(row.text, row.instructions);
+      if (spent + cost > max) { stopped = `--max-usd atteint : ${dollars(spent)} comptés.`; break; }
       const doubtful = state.get(row) === 'incertaine';
-      const { kind, message } = await produce(row, work, { ...context, mission: given.mission[0], doubtful });
+      const { kind, message } = await produce(row, work, { ...context, mission: given.mission[0], doubtful, advise });
       if (kind === 'stop') { stopped = `${row.id} : ${message}`; break; }
       tried++;
       if (kind === 'made') { tally.made++; spent += cost; log(`Faite : ${row.id} (${dollars(cost)})`); }

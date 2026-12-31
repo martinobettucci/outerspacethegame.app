@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-89 | docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-98 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json] [--memoire-go=N] [--echecs-gemini=N]
 import { execFile } from 'node:child_process';
@@ -275,14 +275,12 @@ export function decide(input) {
   if (!media) refused.push('audiovisuel : relevé impossible');
   else if (state.codex === 'inconnu') refused.push('audiovisuel : forfait inconnu, vérifier Codex avant paiement.');
   else if (state.codex === 'ferme') {
-    const round = (n) => Math.round(n * 1e6) / 1e6;
-    const week = round(media.limit - media.used);
-    if (week <= 0) refused.push(`Images et voix par l'API : ${media.used} $ sur ${media.limit} sur sept jours.`);
-    else if (!purse || purse.closed) refused.push(`Images et voix par l'API : bourse OpenAI fermée, ${purse?.closed ?? 'compte non relevé'}.`);
+    if (!purse || purse.closed) refused.push(`Images et voix par l'API : bourse OpenAI fermée, ${purse?.closed ?? 'compte non relevé'}.`);
     else if (purse.left <= 0) refused.push(`Images et voix par l'API : bourse OpenAI épuisée jusqu'au ${until(purse.to)}.`);
     else {
-      const left = Math.min(week, round(purse.left));
-      const line = `Images et voix par l'API : ${left} $ libres ${left < week ? 'dans la bourse OpenAI' : 'sur sept jours'}.`;
+      // Seule la bourse arrête ; le repère des sept jours est dit, jamais opposé.
+      const over = media.used > media.advice ? ` Repère conseillé de ${media.advice} $ sur sept jours dépassé : ${media.used} $.` : '';
+      const line = `Images et voix par l'API : ${Math.round(purse.left * 1e6) / 1e6} $ libres dans la bourse OpenAI.${over}`;
       free.push(line);
       allowed.push(line + ' Vérifier la réservation par scripts/media-gen.mjs.');
     }
@@ -343,9 +341,9 @@ export function readRunning({ jobs } = snapshot({ root: ROOT })) {
 export async function readMedia(env = process.env) {
   try {
     // Chargé à la demande : lire les places ne doit pas dépendre du registre audiovisuel.
-    const { LIMIT, mediaHome, readLedger } = await import('./media-gen.mjs');
+    const { ADVICE, mediaHome, readLedger } = await import('./media-gen.mjs');
     const { spent, reserved } = readLedger(join(mediaHome(env), 'ledger.jsonl'));
-    return { used: (spent + reserved) / 1e6, limit: LIMIT / 1e6 };
+    return { used: (spent + reserved) / 1e6, advice: ADVICE / 1e6 };
   } catch { return null; }
 }
 
@@ -385,7 +383,7 @@ async function main() {
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
   console.log(`Claude API du ${LIMITS.budgetDay} au ${LIMITS.budgetDay} (Paris) : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur ${LIMITS.budgetMonth}`}`);
   console.log(`Claude API sur sept jours glissants (8 dates) : ${input.spentWeek === null ? 'illisible' : `${input.spentWeek.toFixed(2)} $ sur ${LIMITS.budgetWeek}`}`);
-  console.log(media ? `Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.limit} sur sept jours` : 'audiovisuel : relevé impossible');
+  console.log(media ? `Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.advice} $ conseillés sur sept jours` : 'audiovisuel : relevé impossible');
   console.log(purse.closed ? `Crédit OpenAI : bourse fermée, ${purse.closed}`
     : `Crédit OpenAI : ${purse.spent.toFixed(2)} $ sur ${purse.limit}, reste ${Math.max(0, Math.floor(purse.left * 100) / 100).toFixed(2)} $, jusqu'au ${until(purse.to)}`);
   console.log(`DeepSeek : ${ways(input).deepseek === 'pause' ? 'limite atteinte, en pause' : 'aucun refus actif'}`);

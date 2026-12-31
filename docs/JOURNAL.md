@@ -14844,3 +14844,12 @@ client 15,091. All 114 campaign configuration checks pass. The four
 packages pass type checking and the workspace builds.
 The database checks at both speeds, the six visits from login, review
 of the pictures and the full campaign remain open.
+
+## 2026-12-31 — The weekly 20 $ becomes advice (O6.98)
+
+The owner set the monthly OpenAI credit as the only hard limit. The scripts
+now say once when 20 $ over seven days are passed, and the call leaves. The
+purse is read under the same lock as before and still refuses to the
+millionth of a dollar. Rejected: an option to lift the weekly limit, one more
+setting for a rule that no longer refuses anything. All 155 checks of the
+five tools pass, the dashboard page included.
