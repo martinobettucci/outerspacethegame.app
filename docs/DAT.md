@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
@@ -2714,6 +2715,8 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 **Guard.** `test/setup/lockOrder.ts` runs with every integration test. It wraps the client of PostgreSQL, notes the worlds, stars and hulls that each transaction takes, by `FOR UPDATE`, `UPDATE` or `DELETE`, and fails the test that leaves the order. A second group of hulls fails even when its identifiers happen to come later: the next draw would not be so kind. `LOCK_ORDER_LOG=<file>` writes the faults instead of failing. A new path needs no registration.
 
+**Diplomatic rights.** §14.231 includes the worlds of guest units and the hulls at workshops in the first lock of an attack or a change of access.
+
 **Trade (O3.12).** Sales, bids and proposals call `lockGround` before the market, listing or offer. The set includes the paying hull, the stored hulls read for a display, and the berths and orbit of any world whose accounts change. Transferring a planet includes its stored ships. The guard applies to every caller.
 
 **Left as it is.**
@@ -4676,8 +4679,9 @@ consequences, the attacker's ships with their arms and berths, the berths
 opposite and the last exchange. A ship opposite without a berth joins the
 battle, and neither the reading nor a refusal reveals it.
 
-**Locks.** Timeline, two captains by id, meeting, worlds and hulls by id,
-table, then the battle. This is the order of §14.186, so an exchange and an
+**Locks.** Timeline, two captains by id, channel, meeting, worlds by id
+(including the worlds of §14.231), then hulls by id. The new battle is
+created before the table closes. This is the order of §14.186, so an exchange and an
 attack never wait for each other in a circle. The hulls are read once to be
 locked and once more under the lock; only the second reading is compared with
 the signature. The transaction voids the table, closes the meeting, opens the
@@ -6553,3 +6557,34 @@ Owner decision, 2026-12-31. Decided from it:
   shown change.
 - The mine leaves every count of posts, needed crew and unemployment, and
   every « nobody at work » alert.
+
+## 14.231 — War and the garrisons of former allies (O6.74)
+
+A meeting can open a war far from a world where one captain hosts the
+other's vehicles. A world order can need one of the ships at the meeting.
+Waiting for that world with the ship already held would close a circle.
+
+Every path in `inventory/O6-74.md` that changes rights uses
+`lockDiplomaticGround` before taking any hull. It adds to the order's own
+set in `lockGround` (§14.134), including the firing world, the founding
+seat or the carrier of a landing party when applicable. The diplomatic
+prelude takes the affected captains by id as a meeting does (§14.189).
+Otherwise a declaration could hold a garrison world while waiting for
+the captains already held by a meeting waiting for that world.
+
+- A war or peace concerns both captains. A permit concerns the guest,
+  facilities the host, a charter its founders and a change of membership
+  the member. Either end can own the world or the visiting unit.
+- Include worlds with foreign units installing, installed or returning.
+  Include active workshop ports with a foreign ship at the quay and take
+  their docked and hovering hulls together with the order's hulls.
+- Read again under the locks. A larger set gives back the savepoint and
+  starts again. The refresh checks permissions on the held worlds in the
+  same transaction. A change outside the held set cannot add a late lock.
+  A deployment returns to reserve and a fielded unit is impounded under
+  the ordinary siege and service rules. Storage and repairs keep their clocks.
+
+`diplomaticGround.test.ts` records the queries. `meetingAttack.test.ts`
+crosses the attack and a garrison order in both directions on two connections.
+The blocking backend identifies the wait. No random delay decides who goes
+first. Both clock speeds use the same meeting window. No migration.

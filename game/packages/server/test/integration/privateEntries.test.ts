@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O5-29 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.164 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
@@ -128,7 +130,7 @@ describe('Private arrivals and the view from the dock', () => {
     await s.order(guest, { action: 'unit_change', bodyId, unitId, direction: 'install' });
     await pool.query('UPDATE planet_permits SET ally=false WHERE body_id=$1 AND guest_id=$2', [bodyId, guest]);
     await exchangeTransaction(pool, async c => {
-      await refreshAllyUnits(c, s.now);
+      await refreshAllyUnits(c, [guest], s.now);
       // Require a real write lock, not the key share taken by a foreign key.
       await expect(pool.query('SELECT id FROM bodies WHERE id=$1 FOR NO KEY UPDATE NOWAIT', [bodyId]))
         .rejects.toMatchObject({ code: '55P03' });

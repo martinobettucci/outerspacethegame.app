@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.189 | docs/MANUAL_PLAN.md §10.167 */
 /** A fresh migrated and seeded proof sky and meeting.sql for each language and
@@ -168,6 +170,11 @@ for (const [view, use] of VIEWS) test.describe(view, () => {
       await read(guest, '06-table');
       await press(strike(page));
       await press(confirm);
+      // One confirmed attack closes both tables and gives each captain one battle.
+      for (const p of [page, guest]) {
+        await expect(plate(p)).toHaveCount(1);
+        await expect(button(plate(p), word('Open the battle', 'Ouvrir la bataille'))).toHaveCount(1);
+      }
       await expect(plate(page)).toContainText(struck);
       await expect(plate(guest)).toContainText(attacked);
       await expect(plate(guest)).toContainText('Horizon');

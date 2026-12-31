@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/ANIMATION.md §33 -->
@@ -15180,3 +15181,20 @@ client 16,299. All 125 campaign configuration checks pass.
 The migration and its return, 29 new database cases at both speeds,
 the two captains' six visits to Rysh, review of the pictures and
 the full campaign remain open.
+
+## 2026-12-31 — World locks when an attack opens a war (O6.74)
+
+A late check of guest vehicles can wait for a world while holding the
+ships of a meeting. Refreshing workshop accounts can also take a second
+group of ships. Both lists belong in the first read of the order, before
+the hulls, so the existing savepoint can return the whole set together.
+The same players scope the search and the refresh on either side of a
+visit. The rule of war, impoundment and recovery stays the same.
+
+The meeting already holds its captains, so other changes of rights take
+them in the same order before the worlds. On the original services the
+meeting test finds neither the pair passed to the unit check nor the
+ordered world lock. Three further cases fail for boarding, landing and
+direct war. All 32 focused cases pass at ×1 and ×3600 and the campaign
+configuration passes 128 checks. The two database crossings, the
+unrelated garrison and the played visits still need a run.

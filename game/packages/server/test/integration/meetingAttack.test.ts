@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 */
 /** @verifies docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 */
 import { readFile } from 'node:fs/promises';
@@ -15,8 +17,11 @@ import { tableOrder } from '../../src/services/exchangeTable.js';
 import { meetingOrder } from '../../src/services/meetings.js';
 import { CommandError } from '../../src/services/planets.js';
 import { createSession } from '../../src/services/sessions.js';
-import { gameNow, withGameClock } from '../../src/sim/devClock.js';
-import { processDueEvents } from '../../src/sim/events.js';
+import { changeUnit } from '../../src/services/combatGround.js';
+import { attackAtMeeting } from '../../src/services/meetingAttack.js';
+import { channelFor, signedSides, type Meeting } from '../../src/services/meetingState.js';
+import { gameNow, withSavedClock, withGameClock } from '../../src/sim/devClock.js';
+import { lockTimeline, processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
@@ -291,6 +296,91 @@ describe('O3.17 · refusals by direct request', () => {
     await pool.query("INSERT INTO faction_members(faction_id,player_id,role) VALUES($1,$2,'owner'),($1,$3,'member')", [house.id, a.id, b.id]);
     expect(await reading(a)).toMatchObject({ ally: true });
     expect(Object.values(await members(await strike(a))).sort()).toEqual(['attack', 'attack', 'defense', 'defense']);
+  });
+});
+
+describe('O6.74 · a withdrawal and a meeting attack', () => {
+  beforeEach(meet);
+
+  it.each(['withdrawal', 'attack'])('orders the world before the fleet, %s first', async first => {
+    // Neither commander's return names this world as its destination.
+    const host = await site.planet(b.id, { dx: 55 });
+    await site.building(host, 'warehouse');
+    const unit = await site.unit(a.id, host, 'turret_light', 1, true);
+    await pool.query('INSERT INTO planet_facilities(body_id,garrison) VALUES($1,true)', [host]);
+    await pool.query('INSERT INTO planet_permits(body_id,guest_id,ally) VALUES($1,$2,true)', [host, a.id]);
+    const { review } = await reading(a);
+    const left = await pool.connect();
+    const right = await pool.connect().catch(error => { left.release(); throw error; });
+    // Pin one saved instant on these two connections. Run the services inside
+    // explicit transactions so no retry can hide a deadlock or lock timeout.
+    let pending: Promise<PromiseSettledResult<unknown>[]> | undefined;
+    try {
+      await withSavedClock(pool, left, settings.TIME_SCALE, async now => {
+        for (const c of [left, right]) {
+          await c.query('BEGIN');
+          await c.query("SET LOCAL lock_timeout='6s'");
+          await c.query("SET LOCAL statement_timeout='8s'");
+        }
+        const pid = async (c: pg.PoolClient) => (await c.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+        const waitFor = async (holder: pg.PoolClient, waiter: number) => {
+          await expect.poll(async () => (await holder.query(
+            'SELECT pg_backend_pid()=ANY(pg_blocking_pids($1)) AS blocked', [waiter])).rows[0].blocked,
+          { timeout: 3500, interval: 10 }).toBe(true);
+        };
+        const attack = async () => {
+          await lockTimeline(left, 'order');
+          await channelFor(left, channel, a.id, true);
+          const { rows: [m] } = await left.query<Meeting>('SELECT * FROM meetings WHERE id=$1 FOR UPDATE', [stamp.id]);
+          return attackAtMeeting(left, m!, await signedSides(left, stamp.id), a.id, review);
+        };
+        const withdraw = () => changeUnit(right, a.id, host, unit, 'withdraw', now);
+        if (first === 'withdrawal') {
+          await withdraw();
+          const attacker = await pid(left);
+          pending = Promise.allSettled([attack()]);
+          await waitFor(right, attacker);
+          // Before §14.231 the attack already holds this escort while waiting
+          // for host in unitAt. NOWAIT fails with 55P03 instead of hanging.
+          expect((await right.query('SELECT id FROM ships WHERE id=$1 FOR UPDATE NOWAIT', [a.escort])).rowCount).toBe(1);
+          await right.query('COMMIT');
+          expect(await pending).toMatchObject([{ status: 'fulfilled' }]);
+          await left.query('COMMIT');
+        } else {
+          await attack();
+          const guest = await pid(right);
+          pending = Promise.allSettled([withdraw()]);
+          await waitFor(left, guest);
+          await left.query('COMMIT');
+          expect(await pending).toMatchObject([{
+            status: 'rejected', reason: { code: 'forbidden', refusal: notices.hostNotGrantedGarrisonRights },
+          }]);
+          await right.query('ROLLBACK');
+        }
+      });
+    } catch (error) {
+      // Release the blocker first even if the bounded observation failed.
+      const [holder, waiter] = first === 'withdrawal' ? [right, left] : [left, right];
+      await holder.query('ROLLBACK');
+      await pending;
+      await waiter.query('ROLLBACK');
+      throw error;
+    } finally {
+      left.release();
+      right.release();
+    }
+    expect(await site.row('SELECT status,posture,warehouse_id FROM ground_units WHERE id=$1', [unit]))
+      .toEqual({ status: 'impounded', posture: 'hold', warehouse_id: null });
+    expect(await site.count("SELECT FROM events WHERE kind='combat_ground' AND payload->>'phase'='impound' AND payload->>'unitId'=$1", [unit])).toBe(1);
+    expect(await site.count('SELECT FROM hostilities', [])).toBe(1);
+    expect(await site.count('SELECT FROM combat_engagements', [])).toBe(1);
+  });
+
+  it('leaves a foreign garrison outside both captains alone', async () => {
+    const visitor = await site.player('Visitor');
+    const unit = await site.unit(visitor, stranger.home, 'turret_light', 1, true);
+    await strike(a);
+    expect(await site.row('SELECT status FROM ground_units WHERE id=$1', [unit])).toEqual({ status: 'installed' });
   });
 });
 
