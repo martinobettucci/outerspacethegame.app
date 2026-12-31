@@ -100,6 +100,8 @@ describe.each([1, 3600])('Autonomous Generic Mine at ×%i', timeScale => {
     const c = await pool.connect();
     try {
       await c.query('BEGIN');
+      // The settlement reads every world with the line, those of the other cases too: hold them in order first.
+      await c.query('SELECT id FROM bodies ORDER BY id FOR UPDATE');
       await c.query(await sql('return/' + file));
       const saved = async () => (await c.query(`SELECT b.workforce,b.recipe,b.combat_hp,b.staffed_at,b.status,
           w.uncrewed_industries,work.workers,work.done_ms,work.turn_at
