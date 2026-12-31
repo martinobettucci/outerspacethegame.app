@@ -79,6 +79,25 @@ with the marker that opens it, as in the rooms of today. A construction site has
 none. The artworks leave room for these places. DESIGN_SYSTEM_APP §§14.237 and
 14.238, BACKLOG O1.122, O1.123, O1.124. To do.
 
+### 12 h 40 — Artwork for the existing interiors too, and an inventory for every task
+
+Verbatim: « And you can retrofit artworks on the existing building because some
+will requires redesigns. Yes, keep them animated with machinery, stores, actual
+content, workers, ... just like now but better overall. »
+
+- The interiors already in the game get their artwork as well, the matching ones
+  included, and are redesigned from it when it is better. They stay alive as
+  today: machinery, stores, real content, workers. BACKLOG O1.122, O1.124. To do.
+
+Verbatim: « As a general requirement and for every task from now on and for every
+pending backlog you will also maintain an inventory done right after you wrote
+the task and its specs. If you reprends one tasks, your first action is to
+actualise its inventory. I am adding this because too many time you stopped on
+changes which were only partially applied. »
+
+- Rule in CLAUDE_PROJECT.md. One inventory for each open unit in `docs/inventory/`.
+  Those of the units already open are written by BACKLOG O6.97.
+
 ## 2026-07-11
 
 Recorded in the journal, "Settled" and brainstorm entries of the day. The

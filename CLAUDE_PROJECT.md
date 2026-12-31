@@ -203,6 +203,16 @@ Les commandes font foi dans `README.md`. Correspondance pour
   annoncé est une faute. Toute valeur ou contenu non testé reste `[TUNE]` et
   déclenche un tour d'équilibrage/vérification avant d'être considéré fiable.
   En cas de doute sur le périmètre : demander, jamais réduire en silence.
+- **Un inventaire par tâche (exigence du responsable, 31 décembre 2026).** Juste
+  après l’unité et sa spécification, avant tout code ou lancement, écrire
+  `docs/inventory/<ancre de l’unité>.md` : la liste complète des endroits que le
+  changement doit atteindre (chaque bâtiment, niveau, coque, écran, langue, taille
+  d’écran, règle serveur, document, page du Codex, essai), une ligne chacun, avec
+  son état et sa preuve. La liste vient du code et des catalogues, jamais de
+  mémoire. **Reprendre une tâche commence par actualiser son inventaire.** Une
+  livraison met à jour les lignes touchées dans le même commit. Une unité ne se
+  ferme et rien n’est annoncé comme fini que si aucune ligne ne reste à faire.
+  Toute unité ouverte a son inventaire. Format : `docs/inventory/README.md`.
 - **Persister d’abord, agir ensuite (exigence du responsable, 25 décembre 2026).**
   Tout message du responsable qui porte une demande, une règle, un retour ou un
   accord est écrit dans `docs/OWNER_DIRECTIVES.md`, puis dans l’unité ou le
