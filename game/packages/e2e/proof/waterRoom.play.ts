@@ -67,6 +67,9 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const first = () => move(say('First view', 'Première vue'));
       /** From the terrace up to the canal, the sails and the nets, a picture at the top, then the first view again. */
       const climb = async (tag: string) => {
+        await cameraKeys(camera, press);
+        // On a wide screen the whole height is in view already, and the two keys stay off.
+        if (await button(camera, up).isDisabled()) { await picture(tag); return; }
         const sign = button(room, say(/^Pump desk/, /^Pupitre des pompes/)), high = () => sign.evaluate(el => parseFloat(el.style.top));
         const foot = await high();
         // The view has reached the top once a press no longer moves the picture.

@@ -134,7 +134,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(apply).toHaveAttribute('data-preview', 'false');
       };
       /** Up along the core to its top: each press climbs a quarter of the way. */
-      const climb = async () => { for (let i = 0; i < 5; i++) await move(up); };
+      /** On a wide screen the whole height is in view already, and the two keys stay off. */
+      const climb = async () => { for (let i = 0; i < 5 && await button(camera, up).isEnabled(); i++) await move(up); };
       const machines = ['belt', 'cable', 'dose', 'vent', 'room/stir', 'room/fill'];
       const REACTOR = say(/^Reactors/, /^Réacteurs/), BENCH = say(/^Accessory bench/, /^Établi des accessoires/), DESK = say(/^Control desk/, /^Pupitre de commande/), DUTY = say(/^Duty board/, /^Tableau de service/), PLATE = say(/^Level plate/, /^Plaque de niveau/);
       const stockOf = (resource: 'water' | 'lithium' | 'sulfur' | 'phosphor' | 'med_1' | 'med_2' | 'med_3') => new RegExp(`^${resourceName(lang, resource)} ·`, 'i');
