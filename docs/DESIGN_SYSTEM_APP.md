@@ -5687,3 +5687,11 @@ picture steady while the clock, light and listening continue. Use the
 existing Reduce choice. Add no meter, legend or second status. Explain
 the signs once in the ship chapter. See MOVEMENTS H01–H13, ANIMATION §32,
 DAT §14.221, AUDIO_PLAN §21 and MANUAL_PLAN §10.210.
+
+### 14.243 · Words of the reader’s side (O1.127)
+
+A table of a ground front speaks from the side of its reader: « Your party
+ashore » and « Ashore » for the attacker, « Your defenders » and « Posted »
+for the defender. A finished battle keeps « Your final reading ». A site
+lists its people « By trade ». A sentence that begins with the name of a
+building begins with a capital.
