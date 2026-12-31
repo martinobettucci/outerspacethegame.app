@@ -535,6 +535,17 @@ per week but this is not a hard enforced limit. »
   nothing. This replaces the weekly ceiling of `scripts/media-gen.mjs`. BACKLOG
   O6.98. The 20 $ over seven days of the Claude API is another credit, unchanged.
 
+### 12 h 41 — The artworks follow the models of the map
+
+Verbatim: « And use references images as to not redraw completely off from the map
+buildings, hulls etc.. that will have an interior view. »
+
+- Every artwork of an inside is drawn with the picture of its own model on the map
+  as reference: buildings, hulls, domes, gates, orbital places, garrisons. Shape,
+  colours and proportions stay those of the model. The building pictures made
+  since 12 h 33 already follow it. DESIGN_SYSTEM_APP §14.237, BACKLOG O1.124,
+  O1.82, O1.83, O1.84.
+
 ## 2026-12-30
 
 - **00:20 · A hail already sent.** « Instead of responding “A hail is already awaiting their reply.” on a hail action press, just disable the action and replace the button with the text. » Every place that offers a hail follows it. Unit: BACKLOG O1.119.

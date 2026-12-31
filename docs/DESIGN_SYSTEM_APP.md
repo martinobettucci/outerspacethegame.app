@@ -5285,6 +5285,10 @@ size of a person.**
   at its three construction stages, has an artwork before any code. The room is
   built from it: same great shape, place of the main object, light, materials.
   Where it contradicts a rule of the game, the rule wins and the report says so.
+- **Drawn from the model of the map** (owner, 2026-12-31). Every artwork, for a
+  building, a hull, a dome, a gate, an orbital place or a garrison, is made with
+  the picture of its own model as reference. It keeps its shape, colours and
+  proportions. A construction stage also takes the finished artwork as reference.
 - **Recognition.** Hide the machines and the title: the space alone says which
   building it is. The outside picture (`generated/models/building-<key>-<level>.webp`)
   and the first view are looked at side by side before delivery.
