@@ -39,8 +39,8 @@ export function leafletLabels(lang:Language) {
     resume:fr ? 'Le combat reprend à la prochaine heure de jeu.' : 'Fighting resumes at the next game hour.',
     response:fr ? 'Les assaillants peuvent se retirer ou refuser. Le délai reste le même.'
       : 'The attackers can withdraw or refuse. The deadline stays the same.',
-    exit:fr ? 'La défense garde la planète et tous les survivants au sol. Le M repart en orbite.'
-      : 'The defender keeps the world and everyone alive ashore. The M returns to orbit.',
+    exit:fr ? 'La défense garde la planète et tous les survivants au sol. Le vaisseau de combat des assaillants repart en orbite.'
+      : 'The defender keeps the world and everyone alive ashore. The attackers’ combat ship returns to orbit.',
     stores:fr ? 'Stocks à retirer par la défense' : 'Stores for the defender to collect',
     ships:fr ? 'Vaisseaux de réserve gardés au plus' : 'Reserve ships kept at most',
     transfer:fr ? 'La planète, la garnison, les survivants au sol et le reste de la réserve passent aux assaillants.'

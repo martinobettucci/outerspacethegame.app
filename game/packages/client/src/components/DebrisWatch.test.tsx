@@ -4,7 +4,7 @@
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ITEMS, JUNK_HIT_MAX_HP, junkHitHp, junkWearHpPerDay } from '@atg/shared';
+import { GEAR, JUNK_HIT_MAX_HP, junkHitHp, junkWearHpPerDay } from '@atg/shared';
 import type { JunkFieldView, ShipView } from '../api';
 import { debrisFamilies, debrisFamily } from '../scenes/debrisField';
 import { cargoWords, debrisLabels } from '../i18n/debrisLabels';
@@ -49,8 +49,8 @@ describe('Debris card', () => {
     const words = debrisLabels[lang],
       text = render([ship()]).replace(/<[^>]+>/g, ' ');
     expect(text).toContain(words.noCollector);
-    expect(text).toContain(words.where(ITEMS.junk_collector.producerMinLevel));
-    expect(ITEMS.junk_collector.producer).toBe('workshop');
+    expect(text).toContain(words.where(GEAR.junk_collector!.fabricatorMinLevel!));
+    expect(GEAR.junk_collector!.fabricator).toBe('workshop');
     expect(render([])).toContain(words.noShip);
     expect(render([])).not.toContain('<button');
   });

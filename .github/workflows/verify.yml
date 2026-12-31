@@ -39,6 +39,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm test:config
+      - run: node --test tests/inventory/test-inventory.mjs && node scripts/inventory.mjs
+        working-directory: .
       - run: pnpm build
 
   database:

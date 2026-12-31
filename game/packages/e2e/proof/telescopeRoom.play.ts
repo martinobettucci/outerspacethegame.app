@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/MANUAL_PLAN.md §10.202 | docs/ANIMATION.md §33 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.224, 14.237 | docs/MANUAL_PLAN.md §10.202 | docs/ANIMATION.md §33 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 | docs/MANUAL_PLAN.md §10.202 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with telescopeRoom.sql, at
@@ -77,6 +79,16 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const right = say('Slide right', 'Aller à droite'), left = say('Slide left', 'Aller à gauche');
       const up = say('Look higher', 'Regarder plus haut'), down = say('Look lower', 'Regarder plus bas');
       const first = () => move(say('First view', 'Première vue'));
+      /** From the foot of the mount up to the bowl, a picture at the top, then the first view again. */
+      const climb = async (tag: string) => {
+        const sign = button(room, duty), high = () => sign.evaluate(el => parseFloat(el.style.top));
+        const foot = await high();
+        // The view has reached the top once a press no longer moves the picture.
+        for (let i = 0, last = -Infinity; i < 40 && Math.abs(await high() - last) > 1; i++) { last = await high(); await move(up); }
+        expect(await high()).toBeGreaterThan(foot + 40);
+        await picture(tag);
+        await first();
+      };
       const along = camera.locator('.surface-bearing > span').last();
       const toTheEnd = async () => {
         for (let i = 0; i < 30 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
@@ -138,7 +150,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await picture(tag);
       };
 
-      // 1. Level one: the table, the dish that turns, the bench.
+      // 1. Level one: the foot of the great dish that turns, its bowl, the table, the bench.
       await picture('01-colony');
       await telescope(1);
       await picture('02-door');
@@ -148,6 +160,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.waitForTimeout(4000);
       await picture('03-first-view');
       await fold();
+      await climb('03-up-to-the-bowl');
       await roomCut(room, lang, picture);
       await first();
       const calm = await hear('04-dish-and-steps', 24_000);
@@ -167,7 +180,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await seek(bench);
       const work = await hear('07-bench-at-work', 16_000);
 
-      // 3. The duty board leads to the number of the crew. Nobody serves: dark table, still dish, silence.
+      // 3. The duty board leads to the number of the crew. Nobody serves: lamps out, dark table, still dish under its own sky, silence.
       await reach(duty, hands, '08-crew');
       await setCrew(0);
       await expect(notes).toHaveText(words.unstaffed, { timeout: 30_000 });
@@ -184,7 +197,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('11-served-again');
       await goOut();
 
-      // 4. Level two with a cracked petal: the comparison dish, the weather desk, a wider sky.
+      // 4. Level two with a cracked petal: the comparison dish in the open, the weather desk, a wider sky.
       await travel(WORLDS.sarn, 'hot');
       await telescope(2);
       await goIn(2);
@@ -194,12 +207,13 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       await page.waitForTimeout(4000);
       await picture('12-cracked-petal');
+      await climb('12-missing-petal');
       await toTheEnd();
-      await picture('13-comparison-dish');
+      await picture('13-light-table');
       const second = await hear('14-second-wing', 16_000);
       await chart(WORLDS.sarn, '15-chart');
 
-      // 5. Level three: the second comparison dish, the phase column, the uplink.
+      // 5. Level three: both comparison dishes, the phase column.
       await travel(WORLDS.ilmar, 'cold');
       await telescope(3);
       await goIn(3);
@@ -210,6 +224,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       await page.waitForTimeout(4000);
       await picture('16-level-three');
+      await climb('16-bowl-of-level-three');
       await toTheEnd();
       await picture('17-phase-column');
       const third = await hear('18-third-wing', 16_000);

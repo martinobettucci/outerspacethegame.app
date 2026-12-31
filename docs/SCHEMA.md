@@ -1518,3 +1518,12 @@ client. The return refuses while any front that sent an offer is still
 open. Let those assaults finish first. In a transaction apply
 `migrations/return/172_ground_leaflet.sql` before restoring the former
 code. Existing titles, reports, collection rights, people and goods stay.
+
+
+### 175 — The generic mine frees its crew (O5.51)
+
+No new column. `buildings.workforce` is 0 on every building whose recipe is
+`generic_mine`, kept by a constraint. The game migrator settles the worlds
+concerned at one instant, frees their crews and recomputes the rates, in the
+lock order of §163. The return drops the constraint. Freed people are not
+assigned again.

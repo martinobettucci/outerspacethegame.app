@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -29,7 +30,7 @@ import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
-import { byDay, daylightOf, glide, glowOf, lightOf, peopled, sourcesOf, standsBy, type Source } from './standby';
+import { byDay, daylightOf, glide, glowOf, lightOf, peopled, sourcesOf, standsBy, underSky, type Source } from './standby';
 import { FOV, SideView, type Shot } from './view';
 import { createRenderer } from '../renderer';
 
@@ -194,7 +195,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   let made: Scene = { marks: new Map(), shafts: [], pools: [], glows: [], openings: [], tick: () => undefined };
   const view = new SideView(room, start, narrow, deep);
   // From work (1) to rest (0): the lamps, the haze and the reflections follow one number.
-  let work = standsBy(first) ? 0 : 1, glare = byDay(lightOf(mood, on, work), mood.keyColor, daylightOf(first)), mirrored = false;
+  let work = standsBy(first) ? 0 : 1, glare = byDay(lightOf(mood, on, work, underSky(first)), mood.keyColor, daylightOf(first)), mirrored = false;
   lens.set({ back: room.depth, haze: mood.haze, exposure: mood.exposure * lamps });
 
   const key = new T.DirectionalLight(mood.keyColor);
@@ -207,7 +208,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   scene.add(key, key.target, rim, rim.target, fill);
   /** Everything that a stop of the line dims, without building anything. */
   function dim(level: number) {
-    work = level; glare = byDay(lightOf(mood, on, level), mood.keyColor, daylightOf(shown));
+    work = level; glare = byDay(lightOf(mood, on, level, underSky(shown)), mood.keyColor, daylightOf(shown));
     key.color.setHex(glare.tint ?? mood.keyColor);
     key.intensity = glare.key; rim.intensity = glare.rim; fill.intensity = glare.fill; matter.rim.value = glare.side;
     lens.set({ dust: glare.dust, hazeLow: glare.low, hazeHigh: glare.high });
@@ -226,7 +227,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   const asleep = new Map<T.Material, () => void>();
   function sleep(root: T.Object3D) {
     root.traverse((o) => {
-      if (!(o instanceof T.Mesh)) return;
+      // Stars and rain are not lamps of the building.
+      if (!(o instanceof T.Mesh) || o.userData.sky) return;
       for (const m of [o.material].flat() as T.Material[]) {
         if (asleep.has(m)) continue;
         if (m instanceof T.MeshStandardMaterial) {

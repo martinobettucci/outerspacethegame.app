@@ -350,9 +350,9 @@ apart from a founding expedition (§12).
   fuel along the way, buildings, ships, units, articles, repairs, refits, gates, batches and orbital works take their goods as they progress. A boosted winch draws the remaining fuel as it hauls. A
   missing good stops the works, which start again when it is there. The owner can suspend a work, which then waits for a manual restart. Abandoning it returns half of what it has taken. What
   has no duration is paid at once (DESIGN_GUIDE §6.0).
-- **One level 3 mine per planet can become a generic mine for good.**
-  It keeps its plot, level and crew. All twelve basic materials follow
-  the same staffing curve and reach the trace rate together at the peak,
+- **One level 3 mine per planet can become an Autonomous Generic Mine for good.**
+  It keeps its plot and level and works alone. Its crew becomes free. All
+  twelve basic materials come out at the trace rate with nobody at work,
   including those with a deposit, even a dry one. It takes
   nothing from the deposits and makes no crystal. The former deposit
   becomes free when the works finish (DESIGN_GUIDE §3.3).
@@ -435,7 +435,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   and it falls silent. A team away at school or entirely on standby is absent
   until it returns. A farm stops all its foods together. The first hand
   restores the usual curve. An ordinary mine needs hands even for traces.
-  A generic mine stops all its outputs together. A running order follows its own terms, including
+  An Autonomous Generic Mine never needs hands. A running order follows its own terms, including
   aboard a Crusader.
 - **A smelter can burn surplus stock.** A last resort for goods that can be
   neither sold nor used. The player picks one resource and an amount. While it
