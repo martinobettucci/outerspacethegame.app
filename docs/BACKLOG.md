@@ -319,6 +319,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O4-24"></a>
 - [ ] O4.24 · The battle leaflet. COMBAT §29.5. Owner decision, 2026-12-25. A diplomat hero offers a surrender and opens a truce in which nobody can attack. One per operation, a refusal by default, a standing instruction for an absent owner. After O4.23.
 
+<a id="O2-61"></a>
+- [ ] O2.61 · Passengers eat, drink and breathe in flight. Today the crew of a hull draws water, meals and air during a flight and its passengers draw none, in the whole game. They take the needs of their people like the crew, the course review counts them, and settlers, meetings and evacuations follow the same rule. It changes the cost of every inhabited voyage: a balance round comes first. Found on 2026-12-28 (O3.16), checked on 2026-12-31. After O3.18.
+
 <a id="O4-27"></a>
 - [~] O4.27 · Cargo that survives a battle. Owner decision, 2026-12-31, 11 h 15. After every battle, a share of the cargo of a destroyed ship floats at the place of the loss, whole and usable, for whoever collects it first. A balance round fixes the share so that an ambush tempts without paying better than hauling. COMBAT §32, DAT §14.224, SCHEMA §173, DESIGN_SYSTEM_APP §14.235, MANUAL_PLAN §10.212, BALANCE_LOG Round 92.
 
@@ -582,6 +585,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O3-18"></a>
 - [~] O3.18 · Buy people for a world that has died. Owner decisions, 2026-12-30, 10 h, and 2026-12-31, 11 h 15. When the last human and Vess of a populated world have died, its owner can call a neutral civilian ship. It lands there and opens the trade table: about 200 people, mostly adults, with a few days of supplies, for any goods at their fair value, dearer than keeping people alive. Fewer people for less, never free. Any owned world, one rescue per captain every 24 real hours. Price fixed by a balance round. EXCHANGE §14, DAT §14.225, SCHEMA §174, DESIGN_SYSTEM_APP §14.236, MANUAL_PLAN §10.213, BALANCE_LOG Round 93.
+
+<a id="O5-49"></a>
+- [ ] O5.49 · The crystal extractor loses its Nox recipe. A toxic world has no building plot (`rolls.ts:129`), artificial land refuses it (`artificialLand.ts:18`), its climate never changes and no other world receives a Nox deposit: the recipe can never run. Nox comes from the winch of a ship alone (GAME_BOOK §3). Remove the recipe, its place in the picker, the room, the model cases, the sounds, the Codex and the tests. The fuel cell plant keeps its Nox recipe. Found on 2026-12-29, checked in the source on 2026-12-31.
 
 <a id="O5-20"></a>
 - [~] O5.20 · Purchased worlds and the inflation of cells. DESIGN_GUIDE §§16, 19, OBSERVATORY §2, OPTIONAL_SERVICES §5.5, DAT §14.108, DESIGN_SYSTEM_APP §14.126, MANUAL_PLAN §10.108. To close before any real sale. Decided on 2026-12-26: M1 over thirty game days triggers the regulator above +20 %, only when a world was sold in the window and once the universe has two windows of history. Every deposit of a world sold then is multiplied by 120 / (100 + growth), never under 50 %. The quote keeps its share and a delivered world never changes. The offer never shows the world nor the tonnes it could hold, only the price, the odds by grade and one sentence on a reduction, on the offer and beside the switch that arms the docket; the title keeps the percentage (owner, 2026-12-26, GAME_BOOK §19, DESIGN_GUIDE §16). The world is drawn after the confirmation from a seed that the server takes then, so nothing read before the payment forecasts it. Check the law of each country on the sale of random draws. No migration: the share is part of the terms of the docket. Built and proven by unit tests, on a database at both clock speeds, by direct request and by a played career (`regulator`), in both languages at three screen sizes. Round 44 gives the trigger, the return and the limits. Left: the full campaigns, and the values marked [TUNE] on real players.

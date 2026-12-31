@@ -63,20 +63,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
 
-### Les passagers ne consomment rien en vol
-
-- Status: open
-- Constat : l’équipage d’une coque puise eau, repas et air pendant le vol. Ses passagers n’en prennent pas, dans tout le jeu.
-- Mesure : lu dans le code pendant O3.16, 28 décembre. La table d’échange vérifie ces vivres sans les prendre.
-- Issue retenue : à convertir en unité avec un tour d’équilibrage, car la règle change le coût de chaque voyage habité.
-
-### Aucun monde de départ ne peut porter un extracteur de cristal Nox
-
-- Status: open
-- Constat : un monde toxique naît sans aucune case de construction (`rolls.ts`). Le cristal Nox s’obtient par le treuil d’une coque, mais l’extracteur qui l’accepte n’a pas de terrain. La salle le dessine tout de même.
-- Mesure : lu dans le code par la mission `extractor-room`, 29 décembre. Aucun chemin de jeu trouvé.
-- Issue retenue : vérifier que la terre artificielle ouvre ce chemin. Sinon, retirer Nox des recettes de l’extracteur.
-
 ### L’avertissement de la carte de construction couvre le troisième coût
 
 - Status: open
