@@ -81,9 +81,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const first = () => move(say('First view', 'Première vue'));
       /** From the foot of the mount up to the bowl, a picture at the top, then the first view again. */
       const climb = async (tag: string) => {
-        const higher = button(camera, up);
-        for (let i = 0; i < 40 && await higher.isEnabled(); i++) await move(up);
-        await expect(higher).toBeDisabled();
+        const sign = button(room, duty), high = () => sign.evaluate(el => parseFloat(el.style.top));
+        const foot = await high();
+        // The view has reached the top once a press no longer moves the picture.
+        for (let i = 0, last = -Infinity; i < 40 && Math.abs(await high() - last) > 1; i++) { last = await high(); await move(up); }
+        expect(await high()).toBeGreaterThan(foot + 40);
         await picture(tag);
         await first();
       };
