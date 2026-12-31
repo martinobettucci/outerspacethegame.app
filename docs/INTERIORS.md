@@ -47,7 +47,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 16 | `research_center` | Research center | O1.59 | to do |
 | 17 | `obs_station` | Observation station: dome and sight, guidance table, desks, bench of two ship accessories, receiver and timing columns | O1.59 | served, volumes checked over ten game minutes at the three levels in the watch, the battle and with damage; private to its owner at both speeds, played and filmed on a phone in English and wide in French, pictures seen (30 December); the four other views, listening and full campaign open |
 | 18 | `telescope` | Telescope: plotting table, great dish on its mount, pointing desk, accessory bench, plates, comparison dishes, weather desk, phase column | O1.59 | served, **place to redo (O1.122)**, volumes checked over ten game minutes at the three levels and in each state; private to its owner at both speeds, played and filmed on a phone in English and wide in French, pictures seen (30 December); the four other views, listening and full campaign open |
-| 19 | `probe_pad` | Probe pad | O1.59 | to do |
+| 19 | `probe_pad` | Probe pad: the probe on its booster in the open, between the tower with its crane and the mast, ramp lamps, control house with test console and accessory bench, store house with rack of waiting probes, two bins, optical bench and coupling post | O1.59, O1.122 | served in its true place, under the sky at the foot of the tower; volumes checked over ten game minutes at the three levels and in each state; privacy test and visit written, to be run; listening and full campaign open |
 | 20 | `shipyard` | Shipyard | O1.59 | to do |
 | 21 | `military_district` | Military district: barracks, armoury and garage: see also Garrison | O1.59 | to do |
 | 22 | `weapon_foundry` | Weapon foundry | O1.59 | to do |
@@ -105,6 +105,6 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 
 ## Count
 
-56 interiors: 17 served, 39 to do. 9 of the served ones have a place to redo (O1.122). A building at its first works will be visited at its three unfinished stages (O1.123, to do).
+56 interiors: 18 served, 38 to do. 9 of the served ones have a place to redo (O1.122). A building at its first works will be visited at its three unfinished stages (O1.123, to do).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

@@ -1836,6 +1836,21 @@ and no kind of ship that the reader has not met, and says nothing of what a tabl
 show later. The page of the building gives the same rule in its first line.
 
 
+## 10.208 — Inside the probe pad (O1.59, O1.122)
+
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237
+
+The chapter of the buildings says, in one passage, what the inside of a probe pad shows:
+where the visitor stands, in the open at the foot of the tower, the cradle on its booster and
+what stands in it, the row of ramp lamps, the bench in the left house, the rack and the two
+bins in the right one, the way to look up to the crane, and which object opens which control.
+It says that rain stops nobody and why the cradle can be empty.
+
+The starts of a day at each level are read from `@atg/shared`. The passage says that a
+probe is ready as soon as it is ordered. It names no accessory, no world and nothing that a
+probe might find.
+
+
 ## 10.206 — A crew on standby (O2.60)
 
 In both languages, explain the hatching in Work, the mark beside the

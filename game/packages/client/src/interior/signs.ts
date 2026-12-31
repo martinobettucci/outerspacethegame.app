@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
@@ -21,7 +22,8 @@ import { routeValue } from '../i18n/issuedNames';
 import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
-import type { UnitKey } from '@atg/shared';
+import { fleetLabels } from '../i18n/fleetLabels';
+import type { ProbeLevel, UnitKey } from '@atg/shared';
 import type { Counter } from './market';
 import type { RoomObject, RoomPlan } from './roomPlan';
 
@@ -38,6 +40,9 @@ function counterWords(c: Counter, lang: Language): string {
   }
   return t[c.kind](resourceName(lang, c.give), resourceName(lang, c.get));
 }
+
+/** The kinds of probe, in the words of the chart where they are ordered. */
+const probeKind = (level: ProbeLevel, lang: Language) => fleetLabels[lang][(['scout', 'telescope', 'tanker'] as const)[level - 1]!];
 
 /** Complete name of an object, for the tag and for a screen reader. */
 export function objectName(o: RoomObject, lang: Language): string {
@@ -81,6 +86,14 @@ export function objectName(o: RoomObject, lang: Language): string {
       return t.skyTable;
     case 'guidance':
       return t.table(o.garrisons, o.ships, o.target);
+    case 'cradle':
+      return t.cradle(o.grade ? probeKind(o.grade, lang) : null);
+    case 'starts':
+      return t.starts(o.left);
+    case 'probe':
+      return `${o.ship.name} · ${probeKind(o.level, lang)}`;
+    case 'rack':
+      return t.rack(o.count);
     case 'arrivals':
       return t.arrivals(o.waiting.length);
   }
@@ -95,7 +108,8 @@ export function signText(o: RoomObject, lang: Language): string | null {
   if (o.kind === 'place') return o.place === 'children' || o.place === 'seniors' ? formatPeople(lang, o.count) : '';
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
   if (o.kind === 'line' || o.kind === 'counter') return String(o.n);
-  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' || o.kind === 'table' || o.kind === 'guidance' ? '' : null;
+  return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' || o.kind === 'table' || o.kind === 'guidance'
+    || o.kind === 'cradle' || o.kind === 'starts' || o.kind === 'probe' || o.kind === 'rack' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -133,6 +147,7 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   // The figure of the panel, written the same way.
   if (plan.telescope) return plan.telescope.range > 0 ? t.telescopeLine(formatMetric(lang, plan.telescope.range, 'pc', plan.telescope.digits)) : t.telescopeDark;
   if (plan.obs) return t.obsLine(routeValue(Math.round(plan.obs.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  if (plan.probe) return plan.probe.grade ? t.probeLine(probeKind(plan.probe.grade, lang)) : t.probeEmpty;
   if (plan.storage) {
     const { used, cap, free } = plan.storage;
     return used > cap ? t.excess(mass(lang, used - cap)) : t.free(mass(lang, free));

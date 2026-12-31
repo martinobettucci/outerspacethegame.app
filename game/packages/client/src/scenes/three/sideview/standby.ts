@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
@@ -17,7 +19,7 @@ import type { Mood, Scene } from './stage';
  * nature has none. Each industry room adds its own facts here. */
 export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
   ?? plan.mine?.pace ?? plan.crystal?.pace ?? plan.farm?.pace ?? plan.refinery?.pace ?? plan.cells?.pace ?? plan.smelter?.pace ?? plan.workshop?.pace
-  ?? plan.lab?.pace;
+  ?? plan.lab?.pace ?? plan.probe?.pace;
 
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a
@@ -26,10 +28,14 @@ export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (pac
 
 /** The hour of the world, for a room that lives by it. The hall of a telescope keeps its own quiet lamps
  * at night: only a part of its light comes through the great opening. */
-export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs)?.daylight ?? (plan.telescope && 0.4 + 0.6 * plan.telescope.outside.daylight);
+export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs ?? plan.probe)?.daylight ?? (plan.telescope && 0.4 + 0.6 * plan.telescope.outside.daylight);
 
-/** Somebody is there to move, at work or at home: the picture goes on. */
-export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length;
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 */
+/** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
+export const underSky = (plan: RoomPlan) => !!plan.probe;
+/** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!plan.probe && fallsOn(plan.probe.weather);
+const fallsOn = ({ rain, snow, dust, storm }: { rain: number; snow: number; dust: number; storm: number }) => rain + snow + dust + storm > 0;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */
 const RATE = 1.3;
@@ -57,8 +63,10 @@ export interface Light {
   /** Colour of the sun, or of the moon, for a room that knows the hour. */
   tint?: number;
 }
-/** The light of a room, from rest (0) to work (1). A room out of service has its own, and keeps it. */
-export function lightOf(mood: Mood, on: boolean, level: number): Light {
+/** The light of a room, from rest (0) to work (1). A room out of service has its own, and keeps it.
+ * `sky`: the place is in the open, and only its lamps go out. */
+export function lightOf(mood: Mood, on: boolean, level: number, sky = false): Light {
+  if (!on && sky) return { ...lightOf(mood, true, 1), hall: 0 };
   if (!on) return { hall: 0, wait: 0, ...NIGHT, around: AROUND.closed };
   const mix = (a: number, b: number) => (level >= 1 ? b : a + (b - a) * level), tint = (a: number, b: number) => (level >= 1 ? b : new T.Color(a).lerp(new T.Color(b), level).getHex());
   return {

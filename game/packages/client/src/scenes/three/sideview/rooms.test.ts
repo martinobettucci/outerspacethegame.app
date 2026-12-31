@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
@@ -25,7 +27,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { sampleTelescope, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots, sampleObs } from './sampleRoom';
+import { sampleTelescope, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMine, sampleRefinery, sampleRoom, sampleSmelter, sampleWater, sampleWorkshop, sampleClinic, sampleMarket, sampleLots, sampleObs, sampleProbe } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -58,6 +60,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
   // A battle seen by a full table, an accessory on the bench, and a broken petal its barrier.
   if (key === 'obs_station') return sampleObs(level, { hostile: [1.5, 1], battle: true, item: 'flare_dampers_enhanced', garrison: ['turret_light', 'turret_heavy', 'tank_antiair', 'tank_ground', 'turret_light', 'turret_heavy'], ships: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
+  // A tanker in the cradle, a full rack of tankers, the heavier accessory, and a broken arm its barrier.
+  if (key === 'probe_pad') return sampleProbe(level, { ships: [3, 3, 3, 3], item: 'probe_cradle_enhanced', patch: { condition: { hp: 50, maxHp: 100 } } });
   // A Forged on each couch, the heaviest articles on the benches, every rack full, and a split pipe its barrier.
   if (key === 'workshop') return sampleWorkshop(level, 1, { items: ['salvage_grapnel_enhanced', 'hull_patch_kit_enhanced', 'electrolysis_vat_enhanced'], patch: { condition: { hp: 50, maxHp: 100 } }, stock: { steel_l: 1e4, silicon: 1e4, fuel_cells: 1e4 } });
   // Three screws in each glass, the heaviest article on the bench, full racks, and a split pipe its barrier.
