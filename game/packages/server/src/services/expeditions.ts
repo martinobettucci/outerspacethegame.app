@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O2-47 | docs/FLIGHT.md §29 | docs/DAT.md §14.163 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -21,7 +22,7 @@ import {
 } from './fleetTravel.js';
 import { lockFleets } from './hullLocks.js';
 import { CommandError } from './planets.js';
-import { battleHulls, battleWorld } from './strikeGround.js';
+import { battleHulls, battleWorld, type LockedStrike } from './strikeGround.js';
 import { armTracking, finishSortie } from './pursuitWatch.js';
 import { admitWing, fireOnMarked, settleCoincidence } from './reliefFleet.js';
 
@@ -38,8 +39,10 @@ async function engageMarked(
   armed: string[],
   target: string,
   when: number,
+  strike: LockedStrike | undefined,
 ) {
-  await fireOnMarked(c, owner, armed, target, when);
+  if (!strike) throw new CommandError('not_available', notices.fleetCheck);
+  await fireOnMarked(c, owner, armed, target, when, strike);
   // Bind the receipt under the same lock as the successful join. A future
   // encounter with the same ship must never reopen this link.
   const {
@@ -98,7 +101,7 @@ export async function sendExpedition(
       result = 'joined';
       await finishSortie(c, id, result);
     } else if (rally.target) {
-      await engageMarked(c, owner, id, armed, rally.target, when);
+      await engageMarked(c, owner, id, armed, rally.target, when, rally.strike);
       result = 'engaged';
     } else throw new CommandError('not_available', notices.fleetCheck);
     return { id, result, arrivesAt: plan.arrivals };
@@ -141,7 +144,7 @@ async function continueChase(c: pg.PoolClient, mission: pg.QueryResultRow, ids: 
   const draft: ExpeditionDraft = { wing: { solo: ids[0]! }, goal };
   const run = await assessFlight(c, owner, draft, when, { fleet, ships, rally }, true);
   if (run.plan.instant) {
-    await engageMarked(c, owner, id, run.armed, rally.target!, when);
+    await engageMarked(c, owner, id, run.armed, rally.target!, when, rally.strike);
     return;
   }
   if (run.plan.distance > mission.remaining_pc + 1e-8) {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O3-15 | docs/EXCHANGE.md §13.1 | docs/GAME_BOOK.md §§4–5, 13, 21 | docs/DAT.md §14.182 | docs/SCHEMA.md §161 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 */
@@ -252,9 +253,10 @@ export async function onContact(c: pg.PoolClient, event: GameEvent) {
   const seen = await watch(false);
   if (!seen) return;
   const crossing = Number(payload.crossing ?? nowMs);
-  const screen = await lockStrike(c, seen.owner_id, [seen.id], { targetId }, crossing);
+  const strike = await lockStrike(c, seen.owner_id, [seen.id], { targetId }, crossing);
   const watcher = await watch(true);
-  if (watcher) await engageShip(c, watcher.owner_id, [watcher.id], targetId, crossing, true, undefined, screen);
+  if (watcher && watcher.owner_id === seen.owner_id)
+    await engageShip(c, watcher.owner_id, [watcher.id], targetId, crossing, true, undefined, strike);
 }
 
 export async function onCrossing(c: pg.PoolClient, event: GameEvent) {

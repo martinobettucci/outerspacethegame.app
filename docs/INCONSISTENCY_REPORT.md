@@ -63,13 +63,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
 
-### Une attaque pendant une rencontre verrouille un monde trop tard
-
-- Status: open
-- Constat : une attaque née d’une rencontre ouvre la guerre après avoir verrouillé les vaisseaux. La mise à jour des alliances parcourt alors les unités de tous les mondes et prend un verrou de monde en dernier. Deux actions croisées peuvent se bloquer.
-- Mesure : mission `inventory-fill`, 31 décembre, lecture seule : `meetingAttack.ts:75`, `combatOrders.ts:221`, `combatOperations.ts:247`, `diplomacyAccess.ts:155`, `combatGround.ts:130`. Aucun blocage observé.
-- Issue retenue : passer la liste des joueurs à la mise à jour des unités et prendre les mondes avant les vaisseaux, avec un essai à deux connexions. Rattaché à O6.74.
-
 ### Un vaisseau posé au sol est dit « à quai » dans l’expédition et la recherche
 
 - Status: open

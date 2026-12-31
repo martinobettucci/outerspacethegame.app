@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -8,6 +9,7 @@ import type { CombatSide } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, readyForOrder } from './combatHulls.js';
 import { visibleShipOwner } from './combatIntel.js';
+import type { LockedStrike } from './strikeGround.js';
 import { engageShip, join } from './combatOrders.js';
 import { onRound } from './combatRound.js';
 import {
@@ -140,6 +142,7 @@ export async function fireOnMarked(
   ids: string[],
   target: string,
   now: number,
+  strike: LockedStrike,
 ) {
   const [opponent] = await hullRows(c, 's.id=$1', [target], true);
   if (!opponent) throw new CommandError('not_found', notices.lostHostile);
@@ -155,5 +158,5 @@ export async function fireOnMarked(
       return;
     }
   }
-  await engageShip(c, player, ids, target, now);
+  await engageShip(c, player, ids, target, now, false, undefined, strike);
 }

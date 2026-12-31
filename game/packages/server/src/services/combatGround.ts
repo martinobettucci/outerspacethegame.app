@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-26 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §10.4 | docs/FLIGHT.md §21 | docs/DAT.md §14.193 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O4-23 | docs/COMBAT.md §29 | docs/DAT.md §14.166 | docs/SCHEMA.md §155 */
@@ -26,6 +27,7 @@ import { evalLazy } from '../sim/lazy.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
+import { lockDiplomaticGround, requireHeld, visitingUnits } from './diplomaticGround.js';
 import { mayInstallAlly } from './diplomacyAccess.js';
 import { assertOffSiege, combatMs, deferSiegeEvent, gameHoursMs, isUnderSiege } from './combatRules.js';
 import { freeGroundPosition, groundSlots } from './combatStorage.js';
@@ -127,15 +129,17 @@ export async function restartImpounds(
 
 /** Diplomacy calls this from the same transaction that revoked access.
  * No newly hostile allied unit gets a round of free fire. */
-export async function refreshAllyUnits(c: pg.PoolClient, nowMs = gameNow()) {
+export async function refreshAllyUnits(
+  c: pg.PoolClient, players: string[], nowMs = gameNow(), worlds?: string[],
+) {
+  const held = worlds ?? (await lockDiplomaticGround(c, players)).worlds;
   const { rows } = await c.query(
-    `SELECT u.id,u.body_id,u.owner_id FROM ground_units u JOIN bodies b ON b.id=u.body_id
-       WHERE u.owner_id<>b.owner_id AND u.status IN ('installing','installed','returning')
-       ORDER BY u.body_id,u.id`,
+    `SELECT u.id,u.body_id,u.owner_id ${visitingUnits} ORDER BY u.body_id,u.id`, [players],
   );
+  requireHeld(rows.map(row => row.body_id), held);
   for (const candidate of rows) {
     if (await mayInstallAlly(c, candidate.body_id, candidate.owner_id)) continue;
-    // Lock just the affected world and unit before choosing a destination.
+    // The world is already held. Take the unit before choosing a destination.
     // Recheck both the deployment and its permission after a possible wait.
     const unit = await unitAt(c, candidate.body_id, candidate.id);
     if (!unit || unit.host === unit.owner_id || unit.owner_id !== candidate.owner_id

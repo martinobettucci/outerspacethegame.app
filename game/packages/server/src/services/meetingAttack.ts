@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 */
 /** @spec docs/BACKLOG.md#O3-17 | docs/EXCHANGE.md §13.3 | docs/COMBAT.md §31 | docs/DAT.md §14.189 | docs/SCHEMA.md §166 */
 import { createHash } from 'node:crypto';
@@ -12,7 +13,7 @@ import { reportCombat } from './combatReports.js';
 import { voidShield } from './combatRules.js';
 import { declareHostility, isPlayerAlly } from './diplomacyAccess.js';
 import { witness } from './fleetRadar.js';
-import { lockGround } from './hullLocks.js';
+import { lockDiplomaticGround } from './diplomaticGround.js';
 import { accountShielded } from './meetingBerths.js';
 import { closeMeeting } from './meetingReturn.js';
 import { channelFor, meetingDocking, signedSides, type Meeting, type Side } from './meetingState.js';
@@ -71,11 +72,11 @@ export function readAttack(pool: pg.Pool, actor: string, channel: string): Promi
   });
 }
 
-/** Called with the timeline, both captains and the meeting held. The hulls
+/** Called with the timeline, both captains and the meeting held. Worlds and hulls
  * come next, then the table with the end of the meeting (DAT §14.189). */
 export async function attackAtMeeting(c: Conn, m: Meeting, sides: Side[], actor: string, signature: string) {
   let screen: string[] = [];
-  await lockGround(c, { moved: notices.attackChanged, hulls: async () => {
+  const ground = await lockDiplomaticGround(c, [m.player_a, m.player_b], { moved: notices.attackChanged, hulls: async () => {
     const at = gameNow(), f = await readField(c, m, sides, actor, at);
     // A shielded escort could neither fire nor be hit.
     screen = (await screenOf(c, f.guns, { defender: f.other, body: null, target: f.defenders[0] }, at))
@@ -92,7 +93,7 @@ export async function attackAtMeeting(c: Conn, m: Meeting, sides: Side[], actor:
   await c.query('UPDATE meetings SET battle=$2 WHERE id=$1', [m.id, battle.id]);
   await closeMeeting(c, m, sides, now, 'attack', actor);
   await voidShield(c, actor, now);
-  await declareHostility(c, actor, f.other, now);
+  await declareHostility(c, actor, f.other, now, ground);
   await witness(c, f.other, battle.id, f.guns, f.defenders[0]!.name, now);
   const helpers = await observers(c, battle, f.guns, now, screen, f.defenders[0]);
   helpers.delete(f.other);

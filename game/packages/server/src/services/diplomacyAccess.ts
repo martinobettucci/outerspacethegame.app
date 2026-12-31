@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 */
 /** @spec docs/BACKLOG.md#O6-91 | docs/DAT.md §14.174 */
 /** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -8,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { gameNow } from '../sim/devClock.js';
+import { lockDiplomaticGround, requireHeld, workshopAccounts, type DiplomaticGround } from './diplomaticGround.js';
 import { refreshTracking } from './pursuitWatch.js';
 import { notices } from '../messages/catalogue.js';
 import { stored } from '../observatory/clocks.js';
@@ -153,27 +155,24 @@ export async function canUseTrade(
 /** Settle a loss of workshop permission at the same instant as a change
  * to the orders of an installed garrison. */
 export async function refreshDiplomaticRights(
-  client: pg.PoolClient, players: string[], nowMs = gameNow(),
+  client: pg.PoolClient, players: string[], nowMs = gameNow(), ground?: DiplomaticGround,
 ) {
+  const held = ground ?? await lockDiplomaticGround(client, players);
+  requireHeld(players, held.players);
   const { refreshAllyUnits } = await import('./combatGround.js');
-  await refreshAllyUnits(client, nowMs);
-  await stored(client,nowMs,{players})
-  const { rows } = await client.query(
-    `SELECT DISTINCT b.id FROM bodies b JOIN ships s ON s.docked_body_id=b.id
-        WHERE s.status='docked' AND s.owner_id <> b.owner_id
-          AND (b.owner_id=ANY($1::uuid[]) OR s.owner_id=ANY($1::uuid[]))
-          AND EXISTS (SELECT 1 FROM buildings w WHERE w.body_id=b.id AND w.key='workshop'
-                         AND w.status='active') ORDER BY b.id`,
-    [players],
-  );
-  for (const { id } of rows) await recomputePlanetRates(client, id, nowMs);
+  await refreshAllyUnits(client, players, nowMs, held.worlds);
+  await stored(client, nowMs, { players });
+  for (const id of await workshopAccounts(client, held)) await recomputePlanetRates(client, id, nowMs);
 }
 
 export async function declareHostility(
-  client: pg.PoolClient, attackerId: string, defenderId: string, nowMs = gameNow(),
+  client: pg.PoolClient, attackerId: string, defenderId: string, nowMs = gameNow(), ground?: DiplomaticGround,
 ): Promise<void> {
   if (!attackerId || !defenderId || attackerId === defenderId) return;
-  await lockSovereigns(client,[attackerId,defenderId]);
+  const players = [attackerId, defenderId];
+  const held = ground ?? await lockDiplomaticGround(client, players);
+  requireHeld(players, held.players);
+  await lockSovereigns(client, players);
   const { rowCount } = await client.query(
     `INSERT INTO hostilities(player_a,player_b,begun_at)
        VALUES (LEAST($1::uuid,$2::uuid), GREATEST($1::uuid,$2::uuid),to_timestamp($3/1000.0))
@@ -181,7 +180,7 @@ export async function declareHostility(
          WHERE hostilities.truce_by IS NOT NULL`,
     [attackerId, defenderId, nowMs],
   );
-  if (rowCount) await refreshDiplomaticRights(client, [attackerId, defenderId], nowMs);
+  if (rowCount) await refreshDiplomaticRights(client, players, nowMs, held);
 }
 
 export async function listHostilities(db: Db, playerId: string): Promise<Hostility[]> {
@@ -200,6 +199,8 @@ export async function respondHostility(
 ) {
   return diplomaticCommand(pool, async (client) => {
     if (peerId === playerId) throw new CommandError('not_available', notices.chooseAnotherSovereign);
+    const ground = action === 'war' || action === 'accept'
+      ? await lockDiplomaticGround(client, [playerId, peerId]) : undefined;
     await lockSovereigns(client, [playerId, peerId]);
     const { rows } = await client.query(
       `SELECT * FROM hostilities WHERE player_a=LEAST($1::uuid,$2::uuid)
@@ -209,7 +210,7 @@ export async function respondHostility(
     if (action === 'war') {
       await requireContact(client, playerId, peerId);
       if (war) throw new CommandError('not_available', notices.theseWorldsAreAlreadyWar);
-      await declareHostility(client, playerId, peerId);
+      await declareHostility(client, playerId, peerId, gameNow(), ground);
       return;
     }
     if (!war) throw new CommandError('not_available', notices.noActiveHostilities);
@@ -220,7 +221,7 @@ export async function respondHostility(
       await client.query('DELETE FROM hostilities WHERE player_a=$1 AND player_b=$2',
         [war.player_a, war.player_b]);
       await refreshTracking(client,playerId,gameNow())
-      await refreshDiplomaticRights(client, [playerId, peerId]);
+      await refreshDiplomaticRights(client, [playerId, peerId], gameNow(), ground);
       return;
     }
     if ((action === 'propose') === !!war.truce_by) {
@@ -305,6 +306,9 @@ export async function configureAccess(
   pool: pg.Pool, playerId: string, bodyId: string, order: AccessOrder,
 ) {
   return diplomaticCommand(pool, async (client) => {
+    const ground = order.kind === 'permit' || order.kind === 'facilities'
+      ? await lockDiplomaticGround(client, [order.kind === 'permit' ? order.guestId : playerId], { worlds: [bodyId] })
+      : undefined;
     await requireWorld(client, playerId, bodyId);
     if (order.kind === 'permit') {
       const { guestId, settings: { ally, banned, combat } } = order;
@@ -318,7 +322,7 @@ export async function configureAccess(
              banned=excluded.banned,combat=excluded.combat`,
         [bodyId, guestId, ally, banned, combat],
       );
-      await refreshDiplomaticRights(client, [guestId]);
+      await refreshDiplomaticRights(client, [guestId], gameNow(), ground);
       return;
     }
     if (order.kind === 'facilities') {
@@ -330,7 +334,7 @@ export async function configureAccess(
              garrison=excluded.garrison, repairs=excluded.repairs`,
         [bodyId, parking, garrison, repairs],
       );
-      await refreshDiplomaticRights(client, [playerId]);
+      await refreshDiplomaticRights(client, [playerId], gameNow(), ground);
       return;
     }
     if (order.kind === 'gate') {
