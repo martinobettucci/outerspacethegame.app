@@ -34,7 +34,7 @@ export const standsBy = (plan: RoomPlan) => plan.active && plan.crew > 0 && (pac
 export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs ?? plan.probe)?.daylight ?? plan.telescope?.outside.daylight
   ?? plan.yard?.outside.daylight ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
-/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.212, 14.219, 14.226 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.219, 14.220, 14.226 */
 /** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
 export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe || plan.yard);
 /** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */

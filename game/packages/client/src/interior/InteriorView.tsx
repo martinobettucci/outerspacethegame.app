@@ -140,7 +140,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const watch = useDefenseFeed<CombatBoard>(building.key === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
   // A telescope and a shipyard show the light of the hour and what falls.
-  const open = building.key === 'telescope' || building.key === 'shipyard', watched = building.key === 'residential' || open || building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad';
+  const open = building.key === 'telescope' || building.key === 'shipyard';
+  const watched = building.key === 'residential' || open || building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad';
   const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return open ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   // So does what falls outside the dome of a station and the windows of a research center.
   const readAir = () => partsStep(building.key === 'obs_station' || building.key === 'research_center' || building.key === 'probe_pad' ? latestSky(planet.id)?.parts ?? [] : []);
