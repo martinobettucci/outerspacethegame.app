@@ -5547,7 +5547,8 @@ decision within the single scroll on a phone. Keep §14.190 throughout.
 - The review of the change says once, in the table of today and after, that the
   crew becomes free. No sentence explains it a second time.
 - In Industry its crew column reads like the solar field and wind turbine.
-  Work never lists it.
+  Work never lists it. The large model says « Automatic » in place of its
+  personnel, running or paused.
 - The placed model, the large model and the room run without people. The room
   has no worker, its lights are on and its machines move and sound while it
   produces.

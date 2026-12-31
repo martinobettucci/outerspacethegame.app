@@ -73,7 +73,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder'>>;
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'effBatchesPerDay' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder'>>;
 /** A first construction site has no inside yet. */
 export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) =>
   roomKeys.some((key) => key === b.key) && isStanding(b);

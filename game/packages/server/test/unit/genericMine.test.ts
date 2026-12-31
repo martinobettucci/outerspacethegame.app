@@ -46,7 +46,7 @@ describe('a permanent mine', () => {
       genericMineBlock({ ...site, condition: { ...condition, hp: 0 } }, false, false),
       genericMineBlock({ ...site, condition: { ...condition, abandoned: true } }, false, false),
       genericMineBlock({ ...site, condition: { ...condition, repairDueAt: 1 } }, false, false),
-    ];
+    ] as const;
     expect(reasons).toEqual(['noDepositsOrTraceExtraction', 'genericMineTaken', 'genericMineOnly',
       'genericMineLevel', 'siteBeActiveFreeStructural', 'alreadyGenericMine', 'genericMineRuined',
       'genericMineRuined', 'repairsAreProgress']);

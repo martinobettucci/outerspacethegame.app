@@ -98,7 +98,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.keyboard.press('Escape');
     }
     await press(nav.getByRole('group', { name: w.planets, exact: true }).getByRole('button').first());
-    await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible({ timeout: 60_000 });
+    const canvas = page.getByTestId('planet-canvas').locator('canvas');
+    await expect(canvas).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(3500);
     const plot = page.getByRole('button', { name: /^\S+ 5 —/ }).first();
     await expect(plot).toHaveAttribute('data-occupied', 'true');
@@ -114,9 +115,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.waitForTimeout(350);
     }
     const box = (await plot.boundingBox())!;
-    const x = box.x + box.width / 2, y = box.y + box.height / 2;
-    if (size === 'phone') await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
+    const area = (await canvas.boundingBox())!;
+    const position = { x: box.x + box.width / 2 - area.x, y: box.y + box.height / 2 - area.y };
+    if (size === 'phone') await canvas.tap({ position });
+    else await canvas.click({ position });
     await openBlock(panel, 'generic', press);
     const action = panel.getByTestId('generic-mine-review');
     await expect(action).toBeEnabled();

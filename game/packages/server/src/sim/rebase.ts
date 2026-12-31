@@ -239,7 +239,7 @@ function idlePosts(
   trades: Trades, adults: number, teamDays: (staffedAt: Date | null) => number | undefined,
   holders: ProductionSnapshot['holders'],
 ): IndustryState[] {
-  return rows.flatMap((b) => {
+  return rows.flatMap<IndustryState>((b) => {
     const perDay = BUILDINGS[b.key as BuildingKey]?.batchesPerDayByLevel;
     if (b.status !== 'constructing' || !perDay || !b.recipe) return [];
     const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;

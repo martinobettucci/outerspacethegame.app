@@ -82,6 +82,16 @@ describe('the inspection before its signal', () => {
     expect(monitor('running')).toContain('8k');
   });
 
+  // @verifies docs/BACKLOG.md#O5-51 | docs/DESIGN_SYSTEM_APP.md §14.240
+  it.each(['en', 'fr'] as const)('says that a generic mine works alone, without a count of its personnel · %s', lang => {
+    for (const runPct of [100, 0]) {
+      const html = renderToStaticMarkup(<WorkshopMonitor lang={lang} source="still" close={() => {}}
+        site={site('active', 1, { key: 'mine', level: 3, recipe: 'generic_mine', workforce: 0, runPct })} />);
+      expect(html).toContain(lang === 'fr' ? 'Automatique' : 'Automatic');
+      expect(html).not.toContain('Personnel');
+    }
+  });
+
   it('never shows the finished building for a bare site or a demolition', () => {
     for (const reading of [site('constructing', 0.7), site('demolishing', 0.2, { worksFrom: 1 })]) {
       expect(wait(reading)).not.toContain('photo.webp');
