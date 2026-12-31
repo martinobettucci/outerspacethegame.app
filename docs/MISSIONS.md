@@ -38,7 +38,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus, forfait Claude | `.tmp/claude/site-visit-u/MISSION.md` | `site-visit` (O1.123, visiter un chantier ; textes DAT §14.227, DSA §14.238, MANUAL §10.214, ANIMATION §34) ; 120 min prévues, 4 Go | part dès que les images des premiers chantiers (O1.124) sont là et qu’une place Claude est libre |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `scripts/mission`, Sonnet sur le forfait Claude ou Codex, selon la place libre | `.tmp/claude/inventory-fill-u/MISSION.md` | `inventory-fill` (O6.97, inventaire de chaque unité ouverte, avec les changements restés partiels) ; 180 min prévues, 1 Go | en file, après `room-art` |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-week-advice-u/MISSION.md` | `gm-week-advice` (O6.98, 20 $ par semaine devient un conseil) ; 15 min prévues | en cours depuis le 31/12 à 12:38 |
+| `scripts/mission`, `claude -p`, Sonnet 5.6, forfait Claude (garde de dépense, une tentative gratuite manquée) | `.tmp/claude/week-advice-u/MISSION.md` | `week-advice` (O6.98, 20 $ par semaine devient un conseil) ; 30 min prévues, 1 Go | en file, part dès la place de `small-screens` libre |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -399,6 +399,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `gm-trade2-facts` (O1.59) | Gemini Flash Lite | gratuit | 9 min | 0 $ | livrée, à vérifier dans la source avant emploi |
 | 31/12 | `ds-nox` (registre) | Gemini Flash Lite, après refus de DeepSeek | gratuit | 3 min | 0 $ | acceptée, faits revus dans la source |
 | 31/12 | `gm-inventory-check` (O6.97) | Gemini Flash Lite | gratuit | 3 min, en deux passes | 0 $ | acceptée après une reprise : ligne de commande et parenthèses oubliées au premier passage |
+| 31/12 | `gm-week-advice` (O6.98) | Gemini Flash Lite | gratuit | 9 min | 0 $ | refaite : rapport de réussite et essais annoncés, mais aucun fichier changé |
 
 ## Preuves du coordinateur
 
