@@ -32,7 +32,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `launchcx.sh`, Codex Astra persistant, forfait | `.tmp/claude/auto-mine-u/MISSION.md` | `auto-mine` (O5.51, mine générique autonome sans équipe ; migration 175, manche 94, textes DAT §14.229, DSA §14.240, MANUAL §10.215) ; 100 min prévues, 3 Go | livré à 17 h 56 (correctif d’étape), intégration en cours dans repo6 ; dernières suites encore en marche dans la mission |
 | `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude (dix écrans et un champ serveur, au-delà des modèles gratuits) | `.tmp/claude/landed-words-u/MISSION.md` | `landed-words` (O1.57, un vaisseau posé n’est plus dit à quai ; textes DAT §14.230, DSA §14.241, MANUAL §10.217) ; 60 min prévues, 3 Go | en cours, parti le 31/12 à 19:20 |
-| `launchcx.sh`, Codex Astra élevé, forfait (verrous en base, hors des modèles gratuits) | `.tmp/claude/meeting-lock-u/MISSION.md` | `meeting-lock` (O6.74, ordre des verrous d’une attaque en rencontre ; texte DAT §14.231) ; 60 min prévues, 3 Go | livré le 31/12 à 19:55, en cours d’intégration (repo2) ; essais en base aux deux vitesses en cours, contrôles lourds de la mission en file |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -408,6 +407,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `battle-cargo` (O4.27) | Astra 6.3 persistant | forfait Codex | 11:57 à 16:37 | 0 $ | acceptée, publiée |
 | 31/12 | `phone-desktop` (O1.126) | Opus | forfait Claude | 82 min | 0 $ | retouchée : l’essai des doigts passait la taille de l’écran par un réglage ignoré, et n’attendait pas le premier monde |
 | 31/12 | `hull-moves` (O1.92) | Astra 6.3 persistant | forfait Codex | 11:08 à 18:26 | 0 $ | retouchée ; la nouvelle parabole touchait la barre du râtelier et une tablette dans l’aire des sondes, corrigé à l’intégration, publiée |
+| 31/12 | `meeting-lock` (O6.74) | Codex Astra élevé | forfait Codex | 35 min | 0 $ | acceptée ; 130 essais sur base aux deux vitesses et 4 310 essais serveur réussis à l’intégration, publiée ; visites en file |
 
 ## Preuves du coordinateur
 
