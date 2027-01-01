@@ -75,8 +75,9 @@ picture, never on a contact sheet. One « no » and the shot is made again.
 | 7 | Real matter | close views keep detail; no toy, no flat drawing beside a photograph, no melted hand or face, no readable false text |
 | 8 | One world | the same gate, ships and peoples as in the game, unchanged from shot to shot |
 | 9 | It tells its line | without sound, one understands what the narrator says at that moment |
-| 10 | Changes of shot | a clean cut or a slow dissolve that one does not notice; movement carries from one shot to the next; the tube look is the same before, during and after |
-| 11 | The sound follows | each sound belongs to something seen, from its side of the picture; the voice stays clear |
+| 10 | No stock image | the picture could only belong to this story and this world: a place, a people or an act that the line speaks of; no face in a helmet, no mood portrait, nothing that would suit any space film |
+| 11 | Changes of shot | a clean cut or a slow dissolve that one does not notice; movement carries from one shot to the next; the tube look is the same before, during and after |
+| 12 | The sound follows | each sound belongs to something seen, from its side of the picture; the voice stays clear |
 
 ### 3.2 The film critic
 
@@ -99,7 +100,7 @@ The coordinator watches the film after the critic has accepted it, then sends it
 | 4 | 11 | A Stargate being lit, a line of ships that shrinks into it. | all in 3D: gate, ships of the game, one camera; the light of the gate runs over the hulls; deep pulse | « Ils ont bâti les Portes. Deux points du ciel n'en faisaient plus qu'un. La galaxie devint petite. » | « They built the Stargates. Two points of the sky became one. The galaxy grew small. » |
 | 5 | 13 | A crowded market under neon: humans, Forged, tall Vess in silk. | camera along the stalls, the whole crowd alive, a 3D cargo ship passes overhead and its light sweeps the market; voices, metal | « Les humains étaient partout. Les Forgés n'obéissaient plus à personne. Les Vess, eux, comptaient. » | « Humans were everywhere. The Forged no longer obeyed anyone. And the Vess kept count. » |
 | 6 | 10 | A harvester dips towards a star, its hull glowing. | 3D ship over the star, turning as it dips, lit from below; heat haze, sparks; roar | « Mais les Portes brûlaient du carburant. Et le carburant venait des étoiles. » | « But the gates burned fuel. And the fuel came from the stars. » |
-| 7 | 9 | Close on a cockpit: a dial without figures, a face lit by the fire. | the needle trembles, the fire moves on the visor, the breath fogs it; the roar stops | « Une étoile n'a pas de jauge. » | « A star has no gauge. » |
+| 7 | 9 | The view draws back from that one ship: there are ten, then hundreds, all drinking from the same star through threads of fire. The star has lost a little of its light. No ship turns away. | all in 3D, one long pull back from shot 6; the roar of one ship becomes that of hundreds, then stops | « Une étoile n'a pas de jauge. » | « A star has no gauge. » |
 | 8 | 10 | The star turns white. A ship, then nothing. | one continuous rise to white, the 3D ship loses its shape in it; complete silence | « Quelqu'un a puisé une fois de trop. » | « Someone drew once too often. » |
 | 9 | 15 | Blackened worlds, fleets facing each other in ash. | two 3D fleets, short shots that each move in full, drums far away | « Des empires entiers ont disparu en une après-midi. Les guerres qui ont suivi ne se livraient pas pour des terres. On se battait pour savoir qui s'arrêterait le premier. » | « Whole empires vanished in an afternoon. The wars that followed were not fought over land. They were fought over who would stop first. » |
 | 10 | 11 | Hands lock star charts in a chest. A gate goes dark, ring by ring. | the lid closes in one movement; the 3D gate goes dark ring by ring; switches | « Alors les survivants ont caché leurs cartes, coupé les Portes, et se sont tus. » | « So the survivors hid their charts, cut the gates, and went quiet. » |

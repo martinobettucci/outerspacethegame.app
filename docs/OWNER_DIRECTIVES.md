@@ -911,3 +911,16 @@ motions requirements. »
   first proved on the refused film.
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 3.2. Unit O1.129.
+
+### ≈ 4 h 05 — The astronaut of shot 7 is refused
+
+Verbatim: « And the scary astraunat is du FUCKING Slop.. what in the name of god this
+shit image was approved, so boring so stupid so out of context »
+
+- The face in a helmet beside a dial leaves the film. The coordinator had approved it
+  from a still, without asking what it told.
+- In its place, still on « A star has no gauge. »: the view draws back from one
+  harvester to hundreds, all drinking from the same star.
+- No stock image becomes a check of its own: a picture belongs to this story, or it goes.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3.1, 4, shot 7. Unit O1.129.
