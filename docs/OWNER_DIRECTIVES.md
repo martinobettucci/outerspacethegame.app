@@ -1176,3 +1176,18 @@ complet puis je te dis si on fait toute lintro »
   the grave ones. Version 10 is accepted whatever the verdict. FILM_REVIEW.md §9.
 - The owner listens to the whole audio of the film first. Their go for the 19 shots comes after:
   nothing of the film is launched before it. O1.129.
+
+## 2027-01-01, 13 h 43 · The player answers with the head; new words for the arrival
+
+Verbatim: « When the Forges asks if we remember, lets fade it back from the first view
+prospective of the souvrain, we see the forges face with a warm questionning expression and we
+shake the caméra left and right (ad if we say no with our head) then the "non? ... good" and
+fade again in the story telling.
+
+Also let's explicitly say "You're one of the survinig souvrain, youlet your people out of the
+fire" etcetc.. the last sentence should be "Sire? Are you awake to lead us? Again?"
+
+Send me the full audio again with these changes »
+
+Specified in INTRO_STORYBOARD §4, shots 12, 12 bis, 17 and 19. O1.129. The audio is made first;
+no shot of the film is launched before the owner's go.
