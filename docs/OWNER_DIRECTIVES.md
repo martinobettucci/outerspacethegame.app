@@ -1114,3 +1114,18 @@ Verbatim: « un ciel que personne ne pourra reconnaitre »
 Asked: draw it from the real stars of the game, with some missing, or as a sky that nobody
 can ever recognise. The second is chosen. The sky is invented and no comparison leads anywhere.
 It replaces « perhaps ours much later with some stars missing ». GAME_BIBLE §3, BACKLOG O1.130.
+
+### 9 h 16 — Four answers: voice, tube look, phone, artwork menu
+
+Verbatim, before the questions: « tu attends quoi de moi. askuser »
+
+1. Three lines of the narrator recorded again (French 7 and 11, English 11). Asked: may Codex pass the
+   private links of these three recordings, and of no other, to the local tool that copies them into the
+   folder of the film? Answer: « Oui, ces trois-là (Recommandé) ». The permission covers only these three.
+2. The old television look of the film. Answer: « Léger et constant (Recommandé) ». The accepted proposal: the
+   same light look all along, clean cuts. INTRO_STORYBOARD §2, already written so.
+3. Full screen and the desktop version asked from a phone, tried by the owner on their phone. Answer:
+   « Les deux marchent ». BACKLOG O1.126, O1.128. The kind of phone was not said.
+4. The artwork menu (O1.125). Asked: which pictures does the player see? Answer: « Tout, avec des silhouettes ».
+   The accepted proposal: every picture has its place from the start; one not discovered yet is a shadow
+   without a name. The player can see how many are left. The unit may now be specified.
