@@ -1164,3 +1164,15 @@ version est acceptées et consignée avec les derniers retour du dernier critiqu
 - A shot has ten versions at most. The tenth is accepted whatever the critic says, and recorded
   with the last remarks. The trial counts: version 9 is being made, version 10 is the last.
 - Specified in `docs/design/FILM_REVIEW.md` §9 and INTRO_STORYBOARD §3.2. O1.129, in force.
+
+## 2027-01-01, 13 h 02 · The trial is superb; corrections up to version 8; the whole audio before the go
+
+Verbatim: « Elle est superbe et la boucle des critique est vraiment utile. on corrige tout
+jusqu'à 8, 9 et 10 seulement critique et la 10 acceptées d'office. fait moi écouter l'audio
+complet puis je te dis si on fait toute lintro »
+
+- The trial, version 9, pleases the owner. The loop of critics stays.
+- Up to version 8 every fault is corrected, minor ones included. Versions 9 and 10 correct only
+  the grave ones. Version 10 is accepted whatever the verdict. FILM_REVIEW.md §9.
+- The owner listens to the whole audio of the film first. Their go for the 19 shots comes after:
+  nothing of the film is launched before it. O1.129.

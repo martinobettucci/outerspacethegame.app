@@ -214,7 +214,7 @@ A shot is judged alone as soon as it is ready, then the whole film once more for
 
 Owner, 2027-01-01. Each shot has a count of its versions, written in the register of missions.
 
-1. An accepted version stops the count: minor faults left are recorded, not remade.
-2. The tenth version is accepted whatever the verdict. Its last review is kept with it in `docs/design/film-reviews/<shot>.md`: faults left, time, gravity, what would correct them.
-3. From the eighth version on, only blocking and serious faults are corrected, the cheapest cure first: remove, simplify, shorten. Nothing accepted is touched.
+1. Up to version 8, every fault is corrected, minor ones included. The count stops as soon as a critic accepts a version and finds nothing left to correct.
+2. Versions 9 and 10 correct only blocking and serious faults, the cheapest cure first: remove, simplify, shorten. Nothing accepted is touched. From version 8 on, an accepted version is kept as it is.
+3. The tenth version is accepted whatever the verdict. The last review of a shot is kept in `docs/design/film-reviews/<shot>.md`: faults left, time, gravity, what would correct them.
 4. A fault of sound drawn from a measure alone is a doubt, never a reason to refuse. The owner heard the lamp that a critic had called silent.
