@@ -112,6 +112,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
+- Dans l’usine de piles, levez les yeux pour suivre la lumière de votre cristal le long des trois grandes cellules inclinées, sous le ciel de votre monde (O1.122).
+
 - L’extracteur de cristaux se visite en plein air, comme sur la carte : vous êtes au pied d’aiguilles vivantes bien plus hautes que vous, les bras les taillent au-dessus du bac de lavage, et leurs racines s’éteignent dans le sol à mesure que le gisement se vide (O1.122).
 
 - L’intérieur du marché est maintenant sa place pavée, sous le ciel de votre monde : le globe, la tour aux fenêtres allumées, deux arcades et un étal sous son auvent rayé pour chaque emplacement d’échange, avec sa grande balance (O1.122).

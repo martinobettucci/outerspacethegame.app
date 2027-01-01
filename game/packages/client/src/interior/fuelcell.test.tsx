@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/MANUAL_PLAN.md §10.188 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/MANUAL_PLAN.md §10.188 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -56,7 +58,8 @@ describe('what the fuel cell plant reads', () => {
     const ratio = BUILDINGS.refinery.batchesPerDayByLevel![0]! / BUILDINGS.fuelcell_plant.batchesPerDayByLevel![0]!;
     expect(ratio).toBeLessThan(1);
     expect(here.feeds.map((f) => f.share)).toEqual(there.feeds.map((f) => f.share * ratio));
-    expect({ ...here, feeds: 0 }).toEqual({ ...there, feeds: 0 });
+    expect({ ...here, feeds: 0, outside: undefined }).toEqual({ ...there, feeds: 0, outside: undefined });
+    expect(here.outside).toEqual({ daylight: 1, fall: null });
   });
   it('fills each store against days of work and the room that is left', () => {
     const per = BUILDINGS.fuelcell_plant.batchesPerDayByLevel![0]!, { feeds, product } = read().cells!;
@@ -67,14 +70,14 @@ describe('what the fuel cell plant reads', () => {
     expect(read({}, { stock: {} }, 0).cells!.product.share).toBe(0);
   });
   it.each([
-    ['works', 'cellsWorks', { status: 'constructing', upgradeTo: 2 }], ['works', 'cellsWorks', { status: 'demolishing' }], ['refit', 'cellsRefit', { status: 'retooling' }],
-    ['repair', 'cellsRepair', { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }], ['closed', 'closed', { condition: { hp: 5, maxHp: 9, abandoned: true } }],
+    ['works', 'cellsUpgrade', { status: 'constructing', upgradeTo: 2 }], ['works', 'cellsDismantling', { status: 'demolishing' }], ['refit', 'cellsRefit', { status: 'retooling' }],
+    ['repair', 'cellsRepair', { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }], ['closed', 'cellsAbandoned', { condition: { hp: 5, maxHp: 9, abandoned: true } }], ['closed', 'cellsClosed', { status: 'disabled' }],
     ['unstaffed', 'unstaffed', { workforce: 0 }], ['unstaffed', 'unstaffed', { limiting: 'no_team' }], ['paused', 'cellsPaused', { runPct: 0 }],
-    ['paused', 'cellsPaused', { limiting: 'paused' }], ['full', 'refineryFull', { limiting: 'storage_full' }],
+    ['paused', 'cellsPaused', { limiting: 'paused' }], ['full', 'cellsFull', { limiting: 'storage_full' }],
   ] as const)('is %s and says %s once for %o', (state, say, patch) => {
     const plan = read(patch, {}, 0);
     expect(plan.cells!.state).toBe(state);
-    expect(plan.notes.filter((n) => n.say !== 'cellsDamaged')).toEqual([{ say }]);
+    expect(plan.notes).toEqual([{ say }]);
     if (['works', 'refit', 'repair', 'closed', 'unstaffed'].includes(state)) expect(plan).toMatchObject({ active: false, crew: 0, cells: { pace: 0 } });
     else expect(plan.crew).toBe(6);
     expect(standsBy(plan)).toBe(['paused', 'full'].includes(state));
@@ -82,7 +85,7 @@ describe('what the fuel cell plant reads', () => {
   it('names what is missing, and turns on what still arrives', () => {
     const none = read({ limiting: 'input:silicon' }, { stock: { crystal_cold: flow(50) } }, 0);
     expect(none.cells).toMatchObject({ state: 'missing', pace: 0, feeds: [{ short: false }, { short: true }] });
-    expect(none.notes).toEqual([{ say: 'refineryMissing', goods: ['silicon'] }]);
+    expect(none.notes).toEqual([{ say: 'cellsMissing', goods: ['silicon'] }]);
     expect(standsBy(none)).toBe(true);
     const slow = read({ limiting: 'input:crystal_cold' }, {}, 0.2);
     expect(slow.cells).toMatchObject({ state: 'missing', pace: 0.2, feeds: [{ short: true }, { short: false }] });
@@ -95,7 +98,12 @@ describe('what the fuel cell plant reads', () => {
     expect(read({}, {}, 7).cells!.pace).toBe(1);
     expect(read().notes).toEqual([]);
   });
-  it('tells damage next to the state, but not twice during the repair', () => {
+  it('preserves the pace of a damaged plant and shows only one explanation', () => {
+    const damage = { condition: { hp: 5, maxHp: 9 } };
+    expect(read(damage).cells!.pace).toBe(read().cells!.pace);
+    expect(read({ ...damage, runPct: 0 }, {}, 0).notes).toEqual([{ say: 'cellsPaused' }]);
+    expect(read({ ...damage, limiting: 'input:silicon' }, {}, 0).notes).toEqual([{ say: 'cellsMissing', goods: ['silicon'] }]);
+    expect(read({ ...damage, status: 'retooling' }, {}, 0).notes).toEqual([{ say: 'cellsRefit' }]);
     expect(read({ condition: { hp: 5, maxHp: 9 } })).toMatchObject({ cells: { damaged: true, state: 'running' }, notes: [{ say: 'cellsDamaged' }] });
     expect(read({ condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }).notes).toEqual([{ say: 'cellsRepair' }]);
     expect(read({ condition: { hp: 9, maxHp: 9 } }).notes).toEqual([]);
@@ -107,6 +115,20 @@ describe('what the fuel cell plant reads', () => {
     for (const patch of [{ status: 'retooling' }, { status: 'constructing', upgradeTo: 2 }, { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }]) { expect(desks(read(patch))).toEqual([]); expect(bench(read(patch))).toBeUndefined(); }
     expect(desks(read({ workforce: 0 }))).toContain('shift');
     expect(new Set(read().objects.map((o) => o.id)).size).toBe(read().objects.length);
+  });
+  it('keeps the complete option list of the served room in the same order', () => {
+    for (const recipe of REFINERY_RECIPES) for (const level of [1, 2, 3]) {
+      const stocks = ['bulk-' + recipe.replace('cells_from_', 'crystal_'), 'bulk-silicon', 'bulk-fuel_cells'];
+      const desks = ['desk-shift', 'desk-banks', 'desk-control', ...(level < 3 ? ['desk-level'] : []), 'bench'];
+      for (const patch of [{}, { workforce: 0 }, { runPct: 0 }, { condition: { hp: 1, maxHp: 10 } }]) {
+        const plan = read({ level, recipe, ...patch }, {}, 0, [ticket('solar_sails')]);
+        expect(plan.objects.map((o) => o.id)).toEqual([...desks, ...stocks]);
+      }
+      for (const status of ['retooling', 'constructing', 'disabled']) {
+        const plan = read({ level, recipe, status }, {}, 0);
+        expect(plan.objects.map((o) => o.id)).toEqual(stocks);
+      }
+    }
   });
   it('refits for another recipe or works, never for a reading, a missing good or a stop', () => {
     const now = contentSignature(read());
@@ -158,10 +180,14 @@ describe('the words of the fuel cell plant', () => {
     expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'fuel_cells')} · 60\\s%\\s?du plein rythme$`, 'u'));
     expect(objectName(read().objects.find((o) => o.id === 'bulk-crystal_cold')!, 'fr')).toMatch(/50/);
   });
-  it('has every state and control in both languages, one short sentence or two', () => {
-    const states = ['cellsWorks', 'cellsRefit', 'cellsRepair', 'cellsDamaged', 'cellsPaused'] as const;
+  it('has every state and control in both languages, one short sentence at most', () => {
+    const states = ['cellsWorks', 'cellsUpgrade', 'cellsDismantling', 'cellsRefit', 'cellsRepair', 'cellsDamaged', 'cellsPaused', 'cellsAbandoned', 'cellsClosed', 'cellsFull', 'unstaffed'] as const;
     for (const lang of ['en', 'fr'] as const) {
       const t = interiorLabels[lang], said = [...states.map((s) => t[s]), t.desks.banks, t.desks.bench, t.inside.fuelcell_plant, t.bench(null)];
+      for (const note of [...states.map((s) => t[s]), t.cellsMissing(resourceName(lang, 'silicon'))]) {
+        expect(note).toMatch(/^[^.!?0-9]+\.$/u);
+        expect(note.length).toBeLessThan(72);
+      }
       expect(new Set(said).size).toBe(said.length);
       expect(said.every((s) => s.length > 8 && s.length < 90)).toBe(true);
     }
@@ -174,7 +200,7 @@ describe('the words of the fuel cell plant', () => {
 });
 
 describe('a control of the fuel cell plant', () => {
-  it.each([['banks', undefined, '[data-room-desk=recipe]'], ['control', undefined, '[data-room-desk=pace]'], ['bench', 'solar_sails', '[data-use-target="make:solar_sails"]'], ['bench', undefined, '[data-use-target^="make:"]']] as const)('leads from the %s (%s) to what the panel already holds', (desk, item, selector) => {
+  it.each([['shift', undefined, '[data-room-desk=shift]'], ['level', undefined, '[data-room-desk=level]:enabled'], ['banks', undefined, '[data-room-desk=recipe]'], ['control', undefined, '[data-room-desk=pace]'], ['bench', 'solar_sails', '[data-use-target="make:solar_sails"]'], ['bench', undefined, '[data-use-target^="make:"]']] as const)('leads from the %s (%s) to what the panel already holds', (desk, item, selector) => {
     const key = { focus: vi.fn(), matches: () => false }, asked: string[] = [];
     const section = { scrollIntoView: vi.fn(), matches: () => false, querySelectorAll: () => [key], closest: () => null };
     expect(showDesk({ querySelector: (s: string) => { asked.push(s); return section; } } as unknown as HTMLElement, desk as Exclude<Desk, 'store'>, item)).toBe(true);

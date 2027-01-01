@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 */
 import * as T from 'three';
 import type { FuelcellFacts } from '../../../interior/fuelcell';
@@ -17,7 +18,7 @@ const NIGHT = 34;
 /** What tells a state at first sight, in the first view and off the ways of the crew. */
 export function siteProps(k: Kit, { state, damaged, crystal }: FuelcellFacts, lit: boolean) {
   const { x, z, hx, hz } = TROUBLE;
-  if (damaged || state === 'repair') {
+  if (state === 'repair' || (damaged && state !== 'works' && state !== 'refit')) {
     k.part('broken insulator', () => {
       // The foot still stands with two sheds. The rest lies beside it with its cable.
       k.box('steel', hue.dark, [x - 0.5, 0.06, z - 0.1], [0.7, 0.12, 0.6]); insulator(k, [x - 0.5, 0.12, z - 0.1], 0.5, 0.26, 2);
@@ -39,10 +40,10 @@ export function siteProps(k: Kit, { state, damaged, crystal }: FuelcellFacts, li
     });
     barrier(k, x, z, hx, hz, NIGHT);
     floodlight(k, x - 1.9, z + 0.3, NIGHT);
-    k.part('tool chest', () => { k.box('paint', tone.cobalt, [x + 1.95, 0.36, z - 0.2], [0.8, 0.62, 0.5], { bevel: 0.04 }); for (const y of [0.2, 0.36, 0.52]) k.box('steel', 0x9aa3a6, [x + 1.95, y, z + 0.06], [0.6, 0.02, 0.02], { bevel: 0 }); });
+    k.part('tool chest', () => { k.box('paint', tone.cobalt, [x + 1.76, 0.36, z - 0.2], [0.8, 0.62, 0.5], { bevel: 0.04 }); for (const y of [0.2, 0.36, 0.52]) k.box('steel', 0x9aa3a6, [x + 1.76, y, z + 0.06], [0.6, 0.02, 0.02], { bevel: 0 }); });
   }
   if (state === 'works') {
-    scaffold(k, x + 1.05, z - 0.35, 2.4, 0.9, [1.9, 3.8], NIGHT);
+    scaffold(k, x + 1.05, z - 0.35, 2.4, 0.9, [1.75, 3.5], NIGHT);
     floodlight(k, x - 1.65, z + 0.2, NIGHT); floodlight(k, x + 3.4, z + 0.6, NIGHT);
     k.part('building stores', () => k.at([x - 0.6, 0, z + 1.55], 0, (a) => {
       pallet(a, 1.5, 1.05);
@@ -64,7 +65,7 @@ export function lineLamps(m: Matter, root: T.Group, level: number) {
     if (state === 'full') frame(k, 0xffa21c, endOf(level) + STORE_DX, 2.02, STORE.z + STORE.depth / 2 + 0.03, STORE.width + 0.08, 3.96);
   }));
   const short = [
-    lens(m, root, 'Lamp crystal', (k) => frame(k, 0xff2f20, RACK.x, (RACK.low + RACK.top) / 2 + 0.02, RACK.z + RACK.depth / 2 + 0.05, RACK.width + 0.14, RACK.top - RACK.low + 0.2)),
+    lens(m, root, 'Lamp crystal', (k) => frame(k, 0xff2f20, RACK.x, (RACK.low + RACK.top) / 2 + 0.02, RACK.z + RACK.depth / 2 + 0.075, RACK.width + 0.14, RACK.top - RACK.low + 0.2)),
     lens(m, root, 'Lamp silicon', (k) => { const { x, z, width: w, height: h } = SILO; frame(k, 0xff2f20, x + 0.02, h * 0.51, z + w * 0.44 + 0.15, w * 0.33 + 0.42, h * 0.46 + 0.34); }),
   ];
   return ({ state, feeds }: FuelcellFacts, lit: boolean) => {

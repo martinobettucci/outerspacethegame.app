@@ -820,3 +820,25 @@ front and goes back up. Nobody else uses it.
 
 **Rain and snow** fall between the roofs and the spires, never under a roof. They belong to the
 weather: a stop does not hold them.
+
+## 42 — At the foot of the three charging banks (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
+
+**Follow one carrier.** The step of §18 takes it from the press to the first
+shoe, then across the two longer spans between the feet of the banks. Each shoe
+closes on a stopped stack. The upper contact moves along the same slant as the
+jacket. The three lengths of the core swell from the foot upwards. The gauge
+on the carrier gains a third before the shoe opens. The next step carries the
+stack away. Supply and crew set the pace. A broken insulator leaves it alone.
+
+**From the second level** both blades close before the first charge and open
+after the last. **On the third** light travels up the seven upper turns and
+leaves the four tips in one short, soft glow each lap. No discharge in a still
+picture. A stop darkens the cells and holds the mechanisms. An order still
+being made at the bench keeps its own time.
+
+**The reader** takes the steps to the control house and back to read both
+instruments. Others stay on their floor. In a stop the crew goes to the duty
+lights. The fall of rain or snow ends at the roofs. It follows the world
+even when the machinery stands still.

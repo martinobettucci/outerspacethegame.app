@@ -5325,12 +5325,12 @@ See DESIGN_SYSTEM_APP §14.207 and MANUAL_PLAN §10.185.
 **Facts.** `fuelcellFacts()` in `interior/fuelcell.ts` is pure and gives
 `plan.cells`. It has the shape of the facts of a refinery (§14.200), read by the
 same rules from the recipe, the stock, the site and the gear orders of this
-building. Only the daily batches differ: they are those of `fuelcell_plant`, so
-the same stock fills less of its rack here. The state is read in the same order.
+building. The room also reads the sky of the world (§14.239). The daily batches
+are those of `fuelcell_plant`, so the same stock fills less of its rack here. The state is read in the same order.
 
 **Live and rebuilt.** Level, recipe, works, damage, crew, service and the article
-on the bench build the room again. Pace, amounts, a stop, a missing good and a
-full store go through `read()`: `contentSignature` leaves them out.
+on the bench build the room again. The sky, pace, amounts, a stop, a missing good
+and a full store go through `read()`. They stay out of `contentSignature`.
 
 **One batch, one lap.** `batchAt()` in `fuelcellPlan.ts` gives the whole line from
 one clock: the crystal that enters the saw, the plates laid on the stack, the ram,
@@ -5351,26 +5351,32 @@ seat.
 `Scene.service.also` holds the lamps. Whoever works at the bench stays while an
 article is made.
 
-**Places in metres.** `fuelcellPlan.ts`: everything up to `JOIN` stands at the
-same place at every level. A wing comes in there: transformers at level 2, the
-discharge coil at level 3. The rack, the bench, the control house and the gate are
-always at the right end. The bench and the rack of cells are those of the
+**Places in metres.** The lane keeps all its stops at all three levels. Above it
+stand the working banks, under the sky (§14.239). The control house overlooks
+the end of the lane. The bench and the rack of cells are those of the
 refinery: the same trade and the same product have the same furniture
 (`refineryLines.ts`).
 
 **Files.** `interior/fuelcell.ts` the facts. In `scenes/three/sideview/`:
 `fuelcellPlan.ts` the places and the pure motions, `fuelcellLooks.ts` the plates,
-the crystals and the three articles, `fuelcellLines.ts` the machines that stand,
-`fuelcellMoves.ts` those that move, `fuelcellWorks.ts` the lamps and the props of
-each state, `fuelcellCrew.ts` the work, `fuelcellShell.ts` the yard and its openings, `fuelcell.ts` the room and its marks.
+the crystals and the three articles, `fuelcellLines.ts` the line, `fuelcellBanks.ts`
+the jackets, tank, transformers, bars and coil, `fuelcellMoves.ts` the moving
+parts, `fuelcellWorks.ts` the lamps and the props of each state, `fuelcellCrew.ts`
+the work and `fuelcellShell.ts` the cut, roofs and stair. `fuelcell.ts` builds
+the room with its sky, weather and marks.
 
 **Checks.** `interior/fuelcell.test.tsx` the facts, the words and the way to each
 control. `fuelcellPlan.test.ts` the places, the motions and the ways of the crew.
-`roomCheck.fuelcell.test.ts` the volumes: each level with the four crystals, the
-bench, stops and starts, each state. `fuelcell.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `fuelcellSky.test.ts` the joints
-of a closed plant. The whole view follows §14.206. `codex/fuelcellInside.test.ts` the passage of the manual.
-`rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts stay with the
+`fuelcellProfile.test.ts` compares the outside builder with the cut.
+`roomCheck.fuelcell.test.ts` follows the loads, the bench, the stops and starts.
+`roomCheck.fuelcellStates.test.ts` covers the states at each level, with each
+crystal on the long run. Both use `fuelcellWatch.ts` to play the first steps and
+bound the wait of a worker. `fuelcell.test.ts` checks the marks, lamps, moving
+parts and spatial sound. `fuelcellSky.test.ts` checks camera access, sightlines,
+roofs, sky and ground. The whole view follows §14.206. `spared.test.ts` checks
+what stays fixed and `rooms.test.ts` checks the budget.
+`codex/fuelcellInside.test.ts` checks the manual and
+`interiorPrivacy.test.ts` checks that the facts stay with the
 owner. `proof/fuelcellRoom.play.ts` the visit on its own seeded worlds
 (`fuelcellRoom.sql`).
 See DESIGN_SYSTEM_APP §14.210 and MANUAL_PLAN §10.188.
@@ -7259,3 +7265,37 @@ way of the pieces, the covers, the first view and the climb. `extractor.test.ts`
 the states and the sounds. `extractorSky.test.ts` the sky, the ground, the options on real
 things and the rain. `roomCheck.extractor*.test.ts` the volumes, rain at night, snow and a
 short crew included. `spared.test.ts` that only what moves is placed again.
+
+## 14.239 — At the foot of the fuel cell plant (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
+
+**Scale.** Read the dimensions of the plant on the colony in
+`architecture/fuelcellPlant.ts`. One of its units gives 30 m here. The section
+turns the lean into the plane of the picture. The three bank axes start 6.30 m
+apart and lean 0.30 radians to the right. From foot to plug each measures
+15.15 m. The hydrogen tank, stacks and fans stand behind them. A low square bay
+holds the saw and the press. The control house faces the landing of the stair.
+Its upper circuit room, three transformers in front of the cells and paired
+isolators belong to level two and above. Only level three extends the plant for
+the coil. A level adds neither a second lane nor a second shift.
+
+**A single line.** The saw, press, three shoes and packer have named stops on
+the same rail. A carrier interpolates between successive stops with the step of
+§14.202. The shoe and the great bank over it read the same contact and charge.
+The cut of the selected crystal gives both colours of the light. The sample of
+workers reads the same jobs and orders. A reader uses the stair between two
+instruments. A person waiting for work stays under a lamp on their own floor.
+
+**Outside.** Use the daylight and fall of the existing world reading. Changes of
+sky, weather, amounts and pace take effect in place. The same roofs that shelter
+the floor, landing and control room bound the fall. The ground runs below the
+whole cut. The first view takes in the press and the first contact. The frame
+allows the camera to reach the highest moving part, including all four tips.
+Fixed geometry settles before the crew and moving machinery enter the scene.
+
+**Proof.** Compare level dimensions with the outside and the option list with
+§14.210. Check the loaded sweeps, the climb, the solid ground and the shelter of
+every post. Check the volumes for ten game minutes per level, crystal and state,
+including a working bench beside a stopped line. Play the six visits in §14.202
+and check privacy for the owner and another player at both clock speeds.

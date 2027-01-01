@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -153,12 +155,13 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
 
     // Everything that a room is built from.
     const readings = ['', '/items', '/vehicles'].map((part) => '/planets/' + world + part);
+    const charging = [cells, 'fuelcell_plant', 'cells_from_nox', 'solar_sails'];
     const secrets = [small, large, plant, homes,
       mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75',
       extractor, 'crystal_extractor', 'extract:crystal_temperate', '640.5', '137.25',
       farm, 'lines', 'effBatchesPerDay', 'food_2',
       refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop',
-      cells, 'fuelcell_plant', 'cells_from_nox', 'solar_sails',
+      ...charging,
       smelter, 'steel_h',
       workshop, 'harvest_rig', 'peoples', 'machining', 'overhauls', 'recycle', '417.25', '283.5',
       clinic, 'illness', '0.1734', 'effectiveIllness', 'clinicReduction',
@@ -196,12 +199,19 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     ] });
     // What a refinery is drawn from: its recipe and why it stands. The article on its bench comes with the items.
     expect(detail.buildings.find((b: { id: string }) => b.id === refinery)).toMatchObject({ key: 'refinery', level: 1, recipe: 'cells_from_temperate', runPct: 0, limiting: expect.any(String) });
-    // The same for a fuel cell plant, which has its own bench.
-    expect(detail.buildings.find((b: { id: string }) => b.id === cells)).toMatchObject({ key: 'fuelcell_plant', level: 3, recipe: 'cells_from_nox', runPct: 0, limiting: expect.any(String) });
+    // The three banks, the coil, the idle line and its condition all use this
+    // private reading. There is no client request of their own.
+    expect(detail.buildings.find((b: { id: string }) => b.id === cells)).toMatchObject({
+      key: 'fuelcell_plant', level: 3, recipe: 'cells_from_nox', runPct: 0, workforce: 0, limiting: expect.any(String),
+      condition: { hp: expect.any(Number), maxHp: expect.any(Number), abandoned: false, repairDueAt: null },
+    });
     // The same for a lab: its medicine, why it stands, and the article on its bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === lab)).toMatchObject({ key: 'lab', level: 2, recipe: 'med_3', runPct: 0, limiting: expect.any(String) });
     const benches = own[1]!.json().fabricating;
     expect(benches).toHaveLength(8);
+    expect(benches.filter((order: { hostId: string }) => order.hostId === cells)).toEqual([
+      expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
+    ]);
     expect(benches).toEqual(expect.arrayContaining([
       expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
       expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }), expect.objectContaining({ itemKey: 'cryo_larder', hostId: lab }), expect.objectContaining({ itemKey: 'signal_mirror', hostId: telescope }), expect.objectContaining({ itemKey: 'flare_dampers', hostId: lookout }),
@@ -253,7 +263,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       expect(seen, word).toContain(word);
 
     for (const word of [refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop']) expect(seen, word).toContain(word);
-    for (const word of [cells, 'fuelcell_plant', 'cells_from_nox', 'solar_sails']) expect(seen, word).toContain(word);
+    for (const word of charging) expect(seen, word).toContain(word);
     for (const word of [telescope, 'signal_mirror']) expect(seen, word).toContain(word);
     for (const word of [mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75', smelter, 'steel_h']) expect(seen, word).toContain(word);
     for (const word of [extractor, 'crystal_extractor', 'extract:crystal_temperate', '640.5', '137.25']) expect(seen, word).toContain(word);
@@ -277,6 +287,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // A captain at the quay reads the offers that are open to trade, and nothing of the store or of the crews.
     const quay = await app.inject({ method: 'GET', url: trading, headers: guest.headers });
     expect(quay.statusCode).toBe(200);
+    for (const publicView of [quay, far]) for (const word of charging) expect(publicView.body, word).not.toContain(word);
     for (const word of ['123.5', berthed, kept, 'Quiet Berth', 'Hidden Hull', 'workforce', 'listingTerms']) expect(quay.body, word).not.toContain(word);
 
     for (const word of [lookout, 'obs_station', 'flare_dampers', 'groundUnits', gun]) expect(seen, word).toContain(word);

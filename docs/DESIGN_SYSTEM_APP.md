@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
@@ -4583,8 +4584,8 @@ a phone held sideways, in both languages, against the tables above.
 
 ### 14.210 · Inside the fuel cell plant (O1.59)
 
-An electrical plant: slate, pearl and brass, terracotta insulators, a cool light.
-Nothing is wet and nothing is poured. That is how a visitor tells it from the
+Slate, pearl and brass surround the cobalt jackets. Terracotta insulators
+carry the bars. The press works dry, even when it rains outside. That is how a visitor tells it from the
 refinery, which makes the same cells. Three tall leaning banks and the turret of
 cells beside them are the middle of the picture, as on the building outside. Read
 it from left to right.
@@ -4604,23 +4605,27 @@ it from left to right.
    turret, a head puts their caps on, the next one tests them, and a second bell
    takes them away.
 6. **What leaves.** The same cells as in a refinery, in the same rack. Then the
-   bench for ship accessories, the control house and the gate.
+   bench for ship accessories and the gate, below the control house.
 
-The hydrogen tank, two exhaust stacks and two fans of the building outside hang
-on the back wall. A deck runs behind the turret.
+**The place (O1.122, DAT §14.239).** Open at the foot of the cobalt jackets,
+on the press and the first charge. The three banks tower over the crew. The
+hydrogen tank, two exhaust stacks and two fans rise behind them. The sky, the
+light and the weather are those of the world, even with nobody on duty.
+The saw and press are in a square bay. A stair leads to the control house.
+The cut shows the sheltered floor beneath the banks, from the duty board to
+the plate. Go up with the camera to see the moving caps and the tips.
 
 **A crystal is known at first sight**, by the cut of §14.206: in the rack, in the
 bed of the saw and in each slice of a stack. The Nox crystal gives four cells on
 a seat of the turret, the others two.
 
-**Levels.** One: saw, press, three banks, turret. Two: a wing with three
-transformers. Two brass bars run from them over the turret to the heads of the
-banks, with an isolator that closes before the first bank and opens after the
-last. The control house gets its circuit storey. Three: another wing with the
-discharge coil. Its light climbs ring by ring during the lap, and the four tips
+**Levels.** The first has the line, tank and control house. The second adds
+three transformers in front of the banks. Two brass bars lead to the new
+circuit storey. The blades of the isolator close before the first charge and
+open after the last. The third adds a wing for the discharge coil. Seven of its nine turns light in order, and the four tips
 let it go in one soft glow. Machines keep their size and what a level had stays.
-At the first level nothing crosses above the turret: the bars come with the
-transformers, as on the model.
+The bars come with the transformers. Each working bank lights in three lengths
+from bottom to top in the colours of the crystal.
 
 **States at first sight.** Never by colour alone. A column of four lamps stands on
 the control desk, as in §14.181.
@@ -4629,7 +4634,7 @@ the control desk, as in §14.181.
 |---|---|
 | Running | Saw, plates, banks, turret and fans at the pace of the day |
 | Slowed by a good that runs out | The same, slower, a red frame round its glass or its rack |
-| Paused | Hall out, banks dark, everything where it stopped, a blue lamp, the crew under the lamps |
+| Paused | Banks dark, line still, a blue lamp, the crew under the lamps |
 | Missing crystal or silicon | As paused, the red lamp at the top, a red frame round the empty rack or silo |
 | Full store | As paused, the rack of cells complete in its amber frame, the amber lamp |
 | Nobody, closed, abandoned | Dark, still, silent, empty |
@@ -4647,7 +4652,7 @@ a lap, that is once in sixteen seconds at full pace.
 the solar sails, a folded gold cloth on two booms; the cell cracker, a jaw round
 one cell; the cell decompressor, a bottle with a gauge. A better version has brass
 bands. The bench goes on when the line stands. All these accessories are fitted to
-ships. None is mounted on a plant, so the room shows none.
+ships. Only the article on the bench is visible.
 
 **Words.** The heading says the product and the pace. One short sentence names a
 stop, and nothing repeats it.
@@ -5618,7 +5623,7 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Farm | redone, DAT §14.234 | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, silos outside against the end wall |
 | Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
-| Fuel cell plant | wrong scale and place | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |
+| Fuel cell plant | DAT §14.239 | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |
 
 Rooms not built yet follow the same rule from their brief on. The research
 center passes. The probe pad is served in its own place (§14.230): the probe

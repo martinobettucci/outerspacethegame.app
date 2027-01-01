@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -18,7 +20,7 @@ import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleExtractor, sampleClinic, sampleFarm, sampleMarket, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
+import { sampleExtractor, sampleClinic, sampleFarm, sampleFuelcell, sampleMarket, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
@@ -256,4 +258,18 @@ describe('the light over the square of the market', () => {
     expect(peopled(at(1))).toBe(true); expect(peopled(at(1, 0))).toBe(false); expect(peopled(at(1, 0, { kind: 'snow', strength: 0.2 }))).toBe(true);
   });
   it('never stands by: a day without a trade is lit and staffed', () => { expect(standsBy(at(1))).toBe(false); });
+});
+
+describe('the sky over the fuel cell plant', () => {
+  it.each([0, 0.3, 1])('keeps the light of the world at %s through a stop and the end of the shift', (daylight) => {
+    const air = rooms.fuelcell_plant.mood, outside = { daylight, fall: null };
+    const light = (pace: number, workforce: number) => {
+      const plan = sampleFuelcell(2, pace, { workforce, outside });
+      return byDay(lightOf(air, plan.crew > 0, standsBy(plan) ? 0 : 1, underSky(plan)), air.keyColor, daylightOf(plan));
+    };
+    const running = light(1, 100);
+    expect(running).toEqual(byDay(lightOf(air, true, 1), air.keyColor, daylight));
+    expect(light(0, 100)).toEqual({ ...running, hall: 0, wait: 1 });
+    expect(light(0, 0)).toEqual({ ...running, hall: 0, wait: 0 });
+  });
 });

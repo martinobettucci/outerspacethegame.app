@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
@@ -9,9 +11,11 @@
  * Every title is filmed with its sound. */
 import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
+import { interiorLabels } from '../../client/src/i18n/interiorLabels';
 import { term } from '../../client/src/i18n/catalogue';
 import { resourceName } from '../../client/src/i18n/terms';
 import { blockOf, openBlock } from '../tests/panelBlocks';
+import { cameraKeys } from './cameraKeys';
 import { button } from './channelSteps';
 import { confirmSpend } from './confirmUnlock';
 import { places } from './earGauge';
@@ -33,7 +37,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
     }, async ({ page, press, picture, hear, panel, marker, openPlot, closePanel, fits }) => {
       const errors: string[] = [];
       page.on('pageerror', e => errors.push(e.message));
-      const room = page.getByRole('region', { name: say('Inside the fuel cell plant', 'Dans l’usine de piles'), exact: true });
+      const words = interiorLabels[lang];
+      const room = page.getByRole('region', { name: words.inside.fuelcell_plant, exact: true });
       const camera = page.locator('.room-console'), signs = room.locator('.room-sign');
       const enter = button(panel, say('Go inside', 'Entrer'));
       const line = room.locator('.room-plate > div:first-of-type > p'), notes = room.locator('.room-notes');
@@ -47,11 +52,16 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(page.getByTestId('planet-canvas')).toHaveAttribute('data-surface', 'geology', { timeout: 60_000 });
         await page.waitForTimeout(1800);
       };
-      const goIn = async (objects: number) => {
+      const goIn = async (level: number, objects: number) => {
         await wheelTo(enter);
+        const start = performance.now();
         await press(enter);
         await expect(button(room, say('Back to the colony', 'Retour à la colonie'))).toBeFocused();
         await expect(signs).toHaveCount(objects, { timeout: 60_000 });
+        // The picture has projected every pin. Record the wait from the
+        // player's click, including the first load and the input device.
+        info.annotations.push({ type: 'room-open', description: `${size} ${lang} L${level} · ${Math.round(performance.now() - start)} ms` });
+        await expect(line).toHaveText(new RegExp('^' + marker(level) + ' · '));
         await expect(page.getByTestId('planet-canvas')).toBeHidden();
         await fits(room);
       };
@@ -70,7 +80,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         if (!await panel.isVisible()) await press(button(room, say('Show the panel', 'Afficher le panneau')));
         await expect(panel).toBeVisible();
       };
-      const move = async (name: string) => { await press(button(camera, name)); await page.waitForTimeout(700); };
+      const move = async (name: string) => { await cameraKeys(camera, press); await press(button(camera, name)); await page.waitForTimeout(700); };
       const right = say('Slide right', 'Aller à droite'), left = say('Slide left', 'Aller à gauche');
       const up = say('Look higher', 'Regarder plus haut'), down = say('Look lower', 'Regarder plus bas');
       const first = () => move(say('First view', 'Première vue'));
@@ -99,8 +109,18 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       /** A stock carries no sign of its own: the camera goes to its place. */
       const bring = async (name: RegExp) => {
         const key = button(room, name);
-        for (let i = 0; i < 20; i++) { const { way } = await placeOf(key); if (!way) break; await move(way); }
-        expect((await placeOf(key)).way).toBeNull();
+        const toward = async () => {
+          const { way, area, x, y } = await placeOf(key);
+          if (way) return way;
+          const over = await camera.boundingBox();
+          return over && area.x + x > over.x - 8 && area.y + y > over.y - 8 ? right : null;
+        };
+        for (let i = 0; i < 20; i++) {
+          const way = await toward();
+          if (!way) break;
+          await move(way);
+        }
+        expect(await toward()).toBeNull();
         return key;
       };
       const review = page.getByTestId('spend-review');
@@ -110,6 +130,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await fold();
         await first();
         await press(await seek(name));
+        await expect(panel).toBeVisible();
         await expect(control).toBeFocused();
         await expect(control).toBeInViewport();
         await expect(review).toHaveCount(0);
@@ -133,11 +154,31 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const BANKS = say(/^Press and banks/, /^Presse et bancs/), BENCH = say(/^Accessory bench/, /^Établi des accessoires/), DESK = say(/^Control desk/, /^Pupitre de commande/);
       const stockOf = (resource: 'crystal_hot' | 'silicon' | 'fuel_cells') => new RegExp(`^${resourceName(lang, resource)} ·`, 'i');
 
+      // Observe a fixed stock pin. Its position follows the camera even when it
+      // is out of frame. Both vertical keys stay enabled at the top of a close view.
+      const climb = async <T>(look: () => Promise<T>) => {
+        await cameraKeys(camera, press);
+        if (await button(camera, up).isDisabled()) return look();
+        const pin = button(room, stockOf('fuel_cells')), height = () => pin.evaluate(el => parseFloat(el.style.top));
+        const start = await height();
+        let delta = Infinity;
+        for (let i = 0; i < 40 && delta > 1; i++) {
+          const before = await height();
+          await move(up);
+          delta = Math.abs(await height() - before);
+        }
+        expect(delta).toBeLessThanOrEqual(1);
+        expect(await height()).toBeGreaterThan(start + 40);
+        const seen = await look();
+        await first();
+        return seen;
+      };
+
       // 1. The first crystal at level one: from the saw to the gate.
       await picture('01-colony');
       await plant(1);
       await picture('02-door');
-      await goIn(8);
+      await goIn(1, 8);
       await expect(line).toHaveText(running(1));
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
@@ -145,6 +186,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await roomCut(room, lang, picture);
       await first();
       const line1 = await hear('04-saw-press-and-banks', 30_000);
+      await move(right);
+      await climb(() => picture('04-leaning-banks-and-tank'));
       await bring(stockOf('fuel_cells'));
       const turret = await hear('05-turret-and-rack', 20_000);
       await toTheEnd();
@@ -156,7 +199,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       if (size === 'small') { await tabTo(rack); await page.keyboard.press('Enter'); }
       else {
-        for (let i = 0; i < 20; i++) { const { way } = await placeOf(rack); if (!way) break; await move(way); }
+        await bring(stockOf('crystal_hot'));
         const { area } = await placeOf(rack), box = (await rack.boundingBox())!;
         const position = { x: box.x + box.width / 2 - area.x, y: box.y + box.height / 2 - area.y };
         if (size === 'phone') await canvas.tap({ position });
@@ -173,7 +216,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // 3. Each place of work leads to its control, and changes nothing.
       const retool = button(panel, say('Retool', 'Changer d’outillage'));
-      const make = blockOf(panel, 'make'), hands = make.locator('.production-workforce input');
+      const make = blockOf(panel, 'make'), hands = make.locator('[data-room-desk="shift"] input[type="number"]');
       await reach(say(/^Duty board/, /^Tableau de service/), hands, '08-crew');
       await reach(BANKS, retool, '09-crystal');
       await reach(DESK, rate, '10-pace');
@@ -195,7 +238,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // 5. A pause: lights out, dark banks, the crew under its lamps. The bench goes on.
       await setRate('Home', '0');
-      await expect(notes).toHaveText(say('The fuel cell plant is paused. The production rate starts it again.', 'L’usine de piles est en pause. Le rythme de production la relance.'), { timeout: 30_000 });
+      await expect(notes).toHaveText(words.cellsPaused, { timeout: 30_000 });
       await fold();
       await first();
       await page.waitForTimeout(8000);
@@ -203,7 +246,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       for (const clip of machines) expect(paused, clip).not.toContain(clip);
       // The last ones arrive within a minute of the stop.
       await page.waitForTimeout(45_000);
-      await picture('15-hall-at-rest');
+      await picture('15-lamps-at-rest');
+      await climb(() => picture('15-dark-banks-under-the-sky'));
       await seek(BENCH);
       await picture('16-bench-goes-on');
       await setRate('End', '100');
@@ -234,7 +278,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await picture('18-another-crystal');
         expect(await change(new RegExp(resourceName(lang, 'crystal_temperate'), 'i'))).toBe(false);
       }
-      await expect(notes).toHaveText(say('The press is getting a die for another crystal. No fuel cell is made until then.', 'La presse reçoit un moule pour un autre cristal. Aucune pile n’est produite.'), { timeout: 30_000 });
+      await expect(notes).toHaveText(words.cellsRefit, { timeout: 30_000 });
       await expect(signs).toHaveCount(3, { timeout: 60_000 });
       await fold();
       await first();
@@ -244,34 +288,43 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // 7. Level two around a broken insulator: the transformers and their bars.
       await plant(2);
-      await goIn(8);
+      await goIn(2, 8);
       await expect(line).toHaveText(running(2));
-      await expect(notes).toHaveText(say('The fuel cell plant is damaged. The broken insulator is behind the barrier.', 'L’usine de piles est endommagée. L’isolateur cassé est derrière la barrière.'));
+      await expect(notes).toHaveText(words.cellsDamaged);
       await fold();
       await first();
       await picture('21-broken-insulator');
-      for (let i = 0; i < 2; i++) await move(right);
+      if (await button(camera, up).isEnabled()) await move(up);
       const power = await hear('22-transformers', 20_000);
+      await first();
+      await move(right);
+      await climb(() => picture('22-banks-and-bars'));
       await toTheEnd();
       await picture('23-end-of-level-two');
       await goOut();
 
       // 8. Level three: the discharge coil, and four cells on each seat of the turret.
       await plant(3);
-      await goIn(7);
+      await goIn(3, 7);
       await expect(button(room, say(/^Level plate/, /^Plaque de niveau/))).toHaveCount(0);
       await expect(line).toHaveText(running(3));
       await expect(notes).toHaveCount(0);
       await fold();
       await first();
+      await roomCut(room, lang, name => picture('24-' + name));
+      await first();
+      await bring(stockOf('fuel_cells'));
       const wide = await hear('24-four-cells-on-the-turret', 24_000);
-      for (let i = 0; i < 3; i++) await move(right);
-      const coil = await hear('25-coil', 20_000);
+      await toTheEnd();
+      if (await button(camera, up).isEnabled()) await move(up);
+      await picture('25-control-house-and-stair');
+      const coil = await climb(() => hear('25-coil-and-four-tips', 20_000));
       await bring(stockOf('fuel_cells'));
       await picture('26-four-cells');
       const loud = [line1, turret, bench, power, wide, coil].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
-      for (const clip of ['fuelcell_plant', 'belt', 'room/charge', 'saw', 'fan', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      for (const clip of ['fuelcell_plant', 'belt', 'room/charge', 'saw', 'fan']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
+      expect(loud.some(name => /^room\/step-[1-6]$/.test(name)), 'steps').toBe(true);
 
       await goOut();
 
@@ -279,8 +332,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await travel(SARN, 'hot');
       await plant(1);
       // The DNA of Sarn, fixed by its seed, stops this plant at level 1: no level plate.
-      await goIn(7);
-      await expect(notes).toHaveText(say(/^No fuel cell can be made without: silicon\.$/i, /^Aucune pile ne peut être produite sans : silicium\.$/iu));
+      await goIn(1, 7);
+      await expect(notes).toHaveText(words.cellsMissing(resourceName(lang, 'silicon')));
       await fold();
       await first();
       const starved = clips(await hear('27-no-silicon', 9000));
@@ -298,11 +351,12 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await page.keyboard.type('0');
       await wheelTo(apply);
       await press(apply);
-      await expect(notes).toHaveText(say('No one is on duty here.', 'Personne n’est de service ici.'), { timeout: 30_000 });
+      await expect(notes).toHaveText(words.unstaffed, { timeout: 30_000 });
       await fold();
       await first();
       await page.waitForTimeout(5000);
       await picture('29-nobody');
+      await climb(() => picture('29-sky-without-a-crew'));
       expect(clips(await hear('30-nobody-silent', 4000))).toBe('');
       await goOut();
       expect(errors).toEqual([]);
