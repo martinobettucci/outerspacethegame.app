@@ -1326,3 +1326,12 @@ Verbatim: « Actual Openai credit left is 7$ (seen in their console) »
 - Our own count said 1.09 $. The console is right. These 7 $ go to the paintings of the films, shot 13
   first (the city, its ruin and its dead), then the whole poses missing in the other shots. No Codex
   agent runs on them: one would use them up in an hour. The development of the game does not touch them.
+
+## 2027-01-02, 0 h 49 · Claude API credit really left: 53 $, and the renewal dates
+
+Verbatim: « Actual remaining CLAUDE api is 53$. Each renew date stays what used to be and both they
+will reset to 100$ api usage. »
+
+- Claude API: 53 $ left at this hour (our own count said 45 $), back to 100 $ on 7 January.
+- OpenAI API: 7 $ left, back to 100 $ on 6 January.
+- The films may use both down to the last dollar before these dates. Development keeps its own limits.
