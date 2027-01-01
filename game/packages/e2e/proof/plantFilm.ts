@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
@@ -189,7 +191,7 @@ async function visit(page: Page, capture: () => Promise<Recording>, folder: stri
  * movie per title. Keep all measurements alongside the original take. */
 export async function plantFilm(info: TestInfo, name: 'water' | 'water-room' | 'homes-room' | 'production' | 'stores' | 'flight' | 'factories' | 'trade' | 'yards' | 'civic'
   | 'mine-room' | 'farm-room' | 'refinery-room' | 'fuelcell-room' | 'smelter-room' | 'extractor-room' | 'workshop-room' | 'clinic-room'
-  | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room' | 'research-room' | 'probe-room' | 'site-room' | 'shipyard-room' | 'hulls', size: string, lang: Lang,
+  | 'market-room' | 'lab-room' | 'telescope-room' | 'obs-room' | 'research-room' | 'probe-room' | 'site-room' | 'shipyard-room' | 'foundry-room' | 'hulls', size: string, lang: Lang,
   options: BrowserContextOptions, ready: Ready, run: (steps: Awaited<ReturnType<typeof visit>>) => Promise<void>) {
   const folder = info.outputPath(name);
   const fromLogin = name === 'hulls';

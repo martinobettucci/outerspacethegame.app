@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -59,10 +60,12 @@ export const PROBE_HITS = ['step', 'lift', 'case'] as const satisfies readonly R
 export const SITE_HITS = ['step', 'lift', 'case', 'hook', 'rest', 'release'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a shipyard makes. */
 export const SHIPYARD_HITS = ['step', 'lift', 'case', 'hook', 'plate'] as const satisfies readonly RoomHit[];
+export const FOUNDRY_HITS = ['step', 'tread'] as const satisfies readonly RoomHit[];
 /** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
 export const LOW = 0.8;
 /** A home follows its residents. The separator follows the served output alone. */
 export function roomAudible(plan: RoomPlan) {
+  if (plan.foundry) return plan.foundry.pace > 0;
   return plan.homes || plan.mine?.look === 'generic' ? plan.active : plan.crew > 0;
 }
 
@@ -113,6 +116,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
         : building.key === 'obs_station' ? [...OBS_HITS]
         : building.key === 'research_center' ? [...RESEARCH_HITS]
         : building.key === 'probe_pad' ? [...PROBE_HITS]
+        : building.key === 'weapon_foundry' ? [...FOUNDRY_HITS]
         : building.key === 'shipyard' ? [...SHIPYARD_HITS]
         : building.key === 'farm' ? ['step', 'tread', 'lift', 'case', 'pallet', 'dip', 'press', 'rest', 'release']
         : building.key === 'depot' ? ['step', 'tread', 'scale', 'hook', 'rest', 'release']

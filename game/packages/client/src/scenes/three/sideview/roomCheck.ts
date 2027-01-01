@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/ANIMATION.md §18 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -51,7 +53,7 @@ interface Piece { solid: Solid; body: Body; from: T.Object3D }
 interface Thing { id: number; name: string; person: boolean; root: T.Object3D; pieces: Piece[]; lo: Float64Array; hi: Float64Array }
 export interface Finding { a: string; b: string; cm: number; seconds: number; times: number; at: [number, number, number]; kind: 'contact' | 'slide' | 'jump' | 'pop' | 'lean' }
 /** `tell` hears every contact at the moment it is met, for whoever looks for its cause. */
-export interface Watch { seconds: number; dt?: number; /** Time played first to learn what moves: long enough for the rarest door of the room. */ rehearsal?: number; tell?: (what: string, seconds: number, cm: number, at: readonly number[]) => void; /** What the player does meanwhile: called before each measure. */ during?: (scene: Scene, seconds: number) => void }
+export interface Watch { seconds: number; /** Seconds at normal frame rate after the coarse rehearsal. */ warmup?: number; dt?: number; /** Time played first to learn what moves: long enough for the rarest door of the room. */ rehearsal?: number; tell?: (what: string, seconds: number, cm: number, at: readonly number[]) => void; /** What the player does meanwhile: called before each measure. */ during?: (scene: Scene, seconds: number) => void }
 const skipped = /^(Painted figures|Foreground|Yard|Field|Stars)$/;
 /** Neighbours in one body: their bars share a joint. */
 const joined = new Set(['pelvis|belly', 'belly|chest', 'chest|shoulders', 'shoulders|head', 'chest|pack', 'shoulders|pack', ...['L', 'R'].flatMap((s) => [`shoulders|upper arm ${s}`, `chest|upper arm ${s}`, `upper arm ${s}|forearm ${s}`, `forearm ${s}|hand ${s}`, `pelvis|thigh ${s}`, `thigh ${s}|shin ${s}`, `shin ${s}|foot ${s}`])]);
@@ -71,7 +73,7 @@ const pelvis = skeleton.findIndex((s) => s.part === 'pelvis');
 /** How far from their feet the hips of somebody who stands still may be, in metres. */
 const LEAN = 0.24;
 
-export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, rehearsal = Math.min(150, seconds), tell, during }: Watch) {
+export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, warmup = 0, rehearsal = Math.min(150, seconds), tell, during }: Watch) {
   const scene = openRoom(build, plan), root = scene.root, all = () => true, found = new Map<string, Finding>();
   scene.tick(0, all);
   root.updateMatrixWorld(true);
@@ -122,6 +124,8 @@ export function watchRoom(build: Builder, plan: RoomPlan, { seconds, dt = 0.1, r
     scene.tick(0.5, all); follow();
     loose.forEach(({ g }, i) => { if (!moves[i]) moves[i] = g.matrixWorld.elements.some((v, k) => Math.abs(v - first[i]![k]!) > 1e-5) || (shown(g) ? 1 : 0) !== first[i]![16]; });
   }
+  for (let frame = 0; frame < Math.round(30 * warmup); frame++) scene.tick(1 / 30, all);
+  if (warmup) follow();
   const riders = new Map<T.Object3D, Thing>();
   loose.forEach((l, i) => {
     if (!moves[i]) { if (shown(l.g)) for (const p of l.pieces) { p.solid.owner = -2 - i; move(p.solid, p.body, l.g.matrixWorld.elements); still.push(p.solid); } return; }

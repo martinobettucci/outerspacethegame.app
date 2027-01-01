@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
@@ -22,7 +24,7 @@ import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleExtractor, sampleClinic, sampleFarm, sampleFuelcell, sampleMarket, sampleMine, sampleProbe, sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
+import { sampleExtractor, sampleFoundry, sampleClinic, sampleFarm, sampleFuelcell, sampleMarket, sampleMine, sampleProbe, sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
@@ -294,5 +296,26 @@ describe('the sky over the fuel cell plant', () => {
     expect(running).toEqual(byDay(lightOf(air, true, 1), air.keyColor, daylight));
     expect(light(0, 100)).toEqual({ ...running, hall: 0, wait: 1 });
     expect(light(0, 0)).toEqual({ ...running, hall: 0, wait: 0 });
+  });
+});
+
+describe('the foundry yard', () => {
+  it('keeps the light of the sky when empty and has duty lamps on both floors while waiting', () => {
+    const mood = rooms.weapon_foundry.mood;
+    for (const daylight of [0, 0.4, 1]) {
+      const outside = { daylight, fall: { kind: 'rain' as const, strength: 1 } };
+      const a = sampleFoundry(2, { outside }), b = sampleFoundry(2, { outside, workforce: 0 });
+      expect(underSky(b)).toBe(true);
+      expect(peopled(b)).toBe(true);
+      const sun = (plan: typeof a) => byDay(lightOf(mood, plan.active, 1, underSky(plan)), mood.keyColor, daylightOf(plan));
+      expect(sun(a).key).toBe(sun(b).key);
+      expect(sun(b).hall).toBe(0);
+    }
+    const plan = sampleFoundry(3, { item: null });
+    expect(standsBy(plan)).toBe(true);
+    const rest = sourcesOf(openRoom(rooms.weapon_foundry.build, plan), { hall: 0, wait: 1 });
+    expect(rest.pools.some(p => p.at.y > 4)).toBe(true);
+    expect(rest.pools.some(p => p.at.y < 4)).toBe(true);
+    expect(standsBy(sampleFoundry(1, { item: null, workforce: 0 }))).toBe(false);
   });
 });

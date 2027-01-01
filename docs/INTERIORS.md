@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
@@ -54,7 +55,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 19 | `probe_pad` | Probe pad: the probe on its booster in the open, between the tower with its crane and the mast, ramp lamps, control house with test console and accessory bench, store house with rack of waiting probes, two bins, optical bench and coupling post | O1.59 | served in its true place, under the sky at the foot of the tower; volumes checked over ten game minutes at the three levels and in each state; privacy proved on real databases at both speeds; six visits played, pictures seen (31 December); listening and full campaign open |
 | 20 | `shipyard` | Shipyard: the open slip of the map, with the ordered hull at its true size, built by its real progress under the portal that stands across it, tower crane, jib crane that brings the plates, control house, then at the foot of the deck three bays of goods, engine stand, accessory bench, plate rolls, large slip and gauge, under the sky and the weather of the world (O1.122) | O1.59 | served, volumes checked over ten game minutes at the three levels, for each hull, stage and state, privacy test on a database, six visits played and filmed (2026-12-31); listening, opening time on a browser and full campaign open |
 | 21 | `military_district` | Military district: barracks, armoury and garage: see also Garrison | O1.59 | to do |
-| 22 | `weapon_foundry` | Weapon foundry | O1.59 | to do |
+| 22 | `weapon_foundry` | Weapon foundry, saw-tooth casting hall and open portal, travelling gauge, furnace and channel above the stores, desk and article bench | O1.59 | served, 213 ten-minute checks across the three levels, database privacy check, opening times, visits in both languages on three screens, film, listening and full campaign open |
 | 23 | `commerce_district` | Commerce district | O1.59 | to do |
 | 24 | `diplomatic_district` | Diplomatic district | O1.59 | to do |
 | 25 | `casino` | Casino | O1.59 | to do |
@@ -151,6 +152,6 @@ Three are plainer than the others. `depot`: its artwork shows a gantry and racks
 
 ## Count
 
-56 interiors: 20 served, 36 to do.
+56 interiors: 21 served, 35 to do.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

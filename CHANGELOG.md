@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/MANUAL_PLAN.md §10.158 -->
@@ -113,10 +114,13 @@
 
 ## [Non publié]
 
+- Entrez dans l’arsenal pour suivre le montage du canon sous le portique ou celui du répartiteur de salve à l’établi (O1.59).
+
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
 - Dans l’usine de piles, levez les yeux pour suivre la lumière de votre cristal le long des trois grandes cellules inclinées, sous le ciel de votre monde (O1.122).
 
 - Le devis d’un trajet d’habitat ou d’un assemblage ne dit plus deux fois ce qui va manquer (O5.29).
+
 - Dans la raffinerie, suivez le remplissage des piles sous les auvents, puis levez les yeux le long de l’escalier en colimaçon jusqu’aux passerelles et à la torchère (O1.122).
 
 

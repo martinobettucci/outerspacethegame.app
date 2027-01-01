@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
@@ -864,3 +865,23 @@ being made at the bench keeps its own time.
 instruments. Others stay on their floor. In a stop the crew goes to the duty
 lights. The fall of rain or snow ends at the roofs. It follows the world
 even when the machinery stands still.
+
+## 43. The foundry floor (O1.59)
+
+Use the map's gauge, its jaws astride the single skid and its hoist above
+the load. Travel between the two supports under the open truss. Swing the
+six shutters on their own pins. Show a continuous hot stream into the
+channel during metal work. Use steady light and moving surface detail,
+without sparks that flash across the picture. The router uses the tool
+on the tilted bench of this same line. Its eye follows the face of the
+board, clear of the contacts at both ends. Above the saw teeth the head
+turns on its vertical axis and the six blades turn inside the extractor.
+All travel follows the selected order's pace and holds at a stop.
+
+The driver watches from outside the sweep. The checker reads the gauge,
+the fitter tends the tools, the heat suit works the tap from behind the
+guard, the storekeeper checks the racks. All come out of the sampled
+shift. Test people, stairs, tools, load and fixed parts over ten game
+minutes after a normal start, including waits and changes of state.
+Freeze the frame before mounting moving parts. Keep the work legible
+in the still pose. See DAT §14.243 and DESIGN_SYSTEM_APP §14.246.

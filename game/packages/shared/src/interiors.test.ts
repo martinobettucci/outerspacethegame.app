@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/INTERIORS.md */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-82 | docs/BACKLOG.md#O1-84 | docs/INTERIORS.md */
 import { describe, expect, it } from 'vitest';
@@ -37,6 +39,12 @@ const INTERIORS_PATH = (() => {
 
 describe('docs/INTERIORS.md rows match code keys', () => {
   const parsed = parseInteriors(INTERIORS_PATH);
+
+  it('serves the weapon foundry in row 22', () => {
+    expect(parsed.find(r => r.number === 22)).toMatchObject({
+      key: 'weapon_foundry', unit: 'O1.59', state: expect.stringMatching(/^served\b/),
+    });
+  });
 
   /* — O1.59: Buildings — */
   for (const key of ALL_BUILDING_KEYS) {

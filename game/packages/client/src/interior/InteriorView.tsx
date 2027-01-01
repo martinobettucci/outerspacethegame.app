@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -41,7 +42,7 @@ import {
   Radar,
   BookOpen,
   Satellite,
-  Hammer,
+  Hammer, Shield, HeartPulse, UserRound, ClipboardList, CircuitBoard,
 } from 'lucide-react';
 import type { ExchangeBoard, CombatBoard, FreightDeck, ResourceId } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
@@ -62,6 +63,8 @@ import type { ColonyCraft } from '../scenes/colonyCraft';
 import type { Pin, RoomStage, StagePose } from '../scenes/three/sideview/stage';
 import { latestSky, watchSky } from '../scenes/three/sky/skyClock';
 import { roomPlan, type CareRoom, type Desk, type HomePlace, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
+import { foundryStep } from './foundry';
+import { worksNow } from '../scenes/three/works/progress';
 import { skyOf, skyStep } from './homes';
 import { partsOf, partsStep } from './obs';
 import { loadScene } from './scene';
@@ -88,11 +91,13 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   forged: BedDouble, recycle: Recycle,
   slot: Store, pool: Waypoints,
   probes: Radar,
+  works: ClipboardList, post: UserRound, garrison: Shield, integrity: HeartPulse,
   engine: Waypoints, slip: Hammer };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 const careIcons: Record<CareRoom, LucideIcon> = { seats: Armchair, consult: Stethoscope, ward: BedDouble };
 function SignIcon({ o }: { o: RoomObject }) {
   const Icon = o.kind === 'desk' ? deskIcons[o.desk]
+    : o.kind === 'pattern' ? (o.item === 'salvo_router' ? CircuitBoard : Wrench)
     : o.kind === 'line' ? deskIcons.line
     : o.kind === 'free' ? deskIcons.add
     : o.kind === 'bench' || o.kind === 'workbench' ? deskIcons.bench
@@ -156,7 +161,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const watch = useDefenseFeed<CombatBoard>(of === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
   // A place in the open shows the light of the hour and what falls.
-  const open = works || of === 'telescope' || of === 'shipyard' || of === 'lab' || building.key === 'waterworks' || of === 'farm' || of === 'clinic' || of === 'market' || building.key === 'crystal_extractor' || building.key === 'refinery' || building.key === 'fuelcell_plant';
+  const open = works || of === 'telescope' || of === 'shipyard' || of === 'weapon_foundry' || of === 'lab' || building.key === 'waterworks' || of === 'farm' || of === 'clinic' || of === 'market' || building.key === 'crystal_extractor' || building.key === 'refinery' || building.key === 'fuelcell_plant';
   const watched = open || of === 'residential' || of === 'obs_station' || of === 'research_center' || of === 'probe_pad';
   const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return open ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   // So does what falls outside the dome of a station and the windows of a research center.
@@ -165,10 +170,12 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
   const reading = useSkyTable(of === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
   // The works move on between two readings of the server, in steps that an eye would notice.
-  const readStep = () => (works ? siteStep(building, planet, gameNow()) : '');
+  const readStep = () => works ? siteStep(building, planet, gameNow())
+    : of === 'weapon_foundry' ? foundryStep(building.id, planet, gameNow()) : '';
   const step = useSyncExternalStore(watchGameClock, readStep, readStep);
   const plan = useMemo(
-    () => works ? sitePlan({ building, planet, outside: outsideOf(seen) }, step) : roomPlan({ building, planet, craft, gear, vehicles, market, unread, load: site.load, ...(open ? { outside: outsideOf(seen), chart: of === 'telescope' ? reading : undefined } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
+    () => works ? sitePlan({ building, planet, outside: outsideOf(seen) }, step) : roomPlan({ building,
+      planet: of === 'weapon_foundry' ? { ...planet, serverNowMs: worksNow(planet, gameNow()) } : planet, craft, gear, vehicles, market, unread, load: site.load, ...(open ? { outside: outsideOf(seen), chart: of === 'telescope' ? reading : undefined } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
     [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value, works, step],
   );
   const ear = useRoomSound(site, roomAudible(plan) && !plan.site?.stop);
@@ -270,7 +277,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'obs_station'
     || plan.key === 'research_center'
     || plan.key === 'probe_pad'
-    || plan.key === 'shipyard';
+    || plan.key === 'shipyard' || plan.key === 'weapon_foundry';
   const top = inPlate ? (plate.current?.offsetHeight ?? 52) + 32 : SIGN.top;
   const corner = room.folded && inPlate && keys.current
     ? { x: width - keys.current.offsetWidth, y: height - keys.current.offsetHeight } : undefined;
@@ -316,7 +323,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
           </button>
           <div>
             <h2>{name}</h2>
-            {works ? <p role="status">{roomLine(plan, lang)}</p> : <p>{levelMark(lang, plan.level)} · {roomLine(plan, lang)}</p>}
+            {works ? <p role="status">{roomLine(plan, lang)}</p> : <p role={plan.foundry ? 'status' : undefined}>{levelMark(lang, plan.level)} · {roomLine(plan, lang)}</p>}
           </div>
           {inPlate && notes}
           <button type="button" className="room-key room-fold" aria-pressed={!room.folded}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 import {
   CRYSTAL_RESOURCES, GEAR, HULLS, UNITS, buildableSizes, recipeEngine, type BuildingKey,
@@ -71,7 +72,7 @@ function lock(b: PlanetBuilding, world: YardWorld, presence: number): Reason | u
   }
 }
 
-type Job = { payload: Workpiece | string; seated: boolean; until?: number; reason?: Reason; end?: Reason };
+type Job = { id: string; payload: Workpiece | string; seated: boolean; until?: number; reason?: Reason; end?: Reason };
 function orderJob(o: WorkReading, payload: Workpiece | string, now?: number): Job {
   const target = Math.min(o.limitMs ?? o.totalMs, o.totalMs);
   const end: Reason = { stop: o.kind === 'gate' && o.subject?.shared ? 'partner' : 'delivery' };
@@ -86,7 +87,7 @@ function orderJob(o: WorkReading, payload: Workpiece | string, now?: number): Jo
     : o.state !== 'running' ? { stop: 'queued' } as const
     : undefined;
   const atEnd = dries ? goods(o.stop?.goods[0]) : end;
-  return { payload, seated: o.doneMs > 0 || !reason, until, end: atEnd,
+  return { id: o.id, payload, seated: o.doneMs > 0 || !reason, until, end: atEnd,
     reason: reason ?? (now !== undefined && now >= until ? atEnd : undefined) };
 }
 
@@ -125,10 +126,19 @@ export function yardAt(reading: YardReading, now: number) {
 }
 
 export function yardOrders(b: PlanetBuilding, world: YardWorld): YardReading {
-  let main: Job | undefined, bench: Job | undefined;
+  return yardSelection(b, world).reading;
+}
+
+/** Keep the identity of the selected job for the view from inside. Matching
+ * a part by name alone loses its stage when two tickets ask for the same part. */
+export function yardSelection(b: PlanetBuilding, world: YardWorld) {
+  let main: Job | undefined, bench: Job | undefined, count = 0;
   const accept = (job: Job) => {
     if (typeof job.payload === 'string') bench = choose(bench, job);
-    else main = choose(main, job);
+    else {
+      main = choose(main, job);
+      count++;
+    }
   };
   for (const o of world.orders ?? []) {
     const s = o.subject;
@@ -144,20 +154,21 @@ export function yardOrders(b: PlanetBuilding, world: YardWorld): YardReading {
     const reason: Reason | undefined = o.stepsDone >= o.stepsTotal ? { stop: 'delivery' }
       : o.status === 'running' ? undefined : o.status === 'no_line' ? { stop: 'line' }
       : o.status === 'starved' ? goods() : { stop: o.status };
-    accept({ payload, reason, seated: o.stepsDone > 0 || !reason });
+    accept({ id: o.id, payload, reason, seated: o.stepsDone > 0 || !reason });
   }
   const fit: YardFit = {};
   if (b.key === 'shipyard') fit.engine = recipeEngine(b.recipe) ?? world.natalEngine;
   if (main?.seated && typeof main.payload !== 'string') fit.part = main.payload;
   if (bench?.seated && typeof bench.payload === 'string') fit.article = bench.payload;
   const presence = storeCrew(b, world.shift), off = lock(b, world, presence);
-  if (!main && !bench && off) return { fit, load: 0, ...off };
+  const selected = (reading: YardReading) => ({ reading, id: main?.id, count });
+  if (!main && !bench && off) return selected({ fit, load: 0, ...off });
   const health = b.condition ? clip(b.condition.hp / b.condition.maxHp) : 1;
   const fallback = clip((b.workforceU ?? b.workforce / Math.max(1, b.workforceOptimal)) * presence)
     * clip(world.planetEfficiency ?? 1);
   const rate = b.service?.rate ?? fallback;
-  return read(fit, station(main, clip(b.service?.effective ?? rate) * health, off),
-    station(bench, clip(b.service?.articleRate ?? rate) * health, off));
+  return selected(read(fit, station(main, clip(b.service?.effective ?? rate) * health, off),
+    station(bench, clip(b.service?.articleRate ?? rate) * health, off)));
 }
 
 /** The two tools can stop independently during the same camera frame. */
