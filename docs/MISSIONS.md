@@ -33,6 +33,8 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-silence-u/` | `intro-silence` (O1.129, film « Le Silence » en entier, deux voix privées du narrateur ; storyboard §4) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 00 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | en cours depuis le 1/1 à 2 h 00 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/refinery-place-u/` | `refinery-place` (O1.122, la raffinerie en plein air sous ses colonnes ; textes DAT §14.238, ANIMATION §41) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
