@@ -34,6 +34,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-peoples-u/MISSION.md` | `intro-peoples` (O1.129, plans 4, 5, 6, 7) | en cours ; gris 04, 05 et 06 acceptés avec remarques, 07 à refaire |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-halls-u/MISSION.md` | `intro-halls` (O1.129, plans 9, 10, 13, 14) | en cours |
 | `launchcx.sh`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/intro-score-u/MISSION.md` | `intro-score` (O1.129, musique, lieux et bruits du film) | maquette sonore livrée le 1/1 à 14 h 48, gardée ; reprise avec les vraies images (mêmes session et dossier) |
+| `launchcx.sh`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/intro-ship-art-u/MISSION.md` | `intro-ship-art` (O1.129, peintures du vaisseau : dormeurs et monde vu d’orbite) ; 40 min prévues, 1 Go | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
