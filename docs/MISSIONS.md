@@ -28,11 +28,9 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/refinery-place-u/` | `refinery-place` (O1.122, la raffinerie en plein air sous ses colonnes ; textes DAT §14.238, ANIMATION §41) ; 150 min prévues, 3 Go | livré le 1/1 à 6 h 27 ; intégré dans repo7 (f38f7068e12), contrôles et deux visites en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | refusé par le critique le 1/1 à 6 h 29 (foule figée, mains sans geste, éclats durs dans le voile, phrase de la Porte non montrée) ; reprise 3 lancée, session d8747003, peintures de gestes à demander à Codex |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-voice-u/` | `intro-voice` (O1.129, les 36 répliques du nouveau texte par le même narrateur, souffle de métal ; storyboard §4) ; 60 min prévues, 1 Go | livré, trois reprises (FR 7, FR 11, EN 11) attendent un accord du responsable |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-order-quote-u/MISSION.md` | `gm-order-quote` (O5.29, pénurie dite une seule fois dans un devis) ; 15 min prévues, 1 Go | livré le 1/1 à 6 h 38, retouché (style rétabli, essai écrit), part avec la publication de la raffinerie |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | lancé le 1/1 à 7 h 00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -434,6 +432,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `farm-place` (O1.122) | Opus 5.6, effort high | forfait Claude | 482 min | 0 $ | acceptée avec quatre effleurements de 3 cm nommés, publiée le 1/1 à 6 h 25 ; deux visites sur six jouées ; trop longue, arrêtée de peaufiner par un gel |
 | 1/1 | `intro-walk` (O1.129) | Codex Astra 6.3, persistant | forfait Codex | 24 min | 0 $ | acceptée du premier coup ; peu servie, les marcheurs étant devenus de vrais corps 3D |
 | 1/1 | `intro-art`, reprise (O1.129, cinq personnages au bras séparé) | Codex Astra 6.3, persistant | forfait Codex | 32 min | 0 $ | acceptée |
+| 1/1 | `refinery-place` (O1.122) | Codex Astra 6.3, persistant | forfait Codex | 234 min | 0 $ | acceptée sans retouche, publiée le 1/1 à 7 h ; deux visites sur six jouées |
+| 1/1 | `gm-order-quote` (O5.29) | Gemini 3.5 Flash Lite | gratuit | 4 min | 0 $ | retouchée : style encore utilisé effacé à tort, essai manquant |
 
 ## Preuves du coordinateur
 
