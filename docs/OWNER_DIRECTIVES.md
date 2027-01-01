@@ -1302,15 +1302,19 @@ this adds high dramatic to zeroing a star irresponsibly. »
   change and is only placed later, and the film goes from 3 min 59 s to 4 min 13 s. The dead are
   adults. Written in INTRO_STORYBOARD §§4 and 4.1, O1.129.
 
-## 2027-01-02, 0 h 44 · No more allowance limits: stop only when the credit is gone
+## 2027-01-02, 0 h 44 · Films only: no allowance limit, stop only when the credit is gone
 
-Verbatim: « remove any plan restriction, use the api Claude and codex as needed. Only stops because no
-credits left. »
+Verbatim, 0 h 44: « remove any plan restriction, use the api Claude and codex as needed. Only stops because no
+credits left. » Then, 0 h 45: « this restriction free is ONLY for movies, not for game development: never
+for development. »
 
-- The limits we set on ourselves are lifted: the floors of 8 % and 5 % of the week, the thresholds of
-  75 %, 85 % and 90 % of the five hours, the 20 $ over seven days and the 100 $ a month of the Claude
-  API, the 35 $ and 100 $ caps of the OpenAI credit.
-- A route closes only when its provider refuses for lack of credit or allowance. Work then moves at
-  once to the next open route: plan first, as it is already paid, then the API.
-- Unchanged: every expense is recorded and told, the cheapest model that does the work well, the
-  places per tool and the memory of the machine, no mission reads a key.
+- **For the films only** (the introduction, then the six Sovereign films: pictures, voices, sound, edit
+  and critics), the limits we set on ourselves are lifted: floors of the week, thresholds of the five hours,
+  the 20 $ over seven days and the 100 $ a month of the Claude API, the 35 $ and 100 $ of the OpenAI
+  credit. A route closes only when its provider refuses for lack of credit or allowance. Work then
+  moves at once to the next open route: plan first, as it is already paid, then the API.
+- **For the development of the game and its tools, every limit stays as it was.** Never lifted for them,
+  even for a program that serves the films. What the films spend counts in the same totals, so it can
+  close the paid routes of development.
+- Unchanged for both: every expense is recorded and told, the cheapest model that does the work well,
+  the places per tool, the memory of the machine, no mission reads a key.

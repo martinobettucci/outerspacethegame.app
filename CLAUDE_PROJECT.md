@@ -130,6 +130,11 @@ règlent les conflits et publient.
   26 décembre 21 h 31 au 6 janvier, puis 100 $ du 6 de chaque mois au suivant,
   réservations comprises. Aucun dépassement du mois. 20 $ par semaine sont un
   repère conseillé, pas une limite (31 décembre 2026). Ne jamais estimer un solde manquant.
+- **Films seulement (exigence du responsable, 2 janvier 2027).** Pour l’introduction et les films des
+  Souverains, images, voix, son, montage et critiques compris, aucune de ces limites de forfait ou de
+  dépense ne s’applique : une voie ne ferme que si son fournisseur refuse faute de crédit. Jamais pour le
+  développement du jeu ou de l’outillage, qui garde toutes ses limites. Places, mémoire, moindre coût et
+  relevé des dépenses valent pour les deux.
 - Ne jamais arrêter une mission lancée, à la main ou par une durée maximale.
   Suivre sa progression, lui écrire si nécessaire. Après coupure, vérifier
   qu'elle ne tourne plus. Reprendre son travail dans son dossier, sans doublon.
