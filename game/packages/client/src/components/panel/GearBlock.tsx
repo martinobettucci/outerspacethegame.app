@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { LockOpen, Wrench } from 'lucide-react';
 import { beyondWorld, GEAR, governancePrivileges, technologySubject, UPGRADE_EFFECTS, type TechNodeKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
-import { articleHours } from '../../game/articleHours';
+import { articleHours, hoursOnCard } from '../../game/articleHours';
 import { levelMark, term } from '../../i18n/catalogue';
 import { colonyLabels } from '../../i18n/colonyLabels';
 import { textFor } from '../../i18n/language';
@@ -31,7 +31,6 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
 }) {
   const words = textFor(lang).planet, legends = colonyLabels[lang];
   const industrial = governancePrivileges(world?.tech.governingArchetypes ?? []).industrialDuration;
-  const tenths = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const recipes = madeHere(building)
     .map((d) => ({ d, study: studyOf(world, d.key) }))
     // What this world will never learn closes the catalogue.
@@ -97,8 +96,7 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
             : limit === 'colony' ? legends.colonyProgramRequired : null;
           const label = term(lang, d.key);
           // The time of the confirmation. A stopped site gives none: its reason is said elsewhere.
-          const hours = articleHours(building, d, industrial);
-          const time = hours !== undefined && hours > 0 && Number.isFinite(hours) ? ` · ${tenths.format(hours)} h` : '';
+          const time = hoursOnCard(articleHours(building, d, industrial), lang);
           return (
             <article key={d.key} className="cmd-fabrication-recipe" data-use-target={'make:' + d.key}>
               <img

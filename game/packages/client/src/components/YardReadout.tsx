@@ -10,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { hoursOnCard } from '../game/articleHours';
 import { berthLabels } from '../i18n/berthLabels';
 import { yardExitOf } from '@atg/shared';
 import './foundingSupplies.css';
@@ -77,7 +78,6 @@ export function YardReadout({
   const hull = HULLS[(category + '_' + size) as keyof typeof HULLS];
   const carrier = isCrusader(category, size);
   const estimate = world && carrier ? launchEstimate(world) : undefined;
-  const lay = hours ?? SHIP_BUILD_HOURS[size];
   return (
     <section className="yard-scope" aria-label={legends.launchEstimate}>
       <div>
@@ -92,7 +92,7 @@ export function YardReadout({
           <span>
             {/* The hull article above gives the hold and the speed. */}
             {MIN_CREW[size]} {MIN_CREW[size] === 1 ? legends.crewInlineOne : legends.crewInline}
-            {lay > 0 && Number.isFinite(lay) && ` · ${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(lay)} h`}
+            {hoursOnCard(hours ?? SHIP_BUILD_HOURS[size], lang)}
           </span>
         </div>
       </div>

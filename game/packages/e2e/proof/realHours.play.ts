@@ -12,21 +12,12 @@ import { wheelTo } from './wheelTo';
 
 const expect = assertion.configure({ timeout: 20_000 });
 
-/** The hours of a card: « · 12.5 h », « · 12,5 h ». */
-const cardHours = (line: string) => Number(/·\s*([\d.,]+)\s*h/.exec(line)?.[1]?.replace(',', '.'));
-/** The game time of a review: « 2 d 3 h », « 18 h 30 min », « 2 j 3 h ». */
+/** The game time of a card or of a review: « 2 d 3 h », « 18 h 30 min », « 2 j 3 h ». */
 function reviewHours(text: string) {
-  const game = text.split(/ in game| en jeu/)[0]!;
+  const game = text.split(/ in game| en jeu/)[0]!.split('·').at(-1)!;
   const part = (unit: RegExp) => Number(unit.exec(game)?.[1] ?? 0);
   return part(/(\d+)\s*[dj]\b/) * 24 + part(/(\d+)\s*h\b/) + part(/(\d+)\s*min\b/) / 60;
 }
-/** The card rounds to a tenth. The review drops the minutes past one day. */
-function same(card: number, review: number) {
-  expect(card).toBeGreaterThan(0);
-  expect(card - review).toBeGreaterThanOrEqual(-0.07);
-  expect(card - review).toBeLessThanOrEqual(review >= 24 ? 1.05 : 0.07);
-}
-
 for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
   test.describe(`${size} ${lang}`, () => {
     test.use(options);
@@ -77,7 +68,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await wheelTo(key);
         await press(key);
         await expect(review).toBeVisible();
-        same(cardHours(await read(card)), reviewHours(await read(duration)));
+        // The same words in both.
+        const told = (await read(card)).split(' · ').at(-1)!.trim();
+        expect(reviewHours(told)).toBeGreaterThan(0);
+        expect((await read(duration)).split(/ in game| en jeu/)[0]!.trim()).toBe(told);
         await image(name + '-confirmation', review);
         await page.keyboard.press('Escape');
         await expect(review).toHaveCount(0);
@@ -88,7 +82,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const article = panel.locator('[data-use-target="make:cargo_l1"]');
       const facts = article.locator('.cmd-fabrication-recipe__copy > small');
       await expect(facts).not.toContainText(/base/i);
-      expect(cardHours(await read(facts))).not.toBe(24);
+      expect(reviewHours(await read(facts))).toBeGreaterThan(24);
       await compare(facts, article.locator('[data-use-key]'), '01-article');
 
       // A hull of the same yard.

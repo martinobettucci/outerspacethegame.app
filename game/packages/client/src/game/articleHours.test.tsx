@@ -9,7 +9,7 @@ import { BuildingPanel } from '../components/BuildingPanel';
 import { GearBlock, madeHere } from '../components/panel/GearBlock';
 import { HullBlock } from '../components/panel/HullBlock';
 import { YardReadout } from '../components/YardReadout';
-import { durationPair } from '../hooks/durations';
+import { durationPair, span } from '../hooks/durations';
 import { readWorksite } from '../scenes/three/worksite/site';
 import { LanguageScope } from '../i18n/session';
 import { PlanetSpends, type ColonyAsk } from '../scenes/PlanetSpends';
@@ -58,7 +58,8 @@ describe('the hours of an article and of a hull', () => {
   });
 });
 
-const number = (value: number, lang: Lang) => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(value);
+/** The writing of the confirmation, on one line. */
+const time = (hours: number, lang: Lang) => span(hours * 3_600_000, lang).replaceAll(' ', '\u00a0');
 const gear = (host: PlanetBuilding, lang: Lang, governing: Archetype[] = []) => renderToStaticMarkup(
   <LanguageScope lang={lang}>
     <GearBlock building={host} world={world([host], governing)} maxLevelBySeed={3} lang={lang} onFabricate={() => undefined} />
@@ -70,9 +71,9 @@ const facts = (html: string, key: string) => /<small>([^<]*)<\/small>/.exec(card
 describe.each(['en', 'fr'] as Lang[])('the card of an article · %s', (lang) => {
   it('writes the time on this site and never the catalogue base', () => {
     const html = gear(site('lab'), lang);
-    expect(card(html, 'cryo_larder')).toContain('48 h');
+    expect(card(html, 'cryo_larder')).toContain(time(48, lang));
     expect(card(html, 'cryo_larder')).not.toMatch(/\bbase\b/i);
-    expect(facts(html, 'cryo_stasis_pod')).toContain('· 96 h');
+    expect(facts(html, 'cryo_stasis_pod')).toContain('· ' + time(96, lang));
     expect(html).not.toMatch(/h (de )?base/);
   });
 
@@ -80,26 +81,26 @@ describe.each(['en', 'fr'] as Lang[])('the card of an article · %s', (lang) => 
   it.each(makers)('writes it on every card of the %s', (key) => {
     const host = site(key), html = gear(host, lang);
     for (const made of madeHere(host))
-      expect(facts(html, made.key), made.key).toContain(`· ${number(2 * made.fabricationHours, lang)} h`);
+      expect(facts(html, made.key), made.key).toContain(`· ${time(2 * made.fabricationHours, lang)}`);
   });
 
   it('keeps the time on a card that the site refuses for its level', () => {
     const html = gear(site('workshop', service(0.5), { level: 1 }), lang);
     expect(card(html, 'salvage_grapnel')).toContain('id="salvage_grapnel-limit"');
-    expect(facts(html, 'salvage_grapnel')).toContain(`· ${number(2 * GEAR.salvage_grapnel!.fabricationHours, lang)} h`);
+    expect(facts(html, 'salvage_grapnel')).toContain(`· ${time(2 * GEAR.salvage_grapnel!.fabricationHours, lang)}`);
   });
 
-  it('applies the government of the world, with one decimal at most', () => {
+  it('applies the government of the world, written like the confirmation', () => {
     // Three quarters of 24 hours, on a bench at 35 % of its rate.
     expect(facts(gear(site('lab', service(0.35)), lang, ['industrialist']), 'cryo_larder'))
-      .toContain(`· ${number(24 * 0.75 / 0.35, lang)} h`);
+      .toContain(`· ${time(24 * 0.75 / 0.35, lang)}`);
   });
 
-  it('gives every weapon the time of its line, with the separator of the language', () => {
+  it('gives every weapon the time of its line, with its minutes', () => {
     const foundry = site('weapon_foundry', service(0.5, { lineHours: 12.25 }));
     const html = gear(foundry, lang);
     for (const made of madeHere(foundry))
-      expect(facts(html, made.key), made.key).toContain(lang === 'fr' ? '· 12,3 h' : '· 12.3 h');
+      expect(facts(html, made.key), made.key).toContain('· 12\u00a0h\u00a015\u00a0min');
   });
 
   it.each([
@@ -108,7 +109,7 @@ describe.each(['en', 'fr'] as Lang[])('the card of an article · %s', (lang) => 
   ] as const)('writes no time for %s', (_, host, key) => {
     const line = facts(gear(host(), lang), key);
     expect(line).not.toBe('');
-    expect(line).not.toMatch(/\d h|∞|·\s*·|·\s*$/);
+    expect(line).not.toMatch(/\d\s(h|d|j|min)|∞|—|·\s*·|·\s*$/);
   });
 });
 
@@ -117,23 +118,23 @@ const readout = (lang: Lang, hours?: number) => renderToStaticMarkup(
 const crewLine = (html: string) => /<strong>[^<]*<\/strong><span>(.*?)<\/span>/.exec(html)?.[1]?.replaceAll('<!-- -->', '') ?? '';
 
 describe.each(['en', 'fr'] as Lang[])('the card of a hull · %s', (lang) => {
-  it('writes the time it is given, with one decimal at most', () => {
-    expect(crewLine(readout(lang, 12.25))).toMatch(lang === 'fr' ? /· 12,3 h$/ : /· 12\.3 h$/);
+  it('writes the time it is given, like the confirmation', () => {
+    expect(crewLine(readout(lang, 12.25))).toMatch(/· 12\u00a0h\u00a015\u00a0min$/);
     expect(readout(lang, 12.25)).not.toMatch(/h (de )?base/);
   });
   it('writes the catalogue hours of the size when no yard is read', () => {
-    expect(crewLine(readout(lang))).toMatch(new RegExp(`· ${SHIP_BUILD_HOURS.m} h$`));
+    expect(crewLine(readout(lang))).toMatch(new RegExp(`· ${time(SHIP_BUILD_HOURS.m, lang)}$`));
   });
   it('writes no time and no separator for a stopped yard', () => {
     expect(crewLine(readout(lang, Infinity))).not.toBe('');
-    expect(crewLine(readout(lang, Infinity))).not.toMatch(/∞| h$|·\s*$/);
+    expect(crewLine(readout(lang, Infinity))).not.toMatch(/∞|—|\d\s(h|d|j)$|·\s*$/);
   });
   it('takes the effect of the yard and the government, from the panel', () => {
     const yard = site('shipyard');
     const html = renderToStaticMarkup(<LanguageScope lang={lang}>
       <HullBlock building={yard} world={world([yard], ['industrialist'])} maxLevelBySeed={3} lang={lang} onBuildShip={() => undefined} />
     </LanguageScope>);
-    expect(html).toContain(`${number(SHIP_BUILD_HOURS.s * 0.75 / 0.5, lang)} h`);
+    expect(html).toContain(`${time(SHIP_BUILD_HOURS.s * 0.75 / 0.5, lang)}`);
   });
   it('is handed the same world by the building panel', () => {
     const yard = site('shipyard', service(0.25));
@@ -144,7 +145,7 @@ describe.each(['en', 'fr'] as Lang[])('the card of a hull · %s', (lang) => {
         workforceAssigned={0} maxLevelBySeed={3} onApply={() => undefined} onLocate={() => undefined} onRepair={async () => undefined}
         onLevelUp={() => undefined} onDemolish={() => undefined} onClose={() => undefined} onBuildShip={() => undefined} />
     </LanguageScope>);
-    expect(html).toContain(`${number(4 * SHIP_BUILD_HOURS.s, lang)} h`);
+    expect(html).toContain(`${time(4 * SHIP_BUILD_HOURS.s, lang)}`);
   });
 });
 

@@ -15810,7 +15810,8 @@ deliveries while that curve still shows what the crew could make.
 
 Seen with the weapon foundry: a card of Gear fabrication wrote « 24 h base » and the confirmation that followed wrote another
 time. The rule of the confirmation moved to one file, `client/src/game/articleHours.ts`, which the cards now read too. Decided:
-a card writes game hours alone, « N h », with one decimal at most; the confirmation keeps the pair of game and real time. A
+a card writes the game time alone, in the words of the confirmation and on one line (« 3 d 20 h », where a first version wrote
+« 92.2 h »); the confirmation keeps the pair of game and real time. A
 figure that is not finite is not written: a yard or a bench with nobody would read « ∞ h », and the panel already says why it
 stands. The separator before the time of a hull left the two crew words for the screen, so that no dot is left at the end of a
 line. A card refused for its level or the DNA keeps its time, because the figure is finite and the rule asked for is one
