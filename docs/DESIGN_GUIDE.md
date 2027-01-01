@@ -1841,6 +1841,12 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   the next count sees them:
   `price_r = max(5, B × (S_r / S̄)^0.7)`, B = 40 [TUNE], S̄ = **trimmed
   supply-weighted mean** (not median) [TUNE].
+- **Why plenty is dear** (GAME_BOOK §13, confirmed by the owner 2027-01-01): the
+  count covers the whole universe, the paying player's own stock included. The
+  more of a good exists, the more tonnes of it a pod costs. Hoarding one good
+  makes it the worst currency, a good nobody mines is the best one, so every
+  good is worth mining and worth spending. With hundreds of players no single
+  stock weighs much. No player's holdings are ever left out of the count.
 - Cap: **10 pods/day/account**; **no pods for accounts < 45 game days** (owner,
   2026-12-25).
 - Contents: **1 NPC** (canon). Rarity: Common 62 / Uncommon 24 / Rare 10 /

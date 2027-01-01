@@ -1219,3 +1219,28 @@ Verbatim: « intro is the priority, build the full intro now as everything is pe
 Answers the question: « Est-ce que je lance la fabrication de toute l'introduction, soit 20 plans,
 avec cet audio ? » The audio of 3 min 59 s, its words and the 20 shots of INTRO_STORYBOARD §4 are
 accepted. The whole introduction is made now and goes before every other work. O1.129.
+
+## 2027-01-01, 15 h 01 · Four answers: narrator, music, what follows, price of pods
+
+The owner asked for the pending questions (« Askuser ») and answered:
+
+- **Narrator.** « Yes, keep him (Recommended) ». The old Forged shown in four expressions (worn ivory
+  plates, amber eyes, red cloth, lantern) is the narrator's face. O1.129.
+- **Music.** « Keep it almost absent (Recommended) ». Music stays almost absent until the last part,
+  where a single theme begins, so that the voice and the silence after the star keep their weight. O1.129.
+- **After the introduction.** « The six Sovereign films (Recommended) »: one film of about 40 s for
+  each type of Sovereign, shown before the first world, before the missing interiors. O1.129.
+- **Pods.** « No, ignore my own stock (Recommended) ». Replaced four minutes later by the entry
+  below: the question had not recalled what the price is for.
+
+## 2027-01-01, 15 h 05 · The price of a pod counts everything, my own stock included
+
+Verbatim: « the census which defines price is global, yes including my own stocks. So a very much
+available resource will be more expensive to balance the game, so if I forage hundreds of thousands
+of ore then it will be the most expensive currency for recruitment. Since hundreds of players will
+play, it should balance itself out. THE IDEA IS to push player spend all the available resources thus
+making mining everything interesting selon how the universe mine them. Wasn't this the original idea?
+Or am I wrong? »
+
+The owner is right and the game already works this way. The rule stays as it was (DESIGN_GUIDE §11.4),
+with its reason now written beside it. The unit opened at 15 h 02 is withdrawn. O1.113.
