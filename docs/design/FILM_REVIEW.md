@@ -209,3 +209,12 @@ A new fault found by a critic is added here the same day.
 4. Render, then §3 and this section line by line on the film, then the critic.
 
 A shot is judged alone as soon as it is ready, then the whole film once more for what ties the shots together.
+
+## 9. Ten versions at most
+
+Owner, 2027-01-01. Each shot has a count of its versions, written in the register of missions.
+
+1. An accepted version stops the count: minor faults left are recorded, not remade.
+2. The tenth version is accepted whatever the verdict. Its last review is kept with it in `docs/design/film-reviews/<shot>.md`: faults left, time, gravity, what would correct them.
+3. From the eighth version on, only blocking and serious faults are corrected, the cheapest cure first: remove, simplify, shorten. Nothing accepted is touched.
+4. A fault of sound drawn from a measure alone is a doubt, never a reason to refuse. The owner heard the lamp that a critic had called silent.
