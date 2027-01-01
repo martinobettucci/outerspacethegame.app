@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/ANIMATION.md §35 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/ANIMATION.md §36 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/ANIMATION.md §38 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { angle } from './rounds';
@@ -202,7 +203,8 @@ export class Gait {
       return { x: s.x + ux * u + uz * side, y: base + clamp(t + 1, 0, s.count) * s.rise, z: s.z + uz * u - ux * side };
     };
     // Whoever walks on the ground below what the stairs lead to has their feet on the ground.
-    const facing = Math.cos(angle(b.yaw, s.yaw)) * up > 0.5, high = s.count * s.rise, floor = inside > s.count - 0.6 && b.y > base + high / 2 ? base + high : inside < 0.2 || beside ? base : undefined;
+    // Off the treads somebody is on the floor that they came to, wherever the upper one goes.
+    const facing = Math.cos(angle(b.yaw, s.yaw)) * up > 0.5, high = s.count * s.rise, floor = inside > s.count - 0.6 && b.y > base + high / 2 || inside < 0.2 || beside ? (b.y > base + high / 2 ? base + high : base) : undefined;
     /** Whoever walks towards the stairs stops short of them, and of the edge above. */
     const short = facing && !beside ? (p: { x: number; z: number }) => {
       const over = up > 0 ? (inside < 0 ? along(p) + 1 : 0) : inside > s.count - 0.5 ? s.count - along(p) : 0;

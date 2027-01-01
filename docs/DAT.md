@@ -5663,8 +5663,8 @@ The opening and drawing limits of §14.96 apply throughout.
 the room again. Stocks and the red frames go through `read()`: `contentSignature`
 leaves `amount`, `share` and `short` out.
 
-**Standing by.** A clinic has no pace, so `paceOf()` gives nothing and the hall
-never goes dark while somebody serves (`standby.ts`).
+**Standing by.** A clinic has no pace, so `paceOf()` gives nothing and its lamps
+never go out while somebody serves (`standby.ts`).
 
 **People.** `clinicCrew.ts` gives the crew first, then the patients who sit. Both go
 through the same `Traffic`, each on ways of their own (`apart`). Patients in the
@@ -5672,16 +5672,18 @@ beds are bodies that only breathe, as in the homes.
 
 **Files.** `interior/clinic.ts` the facts. In `scenes/three/sideview/`:
 `clinicPlan.ts` the places, `clinicCrew.ts` the work and the seats, `clinicShell.ts`
-the hall and what is seen outside, `clinicFront.ts` the reception, the seats, the
-consulting room and the pharmacy, `clinicWard.ts` the beds, the recovery dome, the
-analysis tower and the ambulance bay, `clinicWorks.ts` the red frames and the props
-of each state, `clinic.ts` the room, its marks and its clock.
+the curved storeys, the plinth, the lane and the land around, `clinicGarden.ts` the
+garden, the bottles and the landing round, `clinicStairs.ts` the two flights and the
+lift, `clinicFront.ts` the rooms of the storeys and of the lane, `clinicWard.ts` the beds
+and whoever rests there, `clinicWing.ts` the side ward, the dome, the tower and the bay,
+`clinicWorks.ts` the red frames and the props of each state, `clinic.ts` the room, its
+marks and its clock. The place itself is §14.235.
 
 **Checks.** `interior/clinic.test.tsx` the facts, the words and the way to each
 control. `clinicPlan.test.ts` the places and the ways. `roomCheck.clinic.test.ts`
-the volumes at each level and in each state. `clinic.test.ts` the marks, the picture
+and `roomCheck.clinicStates.test.ts` the volumes at each level and in each state. `clinic.test.ts` the marks, the picture
 against the facts, the dignity of the patients and the sounds. `clinicSky.test.ts`
-the sky, the ground and the edges of the openings. `codex/clinicInside.test.ts` the
+the sky, the ground, the joints of the storeys and what stands under each option. `codex/clinicInside.test.ts` the
 passage of the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the
 facts stay with the owner. `proof/clinicRoom.play.ts` the visit on its own seeded
 worlds (`clinicRoom.sql`).
@@ -6730,6 +6732,69 @@ the spiral, one the lift, whose cabin follows the feet of its rider (`labLift.ts
 
 **The camera.** `deep: 0`: over several floors the eye is at the middle of the view, or a
 floor would hide its own people.
+
+## 14.235 — The clinic in its own place (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 | docs/ANIMATION.md §38 -->
+
+The facts, the options and the privacy of the clinic are those of §14.204. This
+chapter is the place, a place in the open (§14.226).
+
+**One measure.** `UNIT` is 36 m for one unit of the outside model, as in the
+shipyard. The hub of the model, the middle of its garden, is `hubOf(level)` along
+the room and `HUB_Z` from the front. Everything is written from the hub, in metres,
+with an angle that is 0 straight behind the garden. `clinicPlan.test.ts` compares
+the edges with those of the real model.
+
+| Thing | On the model | Here |
+|---|---|---|
+| Plinth | 0.08 high | the forecourt lies `DECK` over the lane; the lane is the plinth, cut open |
+| Storeys 1, 2, 3 | from r 0.2, 0.232, 0.262 to 0.33, 0.325, 0.32 | same radii, heights, angles and bays |
+| Garden, landing round, tower | r 0.17; r 0.112 at 0.4525; r 0.1 at 0.41 behind | same |
+| Entrance, medallion | canopy on two walls; at r 0.214 | canopy without posts, people pass; the medallion 0.3 m behind its ring |
+| Side ward and its dome | r 0.15 and 0.044 at 0.368 to the left | same, the dome 10 % wider for a real bed |
+| Bay | in front, to the right | under the landing round, 3.32 m high: in its place it would hide the first storey |
+
+**What a level holds.** Level 1: two storeys, entrance, garden, bottles, landing
+round, one flight from the forecourt to the second storey, one from the lane to the
+forecourt. Level 2: the third storey, the lift behind the storeys, the side ward and
+its dome. Level 3: the tower with its lantern, reached by the same lift, and the bay.
+The room of level 1 is shorter on the left, so nothing marks the place of the ward.
+Distances from the hub never change. From level 2 on, the first storey gives its last
+closed bay on the left to the side ward (`leftOf`): on the model both overlap, and two
+rooms cannot stand in the same place. The three struts of the landing round are turned,
+one behind and two at the sides, so that the rover has its way.
+
+**Where the options are.** Duty board, three sets of shelves and level plate stand in
+the lane. Seats, consulting room and the first bed are on the ground of the first
+storey. The other beds are one in each place that a level brings: second storey, dome,
+third storey.
+
+**Sky and weather.** `ClinicFacts.outside` is the reading of the telescope, asked for
+by the same line of `InteriorView`. It moves in place: `contentSignature` leaves it
+out. `roofOver()` gives the height that stops a drop: storeys, dome, tower, landing
+round, bay and forecourt.
+
+**People.** Everybody keeps to a stretch of their own, on one floor. Two walk on the two
+flights, one rides from landing to landing. `Shift.floors` gives the floors. A foot off
+the treads belongs to the floor that its body came to (`gait.ts`): the second storey goes
+on beside the head of its flight. `roomCheck` needs a rehearsal in which the lift stops
+at every landing, 240 s: a door that it never saw move counts as a wall.
+
+**Lamps.** The place has no hall lamp, shaft or opening. Its lamps are those of the
+storeys, the lane, the dome and the lantern (`lamps`), and go out with the service.
+
+**What moves.** The samples of the lantern (48 s), two fans on each roof (2 s), the fan of
+the bay (1 s) and the aerial (16 s, as on the colony), only while somebody serves. The rain
+goes on without anybody: `peopled()` keeps the picture running while something falls.
+The place is as high as two layers of `weather()`, one over the other. All fixed parts are
+settled before the first moving one is made (`spared.test.ts`).
+
+**Checks.** `clinicPlan.test.ts` the edges against the model, the first view and the climb
+on ten screens, the shelter of each room, the way of each person. `clinicSky.test.ts` the
+real shapes. `roomCheck.clinic.test.ts` with `ROOM_SECONDS=600` the ten minutes.
+`gait.test.ts` the floors of a flight. `standby.test.ts` the light of the sky.
+
 
 ### 14.229 The Autonomous Generic Mine (O5.51)
 

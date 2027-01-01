@@ -1773,14 +1773,15 @@ work from silicon to slow wear. Use both languages. Read figures from
 
 ## 10.190 — Inside the clinic (O1.59)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.204, 14.235 | docs/DESIGN_SYSTEM_APP.md §14.212
 
 The chapter of the buildings says, in one passage, what the inside of a clinic shows:
-the seats, the consulting room, the pharmacy and the ward, who may be ill there, what
+the garden under the sky of the world, the seats, the consulting room and the beds on the
+storeys around it, the lane with the shelves and the signs, who may be ill there, what
 empty shelves and a closed bed mean, and which object opens which control.
 
 The days that a full set of shelves holds are read from `@atg/shared`. The passage says
-that the picture gives no count of the ill, gives no share of what a level removes,
+that the picture gives no count of the ill, names no room that only a higher level has, gives no share of what a level removes,
 because the statistics say it, and names no medicine that the reader has not met.
 
 ## 10.200 — Inside the market (O1.59)

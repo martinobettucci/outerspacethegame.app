@@ -4866,29 +4866,37 @@ Check both worlds side by side in English and French at 1440 × 900,
 1152 × 720 and on a Pixel 7 held sideways. Change the shares and read
 the new posts. Check coolant on one world and hunger on the other.
 
-### 14.212 · Inside the clinic (O1.59)
+### 14.212 · Inside the clinic (O1.59, O1.122)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/MANUAL_PLAN.md §10.190
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.204, 14.235 | docs/MANUAL_PLAN.md §10.190
 
-A calm, clean and warm hall in pearl, carbon and brass. Read it from left to right,
-as a patient walks through it.
+The visitor stands in front of the healing garden. Curved storeys of pearl, dark at
+their ends and lit in their bays, stand round it. The forecourt is in the open, under
+the sky of the world. Below it, the lane of the crew runs along the cut plinth.
 
-1. **The way in.** A glass entrance with its blue strips and its ice lamp, on the
-   round arrivals garden. Outside, the rescue craft waits on its pad.
-2. **The reception**, a pearl counter under the medallion with the two capsules, the
-   sign that the building wears on the colony. Four seats face the hall, in front of a
-   mint planter.
-3. **The consulting room**, between two glass screens. Doctor and patient sit face to
-   face, at the same height, under a ring of light.
-4. **The pharmacy.** One set of shelves for each of the three medicines, as full as
-   its stock.
-5. **The ward.** Beds along the hall under pearl arches with brass ribs, each with its
-   lamp, its small screen and its blanket. Three oxygen canisters with mint bands.
+1. **The garden**, in the middle: three blue-green trees in a brass basin, a lantern
+   between them, a pale ring of lamps that people walk round. Behind it, the canopy and
+   the glass doors with their two blue strips.
+2. **The first storey**: the reception on the left with its four seats, the consulting
+   room on the right, then the first bed. Doctor and patient sit face to face, at the
+   same height.
+3. **The storeys above**, open to the garden behind a rail: the preparation bench, linen,
+   records, and one more bed. The medallion with the two capsules hangs in the middle.
+4. **The landing round** on the right, on its dark column, with the rescue craft. It never
+   leaves. Three white bottles with a mint band stand at its foot. A flight of steps climbs
+   from the forecourt to the second storey.
+5. **The lane**, from left to right: duty board, watch desk, the three sets of shelves,
+   as full as their stock, two stands for the cases, level plate. Every sign stands apart.
 
-**Levels.** One: two beds. Two: two more beds under the glass recovery dome, with its
-air column. Three: the analysis tower, a carbon drum with pearl and brass rings and a
-glass lantern where the samples turn, and the ambulance bay with its rover. Nothing
-grows, and what a level had stays.
+**Levels.** One: two storeys and two beds. Two: a third storey and the side ward, with
+one bed under its glass dome, and the lift behind the storeys. Three: the analysis tower,
+whose lantern holds the turning samples under the aerial, and the small bay with its
+rover, under the landing round. Nothing grows, what a level had stays, and a lower level
+leaves no empty place for what it lacks.
+
+**The sky.** Hour, rain and snow of the world, over the forecourt and between the storeys.
+Nothing falls inside a storey, the dome, the tower or the lane. The light of the sky does
+not go out with the service, and no stop dries a tree.
 
 **Patients.** Humans and Vess, in the proportion of the world. A Forged is never ill.
 There are as many as the illness in the statistics makes likely, up to every place.
@@ -4906,13 +4914,13 @@ adult and never lies in the ward. Nobody is carried, and no death is shown.
 | Served | Lights on, open beds under their lamps, patients as the illness makes likely |
 | Medicine used up | The same light and calm. Empty shelves in red frames, the seats fill first |
 | Too few people on duty (a new crew that is complete closes nothing) | Closed beds from the left: bare mattress, folded blanket, lamp out |
-| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Nobody, closed, abandoned | Bays, screens and lamps dark, fans and aerial still, silent, empty. The day stays outside |
 | Works | Scaffold, a bed in its wrapping and a barrier, work lamps |
 | Damage | A split air pipe behind a barrier, a beacon, the rest goes on |
 | Repair | The same place with a scaffold and work lamps, the rest dark |
 
-The barrier stands in front of the glass screen between the seats and the consulting
-room, inside the first view.
+The barrier stands on the forecourt to the left of the garden, inside the first view: the
+panel covers the right side. The scaffold stands on the other side.
 
 **Words.** The heading gives the service of the building, the figure of its panel. One
 short sentence names a stop, and nothing repeats it.
@@ -4924,9 +4932,12 @@ number of the crew, the plate the level. The block that holds the control unfold
 screen reader have the same objects and names. Under reduced motion the picture stands
 and still follows the readings.
 
+**The view.** The first view holds the garden, the way in and the first storey, with
+people at their size. It climbs to the end of the aerial.
+
 **The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
-window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
-the floor.
+window of 1920 px and beyond. No slit of light shows through a storey, at the edge
+of the forecourt or under the floor.
 
 Check a clinic with little and with much illness, empty shelves, a closed bed and
 damage on 1440, 1152 and a phone held sideways, in both languages, against the table
@@ -5565,14 +5576,21 @@ size of a person.**
 - Where the picture and the outside model disagree, the model wins, and a rule of the
   game wins over both. An object of the picture that serves nothing is not drawn.
 
+**What the clinic gives to the others** (DAT §14.235):
+
+- Write a round place from its hub, with a distance and an angle. The rooms then follow
+  the curve and the numbers are those of the outside model.
+- Two rooms of the model cannot stand in the same place: the one that a level adds takes
+  the closed bay of the other.
+- An option that shows a trouble stands on the side that the panel leaves free.
+
 Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
 |---|---|---|
-| Homes, mine, smelter, observation station, telescope, lab, water plant | match | – |
+| Homes, mine, smelter, observation station, telescope, lab, water plant, clinic | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Farm | redone, DAT §14.234 | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, silos outside against the end wall |
-| Clinic | absurd: a barn | Curved storeys around the healing garden, white walls and glass, the recovery dome beside, the analysis tower above |
 | Market | absurd: a barn | The open square: stalls and scales under their awnings around the globe, two arcades behind, the tower at the centre. The sky above |
 | Crystal extractor | wrong scale and place | The bed of living spires in the open, far taller than a person, the arms around it, washing and racks under a low canopy |
 | Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |

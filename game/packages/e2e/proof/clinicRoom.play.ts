@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 | docs/MANUAL_PLAN.md §10.190 | docs/ANIMATION.md §38 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 | docs/MANUAL_PLAN.md §10.190 | docs/ANIMATION.md §38 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with clinicRoom.sql, at
@@ -76,9 +78,22 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const up = say('Look higher', 'Regarder plus haut'), down = say('Look lower', 'Regarder plus bas');
       const first = () => move(say('First view', 'Première vue'));
       const along = camera.locator('.surface-bearing > span').last();
-      const toTheEnd = async () => {
-        for (let i = 0; i < 30 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
-        await expect(along).toContainText(/100\s*%/);
+      const toTheSide = async (way: string, share: RegExp) => {
+        for (let i = 0; i < 30 && !share.test(await along.innerText()); i++) await move(way);
+        await expect(along).toContainText(share);
+      };
+      /** The side ward stands to the left of the garden, the landing round and its bay to the right. */
+      const toTheWard = () => toTheSide(left, /(^|\D)0\s*%/), toTheEnd = () => toTheSide(right, /100\s*%/);
+      /** From the garden up to the highest roof, a look there, then the first view again. */
+      const climb = async <T>(look: () => Promise<T>) => {
+        const sign = button(room, duty), high = () => sign.evaluate(el => parseFloat(el.style.top));
+        const foot = await high();
+        // The view has reached the top once a press no longer moves the picture.
+        for (let i = 0, last = -Infinity; i < 40 && Math.abs(await high() - last) > 1; i++) { last = await high(); await move(up); }
+        expect(await high()).toBeGreaterThan(foot + 40);
+        const seen = await look();
+        await first();
+        return seen;
       };
       const canvas = room.locator('.room-canvas canvas');
       /** The place of an object on the glass, seen or not, and the way that brings it nearer. */
@@ -158,9 +173,10 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await roomCut(room, lang, picture);
       await first();
       const calm = await hear('04-consulting', 20_000);
-      await toTheEnd();
+      await seek(ward);
       await picture('05-free-beds');
       await first();
+      await climb(() => picture('05-upper-storey'));
       await illness(doctor, 2, '06-little-illness');
 
       // 2. A set of shelves opens its stock, with a pointer or with the keys.
@@ -210,7 +226,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('12-served-again');
       await goOut();
 
-      // 4. Level two with much illness: taken seats and beds, the recovery dome, a split pipe behind its barrier.
+      // 4. Level two with much illness: taken seats and beds, the dome of the side ward, a split pipe behind its barrier.
       await travel(WORLDS.sarn, 'hot');
       await clinic(2);
       await goIn(2);
@@ -222,11 +238,12 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await seek(seats);
       const busy = await hear('14-waiting', 20_000);
       await illness(seats, 36, '15-much-illness');
-      await toTheEnd();
+      await first();
+      await toTheWard();
       await picture('16-recovery-dome');
       await goOut();
 
-      // 5. Level three: the analysis tower, its samples, and the bay of the ambulance.
+      // 5. Level three: the lantern of the tower with its samples, and the bay under the landing round.
       await travel(WORLDS.ilmar, 'cold');
       await clinic(3);
       await goIn(3);
@@ -238,9 +255,11 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('17-level-three');
       await seek(ward);
       await picture('18-ward');
+      await first();
       await toTheEnd();
-      await picture('19-tower-and-bay');
-      const tower = await hear('20-samples', 20_000);
+      await picture('19-bay');
+      await first();
+      const tower = await climb(async () => { await picture('20-tower'); return hear('20-samples', 20_000); });
       await goOut();
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
       const loud = [calm, busy, tower].flatMap(heard);

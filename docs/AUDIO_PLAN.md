@@ -917,12 +917,13 @@ of these seven rooms, the scene test checks the sources and the corresponding
 in the browser. The mix needs a recorded visit and a listening pass.
 
 The clinic is the quietest room. `room/talk` is the doctor and the patient,
-`room/step` the crew, `room/lift` and `room/case` a box taken and set down, and the
-samples of level three turn on `machine/slide`, very low. A stop leaves only what
+`room/step` the crew, `room/tread` the two flights, `room/lift` and `room/case` a box
+taken and set down. The lift with its doors, and the samples of level three, turn on
+`machine/slide`, very low. A stop leaves only what
 still moves. `clinic.test.ts` ties each sound to its part, `clinicRoom.play.ts` films
 the visit. Recordings of its own that the clinic would gain: quiet air with a soft
-monitor, a glass door that slides, low voices in a waiting room, and the hum of an
-analysis drum.
+monitor, a glass door that slides, low voices in a waiting room, leaves in a light wind, and the
+hum of an analysis drum.
 
 The market sounds with its trades. `room/hoist` follows the two lifts of a counter and
 the panoramic lift, `slide` a good on its rollers, `room/rest` the good that lands on its

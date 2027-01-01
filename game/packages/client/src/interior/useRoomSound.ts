@@ -9,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -41,7 +42,7 @@ export const FUELCELL_HITS = ['step', 'tread', 'lift', 'case', 'press', 'couplin
 /** Every short sound that the inside of a workshop makes. */
 export const WORKSHOP_HITS = ['step', 'lift', 'case', 'coupling', 'hook', 'clip', 'bin', 'hood'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a clinic makes. */
-export const CLINIC_HITS = ['step', 'lift', 'case'] as const satisfies readonly RoomHit[];
+export const CLINIC_HITS = ['step', 'tread', 'lift', 'case'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a market makes. */
 export const MARKET_HITS = ['step', 'lift', 'case', 'scale', 'rest', 'release'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a lab makes. */

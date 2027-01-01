@@ -2,6 +2,9 @@
 
 <!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
 
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 | docs/MANUAL_PLAN.md §10.190 -->
+- La clinique se visite en plein air, comme sur la carte : ses étages courbes regardent un jardin d’arbres bleu-vert, on y monte par un escalier puis par un ascenseur, et l’heure, la pluie et la neige du monde passent au-dessus (O1.122).
+
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 | docs/MANUAL_PLAN.md §10.209 -->
 - Le chantier naval se visite en plein air, comme sur la carte : sous son portique et ses deux grues, la coque que vous avez commandée grandit sur sa cale, à sa vraie taille, avec l’acier de vos stocks et le moteur que vous avez choisi (O1.59, O1.122).
 

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
@@ -13,7 +14,7 @@
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleFarm, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
+import { sampleClinic, sampleFarm, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
@@ -176,6 +177,21 @@ describe('a place in the open: the water plant', () => {
   it('goes on with its picture for the rain, not for an empty calm sky', () => {
     expect(underSky(at(1))).toBe(true); expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
     expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'rain', strength: 0.3 } } }))).toBe(true);
+  });
+});
+describe('a place in the open: the clinic', () => {
+  const { mood: air } = rooms.clinic, at = (daylight: number, options: Parameters<typeof sampleClinic>[2] = {}) => sampleClinic(1, 0.5, { outside: { daylight, fall: null }, ...options });
+  it('keeps the light of its sky when service stops, and only its lamps go out', () => {
+    for (const day of [0, 0.5, 1]) {
+      const [open, shut] = [at(day), at(day, { workforce: 0 })].map((plan) => byDay(lightOf(air, plan.active && plan.crew > 0, 1, underSky(plan)), air.keyColor, daylightOf(plan)));
+      expect(shut).toEqual({ ...open, hall: 0 }); expect(open!.hall).toBe(1); expect(daylightOf(at(day))).toBe(day);
+    }
+    const scene = openRoom(rooms.clinic.build, at(1, { active: false })), dark = sourcesOf(scene, lightOf(air, false, 1, true));
+    expect([...dark.pools, ...dark.glows].every((l) => l.power === 0)).toBe(true); expect([...dark.shafts, ...dark.openings]).toEqual([]);
+  });
+  it('goes on for the rain over an empty clinic, not for an empty calm sky', () => {
+    expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
+    expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'snow', strength: 0.2 } } }))).toBe(true);
   });
 });
 
