@@ -7430,3 +7430,13 @@ run; any other article takes its catalogue hours times the industrial privilege 
 `hullHours(yard, size, industrial)` does the same for a hull, from the effect of its yard.
 The cards (`GearBlock.tsx`, `YardReadout.tsx`) and the confirmation call them. No other screen divides these hours. The server keeps its own rule and
 decides (`services/gear.ts`, `fabricateGear`).
+
+### 14.248 One share for the title of a room and the Industry tab (O1.133)
+
+`@spec` docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.180, 14.246
+
+`serviceLevel` (`components/serviceLevel.ts`) is the only source of the share of its level that a building gives. It counts the
+government, the crew and the post of this world, so 100 % is what the player can really reach. The title of a room reads it, with the
+same rounding, in place of the speed of its machines. That reference wins over the catalogue: the player already reads it
+in the Industry tab and can act on it. The machines, lamps and sounds keep their own load.
+A burning smelter gives the share of its burning rate in both places.
