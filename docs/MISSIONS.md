@@ -26,7 +26,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `launch.sh`, Opus 5.6 élevé, forfait Claude | `.tmp/claude/intro-ship-u/MISSION.md` | `intro-ship` (O1.129, plans 1, 2, 3, 12 bis, 17, 18, 19) | en cours ; sept plans gris acceptés avec remarques, peintures reçues |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-space-u/MISSION.md` | `intro-space` (O1.129, plans 8, 11, 12, 15, 16) | en cours ; cinq plans gris acceptés avec remarques |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-peoples-u/MISSION.md` | `intro-peoples` (O1.129, plans 4, 5, 6, 7) | en cours ; gris 04, 05, 06 et 07 acceptés avec remarques |
@@ -458,6 +457,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `intro-sleepers` (O1.129) | Astra 6.3, effort high | forfait Codex | 11 min | 0 $ | acceptée du premier coup, seize dormeurs remis à l’équipe du vaisseau |
 | 1/1 | `intro-player` (O1.129, lecteur des films) | Astra 6.3 | forfait Codex | 60 min | 0 $ | acceptée ; fusionnée le soir sans film, 18 891 essais du client, quatre essais de navigateur et six visites passés |
 | 1/1 | `player-review` (O1.129, relecture du lecteur) | Sonnet 5.6 | crédit API | 3 min | 0,69 $ | acceptée ; un défaut réel trouvé, corrigé avec son essai |
+| 31/12 | `room-art` (O1.124, 128 images des intérieurs et des chantiers) | outil d’images | crédit API OpenAI, après trois images sur le forfait Codex | conduite par le coordinateur | voir O1.124 | acceptée, les 128 images sont au dépôt |
 
 ## Preuves du coordinateur
 
