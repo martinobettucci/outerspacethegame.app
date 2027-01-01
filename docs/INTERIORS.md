@@ -64,7 +64,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 27 | `stargate_yard` | Stargate yard | O1.59 | to do |
 | 28 | `terraformer` | Terraformer | O1.59 | to do |
 | 29 | `artificial_planet_yard` | Artificial planet yard | O1.59 | to do |
-| 30 | `solar_field` | Solar field under the moving leaves, cut mast, converters, cable gallery and cell racks | O1.59 | served, DAT §14.244 and `roomCheck.solar.test.ts`. `solarRoom.play.ts`, privacy on a database, opening on the built client, listening and full campaign open |
+| 30 | `solar_field` | Solar field under the moving leaves, cut mast, converters, cable gallery and cell racks | O1.59 | served, DAT §14.244 and `roomCheck.solar.test.ts`. Six `solarRoom.play.ts` visits and privacy passed on 1 January 2027. Land of the world around the mast, opening on the built client, listening and full campaign open |
 | 31 | `wind_turbine` | Wind turbine, yaw drive and generator | O1.59 | to do |
 | 32 | `artificial_land` | Artificial land, pump gallery under the deck | O1.59 | to do |
 

@@ -127,7 +127,7 @@ Updated 2027-01-01. Drawn with `rg 'solar_field|isGenerator|powerStop|hasRoom'` 
 | inventory/O1-59.md | Link this inventory and its visits | done | Row 30, O1.59, dedicated inventory and remaining proofs |
 | Shared unit suite | Run the shared package | done | 3,502/3,502 in 166 files including 54 registry checks |
 | Client unit suite | Run the client package | done | 18,593/18,593 tests in 835 distinct files. The six groups cover 833 files. The other two cover 13 audio checks. |
-| Server unit suite | Run the server package without integration | to do | 4,341 pass including solarRoomWorlds. Two development cases in deployedAccounts expect ECONNREFUSED on local port 1. One got EPERM and the other no output. Eight deployment subprocesses excluded. |
+| Server unit suite | Run the server package without integration | done | 4,351 pass, none excluded, 2027-01-01 |
 | Campaign settings suite | Check all journeys without playing | done | 135 checks including the campaign slot and player input |
 | Types | Check the affected packages | done | All four packages passed. The two server proofs also passed a separate strict no-emit check. |
 | Build | Build from this checkout | done | The shared library, server and client built successfully. |
@@ -139,18 +139,19 @@ Updated 2027-01-01. Drawn with `rg 'solar_field|isGenerator|powerStop|hasRoom'` 
 | Bulletin key | No separate desk | not concerned | GeneratorPanel has only its run switch |
 | Local stock | No inventory or separate battery | not concerned | production.ts posts fuel cells to the world |
 | No wind | No solar stop for a calm sky | not concerned | powerReasons only applies no_wind to wind turbines |
-| solarRoom.play.ts · wide-en | Play and inspect the pictures | to do | Coordinator |
-| solarRoom.play.ts · wide-fr | Play and inspect the pictures | to do | Coordinator |
-| solarRoom.play.ts · small-en | Play and inspect the pictures | to do | Coordinator |
-| solarRoom.play.ts · small-fr | Play and inspect the pictures | to do | Coordinator |
-| solarRoom.play.ts · phone-en | Play and inspect the pictures | to do | Coordinator |
-| solarRoom.play.ts · phone-fr | Play and inspect the pictures | to do | Coordinator |
-| Demo career | Prepare and inspect the eight worlds against actual owner data | to do | Coordinator |
+| solarRoom.play.ts · wide-en | Play and inspect the pictures | done | Played on 1 January 2027, pictures looked at |
+| solarRoom.play.ts · wide-fr | Play and inspect the pictures | done | Played on 1 January 2027, pictures looked at |
+| solarRoom.play.ts · small-en | Play and inspect the pictures | done | Played on 1 January 2027, pictures looked at |
+| solarRoom.play.ts · small-fr | Play and inspect the pictures | done | Played on 1 January 2027, pictures looked at |
+| solarRoom.play.ts · phone-en | Play and inspect the pictures | done | Played on 1 January 2027, pictures looked at |
+| solarRoom.play.ts · phone-fr | Play and inspect the pictures | done | Played on 1 January 2027, pictures looked at |
+| Demo career | Prepare and inspect the eight worlds against actual owner data | done | Eight worlds prepared in both paired bases and entered in the six visits |
 | Dedicated recordings | Check the inverter winding, tracking gear and wind in the sleeve | to do | AUDIO_PLAN §§13 and 17 |
-| Privacy ×1 | Run the integration case at normal speed | to do | Coordinator |
-| Privacy ×3600 | Run the integration case at accelerated speed | to do | Coordinator |
+| Privacy ×1 | Run the integration case at normal speed | done | 2/2 at normal speed, 1 January 2027 |
+| Privacy ×3600 | Run the integration case at accelerated speed | done | 2/2 at accelerated speed, 1 January 2027 |
 | Built client | Measure cold and warm opening, page holds and drawing time | to do | Coordinator |
 | Film and sound | Watch one stereo visit and listen | to do | Coordinator |
+| Land of the world | Show around the mast the ground and plants of the world one stands on, now always dry hills outside snow | to do | Seen on a forested island in all six visits. To be written in generatorLand.ts with the wind turbine, which shares it |
 | Campaign and publication review | Play the full campaign and review the integrated screens | to do | Coordinator |
 
-Count: 147 places, 123 done, 14 to do.
+Count: 148 places, 133 done, 5 to do.
