@@ -793,3 +793,30 @@ the roof of the gallery, and comes down.
 only. Its landing is over the arcade.
 
 **Weather** as at the telescope (§33). Nothing blinks.
+
+
+## 40. Under the living spires: the crystal extractor (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 -->
+
+**The line.** One clock, which runs at the pace of the reading, moves the bed, the arms, the
+beams, the pieces, the rollers, the jets and the dish. An arm works in 12 s at the full pace.
+
+**The arms.** The great bar and the elbow keep their height. An arm turns about its post from
+aside to its line, and only its head tilts towards the break of its spire. The two front arms
+swing outside the bed, the third one behind it. Their whole sweep passes clear of every spire,
+post, tower, stair and person. The beam opens once in each turn and never blinks.
+
+**The pieces** fall from the break to the rim of the bed, ride round on it with its shake,
+slide down the chute and roll away. Two pieces never meet. A large one turns to lie along the
+rollers before it reaches them.
+
+**A stop.** The beam shuts, then the arm leaves its line. What is in the air lands, the rollers
+empty, then everything stands still. The light of the deposit goes out over the bed. Everybody
+goes to a lamp of their own by their own way. Whoever is on the gallery waits up there.
+
+**The stair.** One of the crew reads the spires from the gallery, comes down the stair to the
+front and goes back up. Nobody else uses it.
+
+**Rain and snow** fall between the roofs and the spires, never under a roof. They belong to the
+weather: a stop does not hold them.

@@ -14,8 +14,9 @@ import { chance } from './streaks';
 
 /** Sky and land go this far past both ends: beyond the edges of the widest screen. */
 export const SIDE = 125;
-/** The same for a place as high as its building: the widest screen shows more of the land the higher the picture is. */
-export const sideOf = ({ length, height, depth, under = 1.35 }: Room) => { const tall = height + under + 0.55; return Math.ceil(Math.max(SIDE, 2.35 * tall + 0.92 * (depth + 74) - length / 2, tall + 0.92 * (depth + 74)) + 6); };
+/** The same for a place as high as its building: the widest screen shows more of the land the higher the picture is.
+ * The last case is a low and wide window, three and a half times as wide as high. */
+export const sideOf = ({ length, height, depth, under = 1.35 }: Room) => { const tall = height + under + 0.55; return Math.ceil(Math.max(SIDE, 2.35 * tall + 0.92 * (depth + 74) - length / 2, tall + 0.92 * (depth + 74), 1.85 * tall + 1.13 * (depth + 74) - length / 2) + 6); };
 const LAND = { temperate: [0x59624a, 0x4a5340], cold: [0x8d9aa2, 0x74818b], hot: [0x8a6c4c, 0x74573c], poison: [0x5f613f, 0x4e5035] } as const;
 
 /** Land behind the deck and at both ends of it, far ridges, a few lamps of the colony.

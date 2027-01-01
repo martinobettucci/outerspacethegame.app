@@ -1,10 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 */
 import type { CrystalResource } from '@atg/shared';
 import * as T from 'three';
 import { cuts } from '../architecture/factoryCycles';
-import { tint } from './crystalLines';
-import { gem, lying } from './crystalLooks';
-import { BENCH, CABIN, DESK, DUTY, dutyAt, HELD, laidIn, PLATE, RACK, ROSTER, STACK, STANDS, valvePost, WASHER, WRAP } from './crystalPlan';
+import { gem, lying, tint } from './crystalLooks';
+import { BENCH, CABIN, DESK, HELD, laidIn, PLATE, RACK, ROSTER, STACK, STANDS, valvePost, WASHER, WRAP } from './crystalPlan';
 import type { Plates } from './frame';
 import { Kit } from './kit';
 import { hue, lamp, screen, stand } from './machines';
@@ -12,19 +12,24 @@ import type { Matter } from './matter';
 import { STAND_TOP } from './storeCrew';
 import { WHEEL } from './tools';
 
-/** The control cabin, open to the hall in front and glazed on the side of the bed, with its desk inside. */
+/** The control cabin, open in front and glazed on the side of the bed, with its desk inside. */
 export function cabin(k: Kit, on: number) {
-  const { from, to, back, front, top } = CABIN, mid = (from + to) / 2, wide = to - from, deep = front - back, z = (front + back) / 2;
+  const { from, to, back, front, top, over } = CABIN, mid = (from + to) / 2, wide = to - from, deep = front - back, z = (front + back) / 2;
   k.part('cabin', () => {
-    k.box('panel', tint.pearl, [mid, top / 2, back + 0.05], [wide, top, 0.1]); k.box('panel', tint.pearl, [from + 0.05, top / 2, z], [0.1, top, deep]);
-    k.box('panel', tint.pearl, [to - 0.05, 0.45, z], [0.1, 0.9, deep]);
-    for (const s of [back + 0.12, z, front - 0.06]) k.box('paint', tint.slate, [to - 0.05, 1.85, s], [0.09, 1.9, 0.1]);
-    for (const s of [(back + 0.12 + z) / 2, (z + front - 0.06) / 2]) k.box('glass', 0xa9dcf0, [to - 0.05, 1.85, s], [0.03, 1.84, deep / 2 - 0.2], { bevel: 0 });
-    k.box('paint', tint.slate, [from + 0.07, top / 2, front - 0.06], [0.14, top, 0.12]);
-    k.box('panel', tint.pearl, [mid, top + 0.07, z + 0.05], [wide + 0.2, 0.16, deep + 0.3], { bevel: 0.04 }); k.box('paint', tint.brass, [mid, top + 0.07, front + 0.21], [wide + 0.2, 0.07, 0.03]);
-    lamp(k, hue.white, 5 * on, [mid, top - 0.04, z + 0.5], [1.9, 0.03, 0.22]);
-    // Three wide readings on the back wall.
-    for (const s of [-1, 0, 1]) screen(k, s ? hue.cool : 0x7affbb, 1.1 * on, [mid + s * 0.98, 1.85, back + 0.15], 0.8, 0.62, s + 2);
+    k.box('panel', tint.pearl, [mid, top / 2, back + 0.05], [wide, top, 0.1]); k.box('panel', tint.pearl, [to - 0.05, top / 2, z], [0.1, top, deep]);
+    // Whoever is at the desk sees the bed and its arms through this side.
+    k.box('panel', tint.pearl, [from + 0.05, 0.45, z], [0.1, 0.9, deep]); k.box('panel', tint.pearl, [from + 0.05, top - 0.25, z], [0.1, 0.5, deep]);
+    for (const s of [back + 0.15, (back + z) / 2, z, (z + front) / 2, front - 0.06]) k.box('paint', tint.slate, [from + 0.05, 1.95, s], [0.12, 2.1, 0.12]);
+    for (let i = 0; i < 4; i++) k.box('glass', 0xa9dcf0, [from + 0.05, 1.95, back + (deep * (i + 0.5)) / 4], [0.03, 2.1, deep / 4 - 0.18], { bevel: 0 });
+    k.box('paint', tint.slate, [to - 0.07, top / 2, front - 0.06], [0.14, top, 0.12]);
+    // The dark roof with its glass and its hatch, as on the colony. A warm strip runs along its front.
+    k.box('paint', tint.slate, [mid, (top + over) / 2, z + 0.05], [wide + 0.36, over - top, deep + 0.4], { bevel: 0.05 }); k.box('paint', tint.brass, [mid, over - 0.05, front + 0.26], [wide + 0.36, 0.07, 0.03]);
+    lamp(k, tint.amber, 3.2 * on, [mid, top + 0.12, front + 0.262], [wide * 0.7, 0.13, 0.02]);
+    k.box('steel', 0x7f8b90, [mid - 0.6, over + 0.12, z - 0.6], [2.6, 0.24, 3.1], { bevel: 0.03 }); k.box('gauge', new T.Color(0x3d7fa0).multiplyScalar(0.25 + 0.5 * on), [mid - 0.6, over + 0.27, z - 0.6], [2.4, 0.07, 2.9], { bevel: 0 });
+    k.rod('machine', tint.carbon, [to - 0.9, over, z - 1.6], [to - 0.9, over + 0.4, z - 1.6], 0.55, 0.48, 22);
+    for (const s of [-1.2, 1.2]) lamp(k, hue.white, 5 * on, [mid + s, top - 0.03, z + 0.6], [1.7, 0.03, 0.22]);
+    // Five wide readings on the back wall.
+    for (const s of [-2, -1, 0, 1, 2]) screen(k, s % 2 ? hue.cool : 0x7affbb, 1.1 * on, [mid + s * 0.9, 1.95, back + 0.15], 0.76, 0.62, s + 4);
   });
   k.part('desk', () => k.at([DESK.x, 0, DESK.z], 0, (a) => {
     a.box('machine', 0x46565a, [0, 0.46, -0.04], [2.2, 0.9, 0.52], { bevel: 0.05 }); a.box('paint', 0x24353a, [0, DESK.top - 0.035, 0.02], [2.3, 0.07, 0.8]);
@@ -107,13 +112,4 @@ export function racked(m: Matter, root: T.Group, x0s: readonly number[], kind: C
   };
   read(share);
   return read;
-}
-
-/** The lamps under which the crew waits, hung from the roof. */
-export function dutyLamps(k: Kit, level: number, H: number) {
-  const { y, z } = DUTY;
-  for (const x of dutyAt(level)) k.part('service lamp', () => {
-    k.rod('paint', tint.slate, [x, y + 0.42, z], [x, H - 0.23, z], 0.018, 0.018, 8); k.rod('machine', hue.dark, [x, y + 0.1, z], [x, y + 0.42, z], 0.11, 0.05, 14);
-    k.rod('paint', tint.brass, [x, y - 0.08, z], [x, y + 0.16, z], 0.36, 0.14, 20, false); k.rod('standby', new T.Color(hue.warm).multiplyScalar(11), [x, y - 0.06, z], [x, y - 0.03, z], 0.31, 0.31, 20);
-  });
 }

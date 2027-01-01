@@ -825,7 +825,7 @@ it into what the player hears. All of it is machine sound: it follows the
 | Mine (§14.197 of DAT) | The drills bite, the belts run, the winder turns, the crusher works, the skip takes stone and tips it | `drill`, `belt`, `cable`, `crusher`, `tip` |
 | Mine, gas | The compressor and separator run and gas rises in the pipe | `compressor`, `separator`, `bottle` |
 | Mine, passenger cage | Doors slide at their landing, the rope winds with the cage | `room/cage`, `cable` |
-| Crystal extractor (§14.201 of DAT) | The bed shakes, an arm travels, its beam cuts, the rollers run, the jets wash, coolant circulates and the towers turn | `shaker`, `slide`, `room/beam`, `belt`, `jet`, `pump`, `fan` |
+| Crystal extractor (§§14.201, 14.237 of DAT) | The bed shakes, an arm travels, its beam cuts, the rollers run, the jets wash, coolant circulates and the towers turn | `shaker`, `slide`, `room/beam`, `belt`, `jet`, `pump`, `fan` |
 | Crystal extractor, a piece | It breaks free, hits steel and settles in a padded drawer | `room/crack`, `room/chips`, `room/pad` |
 | Farm (§14.196 of DAT) | The boom travels and sprays, the mixer and drum turn, the tray rises and the belt runs | `slide`, `room/leaves`, `room/stir`, `room/wash`, `tray`, `belt` |
 | Farm, staple rations | The press strikes the slab and the oven burns | `tray`, `machine/press`, `flare` |

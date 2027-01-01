@@ -36,7 +36,7 @@ export const REFINERY_HITS = ['step', 'tread', 'lift', 'case', 'dip', 'seal', 'c
 /** Every short sound that the inside of a smelter makes. */
 export const SMELTER_HITS = ['step', 'lift', 'case', 'tip', 'release', 'bar', 'slab', 'strap', 'flap'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a crystal extractor makes. */
-export const EXTRACTOR_HITS = ['step', 'lift', 'case', 'crack', 'chips', 'pad'] as const satisfies readonly RoomHit[];
+export const EXTRACTOR_HITS = ['step', 'tread', 'lift', 'case', 'crack', 'chips', 'pad'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a fuel cell plant makes. */
 export const FUELCELL_HITS = ['step', 'tread', 'lift', 'case', 'press', 'coupling', 'plate', 'contact', 'bell', 'release', 'coil'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a workshop makes. */

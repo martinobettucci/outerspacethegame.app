@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -15,7 +17,7 @@
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleClinic, sampleFarm, sampleMarket, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
+import { sampleExtractor, sampleClinic, sampleFarm, sampleMarket, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
@@ -193,6 +195,27 @@ describe('a place in the open: the clinic', () => {
   it('goes on for the rain over an empty clinic, not for an empty calm sky', () => {
     expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
     expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'snow', strength: 0.2 } } }))).toBe(true);
+  });
+});
+
+describe('a place in the open: the crystal extractor', () => {
+  const { mood: air } = rooms.crystal_extractor, at = (day: number, options: Parameters<typeof sampleExtractor>[2] = {}) => sampleExtractor(3, 1, { outside: { daylight: day, fall: null }, ...options });
+  it('lives by the hour of its world, and only its lamps go out with its service', () => {
+    for (const day of [0, 0.3, 1]) {
+      expect(daylightOf(at(day))).toBe(day);
+      const [open, shut] = [at(day), at(day, { workforce: 0 })].map((plan) => byDay(lightOf(air, plan.active && plan.crew > 0, 1, underSky(plan)), air.keyColor, daylightOf(plan)));
+      expect(shut).toEqual({ ...open, hall: 0 }); expect(open!.hall).toBe(1);
+    }
+  });
+  it('loses the light of its deposit at a stop, and has a lamp for each place where somebody waits', () => {
+    const scene = openRoom(rooms.crystal_extractor.build, at(0)), rest = sourcesOf(scene, lightOf(air, true, 0, true)), work = sourcesOf(scene, lightOf(air, true, 1, true));
+    expect(Math.max(...work.glows.map((l) => l.power))).toBeGreaterThan(60); expect(Math.max(...rest.glows.map((l) => l.power))).toBeLessThan(20);
+    // One of them is up on the gallery.
+    expect(rest.pools.filter((l) => l.at.y > 5)).toHaveLength(1); expect(work.openings).toEqual([]);
+  });
+  it('goes on with its picture for the rain, not for an empty calm sky', () => {
+    expect(underSky(at(1))).toBe(true); expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
+    expect(peopled(at(1, { workforce: 0, outside: { daylight: 1, fall: { kind: 'rain', strength: 0.3 } } }))).toBe(true);
   });
 });
 

@@ -1,14 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 import * as T from 'three';
 import type { CrystalFacts, CrystalState } from '../../../interior/crystal';
-import { tint } from './crystalLines';
+import { tint } from './crystalLooks';
 import { baysOf, BED, STACK, STORE, TROUBLE } from './crystalPlan';
 import type { Kit } from './kit';
 import { hue } from './machines';
 import type { Matter } from './matter';
 import { barrier, BURN, floodlight, glow, lens, scaffold } from './waterWorks';
 
-/** The lamps of a site keep their light when the hall sleeps. */
+/** The lamps of a site keep their light when the place sleeps. */
 const NIGHT = 34;
 
 /** One bar of an arm out of its place, lying along the room with its joints. */
@@ -45,14 +46,14 @@ export function siteProps(k: Kit, { state, damaged }: CrystalFacts, level: numbe
     // The bars of the next arm wait where one looks first.
     k.part('bars of an arm', () => { trestles(k, x, z, 0.62); bar(k, x, 0.76, z, 1.75, tint.pearl); for (const s of [-0.4, 0.4]) k.box('concrete', 0x8a6a45, [x + s, 0.98, z], [0.12, 0.22, 0.2]); bar(k, x, 1.21, z, 1.5, tint.frost); });
     barrier(k, x, z, hx, hz, NIGHT); floodlight(k, x + 1.9, z - 0.6, NIGHT);
-    // The next bay grows at the end of the last one, round its store.
-    const at = baysOf(level).at(-1)! + STORE.x, front = STORE.z + 1.9;
-    scaffold(k, at, front, 2.3, 0.8, [1.7, 3.4], NIGHT); floodlight(k, at - 1.9, front + 0.7, NIGHT);
-    floodlight(k, BED.x + 5.2, BED.z + 4.4, NIGHT);
+    // The next bay grows at the end of the last one, beside its store and clear of the roofs.
+    const at = baysOf(level).at(-1)! + STORE.x + 2.3;
+    scaffold(k, at, STORE.z, 1.6, 0.8, [1.7, 3.4], NIGHT); floodlight(k, at + 0.1, STORE.z + 1.5, NIGHT);
+    floodlight(k, BED.x - 7.5, BED.z + 6.5, NIGHT);
   }
 }
 
-/** The states of an extractor that has its crew: it is the same hall, with other lamps. From the top of the column down. */
+/** The states of an extractor that has its crew: it is the same place, with other lamps. From the top of the column down. */
 export const lineStates = ['dry', 'full', 'paused', 'running'] as const satisfies readonly CrystalState[];
 /** The lenses that burn in each state. A change only shows some of them and hides others. */
 export function lineLamps(m: Matter, root: T.Group, level: number) {

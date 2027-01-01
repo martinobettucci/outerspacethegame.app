@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -153,7 +154,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const watch = useDefenseFeed<CombatBoard>(of === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
   // A place in the open shows the light of the hour and what falls.
-  const open = works || of === 'telescope' || of === 'shipyard' || of === 'lab' || building.key === 'waterworks' || of === 'farm' || of === 'clinic' || of === 'market';
+  const open = works || of === 'telescope' || of === 'shipyard' || of === 'lab' || building.key === 'waterworks' || of === 'farm' || of === 'clinic' || of === 'market' || building.key === 'crystal_extractor';
   const watched = open || of === 'residential' || of === 'obs_station' || of === 'research_center' || of === 'probe_pad';
   const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return open ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   // So does what falls outside the dome of a station and the windows of a research center.

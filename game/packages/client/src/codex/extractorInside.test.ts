@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/MANUAL_PLAN.md §10.185 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/MANUAL_PLAN.md §10.185 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/MANUAL_PLAN.md §10.185 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/MANUAL_PLAN.md §10.185 */
 import { BUILDINGS, CLIMATE_CRYSTAL, CRYSTAL_RESOURCES, resourceName } from '@atg/shared';
@@ -22,6 +24,12 @@ describe.each([['en', codexEn], ['fr', codexFr]] as const)('the passage on the i
     for (const r of CRYSTAL_RESOURCES) expect(low, r).not.toContain(resourceName(lang, r).toLowerCase());
     for (const climate of [...Object.keys(CLIMATE_CRYSTAL), 'nox', 'chaud', 'froid', 'tempéré', 'toxique']) expect(words, climate).not.toContain(climate);
     expect(low).not.toMatch(/other worlds?|another world|autres? mondes?|kinds of crystal|sortes de cristaux|\bfour\b|quatre/u);
+  });
+  it('says that the place is in the open, and how both signs of the deposit are read', () => {
+    expect(text).toMatch(lang === 'fr' ? /en plein air/ : /in the open/);
+    expect(text).toMatch(lang === 'fr' ? /racines/ : /roots/);
+    // The hall and its gate are gone.
+    expect(text).not.toMatch(lang === 'fr' ? /suspendues|près de la porte|sort du sol/ : /hanging lamps|by the gate|through the floor/);
   });
   it('names the objects as the room does', () => {
     const first = (s: string) => s.split(/ · | : |: /)[0]!.toLowerCase();

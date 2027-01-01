@@ -2,6 +2,8 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 | docs/ANIMATION.md §40 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 | docs/ANIMATION.md §40 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with extractorRoom.sql, at
@@ -11,6 +13,7 @@ import { roomCut } from '../tests/roomCut';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { siteName } from '../../client/src/i18n/genericMine';
 import { blockOf, openBlock } from '../tests/panelBlocks';
+import { cameraKeys } from './cameraKeys';
 import { button } from './channelSteps';
 import { places } from './earGauge';
 import { plantFilm } from './plantFilm';
@@ -73,7 +76,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         if (!await panel.isVisible()) await press(button(room, say('Show the panel', 'Afficher le panneau')));
         await expect(panel).toBeVisible();
       };
-      const move = async (name: string) => { await press(button(camera, name)); await page.waitForTimeout(700); };
+      const move = async (name: string) => { await cameraKeys(camera, press); await press(button(camera, name)); await page.waitForTimeout(700); };
       const right = say('Slide right', 'Aller à droite'), left = say('Slide left', 'Aller à gauche');
       const up = say('Look higher', 'Regarder plus haut'), down = say('Look lower', 'Regarder plus bas');
       const first = () => move(say('First view', 'Première vue'));
@@ -98,6 +101,22 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         }
         await expect(key).toHaveAttribute('data-shown', 'true');
         return key;
+      };
+      /** A stock carries no sign of its own: the camera goes to its place. */
+      const bring = async (key: Locator) => {
+        for (let i = 0; i < 20; i++) { const { way } = await placeOf(key); if (!way) break; await move(way); }
+        expect((await placeOf(key)).way).toBeNull();
+      };
+      /** From the washing up to the point of the tallest spire, a picture at the top, then the first view again. */
+      const climb = async (tag: string) => {
+        // On a wide screen the whole height is in view already, and the two keys stay off.
+        if (await button(camera, up).isDisabled()) { await picture(tag); return; }
+        const sign = button(room, SPIRES), high = () => sign.evaluate(el => parseFloat(el.style.top)), foot = await high();
+        // The view has reached the top once a press no longer moves the picture.
+        for (let i = 0, last = -Infinity; i < 40 && Math.abs(await high() - last) > 1; i++) { last = await high(); await move(up); }
+        expect(await high()).toBeGreaterThan(foot + 40);
+        await picture(tag);
+        await first();
       };
       const review = page.getByTestId('spend-review');
       const pressLine = async (row: Locator) => { await wheelTo(row); await press(row); };
@@ -126,7 +145,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const clips = (reading: { sources: { clip: string }[] }) => reading.sources.map(s => s.clip).join(' ');
       const machines = ['shaker', 'room/beam', 'jet', 'pump'];
 
-      // 1. Level one: one arm, one crystal, on its shaking bed.
+      // 1. Level one: one arm over the living spires, in the open. The washing stands at their foot.
       await picture('01-colony');
       await extractor(1);
       await picture('02-door');
@@ -137,16 +156,16 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await roomCut(room, lang, picture);
       await first();
-      const bed = await hear('04-bed-and-arm', 20_000);
-      // Two slides to the right: the washer and the sorting table come to the middle.
-      for (let i = 0; i < 2; i++) await move(right);
-      const wash = await hear('05-washer-and-sorter', 20_000);
+      const bed = await hear('04-spires-arm-and-washing', 26_000);
+      await climb('05-top-of-the-spires');
+      const store = button(room, say(/^Virid crystal ·/, /^Cristal Virid ·/));
+      await bring(store);
+      const shelves = await hear('05-check-and-racks', 16_000);
       await toTheEnd();
       await picture('06-racks-and-gate');
 
       // 2. A rack opens its stock, with a pointer or with the keys.
       const inspection = page.getByRole('dialog', { name: say('Stock inspection', 'Inspection des stocks') });
-      const store = button(room, say(/^Virid crystal ·/, /^Cristal Virid ·/));
       await first();
       if (size === 'small') { await tabTo(store); await page.keyboard.press('Enter'); }
       else {
@@ -183,7 +202,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await reach(ARMS, rate, '10-pace');
       await expect(line).toContainText(running(say('Virid crystal', 'Cristal Virid')));
 
-      // 4. A pause: the beams go out first, the bed stands still, everybody waits under the lamps.
+      // 4. A pause: the beams go out first, the bed stands still, everybody waits under a lamp. The sky stays.
       await setRate('Home', '0');
       await expect(notes).toHaveText(say('The extractor is paused: the production rate starts it again.', 'L’extracteur est en pause : le rythme de production le relance.'), { timeout: 30_000 });
       await fold();
@@ -220,7 +239,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await reach(SPIRES, retool);
       await goOut();
 
-      // 6. Level two on another world: a second arm, another crystal, a broken guard behind its barrier.
+      // 6. Level two on another world: a second arm, more spires, another crystal, a broken guard behind its barrier.
       await travel(WORLDS.sarn, 'hot');
       await extractor(2);
       await goIn(2);
@@ -235,7 +254,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await reach(say(/^Level plate/, /^Plaque de niveau/), button(panel, say(/→ L3$/, /→ N3$/)), '18-level');
       await goOut();
 
-      // 7. Level three: a third arm, the dish and the corner emitters.
+      // 7. Level three: a third arm, the tallest spires, the dish and the violet posts.
       await travel(WORLDS.ilmar, 'cold');
       await extractor(3);
       await goIn(3);
@@ -245,14 +264,15 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       await picture('19-three-arms');
+      await climb('19-dish-and-tallest-spire');
       const wide = await hear('20-three-arms', 20_000);
       await toTheEnd();
       await picture('21-full-racks');
-      const loud = [bed, wash, again, pair, wide].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
+      const loud = [bed, shelves, again, pair, wide].flatMap(r => r.sources.filter(s => s.rms > -80 && s.gain > 0).map(s => s.clip));
       // Only the seven nearest sounds have a voice (AUDIO_PLAN §13.2). Each one is heard somewhere along the visit.
       for (const clip of ['shaker', 'room/beam', 'jet', 'room/step']) expect(loud.some(name => name === clip || name.startsWith(`${clip}-`)), clip).toBe(true);
 
-      // 8. Nobody serves: dark, still, silent and empty.
+      // 8. Nobody serves: its lamps are out, nothing moves, nobody is there. Only the sky stays.
       await unfold();
       await openBlock(panel, 'make', pressLine);
       const apply = button(make, say('Apply', 'Appliquer'));

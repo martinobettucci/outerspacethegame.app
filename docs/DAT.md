@@ -5268,27 +5268,27 @@ room again. Pace, amounts, the share of the deposit, a stop, a full store and an
 empty deposit go through `read()`: `contentSignature` leaves them out.
 
 **Standing by.** `paceOf()` reads `plan.crystal.pace`. Everybody keeps to a
-stretch of the hall of their own (`Shift.apart`) and takes their own way
-(`Walker.gather`) to the duty lamp of their part of the hall.
+stretch of the place of their own (`Shift.apart`) and takes their own way
+(`Walker.gather`) to the duty lamp of their part of the place.
 `Scene.service.also` holds the lamps after the first.
 
 **Places in metres.** `crystalPlan.ts` keeps everything up to `JOIN` at one
-place at every level. A level adds an arm round the same bed, then a bay of
-`WING` metres where crystals are checked and shelved. The loading bay stays at
-the right end.
+place at every level. A level adds spires and an arm on the same bed, then a bay of
+`WING` metres where crystals are checked and shelved. The load stays at the right end.
+Where each thing stands, and why: §14.237.
 
 **One clock.** The bed, the arms, the beams, the pieces, the rollers, the
 washing and the fans follow one clock that runs at the pace of the reading. An
 arm works in a cycle of `LAP` seconds: it comes to its line, its beam opens once,
 cuts, closes, and the arm leaves. Each cut frees three pieces, one of each size.
 Where a piece is follows from the time since its cut alone (`pieceAt`): it falls
-on the bed, goes round to the chute, down to the rollers, through the washer, and
+on the bed, rides round to the chute, down to the rollers, through the washer, and
 drops into the closed drawer of its size. The arms are shifted so that their
 pieces reach the rollers in turn.
 
-**The arms.** `armAt` solves two bars of a fixed length for a point, so a joint
-never stretches. The beam goes from the muzzle to the face of the spire and
-stays over the bed, where nobody goes. It aims lower as the spire gets lower.
+**The arms.** `armAt` keeps bars of a fixed length, so a joint never stretches. The
+beam goes from the muzzle to the face of the spire and stays over the bed, where
+nobody goes. It aims lower as the spire gets lower.
 
 **Shapes of the crystals.** `crystalLooks.ts` draws with `cuts`, the facets,
 proportions, twist and colours of the colony model. `container()` of
@@ -5300,8 +5300,10 @@ compares them with what the room strikes.
 
 **Files.** `interior/crystal.ts` the facts. In `scenes/three/sideview/`:
 `crystalPlan.ts` the places and the pure motions, `crystalLooks.ts` the four
-crystals, `crystalCrew.ts` the work, `crystalLines.ts` the bed, the arms and the
-line, `crystalPosts.ts` the cabin, benches and boards, `crystalWorks.ts` the
+crystals, `crystalCrew.ts` the work, `crystalShell.ts` the terrace, the roofs, the
+gallery and the roots, `crystalBed.ts` the bed, the spires and the arms,
+`crystalLines.ts` the towers, the tanks and the line, `crystalPosts.ts` the cabin,
+benches and boards, `crystalWorks.ts` the
 lamps and the props of each state, `crystalTools.ts` the sight of an arm,
 `extractor.ts` the room, its marks and its clock.
 
@@ -5310,7 +5312,7 @@ control. `crystalPlan.test.ts` the places, the motions and the ways of the crew.
 `roomCheck.extractor.test.ts` the volumes of each level with the four crystals,
 `roomCheck.extractorStates.test.ts` those of stops, starts and each state. `extractor.test.ts` the marks, the picture against
 the facts, the lamps and the sounds. `extractorSky.test.ts` the height of
-the spires. The whole view follows §14.206. `codex/extractorInside.test.ts` the passage of
+the spires, the sky, the ground and the rain on every screen. `codex/extractorInside.test.ts` the passage of
 the manual. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the facts
 stay with the owner. `proof/extractorRoom.play.ts` the visit on its own seeded
 worlds (`extractorRoom.sql`).
@@ -7180,3 +7182,70 @@ the stairs, the first view, the climb and the zoom on eight screens, the hour an
 weather that build nothing again. `farmSky.test.ts`, on the real shapes: no hole at the
 edges of five screens, no line of light through a wall or under the floor, every option
 on something drawn and in sight, rain, snow and dust outside at each level.
+
+
+## 14.237 — The crystal extractor in its true place (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/ANIMATION.md §40 -->
+
+Client only. The facts, the pace, the stops, the crew and the line are those of §14.201.
+The place follows §14.226: ground, sky, weather and light of `openAir.ts` and `underSky()`.
+`plan.crystal.outside` holds the hour and what falls, as for the water plant.
+
+**Metres.** `UNIT = 30` in `crystalPlan.ts`: one unit of `architecture/crystalExtractor.ts`
+is 30 m. The tallest spire then stands 15.6, 19.2 and 24.6 m over the ground at the three
+levels, the bed 3.5 m. `outside(x)`, `tall(y)` and `deep(z)` put a point of the model in the
+place. `crystalPlan.test.ts` builds the real outside model and compares the spires, the
+arms, the violet posts, the tanks, the towers, the dish, the tray and the cabin.
+
+**What each level has**, read in the model:
+
+| | 1 | 2 | 3 |
+|---|---|---|---|
+| Spires | 5 | 9 | 12 |
+| Arms | right | + left | + behind |
+| Tanks | 1 | 2 | 2 |
+| Towers | the tall one | + the low one | dish and red lamp over the tall one |
+| Violet posts | – | – | 5 |
+| Bays under their roof | 1 | 2 | 3 |
+
+The bays are of the game alone: one line of checking and shelving for each level. They stand
+beside the building, to the right of the cabin, so that no level moves what the one below had.
+
+**The way of a crystal.** An arm cuts a spire on the side of the bed. The piece falls on the
+rim, the rim shakes it round to the corner in front, a chute takes it down to the left end of
+the tray. It goes right on the rollers through the washing and drops into the drawer of its
+size. The middle spire of each level is never cut.
+
+**The arms.** The upper bar and the elbow stand still, as on the map: `armAt` turns the arm
+about its post, and tilts only its head towards the break of its spire. The beam covers what
+is left of the way. A smaller deposit gives a lower break and a steeper beam.
+
+**What is left of the deposit** is `plan.crystal.left` in two places: the height of the
+spires, and the number of lit roots in the cut ground (`rootsLit`). An empty deposit leaves
+grey stumps and dark roots.
+
+**Covers.** Whoever works with their hands has a roof: each sight its own, one over washing
+and sorting, one over each bay, one over the load, the cabin. `roofOver(x, z, level)` gives
+their height to the weather. In the open there are only short looks: the gallery of the bed,
+the front of the place, the quay. No rule of the game stops the work of a building under the rain.
+
+**Height of the picture.** The highest things stand 16 to 28 m behind the front of the floor,
+where they look smaller. `crystalRoom(level).height` is the lowest picture that still holds
+them at the smallest zoom: 12, 13.6 and 18.3 m for things of 17.6, 19.2 and 24.6 m. A
+picture as high as the things themselves would leave a third of it empty. The climb reaches
+the point of the tallest spire and the red lamp of the tower from every zoom.
+
+**The widest window.** `sideOf()` of `openAir.ts` also covers a low window, three and a half
+times as wide as high: this place is deeper and higher than the water plant.
+
+**Light.** The place has the light of the hour. The deposit lights the bed, its foot and the
+nearest machines in the colour of its crystal, as long as the line runs. A stop puts this
+light and the lamps out and lights the duty lamps, one of them up on the gallery
+(`Scene.service.also`). The glow in the break of each spire and the roots stay.
+
+**Checks.** `crystalPlan.test.ts` the measures, the whole sweep of each arm with its load, the
+way of the pieces, the covers, the first view and the climb. `extractor.test.ts` the options,
+the states and the sounds. `extractorSky.test.ts` the sky, the ground, the options on real
+things and the rain. `roomCheck.extractor*.test.ts` the volumes, rain at night, snow and a
+short crew included. `spared.test.ts` that only what moves is placed again.

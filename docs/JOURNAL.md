@@ -15586,3 +15586,54 @@ tower.
   longer hangs under the crescent. The crescent is at its place, on the mast.
 - Whoever only walked along the hall now has a post in the arcades, on the galleries, in
   the tower or at the portal. The first jobs of the crew are the same, in the same order.
+
+## 2027-01-01 — The crystal extractor stands in the open (O1.122)
+
+The served room is a hall where the spires are no taller than furniture. On the map they are
+the building.
+
+Read before drawing: the model gives 5, 9 and 12 spires, one arm more at each level, a second
+tank and a second tower at the second, five violet posts, a dish and its lamp at the third.
+Its bed turns a corner to the front, where the chute leaves it. The present room had the bed
+turned by 30° and the whole building mirrored.
+
+Decided:
+
+- 30 m for one unit of the model. At 18 m the cabin is lower than a person and the first
+  spire under 10 m. At 40 m the arms leave the first view.
+- The place is no longer mirrored: tall tower and tanks on the left, cabin on the right, as
+  on the map and in the picture.
+- The line still runs from left to right. On the map the chute meets the tray in its middle,
+  too close to the cabin for washing and sorting: here a longer chute goes down to the left
+  end of the same tray.
+- The bays stand to the right of the cabin, each under a low roof. Before the spires they
+  would hide the bed, and to the left a new level would push everything aside.
+- The cabin keeps its floor on the ground. The picture lifts it on a terrace: nobody climbs a
+  stair to a desk without a reason of the game.
+- Arms, towers and tanks stand on the ground, as on the map. The picture puts them on a
+  terrace of their own.
+- The arm with a padded grip of the picture is not made. The model has three arms, all with a
+  beam, and the game carries no whole spire.
+- The violet posts stand just outside the rim, where they do not stop the pieces. On the map
+  they stand on it.
+- The clamps of the bed end short of the spires, which do not shake with it.
+- Roots in the cut ground follow the share of the deposit, like the spires.
+- The upper bar of an arm no longer bends with the deposit. At this size a joint that sank
+  would sweep through the bed. The head alone aims lower.
+- The tag board of the picture is the duty board, its shelves are the padded racks, its bench
+  the check bench, its round plate carries the load that leaves.
+- The basin of the picture is the washing of the line: pieces pass under jets, nobody washes
+  by hand. The basin is open, with its spouts.
+
+Found on the way:
+
+- What stands far behind the front of the floor looks smaller. A picture as high as the
+  spires themselves would leave a third of it empty: its height is worked out in perspective.
+- The land stopped short of the edges in a window three and a half times as wide as high.
+  `sideOf()` of `openAir.ts` covers it for every place in the open.
+- The third arm cuts the spire that is the middle one at level 2, as on the map. The middle
+  spire of each level stays whole at its own level.
+- The volume check showed the clamps, the long chute, the feet of the violet posts, a roof
+  post and the lamp of the gallery in the way of something. Each was moved; none was excused.
+- Lamps as strong as those of the former hall turned the washing white under a roof of 3 m.
+  They stand further back and give half of it.

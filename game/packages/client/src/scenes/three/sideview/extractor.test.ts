@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/ANIMATION.md §40 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/ANIMATION.md §40 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -6,7 +8,7 @@ import { CRYSTAL_RESOURCES, roomCrewSize } from '@atg/shared';
 import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { EXTRACTOR_HITS } from '../../../interior/useRoomSound';
-import { ARMS, BED, DUTY, dutyAt, laidIn, LAP } from './crystalPlan';
+import { ALOFT, ARMS, BED, DUTY, dutyAt, GALLERY, laidIn, LAP, SPIRES } from './crystalPlan';
 import { Kit } from './kit';
 import { hear } from './microphone';
 import { openRoom } from './roomCheck';
@@ -50,6 +52,8 @@ describe('inside the crystal extractor', () => {
     const { plan, marks, people } = sceneOf(level, 1, { crystal });
     expect(people()).toHaveLength(roomCrewSize(plan.crew, level));
     expect(new Set(marks.keys())).toEqual(new Set(plan.objects.map((o) => o.id)));
+    // The options of the building are the same as ever: none is lost with the place, none is new.
+    expect([...marks.keys()].sort()).toEqual(['bulk-' + crystal, 'desk-beams', ...(level < 3 ? ['desk-level'] : []), 'desk-shift', 'desk-spires']);
     expect(marks.get('desk-spires')!.pins).toHaveLength(1);
     const { room, start, narrow } = rooms.crystal_extractor.place(level), view = new SideView(room, start, narrow);
     for (const [w, h, aside] of screens) {
@@ -83,7 +87,7 @@ describe('inside the crystal extractor', () => {
     // Everything that stands at one level stands at the same place at the next one.
     const spots = (s: (typeof at)[number]) => s.root.children.filter((o) => /^(Arm|Fan|Coolant|Bed|Sight)/.test(o.name)).map((o) => [o.name, ...o.position.toArray().map((x) => x.toFixed(2))].join(' '));
     for (const i of [0, 1]) for (const one of spots(at[i]!)) expect(spots(at[i + 1]!), one).toContain(one);
-    const emitters = levels.map((level) => under(drawn(level, {}), 'bed').split('\n').length);
+    const emitters = levels.map((level) => under(drawn(level, {}), 'violet post').split('\n').length);
     expect(emitters[0]).toBe(emitters[1]);
     expect(emitters[2]).toBeGreaterThan(emitters[1]!);
   });
@@ -131,7 +135,7 @@ describe('the extractor follows the readings', () => {
     const pieces = part('Pieces') as T.InstancedMesh, m = new T.Matrix4(), size = new T.Vector3(), spot = new T.Vector3(), q = new T.Quaternion(), was = Array.from({ length: pieces.count }, () => false);
     for (let t = 0; t < 20 * LAP; t += 0.05) {
       tick(0.05, all);
-      for (const s of heard!.strikes) { if (s.hit === 'chips' && s.at[0] < 13) landed++; if (s.hit === 'pad') kept++; }
+      for (const s of heard!.strikes) { if (s.hit === 'chips' && s.at[1] > BED.deck - 0.1) landed++; if (s.hit === 'pad') kept++; }
       for (let i = 0; i < pieces.count; i++) { pieces.getMatrixAt(i, m); m.decompose(spot, q, size); const shown = size.x > 1e-6; if (shown && !was[i]) cut++; was[i] = shown; }
     }
     // Three pieces a stroke, one stroke of each of three arms a lap, and what is on its way at both ends.
@@ -158,20 +162,21 @@ describe('the extractor follows the readings', () => {
 });
 
 describe('the extractor while it stands', () => {
-  const fromLamp = (p: T.Object3D, level: number) => Math.min(...dutyAt(level).map((x) => Math.hypot(p.position.x - x, p.position.z - DUTY.z)));
+  /** Whoever waits up at the bed has a lamp there. */
+  const fromLamp = (p: T.Object3D, level: number) => p.position.y > 1 ? Math.hypot(p.position.x - ALOFT.x, p.position.y - GALLERY.y, p.position.z - ALOFT.z) : Math.min(...dutyAt(level).map((x) => Math.hypot(p.position.x - x, p.position.z - DUTY.z)));
   const stops: [string, Options][] = [['paused', { patch: { runPct: 0, limiting: 'paused' } }], ['full', { patch: { limiting: 'storage_full', runPct: 100 } }], ['dry', { left: 0, patch: { limiting: 'deposit_dry', runPct: 100 } }]];
   it.each(stops)('%s from the first look: beams off, arms aside, bed still, the crew under its lamps', (state, options) => {
     const { root, people, tick, service, shafts, plan, heard, named, part, ...rest } = sceneOf(3, 0, options), before = pose(root);
     expect(plan.crystal!.state).toBe(state);
     const light = sourcesOf({ ...rest, shafts, service }, { hall: 0, wait: 1 });
-    expect(light.pools).toHaveLength(dutyAt(3).length);
+    expect(light.pools).toHaveLength(dutyAt(3).length + 1);
     expect(light.openings).toEqual([]);
-    for (const p of people()) expect(fromLamp(p, 3)).toBeLessThan(8);
+    for (const p of people()) expect(fromLamp(p, 3)).toBeLessThan(4.6);
     for (const [i, arm] of ARMS.entries()) {
       expect(part('Beam ' + (i + 1)).scale.z).toBeLessThan(0.001);
       // The head of an arm that waits stands well outside the crystal that it cuts.
-      const head = named('Arm ' + (i + 1)).at(-1)!, line = Math.atan2(BED.x - arm.x, BED.z - arm.z), now = Math.atan2(head.position.x - arm.x, head.position.z - arm.z);
-      expect(Math.abs(T.MathUtils.euclideanModulo(now - line + Math.PI, 2 * Math.PI) - Math.PI)).toBeGreaterThan(0.3);
+      const head = named('Arm ' + (i + 1)).at(-1)!, spire = SPIRES[arm.spire]!;
+      expect(Math.hypot(head.position.x - BED.x - spire.x, head.position.z - BED.z - spire.z)).toBeGreaterThan(1.8);
     }
     for (let i = 0; i < 200; i++) { tick(0.1, all); expect([...heard!.voices, ...heard!.strikes]).toEqual([]); }
     expect(pose(root)).toEqual(before);
@@ -190,7 +195,7 @@ describe('the extractor while it stands', () => {
         last = head.clone();
       }
       const pieces = part('Pieces') as T.InstancedMesh, m = new T.Matrix4();
-      for (let i = 0; i < pieces.count; i++) { pieces.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[0]!, e[1]!, e[2]!) > 1e-3) expect(e[13]!).toBeLessThan(1.4); }
+      for (let i = 0; i < pieces.count; i++) { pieces.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[0]!, e[1]!, e[2]!) > 1e-3) expect(e[13]!).toBeLessThan(BED.deck + 0.3); }
       const still = pose(root).filter((l) => !/^(Sight|Jet wheel)/.test(l));
       for (let i = 0; i < 40; i++) tick(0.1, all);
       expect(pose(root).filter((l) => !/^(Sight|Jet wheel)/.test(l))).toEqual(still);
@@ -204,7 +209,7 @@ describe('the extractor while it stands', () => {
     let seconds = 0, last = spots(), quiet = 0;
     while (quiet < 3 && seconds < 90) { tick(0.1, all); seconds += 0.1; const now = spots(); quiet = now.every((p, i) => p.distanceTo(last[i]!) < 1e-4) ? quiet + 0.1 : 0; last = now; }
     expect(seconds).toBeLessThan(60);
-    expect(far()).toBeLessThan(8);
+    expect(far()).toBeLessThan(4.6);
     expect(read!(sampleExtractor(2, 1))).toBe(true);
     for (let i = 0; i < 300; i++) tick(0.1, all);
     expect(spots().some((p, i) => p.distanceTo(last[i]!) > 2)).toBe(true);
@@ -216,7 +221,7 @@ describe('the extractor while it stands', () => {
     expect(read!(sampleExtractor(3, 0), true)).toBe(true);
     tick(0, all);
     const rest = pose(root);
-    for (const p of people()) expect(fromLamp(p, 3)).toBeLessThan(8);
+    for (const p of people()) expect(fromLamp(p, 3)).toBeLessThan(4.6);
     expect(part('Beam 1').scale.z).toBeLessThan(0.001);
     for (let i = 0; i < 50; i++) tick(0.1, all);
     expect(pose(root)).toEqual(rest);
