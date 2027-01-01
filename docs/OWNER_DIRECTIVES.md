@@ -1191,3 +1191,11 @@ Send me the full audio again with these changes »
 
 Specified in INTRO_STORYBOARD §4, shots 12, 12 bis, 17 and 19. O1.129. The audio is made first;
 no shot of the film is launched before the owner's go.
+
+## 2027-01-01, 13 h 52 · Saving the narrator's recordings
+
+Question asked: may Codex pass the private links of the Sound recordings to the local program that
+saves them on this machine? Answer: « Yes, all lines of these films (Recommended) ». The accepted
+proposal covers the new lines of shots 12, 12 bis, 17 and 19, their retakes, and the narrator's
+later lines for the introduction and the six Sovereign films. The links stay on this machine, are
+never written in a file and never shared. O1.129.
