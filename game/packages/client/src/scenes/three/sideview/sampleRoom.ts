@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
@@ -125,8 +126,8 @@ export function sampleWater(level: number, pace: number, { id = 'a', active = tr
 }
 
 /** A refinery at a pace, its stores half full. `item` is the ship accessory on its bench. */
-export function sampleRefinery(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'cells_from_cold', item = '', stock = {}, patch = {}, planet = {} }: {
-  id?: string; active?: boolean; workforce?: number; recipe?: RefineryRecipe; item?: string; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+export function sampleRefinery(level: number, pace: number, { id = 'a', active = true, workforce = 100, recipe = 'cells_from_cold', item = '', waits = false, stock = {}, outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; recipe?: RefineryRecipe; item?: string; waits?: boolean; outside?: RoomState['outside']; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
 } = {}): RoomPlan {
   const building = {
     id, key: 'refinery', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
@@ -135,8 +136,8 @@ export function sampleRefinery(level: number, pace: number, { id = 'a', active =
   const held = { [recipe.replace('cells_from_', 'crystal_')]: 60 * 2 ** (level - 1), silicon: 70 * 2 ** (level - 1), fuel_cells: 200, ...stock };
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
-    building, craft: null, vehicles: null, load: pace,
-    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: 'running' } }] : [] } as unknown as RoomState['gear'],
+    building, craft: null, vehicles: null, load: pace, outside,
+    gear: { items: [], capacity: 50, fabricating: item ? [{ id: 'ticket', itemKey: item, hostId: id, completesAt: null, order: { status: waits ? 'queued' : 'running' } }] : [] } as unknown as RoomState['gear'],
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,

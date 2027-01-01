@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
@@ -4304,9 +4305,12 @@ equivalent; a second window, because it asks the same question twice.
 
 ### 14.206 · Inside the refinery (O1.59)
 
-A tall glass hall round two columns, seen from the side at the size of a person.
-The columns and the glowing bulbs at their foot are the middle of the picture, as
-on the building outside. Read it from left to right.
+On the apron at the foot of the red and white columns. Day, night and the
+weather of the world show between the towers. The first view takes in the
+bath, the feet of the towers, the filling heads and any barrier. Look up to
+follow the spiral stair to the crown. The low blue roof at the left shelters
+the duty board, the accessory bench and the controls. Thin covers protect the
+working line. Follow a batch from left to right.
 
 1. **What arrives.** Crystals stand in the cradles of an open rack, silicon fills
    a silo. Each is as full as the stock. A press at the foot of the silo makes the
@@ -4319,8 +4323,9 @@ on the building outside. Read it from left to right.
    round the first column up to the railed deck.
 4. **The trays.** They pass under everything on one belt: filled by the heads,
    sealed by the press, checked in the test arch.
-5. **What leaves.** Fuel cells stand in their rack, as many as the store holds.
-   Behind them the bench for ship accessories, then the gate.
+5. **What leaves.** The rack shows the share of storage taken by the cells.
+   The round tanks on braced legs stand beyond them, with the level plate at the end.
+   Their valves turn in sequence. Each sight glass shows the rise and fall of the liquid in its tank.
 
 **A crystal is known at first sight**, by its cut before its colour. The cuts are
 those of the surface (`factoryCycles.ts`):
@@ -4332,22 +4337,24 @@ those of the surface (`factoryCycles.ts`):
 | Temperate | Eight sides, broad | Green to mint | 2 |
 | Nox | Four sides, strongly twisted, a flat top | Violet to rose | 4 |
 
-**Levels.** One: the columns, the deck and one bulb. Two: a wing with two
-exchangers on a braced trestle, their fan, a second bulb, and the deck goes on
-over it. Three: another wing with a third bulb, an upper deck on the first column
-and the flare outside, behind the glass. Machines keep their size. What a level
-had stays. The flare burns only while the refinery works.
+**Levels.** The first has both columns, a spiral stair and gallery on the
+taller one, a pump and a single round tank. The second adds the bridge to
+the other tower, its trestle, the second tank and two low exchangers with a
+fan. The third adds a tank, the ladder and upper gallery on the first column,
+two red lights and the flare on its own lattice. The pilot grows with a
+release while the line runs. Each level keeps the size of the machines.
 
 **States at first sight.** Never by colour alone. A column of four lamps stands on
-the control desk, as in §14.181.
+the control desk, as in §14.181. The brass tags on the duty board count the
+people shown. The working lights go out at a stop. The sky keeps its own light.
 
 | State | What is seen |
 |---|---|
 | Running | Cup, bubbles, trays, heads and fan at the pace of the day |
 | Slowed by a good that runs out | The same, slower, a red frame round its glass or its rack |
-| Paused | Hall out, bulbs dull, everything where it stopped, a blue lamp, the crew under the lamps |
+| Paused | Working lights out, bulbs dull, machines still, blue lamp, crew at the duty lights |
 | Missing crystal or silicon | As paused, the red lamp at the top, a red frame round the empty rack or silo |
-| Full store | As paused, the rack of cells complete, the amber lamp |
+| Full store | As paused, an amber frame on the rack of cells, the amber lamp |
 | Nobody, closed, abandoned | Dark, still, silent, empty |
 | Works | Scaffold, stone and barrier beside the columns, work lamps |
 | Change of recipe | A length of pipe on trestles behind a barrier, a tool chest |
@@ -4368,14 +4375,14 @@ refinery, so the room shows none.
 stop, and nothing repeats it.
 
 **Selecting.** A column or a bulb opens what the refinery makes, the bath, the
-trays and the control desk the production rate, the crystal rack, the silo and
+trays, exchangers and control desk the production rate, the crystal rack, the silo and
 the rack of cells their stock, the bench its article in the fabrication block,
-the duty board the number of the crew, the plate the level. The block that holds
+the duty board the crew number field, the plate the level. The block that holds
 the control unfolds (§14.196). Nothing is ordered by a click on the picture. The
 keyboard, the list and the screen reader have the same objects and names. Under
 reduced motion the picture stands and still follows the readings.
 
-**The widest screen.** Sky and ground behind the glass and the gate go past both
+**The widest screen.** Sky and ground beyond the apron go past both
 edges at the smallest zoom, on a window of 1920 px and beyond.
 
 Check the four crystals at each level, the bench with both articles and a stopped
@@ -5617,7 +5624,7 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 | Homes, mine, smelter, observation station, telescope, lab, water plant, clinic, market, crystal extractor | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Farm | redone, DAT §14.234 | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, silos outside against the end wall |
-| Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
+| Refinery | delivered, DAT §14.238 | On the apron among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
 | Fuel cell plant | wrong scale and place | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |
 
 Rooms not built yet follow the same rule from their brief on. The research

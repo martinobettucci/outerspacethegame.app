@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
@@ -15661,3 +15662,43 @@ The full client run reports six failures among 17,987 tests. The four files
 pass together on rerun after including the sheet in the bridge cascade,
 checking full screen support on a small tablet and allowing the two audio
 checks to start their child processes. Browser and device trials remain open.
+
+## 2027-01-01 — The refinery under its own sky (O1.122)
+
+The two drums of the map stand on an open apron. At 24 m to a unit their
+shells rise 15.84 m and 13.92 m above it. The control house keeps its blue
+roof on the left. The row of tanks opens out to the right as in the artwork.
+The cabin and the low awnings keep the bench and the filling line dry. The
+first view centres on the bath glass, taking the camera keys into account.
+
+The stair makes two turns so the inspector can walk to both readings.
+The first long watch caught the inspector at a step. Further watches caught a
+brace at the works and the frame of the crystal rack. The post moved behind
+the barrier and the frame moved forward 22 mm. The rain check measures the
+edges of each drop as well as its centre, at the joints between awnings and
+against the round tanks and drums. All three levels keep their workstations,
+crews and stocks. The accessory bench runs on its own clock.
+Damage still leaves the pace to the colony. The fans, pump, inlets, levels
+in the glasses and pilot follow the drives of the outside model.
+
+The 253 watches of ten game minutes and three checks of the swept trays
+pass. The latest arrival at a duty light in 2,213 stops is 43.7 s. On the
+third level, 173 parts and 422,452 triangles fit the room budget. The
+first complete pose takes a median 407 ms cold and 294 ms on a second
+construction in five pairs, without image decoding or display.
+
+The build, type checks, 134 configuration checks, 4,349 server unit tests
+and 3,501 shared tests pass. All 248 tests in the ten client refinery files
+pass. The full client run reports 18,291 passes, four failures and a
+reporting timeout.
+The three workshop cases missing from that count pass on their own.
+The four waits of the level-three farm with both outer lines in refit
+exceed 45 s by exactly the same amounts on the base revision, 8583ec5f.
+That farm is outside this change.
+
+The visit needs a world that permits all three levels. Its draw keeps the
+starter terrain, with the seven quantities from that draw. Its shifts leave
+adults free and show the stair inspector. The two languages use the same
+objects and lead to the same controls. The database, played visits, opening
+on the built client, recording, listening and campaign remain with the
+coordinator. The new place is delivered and the row stays served.

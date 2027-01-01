@@ -1,61 +1,103 @@
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 import * as T from 'three';
-import { trim, type Gap } from './frame';
-import { Kit } from './kit';
+import { paint as C } from '../atelier';
+import { lowHouse } from './houses';
+import type { Kit } from './kit';
 import { hue, lamp } from './machines';
-import { vista } from './port';
-import { tone } from './refineryLooks';
-import { FLARE, gateOf, glassOf, refineryRoom } from './refineryPlan';
-import type { Stage } from './stage';
+import { CABIN, coversAt, COLUMN_A, COLUMN_B, lampsAt, refineryRoom, ROOF_FAN, ROSTER, UNIT } from './refineryPlan';
 
-/** Sky and ground go this far past both walls: beyond the edges of the widest screen. */
-export const SIDE = 125;
-/** Behind the glass and the gate: the store of the raw liquor, its pipe bridge, and at the third level the flare. */
-export function yard(stage: Stage, root: T.Group, level: number) {
-  const { length, depth } = refineryRoom(level), k = new Kit(), mid = length / 2, gate = gateOf(level).x, far = -depth - 26;
-  k.part('yard', () => {
-    k.box('concrete', 0x6d6a63, [mid, -0.09, -depth - 37], [length + SIDE * 2, 0.12, 74], { bevel: 0 });
-    // A bank at the far end: the sky begins over the ground, and nothing may show between them.
-    for (const [z, y, c] of [[-73, 2.9, 0x5b5a55], [-66, 1.5, 0x66645c]] as const) k.box('rock', c, [mid, y / 2 - 0.1, -depth + z], [length + SIDE * 2, y, 1.4], { bevel: 0.4 });
-    k.box('concrete', 0x82807a, [gate, -0.02, -depth - 20], [5, 0.06, 40], { bevel: 0 });
-    for (let i = -7; i <= 7; i++) {
-      const x = mid + i * 15;
-      k.girder('paint', tone.rust, [x, 0, far], [x, 6, far], 0.4, 0.4);
-      if (i % 3 === 0) { k.add('panel', tone.pearl, new T.SphereGeometry(3.6, 26, 16).translate(x + 7, 5.2, far - 9)); for (const s of [-2.4, 2.4]) k.rod('paint', tone.iron, [x + 7 + s, 0, far - 9], [x + 7 + s, 4, far - 9], 0.2, 0.2, 9); }
+/** The apron is continuous under the line and reaches the lip of the section. */
+export function apron(k: Kit, level: number, on: number) {
+  const { length: L, depth: D } = refineryRoom(level);
+  k.part('Floor', () => {
+    k.box('floor', 0x686967, [L / 2, -0.06, -D / 2], [L, 0.12, D], { bevel: 0 });
+    for (const x of [0.24, L - 0.24]) for (const z of [-1.22, -D + 1.22]) {
+      k.box('machine', C.carbon, [x, 0.055, z], [0.4, 0.11, 1.5]);
+      lamp(k, level === 3 ? 0x9a5cff : C.blue, on * 2.4, [x, 0.12, z], [0.16, 0.026, 1.23]);
     }
-    for (const [i, y] of [5.2, 5.8, 6.4].entries()) k.rod('paint', [tone.brass, tone.pipe, tone.rust][i]!, [mid - 105, y, far], [mid + 105, y, far], 0.24, 0.24, 12);
-    for (let i = 0; i < 6; i++) lamp(k, hue.warm, 5, [gate + (i % 2 ? 2 : -2), 0.12, -depth - 3 - i * 4], [0.2, 0.2, 0.2]);
-    if (level > 2) {
-      const { x, z, height: h } = FLARE;
-      k.rod('paint', tone.iron, [x, 0, z], [x, h - 0.6, z], 0.34, 0.24, 16); k.rod('steel', tone.brass, [x, h - 0.6, z], [x, h, z], 0.24, 0.42, 18);
-      for (const y of [2.4, 4.8, 7.2]) k.rod('steel', tone.brass, [x, y, z], [x, y + 0.14, z], 0.38, 0.38, 16);
-      for (const s of [-1, 1]) k.rod('steel', 0x4d5559, [x + s * 4, 0, z], [x, 7, z], 0.05, 0.05, 6);
+    for (let x = 1.5; x < L - 1; x += 3.2) {
+      // Drain slots beside the walk, flush with the apron.
+      k.box('steel', C.carbon, [x, 0.003, -1.18], [1.32, 0.006, 0.22], { bevel: 0 });
+      for (let j = -5; j <= 5; j++) k.box('steel', C.steel, [x + 0.11 * j, 0.007, -1.18], [0.06, 0.004, 0.21], { bevel: 0 });
     }
   });
-  const out = stage.matter.mesh(k, 'Yard');
-  out.traverse((o) => { o.castShadow = false; });
-  root.add(out, vista(stage.matter, length, depth, stage, SIDE));
 }
-/** Frames of the gate and of the glass walls. */
-export function openings(k: Kit, level: number, lit: boolean) {
-  const gate = gateOf(level), { depth: D } = refineryRoom(level);
-  k.part('gate frame', () => {
-    trim(k, gate, -D, 0x4d5558, 0.91);
-    for (const s of [-1, 1]) {
-      const x = gate.x + s * (gate.width / 2 + 0.14);
-      k.box('machine', 0x4d5558, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);
-      for (let j = 0; j < 5; j++) k.box('paint', j % 2 ? hue.hazard : hue.dark, [x, 0.24 + j * 0.48, -D + 1.09], [0.27, 0.48, 0.03], { bevel: 0 });
-    }
-    k.rod('steel', 0x647177, [gate.x - 2.3, gate.height + 0.35, -D + 0.95], [gate.x + 2.3, gate.height + 0.35, -D + 0.95], 0.32, 0.32, 20);
-    if (!lit) k.ribs('steel', 0x59666a, [gate.x, gate.height / 2, -D + 0.9], gate.width, gate.height, 0.24, 0.075);
+
+/** Cut the near wall under the roof, with the workbench, duty board and desk inside.
+ * The upper block, windows, blue cap, fan and mast keep the map proportions. */
+export function cabin(k: Kit, on: number) {
+  const { from, back, over } = CABIN, x = from + 0.14 * UNIT, z = back + 0.1 * UNIT;
+  lowHouse(k, CABIN, { wall: C.slate, roof: C.pearl, frame: C.frost, dark: C.carbon, trim: C.brass, light: C.amber, on }, [
+    { x0: from + 0.46, x1: from + 2.13, y0: 1.2, y1: 2.83 },
+    { x0: from + 5.36, x1: from + 8.52, y0: 1.18, y1: 2.83 },
+  ], ['glass', 'open']);
+  k.part('roof block', () => {
+    const wide = 0.2 * UNIT, deep = 0.14 * UNIT, top = over + 0.07 * UNIT;
+    k.box('panel', C.pearl, [x, (top + over) / 2, z], [wide, top - over, deep]);
+    k.box('paint', C.cobalt, [x, top + 0.006 * UNIT, z], [0.22 * UNIT, 0.012 * UNIT, 0.16 * UNIT]);
+    lamp(k, C.ochre, 1.4 * on, [x, over + 0.04 * UNIT, z + deep / 2 + 0.046], [0.16 * UNIT, 0.026 * UNIT, 0.096]);
+    for (const s of [-1, 1]) lamp(k, C.ochre, on, [x + s * (wide / 2 + 0.046), over + 0.04 * UNIT, z], [0.096, 0.026 * UNIT, 0.1 * UNIT]);
+    for (let i = -4; i <= 4; i++) k.box('steel', C.slate, [x + i * 0.48, over + 0.04 * UNIT, z + deep / 2 + 0.1], [0.04, 0.027 * UNIT, 0.026], { bevel: 0 });
+    k.rod('steel', C.frost, [x - 0.07 * UNIT, top, z - 1.2], [x - 0.07 * UNIT, over + 0.17 * UNIT, z - 1.2], 0.096, 0.048, 12);
+    const f = ROOF_FAN;
+    k.box('machine', C.steel, [f.x, over + 0.48, f.z], [2.16, 0.96, 2.16]);
+    k.rod('machine', C.joint, [f.x, over + 0.96, f.z], [f.x, f.y - 0.155, f.z], 0.77, 0.77, 20);
   });
-  glassOf(level).forEach((g, i) => k.part('glass wall ' + (i + 1), () => glazing(k, g, -D + 0.12, lit)));
 }
-function glazing(k: Kit, { x, width: w, height: h }: Gap, z: number, lit: boolean) {
-  trim(k, { x, width: w, height: h }, z - 0.12, tone.iron);
-  const n = Math.round(w / 1.65);
-  for (let i = 0; i <= n; i++) k.box('paint', tone.iron, [x - w / 2 + 0.08 + (i * (w - 0.16)) / n, h / 2, z], [0.13, h - 0.01, 0.16]);
-  for (const y of [0.1, 2.2, 4.4, 6.6, h - 0.07]) k.box('paint', tone.iron, [x, y, z], [w - 0.02, 0.12, 0.13]);
-  for (let i = 0; i < n; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xbfe5ef : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / n, h / 2, z - 0.02], [w / n, h, 0.02], { bevel: 0 });
+
+/** Separate roofs above the feed, bath, filling and pump posts. The glass ends at
+ * the working lane. Its cantilevers leave the sight lines to the stocks open. */
+export function shelters(k: Kit, level: number, on: number) {
+  for (const { from, to, front, back, under, over, posts } of coversAt(level)) k.part('cover', () => {
+    const x = (from + to) / 2, z = (front + back) / 2, deep = front - back;
+    k.box('glass', 0x8baab4, [x, over - 0.023, z], [to - from, 0.046, deep], { bevel: 0 });
+    for (const at of [front - 0.04, back + 0.04]) {
+      k.box('machine', C.slate, [x, (over + under) / 2, at], [to - from, over - under, 0.08], { bevel: 0.014 });
+      k.box('steel', C.brass, [x, under + 0.035, at + 0.04], [to - from, 0.032, 0.021], { bevel: 0 });
+    }
+    for (const at of posts) {
+      const foot = back + 0.105;
+      k.girder('machine', C.carbon, [at, 0, foot], [at, under, foot], 0.14, 0.14);
+      k.girder('steel', C.slate, [at, under + 0.06, back], [at, under + 0.06, front], 0.12, 0.12);
+      k.rod('steel', C.brass, [at, under - 0.72, foot], [at, under, foot + 2.15], 0.041, 0.041, 9);
+    }
+    for (let i = 0, n = Math.ceil((to - from) / 2.85); i < n; i++) {
+      const cx = from + (i + 0.5) * (to - from) / n;
+      k.box('steel', C.frost, [cx, over - 0.048, z], [0.052, 0.058, deep], { bevel: 0 });
+      lamp(k, C.amber, 3.4 * on, [cx, under + 0.064, z + 0.1], [1.32, 0.047, 0.12]);
+    }
+  });
+}
+
+/** A brass tag for each person shown on duty, on the frame below the roster screen. */
+export function tags(k: Kit, count: number) {
+  const { x, z } = ROSTER;
+  k.part('duty board', () => {
+    k.box('machine', C.carbon, [x, 0.6, z + 0.13], [1.04, 0.71, 0.06]);
+    for (let i = 0; i < count; i++) {
+      const cx = x + (i % 6 - 2.5) * 0.157, cy = 0.84 - Math.floor(i / 6) * 0.162;
+      k.box('steel', C.brass, [cx, cy, z + 0.177], [0.114, 0.13, 0.032], { bevel: 0.006 });
+      k.box('panel', C.pearl, [cx, cy - 0.015, z + 0.198], [0.082, 0.067, 0.01], { bevel: 0 });
+      k.rod('machine', C.joint, [cx, cy + 0.042, z + 0.175], [cx, cy + 0.042, z + 0.21], 0.012, 0.012, 7);
+    }
+    for (const s of [-1, 1]) k.rod('rubber', C.joint, [x + s * 0.41, 0.067, z], [x + s * 0.49, 0.067, z], 0.067, 0.067, 10);
+  });
+}
+
+/** Each duty light hangs from a roof or from a post of its own gallery. */
+export function dutyLights(k: Kit, level: number) {
+  for (const [name, l] of Object.entries(lampsAt(level))) k.part('pendant', () => {
+    const { x, z, floor } = l, y = floor + l.y;
+    if (floor) {
+      const c = name === 'wing' ? COLUMN_B : COLUMN_A;
+      const edge = name === 'upper' ? [c.x - 1.86, c.z + 1.47] : name === 'deck' ? [c.x - 0.31, c.z - 2.29] : [c.x - 1.52, c.z - 1.3];
+      const px = edge[0]!, pz = edge[1]!;
+      k.rod('machine', C.slate, [px, floor, pz], [px, y + 0.27, pz], 0.052, 0.04, 9);
+      k.rod('steel', C.brass, [px, y + 0.27, pz], [x, y + 0.27, z], 0.036, 0.036, 9);
+    }
+    const top = floor ? y + 0.27 : name === 'cabin' ? CABIN.under : coversAt(level).find((c) => x >= c.from && x <= c.to)!.under;
+    k.rod('machine', C.slate, [x, y + 0.13, z], [x, top, z], 0.049, 0.04, 9);
+    k.rod('paint', hue.hazard, [x, y - 0.05, z], [x, y + 0.17, z], 0.32, 0.11, 16, false);
+    k.rod('standby', new T.Color(hue.warm).multiplyScalar(11), [x, y - 0.05, z], [x, y - 0.026, z], 0.28, 0.28, 16);
+  });
 }

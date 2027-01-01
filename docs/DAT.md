@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
@@ -5122,6 +5123,10 @@ stays with `POST /pods/open`, which refuses a sealed world with
   runs, the building is open and somebody serves it. An order that waits for a
   place in the reserve is finished: it is not on the bench.
 
+**Under the sky.** `refine()` adds the daylight and precipitation from the
+planet in `outside`. A change of hour or weather reaches `read()` even with no
+crew. A stop takes precedence over damage in the single note.
+
 **Live and rebuilt.** Level, recipe, works, damage, crew, service and the
 article on the bench build the room again. Pace, amounts, a stop, a missing good
 and a full store go through `read()`: `contentSignature` leaves them out.
@@ -5135,31 +5140,35 @@ bench has its own clock, since its order does not depend on the line.
 
 **Standing by.** `paceOf()` reads `plan.refinery.pace`. People keep apart
 (`Shift.apart`, §14.197) and each has a way to a lamp of their floor:
-`Scene.service.also` holds the lamp of the filling line, that of the wing from
-level 2, and those of the deck.
-Whoever works at the bench has no such way: they go on while an article is made.
+the cabin lamp and `Scene.service.also` cover the ground posts and galleries.
+The person making an accessory stays at the bench until the order stops.
 
-**Places in metres.** `refineryPlan.ts`: everything up to `JOIN` stands at the
-same place at every level. A wing comes in there: exchangers and the second bulb
-at level 2, the third bulb and the flare at level 3. The filling line, the racks,
-the bench and the gate are always at the right end.
+**Places in metres.** §14.238 gives the outside and the covers. The cabin,
+bath, columns, filling line and cell rack stand in the same places at each
+level. The plate follows the last tank.
 
 **Files.** `interior/refinery.ts` the facts. In `scenes/three/sideview/`:
 `refineryPlan.ts` the places and the pure motions, `refineryLooks.ts` the four
 crystals, the cells and the two articles, `refineryLines.ts` the machines,
 `refineryWorks.ts` the lamps and the props of each state, `refineryCrew.ts` the
-work, `refineryShell.ts` the hall and what is seen outside, `refinery.ts` the
+work, `refineryShell.ts` the apron and shelters, `refineryTowers.ts` the towers and tanks, `refinery.ts` the
 room, its marks and its clock.
 
 **Checks.** `interior/refinery.test.tsx` the facts, the words and the way to each
 control. `refineryPlan.test.ts` the places, the motions and the ways of the crew.
-`roomCheck.refinery.test.ts` the volumes: each level with the four crystals, the
-bench, stops and starts, each state. `refinery.test.ts` the marks, the picture
-against the facts, the lamps and the sounds. `refinerySky.test.ts` the jambs and
-lintels of each shut window up close. The whole view follows §14.206. `codex/refineryInside.test.ts` the passage of the manual. `rooms.test.ts`
-the budget. `interiorPrivacy.test.ts` that the facts stay with the owner.
-`proof/refineryRoom.play.ts` the visit on its own seeded world
-(`refineryRoom.sql`).
+`roomCheck.refinery.test.ts` covers the loads, starts and stops.
+`roomCheck.refineryStops.test.ts` and `roomCheck.refineryShifts.test.ts`
+cross each state with all four recipes at all three levels for the long watch
+(`ROOM_SECONDS=600`). `refineryCheck.ts` runs the first 1.5 s at normal speed
+before each watch. `refineryPlace.test.ts` compares the shapes on the map.
+`refinery.test.ts` checks the marks, the picture, the lamps and the sounds.
+`refinerySky.test.ts` checks the open sky, covers and access to each object.
+The view follows §14.238. `codex/refineryInside.test.ts` checks the passage of
+the manual. `rooms.test.ts` checks the budget. `interiorPrivacy.test.ts` checks that
+the facts stay with the owner.
+`proof/refineryRoom.play.ts` visits its own seeded world (`refineryRoom.sql`).
+The server unit test `refineryRoom.test.ts` checks that the world allows the
+three levels and the accessory plans.
 See DESIGN_SYSTEM_APP §14.206 and MANUAL_PLAN §10.184.
 
 ## 14.199 — Inside the smelter (O1.59)
@@ -7260,6 +7269,48 @@ the states and the sounds. `extractorSky.test.ts` the sky, the ground, the optio
 things and the rain. `roomCheck.extractor*.test.ts` the volumes, rain at night, snow and a
 short crew included. `spared.test.ts` that only what moves is placed again.
 
+## 14.238 — On the apron of the refinery (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 -->
+
+**Measure.** One unit in `architecture/refinery.ts` is 24 metres. Take heights from
+the top of the plinth. The two drums, domes, galleries, round tanks, headers,
+exchangers and flare keep their sizes. Open the plan out along the apron so the
+columns stand side by side and each new tank has its own outline. The two
+exchangers lie beside each other at the same height. Extend the apron by one
+tank pitch per level. The level plate follows its edge.
+
+**Visit.** Enter at ground level with the bath, column bases, filling heads and
+barrier together in the space beside the panel. When the camera keys cover
+a corner, `SideView.home` centres this view in the rest of the picture at
+`Room.homeZ`, the depth of the bath glass. The camera can rise past the
+highest light or flame. The cabin at the left keeps its blue roof, amber band,
+fan and mast. It holds the duty board, accessory bench and control desk. The
+line works under low covers in front of the towers. The weather falls in the
+open spaces around them. The full width of a drop must clear each roof it
+passes. Where two roofs meet, the higher one stops it. One panorama spans
+the apron so a moon cannot repeat over the towers. The sky keeps its own
+light through every stop.
+
+**Levels.** Both towers stand from the start. Only the first has a spiral stair
+and a ring at level one. The stair makes two turns to give a person room
+to walk between the two inspection glasses. Level two brings the bridge to
+the second ring, the trestle, a second tank and two exchangers with a fan.
+Level three adds the third tank, the blue band on the exchanger bed, the
+upper ring, ladder, both red lights and the flare. Its pilot and its light
+follow the line (ANIMATION §41).
+
+**Readings and choices.** §14.200 supplies the line and the separate order.
+The world supplies the light and precipitation. The cut glass shows the actual
+liquor. The moving glass on each tank shows liquid in the process. The
+cradles, silo and cell shelves show colony stocks. Damage exposes a leak and keeps
+the pace of the server. Each control in §14.206 of DESIGN_SYSTEM_APP keeps its
+own object, name and action at apron height. A selection only opens a control.
+
+**Proof.** Compare the three plans with the geometry built for the map. Project
+the first view, the climb and the widest view, check cover and reach every
+choice. Freeze the fixed parts first. Follow the moving loads, people and
+stops on all three levels with every recipe and check the budget of §14.96.
 
 <!-- @spec docs/BACKLOG.md#O1-129 | docs/design/INTRO_STORYBOARD.md | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 -->
 ### 14.241 The opening films (O1.129)

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/MANUAL_PLAN.md §10.158 -->
 
@@ -111,6 +112,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Dans la raffinerie, suivez le remplissage des piles sous les auvents, puis levez les yeux le long de l’escalier en colimaçon jusqu’aux passerelles et à la torchère (O1.122).
 
 - L’extracteur de cristaux se visite en plein air, comme sur la carte : vous êtes au pied d’aiguilles vivantes bien plus hautes que vous, les bras les taillent au-dessus du bac de lavage, et leurs racines s’éteignent dans le sol à mesure que le gisement se vide (O1.122).
 

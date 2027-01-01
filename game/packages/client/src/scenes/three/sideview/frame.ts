@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 */
@@ -7,7 +8,13 @@ import { Kit, type V3 } from './kit';
 import { hue, lamp } from './machines';
 import type { Matter } from './matter';
 
-export interface Room { length: number; height: number; depth: number; /** What the picture shows under the floor, when it is more than the service void. */ under?: number }
+export interface Room {
+  length: number; height: number; depth: number;
+  /** What the picture shows under the floor, when it is more than the service void. */
+  under?: number;
+  /** Depth of the subject to centre clear of the camera keys in the first view. */
+  homeZ?: number;
+}
 const rnd = (i: number, k = 0) => { const x = Math.sin(i * 91.7 + k * 47.3) * 43758.5453; return x - Math.floor(x); };
 
 /** Plan of the painted lines, drawn once per room and worn by the floor matter. */

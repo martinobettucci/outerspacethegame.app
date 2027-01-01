@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
@@ -84,7 +85,12 @@ export class SideView {
       // The ground stands a little under the middle: the hall over it, the first gallery under it.
       if (way > 0.05) this.lift = Math.min(1, Math.max(0, (this.deep + low.tall * GROUND - low.middle) / way));
     }
-    this.x = this.shot().half < 5 ? this.narrow : this.start; this.settle(); }
+    const shot = this.shot();
+    this.x = shot.half < 5 ? this.narrow : this.start;
+    // Keep the subject centred in the visible strip at its actual depth.
+    if (this.room.homeZ !== undefined) this.x += this.aside * shot.half / this.w * (shot.distance - this.room.homeZ) / shot.distance;
+    this.settle();
+  }
   slide(dx: number, dy: number) {
     const m = this.metres, s = this.shot(), room = this.whole - s.tall;
     this.x -= dx * m;

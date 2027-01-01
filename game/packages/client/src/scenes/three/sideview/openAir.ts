@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 | docs/ANIMATION.md §33 */
 /** What a place in the open has round it: the land of its climate, the sky up to the top of the
@@ -68,8 +69,8 @@ const FALL = { rain: { size: [0.014, 0.55, 0.014], color: 0x9fc4dc, fall: 15, dr
 const DROPS = 1700, FAR = 12, TOP = 16, BESIDE = 14;
 const cycle = (n: number, lap: number) => ((n % lap) + lap) % lap;
 /** Rain, snow or dust over the whole place. `roof`: the height that stops a drop at a point,
- * nothing in the open. No drop is ever seen under it. */
-export function weather({ length, depth }: Room, roof: (x: number, z: number) => number | null) {
+ * nothing in the open. A roof can use the two half widths to catch the edge of a drop. */
+export function weather({ length, depth }: Room, roof: (x: number, z: number, dx: number, dz: number) => number | null) {
   const group = new T.Group(), m = new T.Matrix4(), none = new T.Matrix4().makeScale(0, 0, 0), wide = length + 2 * BESIDE;
   group.name = 'Weather';
   const kinds = Object.fromEntries((Object.keys(FALL) as (keyof typeof FALL)[]).map((kind) => {
@@ -82,9 +83,10 @@ export function weather({ length, depth }: Room, roof: (x: number, z: number) =>
   const pose = (seconds: number) => {
     if (!now) return;
     const { fall, drift, size } = FALL[now.kind], mesh = kinds[now.kind]!;
+    const dx = size[0] / 2, dz = size[2] / 2;
     for (let i = 0; i < mesh.count; i++) {
       const v = 0.8 + 0.4 * chance(i, 4), x = cycle(chance(i, 1) * wide + seconds * drift * v, wide) - BESIDE, z = -0.7 - chance(i, 3) * (depth + FAR), y = cycle(chance(i, 2) * TOP - seconds * fall * v, TOP) + size[1] / 2;
-      mesh.setMatrixAt(i, y - size[1] / 2 < (roof(x, z) ?? 0) ? none : m.makeTranslation(x, y, z));
+      mesh.setMatrixAt(i, y - size[1] / 2 < (roof(x, z, dx, dz) ?? 0) ? none : m.makeTranslation(x, y, z));
     }
     mesh.instanceMatrix.needsUpdate = true;
   };

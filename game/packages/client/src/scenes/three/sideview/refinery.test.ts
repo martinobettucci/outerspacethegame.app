@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -7,14 +9,19 @@ import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { REFINERY_RECIPES } from '../../../interior/refinery';
 import { REFINERY_HITS } from '../../../interior/useRoomSound';
+import { Atelier, paint } from '../atelier';
+import { build as buildPlot } from '../architecture/refinery';
+import { processPose } from '../architecture/stroke';
+import { Joint } from '../jointSkin';
 import { Kit } from './kit';
 import { hear } from './microphone';
-import { BELT, BENCH, bulbsAt, COLUMN_A, cradles, DECK, endOf, lampsAt, shelved, shownOf } from './refineryPlan';
+import { BELT, BENCH_X, bulbsAt, COLUMN_A, cradles, DECK, FLARE, lampsAt, pilot, TEMPO, shelved, shownOf } from './refineryPlan';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleRefinery } from './sampleRoom';
 import { sourcesOf } from './standby';
 import { bringMark, contentSignature, pickMark } from './stage';
+import { screens } from './refineryCheck';
 import { SideView } from './view';
 
 type Options = Parameters<typeof sampleRefinery>[2];
@@ -26,12 +33,12 @@ const sceneOf = (level: number, pace: number, options: Options = {}) => {
   return { ...scene, plan, named, part: (name: string) => named(name)[0]!, people: () => named('Person') };
 };
 /** The places of everything that a machine moves. */
-const machines = ['Cup', 'Bath crystal', 'Carriage', 'Filling heads', 'Press plate', 'Test arm', 'Trays', 'Charges', 'Caps', 'Cooler fan', 'Bench tool'];
+const machines = ['Cup', 'Bath crystal', 'Carriage', 'Filling heads', 'Press plate', 'Test arm', 'Trays', 'Charges', 'Caps', 'Cooler fan', 'Roof fan', 'Return pump', 'Bench tool'];
 const pose = (root: T.Object3D) => {
   const out: string[] = [];
   for (const o of root.children) {
     const flakes = o instanceof T.InstancedMesh;
-    if (flakes || machines.includes(o.name) || o.name.startsWith('Valve ')) out.push([o.name, ...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray(), ...(flakes ? Array.from((o.instanceMatrix.array as Float32Array).slice(0, 320)) : [])].join(' '));
+    if ((flakes && o.name !== 'Stars') || machines.includes(o.name) || /^(Valve|Inlet|Gauge) /.test(o.name)) out.push([o.name, ...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray(), ...(flakes ? Array.from((o.instanceMatrix.array as Float32Array).slice(0, 320)) : [])].join(' '));
   }
   return out;
 };
@@ -50,7 +57,6 @@ function drawn(level: number, options: Options) {
 const under = (lines: string[], name: string) => { const out: string[] = []; let on = false; for (const l of lines) { if (l.startsWith('part[')) on = l.startsWith(`part["${name}"`); if (on) out.push(l); } return out.join('\n'); };
 /** The same without its colours. */
 const shape = (s: string) => s.replace(/-?\d{4,}(?=[,\]])/g, '#').replace(/\{"isColor[^}]*\}/g, '#');
-const screens = [[1440, 780, 345], [1095, 780, 0], [1152, 610, 314], [838, 610, 0], [1280, 480, 314], [915, 330, 314], [601, 330, 0], [740, 340, 314]] as const;
 
 describe('inside the refinery', () => {
   it.each(levels.flatMap((level) => ['', 'ram_scoop'].map((item) => [level, item] as const)))('level %i, bench "%s": each object of the list is found and picked on every screen', (level, item) => {
@@ -84,10 +90,12 @@ describe('inside the refinery', () => {
     expect(has('bulb 1')).toEqual([true, true, true]);
     expect(has('bulb 2')).toEqual([false, true, true]);
     expect(has('bulb 3')).toEqual([false, false, true]);
-    expect(has('cooler 1')).toEqual([false, true, true]);
-    expect(has('upper deck')).toEqual([false, false, true]);
+    for (const part of ['column A', 'column B', 'main gallery', 'flight', 'roof block', 'return pump']) expect(has(part), part).toEqual([true, true, true]);
+    for (const part of ['second gallery', 'catwalk', 'trestle', 'cooler 1', 'cooler 2']) expect(has(part), part).toEqual([false, true, true]);
+    for (const part of ['upper deck', 'ladder', 'beacon A', 'beacon B', 'flare stack']) expect(has(part), part).toEqual([false, false, true]);
+    expect(under(lines[1]!, 'exchanger bed')).not.toBe(under(lines[2]!, 'exchanger bed'));
     // The furniture of a level is the same at the next one: never bigger.
-    for (const name of ['column A', 'column B', 'bulb 1', 'bath', 'crystal rack', 'spiral stair']) expect(new Set(lines.map((l) => under(l, name))).size, name).toBe(1);
+    for (const name of ['column A', 'column B', 'bulb 1', 'bath', 'crystal rack', 'flight']) expect(new Set(lines.map((l) => under(l, name))).size, name).toBe(1);
   });
   it('tells the four crystals apart by their cut, not by their colour alone', () => {
     const cuts = REFINERY_RECIPES.map((recipe) => under(drawn(1, { recipe }), 'crystals'));
@@ -124,7 +132,7 @@ describe('the refinery follows the readings', () => {
     expect(people().every((p, i) => p === crew[i])).toBe(true);
   });
   it('turns twice as fast at twice the pace, and stands at zero', () => {
-    const sweep = (pace: number) => { const { part, tick } = sceneOf(2, pace), at = part('Cooler fan').rotation.z; for (let i = 0; i < 100; i++) tick(0.1, () => false); return Math.abs(part('Cooler fan').rotation.z - at); };
+    const sweep = (pace: number) => { const { part, tick } = sceneOf(2, pace), at = part('Cooler fan').rotation.y; for (let i = 0; i < 100; i++) tick(0.1, () => false); return Math.abs(part('Cooler fan').rotation.y - at); };
     expect(sweep(1)).toBeCloseTo(2 * sweep(0.5), 4);
     expect(sweep(1)).toBeGreaterThan(5);
     expect(sweep(0)).toBe(0);
@@ -145,14 +153,14 @@ describe('the refinery follows the readings', () => {
 });
 
 describe('the refinery while it stands', () => {
-  const lampOf = (p: T.Object3D, level: number) => Math.min(...Object.entries(lampsAt(level)).filter(([name]) => (name === 'deck' || name === 'wing') === p.position.y > 1).map(([, l]) => Math.hypot(p.position.x - l.x, p.position.z - l.z)));
+  const lampOf = (p: T.Object3D, level: number) => Math.min(...Object.entries(lampsAt(level)).filter(([, l]) => Math.abs(l.floor - p.position.y) < 0.1).map(([, l]) => Math.hypot(p.position.x - l.x, p.position.z - l.z)));
   const stops: [string, Options][] = [['paused', { patch: { runPct: 0, limiting: 'paused' } }], ['full', { patch: { limiting: 'storage_full', runPct: 100 } }], ['missing', { stock: { silicon: 0 }, patch: { limiting: 'input:silicon', runPct: 100 } }]];
   it.each(stops)('%s from the first look: the crew under its lamps, every machine and tool at rest', (state, options) => {
     for (const level of [1, 3]) {
       const { root, people, tick, service, shafts, plan, heard, named: _, part: __, ...rest } = sceneOf(level, 0, options), before = pose(root);
       expect(plan.refinery!.state).toBe(state);
       const light = sourcesOf({ ...rest, shafts, service }, { hall: 0, wait: 1 });
-      expect(light.pools).toHaveLength(level > 1 ? 5 : 3);
+      expect(light.pools).toHaveLength(Object.keys(lampsAt(level)).length);
       expect(light.openings).toEqual([]);
       for (const p of people()) expect(lampOf(p, level)).toBeLessThan(8);
       for (let i = 0; i < 200; i++) { tick(0.1, all); expect([...heard!.voices, ...heard!.strikes]).toEqual([]); }
@@ -160,14 +168,14 @@ describe('the refinery while it stands', () => {
     }
   });
   it('puts out the flare, the bubbles and the liquor that climbs with the line', () => {
-    const shown = (pace: number) => { const { root, tick } = sceneOf(3, pace); for (let i = 0; i < 20; i++) tick(0.1, all); return root.children.filter((o): o is T.InstancedMesh => o instanceof T.InstancedMesh).map((o) => { let n = 0; for (let i = 0; i < o.count; i++) if (Math.abs((o.instanceMatrix.array as Float32Array)[i * 16]!) > 1e-3) n++; return n; }); };
+    const shown = (pace: number) => { const { root, tick } = sceneOf(3, pace); for (let i = 0; i < 20; i++) tick(0.1, all); return root.children.filter((o): o is T.InstancedMesh => o instanceof T.InstancedMesh && o.name === 'Water').map((o) => { let n = 0; for (let i = 0; i < o.count; i++) if (Math.abs((o.instanceMatrix.array as Float32Array)[i * 16]!) > 1e-3) n++; return n; }); };
     const [run, halt] = [shown(1), shown(0)];
     expect(run).toHaveLength(3);
     for (const n of run) expect(n).toBeGreaterThan(20);
     expect(halt).toEqual([0, 0, 0]);
   });
   it('keeps the bench at work: an order does not wait for the line', () => {
-    const { root, tick, part, people } = sceneOf(1, 0, { item: 'ram_scoop' }), bench = endOf(1) + BENCH.dx, at = part('Bench tool').position.x, before = pose(root).filter((l) => l.startsWith('Cup'));
+    const { root, tick, part, people } = sceneOf(1, 0, { item: 'ram_scoop' }), bench = BENCH_X, at = part('Bench tool').position.x, before = pose(root).filter((l) => l.startsWith('Cup'));
     let far = 0;
     for (let i = 0; i < 100; i++) { tick(0.1, all); far = Math.max(far, Math.abs(part('Bench tool').position.x - at)); }
     expect(far).toBeGreaterThan(0.6);
@@ -251,9 +259,9 @@ describe('the sound of the refinery', () => {
   };
   it('comes from the cup, the bath, the columns, the filling line and the crew', () => {
     const { clips, hits } = listen(1, {}, 90);
-    for (const clip of ['cable', 'slide', 'belt', 'room/bath', 'room/liquor', 'room/fill', 'return', 'wheel']) expect(clips, clip).toContain(clip);
-    for (const clip of ['fan', 'flare', 'room/finish']) expect(clips, clip).not.toContain(clip);
-    for (const hit of ['dip', 'seal', 'coupling', 'release', 'step', 'lift', 'case']) expect(hits, hit).toContain(hit);
+    for (const clip of ['cable', 'slide', 'belt', 'room/bath', 'room/liquor', 'room/fill', 'return', 'wheel', 'fan', 'pump']) expect(clips, clip).toContain(clip);
+    for (const clip of ['flare', 'room/finish']) expect(clips, clip).not.toContain(clip);
+    for (const hit of ['dip', 'seal', 'coupling', 'release', 'step', 'tread', 'lift', 'case']) expect(hits, hit).toContain(hit);
     // The page loads these recordings and no other: one that is missing there would be silent.
     for (const hit of hits) expect(REFINERY_HITS, hit).toContain(hit);
   });
@@ -276,5 +284,92 @@ describe('the sound of the refinery', () => {
     for (let i = 0; i < 6; i++) view.key('ArrowRight');
     expect(hear(at, view.shot(), room).x).toBeLessThan(first);
     expect(DECK.y).toBeGreaterThan(4);
+  });
+});
+
+describe('the drive of the refinery in the open', () => {
+  it('uses the five blades of each fan, one ochre blade to show the turn', () => {
+    const lines = drawn(3, {});
+    for (const fan of ['roof fan', 'cooler fan']) {
+      const blades = under(lines, fan).split('\n').filter((s) => s.startsWith('box['));
+      expect(blades).toHaveLength(5);
+      expect(blades.filter((s) => s.includes(',' + paint.ochre + ','))).toHaveLength(1);
+    }
+  });
+
+  it('matches the map drive for fans, pump, inlets, levels and pilot, and quiets the flare when stopped', () => {
+    const line = buildPlot(3, new Atelier());
+    const joints = new Map([...line.sweeps.keys()].map((name) => [name, new Joint()] as const));
+    const drive = line.bind(joints, processPose);
+    const turns = [['hall', 'Roof fan', 'y'], ['exchanger', 'Cooler fan', 'y'], ['pump', 'Return pump', 'x']] as const;
+    const shafts = turns.map(([joint, name, axis]) => ({ name, axis, turn: vi.spyOn(joints.get(joint)!, 'turn') }));
+    const flame = vi.spyOn(joints.get('flame')!, 'transform');
+    const receivers = bulbsAt(3).map((_, i) => ({
+      valve: vi.spyOn(joints.get('valve-' + i)!, 'turn'),
+      glass: vi.spyOn(joints.get('level-' + i)!, 'stretch'),
+    }));
+    const { tick, glows, part, read, heard } = sceneOf(3, 1);
+    const fire = glows.find((g) => g.at.y > FLARE.height)!;
+    expect(fire).toBeDefined();
+    const seen: number[] = [];
+    for (let frame = 1; frame <= 320; frame++) {
+      tick(0.05, all);
+      const seconds = 3 / TEMPO + frame * 0.05;
+      drive({ seconds, phase: 0, activity: 1, pressure: 1, engaged: 1 }, 0, false, false);
+      for (const { name, axis, turn } of shafts) expect(part(name).rotation[axis], name).toBeCloseTo(turn.mock.lastCall![2], 6);
+      for (const [i, { valve, glass }] of receivers.entries()) {
+        expect(part('Inlet ' + i).rotation.y).toBeCloseTo(valve.mock.lastCall![2], 6);
+        expect(part('Gauge ' + i).scale.y).toBeCloseTo(glass.mock.lastCall![2], 6);
+      }
+      const size = flame.mock.lastCall![3];
+      expect(pilot(seconds, 1)).toBeCloseTo(size, 6);
+      expect(fire.power).toBeCloseTo(58 * size);
+      const voice = heard!.voices.find((v) => v.id === 'flare')!;
+      expect(voice.at).toEqual([FLARE.x, FLARE.height, FLARE.z]);
+      expect(voice.power).toBeCloseTo(0.3 * Math.sqrt(size));
+      seen.push(fire.power);
+    }
+    expect(Math.max(...seen)).toBeCloseTo(2 * Math.min(...seen));
+    expect(Math.min(...seen)).toBeGreaterThan(0);
+    read!(sampleRefinery(3, 0));
+    for (let i = 0; i < 60; i++) tick(0.1, all);
+    expect(fire.power).toBe(0);
+    expect(heard!.voices.some((v) => v.id === 'flare')).toBe(false);
+  });
+
+  it('keeps the pilot at a low pace and only lights the tanks and columns with the selected crystal', () => {
+    const colours = REFINERY_RECIPES.map((recipe) => {
+      const { glows, tick } = sceneOf(3, 0.25, { recipe });
+      tick(0.1, all);
+      const fire = glows.find((g) => g.at.y > FLARE.height)!;
+      expect(fire.power).toBeCloseTo(58 * 0.5 * 0.25);
+      const process = glows.filter((g) => g !== fire);
+      expect(process).toHaveLength(6);
+      expect(process.every((g) => g.color === process[0]!.color && g.power > 0)).toBe(true);
+      return process[0]!.color;
+    });
+    expect(new Set(colours).size).toBe(4);
+  });
+
+  it('changes the sky and weather in place even in reduced motion with no crew', () => {
+    const { root, plan, read, tick, heard } = sceneOf(3, 0, { workforce: 0 });
+    const stars = root.getObjectByName('Stars')!, flurry = root.getObjectByName('Fall snow') as T.InstancedMesh;
+    const night = sampleRefinery(3, 0, { workforce: 0, outside: { daylight: 0, fall: null } });
+    const snow = sampleRefinery(3, 0, { workforce: 0, outside: { daylight: 0, fall: { kind: 'snow', strength: 1 } } });
+    expect(contentSignature(plan)).toBe(contentSignature(snow));
+    expect(stars.visible).toBe(false);
+    expect(read!(night, true)).toBe(true);
+    expect(stars.visible).toBe(true);
+    expect(read!(snow, true)).toBe(true);
+    expect(stars.visible).toBe(false);
+    expect(flurry.visible).toBe(true);
+    const at = flurry.instanceMatrix.array.slice();
+    tick(0, all);
+    expect(flurry.instanceMatrix.array).toEqual(at);
+    tick(1, all);
+    expect(flurry.instanceMatrix.array).not.toEqual(at);
+    expect(heard!.voices).toEqual([]);
+    expect(read!(plan, true)).toBe(true);
+    expect(flurry.visible).toBe(false);
   });
 });

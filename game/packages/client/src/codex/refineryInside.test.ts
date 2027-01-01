@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/MANUAL_PLAN.md §10.184 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/MANUAL_PLAN.md §10.184 */
 import { FEED_DAYS, HOME_CREW, HOME_RESIDENTS, MAX_ROOM_CREW, resourceName } from '@atg/shared';
@@ -22,6 +24,11 @@ describe.each([['en', codexEn, 'In the refinery'], ['fr', codexFr, 'Dans la raff
     const text = about().toLowerCase();
     for (const r of ['crystal_hot', 'crystal_cold', 'crystal_temperate', 'crystal_nox'] as const) expect(text, r).not.toContain(resourceName(lang, r).toLowerCase());
     expect(text).not.toMatch(/\bnox\b|\bfour cells|quatre piles/);
+  });
+  it('places the line under the towers with its real shelter, stair and flare', () => {
+    const text = about().toLowerCase();
+    for (const word of lang === 'en' ? ['sky', 'spiral', 'canop', 'cabin', 'flare'] : ['ciel', 'colimaçon', 'auvent', 'cabine', 'torchère']) expect(text).toContain(word);
+    expect(text).not.toMatch(/\b(hall|la porte|les portes|gate|salle)\b/);
   });
   it('names the product and the desks as the room does', () => {
     const text = about().toLowerCase();

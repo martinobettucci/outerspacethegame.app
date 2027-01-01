@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
@@ -38,7 +39,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 5 | `farm` | Farm: under the great glass vault of the map, planted steps with walks and stairs, bed on the roof and its small vault, two silos outside, washing drum, one line for each food, under the hour and the weather of the world (O1.122) | O1.59 | served, volumes checked over ten game minutes at the three levels, with one, two and three foods and in each state; the visits of the former place were played in both languages, wide and phone, and filmed (2026-12-29); this place is live since 2027-01-01, two of its six visits played and looked at; left: the other four, listening by the owner and full campaign |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium; and the Autonomous Generic Mine (O5.51), whose separator has nine solid faces, three gas lines and no worker | O1.59 | served, volumes checked over ten game minutes at the three levels in the five looks and for the empty separator; ordinary looks played wide in English and on a phone in French, pictures seen, sound levels measured in the film; visits of the autonomous mine, listening by the owner and full campaign open |
 | 7 | `smelter` | Smelter: the furnace, one casting line for each level, light or heavy steel, and the burner | O1.59 | served, volumes checked over ten game minutes at the three levels with both steels and while a stock burns; played, filmed and looked at; listening and full campaign open |
-| 8 | `refinery` | Refinery: crystal bath, twin columns and glowing bulbs, one line of trays, bench for ship accessories | O1.59 | served, **place to redo (O1.122)**, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at; listening and full campaign open |
+| 8 | `refinery` | Refinery on the open apron, banded columns with a spiral stair, galleries and tanks on legs, bath and filling line, cabin with the accessory bench | O1.59 | served, new place delivered for O1.122, publication pending. Volumes checked for ten game minutes at each level, with each crystal and in each state. Database checks, visits and opening times on three screens, both languages, film, listening and full campaign remain open |
 | 9 | `crystal_extractor` | Crystal extractor: living spires far taller than a person in their shaking bed, in the open, one arm for each level, washing and sorting under a low roof, padded racks, cabin, gallery | O1.59 | served in its true place, live since 2027-01-01 (O1.122), volumes checked over ten game minutes at the three levels with the four crystals and in each state; privacy proved on a database; two of its six visits played and looked at; the other four, listening and full campaign open |
 | 10 | `fuelcell_plant` | Fuel cell plant: crystal saw, press, three charging banks, turret of cells, transformers and discharge coil | O1.59 | served, **place to redo (O1.122)**, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at on three screens, privacy proved on a database; listening and full campaign open |
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
@@ -149,6 +150,6 @@ Three are plainer than the others. `depot`: its artwork shows a gantry and racks
 
 ## Count
 
-56 interiors: 20 served, 36 to do. 2 of the served ones have a place to redo (O1.122).
+56 interiors: 20 served, 36 to do. One served building still needs its place redone (O1.122).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

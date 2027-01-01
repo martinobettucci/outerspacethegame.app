@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
@@ -820,3 +821,24 @@ front and goes back up. Nobody else uses it.
 
 **Rain and snow** fall between the roofs and the spires, never under a roof. They belong to the
 weather: a stop does not hold them.
+
+## 41. On the refinery apron (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 -->
+
+**One drive.** The batch in DAT §14.200 moves the cup, liquor, trays, heads,
+press and test. Read the pump, both five-blade fans and flare on that same
+drive. The tank inlets turn in succession. Each glass falls then fills with
+its tank, on the same stroke as the corresponding tank on the map. Each release
+grows from the pilot and falls back to it with the stroke of the outside
+model. Both the flame and the light it casts die with the drive. The tool on
+the accessory bench follows its own order.
+
+**On foot.** Follow the raised treads of the spiral to read the column. The
+bridge only carries a worker once it exists. Each circuit has a duty light
+on its own floor. At a stop, the working lights give way to these lamps.
+The crew waits under cover below, or on its own gallery above.
+
+**Outside.** The sky, the ground and the fall between the roofs keep the
+weather of the world even with nobody on duty. Under reduced motion the view
+rests and the stocks, stops, light and choice of article still read true.
