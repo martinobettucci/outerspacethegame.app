@@ -62,3 +62,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la collecte d’une écope est calculée au départ. Si l’étoile disparaît avant le passage du vaisseau, le carburant est tout de même recueilli.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
+
+### La navigation d’un habitat annonce deux fois la même pénurie
+
+- Status: open
+- Constat : dans la revue d’une route d’habitat, l’encadré dit « The store runs short in 23 h 59 min », puis une ligne répète « Runs short in 23 h 59 min » juste dessous. Le titre « Taken while it is built » convient mal à un trajet.
+- Mesure : `orbital.play.ts#desk`, image `10-limit.jpeg`, 1er janvier 2027. Textes dans `client/src/i18n/accountLabels.ts`.
+- Issue retenue : garder l’encadré seul, et dire « Taken along the way » pour un trajet. Chercher la même répétition dans les autres revues de travaux.
