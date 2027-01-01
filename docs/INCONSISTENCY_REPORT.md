@@ -69,3 +69,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : le titre d’une salle compare la production du jour à celle du niveau (`signs.ts`, part arrondie, au plus 100 %). La colonne « Level » de l’onglet Industrie la compare à ce que ce monde peut en tirer, avec son gouvernement, son équipe et son poste (`serviceLevel.ts`, part arrondie vers le bas).
 - Mesure : lu dans les deux fichiers pendant O1.131. Sur un monde dont le multiplicateur vaut 1,1, un bâtiment à 46 % dans son titre est à 42 % dans l’onglet, sans essai qui les compare.
 - Issue retenue : décider quelle référence le joueur lit, puis employer la même aux deux endroits.
+
+### Le tableau des moteurs coupe les mots en français
+
+- Status: open
+- Constat : dans la fiche d’un chantier, « Vitesse », « Conso. », « pc/jour », « stellaire » et « 0,245 » sont coupés au milieu.
+- Mesure : visite `realHours` du 1er janvier 2027, `small fr` et `phone fr`, image `02-hull-card` ; `styles/surface.css`, règles `.engine-comparison`. Police à chasse fixe de 11 px dans quatre colonnes d’environ 200 px au total.
+- Issue retenue : police du texte pour ce tableau, mots jamais coupés, vérifié au téléphone et à 1152 px dans les deux langues, avec les trois moteurs.
