@@ -887,10 +887,27 @@ checks from earlier »
   showing its films there.
 - Pictures are still, drawn and edited by Codex, then animated with effects. Ships,
   gates and machines are real 3D models laid over them.
-- The remarks of 3 h 27 become a list of ten checks that every shot must pass,
+- The remarks of 3 h 27 become a list of checks that every shot must pass,
   judged moving: INTRO_STORYBOARD §3.1. The coordinator checks it alone before
   sending anything.
 - Unchanged from 3 h 32: the steady 24 pictures a second, the new end with the same
   narrator, the proof of about 20 seconds first, no paid service.
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 4. Unit O1.129.
+
+### ≈ 3 h 50 — The changes of shot are refused too, and a film critic is asked for
+
+Verbatim: « And the effects on "page change" are horribles also, the tvbeffects are
+all along not only during a slide page change.. shame on you on making such a shitty
+job, I want you to make a critic animated video reviewer with AAA still animated
+motions requirements. »
+
+- No effect on a change of shot: no band, tear, burnt edge or loss of signal. Clean
+  cuts and slow dissolves.
+- The tube look is constant and light all along. This is how the sentence is read;
+  the other reading, a tube look only on changes, is asked of the owner with the proof.
+- A film critic is made: independent from the maker, with the requirements of a major
+  studio for animated stills. Nothing goes to the owner before it accepts it. It is
+  first proved on the refused film.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 3.2. Unit O1.129.

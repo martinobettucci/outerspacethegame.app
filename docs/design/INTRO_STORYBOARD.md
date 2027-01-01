@@ -47,9 +47,11 @@ text, the pictures nor the music of another game is copied.
   scene: same camera, same horizon, same light, same haze and same grain as the picture.
 - **Everything at 24 pictures a second.** The age of the film comes from its light, its grain
   and its tube, never from missing pictures.
-- **Cathode tube.** Lines, a slight curve, glow, loss of
-  signal between chapters. A light layer, which never serves to hide a weak picture. It is drawn by the game over the pictures: the pictures stay clean
-  and the effect stays adjustable.
+- **Cathode tube, all along.** One constant and light look from the first picture to the last:
+  lines, a slight curve, glow. It never flares up to cover a change of shot. It is drawn
+  by the game over the pictures, so it stays adjustable.
+- **Changes of shot belong to cinema.** A clean cut on a movement or on a sound, or a slow dissolve
+  where time passes. No band, tear, snow, burnt edge, slide or loss of signal between two shots.
 - 4:3 frame at the centre of the screen, with the console around it on a wide screen.
 - The three peoples, the gates, the ships and the personal ship follow the game's own models:
   they serve as references for the drawings.
@@ -73,10 +75,19 @@ picture, never on a contact sheet. One « no » and the shot is made again.
 | 7 | Real matter | close views keep detail; no toy, no flat drawing beside a photograph, no melted hand or face, no readable false text |
 | 8 | One world | the same gate, ships and peoples as in the game, unchanged from shot to shot |
 | 9 | It tells its line | without sound, one understands what the narrator says at that moment |
-| 10 | The sound follows | each sound belongs to something seen, from its side of the picture; the voice stays clear |
+| 10 | Changes of shot | a clean cut or a slow dissolve that one does not notice; movement carries from one shot to the next; the tube look is the same before, during and after |
+| 11 | The sound follows | each sound belongs to something seen, from its side of the picture; the voice stays clear |
 
-The mission fills the table for each shot. The coordinator then watches the film moving and
-fills it again alone before anything is sent to the owner.
+### 3.2 The film critic
+
+A reviewer who did not make the film judges it before the owner sees it, at the level asked of the
+opening of a major studio game made of animated stills. It measures first (held pictures, jumps,
+still areas, changes of shot), then looks at runs of neighbouring pictures, and writes its
+faults with their time, their gravity and what would correct them. It has no memory of the maker's
+intentions or excuses. One serious fault and the film goes back. The critic is itself proved on
+the refused film: it must find the owner's faults there without being told them.
+
+The coordinator watches the film after the critic has accepted it, then sends it.
 
 ## 4. « The Silence »
 
@@ -90,7 +101,7 @@ fills it again alone before anything is sent to the owner.
 | 6 | 10 | A harvester dips towards a star, its hull glowing. | 3D ship over the star, turning as it dips, lit from below; heat haze, sparks; roar | « Mais les Portes brûlaient du carburant. Et le carburant venait des étoiles. » | « But the gates burned fuel. And the fuel came from the stars. » |
 | 7 | 9 | Close on a cockpit: a dial without figures, a face lit by the fire. | the needle trembles, the fire moves on the visor, the breath fogs it; the roar stops | « Une étoile n'a pas de jauge. » | « A star has no gauge. » |
 | 8 | 10 | The star turns white. A ship, then nothing. | one continuous rise to white, the 3D ship loses its shape in it; complete silence | « Quelqu'un a puisé une fois de trop. » | « Someone drew once too often. » |
-| 9 | 15 | Blackened worlds, fleets facing each other in ash. | two 3D fleets, short shots that each move in full, signal lost; drums far away | « Des empires entiers ont disparu en une après-midi. Les guerres qui ont suivi ne se livraient pas pour des terres. On se battait pour savoir qui s'arrêterait le premier. » | « Whole empires vanished in an afternoon. The wars that followed were not fought over land. They were fought over who would stop first. » |
+| 9 | 15 | Blackened worlds, fleets facing each other in ash. | two 3D fleets, short shots that each move in full, drums far away | « Des empires entiers ont disparu en une après-midi. Les guerres qui ont suivi ne se livraient pas pour des terres. On se battait pour savoir qui s'arrêterait le premier. » | « Whole empires vanished in an afternoon. The wars that followed were not fought over land. They were fought over who would stop first. » |
 | 10 | 11 | Hands lock star charts in a chest. A gate goes dark, ring by ring. | the lid closes in one movement; the 3D gate goes dark ring by ring; switches | « Alors les survivants ont caché leurs cartes, coupé les Portes, et se sont tus. » | « So the survivors hid their charts, cut the gates, and went quiet. » |
 | 11 | 10 | The galaxy, black. A dead gate, wrecks drifting. | 3D gate and wrecks that turn slowly, very slow pull back; almost nothing | « Le Silence a duré si longtemps que chacun se croit le dernier. Vous aussi. » | « The Silence has lasted so long that each believes they are the last. So do you. » |
 | 12 | 14 | A cold colony lights one lamp, then ten. A small ship above it. On the relay's tube, one dot. | the 3D personal ship comes down towards the lamps, which light one after the other on the snow; then the tube and the title; one ping, the theme | « Vous êtes parmi les derniers Souverains. Vous avez tiré votre peuple du feu. Vous l'avez sauvé. Mais l'avez-vous sauvé du pire ? Seul le temps le dira… Sire. » | « You are one of the last Sovereigns. You led your people out of the fire. You saved them. But did you save them from the worst? Only time will tell… Sire. » |
@@ -197,7 +208,7 @@ DESIGN_GUIDE §4.1. « Sovereign » is addressed as « vous » in French, with n
 |---|---|---|
 | 1 | three trial pictures (shots 1, 5 and 8), one moving shot with the tube effect, the voice in two tones | the trial, for a yes on the style |
 | 2 | the proof, about 20 s: the gate (shot 4) and the market (shot 5) by the method of §3 | moving, for a yes before the rest |
-| 2 bis | « The Silence » in full, each shot through §3.1 | the whole film |
+| 2 bis | « The Silence » in full, each shot through §3.1 and the critic of §3.2 | the whole film |
 | 3 | the player, the login key, the subtitles, Credits | in the game |
 | 4 | the six Sovereigns: about 36 drawings, voices | each film |
 
