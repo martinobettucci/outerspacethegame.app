@@ -29,7 +29,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
-| `intro-voice` | Astra 6.3 élevé, forfait Codex, `/tmp/claude-1000/launchcx.sh` (reprise) | `.tmp/claude/intro-voice-u` | O1.129 | en cours : plans 12, 12 bis, 17 et 19 en français et en anglais, puis le récit complet |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -449,6 +448,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `forged-hand` (O1.129) | Codex Astra | forfait | 4 min | 0 $ | acceptée : main juste, sans raccord visible |
 | 1/1 | `gm-engine-table` (tableau des moteurs) | Gemini 3.5 Flash Lite | gratuit | 3 min, une pause de quota comprise | 0 $ | acceptée : texte dicté appliqué exactement ; visite au coordinateur |
 | 1/1 | `intro-proof` (O1.129) | Opus 5.6 élevé | forfait Claude | neuf versions | 0 $ | acceptée par le critique puis par le responsable, règle des dix versions tirée de cet essai |
+| 1/1 | `intro-voice` (O1.129, 20 plans) | Astra 6.3 élevé | forfait Codex | 24 min | 0 $ | acceptée, un arrêt pour l’accord de copie, levé pour toutes les missions |
 
 ## Preuves du coordinateur
 
