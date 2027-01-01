@@ -44,7 +44,8 @@ now share a story.
 cultures burned outward from their cradles. Humans gave the most dangerous journeys to
 artificial humans, **the Forged**. At the end of the longest one, the Forged
 found the first **Stargates**: paired wormhole anchors that make two points
-one. They were **switched off**. Neither humans nor Vess had built them, and
+one. They were **switched off**. Neither humans nor Vess had built them. Some
+say a civilisation between the two did, and shut itself in. Nobody knows, and
 nobody asked why someone had put them out. They were copied, and for an age the
 galaxy was small.
 
@@ -107,8 +108,12 @@ the same people.
 Tall, unhurried, and **always, without exception, rich**. The Vess are the
 oldest surviving culture — the only one that came through the Starfall Wars
 with its wealth intact, because the Vess never kept their wealth anywhere a
-star could burn it. Nobody knows who they are or where they came from: they
-joined the young stellar society in peace, as if they had always lived there. A
+star could burn it. Nobody knows who they are or where they came from. They
+were met in peace and joined the young stellar society without difficulty, as if they
+had always lived there. **They showed the others how to draw fuel from the stars**, and
+every great journey was built on it. Some whisper that they are our elders from the
+future, and that the first gates belong to a people between us and them, who grew
+behind closed doors. Nothing proves it, and the Vess do not answer. A
 Vess in your market means your market matters; a Vess governor on your world
 is a statement of arrival. Nobody has ever seen a poor Vess. The Vess do not
 discuss this.

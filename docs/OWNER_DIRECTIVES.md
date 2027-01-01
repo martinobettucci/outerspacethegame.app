@@ -1059,3 +1059,33 @@ Proposed by the coordinator, waiting for the owner's choice:
   n'a pensé à demander qui les avait éteintes. »
 
 Unit O1.129.
+
+### ≈ 4 h 05 — Who the Vess may be: the owner's version
+
+Verbatim: « on les a trouves et pacifiques, intégrés a notre sociétés sans difficultés
+(on laisse planer qui sont nos aînés du futur? peut être ce sont les portes dune
+civilisation entre nous et eux qui se dont développés aux portes closes?). les vess
+nous ont montré la technologie des étoiles, comment puiser le duel, ce cazrburznt
+stellaire incroyable et puissant sur qui on a bâti l'exploration a des échelles
+inimaginables auparavant »
+
+Decided, in place of the coordinator's secret of 4 h 01 (Vess who came through the gates and
+switched them off):
+- The Vess were met, peaceful, and joined our society without difficulty.
+- Left hanging: are they our elders from the future? Do the gates belong to a
+  civilisation between us and them, which grew behind closed doors?
+- The Vess showed us the technology of the stars: how to draw the fuel on which
+  exploration was built, at a scale nobody could imagine before.
+
+Written in GAME_BIBLE §§2, 3. Proposed by the coordinator, waiting for the owner:
+- If they come from our future, they know what will happen. They cannot warn anyone: a saved
+  star would mean that they never exist. Never said, only possible.
+- They never finish a plate, they leave the last share; their silk carries a sky that nobody
+  recognises, which could be ours, much later.
+- New shot after the Vess: « Ils nous ont appris à puiser dans les étoiles. Un carburant si
+  puissant que plus rien ne semblait loin. »
+- End of the shot of the gates: « Les Vess les ont longtemps regardées. Ils n'ont rien dit. »
+- Shot of the harvesters: « Mais infinie… elle ne l'était pas. Une étoile n'a pas de jauge.
+  Les Vess ne nous l'ont dit qu'après. »
+
+Unit O1.129.
