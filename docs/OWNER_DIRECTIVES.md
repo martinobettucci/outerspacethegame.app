@@ -848,3 +848,28 @@ bad. How can we fix this shit? »
 - Owed: a proposal to fix it, then a short proof before the whole film is made.
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 4, BACKLOG O1.129. To do.
+
+### 3 h 32 — The opening film is made again: go, with H3
+
+Verbatim: « You may use h3 which is a better model and it should run in this
+machine »
+
+Answer to the proposal to make « The Silence » again, which said:
+
+- Movement at a steady 24 pictures a second. No drawn steps, no moving cut-out
+  over a still picture. The tube effect stays as a light layer on top.
+- Space and places in real 3D with the ships of the game, under one camera and
+  one light, with more detail for close views: gate, harvester, star, fleets,
+  dead gate, colony.
+- Shots with people as real video, the whole picture moving together: relay,
+  child, rocket crowd, market, pilot, star charts. On this machine, free. The
+  model is H3, the owner's choice, instead of Wan 2.2 which was proposed.
+- New end, same narrator: « The Silence has lasted so long that each believes
+  they are the last. So do you. You are one of the last Sovereigns. You led your
+  people out of the fire. You saved them. But did you save them from the worst?
+  Only time will tell… Sire. » The lamps of the colony come on, then the title.
+- First a test of about 20 seconds, the gate in 3D and the market as video, which
+  the owner judges moving. Nothing else is made again before that.
+- No paid service without a new agreement.
+
+Unit O1.129.
