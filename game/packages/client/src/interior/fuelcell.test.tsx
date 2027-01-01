@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/MANUAL_PLAN.md §10.188 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/MANUAL_PLAN.md §10.188 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
 import { BUILDINGS, FEED_DAYS, GEAR, RECIPES, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -175,9 +176,9 @@ describe('the bench for ship accessories', () => {
 
 describe('the words of the fuel cell plant', () => {
   it('names the product and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'fuel_cells')} · 60% of full pace`);
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'fuel_cells')} · 36% of full pace`);
     expect(roomLine(read({}, {}, 0.004), 'en')).toContain('less than 1%');
-    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'fuel_cells')} · 60\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'fuel_cells')} · 36\\s%\\s?du plein rythme$`, 'u'));
     expect(objectName(read().objects.find((o) => o.id === 'bulk-crystal_cold')!, 'fr')).toMatch(/50/);
   });
   it('has every state and control in both languages, one short sentence at most', () => {

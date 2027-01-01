@@ -45,6 +45,11 @@ export type DriveFrame = Readonly<{
 
 export const unit = (value: number) => Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 
+// @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246
+// A machine turns at the square root of its share of full pace, so that a weak
+// output still moves and sounds. A text that prints a share reads it back here.
+export const shareOfSpeed = (speed: number) => unit(speed) ** 2;
+
 function crewed(b: PlanetBuilding) {
   // @spec docs/BACKLOG.md#O5-45. The furnace that burns a surplus turns at the pace of the burning.
   if (b.burn) return Math.sqrt(unit(b.burn.pace));

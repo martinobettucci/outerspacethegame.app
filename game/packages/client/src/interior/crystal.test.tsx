@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
 import { CLIMATE_CRYSTAL, CRYSTAL_RESOURCES } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -102,8 +103,8 @@ describe('what the crystal extractor reads', () => {
 
 describe('the words of the crystal extractor', () => {
   it('names what comes out and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'crystal_hot')} · 60% of full pace`);
-    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'crystal_hot')} · 60\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'crystal_hot')} · 36% of full pace`);
+    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'crystal_hot')} · 36\\s%\\s?du plein rythme$`, 'u'));
     expect(roomLine(read({}, {}, 0.004), 'en')).toContain('less than 1%');
     expect(objectName(read().objects.find((o) => o.id === 'bulk-crystal_hot')!, 'fr')).toMatch(/30/);
   });

@@ -7419,7 +7419,23 @@ not discovered yet is a shadow without a name.
 The machines of a room turn at the square root of the real output, so that a weak output still moves
 visibly (`buildingDrive.ts`, `siteActivity.ts`). That root is made for the eye and the ear only. Every figure written for the
 player, the title of the room first, gives the real share: output delivered over the output of the level at full crew and full run.
-One function, beside the root, turns the speed of the machines back into that share, and no screen writes the speed itself.
+One function beside the root, `shareOfSpeed`, turns the speed of the machines back into that share, and no screen writes the speed itself.
+
+The title of each room takes its figure from these sources. Nothing is computed on the server for it.
+
+- **Water plant, mine, generic mine, farm, smelter, refinery, fuel cell plant, crystal extractor, lab.** The speed of the
+  room turned back into the share: the batches that the server delivers over those of the level, or, on a burning smelter, the
+  share of its burning rate.
+- **Workshop.** Its machines follow the crew on the benches, not an output: the speed is not turned back. While a Forged is
+  built, overhauled or taken apart, the title gives the capacity of the workshop today (`peoples.workshop.capacity`) over that of
+  its level at its best crew (`WORKSHOP_CHASSIS_PER_DAY`). With articles only, it gives the article rate served with the building
+  (`service.articleRate`). With nothing moving, zero.
+- **Shipyard.** Its speed is already the rate that the server gives to the order (`service.effective`, `service.articleRate`).
+  It is written as it is.
+- **Clinic, research center, observation station.** Their `service.rate`, already real.
+
+The figure is rounded to the whole percent, « less than 1% » between zero and one, and stops at 100% when a bonus takes the output
+above that of the level.
 
 ### 14.243 Inside the weapon foundry (O1.59)
 
@@ -7447,4 +7463,3 @@ motions and room sounds at rest. Keep the crew under duty lamps if present.
 Only the owner can read these orders, their conditions, the stores and the
 shift. The room adds no route, field on the wire, timer on the server or sound
 asset. See DESIGN_SYSTEM_APP §14.246, ANIMATION §43 and AUDIO_PLAN §13.
-

@@ -26,6 +26,7 @@ import { routeValue } from '../i18n/issuedNames';
 import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
+import { shareOfSpeed } from '../scenes/three/architecture/buildingDrive';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { worksLabels } from '../i18n/worksLabels';
 import type { ProbeLevel, UnitKey } from '@atg/shared';
@@ -138,25 +139,26 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.homes) {
     return t.homesLine(formatPeople(lang, plan.homes.count), plan.homes.part);
   }
+  // @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246. The share of full pace as it is printed.
+  // The pace of a room is the speed of its machines and is read back into a share first.
+  const percent = (share: number) => share > 0 && share < 0.01 ? t.tricklePace : routeValue(Math.round(share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
   const paced = plan.water ?? plan.crystal ?? plan.farm ?? plan.refinery ?? plan.cells ?? plan.lab;
   if (paced) {
-    const { pace } = paced;
-    const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
+    const share = percent(shareOfSpeed(paced.pace));
     if (plan.farm) return t.farmLine(plan.farm.lines.filter((line) => line.pace > 0).length, share);
     return t.waterLine(resourceName(lang, plan.crystal?.resource ?? (plan.water ?? plan.refinery ?? plan.cells ?? plan.lab)!.product.resource), share);
   }
   if (plan.mine) {
     const { pace, goods } = plan.mine, what = goods.length > 1 ? t.mineGoods(goods.length) : resourceName(lang, goods[0]!.resource);
-    return t.waterLine(what, pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+    return t.waterLine(what, percent(shareOfSpeed(pace)));
   }
   if (plan.smelter) {
     const { pace, job, feeds } = plan.smelter, what = job !== 'burn' ? resourceName(lang, job) : t.smelterBurning(feeds[0] ? resourceName(lang, feeds[0].resource) : '');
-    return t.waterLine(what, pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+    return t.waterLine(what, percent(shareOfSpeed(pace)));
   }
   if (plan.workshop) {
-    const { pace, couches, benches, more } = plan.workshop, jobs = [...new Set(couches.flatMap((c) => c.job ?? []))], made = benches.filter((b) => b.item).length + more;
-    const share = pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
-    return t.workshopLine(jobs, made, share);
+    const { share, couches, benches, more } = plan.workshop, jobs = [...new Set(couches.flatMap((c) => c.job ?? []))], made = benches.filter((b) => b.item).length + more;
+    return t.workshopLine(jobs, made, percent(share));
   }
   if (plan.market) return t.marketLine(plan.market.counters.filter((c) => c.kind !== 'free').length, plan.market.counters.length);
   if (plan.clinic) return t.clinicLine(routeValue(Math.round(plan.clinic.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
@@ -179,8 +181,9 @@ export function roomLine(plan: RoomPlan, lang: Language) {
     return line.join(' · ');
   }
   if (plan.yard) {
+    // The slip and the bench are paced by the service rate, which is a share already.
     const { pace, hull } = plan.yard;
-    return t.yardLine(hull && hullName(hull, lang), pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+    return t.yardLine(hull && hullName(hull, lang), percent(pace));
   }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;

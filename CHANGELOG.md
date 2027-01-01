@@ -114,7 +114,11 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 -->
+- Dans une salle, le titre dit la vraie production : un bâtiment qui rend 38 % du plein rythme affiche 38 %, et plus 62 % (O1.131).
+
 - Entrez dans l’arsenal pour suivre le montage du canon sous le portique ou celui du répartiteur de salve à l’établi (O1.59).
+
 
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
 - Dans l’usine de piles, levez les yeux pour suivre la lumière de votre cristal le long des trois grandes cellules inclinées, sous le ciel de votre monde (O1.122).

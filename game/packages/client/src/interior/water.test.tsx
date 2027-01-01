@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §14.181 | docs/MANUAL_PLAN.md §10.158 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
 import { BUILDINGS, FEED_DAYS, RECIPES, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -97,8 +98,8 @@ describe('what the water hall reads', () => {
 
 describe('the words of the water hall', () => {
   it('names the product and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe('Water · 60% of full pace');
-    expect(roomLine(read(), 'fr')).toMatch(/^Eau · 60\s%\s?du plein rythme$/u);
+    expect(roomLine(read(), 'en')).toBe('Water · 36% of full pace');
+    expect(roomLine(read(), 'fr')).toMatch(/^Eau · 36\s%\s?du plein rythme$/u);
     expect(roomLine(read({}, {}, 0.004), 'en')).toBe('Water · less than 1% of full pace');
     expect(roomLine(read({}, {}, 0.004), 'fr')).toMatch(/^Eau · moins de 1\u202f%\sdu plein rythme$/u);
     expect(roomLine(read({}, {}, 0), 'en')).toBe('Water · 0% of full pace');

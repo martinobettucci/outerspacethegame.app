@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
 import { ALL_RESOURCE_IDS, BUILDINGS, BURN_FUEL_PER_T, BURN_T_PER_DAY, burnPrice, FEED_DAYS, RECIPES, STAR_FUELS, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -126,7 +127,7 @@ describe('a smelter that burns a stock', () => {
     const lone = read({ burn: { pace: 0.5 } }, { orders: [order('gold', 'hydrogen', { subject: { name: 'gold', hostId: 'other', store: 'world' } })] });
     expect(lone.smelter).toMatchObject({ job: 'burn', feeds: [], product: null });
     expect(goods(lone)).toEqual([]);
-    expect(roomLine(lone, 'en')).toBe('Burning · 60% of full pace');
+    expect(roomLine(lone, 'en')).toBe('Burning · 36% of full pace');
   });
   it('runs at the pace that the surface shows', () => {
     const b = { ...site, burn: { pace: 0.25 } } as PlanetBuilding;
@@ -136,9 +137,9 @@ describe('a smelter that burns a stock', () => {
 
 describe('the words of the smelter', () => {
   it('names the steel or the burning, and the pace, under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'steel_l')} · 60% of full pace`);
-    expect(roomLine(read({ recipe: 'steel_h' }), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'steel_h')} · 60\\s%\\s?du plein rythme$`, 'u'));
-    expect(roomLine(burning(), 'en')).toBe(`Burning ${resourceName('en', 'water')} · 60% of full pace`);
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'steel_l')} · 36% of full pace`);
+    expect(roomLine(read({ recipe: 'steel_h' }), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'steel_h')} · 36\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(burning(), 'en')).toBe(`Burning ${resourceName('en', 'water')} · 36% of full pace`);
     expect(roomLine(burning(), 'fr')).toContain(resourceName('fr', 'water'));
     expect(objectName(read().objects.find((o) => o.id === 'bulk-ore')!, 'fr')).toMatch(/30/);
   });
