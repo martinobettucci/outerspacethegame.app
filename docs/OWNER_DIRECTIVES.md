@@ -1255,3 +1255,12 @@ Every version of every shot of the introduction is sent to the owner as soon as
 it is rendered and judged, accepted or refused. A refused version comes with the
 reasons, in plain words. Written in `docs/design/FILM_REVIEW.md` §9. The same
 holds for the six films of the Sovereigns.
+
+## 2027-01-01, 16 h 48 · Shot 2: the hand is on the wrong arm
+
+Verbatim: « the band..is reversed, it looks like a left hand was mounted on the right arm... »
+
+Seen on the first version of shot 2 of the introduction, where the old Forged puts his palm on the
+glass: with his right palm towards us, the thumb must be on the side of his face. Corrected at its
+cause, the shared model, and every hand of every shot is checked for its side. The check joins
+`docs/design/FILM_REVIEW.md` §8, which every team and every critic reads. O1.129.
