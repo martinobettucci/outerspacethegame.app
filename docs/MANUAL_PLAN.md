@@ -2013,6 +2013,8 @@ The Codex already names the places of the world list: on the ground, at the dock
 <!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §14.240 | docs/DESIGN_SYSTEM_APP.md §14.244 -->
 ## 10.218 — Full screen and the home screen (O1.128)
 
-One short entry where the Codex explains the bridge controls: the key that fills the
-screen, the way to leave it, and on a phone how the game goes on the home screen. In
-both languages. Nothing about addresses or certificates.
+One short entry beside Bridge settings in both languages. Full screen is at
+sign-in and beside Log out. The same key or Escape leaves it. On Android the
+install key appears at sign-in and in Credits when offered. On iPhone the steps
+are Share and Add to Home Screen, then open the icon. Nothing about addresses
+or certificates.

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
+/** @verifies docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 */
 /** @verifies docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 */
 import { readFileSync } from 'node:fs';
@@ -76,6 +78,6 @@ describe('the size of the page', () => {
 
 it('the page asks an ordinary phone for the width that the rule knows', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  expect(html).toContain("'width=" + PHONE_WIDTH + "'");
+  expect(html).toContain("'width=" + PHONE_WIDTH + ", viewport-fit=contain'");
   expect(html).toContain('Math.min(screen.width, screen.height) < 768');
 });

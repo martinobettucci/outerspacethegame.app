@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/MANUAL_PLAN.md §10.214 */
@@ -704,6 +705,7 @@ At the foot of the deck, on the left, three bays hold light steel, heavy steel a
   },
 
   audio: {
+    fullScreen: 'Choose Full screen at sign-in or beside Log out. Press the same key again or use Escape to leave. On Android, choose Install the game at sign-in or in Credits when your browser offers it. On iPhone, tap Share, then Add to Home Screen. Open the game from its icon.',
     // @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8
     voices: 'The voices of the game are made by artificial intelligence, as the Credits in Bridge settings also say.',
     orders: 'A refusal tells you why the order stopped. Correct the cause and review the terms again. If the reply is lost, the order may already have gone through. Check the latest stock, fleet positions or receipts before sending it again.',

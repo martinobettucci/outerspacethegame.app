@@ -108,6 +108,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 -->
+- Vous pouvez passer en plein écran dès la connexion ou depuis la barre du haut et ajouter le jeu à l’écran d’accueil de votre téléphone (O1.128).
+
 - La station d’eau se visite en plein air, comme sur la carte : vous êtes sous son aqueduc, l’eau court dans le canal au-dessus des arches et tombe dans les cuves rondes, et les voiles bougent au vent (O1.122).
 
 - L’intérieur du laboratoire est maintenant le laboratoire lui-même, ouvert en coupe : le noyau avec son escalier et son ascenseur, trois nacelles de verre reliées par des passerelles et, plus haut, la lanterne et son cristal. Chaque ligne travaille dans sa nacelle, sous le ciel de votre monde (O1.122).

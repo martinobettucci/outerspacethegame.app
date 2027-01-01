@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.114 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -25,11 +26,13 @@ import { api, type ApiError } from '../api.js';
 import { t } from '../i18n/en.js';
 import { PictureControl } from '../components/PictureControl';
 import { useAppState } from '../state.tsx';
+import { FullScreenKey, InstallKey } from '../fullScreen/ScreenKeys';
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/DESIGN_SYSTEM_APP.md §14.131 */
 import { CreditsKey } from '../credits/CreditsKey';
-// Copies, like those of App.tsx: the bridge repeats both sheets in its own order.
+// Copies, like those of App.tsx: the bridge repeats these sheets in its own order.
 import '../styles/station-windows.css?gate';
 import '../credits/credits.css?gate';
+import '../fullScreen/screen.css?gate';
 
 /** The sky is decoration and brings three.js with it. It is fetched after the
  * form is on screen. A Suspense here would hold the form back with it, and a
@@ -115,7 +118,9 @@ export function LoginScreen() {
         <span><img src="/atg.svg" width="46" height="46" alt="" /> ATG</span>
         <span aria-hidden="true" className="wake-rule" />
         <PictureControl />
+        <FullScreenKey lang={lang} />
         <CreditsKey lang={lang} />
+        <InstallKey lang={lang} />
       </div>
       <section className="ls-auth__story" aria-label="Across the Galaxies">
         <p className="wake-episode"><i /> {legends.theLuminousSilence}</p>

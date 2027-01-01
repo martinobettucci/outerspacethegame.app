@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
 /* A long hull name, a fourth instrument or another battle must not set
    the width of the station. These bands can gain a line on any desk. */
@@ -39,7 +40,7 @@
 @media (max-width: 960px) {
   .ls-shell { grid-template-rows: auto minmax(0, 1fr); }
   .ls-shell .ls-ribbon {
-    flex-wrap: wrap;
+    gap: 4px;
     justify-content: center;
     padding: 5px;
   }
@@ -48,6 +49,10 @@
   .ls-ribbon .sim-clock, .ls-shell .ls-ribbon .atg-signal { flex: none; }
   .ls-shell .ls-ribbon .ots-open { flex-basis: 44px; height: 44px; }
   .ls-shell .relay-toggle { min-height: 44px; }
+
+  @media (max-width: 861px) {
+    .ls-shell .ls-ribbon { flex-wrap: wrap; }
+  }
 
   /* One vertical reading order. Cap the ship list, not the ship sheet. */
   .atg-fleet {

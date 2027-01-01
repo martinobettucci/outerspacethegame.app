@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/MANUAL_PLAN.md §10.214 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/MANUAL_PLAN.md §10.207 */
@@ -1091,6 +1092,7 @@ function AudioBody() {
       <p>{c.audio.receiver}</p>
       <p>{c.audio.keys}</p>
       <p>{c.audio.access}</p>
+      <p>{c.audio.fullScreen}</p>
       <p>{c.audio.orders}</p>
       <p>{c.audio.visibility}</p>
       <p>{c.audio.escape}</p>

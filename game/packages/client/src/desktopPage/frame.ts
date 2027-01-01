@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 */
 import { asksForDesktop, FRAME_ID, pageSize, type Size } from './rule';
 
@@ -28,15 +29,20 @@ export function openDesktopPage(view: Window, start: () => void): boolean {
   let last: Size & { way: string } | undefined;
   const fit = () => {
     // Android gives the same width both ways up. The screen tells a turn, by its sides or its orientation.
-    const way = [screen.width, screen.height, screen.orientation?.type].join();
-    const now = { width: root.clientWidth, height: root.clientHeight, way };
+    const way = [screen.width, screen.height, screen.orientation?.type, !!page.fullscreenElement].join();
+    // The empty game mount occupies the safe area of the top page.
+    const area = page.getElementById('root') ?? root;
+    const now = { width: area.clientWidth, height: area.clientHeight, way };
     if (!now.width || !now.height) return;
     // Shorter the same way up while a text is typed: that is the keyboard of the phone.
     const typing = frame.contentDocument?.activeElement?.matches(TEXT_FIELD);
     if (last && typing && way === last.way && now.width === last.width && now.height < last.height) return;
     last = now;
     const { width, height, scale } = pageSize(now);
-    Object.assign(frame.style, { width: width + 'px', height: height + 'px', transform: 'scale(' + scale + ')' });
+    Object.assign(frame.style, {
+      left: area.offsetLeft + 'px', top: area.offsetTop + 'px',
+      width: width + 'px', height: height + 'px', transform: 'scale(' + scale + ')',
+    });
     // The browser may have moved the page to show the field.
     view.scrollTo(0, 0);
   };
