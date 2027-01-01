@@ -30,10 +30,8 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | étape 7 refusée par un critique neuf à 10 h 47 (main et bras de la femme en rouge, ouvriers du quai en blocs) ; huitième étape lancée le 1/1 à 10 h 47, 90 min prévues, peintures par Codex |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
-| `launch.sh`, Sonnet, forfait | `.tmp/claude/real-hours-u/` | `real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; Gemini a échoué, DeepSeek en pause ; 25 min prévues, 2 Go, essais ciblés | livré à 10 h 54 ; en relecture, à fusionner avec O1.133 |
+| `launch.sh`, Sonnet, forfait | `.tmp/claude/real-hours-u/` | `real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; Gemini a échoué, DeepSeek en pause ; 25 min prévues, 2 Go, essais ciblés | livré à 10 h 54 ; fusionné dans repo6 (0cc1edd689d), contrôles et visites en cours |
 | `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/one-share-u/` | `one-share` (O1.133, le titre d’une salle et l’onglet Industrie disent la même part ; DAT §14.248) ; 30 min prévues, 2 Go, essais ciblés | livré à 10 h 50 ; à relire et à fusionner après la publication de l’arsenal |
-| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/quay-people-a-u/` | `quay-people-a` (O1.129, planches peintes 22-friend, 23-marshal, 26-carrier ; PAINT5) ; 25 min prévues, 1 Go | lancé le 1/1 à 10 h 51 |
-| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/quay-people-b-u/` | `quay-people-b` (O1.129, planches peintes 24-rail, 25-desk, 27-keeper ; PAINT5) ; 25 min prévues, 1 Go | lancé le 1/1 à 10 h 51 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -446,6 +444,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `quay-gear` (O1.129) | Codex Astra | forfait | 12 min | 0 $ | acceptée, trois planches |
 | 1/1 | `foundry-room` (O1.59, O1.122) | Codex Astra | forfait | voir journal | 0 $ | retouchée : avis sortis du sous-titre ; publiée en ce4f37d5 |
 | 1/1 | `room-pace` (O1.131) | Sonnet | forfait | 20 min | 0 $ | acceptée, publiée en ce4f37d5 |
+| 1/1 | `quay-people-a` (O1.129) | Codex Astra | forfait | 11 min | 0 $ | acceptée : trois planches, mains justes |
+| 1/1 | `quay-people-b` (O1.129) | Codex Astra | forfait | 10 min | 0 $ | acceptée : trois planches, mains justes |
 
 ## Preuves du coordinateur
 
