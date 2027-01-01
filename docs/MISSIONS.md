@@ -32,6 +32,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
 | `launch.sh`, Sonnet, forfait | `.tmp/claude/real-hours-u/` | `real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; Gemini a échoué, DeepSeek en pause ; 25 min prévues, 2 Go, essais ciblés | livré à 10 h 54 ; fusionné dans repo6 (0cc1edd689d), contrôles et visites en cours |
 | `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/one-share-u/` | `one-share` (O1.133, le titre d’une salle et l’onglet Industrie disent la même part ; DAT §14.248) ; 30 min prévues, 2 Go, essais ciblés | livré à 10 h 50 ; à relire et à fusionner après la publication de l’arsenal |
+| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/forged-hand-u/` | `forged-hand` (O1.129, planche 28-forged, l’autre main du Forgé ; PAINT6) ; 12 min prévues, 1 Go | lancé le 1/1 à 11 h 57 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

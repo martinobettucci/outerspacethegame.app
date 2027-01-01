@@ -1136,3 +1136,10 @@ Verbatim: « si tu les as, envoie moi pour me faire patienter les version écart
 
 - The refused versions of the proof are sent with the reason of each refusal.
 - The owner gives their yes or their reservations on the version the critic has accepted, on no other (BACKLOG O1.129).
+
+## 2027-01-01, 11 h 59 · The other refused versions, with their faults
+
+Verbatim: « montre moi déjà les autres version refusés avec les défauts constatés »
+
+Versions 2 to 5 were sent at 10 h 01. Versions 6, 7 and 8 go now, each with its film and a picture of its faults. The rule of 10 h 01
+holds: the yes or the reservations of the owner wait for the version that the critic accepts (O1.129).
