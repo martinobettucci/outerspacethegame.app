@@ -218,3 +218,7 @@ Owner, 2027-01-01. Each shot has a count of its versions, written in the registe
 2. Versions 9 and 10 correct only blocking and serious faults, the cheapest cure first: remove, simplify, shorten. Nothing accepted is touched. From version 8 on, an accepted version is kept as it is.
 3. The tenth version is accepted whatever the verdict. The last review of a shot is kept in `docs/design/film-reviews/<shot>.md`: faults left, time, gravity, what would correct them.
 4. A fault of sound drawn from a measure alone is a doubt, never a reason to refuse. The owner heard the lamp that a critic had called silent.
+
+Every version of every shot is sent to the owner as soon as its critic has
+judged it, accepted or refused, and a refused one comes with its reasons in
+plain words (owner, 2027-01-01).

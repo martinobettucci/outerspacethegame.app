@@ -1244,3 +1244,14 @@ Or am I wrong? »
 
 The owner is right and the game already works this way. The rule stays as it was (DESIGN_GUIDE §11.4),
 with its reason now written beside it. The unit opened at 15 h 02 is withdrawn. O1.113.
+
+### 15 h 36 — Show every shot as it is made, refused ones too
+
+Verbatim: « Montre-moi les rendus des chaque shot, même s'ils sont refusés. Et
+quand ils sont refusés, tu me dis pourquoi. Tu fais ça au fur et à mesure que tu
+builds les shots. »
+
+Every version of every shot of the introduction is sent to the owner as soon as
+it is rendered and judged, accepted or refused. A refused version comes with the
+reasons, in plain words. Written in `docs/design/FILM_REVIEW.md` §9. The same
+holds for the six films of the Sovereigns.
