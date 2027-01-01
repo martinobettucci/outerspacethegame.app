@@ -3,7 +3,7 @@
 import { GEAR, roomCrewSize, type ResourceId } from '@atg/shared';
 import { expect, it } from 'vitest';
 import { buildFoundry } from './foundry';
-import { items, seconds, watches } from './foundryWatches';
+import { items, seconds, warned, watches } from './foundryWatches';
 import { report, watchRoom } from './roomCheck';
 
 const cases = watches(() => [
@@ -23,7 +23,7 @@ const cases = watches(() => [
 
 it.each(cases)('level $level, $name, $item', ({ level, plan, state, pace }) => {
   expect(plan.foundry).toMatchObject({ state, pace });
-  expect(plan.notes).toEqual([]);
+  expect(plan.notes.length > 0).toBe(warned(plan));
   const check = watchRoom(buildFoundry, plan, { seconds: seconds || 20, dt: seconds ? 0.1 : 0.15, warmup: 1.5 });
   expect(check.people).toBe(roomCrewSize(plan.crew, level));
   expect(report(check.findings)).toEqual([]);
