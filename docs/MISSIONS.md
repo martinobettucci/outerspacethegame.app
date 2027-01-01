@@ -29,12 +29,11 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | livré le 1/1 à 13 h 20, à intégrer |
-| `launch.sh`, Opus 5.6 élevé, forfait Claude | `.tmp/claude/intro-ship-u/MISSION.md` | `intro-ship` (O1.129, plans 1, 2, 3, 12 bis, 17, 18, 19) | en cours ; gris 01, 02, 03 et 18 acceptés avec remarques |
-| `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-space-u/MISSION.md` | `intro-space` (O1.129, plans 8, 11, 12, 15, 16) | en cours ; gris 08, 11, 12 et 16 acceptés avec remarques, 15 à refaire |
+| `launch.sh`, Opus 5.6 élevé, forfait Claude | `.tmp/claude/intro-ship-u/MISSION.md` | `intro-ship` (O1.129, plans 1, 2, 3, 12 bis, 17, 18, 19) | en cours ; sept plans gris acceptés avec remarques, peintures reçues |
+| `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-space-u/MISSION.md` | `intro-space` (O1.129, plans 8, 11, 12, 15, 16) | en cours ; cinq plans gris acceptés avec remarques |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-peoples-u/MISSION.md` | `intro-peoples` (O1.129, plans 4, 5, 6, 7) | en cours ; gris 04, 05, 06 et 07 acceptés avec remarques |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-halls-u/MISSION.md` | `intro-halls` (O1.129, plans 9, 10, 13, 14) | en cours |
 | `launchcx.sh`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/intro-score-u/MISSION.md` | `intro-score` (O1.129, musique, lieux et bruits du film) | maquette sonore livrée le 1/1 à 14 h 48, gardée ; reprise avec les vraies images (mêmes session et dossier) |
-| `launchcx.sh`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/intro-ship-art-u/MISSION.md` | `intro-ship-art` (O1.129, peintures du vaisseau : dormeurs et monde vu d’orbite) ; 40 min prévues, 1 Go | en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -455,6 +454,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `gm-engine-table` (tableau des moteurs) | Gemini 3.5 Flash Lite | gratuit | 3 min, une pause de quota comprise | 0 $ | acceptée : texte dicté appliqué exactement ; visite au coordinateur |
 | 1/1 | `intro-proof` (O1.129) | Opus 5.6 élevé | forfait Claude | neuf versions | 0 $ | acceptée par le critique puis par le responsable, règle des dix versions tirée de cet essai |
 | 1/1 | `intro-voice` (O1.129, 20 plans) | Astra 6.3 élevé | forfait Codex | 24 min | 0 $ | acceptée, un arrêt pour l’accord de copie, levé pour toutes les missions |
+| 1/1 | `intro-ship-art` (O1.129) | Astra 6.3, effort high | forfait Codex | 9 min | 0 $ | acceptée du premier coup ; cartes du monde agrandies de 1254 à 2048 points |
 
 ## Preuves du coordinateur
 
