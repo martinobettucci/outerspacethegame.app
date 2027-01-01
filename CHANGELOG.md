@@ -115,6 +115,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_SYSTEM_APP.md §14.89 -->
+- Le tableau des trois moteurs ne coupe plus ni les mots ni les chiffres, dans les deux langues (O2.29).
+
 - Le titre de chaque salle et l’onglet Industrie affichent le même pourcentage de production, y compris quand une fonderie brûle un surplus (O1.133).
 
 <!-- @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 -->

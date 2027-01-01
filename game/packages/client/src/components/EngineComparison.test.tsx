@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { ENGINE_TRAVEL, ENGINE_TYPES, HULLS } from '@atg/shared';
 import { EngineComparison, engineEffect, engineShift } from './EngineComparison';
 import { YardReadout } from './YardReadout';
@@ -51,5 +52,15 @@ describe('Engine effects before the order', () => {
     ));
     for (const word of ['Moteur', 'froid', 'chaud', 'gaz', 'sélectionné', '22,22', '0,395']) expect(html).toContain(word);
     expect(html).not.toMatch(/\b(?:cold|speed|burn|fitted|selected)\b/i);
+  });
+  it('never cuts a word or a figure of the table', () => {
+    const css = readFileSync(new URL('../styles/surface.css', import.meta.url), 'utf8');
+    const lines = css.split('\n');
+    const tableLine = lines.find((l) => l.includes('.engine-comparison table{')) || '';
+    const thTdLine = lines.find((l) => l.includes('.engine-comparison :is(th,td){')) || '';
+    expect(tableLine).toContain('var(--font-body)');
+    expect(thTdLine).toContain('overflow-wrap:normal');
+    expect(thTdLine).toContain('word-break:normal');
+    expect(css).toContain('.engine-comparison :is(td,thead th){white-space:nowrap}');
   });
 });

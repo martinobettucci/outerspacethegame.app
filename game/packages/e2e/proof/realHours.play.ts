@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @verifies docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
+/** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_SYSTEM_APP.md §14.89 */
 /** The card of an article and of a hull, then its confirmation, on one shipyard
  * with a short crew. Fresh seeded database with proof/realHours.sql. Nothing is
  * ordered. Mouse, finger and keyboard only. */
@@ -89,6 +90,22 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await openBlock(panel, 'hulls', line => press(line));
       const hull = panel.locator('.yard-scope strong + span').first();
       await expect(hull).not.toContainText(/base/i);
+      // The three engines: no word and no figure is cut in two, and the table stays in its frame.
+      const engines = panel.locator('.engine-comparison table');
+      await wheelTo(engines.locator('tbody tr').nth(1));
+      expect(await engines.evaluate(table => {
+        const cut: string[] = [];
+        const walk = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+        for (let node = walk.nextNode(); node; node = walk.nextNode())
+          for (const word of (node.textContent ?? '').matchAll(/\S+/gu)) {
+            const range = document.createRange();
+            range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) cut.push(word[0]);
+          }
+        if (table.getBoundingClientRect().right > table.parentElement!.getBoundingClientRect().right + 0.5) cut.push('table');
+        return cut;
+      })).toEqual([]);
+      await image('02-hull-engines', panel);
       await compare(hull, panel.locator('.panel-block[data-block="hulls"] [data-use-key]'), '02-hull');
       expect(errors).toEqual([]);
     });
