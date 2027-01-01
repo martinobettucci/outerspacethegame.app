@@ -726,3 +726,23 @@ again. The others up there have a stretch of their own and never cross. Nobody s
 the water: the bridge runs inside the rails, the walkway outside them. When the line stands,
 whoever is up there waits under the lamp of the walkway. The others wait on one row at the
 front of the terrace, between both ends of the run of the tug.
+
+
+## 37. Under glass: the farm (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §§14.201, 14.237 -->
+
+**Moved, not rewritten.** The boom, the drum, the shelves, the lines and the tools keep
+their clocks and their pace (DAT §14.196). The boom hangs from the great vault and rolls
+over the rows and over whoever walks between them, 2.5 m clear.
+
+**Stairs.** Six treads of 27 cm for each flight. The person of the first walk looks at the
+fruit of the first two rows, the one of the upper walks lives between the second and the
+third. Each has a flight alone: nobody meets on a step. Nobody stops on one. A
+stop of the farm leaves whoever is up there in place, under a small duty lamp.
+
+**Weather.** As in §33: it goes on when the farm stands. A drop ends on the glass of a
+vault, on a roof or on a silo. The first level leaves the bed of the roof in the rain.
+
+**Works.** The scaffold stands before the terraces while nobody serves: no walk of the
+crew crosses it.

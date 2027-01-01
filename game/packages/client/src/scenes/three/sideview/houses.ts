@@ -1,9 +1,9 @@
-/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.226, 14.234 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 */
 import type { Kit } from './kit';
 import { lamp } from './machines';
 
-/** A window of the back wall, from its corners. */
-export interface Pane { x0: number; x1: number; y0: number; y1: number }
+/** A window of the back wall, from its corners. `open`: a gate down to the floor, with nothing in it. */
+export interface Pane { x0: number; x1: number; y0: number; y1: number; open?: boolean }
 /** A low house of a place in the open, cut at the front: from where to where, how deep, how high.
  * `under` and `over`: both faces of its roof. */
 export interface LowHouse { from: number; to: number; back: number; front: number; under: number; over: number; wall: number }
@@ -20,15 +20,22 @@ export function lowHouse(k: Kit, h: LowHouse, look: HouseLook, panes: readonly P
     let x = from;
     for (const p of [...panes].sort((a, b) => a.x0 - b.x0)) {
       piece(x, p.x0, 0, under); piece(p.x0, p.x1, 0, p.y0); piece(p.x0, p.x1, p.y1, under); x = p.x1;
+      if (p.open) continue;
       const cx = (p.x0 + p.x1) / 2, cy = (p.y0 + p.y1) / 2, w = p.x1 - p.x0, high = p.y1 - p.y0;
       k.box('glass', 0xbfdcea, [cx, cy, z], [w, high, 0.02], { bevel: 0 });
       for (const y of [p.y0, p.y1]) k.box('steel', look.dark, [cx, y, z], [w + 0.08, 0.07, wall + 0.06], { bevel: 0.01 });
       for (let i = 0, n = Math.max(1, Math.round(w / 1.3)); i <= n; i++) k.box('steel', look.dark, [p.x0 + (i * w) / n, cy, z], [0.07, high, wall + 0.05], { bevel: 0.01 });
     }
     piece(x, to, 0, under);
-    // A dark base and a rail of brass along the wall.
-    k.box('machine', look.dark, [mid, 0.14, back + wall + 0.02], [wide, 0.28, 0.04], { bevel: 0.01 });
-    k.box('steel', look.trim, [mid, 1.02, back + wall + 0.012], [wide, 0.035, 0.025], { bevel: 0 });
+    // A dark base and a rail of brass along the wall, from gate to gate.
+    let start = from;
+    for (const stop of [...panes.filter((p) => p.open).sort((a, b) => a.x0 - b.x0).map((p) => [p.x0, p.x1] as const), [to, to] as const]) {
+      const cx = (start + stop[0]) / 2, w = stop[0] - start;
+      start = stop[1];
+      if (w < 0.05) continue;
+      k.box('machine', look.dark, [cx, 0.14, back + wall + 0.02], [w, 0.28, 0.04], { bevel: 0.01 });
+      k.box('steel', look.trim, [cx, 1.02, back + wall + 0.012], [w, 0.035, 0.025], { bevel: 0 });
+    }
     ends.forEach((end, i) => {
       const at = i ? to - wall / 2 : from + wall / 2, low = end === 'wall' ? under : 0.62;
       if (end !== 'open') k.box('panel', look.frame, [at, low / 2, middle], [wall, low, deep], { bevel: 0.012 });

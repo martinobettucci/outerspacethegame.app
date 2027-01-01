@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 */
 import { farmLineLimit } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import { farmShift } from './farmCrew';
 import {
-  BEAT, beatAt, BOOM, boomAt, DECK, DESK, dispatchOf, dosingAt, DRUM, farmRoom, gateOf, GLAZED, headAt, levelBoard, LINE, linesAt, LOFT, MIXERS, PITCH, ROSTER, rowAt, SEEDBED, SERVICE,
-  shiftOf, STANDS, STUBBLE, TERRACE, TOWER, towersAt, TROUBLE, tugWay, VATS, VALVES,
+  BEAT, beatAt, BOOM, boomAt, DESK, dispatchOf, dosingAt, DRUM, farmRoom, FLIGHT, gateOf, headAt, levelBoard, LINE, linesAt, MIXERS, PITCH, RAKE_POST, ROSTER, rowAt, SEEDBED, SERVICE,
+  shiftOf, STANDS, STUBBLE, TERRACE, TOWER, towersAt, TROUBLE, tugWay, VATS, VALVES, worksHouse,
 } from './farmPlan';
 import { Round, WALK } from './rounds';
 import { RAKE } from './tools';
@@ -15,8 +17,8 @@ import { PERSONAL } from './traffic';
 const stretches = (level: number): [string, number, number][] => {
   const { from, to } = dispatchOf(level);
   return ([
-    ['mixers', MIXERS[0].x - 1.1, MIXERS[1].x + 1.1], ['terraces', TERRACE.from, TERRACE.to], ['walk', DECK.from, DECK.to], ['drum', DRUM.from, DRUM.to],
-    ...linesAt(level).map((x, i) => ['line ' + i, x, x + LINE.width] as [string, number, number]), ...towersAt(level).map((x, i) => ['tower ' + i, x - TOWER.wide / 2, x + TOWER.wide / 2] as [string, number, number]),
+    ['mixers', MIXERS[0].x - 1.1, MIXERS[1].x + 1.1], ['terraces', TERRACE.from, TERRACE.to], ['stairs', FLIGHT.from, FLIGHT.to], ['drum', DRUM.from, DRUM.to],
+    ...linesAt(level).map((x, i) => ['line ' + i, x, x + LINE.width] as [string, number, number]),
     ['dispatch', from, to],
   ] as [string, number, number][]).sort((a, b) => a[1] - b[1]);
 };
@@ -29,13 +31,11 @@ describe('the farm in metres', () => {
       expect(to, name).toBeLessThan(room.length);
       if (i) expect(from, `${all[i - 1]![0]} then ${name}`).toBeGreaterThan(all[i - 1]![2]);
     });
-    for (const gap of [gateOf(level), GLAZED]) {
-      expect(gap.x + gap.width / 2).toBeLessThan(room.length);
-      expect(gap.height).toBeLessThan(room.height - 2);
-    }
+    const gate = gateOf(level);
+    expect(gate.x + gate.width / 2).toBeLessThan(room.length);
+    expect(gate.height).toBeLessThan(worksHouse(level).under - 0.4);
     expect(BOOM.rail + 0.4).toBeLessThan(room.height - 2);
     expect(rowAt(TERRACE.rows - 1).z - TERRACE.deep / 2).toBeGreaterThan(-room.depth);
-    if (level === 3) expect(LOFT.y + 3).toBeLessThan(room.height - 1);
     const floor = [ROSTER.x, VALVES.x, STANDS[0].x, STANDS[1].x, TROUBLE.x, SERVICE.post.x, DESK.x, linesAt(level)[0]! + LINE.pot.x];
     expect([...floor].sort((a, b) => a - b)).toEqual(floor);
   });
@@ -43,16 +43,17 @@ describe('the farm in metres', () => {
     for (const level of [2, 3]) {
       const had = (l: number) => stretches(l).filter(([name]) => name !== 'dispatch');
       for (const place of had(level - 1)) expect(had(level)).toContainEqual(place);
-      expect(had(level)).toHaveLength(had(level - 1).length + 2);
-      expect(farmRoom(level).height).toBeGreaterThan(farmRoom(level - 1).height);
+      expect(had(level)).toHaveLength(had(level - 1).length + 1);
+      expect(towersAt(level)).toEqual([...towersAt(level - 1), expect.any(Number)]);
+      expect(farmRoom(level).height).toBe(farmRoom(level - 1).height);
     }
     for (const level of [1, 2, 3]) expect(linesAt(level)).toHaveLength(farmLineLimit(level));
   });
   it('gives the sower, the cutter and the containers what they need', () => {
-    const { rim } = rowAt(SEEDBED.row), reach = DECK.post.x - RAKE.ahead - RAKE.far;
+    const { rim } = rowAt(SEEDBED.row), reach = RAKE_POST.x + RAKE.ahead + RAKE.far;
     // The tines lie on the bare earth, and never reach the plants.
-    expect(DECK.y + RAKE.sand - 0.1).toBeCloseTo(rim - SEEDBED.soil + 0.05, 1);
-    expect(reach - 0.3).toBeGreaterThan(SEEDBED.from);
+    expect(RAKE_POST.y + RAKE.sand - 0.1).toBeCloseTo(rim - SEEDBED.soil + 0.05, 1);
+    expect(RAKE_POST.x + RAKE.ahead + RAKE.near - 0.3).toBeGreaterThan(SEEDBED.from); expect(reach + 0.3).toBeLessThan(SEEDBED.to);
     expect(STUBBLE.to - STUBBLE.from).toBeGreaterThan(1.5);
     // The glass of a container shows over the machine in front of it.
     expect(LINE.vessels.y + LINE.vessels.height * 0.28).toBeGreaterThan(3);

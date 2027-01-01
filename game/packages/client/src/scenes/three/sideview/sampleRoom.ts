@@ -231,8 +231,8 @@ export function sampleExtractor(level: number, pace: number, { id = 'a', active 
 
 const FOODS_IN_ORDER = ['food_1', 'food_2', 'food_3'] as const satisfies readonly FoodId[];
 /** A farm at a pace, its stores half full. `foods` are its lines, `lines` what the server says of one of them. */
-export function sampleFarm(level: number, pace: number, { id = 'a', active = true, workforce = 100, foods = FOODS_IN_ORDER.slice(0, level), lines = {}, stock = {}, patch = {}, planet = {} }: {
-  id?: string; active?: boolean; workforce?: number; foods?: readonly FoodId[]; lines?: Partial<Record<FoodId, Partial<FarmLineReading>>>; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
+export function sampleFarm(level: number, pace: number, { id = 'a', active = true, workforce = 100, foods = FOODS_IN_ORDER.slice(0, level), lines = {}, stock = {}, outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; outside?: RoomState['outside']; foods?: readonly FoodId[]; lines?: Partial<Record<FoodId, Partial<FarmLineReading>>>; stock?: Partial<Record<ResourceId, number>>; patch?: object; planet?: object;
 } = {}): RoomPlan {
   const rate = (10 * 2 ** (level - 1) * pace) / foods.length;
   const building = {
@@ -243,7 +243,7 @@ export function sampleFarm(level: number, pace: number, { id = 'a', active = tru
   const held = { carbon: 30 * level, water: 40 * level, phosphor: 20 * level, sulfur: 25 * level, silicon: 15 * level, food_1: 200, food_2: 120, food_3: 60, ...stock };
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
-    building, craft: null, gear: null, vehicles: null, load: pace,
+    building, craft: null, gear: null, vehicles: null, load: pace, outside,
     planet: {
       buildings: [building], stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])), storageCapT: 1000, storageUsedT: 700, storagePooledT: 0,
       peoples: { counts: { human: workers(300), forged: workers(300), vess: workers(200) }, forged: { awake: 300 } }, ...planet,

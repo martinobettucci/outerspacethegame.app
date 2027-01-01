@@ -1,27 +1,29 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.201, 14.237 | docs/ANIMATION.md §37 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
 import { Chorus } from './chorus';
 import { crewOf } from './crew';
-import { bedMotion, boomRail, crops, dispatchBelt, harvest, loft, mixers, nurseries, paintOf, seedlings, terraces, valveBoard } from './farmBeds';
+import { archOver, bedMotion, boomRail, crops, dispatchBelt, harvest, mixers, nurseries, seedlings, terraces, valveBoard, walks } from './farmBeds';
 import { cookPost, cooksAt, farmShift, type LinePlace } from './farmCrew';
 import { hatchBox, lineMotion, linePlace, lineStore, stove, trades } from './farmLines';
 import {
-  BAY, CAN_POST, DECK, DESK, DRUM, farmRoom, gateOf, GLAZED, levelBoard, LINE, linesAt, ROSTER, rowAt, SERVICE, SICKLE_POST, TERRACE, TOWER, towersAt, VALVES, wingsAt,
+  BAY, CAN_POST, DESK, DRUM, farmRoom, gateOf, HALL, levelBoard, LINE, linesAt, RAKE_POST, roofOver, ROSTER, rowAt, SEEDBED, SERVICE, SICKLE_POST, SIDE_HOUSE, TERRACE, TOWER, towersAt, VALVES, WATCH, worksHouse,
 } from './farmPlan';
+import { greatVault, ground, houses, road, roofBed, silos, smallVault } from './farmShell';
 import { sickle } from './farmTools';
 import { farmLamps, refitSite, siteProps } from './farmWorks';
-import { bankAtHorizon, cutFrame, hall, highBay, markings, Plates, trim } from './frame';
+import { cutFrame, highBay, markings, Plates } from './frame';
 import { ladle, spout, wateringCan } from './homeTools';
 import { Kit, settle, type V3 } from './kit';
-import { hue, lamp, shadeless, sparks, tug } from './machines';
+import { hue, shadeless, sparks, tug } from './machines';
 import type { Matter } from './matter';
 import { TORCH } from './crew';
-import { vista } from './port';
+import { grounds, starField, tallSky, weather } from './openAir';
 import { levelOf } from './sidePlan';
 import type { Building, Mark, Place, Scene, Stage } from './stage';
-import { glide, standsBy } from './standby';
+import { glide, standsBy, type Source } from './standby';
 import { rake, valveWheel, type Tool } from './tools';
 import { chance, Streaks } from './water';
 import { boards, pumpDesk } from './waterLine';
@@ -31,47 +33,8 @@ type Crew = ReturnType<typeof crewOf> extends Generator<unknown, infer R> ? R : 
 /** Strength of the service lamp. [TUNE] */
 const SERVICE_POWER = 48;
 
-export const farmPlace = (level: number): Place => ({ room: farmRoom(level), start: 11.2, narrow: 9.2 });
-
-/** The fields and the sky go this far past both walls: beyond the edges of the widest screen. */
-export const FIELDS = 125;
-/** Behind the glass and the gate: planted fields up to the sky. */
-function yard(stage: Stage, root: T.Group, x: number, length: number, depth: number) {
-  const k = new Kit(), side = FIELDS, mid = length / 2;
-  k.part('yard', () => {
-    bankAtHorizon(k, length, depth, side, 0x6a6a58);
-    k.box('concrete', 0x6a6a58, [mid, -0.09, -depth - 37], [length + side * 2, 0.12, 74], { bevel: 0 });
-    k.box('concrete', 0x7c7c74, [x, -0.02, -depth - 20], [6.4, 0.06, 40], { bevel: 0 });
-    for (let i = 0; i < 9; i++) k.box('rock', i % 2 ? 0x4c6b34 : 0x7f7a38, [mid, 0.1, -depth - 9 - i * 6.2], [length + side * 2 - 8, 0.3, 3], { bevel: 0 });
-    for (let i = -4; i <= 4; i++) { const px = mid + i * 14; k.rod('steel', 0x8a9294, [px, 0, -depth - 30], [px, 6.4, -depth - 30], 0.12, 0.08, 8); k.box('paint', paintOf.enamel, [px, 6.4, -depth - 30], [9.6, 0.18, 0.3]); }
-    for (let i = 0; i < 6; i++) lamp(k, hue.warm, 5, [x + (i % 2 ? 2.5 : -2.5), 0.12, -depth - 3 - i * 4], [0.2, 0.2, 0.2]);
-  });
-  const out = stage.matter.mesh(k, 'Yard');
-  out.traverse((o) => { o.castShadow = false; });
-  root.add(out, vista(stage.matter, length, depth, stage, side));
-}
-
-/** Frames of the gate and of the glazed wall. */
-function openings(k: Kit, level: number, lit: boolean) {
-  const gate = gateOf(level), { depth: D } = farmRoom(level);
-  k.part('gate frame', () => {
-    trim(k, gate, -D, 0x4d5d5c, 0.91);
-    for (const s of [-1, 1]) {
-      const x = gate.x + s * (gate.width / 2 + 0.14);
-      k.box('machine', 0x4d5d5c, [x, gate.height / 2, -D + 0.9], [0.28, gate.height, 0.34]);
-      for (let j = 0; j < 5; j++) k.box('paint', j % 2 ? hue.hazard : hue.dark, [x, 0.24 + j * 0.48, -D + 1.09], [0.27, 0.48, 0.03], { bevel: 0 });
-    }
-    k.rod('steel', 0x647177, [gate.x - 3, gate.height + 0.35, -D + 0.95], [gate.x + 3, gate.height + 0.35, -D + 0.95], 0.32, 0.32, 20);
-    if (!lit) k.ribs('steel', 0x59666a, [gate.x, gate.height / 2, -D + 0.9], gate.width, gate.height, 0.24, 0.075);
-  });
-  k.part('glazed wall', () => {
-    trim(k, GLAZED, -D, paintOf.enamel);
-    const { x, width: w, height: h } = GLAZED, z = -D + 0.12;
-    for (let i = 0; i <= 6; i++) k.box('paint', paintOf.enamel, [x - w / 2 + 0.08 + (i * (w - 0.16)) / 6, h / 2, z], [0.14, h - 0.01, 0.16]);
-    for (const y of [0.1, 2.6, 5.2, h - 0.07]) k.box('paint', paintOf.enamel, [x, y, z], [w - 0.02, 0.14, 0.13]);
-    for (let i = 0; i < 6; i++) k.box(lit ? 'glass' : 'shade', lit ? 0xbfe5ef : 0x101a20, [x - w / 2 + ((i + 0.5) * w) / 6, h / 2, z - 0.02], [w / 6, h, 0.02], { bevel: 0 });
-  });
-}
+/** The first view stands before the terraces, with the foot of the vault and the low rooms on the right. */
+export const farmPlace = (level: number): Place => ({ room: farmRoom(level), start: 20, narrow: 19.4 });
 
 export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Building {
   const { matter: m } = stage, level = levelOf(plan.level), facts = plan.farm!, lit = plan.active, on = Number(lit);
@@ -89,15 +52,22 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
     for (const s of [-2.2, 2.2]) g.line(white, [gate.x + s, -9.4], [gate.x + s, -D], 0.11);
   });
   yield;
-  yield* hall(root, m, room, [GLAZED, gate], paint, { wall: 0x59695c, low: 0x3c4c40 });
-  yield* cutFrame(root, m, room, [22.6, ...wingsAt(level), L - BAY], lit, 17, true);
-  const shell = new Kit();
-  openings(shell, level, lit);
-  root.add(m.mesh(shell, 'Gate and glass'));
-  if (lit) yard(stage, root, gate.x, L, D);
+  yield* cutFrame(root, m, room, [], lit, 17, false, true);
+  const floor = new Kit(), land = new Kit(), shell = new Kit();
+  ground(floor, level); root.add(m.mesh(floor, 'Deck', paint));
+  yield;
+  // The land and the sky are there whoever serves: they are not lamps of the building.
+  grounds(land, room, stage.climate, (HALL.from + HALL.to) / 2); road(land, level);
+  const yard = m.mesh(land, 'Yard'), sky = tallSky(stage, room);
+  yard.traverse((o) => { o.castShadow = false; });
+  root.add(yard, sky.mesh);
+  yield;
+  houses(shell, level, lit); greatVault(shell, on);
+  if (level > 1) smallVault(shell, on);
+  root.add(m.mesh(shell, 'Vaults'));
   yield 'walls';
 
-  const plates = new Plates(), marks = new Map<string, Mark>(), shafts: Scene['shafts'] = [], pools: Scene['pools'] = [], glows: Scene['glows'] = [];
+  const plates = new Plates(), marks = new Map<string, Mark>(), shafts: Scene['shafts'] = [], pools: Source[] = [], glows: Source[] = [];
   const spot = (id: string, a: V3, b: V3, pin: V3) => {
     if (!plan.objects.some((o) => o.id === id)) return;
     const mark = marks.get(id) ?? { boxes: [], pins: [], aimAtPin: true };
@@ -106,22 +76,30 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
     marks.set(id, mark);
   };
   const services = new Kit();
-  for (let x = 2.8, i = 0; x < L - 0.8; x += 5.6, i++) {
-    const y = H - 2.03, z = -4.4, colour = i % 3 === 1 ? hue.warm : hue.white, beds = x > TERRACE.from && x < TERRACE.to;
-    services.part('hall light ' + i, () => highBay(services, x, y, z, H - 0.23, colour, 11 * on));
-    pools.push(new T.Vector3(x, y - 0.3, z));
-    shafts.push({ at: new T.Vector3(x, y - 0.1, z), color: new T.Color(colour), power: on, spread: 0.33 });
-    glows.push({ at: new T.Vector3(x + 0.7, beds ? 2.7 : 3.9, beds ? -7.6 : -6.9), color: beds ? 0xffc4d4 : i % 2 ? 0xffe6be : 0xe4ffd8, power: on * 32 });
+  const light = (list: Source[], x: number, y: number, z: number, power: number, color: number) => list.push({ at: new T.Vector3(x, y, z), power: power * on, color: new T.Color(color) });
+  // The lamps of the great vault hang from its glass bars, one in each bay.
+  const bay = (HALL.to - HALL.from) / HALL.bays, hung = 8.7, z = -4.6;
+  for (let i = 0; i < HALL.bays; i++) {
+    const x = HALL.from + (i + 0.5) * bay, colour = i % 2 ? hue.warm : hue.white;
+    services.part('pendant', () => highBay(services, x, hung, z, archOver(z) - 0.06, colour, 11 * on));
+    light(pools, x, hung - 0.3, z, 95, colour);
+    shafts.push({ at: new T.Vector3(x, hung - 0.1, z), color: new T.Color(colour), power: on, spread: 0.3 });
   }
-  boomRail(services, H);
+  // The low rooms have the lamps of their ceilings.
+  for (const x of [3, 8.8]) light(pools, x, SIDE_HOUSE.under - 0.25, z, 34, hue.warm);
+  for (let x = worksHouse(level).from + 3.4; x < L - 1; x += 6.2) light(pools, x, worksHouse(level).under - 0.25, z, 46, hue.warm);
+  for (let i = 0; i < TERRACE.rows; i++) for (const x of [16, 22]) light(glows, x, rowAt(i).rim + 0.95, rowAt(i).z + 0.9, 13, 0xffc4d4);
+  for (const x of [5.6, ...at.map((v) => v + 4.2), L - 4]) light(glows, x, 3, -6.6, 24, 0xffe6be);
+  for (const x of towersAt(level)) light(glows, x, TOWER.base + 2.4, TOWER.head + 0.9, 20, 0xd8f0b0);
+  boomRail(services);
   harvest(services, level);
   root.add(m.mesh(services, 'Services'));
   yield;
   const beds = new Kit();
   mixers(beds, plates, on);
-  terraces(beds, on);
-  nurseries(beds, level, on);
-  if (level > 2) loft(beds, plates, on);
+  terraces(beds, on); walks(beds, on);
+  roofBed(beds, level, on); nurseries(beds, level, on);
+  if (level > 2) silos(beds, plates, on);
   root.add(m.mesh(beds, 'Beds'));
   yield;
   crops(m, root, facts.lines.map((l) => l.food));
@@ -141,7 +119,9 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   valveBoard(posts, on);
   pumpDesk(posts, on, DESK, 'control desk');
   serviceLamp(posts, SERVICE);
-  siteProps(posts, facts, level, lit);
+  // A small duty lamp for whoever is on the steps or on the roof when the farm stops.
+  for (const w of WATCH(level)) posts.part('pendant', () => { posts.rod('machine', hue.dark, [w.x, w.y + 0.02, w.z], [w.x, w.y + 0.22, w.z], 0.2, 0.09, 14); posts.rod('steel', 0x2b3035, [w.x, w.y + 0.2, w.z], [w.x, w.y + (w.y > 10 ? 0.3 : 5.29), w.z], 0.018, 0.018, 6); posts.rod('standby', new T.Color(hue.warm).multiplyScalar(9), [w.x, w.y, w.z], [w.x, w.y + 0.02, w.z], 0.16, 0.16, 14); });
+  siteProps(posts, facts, lit);
   root.add(m.mesh(posts, 'Work posts'));
   yield;
 
@@ -160,9 +140,9 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   spot('desk-level', [board.x - 0.58, 0, board.z - 0.32], [board.x + 0.58, 2.18, board.z + 0.32], [board.x, 2.1, board.z]);
   spot('desk-control', [DESK.x - 1.15, 0, DESK.z - 0.4], [DESK.x + 1.15, 1.85, DESK.z + 0.5], [DESK.x, 1.7, DESK.z]);
   spot('desk-control', [VALVES.x - 0.9, 0, VALVES.z - 0.2], [VALVES.x + 0.9, 2.3, VALVES.z + 0.4], [VALVES.x, 2.1, VALVES.z + 0.2]);
-  for (let i = 0; i < TERRACE.rows; i++) { const { rim, z } = rowAt(i); spot('desk-control', [TERRACE.from, i ? rowAt(i - 1).rim : 0, z - TERRACE.deep / 2], [TERRACE.to, rim + 1.2, z + TERRACE.deep / 2 + 0.1], [TERRACE.from + 1.6 + i * 1.8, rim + 0.4, z + TERRACE.deep / 2]); }
+  for (let i = 0; i < TERRACE.rows; i++) { const { rim, z } = rowAt(i); spot('desk-control', [i === SEEDBED.row ? SEEDBED.to : TERRACE.from, i ? rowAt(i - 1).rim : 0, z - TERRACE.deep / 2], [TERRACE.to, rim + 1.2, z + TERRACE.deep / 2 + 0.1], [TERRACE.from + 3.2 + i * 1.8, rim + 0.4, z + TERRACE.deep / 2]); }
   spot('desk-control', [DRUM.from, 1.1, DRUM.z - 0.9], [DRUM.to, DRUM.y + 0.9, DRUM.z + 0.9], [(DRUM.from + DRUM.to) / 2, DRUM.y + 0.4, DRUM.z + 0.85]);
-  for (const x of towersAt(level)) spot('desk-control', [x - TOWER.wide / 2, 0, TOWER.z - TOWER.deep / 2], [x + TOWER.wide / 2, 6.8, TOWER.head + 0.1], [x, 4.4, TOWER.head]);
+  for (const x of towersAt(level)) spot('desk-control', [x - TOWER.wide / 2, TOWER.base, TOWER.z - TOWER.deep / 2], [x + TOWER.wide / 2, TOWER.base + 3.9, TOWER.head + 0.1], [x, TOWER.base + 2.9, TOWER.head]);
   root.add(plates.mesh(m.noise));
   const lamps = farmLamps(m, root, places, level);
   settle(root);
@@ -170,7 +150,9 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
 
   const heard = new Chorus(), grown = bedMotion(m, root, heard, level), lines = places.map((place, i) => (place === 'line' ? lineMotion(m, root, heard, i, at[i]!, facts.lines[i]!.food) : undefined));
   const tools = new Map<string, Tool>();
-  let now = facts, clock = 0, pace = 0, first = true, crew: Crew | undefined;
+  const stars = starField(room), falls = weather(room, (x, z) => roofOver(level, x, z));
+  root.add(stars, falls.group);
+  let now = facts, clock = 0, pace = 0, first = true, seconds = 0, above = '', crew: Crew | undefined;
   /** The beds follow the farm, each line its own output: one flywheel for each. */
   function pose(dt: number, direct = false) {
     pace = first || direct ? now.pace : glide(pace, now.pace, dt);
@@ -183,6 +165,14 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   function read(next: RoomPlan, direct = false) {
     now = next.farm!;
     let changed = lamps(now, lit);
+    const { daylight, fall } = now.outside, key = JSON.stringify(now.outside);
+    if (key !== above) {
+      above = key; changed = true;
+      const veil = fall ? 0.45 * fall.strength : 0;
+      sky.look.uniforms.day!.value = daylight * (1 - veil);
+      stars.visible = daylight < 0.3 && veil < 0.2;
+      falls.read(fall, seconds);
+    }
     stores.forEach((set, i) => { changed = set(now.lines[i]!) || changed; });
     const waits = standsBy(next);
     changed = !!crew?.traffic.rest(waits, direct) || changed;
@@ -196,19 +186,21 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   pose(0);
   const can = wateringCan(m, root, heard, CAN_POST);
   tools.set('feed valve', valveWheel(m, root, heard, 'Valve wheel', VALVES.post, 0x3f7f98));
-  tools.set('rake', rake(m, root, heard, DECK.post));
+  tools.set('rake', rake(m, root, heard, RAKE_POST));
   tools.set('can', can);
   tools.set('sickle', sickle(m, root, heard, SICKLE_POST));
   if (cook >= 0) { const post = cookPost(at[cook]!), spoon = ladle(m, root, heard, post); spoon.move(0, 9); tools.set('ladle', spoon); }
   can.move(0, 9);
   yield;
-  let tick: Scene['tick'] = () => undefined;
+  // With nobody there, only the rain goes on.
+  let tick: Scene['tick'] = (dt) => { seconds += dt; falls.pose(seconds); };
   if (plan.crew) {
     const pour = new Streaks(26, 0x8fdcf5, [0.009, 0.07, 0.009]), from = new T.Vector3(), flat = new T.Quaternion();
     root.add(pour.mesh);
     const team = crew = yield* crewOf(stage, root, farmShift(level, plan.id, places, trouble), crewShown(plan.crew, level), plan.folk, () => cart(m, facts.lines.map((l) => l.food)), heard, tools);
     team.every((t, dt) => {
       pose(dt);
+      seconds = t; falls.pose(t);
       const { on: open, tool } = can.state;
       spout(tool, from);
       pour.set((i, p, q) => {
@@ -233,12 +225,8 @@ export function* buildFarm(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
     if (standsBy(plan)) read(plan, true);
   }
   return {
-    marks, shafts, pools, glows, heard, tick, read,
-    ...(lit ? { service: { at: new T.Vector3(SERVICE.lamp.x, SERVICE.lamp.y - 0.1, SERVICE.lamp.z), color: hue.warm, power: SERVICE_POWER } } : {}),
-    openings: lit ? [
-      { at: new T.Vector3(GLAZED.x, 5.6, -D), half: new T.Vector2(GLAZED.width / 2, 2.3), way: new T.Vector3(0.2, -0.3, 1), color: new T.Color(stage.evening ? 0xffc686 : 0xd6f0fb), power: 1.2 },
-      { at: new T.Vector3(gate.x, gate.height / 2, -D), half: new T.Vector2(gate.width / 2, gate.height / 2), way: new T.Vector3(-0.2, -0.12, 1), color: new T.Color(stage.evening ? 0xffc686 : 0xbfe2fb), power: 1.3 },
-    ] : [],
+    marks, shafts, pools: [], glows: [], lamps: { pools, glows }, heard, tick, read, openings: [],
+    ...(lit ? { service: { at: new T.Vector3(SERVICE.lamp.x, SERVICE.lamp.y - 0.1, SERVICE.lamp.z), color: hue.warm, power: SERVICE_POWER, also: WATCH(level).map((w) => new T.Vector3(w.x, w.y - 0.1, w.z)) } } : {}),
   };
 }
 

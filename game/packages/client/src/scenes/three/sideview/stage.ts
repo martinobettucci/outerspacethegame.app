@@ -130,7 +130,7 @@ export const contentSignature = (plan: RoomPlan) =>
     plan.mine, plan.crystal,
     // A site: its progress, its goods, what stops it and its sky move in place.
     plan.site && { stage: plan.site.stage, recipe: plan.site.recipe },
-    // A farm that has its crew keeps its hall, whatever stops it. Its lines say which of them is being changed.
+    // A farm that has its crew keeps its place, whatever stops it. Its lines say which of them is being changed. Its sky moves in place.
     plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop, plan.clinic, plan.market, plan.lab,
     // A telescope: its table, its range and the sky outside move in place.
     plan.telescope && { state: plan.telescope.state === 'short' ? 'running' : plan.telescope.state, damaged: plan.telescope.damaged, bench: plan.telescope.bench },
@@ -144,7 +144,7 @@ export const contentSignature = (plan: RoomPlan) =>
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short', 'outside'].includes(key))
     || ((plan.mine || plan.crystal) && ['amount', 'share', 'left', 'pace'].includes(key))
-    || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    || (plan.farm && key === 'outside') || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
     // A workshop: a job that waits keeps its body on the couch, and an article its bench.
     : plan.workshop && ['amount', 'share', 'pace', 'short', 'missing', 'going', 'more'].includes(key) ? undefined
     : plan.probe && ['amount', 'left', 'count'].includes(key) ? undefined

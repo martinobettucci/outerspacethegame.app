@@ -15488,3 +15488,24 @@ Decided:
 Found on the way and mended in the shared rules: the feet of somebody on the ground, in line
 with what a stair leads to, were drawn on the floor above (`gait.ts`), and whoever came down
 a stair while the others left had no place under the lamp (`traffic.ts`).
+
+## 2026-12-31 — The farm under its vaults (O1.122)
+
+Problem: the served farm keeps its planted steps in a hall of sheet metal. Outside it is a glazed vault over terraces.
+
+Findings: `building-farm-*.webp` and the artwork show the same building. The model on the map was drawn again after those pictures: same contents at each level, another layout. The place follows the picture that the player sees in the catalogue.
+
+Choices:
+- One place seen from the side, 1 unit = 36 m. The parts stand side by side, not one before the other: a person must reach each of them.
+- The vault, 20 m high outside, is 14.3 m here. A higher one would leave its ridge out of reach of the camera or make people too small.
+- The terraces stay on the floor. A podium of 14 m would put them out of sight and out of reach.
+- Fruit of the model on the front of each row, crop of each food behind. Fruit alone would hide which foods are made; crops alone would lose the building.
+- The two dosing tanks of level 3 are the silos. A silo that stores food would invent a rule.
+- The front of the vault is cut from its eave down, as in the artwork. It still stops the rain.
+- The shelves stand in the small vault and serve the same post as before. Each has its person.
+- The scaffold of an upgrade stands before the terraces. Before the last line it was out of the first view.
+- Whoever takes a flight stands for a moment at each end and turns there: a corner taken at a walk crossed their legs.
+- The crane, its rail, the round plate and the mist of the artwork are not drawn: nothing in the game stands behind them.
+
+Consequences: facts, posts, lines and lamps of DAT §14.196 stay. The farm joins the rooms under the sky.
+
