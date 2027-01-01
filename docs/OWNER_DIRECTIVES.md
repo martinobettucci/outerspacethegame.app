@@ -828,3 +828,23 @@ His voice is saved twice as a private custom voice of the owner's Sound account,
 one for English and one for French, to be used again later. This is the consent
 that the tool asks for. The style of the trial is accepted and « The Silence »
 is made in full. Unit O1.129.
+
+### ≈ 3 h 27 — « The Silence » is refused: the picture and the end
+
+Verbatim: « ok, the lore is somewhat fine but in the end it doesn't engage the
+player. something like, you're one of the sovrains survivors and you have saved
+your people from the bad but did you really saved them from the worsts? Only time
+will tell... sire. And... it looks AWFUL, I mean the animated have jumping clunchy
+steps, you used out of prospective ships, you can render using 3D if you want. The
+market shows a nearly static image with a fully animated fluid 30fps person
+passing in front. So really, this is very bad looks horrible terrible ashemably
+bad. How can we fix this shit? »
+
+- The story stays. Its end speaks to the player: they are one of the surviving
+  Sovereigns, they saved their people from the bad, perhaps not from the worst.
+- The picture is refused: movement in jumping steps, ships pasted at a wrong
+  angle, one fluid passer-by before a still market. 3D rendering is allowed.
+- The film does not go into the game. The player screen waits for the new film.
+- Owed: a proposal to fix it, then a short proof before the whole film is made.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 4, BACKLOG O1.129. To do.
