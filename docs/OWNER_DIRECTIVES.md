@@ -1153,3 +1153,14 @@ on enverras les exigences déjà connues et les défauts déjà rencontrés, rig
 Yes. Every requirement and every fault met in the trial is written in
 `docs/design/FILM_REVIEW.md` and given to each mission of the final film before it
 starts. The maker checks the list first, the critic after. The list: FILM_REVIEW.md §8. O1.129, in progress.
+
+## 2027-01-01, 12 h 12 · Ten versions at most for each shot
+
+Verbatim: « la lampe n'est pas mouette, je pense que quoi qu'il en soit et pour éviter
+d'avoir trop de pertes, on va limiter à 10 le nombre de retours par plan. la dixième
+version est acceptées et consignée avec les derniers retour du dernier critique. »
+
+- The lamp of version 8 is heard: the critic's fault G5, drawn from a measure, is withdrawn.
+- A shot has ten versions at most. The tenth is accepted whatever the critic says, and recorded
+  with the last remarks. The trial counts: version 9 is being made, version 10 is the last.
+- Specified in `docs/design/FILM_REVIEW.md` §9 and INTRO_STORYBOARD §3.2. O1.129, in force.

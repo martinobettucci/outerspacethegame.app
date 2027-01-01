@@ -97,13 +97,14 @@ A reviewer who did not make the film judges it before the owner sees it, at the 
 opening of a major studio game made of animated stills. It measures first (held pictures, jumps,
 still areas, changes of shot), then looks at runs of neighbouring pictures, and writes its
 faults with their time, their gravity and what would correct them. It has no memory of the maker's
-intentions or excuses. One serious fault and the film goes back. The critic is itself proved on
+intentions or excuses. One serious fault and the film goes back,
+ten versions at most for each shot: the tenth is accepted and recorded with the last remarks (FILM_REVIEW.md §9). The critic is itself proved on
 the refused film: it must find the owner's faults there without being told them.
 
 Its requirements are in [FILM_REVIEW.md](FILM_REVIEW.md), its measure is `scripts/film-review.mjs`, its role is
 `.claude/agents/film-critic.md`.
 
-The coordinator watches the film after the critic has accepted it, then sends it.
+The coordinator watches the film after the critic has accepted it, or at the tenth version, then sends it.
 
 ## 4. « The Silence »
 
