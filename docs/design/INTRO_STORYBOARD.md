@@ -243,3 +243,20 @@ DESIGN_GUIDE §4.1. « Sovereign » is addressed as « vous » in French, with n
 
 43 shots, 14 recordings (7 films, 2 languages). Drawings and their edits, voices and sounds go
 through the Codex plan, as the owner asked.
+
+### 7.1 How the 20 shots are made
+
+Decided 2027-01-01, after the owner's go. Four teams make the shots in parallel, each from one set of
+places and persons, so that nothing changes design from shot to shot.
+
+| Team | Shots | Why together |
+|---|---|---|
+| ship | 1, 2, 3, 12 bis, 17, 18, 19 | one set, one old Forged, our own eyes |
+| space | 8, 11, 12, 15, 16 | all in 3D with the game's ships, gates and stars |
+| peoples | 4, 5, 6, 7 | painted places and crowds in depth |
+| halls | 9, 10, 13, 14 | the accepted trial, its market emptied, the council |
+| sound | the whole film | one music, one ear; each team gives the list of its events |
+
+One program draws the pictures of everybody on the graphics card, with the lens, grain and tube of the
+accepted trial. Each shot goes alone through the grey layout, then the critic, ten versions at most
+(FILM_REVIEW §9). The sound is judged on the whole film. A last critic sees the whole film.
