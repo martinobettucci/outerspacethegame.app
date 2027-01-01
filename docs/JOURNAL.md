@@ -15702,3 +15702,31 @@ adults free and show the stair inspector. The two languages use the same
 objects and lead to the same controls. The database, played visits, opening
 on the built client, recording, listening and campaign remain with the
 coordinator. The new place is delivered and the row stays served.
+
+## 2027-01-01 — The fuel cell plant under the sky (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
+
+The three great cells are the banks that charge the stacks. One clock drives
+the shoe, the three lengths of light and the moving contact above each one.
+The section shows the slant of the outside model in profile. The low floor
+keeps the production controls, readings and stores within reach. The coil
+gets its own ground only at the third level. The world supplies the light
+and the weather, independently of the shift.
+
+The 217 targeted checks and 134 campaign configuration checks pass. The watch
+covers 284 runs of ten minutes, each after 1.5 s of movement. There are 22
+states for each of the four crystals at each level, plus 20 checks of motion,
+loaded clearance, stops, restarts and the bench. No contact or excessive wait
+is reported. The dense third level has 189 parts and 415,068 triangles. Its
+median assembly time over five repeats outside the browser is 431 ms.
+
+Types, builds, all 3,501 shared tests and all 4,346 server unit tests pass.
+Of 18,297 client tests, 18,293 pass, including the 419 in the twelve changed
+test files. The four waits over 45 s in the level three farm with both outer
+lines in refit also occur with the original sources at 8583ec5f.
+
+The six visits keep the two worlds and the orders of the existing seed.
+Privacy on the database at both speeds, the visits and their pictures,
+listening to the film, opening time on the built client and the full campaign
+remain open.

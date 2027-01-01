@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -5,16 +7,20 @@
 import { roomCrewSize } from '@atg/shared';
 import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { aimMix } from '../../../audio/aimMix';
+import { ListeningDesk } from '../../../audio/listeningDesk';
 import { REFINERY_RECIPES } from '../../../interior/refinery';
+import { objectName, settleSigns, signText } from '../../../interior/signs';
 import { FUELCELL_HITS } from '../../../interior/useRoomSound';
+import { plantShift } from './fuelcellCrew';
 import { Kit } from './kit';
-import { hear } from './microphone';
-import { BANKS, BENCH_DX, cradles, DECK, endOf, LANE, lampsAt, TURRET, upstairs } from './fuelcellPlan';
+import { hear, roomMicrophone, ROOM_ZOOM } from './microphone';
+import { BANK, bankAt, BANKS, batchAt, BENCH_DX, CAP, CONTACT, CORES, cradles, DECK, endOf, FANS, FIRST, LANE, lampsAt, swell, TEMPO, TURRET, upstairs } from './fuelcellPlan';
 import { shelved, shownOf } from './refineryPlan';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleFuelcell } from './sampleRoom';
-import { sourcesOf } from './standby';
+import { daylightOf, sourcesOf, underSky } from './standby';
 import { bringMark, contentSignature, pickMark } from './stage';
 import { SideView } from './view';
 
@@ -59,6 +65,12 @@ describe('inside the fuel cell plant', () => {
     const { plan, marks, people } = sceneOf(level, 1, { recipe: 'cells_from_nox', item });
     expect(people()).toHaveLength(roomCrewSize(plan.crew, level));
     expect(new Set(marks.keys())).toEqual(new Set(plan.objects.map((o) => o.id)));
+    // The nearest pin is the one the keyboard uses. No equipment on the
+    // terrace may pull a ground-floor sign out of a short picture.
+    for (const [id, mark] of marks) {
+      expect(mark.pins.length, id).toBeGreaterThan(0);
+      expect(mark.pins.every((p) => p.y > 0 && p.y < DECK.y), id).toBe(true);
+    }
     // The press and every bank open what the plant makes.
     expect(marks.get('desk-banks')!.pins).toHaveLength(1 + BANKS.length);
     const { room, start, narrow } = rooms.fuelcell_plant.place(level), view = new SideView(room, start, narrow);
@@ -78,6 +90,42 @@ describe('inside the fuel cell plant', () => {
         expect(y, where + ' below plate').toBeGreaterThanOrEqual(top - 1e-6);
         const origin = new T.Vector3(s.x, s.eye, s.distance);
         expect(pickMark(marks, new T.Ray(origin, pin.clone().sub(origin).normalize())), where).toBe(id);
+      }
+    }
+  });
+  it.each(levels)('level %i: a keyboard visit from the top brings each sign below the header and clear of the keys', (level) => {
+    const { plan, marks } = sceneOf(level, 1, { item: 'cell_cracker' });
+    const { room, start, narrow } = rooms.fuelcell_plant.place(level);
+    for (const lang of ['en', 'fr'] as const) {
+      expect(new Set(plan.objects.map((o) => objectName(o, lang))).size).toBe(plan.objects.length);
+      for (const [w, h, aside] of screens) {
+        const view = new SideView(room, start, narrow);
+        view.aside = aside; view.resize(w, h);
+        view.key('End');
+        for (let i = 0; i < 4; i++) view.key('ArrowUp');
+        const top = w <= 650 ? 136 : 92;
+        const pinOf = (id: string) => marks.get(id)!.pins.reduce((a, b) => Math.abs(b.x - view.x) < Math.abs(a.x - view.x) ? b : a);
+        for (const o of plan.objects) {
+          bringMark(view, marks.get(o.id)!, pinOf(o.id), top);
+          const s = view.shot(), screen = (id: string) => {
+            const p = pinOf(id), k = s.distance / (s.distance - p.z);
+            return { id, x: w / 2 + (p.x - s.x) * k * h / s.tall, y: h / 2 - (s.eye + (p.y - s.eye) * k - s.middle) * h / s.tall };
+          };
+          const labels = plan.objects.flatMap((object) => {
+            const pin = screen(object.id);
+            return signText(object, lang) === null || pin.x < 0 || pin.x > w || pin.y < 0 || pin.y > h
+              ? [] : [{ ...pin, y: pin.y - 20, width: 30 }];
+          });
+          const signs = settleSigns(labels, 24, top, w, aside ? { x: w - aside, y: h - 160 } : undefined);
+          const at = o.kind === 'bulk' ? screen(o.id) : signs.get(o.id)!;
+          const where = [lang, w, h, o.id].join(' ');
+          expect(at, where).toBeDefined();
+          expect(at.x, where).toBeGreaterThan(20);
+          expect(at.y, where).toBeGreaterThanOrEqual(top - 1e-6);
+          expect(at.y, where).toBeLessThan(h - 20);
+          expect(at.x + 20 < w - aside || at.y + 22 < h - 160, where).toBe(true);
+          for (const [id, other] of signs) if (id !== o.id) expect(Math.hypot(at.x - other.x, at.y - other.y), where + ' versus ' + id).toBeGreaterThan(44);
+        }
       }
     }
   });
@@ -134,6 +182,40 @@ describe('the fuel cell plant follows the readings', () => {
     expect(sweep(0.5)).toBeCloseTo(Math.PI, 3);
     expect(sweep(0)).toBe(0);
   });
+  it('moves the paired contacts, cores, fans and switch with the measured pace, even on a damaged plant', () => {
+    const pace = 0.6, { tick, part } = sceneOf(3, pace, { patch: { condition: { hp: 18, maxHp: 100 } } });
+    const matrix = (name: string, i: number) => {
+      const m = new T.Matrix4();
+      (part(name) as T.InstancedMesh).getMatrixAt(i, m);
+      return m;
+    };
+    // Compare the actual draws with the lane over a little more than one lap.
+    let error = 0;
+    const match = (a: number, b: number) => { error = Math.max(error, Math.abs(a - b)); };
+    for (let frame = 0; frame <= 300; frame++) {
+      if (frame) tick(0.1, all);
+      const clock = FIRST + frame * 0.1 * TEMPO * pace, b = batchAt(clock);
+      for (const [i, x] of BANKS.entries()) {
+        const bank = b.banks[i]!, upper = bankAt(CAP.at - CAP.travel * bank.contact);
+        const plug = new T.Vector3().setFromMatrixPosition(matrix('Upper contacts', i));
+        match(plug.x, x + upper.x); match(plug.y, upper.y); match(plug.z, upper.z);
+        match(matrix('Contacts', i).elements[13], CONTACT.up + (CONTACT.down - CONTACT.up) * bank.contact);
+        for (const [j, height] of CORES.entries()) {
+          const m = matrix('Bank light', CORES.length * i + j), at = bankAt(height);
+          match(m.elements[12], x + at.x); match(m.elements[13], at.y);
+          match(m.elements[4], Math.sin(BANK.lean)); match(m.elements[5], Math.cos(BANK.lean));
+          match(new T.Vector3().setFromMatrixScale(m).x, swell(bank, j));
+        }
+      }
+      match(part('Isolator').rotation.z, -1.1 * (1 - b.blade));
+      for (const [i, fan] of FANS.entries()) {
+        const m = matrix('Roof fans', i);
+        match(m.elements[0], Math.cos(clock * 2 * Math.PI / (TEMPO * fan.period)));
+        match(m.elements[13], fan.y);
+      }
+    }
+    expect(error).toBeLessThan(0.00001);
+  });
   it('changes its lamps without building anything when the line stops, and names what is missing by its frame', () => {
     const { root, read, tick } = sceneOf(2, 1, { recipe: 'cells_from_hot' }), before = [...root.children];
     expect(burning(root)).toBe('Lamp running');
@@ -166,9 +248,21 @@ describe('the fuel cell plant while it stands', () => {
   });
   it('lets the light of the banks and of the coil out when the line stops, and never starts it again', () => {
     const seen = (pace: number) => { const { named, tick } = sceneOf(3, pace), lit = new Set<string>(); for (let i = 0; i < 200; i++) { tick(0.1, all); for (const name of ['Bank light', 'Coil light', 'Tip glow']) { const o = named(name)[0] as T.InstancedMesh, a = o.instanceMatrix.array as Float32Array; for (let n = 0; n < o.count; n++) if (Math.abs(a[n * 16]!) > 1e-3) lit.add(name + ' ' + n); } } return lit; };
-    expect(seen(1).size).toBe(BANKS.length + 9 + 4);
-    // A line that stands from the first look keeps the light of the moment where it stands: no bank charges.
-    expect([...seen(0)].filter((n) => n.startsWith('Tip'))).toEqual([]);
+    expect(seen(1).size).toBe(BANKS.length * 3 + 7 + 4);
+    expect(seen(0).size).toBe(0);
+  });
+  it('extinguishes all four tips immediately when motion is reduced in the middle of a discharge', () => {
+    const { tick, read, part, plan } = sceneOf(3, 1);
+    const tips = part('Tip glow') as T.InstancedMesh;
+    const glow = () => Array.from({ length: tips.count }, (_, i) => tips.instanceMatrix.getX(i));
+    for (let i = 0; i < 200; i++) tick(0.05, all);
+    expect(glow()).toEqual([1, 1, 1, 1]);
+    tick(0, all);
+    expect(glow()).toEqual([0, 0, 0, 0]);
+    tick(0.01, all);
+    expect(glow()).toEqual([1, 1, 1, 1]);
+    read!(plan, true);
+    expect(glow()).toEqual([0, 0, 0, 0]);
   });
   it('never blinks more than twice in a second', () => {
     const { named, tick } = sceneOf(3, 1), last = new Map<string, boolean>(), turns = new Map<string, number[]>();
@@ -188,16 +282,19 @@ describe('the fuel cell plant while it stands', () => {
     expect(pose(root).filter((l) => l.startsWith('Press ram'))).toEqual(before);
     expect(people().filter((p) => Math.abs(p.position.x - bench) < 1.2 && p.position.z < -4)).toHaveLength(1);
   });
-  it('gathers everybody on their own floor and sends them back, with the same people and models', () => {
-    const { root, read, tick, people } = sceneOf(2, 1), before = [...root.children], crew = people(), floors = crew.map((p) => p.position.y > 1);
+  it.each(levels)('gathers everybody on their own floor and sends them back, with the same people and models at level %i', (level) => {
+    const { root, read, tick, people } = sceneOf(level, 1), before = [...root.children], crew = people();
+    // The reader can be on the flight when the line stops. Follow each person to their actual duty lamp.
+    const places = plantShift(level, 'a', false).shift.walkers.map((w) => w.gather!.at(-1)!);
+    const home = () => crew.every((p, i) => { const s = places[i]!; return p.position.distanceTo(new T.Vector3(s.x, s.y ?? 0, s.z)) < 0.02; });
     for (let i = 0; i < 100; i++) tick(0.1, all);
-    expect(read!(sampleFuelcell(2, 0))).toBe(true);
+    expect(read!(sampleFuelcell(level, 0))).toBe(true);
     const down = () => people().filter((p) => p.position.y < 1);
     let seconds = 0;
-    while (Math.min(...down().map((p) => p.position.z)) < -3.2 && seconds < 120) { tick(0.1, all); seconds += 0.1; }
-    expect(seconds).toBeLessThan(60);
-    expect(people().map((p) => p.position.y > 1)).toEqual(floors);
-    expect(read!(sampleFuelcell(2, 1))).toBe(true);
+    while (!home() && seconds < 46) { tick(0.1, all); seconds += 0.1; }
+    expect(seconds).toBeLessThan(45);
+    expect(home()).toBe(true);
+    expect(read!(sampleFuelcell(level, 1))).toBe(true);
     for (let i = 0; i < 400; i++) tick(0.1, all);
     expect(Math.min(...down().map((p) => p.position.z))).toBeLessThan(-4);
     expect(root.children).toEqual(before);
@@ -241,11 +338,11 @@ describe('a fuel cell plant that nobody serves', () => {
 describe('the sound of the fuel cell plant', () => {
   it('lands six plates, three contacts and the two bells together once per lap', () => {
     const { heard, tick } = sceneOf(3, 1);
-    const times = (hit: string) => strikes.filter(s => s.hit === hit).map(s => s.phase);
+    const times = (hit: string) => strikes.filter(s => s.hit === hit).map(s => s.phase).sort((a, b) => a - b);
     const strikes: { hit: string; phase: number }[] = [];
     for (let frame = 1; frame <= 320; frame++) {
       tick(0.05, all);
-      const phase = (3 + frame * 0.05 * 0.75) % 12;
+      const phase = (FIRST + frame * 0.05 * 0.75) % 12;
       for (const { hit } of heard!.strikes) strikes.push({ hit, phase });
     }
     for (const [hit, targets] of Object.entries({
@@ -264,6 +361,28 @@ describe('the sound of the fuel cell plant', () => {
     }
     return { clips, hits };
   };
+  it.each([[1440, 780], [1152, 610], [915, 330]] as const)('keeps the banks and fans in the mix of the visit at %i by %i', (w, h) => {
+    const desk = new ListeningDesk(() => {}), field = vi.spyOn(desk, 'field'), heardHere = new Set<string>();
+    const mic = roomMicrophone({ desk, strike: (hit, how) => { if (how.level > 0) heardHere.add(hit); }, silence() {} },
+      () => ({ id: 'room', clip: 'fuelcell_plant', power: 0.2 }), () => true);
+    for (const level of levels) {
+      const { heard, tick } = sceneOf(level, 1, { item: level === 1 ? 'cell_cracker' : '' });
+      const { room, start, narrow } = rooms.fuelcell_plant.place(level), view = new SideView(room, start, narrow);
+      view.resize(w, h);
+      if (level === 2) view.key('ArrowUp');
+      if (level === 3) { view.key('End'); for (let i = 0; i < 4; i++) view.key('ArrowUp'); }
+      const shot = view.shot();
+      for (let i = 0; i < 170; i++) {
+        tick(0.1, all);
+        mic.hear(heard!, shot, room, 0.1);
+        const points = field.mock.lastCall![1];
+        expect(points.length).toBeLessThanOrEqual(8);
+        for (const { id, gain } of aimMix(points, ROOM_ZOOM, new Set(), 8)) if (gain > 0) heardHere.add(points.find((p) => p.id === id)!.clip);
+      }
+    }
+    mic.leave();
+    for (const clip of ['fuelcell_plant', 'belt', 'saw', 'fan', 'room/charge', 'transformer', 'step', 'coil']) expect(heardHere, clip).toContain(clip);
+  });
   it('comes from the saw, the press, the banks, the turret and the crew', () => {
     const { clips, hits } = listen(1, {}, 90);
     for (const clip of ['saw', 'slide', 'belt', 'pump', 'room/charge', 'platform', 'fan', 'wheel']) expect(clips, clip).toContain(clip);
@@ -293,5 +412,15 @@ describe('the sound of the fuel cell plant', () => {
     for (let i = 0; i < 6; i++) view.key('ArrowRight');
     expect(hear(at, view.shot(), room).x).toBeLessThan(first);
     expect(DECK.y).toBeGreaterThan(4);
+  });
+});
+
+describe('the sky of the world over the working banks', () => {
+  it.each(levels)('reads night and changes weather without starting level %i over', (level) => {
+    const day = sampleFuelcell(level, 1), night = sampleFuelcell(level, 1, { outside: { daylight: 0.06, fall: { kind: 'rain', strength: 1 } } });
+    expect(underSky(night)).toBe(true);
+    expect(daylightOf(night)).toBe(0.06);
+    expect(night.cells!.outside.fall?.kind).toBe('rain');
+    expect(contentSignature(day)).toBe(contentSignature(night));
   });
 });

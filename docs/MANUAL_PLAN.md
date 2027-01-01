@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
@@ -1707,15 +1708,17 @@ It gives no tonnage and never says that another world holds something else.
 
 > @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210
 
-The chapter of the buildings says, in one passage, what the inside of a fuel cell
-plant shows: the crystal that is sliced, the slices and the silicon plates pressed
-into a stack, the banks that charge it one after the other, the turret that
+At the foot of the three great banks the player sees the sky of the world.
+The passage on the plant tells how to look up at the tips, and how the light
+of the crystal climbs the banks (O1.122, DAT §14.239). It follows the crystal
+from the saw to the press, where the slices and the silicon plates
+form a stack, the banks that charge it one after the other, the turret that
 finishes the cells and the rack. It says in one sentence how it differs from a
 refinery, tells what each level adds, how to read a stop on the four lamps, what
 the bench makes, and which object opens which control. A click on the picture
 orders nothing.
 
-The days of a full glass come from `@atg/shared`. The passage speaks of the
+The days of a full rack or silo come from `@atg/shared`. The passage speaks of the
 crystal of the recipe and names none of the four, gives no yield for one of them,
 and never says that a world hides another. One sentence of the passage on sounds
 names those of the plant.

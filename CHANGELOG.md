@@ -113,8 +113,12 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
+- Dans l’usine de piles, levez les yeux pour suivre la lumière de votre cristal le long des trois grandes cellules inclinées, sous le ciel de votre monde (O1.122).
+
 - Le devis d’un trajet d’habitat ou d’un assemblage ne dit plus deux fois ce qui va manquer (O5.29).
 - Dans la raffinerie, suivez le remplissage des piles sous les auvents, puis levez les yeux le long de l’escalier en colimaçon jusqu’aux passerelles et à la torchère (O1.122).
+
 
 - L’extracteur de cristaux se visite en plein air, comme sur la carte : vous êtes au pied d’aiguilles vivantes bien plus hautes que vous, les bras les taillent au-dessus du bac de lavage, et leurs racines s’éteignent dans le sol à mesure que le gisement se vide (O1.122).
 

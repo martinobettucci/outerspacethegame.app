@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
@@ -1325,9 +1326,9 @@ seconds of silence between single contacts in a take. Keep the attack within
 | `machine/saw` | Diamond rim grinding crystal, 3 m | loop 10 s | −25 | Fuel cell plant blade turning at 2.4–10.8, reuse §16 |
 | `room/plate-1` | Thin crystal and silicon plates meeting flat, 1.5 m | single 0.12–0.55 s | −19 | Fuel cell press stack at the end of each fall, 3.95 plus the plate index |
 | `room/contact-1` | High-voltage copper contactor closing under load, 2 m | single 0.12–0.6 s | −17 | Fuel cell bank shoe fully down at 3.2, 6.1 and 9 |
-| `room/charge` | Low broad electrical vibration of a charging bank, 3 m | loop 10 s | −25 | Fuel cell bank at its light, rise in pitch with charge, fade with the light before the shoe opens |
+| `room/charge` | Low broad electrical vibration of a charging bank, 3 m | loop 10 s | −25 | Fuel cell plant, at the foot of each great bank (§14.239 of DAT), rise in pitch with charge, fade with the light before the shoe opens |
 | `room/bell-1` | Hollow steel bell settling onto a gasket, 2 m | single 0.2–0.75 s | −17 | Fuel cell turret when the pair of bells seats at 3.7 |
-| `room/coil-1` | Soft electrical fizz dying between copper tips, 3 m | single 0.2–0.8 s | −19 | Fuel cell plant level three, rising tip glow crossing 0.6 |
+| `room/coil-1` | Soft electrical fizz dying between copper tips, 3 m | single 0.2–0.8 s | −19 | Fuel cell plant level three, above the control house at the tips, rising glow crossing 0.6 |
 | `room/servo` | Small quiet geared servo under load, 1.5 m | loop 10 s | −26 | Workshop couch wrist travelling in any axis, hood on its moving carriage |
 | `room/clip-1` | Thin spring plate clicking onto a metal shell, 1.5 m | single 0.12–0.5 s | −19 | Workshop assembly and overhaul, wrist lets go at 12.4 of each trip |
 | `room/bin-1` | Small plate laid into a lined sorting bin, 1.5 m | single 0.15–0.6 s | −19 | Workshop dismantling, wrist lets go at 12.4 over the bin |

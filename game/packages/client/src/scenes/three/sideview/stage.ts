@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -147,7 +148,7 @@ export const contentSignature = (plan: RoomPlan) =>
     // Homes: the stores, the light and the counts of the signs move in place.
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short', 'outside'].includes(key))
     || ((plan.mine || plan.crystal) && ['amount', 'share', 'left', 'pace', 'outside'].includes(key))
-    || ((plan.farm || plan.refinery) && key === 'outside') || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
+    || ((plan.farm || plan.refinery || plan.cells) && key === 'outside') || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
     // A workshop: a job that waits keeps its body on the couch, and an article its bench.
     : plan.workshop && ['amount', 'share', 'pace', 'short', 'missing', 'going', 'more'].includes(key) ? undefined
     : plan.probe && ['amount', 'left', 'count'].includes(key) ? undefined

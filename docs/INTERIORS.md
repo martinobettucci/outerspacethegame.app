@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/SCHEMA.md §175 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 -->
 <!-- @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
@@ -41,7 +42,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 7 | `smelter` | Smelter: the furnace, one casting line for each level, light or heavy steel, and the burner | O1.59 | served, volumes checked over ten game minutes at the three levels with both steels and while a stock burns; played, filmed and looked at; listening and full campaign open |
 | 8 | `refinery` | Refinery on the open apron, banded columns with a spiral stair, galleries and tanks on legs, bath and filling line, cabin with the accessory bench | O1.59 | served in its true place, live since 2027-01-01 (O1.122), volumes checked over ten game minutes at the three levels with the four crystals and in each state; privacy proved on a database; two of its six visits played and looked at; the other four, opening times, listening and full campaign open |
 | 9 | `crystal_extractor` | Crystal extractor: living spires far taller than a person in their shaking bed, in the open, one arm for each level, washing and sorting under a low roof, padded racks, cabin, gallery | O1.59 | served in its true place, live since 2027-01-01 (O1.122), volumes checked over ten game minutes at the three levels with the four crystals and in each state; privacy proved on a database; two of its six visits played and looked at; the other four, listening and full campaign open |
-| 10 | `fuelcell_plant` | Fuel cell plant: crystal saw, press, three charging banks, turret of cells, transformers and discharge coil | O1.59 | served, **place to redo (O1.122)**, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at on three screens, privacy proved on a database; listening and full campaign open |
+| 10 | `fuelcell_plant` | Fuel cell plant under the sky, saw and press below three great leaning banks, turret, control house, transformers and coil | O1.59 | served in its true place, live since 2027-01-01 (O1.122, DAT §14.239), volumes checked over ten game minutes at all three levels with each crystal and in each state, privacy, six visits, film, review, listening, opening on the built client and full campaign open |
 | 11 | `depot` | Depot · bulk silos, bins, tanks, weighing and loading | O1.59 | served, visit played and filmed, conveyor and scale sounds, listening and campaign to do |
 | 12 | `workshop` | Workshop: Forged bay with one couch for each level, sorted bins, benches with the article under way | O1.59 | served, volumes checked over ten game minutes at the three levels with each job of the day; privacy proved on a database, played in both languages on three screens and filmed (2026-12-30); listening and full campaign open |
 | 13 | `market` | Market: paved square under the sky, globe on its stone foot in front of the stepped tower, two arcades with their galleries, one stall under a striped vault for each slot with its great scales and two lifts, pool columns, auction floor with its bell, panoramic lift | O1.59 | served; its true place, the square of the building itself, is live since 2027-01-01 (O1.122): volumes checked over ten game minutes at the three levels and in each state; private to its owner at both speeds (2026-12-30); two of the six visits of the new place played and looked at; the other four, opening time on the built client, listening and full campaign open |
@@ -150,6 +151,6 @@ Three are plainer than the others. `depot`: its artwork shows a gantry and racks
 
 ## Count
 
-56 interiors: 20 served, 36 to do. One served building still needs its place redone (O1.122).
+56 interiors: 20 served, 36 to do.
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

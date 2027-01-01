@@ -355,6 +355,10 @@ The compressor strokes 0.062 on X in 2.5 s, the second in opposition. Cooling tu
 
 **Sound.** Hear the feed, closing blade, table, rollers and fans over `ambience/fuelcell_plant`. Each press strikes once at the bottom. The transformer hum follows the live bridge. The high coil discharges at the flash of the bank on the plot or each successive point in section.
 
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.202, 14.239 | docs/ANIMATION.md §42 -->
+
+**Inside** (O1.59, O1.122, DAT §14.239). Follow a stack from the press. It takes a third of its charge at the foot of each leaning cell. Once the contact closes, light climbs the three lengths of the core. At level three the four tips glow together once a lap, never in a still picture. The line follows the pace on the panel. A broken insulator leaves that pace unchanged. An accessory on order has its own bench and its own clock.
+
 | Rest | No crew | No goods | Damaged | Works | Reduce |
 |---|---|---|---|---|---|
 | Heads up, blade open | Cores dark | Empty seats, no charge | Common loss once | Closed jackets, no charge | Hold the pose, keep live lamps and sound |

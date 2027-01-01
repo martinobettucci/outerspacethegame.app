@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
 import { crewShown } from '../../../interior/roomPlan';
 import { plantShift, type WheelId } from './fuelcellCrew';
 import {
-  BANKS, batchAt, BELL, BENCH_DX, COIL, CONTACT, consolesAt, DECK, deckEnd, endOf, FEED, gateOf, HOUSE, LANE, LAP, lampsAt, MAGAZINE, PACKER, plantRoom, PLATES, PRESS, RACK, RACKER, SAW, seatAt, seats,
-  SILO, STACK_FOOT, STACK_TOP, stackAt, STACKS, STORE_DX, TEMPO, TRANSFORMERS, TROUBLE, TURRET, upstairs, WAFER_RADIUS,
+  BANK, BANKS, batchAt, BELL, BENCH_DX, COIL, CONTACT, consolesAt, DECK, deckEnd, endOf, FEED, gateOf, LANE, LAP, lampsAt, MAGAZINE, PACKER, plantRoom, PLATES, PRESS, RACK, RACKER, SAW, seatAt, seats,
+  SILO, STAIRS, STOPS, STACK_FOOT, STACK_TOP, stackAt, STACKS, STORE_DX, TEMPO, TRANSFORMERS, TROUBLE, TURRET, upstairs, WAFER_RADIUS,
 } from './fuelcellPlan';
 import { CELL } from './refineryPlan';
 import { Round, WALK } from './rounds';
@@ -19,30 +21,40 @@ const all = Array.from({ length: LAP * 200 + 1 }, (_, i) => ({ t: i / 200, ...ba
 describe('the fuel cell plant in metres', () => {
   it('sets the machines in the order the matter follows', () => {
     for (const l of levels) {
-      const e = endOf(l), order = [SILO.x, RACK.x, SAW.to, PRESS.x, ...BANKS, PACKER.x, TURRET.x, RACKER.x, ...TRANSFORMERS.slice(0, l > 1 ? 3 : 0), ...(l > 2 ? [COIL.x] : []), e + STORE_DX, e + BENCH_DX, e + HOUSE.dx, gateOf(l).x];
+      const e = endOf(l), order = [SILO.x, RACK.x, SAW.to, PRESS.x, ...BANKS, PACKER.x, TURRET.x, RACKER.x, e + STORE_DX, e + BENCH_DX, ...(l > 2 ? [COIL.x] : []), gateOf(l).x];
       expect([...order].sort((a, b) => a - b)).toEqual(order);
     }
   });
-  it('grows in length and height, with the same end at each level', () => {
-    levels.slice(1).forEach((l) => { expect(plantRoom(l).length).toBeGreaterThan(plantRoom(l - 1).length + 7); expect(plantRoom(l).height).toBeGreaterThan(plantRoom(l - 1).height); });
-    for (const l of levels) { expect(plantRoom(l).length - endOf(l)).toBeCloseTo(plantRoom(1).length - endOf(1)); expect(gateOf(l).x + gateOf(l).width / 2).toBeLessThan(plantRoom(l).length); expect(deckEnd(l)).toBeLessThan(endOf(l) + HOUSE.dx - HOUSE.width / 2); }
+  it('adds the transformers above the lane and extends the cut only for the coil', () => {
+    expect(plantRoom(2)).toEqual(plantRoom(1));
+    expect(plantRoom(3).height).toBeGreaterThan(plantRoom(2).height);
+    expect(plantRoom(2).length).toBeLessThan(COIL.x + COIL.radius);
+    expect(plantRoom(3).length).toBeGreaterThan(COIL.x + COIL.radius);
+    for (const l of levels) {
+      expect(gateOf(l).x + gateOf(l).width / 2).toBeLessThan(plantRoom(l).length);
+      expect(deckEnd(l)).toBeGreaterThan(endOf(l) + BENCH_DX);
+      expect(endOf(l)).toBe(endOf(1));
+    }
   });
   it('stops a stack under the press, at the foot of each bank and in the packer', () => {
-    expect([1, 2, 3, 4, 5].map((n) => LANE.first + n * LANE.pitch)).toEqual([PRESS.x, ...BANKS, PACKER.x]);
+    expect(STOPS.slice(1)).toEqual([PRESS.x, ...BANKS, PACKER.x]);
     expect(LANE.first).toBeLessThan(SAW.to);
+    for (let k = 0; k < STACKS; k++) {
+      expect(stackAt(k, 0).x).toBeCloseTo(STOPS[k]!);
+      expect(stackAt(k, 3).x).toBeCloseTo(STOPS[k + 1]!);
+    }
   });
 });
 
 describe('the first view', () => {
-  it.each([[1440, 780, 345], [1152, 640, 314], [1920, 860, 345], [915, 330, 314]] as const)('shows the banks, the turret and the sign of a state on %i by %i, clear of the panel', async (w, h, aside) => {
+  it.each([[1440, 780, 345], [1095, 780, 0], [1152, 640, 314], [838, 610, 0], [1920, 860, 345], [915, 330, 314], [601, 330, 0], [740, 340, 314]] as const)('shows the press, first bank and sign of a state on %i by %i, clear of the panel', async (w, h, aside) => {
     const { plantPlace } = await import('./fuelcell');
     for (const level of levels) {
       const { room, start, narrow } = plantPlace(level), view = new SideView(room, start, narrow);
       view.aside = aside; view.resize(w, h);
       const s = view.shot(), at = (x: number, z: number) => { const k = s.distance / (s.distance - z); return w / 2 + ((x - s.x) * k * h) / s.tall; };
-      // The rack of the crystals and the silo too, but on a phone.
-      const wide = w > 1000 ? [[SILO.x - 0.6, SILO.z], [RACK.x, RACK.z]] as const : [];
-      for (const [x, z] of [[PRESS.x, LANE.z], [BANKS[0]! - 0.6, -10], [TURRET.x + TURRET.radius, TURRET.z], [TROUBLE.x - TROUBLE.hx, TROUBLE.z], [TROUBLE.x + TROUBLE.hx, TROUBLE.z], ...wide]) {
+
+      for (const [x, z] of [[PRESS.x, LANE.z], [BANKS[0]! - 0.6, -10], [BANKS[0]! + 0.6, LANE.z], [TROUBLE.x - TROUBLE.hx, TROUBLE.z], [TROUBLE.x + TROUBLE.hx, TROUBLE.z]]) {
         expect(at(x!, z!), `${x} at level ${level}`).toBeGreaterThan(0);
         expect(at(x!, z!), `${x} at level ${level}`).toBeLessThan(w - aside);
       }
@@ -158,11 +170,33 @@ describe('the shift of the fuel cell plant', () => {
       }));
     }
   });
+  it('has a real stair with a reading on both floors and only one person using it', () => {
+    for (const l of levels) {
+      const climbs = team(l).shift.walkers.filter((w) => w.stairs);
+      expect(climbs).toHaveLength(1);
+      expect(climbs[0]!.stairs).toBe(STAIRS);
+      expect(STAIRS.count * STAIRS.rise).toBeCloseTo(DECK.y);
+      expect(STAIRS.x + STAIRS.count * STAIRS.run).toBeCloseTo(DECK.from);
+      const visits = climbs[0]!.stops.filter((s) => s.deed === 'read');
+      expect(visits.map((s) => s.y ?? 0)).toEqual([DECK.y, 0]);
+    }
+  });
   it('sets a case down where it is taken next, on rounds of at least half a minute', () => {
     for (const { stops, pace } of team(3).shift.walkers) {
       const held = stops.filter((s) => s.load);
       held.forEach((s, i) => { if (s.deed === 'lift') expect(s.load).toEqual(held.at(i - 1)!.load); });
       expect(new Round(stops, pace ?? WALK).lap).toBeGreaterThan(30);
     }
+  });
+});
+
+describe('the same three cells as on the colony', () => {
+  it('keeps the height of the great cells and the spacing of their axes', () => {
+    expect(BANK.long).toBeCloseTo(0.505 * 30);
+    expect(BANK.radius).toBeCloseTo(0.088 * 30);
+    expect(BANK.lean).toBeCloseTo(0.30);
+    expect(BANKS).toHaveLength(3);
+    for (const i of [1, 2]) expect(BANKS[i]! - BANKS[i - 1]!).toBeCloseTo(0.21 * 30);
+    expect(TRANSFORMERS).toEqual(BANKS);
   });
 });

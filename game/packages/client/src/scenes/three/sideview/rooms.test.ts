@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
@@ -77,7 +79,7 @@ function full(key: RoomKey, level: number) {
   // Four cells on each tray, an article on the bench, and a split pipe its barrier.
   if (key === 'refinery') return sampleRefinery(level, 1, { recipe: 'cells_from_nox', item: 'heat_recycler_enhanced', outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The same for a fuel cell plant, with a broken insulator.
-  if (key === 'fuelcell_plant') return sampleFuelcell(level, 1, { recipe: 'cells_from_nox', item: 'solar_sails_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
+  if (key === 'fuelcell_plant') return sampleFuelcell(level, 1, { recipe: 'cells_from_nox', item: 'solar_sails_enhanced', outside: { daylight: 0.05, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The heavier steel has its shield, every rack is full, and a leak its barrier.
   if (key === 'smelter') return sampleSmelter(level, 1, { job: level > 1 ? 'steel_h' : 'steel_l', stock: { steel_l: 900, steel_h: 900 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every kind of counter, customers in every place, and the heaviest lot under the great bell.

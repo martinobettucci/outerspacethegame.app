@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.202 | docs/DESIGN_SYSTEM_APP.md §14.210 | docs/ANIMATION.md §18 */
-import { BENCH, BENCH_DX, CONSOLE, consolesAt, DECK, DESK, endOf, HOUSE, lampsAt, STORE_DX, standsAt, WHEELS } from './fuelcellPlan';
+import { BENCH, BENCH_DX, CONSOLE, consolesAt, DECK, DESK, endOf, lampsAt, STAIRS, STORE_DX, standsAt, WHEELS } from './fuelcellPlan';
 import { dice, facing, type Stop } from './rounds';
 import { levelOf } from './sidePlan';
 import { take } from './storeCrew';
@@ -43,13 +44,13 @@ export function plantShift(level: number, seed: string, making: boolean): PlantC
     return { stops: [rest, ...hold(a!, 'lift'), aisle(a!, true), aisle(b!, true), ...hold(b!, 'drop'), read(mid + 0.2, -4.5, 13), ...hold(b!, 'lift'), aisle(b!, true), aisle(a!, true), ...hold(a!, 'drop')], pace: 0.95, late: late(), gather: waits(rest, lamp, to) };
   };
   const front = DESK.z + DESK.front, seat = at(DESK.x, -3.4, 5);
-  const operator: Walker = { stops: [seat, ...flat(DESK.x - 0.45, front, 21, DESK.top), at(DESK.x, -3.5, 6), ...flat(DESK.x + 0.45, front, 17, DESK.top)], pace: 0.9, gather: waits(seat, lamps.hall, 14.9) };
+  const operator: Walker = { stops: [seat, ...flat(DESK.x - 0.45, front, 21, DESK.top), at(DESK.x, -3.5, 6), ...flat(DESK.x + 0.45, front, 17, DESK.top)], pace: 0.9, gather: waits(seat, lamps.hall, 17.6) };
   // The bench has its own work: its maker does not gather while an article is on it.
   const bx = e + BENCH_DX, edge = BENCH.z + BENCH.depth / 2, off = at(bx, -4.4, 6);
   const maker: Walker = { stops: making ? [off, ...flat(bx - 0.62, edge, 23, BENCH.top), read(bx + 0.3, -4.9, 6), ...flat(bx + 0.62, edge, 19, BENCH.top)] : [off, read(bx - 0.4, -5, 14), read(bx + 0.5, -4.95, 11, BACK + 0.2)], pace: 0.9, late: late(), ...(making ? {} : { gather: waits(off, lamps.line, e + 4.1) }) };
   // On the deck: they read the gauges of the two mains along the rail, on their own two metres.
   const above = (a: number, b: number, to: number, lamp: Spot, slate = false): Walker => {
-    const y = DECK.y, z = -12.1, mid = (a + b) / 2, rest = at(mid, z, 6, BACK, { y });
+    const y = DECK.y, z = DECK.line, mid = (a + b) / 2, rest = at(mid, z, 6, BACK, { y });
     return { stops: [rest, read(a, z - 0.1, 14, BACK, { y }), at(mid, z, 7, BACK - 0.5, { y, deed: 'stand' }), read(b, z - 0.1, 10, BACK + 0.2, { y })], pace: 0.85, late: late(), slate, gather: waits(rest, lamp, to, z) };
   };
   const inspect = (a: number, b: number, z: number, to: number, lamp: Spot, slate = true): Walker => {
@@ -57,18 +58,31 @@ export function plantShift(level: number, seed: string, making: boolean): PlantC
     return { stops: [rest, read(a, z, 14), read((a + b) / 2, z + 0.1, 9, BACK - 0.3), at(b, z, 9, BACK + 0.15, { deed: 'signal' })], pace: 0.9, late: late(), slate, gather: waits(rest, lamp, to) };
   };
 
-  const { hall, line: right, deck, aisle, wing, far } = lamps, near = aisle ?? right, house = e + HOUSE.dx, rack = e + STORE_DX;
+  // The reader compares the gauges on the upper main to the return meter below.
+  // The two stops at each edge keep both feet on the walking line of the flight.
+  const { hall, line: right, deck, aisle, wing, far } = lamps, rack = e + STORE_DX;
+  const { y, line: z, from } = DECK, start = at(from + 1.03, z, 5, BACK, { y });
+  const lane = { z: STAIRS.z, exact: true } as const;
+  const top = { ...lane, x: start.x, y }, brow = { ...lane, x: from, y }, foot = { ...lane, x: STAIRS.x, y: 0 };
+  const reader: Walker = { stairs: STAIRS, stops: [
+    start, read(from + 1.38, z - 0.1, 12, BACK, { y }), top, { ...brow, pace: 0.62 }, { ...foot, pace: 0.75 },
+    at(23.76, lane.z), read(23.76, -2.76, 11), at(23.76, lane.z), { ...foot, pace: 0.62 }, { ...brow, pace: 0.75 }, top,
+  ], pace: 0.9, late: late(), slate: true, gather: waits(start, deck, from + 0.79, z) };
+  // Each added machine brings its own checks. Even at full crew no two rounds
+  // share a stretch of floor or a place under a lamp.
   const walkers: Walker[] = [
-    operator, carrier(0, 6, hall), line(consoles[2]!, 25, near, [18, 15]), valve('coolant', 12.9, hall), ...(making ? [maker] : []), above(23.7, 24.9, 24.3, deck),
-    line(consoles[1]!, 11, hall, [16, 13], true), carrier(1, rack - 0.4, right), line(consoles[0]!, 8.8, hall, [20, 14]), above(21.5, 22.7, 22.3, deck, true), above(26, 27.3, 26.4, deck),
-    inspect(house - 1.4, house - 0.2, -5, e + 6.9, right), inspect(e + 12.6, e + 14, -5.2, e + 9.8, right, false), above(28.5, 29.8, 28.5, deck, true), ...(making ? [] : [maker]),
+    operator, carrier(0, 6, hall), line(consoles[2]!, 33.25, right, [18, 15]), valve('coolant', 12.9, hall),
+    ...(making ? [maker, reader] : [reader, maker]),
+    line(consoles[1]!, 11, hall, [16, 13], true), carrier(1, rack - 0.4, right), line(consoles[0]!, 8.8, hall, [20, 14]),
+    above(33.85, 34.75, 34.2, deck, true), above(35.8, 36.65, 36.1, deck), inspect(34.85, 35.88, -5, 35.5, right),
   ];
   if (aisle && wing) walkers.push(
-    valve('oil', 27.2, aisle), above(34.4, 35.7, 35, wing), line(consoles[3]!, 32.7, aisle, [14, 17]), inspect(30.2, 31.3, -5, 29.8, aisle),
-    above(37, 38.2, 37.1, wing, true), above(31.8, 33, 32.8, wing, true),
+    valve('oil', 28.5, aisle), line(consoles[3]!, 26.4, aisle, [14, 17]), inspect(30.35, 31.32, -5, 30.75, aisle),
+    above(37.65, 38.55, 38, wing), above(39.6, 40.55, 40.1, wing, true), above(41.55, 42.45, 41.9, wing, true),
   );
   if (aisle && wing && far) walkers.push(
-    line(consoles[4]!, 39.9, right, [15, 18]), above(43.2, 44.6, 43.9, far), inspect(36, 37.2, -4.9, 35.9, aisle), above(46, 47.4, 46.1, far, true), inspect(41.3, 42.4, -5, 41.9, right), above(40.4, 41.6, 41, far, true),
+    line(consoles[4]!, 45.38, right, [15, 18]), inspect(43.45, 44.3, -4.9, 43.5, right), inspect(47.7, 48.24, -5, 47.15, right, false),
+    above(43.5, 44.4, 43.9, far), above(45.4, 46.3, 45.9, far, true), above(47.45, 48.4, 47.9, far, true),
   );
   return { shift: { drivers: [], walkers, apart: true, floors: [0, DECK.y] }, wheels: ['coolant', ...(n > 1 ? ['oil' as const] : [])] };
 }

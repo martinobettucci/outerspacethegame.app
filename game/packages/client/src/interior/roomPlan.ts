@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
@@ -184,7 +185,8 @@ export type RoomNote =
   | { say: 'farmMissing'; goods: ResourceId[] }
   | { say: 'refineryClosed' | 'refineryAbandoned' | 'refineryUpgrade' | 'refineryWorks' | 'refineryRefit' | 'refineryRepair' | 'refineryPaused' | 'refineryStorageFull' | 'refineryDamaged' | 'refineryFull' }
   | { say: 'refinerySupply' | 'refineryMissing'; goods: ResourceId[] }
-  | { say: 'cellsWorks' | 'cellsRefit' | 'cellsRepair' | 'cellsPaused' | 'cellsDamaged' }
+  | { say: 'cellsWorks' | 'cellsUpgrade' | 'cellsDismantling' | 'cellsRefit' | 'cellsRepair' | 'cellsPaused' | 'cellsDamaged' | 'cellsClosed' | 'cellsAbandoned' | 'cellsFull' }
+  | { say: 'cellsMissing'; goods: ResourceId[] }
   | { say: 'workshopWorks' | 'workshopRepair' | 'workshopDamaged' | 'workshopRoom' | 'workshopSuspended' | 'workshopQueued' | 'workshopIdle' }
   | { say: 'workshopMissing'; goods: ResourceId[] }
   | { say: 'marketWorks' | 'marketRepair' | 'marketDamaged' | 'marketLimit' | 'marketUnread' }
@@ -565,14 +567,17 @@ function refine(state: RoomState): Reading {
   return { refinery: { ...refinery, outside: state.outside ?? { daylight: 1, fall: null } }, objects, notes, crew, active: open && crew > 0, folk };
 }
 
-const plantNotes = { works: 'cellsWorks', refit: 'cellsRefit', repair: 'cellsRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'cellsPaused', full: 'refineryFull' } as const;
-/** The goods of a refinery, sliced, stacked and charged. */
+const plantNotes = { works: 'cellsWorks', refit: 'cellsRefit', repair: 'cellsRepair', closed: 'cellsClosed', unstaffed: 'unstaffed', paused: 'cellsPaused', full: 'cellsFull' } as const;
+/** One cause on the plate. A broken insulator remains visible alongside a stop. */
 function plant(state: RoomState): Reading {
-  const { planet: w } = state, { open, crew, folk } = onDuty(state), cells = fuelcellFacts(state, open, crew), { feeds, product, bench } = cells;
+  const { planet: w, building: b } = state, { open, crew, folk } = onDuty(state), cells = fuelcellFacts(state, open, crew), { feeds, product, bench } = cells;
   const notes: RoomNote[] = [];
-  if (cells.state === 'missing') notes.push({ say: 'refineryMissing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  if (cells.state === 'missing') notes.push({ say: 'cellsMissing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (cells.state === 'works' && b.status === 'demolishing') notes.push({ say: 'cellsDismantling' });
+  else if (cells.state === 'works' && b.upgradeTo != null) notes.push({ say: 'cellsUpgrade' });
+  else if (cells.state === 'closed' && b.condition?.abandoned) notes.push({ say: 'cellsAbandoned' });
   else if (cells.state !== 'running') notes.push({ say: plantNotes[cells.state] });
-  if (cells.damaged) notes.push({ say: 'cellsDamaged' });
+  else if (cells.damaged) notes.push({ say: 'cellsDamaged' });
   const objects = deskObjects('fuelcell_plant', open).filter((o) => o.id !== 'desk-level' || canRise(state));
   if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
   for (const { resource } of [...feeds, product])
