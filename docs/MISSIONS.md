@@ -34,6 +34,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-voice-u/` | `intro-voice` (O1.129, les 36 répliques du nouveau texte par le même narrateur, souffle de métal ; storyboard §4) ; 60 min prévues, 1 Go | livré, trois reprises (FR 7, FR 11, EN 11) attendent un accord du responsable |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-order-quote-u/MISSION.md` | `gm-order-quote` (O5.29, pénurie dite une seule fois dans un devis) ; 15 min prévues, 1 Go | livré le 1/1 à 6 h 38, retouché (style rétabli, essai écrit), part avec la publication de la raffinerie |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-art-u/REPRISE.md` | `intro-art` (O1.129, cinq personnages de devant au bras séparé), session 01a2cf5a ; 35 min prévues, 1 Go | repris le 1/1 à 6 h 35 |
+| `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | lancé le 1/1 à 7 h 00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
