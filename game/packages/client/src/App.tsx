@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §14.30 | docs/DESIGN_SYSTEM_APP.md §5/§8 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding” and §P2.codex; docs/DAT.md §2/§4; docs/DESIGN_SYSTEM_APP.md §5. */
+import { FilmProvider } from './film/FilmProvider';
 import { t } from './i18n/en.js';
 import { AppStateProvider, useAppState } from './state.tsx';
 import { AudioProvider } from './audio/useAudio.tsx';
@@ -63,7 +65,7 @@ export function App() {
     <AppStateProvider>
       <AudioProvider>
         <BgmController />
-        <Root />
+        <FilmProvider><Root /></FilmProvider>
       </AudioProvider>
     </AppStateProvider>
   );

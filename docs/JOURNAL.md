@@ -15666,6 +15666,31 @@ pass together on rerun after including the sheet in the bridge cascade,
 checking full screen support on a small tablet and allowing the two audio
 checks to start their child processes. Browser and device trials remain open.
 
+<!-- @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 -->
+## 2027-01-01 · O1.129 · Opening films
+
+One sheet per film makes an incomplete catalogue safe. The registration reply
+alone starts a politics film and identifies its world. A native dialog above
+the stations keeps the form and the bridge alive, even above Credits in full
+screen. The game draws its tube in the scene renderer. A still layer on the
+video avoids importing that renderer or reading back a frame.
+
+The 18 film tests pass, including the missing catalogue, both languages,
+a refused start, a failed file, the registration reply, reduced motion and
+the return of game sound. The title sky is unmounted during a film. The
+tube adds no animation loop. With the 12 storyboard lines in each language,
+42 subtitle pages preserve every word. Using the advances of the client
+font at weight 600, the two icon keys are 44 px square and the last key is
+about 90 px in English or 108 px in French. Allowing two lines, the computed
+vertical clearance is 728, 560 and 271 px at 1440 × 900, 1152 × 720 and
+862 × 390. These are layout calculations. The browser visits still have
+to check the rendered rectangles and record lost frames with and without
+the tube. The technical tests use a generated clip even on an empty catalogue.
+
+The player enters the game before its film (owner, 23 h 13: finished work first).
+The refused first film is not in it. With an empty catalogue the sign-in screen,
+Credits and the Codex show no key and no line about films.
+
 ## 2027-01-01 — The refinery under its own sky (O1.122)
 
 The two drums of the map stand on an open apron. At 24 m to a unit their

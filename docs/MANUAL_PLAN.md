@@ -2038,8 +2038,7 @@ or certificates.
 <!-- @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM_APP.md §14.245 -->
 ## 10.219 — The opening films (O1.129)
 
-One short entry beside Bridge settings in both languages: where to see the films again
-(Credits), and that subtitles and sound have their keys. Nothing about what the films tell.
+In Audio, beside Bridge settings, a short entry appears only for captains with a film in Credits. Both languages name Credits, the subtitle and sound keys, Space and Escape. Nothing about what the films tell.
 
 ## 10.222 — The artwork gallery (O1.125)
 

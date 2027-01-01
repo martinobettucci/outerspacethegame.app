@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/BACKLOG.md#O1-91 | docs/AUDIO_PLAN.md §15 | docs/ASSET_PIPELINE.md §10.18 | docs/MOVEMENTS.md §§01–03 | docs/DAT.md §14.170 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/AUDIO_PLAN.md §11 */
@@ -172,6 +173,37 @@ export class AudioManager {
   }
 
   private master: GainNode | null = null;
+  private game: GainNode | null = null;
+  private showing = false;
+  private filmSources = new WeakMap<HTMLVideoElement, MediaElementAudioSourceNode>();
+
+  /** @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219
+   * All game buses keep running behind a closed gain. The film alone goes
+   * straight to the master, even on phones with no element volume control. */
+  filmSound(video: HTMLVideoElement): () => void {
+    this.showing = true;
+    if (this.game) this.game.gain.value = 0;
+    let source = this.filmSources.get(video);
+    if (!source && this.ctx?.state === 'running' && this.master) {
+      try {
+        source = this.ctx.createMediaElementSource(video);
+        this.filmSources.set(video, source);
+      } catch {
+        // The browser may support native video playback without media sources.
+      }
+    }
+    if (source && this.master) source.connect(this.master);
+    const off = source ? undefined : this.subscribe(({ prefs }) => {
+      video.volume = prefs.muted ? 0 : prefs.master;
+    });
+    return () => {
+      source?.disconnect();
+      off?.();
+      this.showing = false;
+      if (this.game) this.game.gain.value = 1;
+    };
+  }
+
   private buses: Partial<Record<Exclude<AudioBus, 'master'>, GainNode>> = {};
 
   private bgmVoice: Loop | null = null;
@@ -323,6 +355,9 @@ export class AudioManager {
     if (!this.ctxCtor) return;
     this.ctx = new this.ctxCtor();
     this.master = this.ctx.createGain();
+    this.game = this.ctx.createGain();
+    this.game.gain.value = this.showing ? 0 : 1;
+    this.game.connect(this.master);
     const limiter = this.ctx.createDynamicsCompressor();
     limiter.threshold.value = -5;
     limiter.knee.value = 4;
@@ -344,10 +379,10 @@ export class AudioManager {
     });
     for (const bus of ['music', 'ambience', 'machines', 'sfx'] as const) {
       const g = ctx.createGain();
-      if (bus === 'sfx') g.connect(this.master);
+      if (bus === 'sfx') g.connect(this.game);
       else {
         const duck = ctx.createGain();
-        g.connect(duck).connect(this.master);
+        g.connect(duck).connect(this.game);
         this.duckLanes.push(duck);
       }
       this.buses[bus] = g;

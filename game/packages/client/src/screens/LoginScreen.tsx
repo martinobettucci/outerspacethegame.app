@@ -1,13 +1,15 @@
+/** @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 */
 /** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.114 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Auth + account lifecycle”; docs/GAME_BOOK.md §19; docs/DAT.md §5. */
+import { FilmKey, useFilms } from '../film/FilmProvider';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { useText } from '../i18n/language';
 import { signLabels } from '../i18n/signLabels';
-import { type ComponentType, useEffect, useState, type FormEvent } from 'react';
+import { type ComponentType, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Atom,
   BadgeDollarSign,
@@ -67,6 +69,8 @@ type SignInProblem = 'badCredentials' | 'emailTaken' | 'saturated' | 'invalidInp
 export function LoginScreen() {
   const lang = usePanelLanguage();
   const legends = signLabels[lang];
+  const address = useRef<HTMLInputElement>(null);
+  const { registered, showing } = useFilms();
   const { refreshMe } = useAppState();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -92,7 +96,8 @@ export function LoginScreen() {
       if (mode === 'login') {
         await api.login({ email, password });
       } else {
-        await api.register({ email, password, displayName, politics });
+        const { starterPlanetId } = await api.register({ email, password, displayName, politics });
+        registered(politics, starterPlanetId);
       }
       await refreshMe();
     } catch (err) {
@@ -112,7 +117,7 @@ export function LoginScreen() {
   return (
     <main className={`ls-auth ls-auth--${mode}`}>
       <div className="ls-auth__ambience" aria-hidden="true">
-        <DistantSky />
+        {!showing && <DistantSky />}
       </div>
       <div className="wake-broadcast">
         <span><img src="/atg.svg" width="46" height="46" alt="" /> ATG</span>
@@ -125,6 +130,12 @@ export function LoginScreen() {
       <section className="ls-auth__story" aria-label="Across the Galaxies">
         <p className="wake-episode"><i /> {legends.theLuminousSilence}</p>
         <h1>Across the <span>Galaxies</span></h1>
+        <FilmKey id="silence" awaken={() => {
+          setMode('register');
+          setError(null);
+          setVisible(false);
+          window.requestAnimationFrame(() => address.current?.focus());
+        }} />
         <p className="wake-line">{legends.oneWorldASilentSky}</p>
       </section>
       <section className="ls-auth__deck">
@@ -145,6 +156,7 @@ export function LoginScreen() {
             <label className="ls-auth-field">
               <span>{t.auth.email}</span>
               <input
+                ref={address}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

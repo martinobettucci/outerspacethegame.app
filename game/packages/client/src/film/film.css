@@ -1,0 +1,117 @@
+/** @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 */
+.film-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #ffe2aa;
+  font: 600 15px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.film-key:enabled:hover { filter: brightness(1.2); }
+.film-key:focus-visible { outline: 2px solid #ffe691; outline-offset: 3px; }
+.film-key:enabled:active { transform: translateY(1px); }
+.film-key:disabled { opacity: .7; cursor: default; }
+.ls-auth__story .film-key { margin-top: 20px; }
+.credits-glass .film-key { justify-self: start; margin-right: 8px; }
+@media (max-width: 899px) {
+  .ls-auth .ls-auth__story:has(.film-key) { display: block; text-align: center; }
+  .ls-auth .ls-auth__story:has(.film-key) :is(.wake-episode, .wake-line) { display: none; }
+  .ls-auth .ls-auth__story:has(.film-key) h1,
+  .ls-auth .ls-auth__story:has(.film-key) h1 span {
+    display: inline;
+    margin: 0;
+    font-size: clamp(14px, 3.2vw, 24px);
+    letter-spacing: .06em;
+  }
+  .ls-auth__story .film-key { display: flex; margin: 10px auto 0; }
+}
+
+.film-screen[open] {
+  --picture-height: min(75vw, 100dvh);
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #000;
+  color: #fff6e8;
+  font: 500 18px/1.4 var(--font-body);
+  overscroll-behavior: contain;
+}
+.film-screen::backdrop { background: #000; }
+.film-screen > * { grid-area: 1 / 1; }
+.film-help { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.film-picture {
+  position: relative;
+  width: min(100vw, 133.333333dvh);
+  height: var(--picture-height);
+  overflow: hidden;
+  background: #000;
+}
+.film-picture video { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Static glass over the decoder surface. Text and keys sit outside the tube. */
+.film-picture[data-tube="true"] { border-radius: 4% / 6%; }
+.film-picture[data-tube="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    var(--lines),
+    radial-gradient(ellipse at 50% 46%, #8fffe70b, transparent 53%, #01051875 98%);
+  box-shadow: inset 0 0 1.8vmin #03070e, inset 0 0 4vmin #91fff332;
+}
+.film-keys {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  display: flex;
+  gap: 10px;
+}
+.film-keys .film-key { height: 44px; }
+.film-keys [aria-pressed] { width: 44px; padding: 0; color: #d3dae0; }
+.film-keys [aria-pressed="true"] { color: #9ce7de; border-bottom: 3px solid currentColor; }
+.film-keys [aria-pressed="false"] { border-bottom: 3px solid transparent; }
+.film-keys[data-hidden="true"] { opacity: 0; pointer-events: none; }
+.film-screen:has(.film-keys[data-hidden="true"]) { cursor: none; }
+.film-play { position: relative; min-height: 68px; padding-inline: 28px; font-size: 22px; }
+.film-title { text-align: center; }
+.film-title h2 {
+  margin-bottom: 1.25em;
+  font: 700 clamp(20px, 4vw, 70px)/1.2 var(--font-display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.film-caption {
+  position: absolute;
+  bottom: calc((100% - var(--picture-height)) / 2 + 4dvh);
+  max-width: min(94vw, 125dvh);
+  padding: .2em .5em;
+  background: #000d;
+  border-radius: 3px;
+  font: 600 clamp(15px, min(2.55vw, 3.4dvh), 26px)/1.3 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+.film-caption:empty { padding: 0; }
+@media (max-aspect-ratio: 1/1) {
+  .film-caption { top: calc((100% + var(--picture-height)) / 2 + 1%); bottom: auto; }
+}

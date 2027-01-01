@@ -7331,7 +7331,7 @@ picture without any code, and a player loads only one. `<film>.webp` is the firs
 The pictures carry no tube effect.
 
 **Catalogue.** `client/src/film/films.ts` names seven films: `silence` and one for each
-politics of `ARCHETYPES`. A film is listed once its files are there. What is not listed
+politics of `ARCHETYPES`. The JSON sheet is the publication signal, discovered at build time with `import.meta.glob`. Supply both voices and the poster with it. What is not listed
 shows no key and opens nothing.
 
 **When.** « The Silence » opens by its key on the login screen. The film of a politics
@@ -7345,6 +7345,15 @@ The world is prepared behind the film.
 
 **Sound.** The film follows the master fader and the mute of the console. The music and the
 ambience of the game are silent while it plays, and come back after.
+
+The film layer lives above the change of station. Only the successful registration
+handler requests a politics film. When listed, its starter planet is selected from
+the registration reply while the session refreshes. The bridge keeps its usual
+arrival when no sheet exists. Before a language choice the film alone follows the
+browser (French, otherwise English). A replay aboard follows the bridge. Skip
+returns to the caller. Only a complete viewing from the title offers registration.
+The console keeps its levels while the film has the speakers. The static tube
+uses gradients over the video, with no second decoder or copy of a frame.
 
 ### 14.242 The film critic (O1.129)
 

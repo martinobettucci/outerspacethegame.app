@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
@@ -105,6 +106,7 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { FilmHelp } from '../film/FilmProvider';
 import { panelWords } from '../i18n/panelBlocks';
 import { landCopy } from './landCopy';
 import { AUCTION_MARKET_LEVEL, COMBAT, cradleCapacity, PROBE } from '@atg/shared';
@@ -1087,7 +1089,7 @@ function CrusaderBody() {
 
 // @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10
 function AudioBody() {
-  const { c } = useBook();
+  const { c, lang } = useBook();
   // Live from @atg/shared (anti-drift, MANUAL_PLAN §2/§6.11) — never hardcoded.
   const lvl = (v: number) => String(Math.round(v * 100));
   return (
@@ -1096,6 +1098,7 @@ function AudioBody() {
       <p>{c.audio.receiver}</p>
       <p>{c.audio.keys}</p>
       <p>{c.audio.access}</p>
+      <FilmHelp lang={lang} />
       <p>{c.audio.fullScreen}</p>
       <p>{c.audio.orders}</p>
       <p>{c.audio.visibility}</p>

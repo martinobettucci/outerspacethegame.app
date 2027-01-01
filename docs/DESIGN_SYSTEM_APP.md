@@ -2310,7 +2310,7 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 
 BACKLOG O1.79, AUDIO_PLAN §12.8. A key named Credits sits in the row with the CRT and full screen keys on the login screen and under the language choice of Bridge settings. It opens the window of §14.95 as a native modal dialog, so that it stands above the settings cabinet. Escape, its close key and a press beside it close it, and the focus returns to the Credits key. Escape closes the credits alone: the settings stay open.
 
-The glass scrolls and holds, in order: the name of the game and its owner as in LICENSE, with the install key when offered (§14.244); a plain notice that the voices and many pictures are made by artificial intelligence; then the fonts and the libraries of the client, each closed on its name, version and licence, and opening on the text of that licence. The words are in `i18n/creditsLabels.ts`, in English and French. The login screen speaks English, as the rest of its form does.
+The glass scrolls and holds, in order: the name of the game and its owner as in LICENSE, with the install key when offered (§14.244) and the available films (§14.245); a plain notice that the voices and many pictures are made by artificial intelligence; then the fonts and the libraries of the client, each closed on its name, version and licence, and opening on the text of that licence. The words are in `i18n/creditsLabels.ts`, in English and French. The login screen speaks English. Only the films and their keys follow the browser language before sign-in.
 
 The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin, reads the package files of every runtime dependency at build time and serves it as `virtual:third-party`. The licence texts are shown word for word, as each licence asks. `thirdParty.test.ts` compares the list with the lock file and fails when a shipped package is missing.
 
@@ -5949,9 +5949,14 @@ building begins with a capital.
 - Three keys, drawn like those of the console: subtitles, sound, and « Skip » / « Passer ». They show at the start and at each movement of the pointer, touch or key, then go away. Escape skips. Space pauses.
 - The subtitles are on by default, two lines at most, under the picture when there is room, else over its foot.
 - The tube effect lies over the picture and follows the CRT switch of the console: lines, slight curve, glow, soft edges. No flicker with reduced motion.
-- The last picture of « The Silence » leaves the title and one key, « Awaken a Sovereign » / « Éveiller un Souverain », which opens the account form. The film of a politics ends on the first world.
+- On the login screen the last picture of « The Silence » leaves the title and one key, « Awaken a Sovereign » / « Éveiller un Souverain », which opens the account form. The film of a politics ends on the first world.
 - On the login screen the key reads « The Silence » / « Le Silence » with a play sign, under the title of the game. Credits lists the films in the block about the game.
 - With reduced motion no film starts by itself: a key offers it.
+
+Keep the three keys at the top right, clear of the subtitle band. A tap on the
+picture recalls them. A paused or refused film offers Play in the middle.
+A missing file leaves a short notice and Skip. A replay returns to Credits.
+At narrow widths keep a compact title above the film key when it is offered.
 
 ### 14.248 The artwork gallery (O1.125)
 

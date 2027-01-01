@@ -116,6 +116,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 -->
+- Le lecteur des films d’introduction est dans le jeu : sous-titres, son, pause et passage au doigt, à la souris ou au clavier. Sa touche apparaît à l’arrivée du premier film (O1.129).
+
 <!-- @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_SYSTEM_APP.md §14.89 -->
 - Le tableau des trois moteurs ne coupe plus ni les mots ni les chiffres, dans les deux langues (O2.29).
 
