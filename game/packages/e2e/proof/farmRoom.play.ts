@@ -301,6 +301,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await climb('26-other-hour');
 
       // 9. Nobody serves: dark, still, silent and empty.
+      await unfold();
       const make = await openBlock(panel, 'make', pressLine);
       const hands = make.locator('.production-workforce input'), apply = button(make, say('Apply', 'Appliquer'));
       await wheelTo(hands);

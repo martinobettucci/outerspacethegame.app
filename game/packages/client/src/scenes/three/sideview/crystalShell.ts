@@ -118,7 +118,7 @@ export function roots(m: Matter, root: T.Group, kind: CrystalResource, left: num
   });
   // Each root runs out like a vein of ore: broken in places, thinner and thinner, with a fork half way. All have as many pieces.
   const ink = new T.Color(cuts[kind].tip).multiplyScalar(1.5);
-  const vein = (k: Kit, stuff: 'rock' | 'gauge', color: T.ColorRepresentation, i: number, thick: number, ahead: number) => {
+  const vein = (k: Kit, stuff: 'rock' | 'gauge', color: number | T.Color, i: number, thick: number, ahead: number) => {
     const r = ROOTS[i]!, way = new T.CatmullRomCurve3(rootWay(r, i).map((p) => new T.Vector3(...p))), side = Math.sign(r.aside) || 1, STEPS = 6;
     const at = (u: number): V3 => { const p = way.getPoint(u), off = u > 0 && u < 1 ? r.r * 0.9 * (chance(i * 9 + u * 6, 41) - 0.5) : 0; return [p.x + off, p.y + off * 0.6, p.z + ahead]; }, wide = (u: number) => r.r * thick * (1.15 - 0.95 * u);
     for (let n = 0; n < STEPS; n++) k.rod(stuff, color, at(n / STEPS), at((n + 1) / STEPS), wide(n / STEPS), wide((n + 1) / STEPS), 5);
