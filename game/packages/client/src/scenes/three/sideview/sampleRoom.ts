@@ -7,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
@@ -291,13 +292,13 @@ export function sampleWorkshop(level: number, pace: number, { id = 'a', active =
 }
 
 /** A clinic on a world with this illness, from 0 to 1. `days` is what its three medicines last, `rate` its service. */
-export function sampleClinic(level: number, illness: number, { id = 'a', active = true, workforce = 100, rate = 1, days = [4, 2.5, 1.5], human = [70, 110, 40], vess = [20, 40, 12], forged = 40, patch = {}, planet = {} }: {
-  id?: string; active?: boolean; workforce?: number; rate?: number; days?: readonly number[]; human?: readonly [number, number, number]; vess?: readonly [number, number, number]; forged?: number; patch?: object; planet?: object;
+export function sampleClinic(level: number, illness: number, { id = 'a', active = true, workforce = 100, rate = 1, days = [4, 2.5, 1.5], human = [70, 110, 40], vess = [20, 40, 12], forged = 40, patch = {}, planet = {}, outside }: {
+  id?: string; active?: boolean; workforce?: number; rate?: number; days?: readonly number[]; human?: readonly [number, number, number]; vess?: readonly [number, number, number]; forged?: number; patch?: object; planet?: object; outside?: RoomState['outside'];
 } = {}): RoomPlan {
   const counts: Residents = { human: folk(human), forged: folk([0, forged, 0]), vess: folk(vess) }, needs = residentNeeds(counts, false, 0.001);
   const crew = active ? workforce : 0, building = { id, key: 'clinic', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: crew, workforceOptimal: 100, service: { rate, present: crew, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
   return roomPlan({
-    building, craft: null, gear: null, vehicles: null,
+    building, craft: null, gear: null, vehicles: null, outside,
     planet: {
       buildings: [building], illness, population: Object.values(counts).reduce((n, p) => n + p.children + p.actives + p.seniors, 0), popCap: 600,
       peoples: { counts, needs, forged: { awake: forged, standby: 0 } }, ledger: {},

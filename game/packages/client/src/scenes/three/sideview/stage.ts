@@ -9,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.212 | docs/DESIGN_SYSTEM_APP.md §14.223 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.213 | docs/DESIGN_SYSTEM_APP.md §14.224 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.214 | docs/DESIGN_SYSTEM_APP.md §14.225 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -148,8 +149,8 @@ export const contentSignature = (plan: RoomPlan) =>
     : plan.probe && ['amount', 'left', 'count'].includes(key) ? undefined
     : plan.obs && ['garrisons', 'ships', 'target', 'making'].includes(key) ? undefined
     : plan.research && key === 'making' ? undefined
-    // A clinic: its shelves and its service move in place. Its beds and its patients say what is built.
-    : plan.clinic && ['amount', 'share', 'short'].includes(key) ? undefined
+    // A clinic: its shelves, its service and its sky move in place. Its beds and its patients say what is built.
+    : plan.clinic && ['outside', 'amount', 'share', 'short'].includes(key) ? undefined
     : plan.clinic && key === 'state' && ['missing', 'short'].includes(value as string) ? 'running'
     // A market: the trades and the reserves of a pool move in place. A stop closes a shutter, which is built.
     : plan.market && ['amount', 'pace', 'shares'].includes(key) ? undefined

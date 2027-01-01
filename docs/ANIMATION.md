@@ -247,8 +247,8 @@ order waits, and its tip stops above it. The crane moves only while a bench work
 
 **In the clinic (O1.59).** Whoever lies in a bed only breathes. Doctor and patient sit
 and share one conversation, each in turn. The people at the counter, at the foot of a
-bed and at the analysis tower rest both hands flat on the top in front of them. The
-samples of the tower turn once in 48 s. No lamp changes with the clock.
+bed and in the lantern of the tower rest both hands flat on the top in front of them.
+What moves in the place, its stairs and its lift: §38.
 
 **In the market (O1.59).** A good goes round its counter in 44 s at the full pace: up one
 lift, along its rollers, onto its pan, off again and down the other lift. The beam moves
@@ -686,3 +686,26 @@ three detailed freighters add six unchanged quads.
 
 See JOURNAL for the comparison. A physical phone and its graphics
 budget still need the played check.
+
+## 38. A place in the open: the clinic (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 -->
+
+**What turns.** The fans on the roofs once in 2 s, the fan of the bay in 1 s, the aerial of
+the tower in 16 s as on the colony, the samples of the lantern in 48 s. They stand still
+while nobody serves. The rescue craft and the rover are parked and never move.
+
+**On the stairs.** One person on each flight, so nobody meets anybody. They slow down for
+the first tread, 0.55 m/s, and set one foot on each. A foot off the treads belongs to the
+floor that its body came to: somebody who walks away along the upper floor beside the
+flight stays up there.
+
+**In the lift.** One person rides from landing to landing. The doors of a landing open
+only while the cabin stands there.
+
+**Around the garden.** One person walks once round it, between the basin and its lamps,
+without a stop. Nobody stops in the open: every rest is under a roof, so the weather is
+only a picture. Leaves do not move and no stop dries them.
+
+**Dignity.** Whoever lies in a bed only breathes. No tool, needle or wound is shown. No
+lamp changes with the clock, and nothing flashes.

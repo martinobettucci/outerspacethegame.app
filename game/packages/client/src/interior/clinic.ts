@@ -1,8 +1,9 @@
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.204, 14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 */
 /** What the inside of a clinic shows, read from what its owner already sees. */
 import { FEED_DAYS, hasFullMedicineSupply, MEDICINE_RESOURCES, NEW_TEAM_LOSS, serviceRate, type ResourceId } from '@atg/shared';
 import type { Age } from './homes';
 import type { RoomState } from './roomPlan';
+import type { TelescopeFacts } from './telescope';
 
 export type ClinicState = 'works' | 'repair' | 'closed' | 'unstaffed' | 'missing' | 'short' | 'running';
 export type CarePlace = 'consult' | 'bed' | 'seat';
@@ -20,6 +21,8 @@ export interface ClinicFacts {
   patients: Patient[];
   /** The three medicines, in the order in which the residents use them. */
   shelves: { resource: ResourceId; share: number; short: boolean }[];
+  /** The light of the hour, and what falls from the sky: the forecourt is outdoors. */
+  outside: TelescopeFacts['outside'];
 }
 
 /** Seats of the reception, the same at every level. */
@@ -68,7 +71,7 @@ function sample({ planet: w }: RoomState, beds: ClinicFacts['beds'], waits: bool
 
 /** `open` and `crew` come from the shift that every room reads the same way. */
 export function clinicFacts(state: RoomState, open: boolean, crew: number): ClinicFacts {
-  const { building: b, planet: w } = state, served = open && crew > 0, rate = served ? part(b.service?.rate ?? 1) : 0, share = rate > 1 - DUST ? 1 : rate;
+  const { building: b, planet: w, outside } = state, served = open && crew > 0, rate = served ? part(b.service?.rate ?? 1) : 0, share = rate > 1 - DUST ? 1 : rate;
   const need = w.peoples?.needs?.medicine ?? 0, held = (r: ResourceId) => Math.max(0, w.stock?.[r]?.amount ?? 0);
   // The residents use these goods, not the clinic. What is made here may cover them without any stock.
   const used = MEDICINE_RESOURCES.reduce((n, r) => n + (w.ledger?.[r]?.used ?? []).reduce((m, l) => m + (l.source.kind === 'people' ? l.tPerDay : 0), 0), 0);
@@ -78,7 +81,7 @@ export function clinicFacts(state: RoomState, open: boolean, crew: number): Clin
   const serving = served && share < WHOLE_CREW - DUST ? Math.max(1, Math.floor(all * share + DUST)) : all;
   const beds = Array.from({ length: all }, (_, i) => ({ open: i >= all - serving })), { hp, maxHp } = b.condition ?? {};
   return {
-    state: facts, share, beds, patients: served ? sample(state, beds, short) : [],
+    state: facts, share, beds, outside: outside ?? { daylight: 1, fall: null }, patients: served ? sample(state, beds, short) : [],
     damaged: facts !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp,
     shelves: MEDICINE_RESOURCES.map((resource) => ({ resource, share: need > DUST ? part(held(resource) / (need * FEED_DAYS)) : Number(held(resource) > DUST), short })),
   };

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -59,7 +60,7 @@ function full(key: RoomKey, level: number) {
   // Three foods at once, each with its machine, and a leak its barrier.
   if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every seat and bed taken, every shelf full, and a split pipe its barrier.
-  if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
+  if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every instrument, an accessory on the bench, a storm outside, and a broken pane its barrier.
   if (key === 'research_center') return sampleResearch(level, { item: 'survey_suite_enhanced', sky: { hour: 1, height: -0.6, parts: [{ weather: 'thunderstorm', strength: 1 }] }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // A battle seen by a full table, an accessory on the bench, and a broken petal its barrier.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/ANIMATION.md §38 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §18 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
@@ -82,5 +83,14 @@ describe('feet on the ground', () => {
       expect(Math.abs(s.z / 0.27 - n - 0.5)).toBeLessThan(0.4);
     }
     on.slice(1).forEach((s, i) => expect(Math.abs(s.y - on[i]!.y)).toBeCloseTo(0.21, 6));
+  });
+  it('stays on the upper floor beside its flight, and on the lower one at its foot', () => {
+    // The upper floor goes on along the flight and past its head: nobody there is put down to the floor below.
+    const stairs: Stairs = { x: 0, z: 0, yaw: 0, count: 12, run: 0.27, rise: 0.21, y: 2 }, high = 2 + 12 * 0.21;
+    for (const [floor, z0] of [[high, 4.5], [high, 1.5], [2, -1.5]] as const) for (const way of [1, -1]) {
+      const { slid, steps } = follow((t) => ({ x: way * (0.9 + 0.7 * t), y: floor, z: z0, yaw: (way * Math.PI) / 2 }), 5, stairs);
+      expect(slid).toBe(0); expect(steps.length).toBeGreaterThan(4);
+      for (const s of steps) expect(s.y, `${way} at ${z0}`).toBeCloseTo(floor, 6);
+    }
   });
 });

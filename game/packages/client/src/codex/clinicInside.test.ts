@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/MANUAL_PLAN.md §10.190 */
-/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/MANUAL_PLAN.md §10.190 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.204, 14.235 | docs/MANUAL_PLAN.md §10.190 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.204, 14.235 | docs/MANUAL_PLAN.md §10.190 */
 import { FEED_DAYS, MEDICINE_RESOURCES } from '@atg/shared';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -20,6 +20,10 @@ describe.each([['en', codexEn], ['fr', codexFr]] as const)('the passage on the i
   });
   it('names no medicine that the reader has not met', () => {
     for (const r of MEDICINE_RESOURCES) expect(low, r).not.toContain(resourceName(lang, r).toLowerCase());
+  });
+  it('says what the first picture shows, and nothing of a level to come', () => {
+    for (const word of lang === 'fr' ? ['jardin', 'météo', 'étages', 'allée'] : ['garden', 'weather', 'storeys', 'lane']) expect(low, word).toContain(word);
+    expect(low).not.toMatch(/dome|dôme|tower|\btour\b|ambulance|rover|ascenseur|\blift\b|\bhall\b/u);
   });
   it('names the objects as the room does', () => {
     const first = (s: string) => s.split(/ · | : |: /)[0]!.toLowerCase(), words = interiorLabels[lang];

@@ -15426,3 +15426,52 @@ Decisions, taken from the repository:
 - A second count from the code found places that never read `stageLabel`: the exchange deck and its claim form, the list and the bay count of a carrier, the passengers of a course review, the probe count of a world, the craft near a departing carrier and the deck label of its bays. They write the same words. The exchange sheet therefore says `standingPort` too.
 - The sentences about the personal ship say « on the ground »: it never takes a berth. The heading of a craft in a bay of the Crusader says « Aboard the Crusader ».
 - A new captain's world has no spaceport, so their first hauler now reads « on the ground »: the rule already let it stand there.
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 | docs/ANIMATION.md §38 -->
+## 2026-12-31 — The inside of the clinic is the clinic (O1.122)
+
+**Problem.** The machines, the crew and the readings of the clinic were right. The place
+was the shared hall: a barn, for a building of curved storeys around a garden.
+
+**What the model says.** `architecture/clinic.ts` confirms the list of the levels: two
+storeys, garden, three bottles and landing round; then the third storey, the side ward
+and its dome; then the tower and the bay.
+
+**Decisions.**
+
+- *One unit is 36 m*, as in the shipyard. At 15 m, the measure of the telescope, a storey
+  would be 1.9 m high. At 28 m the third storey would be 1.6 m deep, too little for a bed
+  and somebody beside it.
+- *The lane is the plinth, cut open.* The plinth of the model is 2.9 m high at that
+  measure, the lower lane of the artwork as well. Its roof is the forecourt, so whoever
+  works there is dry. An open lane, as drawn, would leave them in the rain.
+- *One bed on the ground, one in each place that a level brings.* The option of the ward
+  keeps an object near the ground, and every storey has somebody to look after.
+- *Stairs to the second storey, a lift to the third and to the lantern.* A walker has one
+  flight at most (`Walker.stairs`), and one flight from the second storey to the third
+  would need 6 m where the terrace has 4.
+- *The bay goes under the landing round.* In its place on the model it hides the right
+  half of the first storey. The artwork has it there too.
+- *The room of level 1 is shorter on the left.* The side ward comes with level 2: no empty
+  place announces it.
+- *Panes become open bays.* The model has lit panes on a low wall of 1.5 m. A closed front
+  would show nobody.
+- *The first storey gives its last closed bay on the left to the side ward.* On the model
+  both overlap. In a place where people walk, two rooms cannot.
+- *The struts of the landing round are turned and the bay is 3.3 m high*, so that the rover
+  has its way out between them.
+- *A trouble stands to the left of the garden.* The panel covers the right side of the first
+  view: at 915 px wide, a barrier on that side was hidden.
+- *Nobody stops in the open.* The walker of the garden goes round it without a rest, so
+  nobody works in the rain.
+
+**A defect of the stairs, corrected in `gait.ts`.** Somebody who left the axis of a flight
+on the upper floor was put down to the lower floor for a step: the rule looked at the place
+along the flight, not at the floor of the body. No room had a floor that goes on beside the
+head of a flight. The floor is now the one that the body came to.
+
+**Checks.** Edges against the outside model at the three levels. First view and climb on ten
+screens. Real shapes without a hole on the widest screens. Ten game minutes at each level
+in six worlds and in seven states, without a contact. Built without a browser in 0.45, 0.48
+and 0.49 s, no step over 62 ms: 96, 143 and 168 parts, 217 000 to 337 000 triangles. The
+played visits are written and not played yet.

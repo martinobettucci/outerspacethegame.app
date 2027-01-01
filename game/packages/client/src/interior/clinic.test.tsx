@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.204 | docs/DESIGN_SYSTEM_APP.md §14.212 | docs/MANUAL_PLAN.md §10.190 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -132,6 +133,15 @@ describe('what the clinic reads', () => {
     expect(plan).toMatchObject({ active: false, crew: 0, clinic: { patients: [], share: 0 } });
     expect(plan.clinic!.shelves.some((s) => s.short)).toBe(false);
     expect(standsBy(plan)).toBe(false);
+  });
+  it('has the hour and the weather over its forecourt, which build nothing, and a clear day until they are read', () => {
+    expect(sampleClinic(1, 0.1).clinic!.outside).toEqual({ daylight: 1, fall: null });
+    const outside = { daylight: 0.2, fall: { kind: 'rain', strength: 0.7 } } as const, wet = sampleClinic(1, 0.1, { outside });
+    expect(wet.clinic!.outside).toEqual(outside); expect(contentSignature(wet)).toBe(contentSignature(sampleClinic(1, 0.1)));
+    // Nobody on duty: the sky is still there.
+    expect(sampleClinic(1, 0.1, { outside, workforce: 0 }).clinic!.outside).toEqual(outside);
+    // The view reads the sky of the world for a clinic as it does for a telescope.
+    expect(readFileSync(new URL('./InteriorView.tsx', import.meta.url), 'utf8')).toMatch(/const open = [^;]*of === 'clinic'/);
   });
   it('tells damage next to the state, but not twice during the repair', () => {
     expect(sampleClinic(1, 0.1, { patch: { condition: { hp: 5, maxHp: 9 } } })).toMatchObject({ clinic: { damaged: true, state: 'running' }, notes: [{ say: 'clinicDamaged' }] });
