@@ -1152,4 +1152,4 @@ on enverras les exigences déjà connues et les défauts déjà rencontrés, rig
 
 Yes. Every requirement and every fault met in the trial is written in
 `docs/design/FILM_REVIEW.md` and given to each mission of the final film before it
-starts. The maker checks the list first, the critic after. O1.129, in progress.
+starts. The maker checks the list first, the critic after. The list: FILM_REVIEW.md §8. O1.129, in progress.

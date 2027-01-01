@@ -30,7 +30,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | étape 9 : la 8 refusée à 11 h 53 (ouverture de la porte, vaisseaux qui s’effacent, passants mêlés, visage de la femme, lampe muette) ; reprise de la session, ≈ 1 h 30 |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
-| `scripts/opencode-sandbox`, Gemini Flash Lite, gratuit | `.tmp/claude/gm-engine-table-u/` | `gm-engine-table` (entrée du registre : le tableau des moteurs coupe les mots en français) ; 5 min prévues, 1 Go, essais ciblés | lancé le 1/1 à 12 h 07 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -448,6 +447,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `one-share` (O1.133) | Codex Astra | forfait | 65 min, essais complets compris | 0 $ | retouchée : un bâtiment arrêté affichait « 0 % » en rouge ; publiée en 56f3a8f4 |
 | 1/1 | `real-hours` (O1.132) | Sonnet | forfait | 20 min | 0 $ | retouchée : durée écrite comme dans la confirmation ; publiée en 56f3a8f4 |
 | 1/1 | `forged-hand` (O1.129) | Codex Astra | forfait | 4 min | 0 $ | acceptée : main juste, sans raccord visible |
+| 1/1 | `gm-engine-table` (tableau des moteurs) | Gemini 3.5 Flash Lite | gratuit | 3 min, une pause de quota comprise | 0 $ | acceptée : texte dicté appliqué exactement ; visite au coordinateur |
 
 ## Preuves du coordinateur
 

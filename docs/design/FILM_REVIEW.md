@@ -153,3 +153,59 @@ On 2027-01-01 the critic reviewed the refused « The Silence » without knowing 
 | astronaut out of context | in part: frozen face, picture that contradicts the line, not « generic » (B2, G15) |
 
 The two partial answers made C4 and S3 stricter. The sound is measured and never heard: the coordinator listens.
+
+## 8. Faults already met
+
+Drawn from the eight refused versions of the trial (gate and market), 2027-01-01. This section and §3 are joined to the mission of **every** shot
+of the final film before it starts. The maker answers each line for its shot, with the pictures looked at, before the critic sees anything.
+A new fault found by a critic is added here the same day.
+
+### People
+
+| # | Fault met | What prevents it |
+|---|---|---|
+| P1 | Painted arm or sleeve cut into a stump, shortened or floating when it rises | A painted limb moves in front of the body, never towards the camera. Otherwise the whole figure is painted in the pose and the limb does not move. Shoulder, elbow and wrist can be followed on every picture, at constant lengths. |
+| P2 | Hand mounted backwards, wrist broken, elbow changing side | The rig is measured on every picture, the first included: wrist under 60 degrees, elbow on one side, sleeve inside its cuff. |
+| P3 | Hand like a blade, fused fingers, no thumb | Each hand is painted doing its task, four fingers and a thumb, and enlarged three times at the start, middle and end. |
+| P4 | Object never let go, or held by nothing | The gift is shown: the fingers open, the object rests, the hand withdraws without crossing it. |
+| P5 | Gesture or pose held for seconds, dead second hand | One gesture with a beginning, a middle and an end; no pose identical for more than 2 s; the other hand holds or rests on something. |
+| P6 | Face that changes from start to end | A painted head stays within 5 degrees of its pose. Nose, jaw and eye to chin stay within 4 % over the shot. Life comes from eyes, lids, smile and breath. |
+| P7 | Eyes that look away from what the hand does or the story shows | The look goes to the thing before the hand does. |
+| P8 | Blank heads, oval hands, mannequins or toys made of boxes, beside finished people | Every readable person is made the same way in every shot: painted on matching relief. Fewer and right; whoever cannot be made good is removed. |
+| P9 | Crowd of statues | Several really walk, steps matched to the ground; the others shift, turn or hand something over, each at another moment. |
+| P10 | Passers-by through each other, glued together, or a hat over the head of another | All the walks are laid on the floor plan: 1.2 m between two persons on every picture, heads clear of what is behind. |
+| P11 | One face for two persons, one skin in two colours | Faces and skins of a shot are put side by side before rendering. |
+| P12 | No shadow under the feet | A short soft shadow touches each sole and each object on the floor. |
+
+### Places, objects and ships
+
+| # | Fault met | What prevents it |
+|---|---|---|
+| Q1 | The nearest place is the poorest: bare blocks, flat windows, plain disc | The foreground is as rich as the distance. Each object is named, has a use and holds when enlarged twice. |
+| Q2 | Furniture floating above the floor | Everything standing is followed down to its contact and its shadow. |
+| Q3 | Coarse square noise, false letters or digits | Panels, seams and wear at the scale of the thing; no lettering. |
+| Q4 | Ships that turn back, overlap, or seem to miss their goal | One readable line of traffic, clear space between hulls on every picture, each one drawn on the plan first. |
+| Q5 | Ship that fades where it stands, or cut before it has crossed | A ship never loses opacity: it gets smaller, goes behind something, or is still there at the cut. |
+| Q6 | Great event drawn as an oval growing from nothing | Light and matter are born on the thing that makes them, uneven, with a hesitation, a burst and a settling. |
+| Q7 | Hard shapes, straight edges or lone marks in smoke, light or water | Continuous threads and sheets, blurred by their own depth. |
+| Q8 | Light without a source, beam that stops short, same sweep three times, patch burnt to white | Each patch has its beam and its source on screen; each sweep differs; nothing above 85 % white. |
+| Q9 | Edges that crawl, saw-tooth shadows | More samples on thin and slanted edges; looked at on neighbouring pictures. |
+| Q10 | Haze that changes without the distance changing, veil on the blacks at the opening | Haze follows distance only; blacks stay black. |
+
+### Story and sound
+
+| # | Fault met | What prevents it |
+|---|---|---|
+| R1 | The picture does not show its line | For each sentence, the thing it speaks of is the clearest thing on screen from the first word. |
+| R2 | Event without a cause | Somebody's visible gesture comes just before it. |
+| R3 | Main gesture at the edge of the picture | The object of the sentence is near the centre, or brighter than its neighbours for a second. |
+| R4 | Event without its sound, or sound beside it | The maker lists every visible event with its picture, its sound and the measured rise: two pictures apart at most, heard under the voice. |
+
+### Order of work for a shot
+
+1. Grey layout in motion: camera, floor plan, walks, lines of ships, one sentence per picture. Judged on Q4, P10, R1 and R2 before anything is painted.
+2. One single request for every painting of the shot, hands and poses included, from P1, P3, P6 and P8.
+3. Paintings looked at enlarged before use.
+4. Render, then §3 and this section line by line on the film, then the critic.
+
+A shot is judged alone as soon as it is ready, then the whole film once more for what ties the shots together.
