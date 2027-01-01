@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-105 | docs/MOVEMENTS.md §§01–03, 30–31 | docs/ANIMATION.md §25 | docs/DAT.md §14.175 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.176 | docs/MANUAL_PLAN.md §10.153 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/MOVEMENTS.md §01 | docs/ANIMATION.md §21 | docs/DAT.md §14.165 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.167 | docs/MANUAL_PLAN.md §10.145 */
 /** @spec docs/BACKLOG.md#O5-30 | docs/BACKLOG.md#O5-31 | docs/DESIGN_GUIDE.md §§6.1–6.3 */
@@ -6,6 +7,7 @@ import { Quaternion, Vector3, type Group, type Object3D } from 'three';
 import { SOLAR_SKY, worldSky, type SkyPicture } from '@atg/shared';
 import { VisibleClock } from './buildingDrive';
 import { rad } from '../atelier';
+import { solarParked } from '../sky/skyLook';
 
 /** Only the development yard has no colony observation. Supply the
  * same demonstration to both pads, including the first visible frame. */
@@ -16,6 +18,17 @@ export const studySky = (seconds: number) => worldSky({
 export type SkyDrive = (seconds: number, sky: SkyPicture, activity: number, still: boolean) => void;
 const up = new Vector3(0, 1, 0), rest = new Quaternion();
 const turn = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** The same joint angle at either distance, including the passage through
+ * the horizon. Keep the receiver horizontal under storm cover. */
+const direction = new Vector3();
+export function solarBearing(to: Quaternion, sky: SkyPicture) {
+  if (solarParked(sky)) return to.identity();
+  const { sun } = sky;
+  to.setFromUnitVectors(up, direction.set(sun.x, sun.y, sun.z).normalize());
+  const h = Math.min(1, sun.height / .1);
+  return to.slerp(rest, 1 - h * h * (3 - 2 * h));
+}
 
 /** Keep the phase across polls and direction changes. A hidden tab, a brake
  * or a reduced-motion frame must not accumulate turns to play on return. */
@@ -41,7 +54,7 @@ type Bearings = {
 /** The exposed drives take exactly the same steering and initial speed
  * as the exterior. Return the visible interval for the conversion line. */
 export function skyAxes({ table, yaw, shaft, pitches }: Bearings) {
-  const aim = new Vector3(), normal = new Quaternion();
+  const normal = new Quaternion();
   const clock = new VisibleClock();
   let first = true;
   return (time: number, sky: SkyPicture, activity: number, still: boolean) => {
@@ -52,13 +65,7 @@ export function skyAxes({ table, yaw, shaft, pitches }: Bearings) {
     const storm = SOLAR_SKY[sky.weather] === SOLAR_SKY.thunderstorm;
     if (table) {
       if (sky.sun.height <= 0) { table.identity(); return dt; }
-      if (storm) normal.identity();
-      else {
-        normal.setFromUnitVectors(up, aim.set(sky.sun.x, sky.sun.y, sky.sun.z).normalize());
-        // Ease the last few degrees of daylight into the overnight berth.
-        const h = Math.min(1, sky.sun.height / .1);
-        normal.slerp(rest, 1 - h * h * (3 - 2 * h));
-      }
+      solarBearing(normal, sky);
       table.slerp(normal, ease);
       if (table.angleTo(normal) < .0001) table.copy(normal);
     }

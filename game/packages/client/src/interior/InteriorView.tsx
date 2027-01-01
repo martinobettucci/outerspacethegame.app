@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -92,6 +93,7 @@ const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, 
   slot: Store, pool: Waypoints,
   probes: Radar,
   works: ClipboardList, post: UserRound, garrison: Shield, integrity: HeartPulse,
+  power: Gauge, guard: Wrench, stand: Hammer,
   engine: Waypoints, slip: Hammer };
 const placeIcons: Record<HomePlace, LucideIcon> = { homes: BedDouble, circle: UsersRound, children: Baby, seniors: Armchair };
 const careIcons: Record<CareRoom, LucideIcon> = { seats: Armchair, consult: Stethoscope, ward: BedDouble };
@@ -168,6 +170,9 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const readAir = () => partsStep(of === 'obs_station' || of === 'research_center' || of === 'probe_pad' ? latestSky(planet.id)?.parts ?? [] : []);
   const air = useSyncExternalStore(watchSky, readAir, readAir);
   const seen = useSyncExternalStore(watchSky, readSky, readSky);
+  // A change of azimuth or wind can leave the light and the fall exactly the same.
+  const readField = () => of === 'solar_field' ? latestSky(planet.id) : undefined;
+  const solarSky = useSyncExternalStore(watchSky, readField, readField);
   const reading = useSkyTable(of === 'telescope' && building.status === 'active' && building.workforce > 0 ? viewer ?? null : null, lang);
   // The works move on between two readings of the server, in steps that an eye would notice.
   const readStep = () => works ? siteStep(building, planet, gameNow())
@@ -175,8 +180,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   const step = useSyncExternalStore(watchGameClock, readStep, readStep);
   const plan = useMemo(
     () => works ? sitePlan({ building, planet, outside: outsideOf(seen) }, step) : roomPlan({ building,
-      planet: of === 'weapon_foundry' ? { ...planet, serverNowMs: worksNow(planet, gameNow()) } : planet, craft, gear, vehicles, market, unread, load: site.load, ...(open ? { outside: outsideOf(seen), chart: of === 'telescope' ? reading : undefined } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
-    [building, planet, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value, works, step],
+      planet: of === 'weapon_foundry' ? { ...planet, serverNowMs: worksNow(planet, gameNow()) } : planet, solarSky, craft, gear, vehicles, market, unread, load: site.load, ...(open ? { outside: outsideOf(seen), chart: of === 'telescope' ? reading : undefined } : { sky: seen ? { ...skyOf(seen)!, parts: partsOf(air) } : undefined }), board: watch.value }),
+    [building, planet, solarSky, craft, gear, vehicles, market, unread, site.load, seen, reading, air, watch.value, works, step],
   );
   const ear = useRoomSound(site, roomAudible(plan) && !plan.site?.stop);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
@@ -273,6 +278,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
     || plan.key === 'clinic'
     || plan.key === 'market'
     || plan.key === 'lab'
+    || plan.key === 'solar_field'
     || plan.key === 'telescope'
     || plan.key === 'obs_station'
     || plan.key === 'research_center'
@@ -286,7 +292,7 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
       const text = signText(o, lang), pin = pins.get(o.id);
       return text === null || !pin || !inFrame(pin) ? [] : [{ id: o.id, x: pin.x, y: pin.y - 20, width: signWidth(text) }];
     }),
-    SIGN.height, top, width, corner,
+    SIGN.height, top, width, corner, plan.solar ? { bottom: height } : undefined,
   );
   const target = plan.objects.find((o) => o.id === aimed), spot = target && (settled.get(target.id) ?? pins.get(target.id));
   const tagBottom = spot && (spot.y - 18 < top + 30 ? spot.y + 46 : spot.y - 18);

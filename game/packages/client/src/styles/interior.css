@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/DESIGN_SYSTEM_APP.md §14.187 | docs/MANUAL_PLAN.md §10.166 */
@@ -53,7 +54,7 @@
 .room-notes button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--light-blue);font:inherit;text-decoration:underline;cursor:pointer}
 /* These rooms can have a keeper and a reading together. Keep them
    on the plate, above the instruments, even on a short screen. */
-.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=site],[data-room=weapon_foundry]){container-type:inline-size}
+.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=solar_field],[data-room=site],[data-room=weapon_foundry]){container-type:inline-size}
 .room-plate>.room-notes{
   position:static;pointer-events:none;max-width:none;flex:2.5;
   grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));align-items:center;
@@ -73,8 +74,8 @@
   .room-plate:has(.room-notes){flex-wrap:wrap}
   .room-plate>.room-notes{order:1;flex-basis:100%}
 }
-.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=site],[data-room=weapon_foundry]):has(>.room-list){display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px}
-.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=site],[data-room=weapon_foundry]):has(>.room-list) :is(.room-plate,.room-list){position:relative;inset:auto}
+.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=solar_field],[data-room=site],[data-room=weapon_foundry]):has(>.room-list){display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px}
+.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=solar_field],[data-room=site],[data-room=weapon_foundry]):has(>.room-list) :is(.room-plate,.room-list){position:relative;inset:auto}
 .room-signs{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .room-sign{
   position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:5px;height:24px;min-height:0;min-width:30px;
@@ -82,7 +83,7 @@
   color:#a5fff0;font:700 11px/1 var(--font-mono);white-space:nowrap;cursor:pointer;opacity:0;
 }
 .room-sign::before{content:'';position:absolute;inset:-10px -4px}
-.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=site],[data-room=weapon_foundry]) .room-sign::before{inset:-11px -8px}
+.room-view:is([data-room=depot],[data-room=waterworks],[data-room=residential],[data-room=fuelcell_plant],[data-room=solar_field],[data-room=site],[data-room=weapon_foundry]) .room-sign::before{inset:-11px -8px}
 .room-sign[data-shown=true]{opacity:1;pointer-events:auto}
 .room-sign[data-taken=true]{border-color:#7cc4ffb8;color:#c4e4ff}
 .room-sign:is(:hover,:focus-visible){opacity:1;background:#9dfaea;color:#07141b;z-index:2}

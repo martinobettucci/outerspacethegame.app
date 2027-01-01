@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -132,6 +133,11 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   // The hours and the share of the works stay in the panel.
   if (plan.site) return worksLabels[lang].stage[plan.site.stage];
   const t = interiorLabels[lang];
+  if (plan.solar) {
+    const { state, held, parked, damaged, sky } = plan.solar;
+    return t.solar[held ? 'held' : state !== 'running' ? state : damaged ? 'damaged'
+      : !sky ? 'waiting' : parked ? 'parked' : 'tracking'];
+  }
   if (plan.key === 'spaceport') {
     const berths = plan.objects.filter((o) => o.kind === 'berth');
     return t.berthsTaken(berths.filter((o) => o.kind === 'berth' && o.hull).length, berths.length);
@@ -186,10 +192,29 @@ export interface Sign {
   y: number;
   width: number;
 }
+/** At the foot of a mast, the desks stand at equal intervals and at
+ * the same depth. At a distance keep a full finger between their centres
+ * and keep the full target above the camera keys or the bottom edge
+ * until its object leaves the frame during a climb. */
+function deskRow(signs: readonly Sign[], top: number, width: number, bottom: number, corner?: { x: number; y: number }) {
+  if (!signs.length) return signs;
+  const radius = 22, room = corner && corner.y < top + radius ? corner.x : width;
+  const row = [...signs].sort((a, b) => a.x - b.x), gaps = row.length - 1;
+  const left = row[0]!.x, right = row[gaps]!.x;
+  const span = Math.min(room - 2 * radius, Math.max(right - left, (2 * radius + 2) * gaps));
+  const start = Math.max(radius, Math.min(room - span - radius, (left + right - span) / 2));
+  return row.map((s, i) => {
+    const x = start + i * span / Math.max(1, gaps);
+    const limit = corner && x + radius > corner.x ? corner.y : bottom;
+    return { ...s, x, y: Math.min(s.y, limit - radius) };
+  });
+}
+
 /** Signs stand above their object. When two of them meet, the further one steps
  * aside if less than half its width is enough. If not, it moves up. */
 export function settleSigns(signs: readonly Sign[], height: number, top: number, width: number,
-  corner?: { x: number; y: number }): Map<string, { x: number; y: number }> {
+  corner?: { x: number; y: number }, row?: { bottom: number }): Map<string, { x: number; y: number }> {
+  if (row) signs = deskRow(signs, top, width, row.bottom, corner);
   const placed: Sign[] = [];
   for (const sign of [...signs].sort((a, b) => b.y - a.y || (a.id < b.id ? -1 : 1))) {
     const edge = Math.max(22, sign.width / 2 + 4);

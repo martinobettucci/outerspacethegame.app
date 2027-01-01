@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/MANUAL_PLAN.md §10.158 -->
@@ -127,6 +128,8 @@
 
 <!-- @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 -->
 - La fiche d’un article et celle d’une coque écrivent le temps qu’il faut sur ce site, le même que la vérification qui suit, au lieu de la durée de base (O1.132).
+
+- Dans le champ solaire, montez jusqu’aux panneaux qui suivent le soleil, puis suivez le courant du compteur aux câbles sous vos pieds (O1.59).
 
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
 - Dans l’usine de piles, levez les yeux pour suivre la lumière de votre cristal le long des trois grandes cellules inclinées, sous le ciel de votre monde (O1.122).

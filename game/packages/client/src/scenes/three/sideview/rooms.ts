@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -42,6 +43,8 @@ import { buildRefinery, refineryPlace } from './refinery';
 import { buildResearch, researchPlace } from './research';
 import { buildSmelter, smelterPlace } from './smelter';
 import { buildStore, storePlace } from './store';
+import { buildSolar } from './solar';
+import { solarPlace } from './solarPlan';
 import { buildTelescope, telescopePlace } from './telescope';
 import { buildWater, waterPlace } from './water';
 import { buildWorkshop, workshopPlace } from './workshop';
@@ -65,6 +68,7 @@ export const rooms: Record<RoomKey, { place: (level: number, plan?: RoomPlan) =>
   clinic: { place: clinicPlace, build: buildClinic, mood: { key: 2.5, keyColor: 0xfff0dc, rim: 1.2, fill: 0.95, haze: 0.008, dust: 0.005, exposure: 1.02, low: 0x59605c, high: 0x2c363c } },
   market: { place: marketPlace, build: buildMarket, mood: { key: 2.55, keyColor: 0xffe8c6, rim: 1.25, fill: 0.9, haze: 0.01, dust: 0.008, exposure: 1.02, low: 0x5c5444, high: 0x26344a } },
   lab: { place: labPlace, build: buildLab, mood: { key: 2.45, keyColor: 0xf2f6ff, rim: 1.45, fill: 0.84, haze: 0.009, dust: 0.004, exposure: 1.0, low: 0x3f5260, high: 0x1e2b38 } },
+  solar_field: { place: solarPlace, build: buildSolar, mood: { key: 2.7, keyColor: 0xffefd7, rim: 1.15, fill: .98, haze: .006, dust: .004, exposure: 1.03, low: 0x645546, high: 0x273b54 } },
   telescope: { place: telescopePlace, build: buildTelescope, mood: { key: 1.75, keyColor: 0xdfe8f4, rim: 1.5, fill: 0.72, haze: 0.01, dust: 0.008, exposure: 1.0, low: 0x2c3e50, high: 0x141d2a } },
   obs_station: { place: obsPlace, build: buildObs, mood: { key: 2.4, keyColor: 0xf4eee2, rim: 1.4, fill: 0.92, haze: 0.007, dust: 0.006, exposure: 1.0, low: 0x46545e, high: 0x26323e } },
   research_center: { place: researchPlace, build: buildResearch, mood: { key: 2.2, keyColor: 0xffeed6, rim: 1.5, fill: 0.88, haze: 0.009, dust: 0.007, exposure: 1.0, low: 0x4c4a48, high: 0x26303e } },

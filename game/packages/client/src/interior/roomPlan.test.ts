@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 */
@@ -43,6 +45,16 @@ function store(state: Partial<RoomState> = {}, stored = { s: 0, m: 0, l: 0 }, ov
 }
 
 describe('the way in', () => {
+  it('enters the solar field from the first trench through its standing levels and upgrades', () => {
+    expect(hasInterior(site('solar_field', { level: 1, status: 'constructing' }))).toBe(true);
+    for (const level of [1, 2, 3]) {
+      expect(hasInterior(site('solar_field', { level }))).toBe(true);
+      if (level < 3) expect(hasInterior(site('solar_field', {
+        level, status: 'constructing', upgradeTo: level + 1,
+      }))).toBe(true);
+    }
+  });
+
   it('opens the standing port, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant and market, during an upgrade and from the first works on', () => {
     expect(hasInterior(site('spaceport'))).toBe(true);
     expect(hasInterior(site('warehouse', { status: 'constructing', upgradeTo: 3 }))).toBe(true);

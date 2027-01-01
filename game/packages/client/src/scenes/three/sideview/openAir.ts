@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237 | docs/ANIMATION.md §33 */
@@ -70,7 +71,8 @@ const DROPS = 1700, FAR = 12, TOP = 16, BESIDE = 14;
 const cycle = (n: number, lap: number) => ((n % lap) + lap) % lap;
 /** Rain, snow or dust over the whole place. `roof`: the height that stops a drop at a point,
  * nothing in the open. A roof can use the two half widths to catch the edge of a drop. */
-export function weather({ length, depth }: Room, roof: (x: number, z: number, dx: number, dz: number) => number | null) {
+export function weather({ length, depth }: Room, roof: (x: number, z: number, dx: number, dz: number) => number | null,
+  { floor = 0, top = TOP }: { floor?: number; top?: number } = {}) {
   const group = new T.Group(), m = new T.Matrix4(), none = new T.Matrix4().makeScale(0, 0, 0), wide = length + 2 * BESIDE;
   group.name = 'Weather';
   const kinds = Object.fromEntries((Object.keys(FALL) as (keyof typeof FALL)[]).map((kind) => {
@@ -80,22 +82,22 @@ export function weather({ length, depth }: Room, roof: (x: number, z: number, dx
     return [kind, mesh] as const;
   }));
   let now: Fall = null;
-  const pose = (seconds: number) => {
+  const pose = (seconds: number, driftSeconds = seconds) => {
     if (!now) return;
     const { fall, drift, size } = FALL[now.kind], mesh = kinds[now.kind]!;
     const dx = size[0] / 2, dz = size[2] / 2;
     for (let i = 0; i < mesh.count; i++) {
-      const v = 0.8 + 0.4 * chance(i, 4), x = cycle(chance(i, 1) * wide + seconds * drift * v, wide) - BESIDE, z = -0.7 - chance(i, 3) * (depth + FAR), y = cycle(chance(i, 2) * TOP - seconds * fall * v, TOP) + size[1] / 2;
-      mesh.setMatrixAt(i, y - size[1] / 2 < (roof(x, z, dx, dz) ?? 0) ? none : m.makeTranslation(x, y, z));
+      const v = 0.8 + 0.4 * chance(i, 4), x = cycle(chance(i, 1) * wide + driftSeconds * drift * v, wide) - BESIDE, z = -0.7 - chance(i, 3) * (depth + FAR), y = cycle(chance(i, 2) * top - seconds * fall * v, top) + floor + size[1] / 2;
+      mesh.setMatrixAt(i, y - size[1] / 2 < (roof(x, z, dx, dz) ?? floor) ? none : m.makeTranslation(x, y, z));
     }
     mesh.instanceMatrix.needsUpdate = true;
   };
   return {
     group: ofTheSky(group), pose,
-    read(next: Fall, seconds: number) {
+    read(next: Fall, seconds: number, driftSeconds = seconds) {
       now = next;
       for (const [kind, mesh] of Object.entries(kinds)) { mesh.visible = next?.kind === kind; mesh.count = next ? Math.max(1, Math.round(DROPS * Math.min(1, next.strength))) : 0; }
-      pose(seconds);
+      pose(seconds, driftSeconds);
     },
   };
 }

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
@@ -553,7 +554,7 @@ the journal.
 
 The ammunition of the garrison has its own demonstration. On a migrated and seeded proof database, `game/packages/e2e/proof/garrisonAmmo.sql` places one turret in service on the starter worlds: `demo@` fires at full power, `lucky-N@` has ore alone and fires at 50 %, `neighbor@` has no ore. `proof/garrisonAmmo.play.ts` reads the three at TIME_SCALE=3600, then plays two battles on a fresh `combat` career at TIME_SCALE=2; `campaign.json` names each view.
 
-The table lists the ten journeys for trade, diplomacy, the registry and the sky. Use one fresh database per career.
+The table lists the journeys for trade, diplomacy, the registry and the sky. Use one fresh database per career.
 
 | Preparation | Speed | Journeys |
 |---|---|---|
@@ -563,6 +564,7 @@ The table lists the ten journeys for trade, diplomacy, the registry and the sky.
 | `weather` | 4 | `proof/weatherBulletin.play.ts` reads the shortest and longest days at 1440 × 900, 1152 × 720 and on a landscape phone in English and French |
 | `weather ground` | 1 | `proof/weatherGround.play.ts` visits all four climates in daylight on a wide desk and a landscape phone in English and French |
 | `weather sound` | 1 | `proof/skySounds.play.ts` records daylight, dusk and a storm on a wide desk and a phone, in English and French |
+| `weather solar` | 1 | `proof/solarRoom.play.ts` visits eight fields in two languages on wide, small and landscape phone screens |
 | `weather power` | 4 | `proof/skyPower.play.ts` reads the placement hand and visits each level of both machines in both languages on the same three screens |
 | `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
 | `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
@@ -722,6 +724,17 @@ it back, opens the galaxy chart from the table on Sarn, and starts the works of 
 next level on Tovik. The film with its sound is in `telescope-room/`. Look at the
 pictures against the table of DESIGN_SYSTEM_APP §14.224. It climbs to the bowl at each level (O1.122).
 Repair, rain and snow are not in this visit: `telescopeRoom.test.ts` proves them.
+
+For the solar field (O1.59), prepare `weather solar` at `TIME_SCALE=1` on a
+fresh local proof database for each title of `proof/solarRoom.play.ts`. Start
+promptly. The selected spells last at least forty more minutes. The demo
+captain has one field on each of eight worlds. Stop and restart the first at
+noon. Visit the damaged second level under cloud, then the third in clear
+weather, a storm and at night. The last three visits show an upgrade in
+snow, a repair in rain and an abandoned field. Suspend and resume the upgrade
+from the work stand. Keep the recordings in
+`solar-room/` and the film with the pictures. Check the first view and the
+climb against DESIGN_SYSTEM_APP §14.247 and the sound against AUDIO_PLAN §13.
 
 For the inside of a building site (O1.123), use `proof/siteRoom.sql` and
 `proof/siteRoom.play.ts` with `TIME_SCALE=1`, one title per database. Four first works are on

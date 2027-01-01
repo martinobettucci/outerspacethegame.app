@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
@@ -1749,7 +1750,7 @@ None since 2026-12-26.
 | Building panels: shell, route, status, queue, costs, fabrication, stores, the 32 building types (§14.196) | Planet > click a building | components/BuildingPanel.tsx, components/panel/ |
 | Plan press and its review | Spaceport > plan press | plans/DesignPress.tsx |
 | Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
-| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station and research center and probe pad, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Inside the spaceport, warehouse, depot, water plant, homes, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, probe pad, shipyard and solar field, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service crew, site inspection, stock monitor | Building panel; stock cell | components/panel/ProductionBlock.tsx, StockMonitor.tsx |
 | Sources and uses of a good | Stock monitor > Where to get it or Can be spent | stockUses/StockUsesBlock.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
@@ -2041,6 +2042,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
 - **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, probe pad, shipyard, weapon foundry, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. A building at its first works has the key too, whatever its type: it opens the site (§14.238). A standing building without an interior has no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, probe pad, shipyard, solar field, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. A building at its first works has the key too, whatever its type: it opens the site (§14.238). A standing building without an interior has no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -2064,7 +2066,7 @@ The first hall is 39.2 m long and 16.8 m deep. Each level adds 11.2 m on the rig
 
 **Rules of people.** In a workplace their number follows the service crew: the figure of the plan, zero to six, times the level plus one, 24 at most. Their peoples follow the workers of the world by eighths. Each person has a list of tasks and does them in an order drawn from the identity of the building: two buildings never live the same minute, one building always lives the same. Everybody keeps to the right, walks round whoever stands, and leaves the way to a machine before it comes. Nobody goes through a machine, a load or another person.
 
-**Rules of machines.** A machine has a driver taken from the crew; at least half of the crew stays on foot. It follows a closed way with stops, turns more slowly than its way, and stops for whoever is already in front of it. A crane never sets its load down on somebody. A room with nothing to carry has no load in motion.
+**Rules of machines.** A generator runs alone and has no duty board. A vehicle in the service lane has a driver taken from the crew and at least half of the crew stays on foot. It follows a closed way with stops, turns more slowly than its way, and stops for whoever is already in front of it. A crane never sets its load down on somebody. A room with nothing to carry has no load in motion.
 
 **Rules of contact (O1.78).** Nothing goes through anything, still or moving. Each part of a room gives its real volume to one check: limbs, tools, loads, machines and their moving parts, doors, hoses, shelves and goods, hulls, stairs, floor and walls. A contact that is wanted has a name, a pair of parts and a depth in centimetres: a hand on a handle, a foot on the ground, a case on its shelf. There is no exception by zone, by room or by moment. A part that has no name in that list may touch nothing.
 
@@ -5637,7 +5639,8 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 Rooms not built yet follow the same rule from their brief on. The research
 center passes. The probe pad is served in its own place (§14.230): the probe
 stands on its pad in the open between the tower and the mast, the preparation
-rooms are low beside it.
+rooms are low beside it. In the solar field the table and mast rise above
+the visitor, with the cable gallery below the cut (§14.247).
 
 ## 14.238 — Inside a building site (O1.123)
 
@@ -5994,3 +5997,41 @@ label. Keep descriptions and demolition in the panel. Nothing in the
 room submits an order. Apply §§14.115, 14.196, 14.237 to signs, the backup
 list, reduced motion, the camera and the cut below the floor.
 
+
+### 14.247 Under the solar table (O1.59)
+
+`@spec` docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221
+
+From the service path the eye meets a row of pearl cabinets, one open on copper
+coils and bus bars. Behind them stand the blue drums, the leads and the mast on
+its bolted foot. The cut continues underfoot to the cable gallery and the cell
+racks. Above, the ladder and its guarded landing lead the eye to the cut drive
+and the great blue leaves. Climb to the bearing or draw back to take in the
+whole field. Keep the sky open on both sides, down to the distant ground.
+In hot air the far ridge shimmers in daylight. Wind lifts pale snow in a
+blizzard and ochre dust in a sandstorm. Ice glazes the slab under the snow.
+The deposits reach the rocky ground on either side of the slab.
+
+| Level | Silhouette above the foot | At the foot |
+|---|---|---|
+| First | A plain mast carries a pair of leaves | One open cabinet |
+| Second | A taller mast, steel legs, four leaves | A second cabinet |
+| Third | Dark stays, cross member and outer bars, six leaves | A third cabinet |
+
+The meter leads to Power. The level plate leads to the level when it is offered.
+A guard leads to the damage inspection. The work stand opens the current
+order during an extension, repair or dismantling. An unavailable switch leaves
+the Power summary in reach. The ground markers share one row. Even at minimum
+zoom each keeps its own 44 px reach. Move a marker up if the camera keys
+would cover it. Selecting one unfolds the panel and the right block and
+focuses its control without operating it (§14.196). When there is no picture, the list starts below the full plate,
+even when the name and the reading both wrap.
+The keys, spoken names and list without a picture offer the same visit (§14.115).
+Figures, the reason for a stop and the review of an order stay in the panel.
+The world header keeps the bulletin. The field runs alone. There is no shift,
+bench or local reserve.
+
+Even in the first view a break shows on the plant. Guards and tools distinguish
+a repair from an extension and a held job from a running one. A closed or
+abandoned field keeps its real sky and goes dark. The first works have the
+ordinary site and no markers. Works on the standing mast keep its current level.

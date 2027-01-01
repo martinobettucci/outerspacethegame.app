@@ -1,5 +1,6 @@
 <!-- @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
@@ -15816,3 +15817,41 @@ figure that is not finite is not written: a yard or a bench with nobody would re
 stands. The separator before the time of a hull left the two crew words for the screen, so that no dot is left at the end of a
 line. A card refused for its level or the DNA keeps its time, because the figure is finite and the rule asked for is one
 for all cards. The server did not change.
+
+## 2027-01-01 — At the foot of the solar field (O1.59, row 30)
+
+The solar field brings the register to 21 of 56. The two blue drums, mast
+heights and two, four or six leaves come from the colony model. The open
+converter, ladder and service walk follow the artwork. The visitor can
+climb to the drive or follow the cables below the slab. The turbine can
+share the foot, converters, gallery, current and terrain.
+
+The field needs no permanent crew. The sun sets the angle and lights the
+metal. At night the table lies flat. Output still follows the owner's
+reading, which counts the sun of the whole day. Partial damage leaves that
+rate alone. The meter, level plate, guard and work stand lead to the
+matching controls. Only the panel can give an order.
+
+All 68 ten-minute watches pass after a warm-up of 1.5 s, including a full
+day with changing wind at each level. All 204 builds stay within the
+limits on meshes and textures. The 42 offline views include all three levels and
+the natural weather of the four climates. The eight worlds hold the
+expected output, sky and controls over 40 minutes at 24 starting times.
+At both ends of a slide, the row of ground controls leaves a full 44 px
+for each finger. A sign rises above the camera keys or the bottom edge.
+Across 95,256 projections at ground level and 848,232 through the climb,
+the whole target stays within reach until its object leaves the frame.
+The build, the four package type checks, 3,502 shared tests and 135
+campaign settings checks pass. All 18,593 client tests pass across 835
+files, including the 13 tests of two audio files run separately.
+On the server, 4,341 checks pass, including the two sets of eight skies.
+Two development checks of the account scripts expect a refusal on local
+port 1. One gets a permission error, the other no output. Eight checks
+that start programs with deployment settings are left out.
+
+The weather career puts one field on each of eight worlds of the same
+account. Preparation on a fresh database, privacy at both clock speeds,
+six visits with pictures, sound and film review, opening measurements on
+the built client and the full campaign remain open. The field uses the
+existing fan, electrical hum and drive recordings. Dedicated takes remain
+in AUDIO_PLAN §§13 and 17.

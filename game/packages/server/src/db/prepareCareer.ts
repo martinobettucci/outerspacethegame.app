@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 */
 /** @spec docs/BACKLOG.md#O6-95 | docs/DAT.md §14.198 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 */
@@ -201,13 +203,16 @@ try {
       { ...careers.flight, studies: ['cargo_netting', 'electrolyzer'] });
   } else if (career === 'flight' || career === 'voyage') {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
+  } else if (career === 'weather' && process.argv[3] === 'solar') {
+    const { seedSolarRoom } = await import('./solarRoomProof.js');
+    await seedSolarRoom(pool);
   } else if (career === 'weather' && process.argv[3] === 'ground') {
     const { seedGround } = await import('./groundWeatherProof.js');
     await seedGround(pool);
   } else if (career === 'weather') {
     const { seedWeather } = await import('./weatherProof.js');
     const visit = process.argv[3];
-    if (visit && visit !== 'power' && visit !== 'sound') throw Error('Use weather, weather power, weather sound or weather ground.');
+    if (visit && visit !== 'power' && visit !== 'sound') throw Error('Use weather, weather power, weather sound, weather solar or weather ground.');
     await seedWeather(pool, visit === 'sound' ? 'sound' : visit === 'power');
   } else if (career === 'science') {
     await seedIndustry(pool, 'science');

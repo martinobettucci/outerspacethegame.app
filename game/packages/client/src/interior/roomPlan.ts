@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
@@ -68,6 +69,7 @@ import { probeFacts, probesHere, RACK_PLACES, kindOf, type ProbeFacts } from './
 import { refineryFacts, type RefineryFacts } from './refinery';
 import { researchFacts, type ResearchFacts } from './research';
 import { smelterFacts, type SmelterFacts } from './smelter';
+import { solarFacts, type SolarFacts } from './solar';
 import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
 import { workshopFacts, type CouchJob, type WorkshopFacts } from './workshop';
 import { foundryFacts, patterns, type FoundryFacts } from './foundry';
@@ -88,6 +90,7 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'research_center',
   'probe_pad',
   'shipyard', 'weapon_foundry',
+  'solar_field',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 /** The building has a finished room. */
@@ -108,7 +111,8 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'slot' | 'pool'
   | 'probes'
   | 'engine' | 'slip'
-  | 'works' | 'post' | 'garrison' | 'integrity';
+  | 'works' | 'post' | 'garrison' | 'integrity'
+  | 'power' | 'guard' | 'stand';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -257,6 +261,7 @@ export interface RoomPlan {
   market?: MarketFacts;
   lab?: LabFacts;
   telescope?: TelescopeFacts;
+  solar?: SolarFacts;
   obs?: ObsFacts;
   research?: ResearchFacts;
   probe?: ProbeFacts;
@@ -274,7 +279,7 @@ export interface RoomState {
     | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders' | 'machining'
     | 'illness' | 'ledger' | 'id' | 'groundUnits' | 'probes' | 'planetEfficiency'
-    | 'natalEngine' | 'planetEfficiency' | 'serverNowMs'>>;
+    | 'natalEngine' | 'planetEfficiency' | 'serverNowMs' | 'power'>>;
   craft: ColonyCraft | null;
   gear: { items: { itemKey: string; count: number }[]; capacity: number; privateFree?: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
@@ -291,6 +296,8 @@ export interface RoomState {
   chart?: ChartReading | null;
   /** The light of the hour and what falls on a place in the open. */
   outside?: TelescopeFacts['outside'];
+  /** Full direction, wind and ground traces for the solar drive. */
+  solarSky?: SolarFacts['sky'];
   /** The board of the defence console, for a building that watches the sky. */
   board?: CombatBoard | null;
 }
@@ -335,6 +342,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   probe_pad: ['shift', 'level'],
   shipyard: ['shift', 'engine', 'level'],
   weapon_foundry: ['shift', 'post', 'works', 'garrison', 'integrity', 'level'],
+  solar_field: ['power', 'guard', 'stand', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -779,7 +787,23 @@ function studyHall(state: RoomState): Reading {
   return { research, objects, notes, crew, active: open && crew > 0, folk };
 }
 
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research' | 'probe' | 'yard' | 'foundry'>>;
+/** The switch and the level remain in their own panel. Works take the
+ * place of the level, and the guard opens the inspection of a break. */
+function solarField(state: RoomState) {
+  const { building: b } = state, solar = solarFacts(state);
+  const objects = deskObjects('solar_field', true).filter(o => {
+    switch (o.id) {
+      case 'desk-power': return solar.meter;
+      case 'desk-guard': return (b.condition?.repairOre ?? 0) > 0;
+      case 'desk-stand': return solar.works;
+      case 'desk-level': return !solar.works && b.status === 'active' && !b.condition?.repairDueAt && canRise(state);
+      default: return false;
+    }
+  });
+  return { solar, objects, notes: [], crew: 0 };
+}
+
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research' | 'probe' | 'yard' | 'foundry' | 'solar'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -795,6 +819,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   probe_pad: preparation,
   shipyard: yardSlip,
   weapon_foundry: castingHall,
+  solar_field: solarField,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

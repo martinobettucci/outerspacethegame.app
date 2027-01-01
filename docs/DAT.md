@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
@@ -7479,3 +7480,39 @@ government, the crew and the post of this world, so 100 % is what the player can
 same rounding, in place of the speed of its machines. That reference wins over the catalogue: the player already reads it
 in the Industry tab and can act on it. The machines, lamps and sounds keep their own load.
 A burning smelter gives the share of its burning rate in both places.
+
+## 14.244 — Under the solar table (O1.59)
+
+`@spec` docs/BACKLOG.md#O1-59 | docs/INTERIORS.md row 30 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44
+
+**Two readings.** The field uses the owner's existing site in the planet's power
+reading, matched by building id. The ratio of its current output to the ceiling
+for that level drives the converters, cables and sound. An absent reading or a
+stopped site has no current. A break with hit points left preserves the actual
+rate. A repair, loss of the site or a stop cuts it. The daily share of daylight
+applies through the night (§14.146.1). The average and the equivalent in upkeep
+belong to Power. No stock, job, forecast, clock or private route is added.
+
+The other reading is the same world's present sky (§14.146). Use the same
+direction for the light and the joint as on the colony, in the coordinates of
+the side view. Preserve the blend near the horizon and the flat storm position.
+Day length, weather, wind and traces on the ground come from the world. The sky
+keeps changing during a stop. A change of hour or output does not rebuild the
+plant. The first construction still uses the three stages of the common site.
+
+**Scale.** Keep the 26 metres per unit of the construction site. Measure from
+the slab up to the swivel in the exterior model. Check the centre, dimensions
+and count of every leaf against that model. A separate set of parts supplies
+the bolted foot, converter row and cut cable gallery to either sky generator.
+The table, carrier, mast and drive belong to the field. The cut is continuous
+through the full excursion of the lens (§14.206). Settle fixed parts before
+adding joints, fans and travelling light.
+
+**Proof.** Check the whole arc and the passage to the horizontal berth against
+the stationary volumes, including the braces and leads. Watch each level and
+state for ten game minutes after starting the real joints. Check exposure,
+runoff, a silent stop and restart, moving matrices, ground and sky at both ends
+of the widest view, the common opening and drawing limits and the owner's
+privacy at both clock speeds. The visits spread the levels across worlds,
+one field per world. They cover both languages on the three screens and
+include a film with spatial sound.

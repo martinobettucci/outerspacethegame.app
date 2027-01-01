@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -93,6 +94,8 @@ export function pickMark(marks: ReadonlyMap<string, Mark>, ray: T.Ray, hit = new
 /** What is known of a room before anything is built: its size and the first place of the camera, on a wide and on a narrow screen. */
 export interface Place { room: Room; start: number; narrow?: number; /** Height of the ground, over a room that goes down under it. */ deep?: number }
 export interface Scene {
+  /** A sun tracked by the building itself, in the coordinates of the cut. */
+  sunlight?: { direction: T.Vector3; tint: T.Color; power: number };
   marks: Map<string, Mark>;
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
   /** Lamps under low ceilings: each has its own strength, and is lit whatever the hour of the machines. */
@@ -137,6 +140,9 @@ export const contentSignature = (plan: RoomPlan) =>
     plan.site && { stage: plan.site.stage, recipe: plan.site.recipe },
     // A farm that has its crew keeps its place, whatever stops it. Its lines say which of them is being changed. Its sky moves in place.
     plan.farm && plan.active ? { ...plan.farm, state: 'running' } : plan.farm, plan.refinery, plan.smelter, plan.cells, plan.workshop, plan.clinic, plan.market, plan.lab,
+    // The breaker, power, weather and drive move in place. A guard or works change the structure.
+    plan.solar && { damaged: plan.solar.damaged, held: plan.solar.held,
+      state: plan.solar.works || ['repair', 'abandoned', 'ruined'].includes(plan.solar.state) ? plan.solar.state : undefined },
     // A telescope: its table, its range and the sky outside move in place.
     plan.telescope && { state: plan.telescope.state === 'short' ? 'running' : plan.telescope.state, damaged: plan.telescope.damaged, bench: plan.telescope.bench },
     // A station: ships, target, exchanges, reach and sky move in place. An attack changes who stands where.
@@ -312,7 +318,11 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     // Over several floors the shadows are drawn around the middle one.
     const aim = deep === undefined ? 3.5 : room.height * 0.42;
     key.target.position.set(x, aim, -9);
-    key.position.set(x - 14, aim + 13.5, 21);
+    if (made.sunlight) {
+      key.position.copy(key.target.position).addScaledVector(made.sunlight.direction, 32);
+      key.color.copy(made.sunlight.tint);
+      key.intensity = made.sunlight.power;
+    } else key.position.set(x - 14, aim + 13.5, 21);
     Object.assign(key.shadow.camera, { left: -reach, right: reach, top: 17, bottom: -14, near: 4, far: 62 });
     key.shadow.camera.updateProjectionMatrix();
     rim.position.set(x + 9, 13, -room.depth - 8); rim.target.position.set(x, 1, 0);
@@ -696,7 +706,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     // The room in the picture says this already: what was being prepared is of no use.
     abandon();
     shown = plan;
-    if (made.read?.(shown, movement.matches)) { if (daylightOf(shown) !== undefined || shown.obs) dim(work); repaint(); }
+    if (made.read?.(shown, movement.matches)) { if (daylightOf(shown) !== undefined || shown.obs) dim(shown.solar ? goal() : work); repaint(); }
     settled();
   }
   /** The next room, built and shown to the card out of sight, in slices. A reading that arrives
@@ -745,7 +755,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
       lens.set({ back: room.depth });
     }
     // Another shell or another service: the lamps are at once where they belong.
-    dim(relit || resized ? goal() : work);
+    // A calm, stopped field may draw no second frame to finish a fade.
+    dim(relit || resized || next.solar ? goal() : work);
     enter();
     // The room takes its reflection again, in one go: it is in no picture yet.
     if (relit || resized) whole(reflect());

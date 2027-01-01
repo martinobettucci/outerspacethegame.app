@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -66,6 +67,7 @@ export const LOW = 0.8;
 /** A home follows its residents. The separator follows the served output alone. */
 export function roomAudible(plan: RoomPlan) {
   if (plan.foundry) return plan.foundry.pace > 0;
+  if (plan.solar) return plan.solar.pace > 0;
   return plan.homes || plan.mine?.look === 'generic' ? plan.active : plan.crew > 0;
 }
 
@@ -99,6 +101,7 @@ export function useRoomSound(site: SiteReading, served: boolean) {
   const { load, works, staffed, building } = site;
   useEffect(() => {
     // People walk at home whether or not somebody serves there.
+    if (building.key === 'solar_field' && !isSite(building)) return;
     if (served && (staffed || building.key === 'residential') && !site.frozenAt) {
       manager.prepareHits(isSite(building) ? [...SITE_HITS] : building.key === 'waterworks'
         ? ['step', 'tread', 'lift', 'case', 'dip', 'coupling', 'rest', 'release']

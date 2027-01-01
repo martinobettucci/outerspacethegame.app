@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
@@ -50,17 +52,18 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
+async function join(app: Awaited<ReturnType<typeof buildServer>>, displayName: string) {
+  const made = await app.inject({ method: 'POST', url: '/auth/register', payload: {
+    displayName, email: randomUUID() + '@test.local', password: 'testing-new-account-321', politics: 'militarist',
+  } });
+  const raw = made.headers['set-cookie'];
+  return { id: made.json().playerId as string, headers: { cookie: (Array.isArray(raw) ? raw[0] : raw)!.split(';')[0]! } };
+}
+
 it('sends the inside of a port, a private warehouse, two depots, a water plant, the homes, a mine, a farm, a refinery, a fuel cell plant, a smelter, a crystal extractor, a workshop, a clinic, a market, a lab, a telescope, an observation station, a research center, a probe pad, a shipyard and a weapon foundry to their owner alone', async () => {
   const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
   try {
-    const join = async (displayName: string) => {
-      const made = await app.inject({ method: 'POST', url: '/auth/register', payload: {
-        displayName, email: randomUUID() + '@test.local', password: 'testing-new-account-321', politics: 'militarist',
-      } });
-      const raw = made.headers['set-cookie'];
-      return { id: made.json().playerId as string, headers: { cookie: (Array.isArray(raw) ? raw[0] : raw)!.split(';')[0]! } };
-    };
-    const owner = await join('Keeper'), guest = await join('Docked guest'), stranger = await join('Stranger');
+    const owner = await join(app, 'Keeper'), guest = await join(app, 'Docked guest'), stranger = await join(app, 'Stranger');
     const s = new CombatSite(pool), world = await s.planet(owner.id);
     const port = await s.building(world, 'spaceport', 3), store = await s.building(world, 'warehouse', 2);
     const small = await s.building(world, 'depot', 1), large = await s.building(world, 'depot', 2);
@@ -337,6 +340,62 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       expect(theirs.statusCode, who).toBe(who === 'nobody' ? 401 : 200);
       for (const word of [lookout, 'obs_station', 'flare_dampers', gun, 'turret_light', ...privateWork]) expect(theirs.body, who).not.toContain(word);
     }
+  } finally {
+    await app.close();
+  }
+});
+
+it('lets the guest see the weather through a telescope and keeps the meter for the owner', async () => {
+  const app = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: randomUUID() } });
+  try {
+    const owner = await join(app, 'Sunrise'), guest = await join(app, 'Visitor'), far = await join(app, 'Far away');
+    const s = new CombatSite(pool), world = await s.planet(owner.id), near = await s.planet(guest.id, { dx: 8 });
+    await s.building(near, 'telescope', 3);
+    await s.building(world, 'spaceport');
+    await s.ship(guest.id, 'Observer', { dock: world, category: 'cargo', size: 's' });
+    // The generator has no staff, even at insertion. A pause is independent
+    // of the weather, including at a clock speed of 3600.
+    await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES ($1,'solar_field')", [world]);
+    const { rows: [field] } = await pool.query<{ id: string }>(
+      `INSERT INTO buildings(body_id,key,level,status,workforce,tile_index,run_pct)
+       VALUES ($1,'solar_field',2,'active',0,1,0) RETURNING id`, [world]);
+    const solar = field!.id;
+    const route = '/planets/' + world, weather = route + '/weather', present = '/galaxy/sky?bodyId=' + world;
+    const read = (url: string, headers: { cookie?: string } = {}) => app.inject({ method: 'GET', url, headers });
+    const mine = await read(route, owner.headers);
+    expect(mine.statusCode).toBe(200);
+    expect(mine.headers['cache-control']).toBe('private, no-store');
+    const detail = mine.json();
+    expect(detail.buildings.find((b: { id: string }) => b.id === solar)).toMatchObject({
+      key: 'solar_field', level: 2, status: 'active', workforce: 0, runPct: 0, recipe: null,
+      condition: { hp: expect.any(Number), maxHp: expect.any(Number), abandoned: false, repairDueAt: null },
+    });
+    const stopped = { now: 0, average: 0, units: 0, reasons: { stop: 'paused', cover: expect.any(Number), sun: expect.any(Number) } };
+    expect(detail.power.sites).toMatchObject([{
+      buildingId: solar, key: 'solar_field', level: 2, sunMinutes: expect.any(Number), weather: expect.any(String),
+      stop: 'paused', reading: stopped, next: stopped,
+    }]);
+    const bulletin = await read(weather, owner.headers);
+    expect(bulletin.statusCode).toBe(200);
+    expect(bulletin.headers['cache-control']).toBe('private, no-store');
+    expect(bulletin.json().power.sites).toMatchObject([{ buildingId: solar, key: 'solar_field', level: 2, stop: 'paused' }]);
+
+    for (const [reader, opens] of [[guest, true], [far, false]] as const) {
+      const card = await read(route, reader.headers), report = await read(weather, reader.headers);
+      expect(card.statusCode).toBe(403);
+      expect(report.statusCode).toBe(opens ? 200 : 404);
+      if (opens) expect(report.json().daylight.sunMinutes).toBeGreaterThan(0);
+      const sky = await read(present, reader.headers);
+      expect(sky.statusCode).toBe(200);
+      if (opens) expect(sky.json().skies[world]).toBeTruthy();
+      const trade = await read('/exchange?bodyId=' + world, reader.headers);
+      expect(trade.statusCode).toBe(200);
+      for (const result of [card, report, sky, trade]) {
+        for (const word of [solar, 'solar_field', '"power":', '"placementStop":', '"windSpeed":'])
+          expect(result.body, word).not.toContain(word);
+      }
+    }
+    for (const path of [route, weather, present]) expect((await read(path)).statusCode).toBe(401);
   } finally {
     await app.close();
   }

@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
@@ -885,3 +886,19 @@ shift. Test people, stairs, tools, load and fixed parts over ten game
 minutes after a normal start, including waits and changes of state.
 Freeze the frame before mounting moving parts. Keep the work legible
 in the still pose. See DAT §14.243 and DESIGN_SYSTEM_APP §14.246.
+
+## 44. Following the sun from below (O1.59)
+
+`@spec` docs/BACKLOG.md#O1-59 | docs/MOVEMENTS.md §30 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247
+
+The ring and carrier turn together. Follow the local sun, easing from a flat
+table just after dawn and back to it at dusk. The storm cover that parks the
+exterior also parks this table. Wind moves the exposed fittings. Rain and snow
+meet the moving glass, slip from the edge and end above the cut.
+
+The meter, fans, lit windings and light along the cables keep the pace of
+the cells actually supplied. At night the table lies down and that current
+can still run. With no output the last pose holds, the lamps go dark and the
+plant falls silent. Damage softens the sound while the real output governs
+the motion. In reduced motion keep a still pose, steady light and the building
+tone. A stopped plant is silent there too.

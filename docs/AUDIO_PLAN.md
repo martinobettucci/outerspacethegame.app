@@ -1,4 +1,5 @@
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 | docs/MANUAL_PLAN.md §10.188 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
@@ -842,6 +843,7 @@ it into what the player hears. All of it is machine sound: it follows the
 | Fuel cell plant | The blade spins, plates land, contacts close, banks charge, bells seat and the coil releases | `saw`, `room/plate`, `room/contact`, `room/charge`, `room/bell`, `room/coil` |
 | Workshop | The wrist and hood travel, the hood closes, a plate clips onto the shell or lands in the bin | `room/servo`, `room/hood`, `room/clip`, `room/bin` |
 | Weapon foundry | The hoist carries the gauge over the skid while the tap runs. The router uses the bench below. Each pair of shutters shares a voice. The alignment head and the extractor are heard only where fitted. All rest with the shift. | `room/rail`, `cable`, `sampler`, `pour`, `room/finish`, `vent`, `wheel`, `fan`, `room/keys`, steps and treads |
+| Solar field (§14.244 of DAT) | Each converter fan turns, the open winding hums, the bearing slews | `fan`, `room/charge`, `room/servo` |
 | Workshop, refinery and cell plant | A tool works on an article | `room/finish` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |
@@ -872,7 +874,11 @@ the room takes the sound, as it does over the colony.
 
 ### 13.3. Silence
 
-- A building without staff or out of service has no tone, and nobody moves in it.
+- A workplace that needs staff has no tone or movement without them. An
+  automatic machine follows the work it actually does. In the solar field,
+  the `solar_field` tone, fans and winding follow the meter, including when
+  the table lies flat. Only an audible turn drives the servo. At a stop, the
+  wind can move the sleeve in silence. The field has no footsteps.
   Residents are not staff: with nobody on duty their steps and their talk are heard.
 - A line that stops fades with its machines, in about three seconds, and so does the
   tone of its building. The last steps and tools are heard until the crew waits. Then
@@ -890,6 +896,11 @@ the room takes the sound, as it does over the colony.
   take the place of a key of the console.
 
 ### 13.4. Evidence
+
+`solar.test.ts` checks the fan positions, winding and gear against their
+motion. `solarRoom.play.ts` records at the foot of the mast before, during
+and after a stop. The existing takes cover the actions. A dedicated inverter
+winding, large tracking gear and wind in the sleeve remain to be recorded.
 
 `microphone.test.ts` and `chorus.test.ts` prove the place, the level, the step
 at the landing, the absent thing, the limits and the silence on leaving.
@@ -1173,7 +1184,7 @@ LUFS for loops and dBFS at the peak for singles. The paths start in
 | 05 | `machine/slide` | Steel hopper slide rubbing its guides, 2 m | loop 10 s | −25 | Pit outlet slide 8.4–9.3 and 11–11.8 s, alternate outlets from L2 |
 | 06 | `machine/tyres` | Loaded rubber tyres on gritty concrete, 3 m | loop 10 s | −24 | Pit and gas truck axles, out 3–8 and back 12–15.5 s, at the chassis |
 | 07 | `machine/compressor` | Gas piston and packed steel cylinder, 3 m | loop 10 s | −23 | Gas well compressor, L3 opposed cooler, each 2.5 s stroke |
-| 08 | `machine/fan` | Axial cooling blades moving air through a steel guard, 2 m | loop 10 s | −25 | Well fans at 72 rpm, water condenser pair at 72 and −69 rpm, while turning |
+| 08 | `machine/fan` | Axial cooling blades moving air through a steel guard, 2 m | loop 10 s | −25 | Well fans at 72 rpm, water condenser pair at 72 and −69 rpm, and the fan of each solar converter while turning |
 | 09 | `machine/relief` | Dry turbulent gas escaping a relief stack, 4 m | loop 10 s | −25 | Each well vent follows its own flare and plume, cycle fractions 0–0.67 with offsets 0, 0.12, 0.5 |
 | 10 | `machine/bottle` | Compressed gas flowing through a braided hose, 2 m | loop 10 s | −25 | Well outlet, sealed flow 9.3–11 s only |
 | 11 | `machine/separator` | Rotary steel bearing carrying a skirt of mineral grains, 3 m | loop 10 s | −23 | Rotary mine distributor, one revolution in 7.5 s, grain over each of twelve mouths within 0.045 rad |
@@ -1328,10 +1339,10 @@ seconds of silence between single contacts in a take. Keep the attack within
 | `machine/saw` | Diamond rim grinding crystal, 3 m | loop 10 s | −25 | Fuel cell plant blade turning at 2.4–10.8, reuse §16 |
 | `room/plate-1` | Thin crystal and silicon plates meeting flat, 1.5 m | single 0.12–0.55 s | −19 | Fuel cell press stack at the end of each fall, 3.95 plus the plate index |
 | `room/contact-1` | High-voltage copper contactor closing under load, 2 m | single 0.12–0.6 s | −17 | Fuel cell bank shoe fully down at 3.2, 6.1 and 9 |
-| `room/charge` | Low broad electrical vibration of a charging bank, 3 m | loop 10 s | −25 | Fuel cell plant, at the foot of each great bank (§14.239 of DAT), rise in pitch with charge, fade with the light before the shoe opens |
+| `room/charge` | Low broad electrical vibration of a charging bank, 3 m | loop 10 s | −25 | Fuel cell plant, at the foot of each great bank (§14.239 of DAT), rise in pitch with charge, fade with the light before the shoe opens. In the solar field the open winding follows the meter (§14.244 of DAT) |
 | `room/bell-1` | Hollow steel bell settling onto a gasket, 2 m | single 0.2–0.75 s | −17 | Fuel cell turret when the pair of bells seats at 3.7 |
 | `room/coil-1` | Soft electrical fizz dying between copper tips, 3 m | single 0.2–0.8 s | −19 | Fuel cell plant level three, above the control house at the tips, rising glow crossing 0.6 |
-| `room/servo` | Small quiet geared servo under load, 1.5 m | loop 10 s | −26 | Workshop couch wrist travelling in any axis, hood on its moving carriage |
+| `room/servo` | Small quiet geared servo under load, 1.5 m | loop 10 s | −26 | Workshop couch wrist travelling in any axis, hood on its moving carriage. Solar table drive while the bearing turns |
 | `room/clip-1` | Thin spring plate clicking onto a metal shell, 1.5 m | single 0.12–0.5 s | −19 | Workshop assembly and overhaul, wrist lets go at 12.4 of each trip |
 | `room/bin-1` | Small plate laid into a lined sorting bin, 1.5 m | single 0.15–0.6 s | −19 | Workshop dismantling, wrist lets go at 12.4 over the bin |
 | `room/hood-1` | Sliding cover settling on rubber buffers, 2 m | single 0.2–0.75 s | −19 | Workshop couch at the end of hood closure, 3.4 |

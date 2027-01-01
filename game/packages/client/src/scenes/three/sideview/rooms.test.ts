@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
@@ -38,6 +40,7 @@ import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPl
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
 import { HEAVIEST, sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleLots, sampleMarket, sampleMine, sampleObs, sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop, sampleYard, sampleResearch, sampleProbe, sampleFoundry } from './sampleRoom';
+import { sampleSolar, solarRepair } from './sampleSolar';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -55,6 +58,7 @@ afterAll(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const sizes = ['s', 'm', 'l'] as const, kinds: Record<HullSize, UnitKey> = { s: 'turret_light', m: 'tank_ground', l: 'turret_heavy' };
 /** The heaviest reading: every place taken, and as many different articles as the shelves can hold. */
 function full(key: RoomKey, level: number) {
+  if (key === 'solar_field') return sampleSolar(level, { ...solarRepair(level), weather: 'thunderstorm' });
   if (key === 'depot') return sampleRoom(key, level, 1);
   // The table is laid, every shelf is full, somebody repairs and the third panel is down.
   if (key === 'residential') return sampleHomes(level, 'evening', { births: 9, patch: { condition: { hp: 50, maxHp: 100 } } });
@@ -145,7 +149,8 @@ async function weigh(key: RoomKey, level: number) {
 }
 
 describe('weight of a room', () => {
-  it.each((Object.keys(rooms) as RoomKey[]).flatMap((key) => [[key, 1], [key, 3]] as const))('%s, level %i, stays within the budget', async (key, level) => {
+  it.each((Object.keys(rooms) as RoomKey[]).flatMap(key =>
+    (key === 'solar_field' ? [1, 2, 3] : [1, 3]).map(level => [key, level] as const)))('%s, level %i, stays within the budget', async (key, level) => {
     const weight = await weigh(key, level);
     for (const [name, value] of Object.entries(weight)) {
       if (name !== 'sky') expect(value, name).toBeGreaterThan(0);

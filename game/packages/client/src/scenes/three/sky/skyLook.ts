@@ -1,7 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-104 | docs/ANIMATION.md §26 | docs/DAT.md §14.176 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §14.177 | docs/MANUAL_PLAN.md §10.154 */
 /** @spec docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §8.4 | docs/DAT.md §14.161 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
-import type { SkyWeather, SkyPicture } from '@atg/shared';
+import { SOLAR_SKY, type SkyWeather, type SkyPicture } from '@atg/shared';
+
+/** Both views of the same receiver lie flat at the horizon and in the
+ * heaviest cover, including a sandstorm on a hot world. */
+export const solarParked = ({ sun, weather }: SkyPicture) =>
+  sun.height <= 0 || SOLAR_SKY[weather] === SOLAR_SKY.thunderstorm;
 
 /** What one weather does to the picture at full strength, 0 to 1. [TUNE] */
 export type Air = {

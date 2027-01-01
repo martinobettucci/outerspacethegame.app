@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** Every room of the list, with its own builder, through the real stage: its crew leaves, comes
@@ -13,6 +15,7 @@ import {
   sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs, sampleProbe, sampleYard, sampleFoundry,
   sampleRefinery, sampleResearch, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop,
 } from './sampleRoom';
+import { sampleSolar, solarCondition, solarRepair } from './sampleSolar';
 import { openStage, type RoomStage } from './stage';
 
 const card = vi.hoisted(() => ({ pictures: [] as unknown[][] }));
@@ -80,6 +83,10 @@ const plans: Record<RoomKey, (level: number, served: boolean) => RoomPlan> = {
   clinic: (level, served) => sampleClinic(level, 1, crewed(served)),
   market: (level, served) => sampleMarket(level, [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], nobody(served)),
   lab: (level, served) => sampleLab(level, 1, crewed(served)),
+  // A guard, unlike a change of power, requires a new shell in the stage.
+  solar_field: (level, served) => sampleSolar(level, served ? {} : {
+    stop: 'stopped', patch: { condition: solarCondition(level, 'abandoned') },
+  }),
   telescope: (level, served) => sampleTelescope(level, nobody(served)),
   probe_pad: (level, served) => sampleProbe(level, nobody(served)),
   weapon_foundry: (level, served) => sampleFoundry(level, crewed(served)),
@@ -173,3 +180,34 @@ it('can read a new order, a stop and a delivery without moving the foundry or re
     expect(sound.some(Boolean)).toBe(false);
   } finally { stage.dispose(); setMotion(prior); }
 }, 120_000);
+
+it('shows the right lamps on the first frame of a changed solar field, even when no wind calls for a second frame', async () => {
+  const mount = { clientWidth: 1200, clientHeight: 700, append: () => {} } as unknown as HTMLElement;
+  const running = sampleSolar(1, { wind: 0 });
+  const errors: unknown[] = [];
+  const stage = openStage(mount, running, {
+    select: () => {}, hover: () => {}, view: () => {}, corner: () => 0, lost: e => { errors.push(e); },
+  }, 'full');
+  try {
+    await stage.ready;
+    stage.hold(true);
+    const lamps = () => stage.scene.children.some(o =>
+      (o instanceof T.PointLight || o instanceof T.SpotLight) && o.visible && o.intensity > 0);
+    const current = () => stage.scene.getObjectByName('Current')!;
+    for (const next of [sampleSolar(1, { stop: 'paused', wind: 0 }), running]) {
+      const strip = current();
+      stage.reconcile(next); stage.step(0);
+      expect(current()).toBe(strip);
+      expect(current().visible).toBe(next === running);
+      expect(lamps()).toBe(next === running);
+    }
+    for (const next of [sampleSolar(1, { ...solarRepair(1), wind: 0 }), running, plans.solar_field(1, false)]) {
+      const strip = current();
+      stage.reconcile(next);
+      while (current() === strip && !errors.length) await turn();
+      expect(errors).toEqual([]);
+      expect(current().visible).toBe(next === running);
+      expect(lamps()).toBe(next === running);
+    }
+  } finally { stage.dispose(); }
+}, 30_000);

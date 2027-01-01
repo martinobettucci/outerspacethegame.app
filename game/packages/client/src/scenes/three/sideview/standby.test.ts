@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 */
@@ -25,6 +27,7 @@ import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleExtractor, sampleFoundry, sampleClinic, sampleFarm, sampleFuelcell, sampleMarket, sampleMine, sampleProbe, sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
+import { sampleSolar } from './sampleSolar';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
@@ -317,5 +320,20 @@ describe('the foundry yard', () => {
     expect(rest.pools.some(p => p.at.y > 4)).toBe(true);
     expect(rest.pools.some(p => p.at.y < 4)).toBe(true);
     expect(standsBy(sampleFoundry(1, { item: null, workforce: 0 }))).toBe(false);
+  });
+});
+
+describe('the light over the solar field', () => {
+  it.each([0, 6, 12])('keeps the light of the sky at hour %i even with the breaker open', hour => {
+    const air = rooms.solar_field.mood;
+    const lamps = (stop: 'paused' | null) => {
+      const plan = sampleSolar(2, { hour, stop, wind: 0 });
+      expect(underSky(plan)).toBe(true);
+      expect(plan.crew).toBe(0);
+      expect(peopled(plan)).toBe(!stop);
+      return byDay(lightOf(air, plan.active, standsBy(plan) ? 0 : 1, underSky(plan)), air.keyColor, daylightOf(plan));
+    };
+    expect(lamps('paused')).toEqual({ ...lamps(null), hall: 0, wait: 1 });
+    expect(peopled(sampleSolar(2, { hour, stop: 'paused', wind: 0, weather: 'rain' }))).toBe(true);
   });
 });

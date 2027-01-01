@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.244 | docs/DESIGN_SYSTEM_APP.md §14.247 | docs/ANIMATION.md §44 | docs/MANUAL_PLAN.md §10.221 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-76 | docs/ASSET_PIPELINE.md §§10.1, 10.3 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
@@ -12,6 +13,8 @@ export const recipes = {
   concrete: { map: 'interiors/cast-concrete', tile: 6, relief: 0.8, metal: 0, rough: 0.86, sat: 0.3, grime: 0.7, chip: 0.25, contrast: 1.1 },
   /** Cast slabs of six metres: the painted joint runs through the middle of the tile. */
   floor: { map: 'interiors/cast-concrete', tile: 6, relief: 0.6, metal: 0, rough: 0.62, sat: 0.3, grime: 0.6, chip: 0, contrast: 1.1, phase: [0, 0, 0] },
+  /** The cells sit under glass. Chips belong on the painted frame. */
+  silicon: { map: 'brushed-metal', tile: 1.7, relief: 0.06, metal: 0.34, rough: 0.27, sat: 0.08, grime: 0.18, chip: 0, contrast: 0.32 },
   paint: { map: 'brushed-metal', tile: 1.7, relief: 0.3, metal: 0.25, rough: 0.5, sat: 0.1, grime: 0.6, chip: 1, contrast: 0.7 },
   steel: { map: 'brushed-metal', tile: 1.1, relief: 0.4, metal: 0.85, rough: 0.42, sat: 0.2, grime: 0.55, chip: 0.7, contrast: 0.9 },
   panel: { map: 'plating', tile: 5.5, relief: 1.2, metal: 0.12, rough: 0.6, sat: 0.4, grime: 0.8, chip: 0.6, contrast: 1 },
