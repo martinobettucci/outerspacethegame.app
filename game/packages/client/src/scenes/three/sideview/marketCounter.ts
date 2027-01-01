@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/ANIMATION.md §18 */
 import type { ResourceId } from '@atg/shared';
 import * as T from 'three';
@@ -9,8 +10,8 @@ import type { Plates } from './frame';
 import { Kit, type V3 } from './kit';
 import { hue, lamp } from './machines';
 import { isOpen } from './marketCrew';
-import { advance, ARCH, COLUMN, COUNTER, goodAt, leanAt, LIFT, platesAt, REST, SCALES, turnsAt, WAIT, WAY } from './marketPlan';
-import { arc, awnings, shine, tone } from './marketShell';
+import { advance, COLUMN, COUNTER, goodAt, leanAt, LIFT, platesAt, REST, SCALES, turnsAt, WAIT, WAY } from './marketPlan';
+import { shine, tone } from './marketShell';
 import type { Stage } from './stage';
 import { glide } from './standby';
 import { flangeOf } from './waterLine';
@@ -49,8 +50,8 @@ export function smallBell(k: Kit, S: number, i: number) {
   });
 }
 
-/** What stands behind a counter: the column of the scales, the two short roller tables of each pan, the wells of the lifts, the arch and its awning. */
-export function scales(k: Kit, S: number, i: number, on: number) {
+/** What stands behind a counter: the column of the scales, the two short roller tables of each pan, the wells of the lifts. */
+export function scales(k: Kit, S: number, i: number) {
   const { z, beam, arm, pan, half } = SCALES, n = i + 1;
   k.part('scales ' + n, () => {
     for (const [r, y, h, c] of [[0.58, 0, 0.1, tone.slate], [0.5, 0.1, 0.06, tone.brass], [0.36, 0.16, 0.14, tone.cobalt]] as const) k.rod('panel', c, [S, y, z], [S, y + h, z], r, r, 32);
@@ -72,14 +73,6 @@ export function scales(k: Kit, S: number, i: number, on: number) {
       for (const e of [-1, 1]) { k.box('paint', hue.hazard, [x + e * w, 0.03, at], [0.09, 0.06, 2 * d + 0.09]); k.box('paint', hue.hazard, [x, 0.03, at + e * d], [2 * w - 0.09, 0.06, 0.09]); }
     });
   }
-  const { radius: r, middle: m, foot } = ARCH, low = Math.asin(foot / r) - Math.PI / 2, foots = m + Math.sin(low) * r;
-  k.part('arch ' + n, () => {
-    arc(k, 'panel', tone.pearl, [S, m, ARCH.z], r, 0.17, low, Math.PI - low, 26); arc(k, 'steel', tone.brass, [S, m, ARCH.z + 0.16], r - 0.1, 0.05, low, Math.PI - low, 26);
-    for (const s of [-1, 1]) { k.rod('panel', tone.pearl, [S + s * foot, 0.3, ARCH.z], [S + s * foot, foots + 0.05, ARCH.z], 0.17, 0.17, 20); k.rod('steel', tone.brass, [S + s * foot, 0, ARCH.z], [S + s * foot, 0.3, ARCH.z], 0.3, 0.24, 24); k.rod('steel', tone.brass, [S + s * foot, foots - 0.1, ARCH.z], [S + s * foot, foots + 0.08, ARCH.z], 0.23, 0.23, 20); }
-    for (let j = 0; j < 7; j++) { const a = (Math.PI * (j + 0.5)) / 7; lamp(k, tone.amber, 5 * on, [S + Math.cos(a) * (r - 0.2), m + Math.sin(a) * (r - 0.2), ARCH.z + 0.2], [0.1, 0.1, 0.05]); }
-  });
-  // Cloth in seven bands: the colour of the counter, then pearl.
-  k.part('awning ' + n, () => { for (let j = 0; j < 7; j++) { const a = 0.32 + ((j + 0.5) * (Math.PI - 0.64)) / 7, R = r + 0.02; k.box('cloth', j % 2 ? tone.pearl : awnings[i]!, [S + Math.cos(a) * R, m + Math.sin(a) * R, ARCH.z + 0.86], [1.06, 0.05, 1.3], { rot: [0, 0, a - Math.PI / 2], bevel: 0 }); k.box('cloth', j % 2 ? tone.pearl : awnings[i]!, [S + Math.cos(a) * (R + 0.2), m + Math.sin(a) * (R + 0.2), ARCH.z + 1.54], [1.13, 0.44, 0.04], { rot: [0, 0, a - Math.PI / 2], bevel: 0 }); } });
 }
 /** The two glasses of a pool. Without one they are empty and dark. */
 export function columns(k: Kit, S: number, i: number, pool: boolean, on: number) {

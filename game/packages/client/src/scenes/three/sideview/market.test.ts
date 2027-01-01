@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 import { ALL_RESOURCE_IDS, roomCrewSize } from '@atg/shared';
@@ -7,7 +9,7 @@ import { MARKET_HITS } from '../../../interior/useRoomSound';
 import { Kit } from './kit';
 import { LARGEST } from './marketCrate';
 import { lotName } from './marketFloor';
-import { BENCH, cabinAt, COLUMN, countersAt, DAIS, LIFT, REST, SCALES } from './marketPlan';
+import { BENCH, cabinAt, COLUMN, countersAt, DAIS, GLOBE, LIFT, REST, roofOver, SCALES } from './marketPlan';
 import { hear } from './microphone';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
@@ -56,7 +58,7 @@ describe('inside the market', () => {
     const { plan, marks, people } = sceneOf(level, slots);
     expect(people()).toHaveLength(roomCrewSize(plan.crew, level) + plan.market!.customers.length);
     expect(new Set(marks.keys())).toEqual(new Set(plan.objects.map((o) => o.id)));
-    const { room, start, narrow } = rooms.market.place(level), view = new SideView(room, start, narrow);
+    const { room, start, narrow, deep } = rooms.market.place(level), view = new SideView(room, start, narrow, deep);
     for (const [w, h, aside] of screens) {
       view.aside = aside;
       const top = w === 601 ? 136 : 92;
@@ -78,10 +80,32 @@ describe('inside the market', () => {
   });
   it('adds the auction floor and the pools at the second level, the panoramic lift at the third, and never bigger furniture', () => {
     const lines = levels.map((level) => drawn(level, [still, still, still].slice(0, level))), has = (name: string) => lines.map((l) => under(l, name) !== '');
-    for (const name of ['counter 1', 'scales 1', 'arch 1', 'awning 1', 'globe', 'portal']) expect(has(name), name).toEqual([true, true, true]);
-    for (const name of ['counter 2', 'pool columns 1', 'pool columns 2', 'auction dais', 'great bell', 'rostrum', 'seat']) expect(has(name), name).toEqual([false, true, true]);
-    for (const name of ['counter 3', 'pool columns 3', 'panoramic lift', 'crescent', 'lift cabin']) expect(has(name), name).toEqual([false, false, true]);
-    for (const name of ['counter 1', 'scales 1', 'arch 1', 'awning 1', 'globe', 'globe desk']) expect(new Set(lines.map((l) => under(l, name))).size, name).toBe(1);
+    for (const name of ['counter 1', 'scales 1', 'vault 1', 'samples awning', 'globe', 'arcade desk', 'kiosk']) expect(has(name), name).toEqual([true, true, true]);
+    for (const name of ['counter 2', 'pool columns 1', 'pool columns 2', 'vault 2', 'auction dais', 'great bell', 'rostrum', 'seat', 'tent']) expect(has(name), name).toEqual([false, true, true]);
+    for (const name of ['counter 3', 'pool columns 3', 'vault 3', 'panoramic lift', 'lift cabin', 'ice lamp']) expect(has(name), name).toEqual([false, false, true]);
+    for (const name of ['counter 1', 'scales 1', 'vault 1', 'parasol', 'globe', 'globe desk', 'arcade desk', 'kiosk']) expect(new Set(lines.map((l) => under(l, name))).size, name).toBe(1);
+  });
+  it('keeps every option of the hall that it replaces, each on a place of its own near the ground', () => {
+    const list: [number, SampleSlot[], Options, string[]][] = [
+      [1, [trades], {}, ['bulk-steel_l', 'bulk-water', 'counter-1', 'desk-level', 'desk-shift']], [2, [null, sale('unit')], {}, ['counter-1', 'counter-2', 'desk-level', 'desk-shift']],
+      [3, [trades, sale('ship', true), pool], {}, ['bulk-fuel_hot', 'bulk-gold', 'bulk-steel_l', 'bulk-water', 'counter-1', 'counter-2', 'counter-3', 'desk-shift']],
+      [1, [spent], { workforce: 0 }, ['bulk-steel_l', 'bulk-water', 'counter-1', 'desk-level', 'desk-shift']],
+    ];
+    for (const [level, slots, options, ids] of list) {
+      const { marks } = sceneOf(level, slots, options), all = [...marks];
+      expect([...marks.keys()].sort(), String(level)).toEqual(ids);
+      all.forEach(([a, m], i) => {
+        for (const box of m.boxes) { expect(box.min.y, a).toBe(0); expect(box.max.y, a).toBeLessThan(3.5); }
+        for (const [b, o] of all.slice(i + 1)) for (const p of m.boxes) for (const q of o.boxes) expect(p.intersectsBox(q), `${a} and ${b}`).toBe(false);
+      });
+    }
+  });
+  it('turns its globe while somebody serves, trade or not, and holds it still when nobody does', () => {
+    for (const [options, turns] of [[{}, true], [{ workforce: 0 }, false]] as [Options, boolean][]) {
+      const s = sceneOf(1, [still], options), globe = s.root.getObjectByName('Globe')!, from = globe.rotation.y;
+      run(s, 5); expect(globe.rotation.y !== from).toBe(turns);
+      expect([globe.position.x, globe.position.y]).toEqual([GLOBE.x, GLOBE.y]);
+    }
   });
   it('shows every good at its own size, in a crate that is never too small', async () => {
     const { specimen } = await vi.importActual<typeof import('../stock/specimen')>('../stock/specimen');
@@ -128,7 +152,7 @@ describe('the market follows the readings', () => {
   });
   it('is lit, staffed and still on a day without a trade', () => {
     const s = sceneOf(3, [still, null, { ...pool, dailyT: 0 } as SampleSlot], { hulls: [] }), moving = () => s.root.children.filter((o) => /^(Beam|Good|Cabin)/.test(o.name)).map((o) => [...o.position.toArray(), o.rotation.z]).join(), before = moving();
-    expect(s.shafts.every((l) => l.power > 0) && s.glows.some((g) => g.power > 0)).toBe(true); expect(s.people()).toHaveLength(24);
+    expect([...s.lamps!.pools, ...s.lamps!.glows].every((l) => l.power > 0)).toBe(true); expect(s.people()).toHaveLength(24);
     run(s, 30); expect(moving()).toBe(before);
   });
   it('brings what it buys in and takes what it sells out', () => {
@@ -169,7 +193,24 @@ describe('the market follows the readings', () => {
     const { people, plan } = sceneOf(2, [trades, sale('unit', true)], { hulls: ['l', 'l', 'l'] });
     expect(people().filter((p) => Math.abs(p.position.z - BENCH.z) < 0.7 && Math.abs(p.position.x - DAIS.x) < 2)).toHaveLength(plan.market!.customers.filter((c) => c.place === 'bench').length);
   });
-  it('never changes a light with the clock', () => { const s = sceneOf(3), light = () => burning(s.root) + s.glows.map((g) => g.power).join(), before = light(); run(s, 40, () => expect(light()).toBe(before)); });
+  it('puts the lamp of a free counter down, and that of no other', () => {
+    const over = (slots: SampleSlot[]) => sceneOf(3, slots).lamps!.pools.slice(0, 3).map((l) => l.power), [a, b, c] = over([trades, null, spent]);
+    expect(b).toBeLessThan(a! / 3); expect(c).toBe(a);
+  });
+  it('follows the light of the hour and what falls, builds nothing and lets it fall on an empty square too', () => {
+    const night = { daylight: 0, fall: { kind: 'rain', strength: 1 } } as const, s = sceneOf(2, [trades, still], { workforce: 0 }), before = [...s.root.children], other = sampleMarket(2, [trades, still], { workforce: 0, outside: night });
+    const drops = () => { const all: T.InstancedMesh[] = []; s.root.traverse((o) => { if (o.name === 'Fall rain' && o.visible) all.push(o as T.InstancedMesh); }); return all; }, m = new T.Matrix4();
+    expect(drops()).toHaveLength(0);
+    expect(contentSignature(other)).toBe(contentSignature(s.plan)); expect(s.read!(other)).toBe(true); expect(s.read!(other)).toBe(false);
+    expect(drops().length).toBeGreaterThan(1); expect(s.root.children).toEqual(before);
+    let wet = 0;
+    for (let i = 0; i < 20; i++) {
+      s.tick(0.13, all); s.root.updateMatrixWorld(true);
+      for (const o of drops()) for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, m); if (Math.abs(m.determinant()) < 1e-9) continue; const at = new T.Vector3().setFromMatrixPosition(m).applyMatrix4(o.matrixWorld), roof = roofOver(2, at.x, at.z); wet++; if (roof !== null) expect(at.y).toBeGreaterThan(roof); }
+    }
+    expect(wet).toBeGreaterThan(5000);
+  });
+  it('never changes a light with the clock', () => { const s = sceneOf(3), light = () => burning(s.root) + [...s.lamps!.pools, ...s.lamps!.glows].map((g) => g.power).join(), before = light(); run(s, 40, () => expect(light()).toBe(before)); });
 });
 
 describe('a market that nobody serves', () => {
@@ -177,9 +218,10 @@ describe('a market that nobody serves', () => {
     ['no crew', { workforce: 0 }], ['closed', { active: false }], ['works', { patch: { status: 'constructing', upgradeTo: 3 } }],
     ['repair', { patch: { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } } }], ['abandoned', { patch: { condition: { hp: 0, maxHp: 9, abandoned: true } } }],
   ] as [string, Options][])('is still, dark, silent and empty: %s', (_, options) => {
-    const { tick, heard, shafts, glows, openings, people, named, root } = sceneOf(3, busySlots(3), options), pose = () => { root.updateMatrixWorld(true); const out: number[] = []; root.traverse((o) => { out.push(...o.matrixWorld.elements); }); return out.join(); }, before = pose();
-    expect([...people(), ...named('Yard')]).toEqual([]);
-    expect(shafts.every((s) => !s.power) && glows.every((g) => !g.power)).toBe(true);
+    const { tick, heard, lamps, openings, people, named, root } = sceneOf(3, busySlots(3), options), pose = () => { root.updateMatrixWorld(true); const out: number[] = []; root.traverse((o) => { out.push(...o.matrixWorld.elements); }); return out.join(); }, before = pose();
+    // The land and the sky are no lamps of the building: they stay.
+    expect(people()).toEqual([]); expect([...named('Yard'), ...named('Sky')]).toHaveLength(2);
+    expect([...lamps!.pools, ...lamps!.glows].every((l) => !l.power)).toBe(true);
     expect(openings).toEqual([]); expect(burning(root)).toBe('');
     for (let i = 0; i < 100; i++) tick(0.1, all);
     expect(pose()).toBe(before);
@@ -203,10 +245,10 @@ describe('the sound of the market', () => {
   });
   it('has only steps, a case and voices without a trade, and no voice without a customer', () => {
     expect(listen(sceneOf(1, [still]), 60).clips).toEqual(['room/talk']);
-    const alone = listen(sceneOf(1, [still], { hulls: [] }), 130); expect(alone.clips).toEqual([]); expect(alone.hits).toEqual(['case', 'lift', 'step']);
+    const alone = listen(sceneOf(1, [still], { hulls: [] }), 130); expect(alone.clips).toEqual([]); expect(alone.hits).toEqual(['case', 'lift', 'step', 'tread']);
   });
   it('changes side with the view', () => {
-    const { room, start, narrow } = rooms.market.place(1), view = new SideView(room, start, narrow);
+    const { room, start, narrow, deep } = rooms.market.place(1), view = new SideView(room, start, narrow, deep);
     view.resize(1440, 780);
     const at = [countersAt(1)[0]!, 1.2, SCALES.z] as const, first = hear(at, view.shot(), room).x;
     for (let i = 0; i < 6; i++) view.key('ArrowRight');

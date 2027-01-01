@@ -152,8 +152,8 @@ export const contentSignature = (plan: RoomPlan) =>
     // A clinic: its shelves and its service move in place. Its beds and its patients say what is built.
     : plan.clinic && ['amount', 'share', 'short'].includes(key) ? undefined
     : plan.clinic && key === 'state' && ['missing', 'short'].includes(value as string) ? 'running'
-    // A market: the trades and the reserves of a pool move in place. A stop closes a shutter, which is built.
-    : plan.market && ['amount', 'pace', 'shares'].includes(key) ? undefined
+    // A market: the trades, the reserves of a pool and the sky move in place. A stop closes a shutter, which is built.
+    : plan.market && ['outside', 'amount', 'pace', 'shares'].includes(key) ? undefined
     // A lab: a stop, its stocks, the progress of its article and the sky move in place.
     : plan.lab && ['outside', 'amount', 'share', 'pace', 'short', 'done'].includes(key) ? undefined
     : plan.lab && key === 'state' && ['paused', 'missing', 'full'].includes(value as string) ? 'running'

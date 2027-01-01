@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -23,6 +24,13 @@ describe('what the market reads', () => {
     const site = { key: 'market', status: 'active' } as PlanetBuilding;
     expect(hasInterior(site)).toBe(true);
     expect(hasInterior({ ...site, status: 'constructing' })).toBe(true);
+  });
+  it('has the sky and the weather of the colony over its square, served or not', () => {
+    expect(sampleMarket(1, []).market!.outside).toEqual({ daylight: 1, fall: null });
+    const storm = { daylight: 0.1, fall: { kind: 'rain', strength: 1 } } as const;
+    for (const workforce of [100, 0]) expect(sampleMarket(2, busySlots(2), { workforce, outside: storm }).market!.outside).toEqual(storm);
+    // The room is a place in the open for the view that reads the sky.
+    expect(readFileSync(new URL('./InteriorView.tsx', import.meta.url), 'utf8')).toMatch(/const open = .*of === 'market'/);
   });
   it('has one counter for each slot of the level, set up or not', () => {
     for (const level of levels) {

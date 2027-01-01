@@ -1,13 +1,18 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
 import { crewShown } from '../../../interior/roomPlan';
+import { build } from '../architecture/market';
+import type { Atelier } from '../atelier';
 import { marketPlace } from './market';
 import { marketTeam } from './marketCrew';
 import {
-  advance, ARCH, benchesAt, COLUMN, COUNTER, countersAt, DAIS, gapsOf, goodAt, LAP, LEAN, leanAt, LECTERN, levelBoard, LIFT, marketRoom, platesAt, PORTAL, REST, ROSTRUM, SCALES, stands, TOWER, TROUBLE, turnsAt, WAIT, WAY,
+  advance, ARCADE, atWing, benchesAt, COLUMN, COUNTER, countersAt, CROWN, DAIS, DUTY, FLIGHT, flightsOf, GALLERY, GLOBE, goodAt, HOIST, KIOSK, LAP, LEAN, leanAt, LECTERN, levelBoard, LIFT, marketRoom, MIDDLE, PARASOL, PENT, platesAt, PORTAL, REST, roofOver, ROSTRUM,
+  SAMPLES, SCALES, SPIRAL, stagesAt, stands, TENT, TOWER, towerStairs, TROUBLE, turnsAt, UNIT, VAULT, WAIT, WAY,
 } from './marketPlan';
-import { Round, WALK } from './rounds';
+import { Round, WALK, type Stop } from './rounds';
 import { busySlots, sampleLots, sampleMarket, type SampleSlot } from './sampleRoom';
 import { PERSONAL } from './traffic';
 import { SideView } from './view';
@@ -17,25 +22,75 @@ type Options = Parameters<typeof sampleMarket>[2];
 const teamOf = (level: number, slots: readonly SampleSlot[] = busySlots(level), options: Options = {}) => { const plan = sampleMarket(level, slots, { hulls: full, ...options }); return { plan, facts: plan.market!, ...marketTeam(level, plan.id, plan.market!, plan.crew, plan.folk) }; };
 const pair: SampleSlot = { give: 'water', get: 'steel_l', dailyT: 60 }, spent: SampleSlot = { give: 'water', get: 'steel_l', dailyT: 100 }, sealed: SampleSlot = { lot: sampleLots.unit, endsAt: '2030-01-01T00:00:00Z' };
 
+type P = readonly number[];
+/** Every solid that the building on the colony draws: its kind, its middle and its numbers. */
+function outside(level: number) {
+  const solids: { kind: string; at: P; more: unknown[] }[] = [], call = (a: unknown[]) => (a.find((q) => typeof q === 'function') as undefined | (() => void))?.();
+  const kit: object = new Proxy({}, { get: (_, name) => ['box', 'drum', 'beam', 'ball', 'lamp'].includes(String(name)) ? (_c: unknown, at: P, ...more: unknown[]) => { solids.push({ kind: String(name), at, more }); } : (...a: unknown[]) => { call(a); } });
+  build(level, kit as Atelier);
+  return solids;
+}
+const near = (a: number, b: number) => Math.abs(a - b) < 0.02, up = (y: number) => (y - 0.08) * UNIT;
+
 describe('the market in metres', () => {
-  it('follows the way of a crew from the quay: portal, globe, counters, auction floor', () => {
+  it('has the sizes of the building on the colony', () => {
+    const all = outside(3), box = (h: number, top: number, wide?: number) => all.some(({ kind, at, more }) => { const [size] = more as [P]; return kind === 'box' && near(size[1]! * UNIT, h) && near(up(at[1]! + size[1]! / 2), top) && (wide === undefined || size.some((q) => near(q * UNIT, wide))); });
+    const ball = all.find((s) => s.kind === 'ball')!;
+    expect([up(ball.at[1]!), (ball.more[0] as P)[0]! * UNIT]).toEqual([expect.closeTo(GLOBE.y, 2), expect.closeTo(GLOBE.radius, 2)]);
+    // The slab over an arcade, as long as its wing, and the roof of a gallery.
+    expect(box(ARCADE.top - ARCADE.under, ARCADE.top, ARCADE.to - ARCADE.from), 'arcade').toBe(true);
+    expect(box(GALLERY.top - GALLERY.under, GALLERY.top), 'gallery').toBe(true);
+    expect(box(PENT.top - PENT.under, PENT.top), 'glazed room').toBe(true);
+    // The base of the tower, then each stage.
+    expect(box(TOWER.floor - TOWER.under, TOWER.floor), 'base').toBe(true);
+    for (const s of stagesAt(3)) expect(box(s.roof - s.under, s.roof, 2 * s.half + 0.6), `stage ${s.floor}`).toBe(true);
+    const beams = all.filter((s) => s.kind === 'beam').flatMap((s) => [s.at, s.more[0] as P]), top = Math.max(...beams.map((p) => p[1]!));
+    expect(up(top)).toBeCloseTo(CROWN.tip, 2);
+    expect(all.some((s) => s.kind === 'lamp' && near(up(s.at[1]!), CROWN.lamp))).toBe(true);
+    // The columns of an arcade stand as far apart as outside.
+    const columns = all.filter((s) => s.kind === 'drum' && near(s.at[2]!, -0.235)).map((s) => s.at[0]! * UNIT);
+    expect(columns).toHaveLength(ARCADE.columns.length);
+    columns.slice(1).forEach((x, i) => expect(x - columns[i]!).toBeCloseTo(ARCADE.columns[i + 1]! - ARCADE.columns[i]!, 3));
+  });
+  it('adds at each level what the building outside gets, and nothing before', () => {
+    const top = (level: number) => Math.max(...outside(level).map(({ kind, at, more }) => up(kind === 'beam' ? Math.max(at[1]!, (more[0] as P)[1]!) : at[1]! + (kind === 'box' ? (more[0] as P)[1]! / 2 : 0))));
     for (const l of levels) {
-      const [a, b, c] = countersAt(l), order = [PORTAL.x, ...stands.map((s) => s.x), LECTERN.x, a!, ...(l > 1 ? [b!, ROSTRUM.x, DAIS.x] : []), ...(l > 2 ? [c!, TOWER.x] : []), levelBoard(l).x, marketRoom(l).length];
-      expect([...order].sort((p, q) => p - q)).toEqual(order);
+      expect(stagesAt(l)).toHaveLength(l);
+      expect(marketRoom(l).height).toBeGreaterThan(top(l)); expect(marketRoom(l).height).toBeLessThan(top(l) + 1);
+      expect(flightsOf(l)).toHaveLength(l > 1 ? 2 : 0);
     }
+    for (const l of [2, 3]) expect(stagesAt(l).slice(0, -1)).toEqual(stagesAt(l - 1));
   });
-  it('has one counter for each slot, keeps every one where it was, and grows by a wing', () => {
+  it('stands globe and tower in the middle, one wing on each side, and every place of the ground apart from the next', () => {
+    expect([GLOBE.x, TOWER.x, PORTAL.x]).toEqual([MIDDLE, MIDDLE, MIDDLE]); expect(atWing(-1, 5) + atWing(1, 5)).toBe(2 * MIDDLE);
+    for (const l of levels) {
+      const { length: L, depth: D } = marketRoom(l), v = (x: number) => [x - VAULT.half, x + VAULT.half] as const;
+      const wide = [[DUTY.x - 0.6, DUTY.x + 0.6], ...(l > 1 ? [[TENT.x - TENT.half, TENT.x + TENT.half]] : []), ...countersAt(l).map(v), [PARASOL.x - PARASOL.half, PARASOL.x + PARASOL.half], [SAMPLES.x - SAMPLES.half, SAMPLES.x + SAMPLES.half], [levelBoard(l).x - 0.6, levelBoard(l).x + 0.6]].sort((a, b) => a[0]! - b[0]!);
+      expect(wide[0]![0]).toBeGreaterThan(0); expect(wide.at(-1)![1]).toBeLessThan(L);
+      wide.slice(1).forEach(([from], i) => expect(from! - wide[i]![1]!, `level ${l}, ${from}`).toBeGreaterThan(0.1));
+      expect(atWing(-1, ARCADE.to)).toBeGreaterThan(0); expect(atWing(1, ARCADE.to)).toBeLessThan(L); expect(-ARCADE.back).toBeLessThan(D); expect(-TOWER.z + TOWER.half).toBeLessThan(D);
+    }
+    // The vaults end before the stairs, the stairs before the arcade, the shaft before the tower.
+    expect(FLIGHT.z + FLIGHT.wide / 2).toBeLessThan(Math.min(VAULT.back, TENT.back)); expect(FLIGHT.z - FLIGHT.wide / 2).toBeGreaterThan(ARCADE.edge);
+    expect(HOIST.z - HOIST.radius).toBeGreaterThan(TOWER.z + TOWER.half); expect(KIOSK.back).toBeGreaterThan(ARCADE.front);
+  });
+  it('has one counter for each slot, and keeps every one where it was', () => {
     expect(levels.map((l) => countersAt(l).length)).toEqual([1, 2, 3]);
-    for (const l of [2, 3] as const) {
-      expect(countersAt(l).slice(0, l - 1)).toEqual(countersAt(l - 1));
-      expect(marketRoom(l).length).toBeGreaterThan(marketRoom(l - 1).length + 10); expect(marketRoom(l).height).toBeGreaterThan(marketRoom(l - 1).height);
-    }
+    for (const l of [2, 3] as const) expect(countersAt(l).slice(0, l - 1)).toEqual(countersAt(l - 1));
+    // Scales, columns and goods keep inside the vault over them.
+    expect(COLUMN.dx + COLUMN.radius + 0.14).toBeLessThan(VAULT.half); expect(LIFT.back - LIFT.z).toBeGreaterThan(VAULT.back);
+    expect(roofOver(3, countersAt(1)[0]! + COLUMN.dx, COLUMN.z)!).toBeGreaterThan(COLUMN.foot + COLUMN.height + 0.46);
   });
-  it('leaves wall between two openings, and room between two counters', () => {
-    for (const l of levels) gapsOf(l).slice(1).forEach((g, i) => { const before = gapsOf(l)[i]!; expect(g.x - g.width / 2 - before.x - before.width / 2).toBeGreaterThan(1); });
-    const reach = COLUMN.dx + COLUMN.radius, X = countersAt(3);
-    X.slice(1).forEach((x, i) => expect(x - X[i]!).toBeGreaterThan(2 * reach + 1));
-    expect(ARCH.foot).toBeLessThan(COLUMN.dx); expect(X[1]! + reach).toBeLessThan(ROSTRUM.x - 0.8); expect(DAIS.x + DAIS.radius).toBeLessThan(X[2]! - reach);
+  it('takes each stair from one floor to the other', () => {
+    for (const { stairs: s, side } of flightsOf(3)) {
+      expect(s.count * s.rise).toBeCloseTo(ARCADE.top, 5); expect(s.rise).toBeLessThan(0.2);
+      expect(s.x + Math.sin(s.yaw) * s.count * s.run).toBeCloseTo(atWing(side, FLIGHT.top), 5);
+    }
+    const { bend } = towerStairs(3);
+    expect(towerStairs(1).bend!.floors.at(-1)).toBe(stagesAt(1)[0]!.floor); expect(bend!.floors.at(-1)).toBe(stagesAt(2)[1]!.floor);
+    bend!.floors.slice(1).forEach((y, i) => { expect((y - bend!.floors[i]!) / 15).toBeLessThan(0.24); expect(y - bend!.floors[i]!).toBeGreaterThan(2.3); });
+    // The spiral fits in the narrowest stage that it reaches.
+    const small = stagesAt(2)[1]!; expect(Math.abs(SPIRAL.x - TOWER.x) + SPIRAL.outer).toBeLessThan(small.half); expect(Math.abs(SPIRAL.z - TOWER.z) + SPIRAL.outer).toBeLessThan(small.half);
   });
 });
 
@@ -84,15 +139,22 @@ describe('the way of a good', () => {
 });
 
 describe('the first view', () => {
-  it.each([[1440, 780, 345], [1152, 640, 314], [1920, 860, 345], [915, 330, 314]] as const)('shows the first counter, both its pans and the place of a trouble on %i by %i, clear of the panel', (w, h, aside) => {
+  it.each([[1440, 780, 345], [1152, 640, 314], [1920, 860, 345], [1280, 480, 314], [1095, 780, 0], [915, 330, 314], [740, 340, 314], [601, 330, 0]] as const)('shows globe, first counter, samples, foot of the tower and the place of a trouble on %i by %i, clear of the panel, and climbs to the top', (w, h, aside) => {
     for (const level of levels) {
-      const { room, start, narrow } = marketPlace(level), view = new SideView(room, start, narrow), S = countersAt(level)[0]!;
+      const { room, start, narrow, deep } = marketPlace(level), view = new SideView(room, start, narrow, deep), S = countersAt(level)[0]!;
       view.aside = aside; view.resize(w, h);
-      const s = view.shot(), at = (x: number, z: number) => { const k = s.distance / (s.distance - z); return w / 2 + ((x - s.x) * k * h) / s.tall; };
-      for (const [x, z] of [[S - SCALES.arm - 0.7, SCALES.z], [S + SCALES.arm + 0.7, SCALES.z], [S - 1.2, COUNTER.z], [S + 1.2, COUNTER.z], [TROUBLE.x - TROUBLE.hx, TROUBLE.z], [TROUBLE.x + TROUBLE.hx, TROUBLE.z]] as const) {
-        expect(at(x, z), `${x} at level ${level}`).toBeGreaterThan(0);
-        expect(at(x, z), `${x} at level ${level}`).toBeLessThan(w - aside);
+      const at = (x: number, y: number, z: number) => { const s = view.shot(), k = s.distance / (s.distance - z); return [w / 2 + ((x - s.x) * k * h) / s.tall, h / 2 - ((s.eye + (y - s.eye) * k - s.middle) * h) / s.tall] as const; };
+      for (const [name, x, y, z] of [['counter', S, COUNTER.top, COUNTER.z], ['pan', S + SCALES.arm, SCALES.pan, SCALES.z], ['globe', GLOBE.x - GLOBE.radius, GLOBE.y + GLOBE.radius, GLOBE.z], ['globe', GLOBE.x + GLOBE.radius, GLOBE.y, GLOBE.z], ['foot of the tower', TOWER.x, 0.1, TOWER.z + TOWER.half], ...(w - aside > 620 ? [['samples', stands[0].x, 1, stands[0].z]] as const : []), ['trouble', TROUBLE.x - TROUBLE.hx, 1, TROUBLE.z], ['trouble', TROUBLE.x + TROUBLE.hx, 0.2, TROUBLE.z]] as const) {
+        const [px, py] = at(x, y, z), where = `${name} at level ${level}`;
+        expect(px, where).toBeGreaterThan(0); expect(px, where).toBeLessThan(w - aside);
+        expect(py, where).toBeGreaterThan(0); expect(py, where).toBeLessThan(h);
       }
+      // Nothing is cut that the camera cannot reach.
+      const top = level > 2 ? CROWN.tip : stagesAt(level).at(-1)!.roof;
+      for (let i = 0; i < 80; i++) view.key('ArrowUp');
+      view.settle();
+      const [, py] = at(TOWER.x, top, TOWER.z);
+      expect(py, `top at level ${level}`).toBeGreaterThan(0); expect(py, `top at level ${level}`).toBeLessThan(h * 0.75);
     }
   });
 });
@@ -135,9 +197,27 @@ describe('the people of the market', () => {
   it('draws the way of each one clear of every other way, of the lifts and of the pans', () => {
     const rows: [string, (level: number) => SampleSlot[]][] = [['busy', busySlots], ['all free', (l) => Array<SampleSlot>(l).fill(null)], ['all spent', (l) => Array<SampleSlot>(l).fill(spent)], ['an auction at the first', (l) => [sealed, pair, pair].slice(0, l)]];
     for (const [name, slots] of rows) for (const level of levels) {
-      const { walkers } = teamOf(level, slots(level)).shift, ways = walkers.map(({ stops, pace }) => { const r = new Round(stops, pace ?? WALK); return stops.length < 2 ? [r.at(0)] : Array.from({ length: Math.ceil(r.lap * 3) }, (_, i) => r.at(i / 3)); });
-      ways.forEach((a, i) => ways.slice(i + 1).forEach((b, j) => { let near = Infinity; for (const p of a) for (const q of b) near = Math.min(near, Math.hypot(p.x - q.x, p.z - q.z)); expect(near, `${name}, ${level}: ${i} and ${i + 1 + j}`).toBeGreaterThan(PERSONAL); }));
+      const { walkers } = teamOf(level, slots(level)).shift, ways = walkers.map(({ stops, pace }) => { const r = new Round(stops, pace ?? WALK); return stops.length < 2 ? [r.at(0)] : Array.from({ length: Math.ceil(r.lap * 3) }, (_, i) => r.at(i / 3)); }) as { x: number; y: number; z: number }[][];
+      ways.forEach((a, i) => ways.slice(i + 1).forEach((b, j) => { let near = Infinity; for (const p of a) for (const q of b) if (Math.abs(p.y - q.y) < 1.9) near = Math.min(near, Math.hypot(p.x - q.x, p.z - q.z)); expect(near, `${name}, ${level}: ${i} and ${i + 1 + j}`).toBeGreaterThan(PERSONAL); }));
       for (const way of ways) for (const p of way) for (const S of countersAt(level)) for (const s of [-1, 1]) expect(Math.abs(p.x - S - s * SCALES.arm) < LIFT.x + 0.3 && p.z < LIFT.front + LIFT.z + 0.3 && p.z > LIFT.back - LIFT.z - 0.3, `${name}, ${level}: ${p.x} ${p.z}`).toBe(false);
+    }
+  });
+  it('keeps everybody dry: whoever stops, on duty or not, is under a roof high enough for a head', () => {
+    for (const level of levels) for (const slots of [busySlots(level), Array<SampleSlot>(level).fill(null), [sealed, pair, pair].slice(0, level)]) for (const [i, { stops }] of teamOf(level, slots).shift.walkers.entries()) for (const { x, y = 0, z, rest } of stops) if (rest) {
+      const roof = roofOver(level, x, z), where = `${level}/${i}: ${x.toFixed(1)} ${y.toFixed(1)} ${z.toFixed(1)}`;
+      expect(roof, where).not.toBeNull(); expect(roof!, where).toBeGreaterThan(y + 2.05);
+    }
+  });
+  it('works in the arcades and in the tower at every level, on the galleries from the second one, and climbs to them', () => {
+    const at = (level: number, y: number) => teamOf(level).shift.walkers.filter((w) => w.stops.some((s) => s.rest && Math.abs((s.y ?? 0) - y) < 0.01));
+    for (const level of levels) {
+      const { walkers, floors } = teamOf(level).shift, climbs = walkers.filter((w) => w.stairs);
+      expect(at(level, stagesAt(1)[0]!.floor).length, `tower at ${level}`).toBeGreaterThan(1);
+      expect(at(level, ARCADE.top).length, `gallery at ${level}`).toBeGreaterThanOrEqual(level > 1 ? 2 : 0);
+      if (level === 1) expect(at(1, ARCADE.top)).toHaveLength(0);
+      expect(climbs).toHaveLength(level); expect(climbs.filter((w) => w.stairs!.bend)).toHaveLength(1);
+      expect(walkers.filter((w) => w.stops.some((s) => s.touch && s.z < ARCADE.front && !(s.y ?? 0))).length, `arcades at ${level}`).toBeGreaterThan(1);
+      for (const w of walkers) for (const s of w.stops) if (s.rest) expect(floors!.some((f) => Math.abs(f - (s.y ?? 0)) < 0.01), String(s.y)).toBe(true);
     }
   });
   it('sets a case down where it is taken next', () => {

@@ -708,3 +708,25 @@ foot lands on its own tread, up and down. On a landing the climber turns where t
 stand, so that no leg crosses the other.
 
 **Weather** as at the telescope (§33). Nothing blinks.
+
+## 39. The market on its square (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.211, 14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 -->
+
+**The counters** keep their clock, their pace and their lifts (§18).
+
+**The globe** turns on its foot in 40 s inside its ring, as the one of the colony does. It
+stands when nobody serves.
+
+**The spiral stair** as in the lab (§35). The climber turns their back to the square
+before the first tread, then goes up floor by floor to the last glazed stage that has a
+floor, reads there and comes down.
+
+**The outside stairs.** Thirty treads up to each gallery. One person has the stair to
+themselves, reads under the arcade, climbs, looks over the square from two places under
+the roof of the gallery, and comes down.
+
+**The panoramic lift** rises to the gallery while a counter trades, and carries goods
+only. Its landing is over the arcade.
+
+**Weather** as at the telescope (§33). Nothing blinks.

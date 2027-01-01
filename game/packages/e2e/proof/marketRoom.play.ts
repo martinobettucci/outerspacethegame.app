@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/MANUAL_PLAN.md §10.200 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** Each title starts on its own seeded proof database with marketRoom.sql, at
@@ -75,6 +77,13 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const right = say('Slide right', 'Aller à droite'), left = say('Slide left', 'Aller à gauche');
       const up = say('Look higher', 'Regarder plus haut'), down = say('Look lower', 'Regarder plus bas');
       const first = () => move(say('First view', 'Première vue'));
+      /** Along the tower to its top. A tall screen may show it whole from the start. */
+      const climb = async (tag: string) => {
+        for (let i = 0; i < 40 && await button(camera, up).isEnabled(); i++) await move(up);
+        await expect(button(camera, up)).toBeDisabled();
+        await picture(tag);
+        await first();
+      };
       const along = camera.locator('.surface-bearing > span').last();
       const toTheEnd = async () => {
         for (let i = 0; i < 30 && !/100\s*%/.test(await along.innerText()); i++) await move(right);
@@ -154,6 +163,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await picture('03-first-view');
       await fold();
       await roomCut(room, lang, picture);
+      await climb('03b-top-of-the-tower');
       await first();
       await seek(counter(1));
       // Longer than one whole way of a good, so that each lift and both weighings are inside.
@@ -223,7 +233,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await seek(counter(2));
       await picture('14-free-counter');
       await toTheEnd();
-      await picture('15-empty-floor');
+      await picture('15-empty-auction-floor');
       await reach(counter(2), buys, '16-free-slot');
       await expect(offers).toContainText(fields.marketNoSlot);
       await reach(counter(1), buys, '17-slot-at-its-limit');
@@ -240,6 +250,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await fold();
       await first();
       await picture('18-level-three');
+      await climb('18b-mast-and-red-lamp');
       await bring(stockOf('gold'));
       const pooled = await hear('19-pool', 60_000);
       await toTheEnd();

@@ -103,6 +103,8 @@
 
 ## [Non publié]
 
+- L’intérieur du marché est maintenant sa place pavée, sous le ciel de votre monde : le globe, la tour aux fenêtres allumées, deux arcades et un étal sous son auvent rayé pour chaque emplacement d’échange, avec sa grande balance (O1.122).
+
 - L’intérieur du laboratoire est maintenant le laboratoire lui-même, ouvert en coupe : le noyau avec son escalier et son ascenseur, trois nacelles de verre reliées par des passerelles et, plus haut, la lanterne et son cristal. Chaque ligne travaille dans sa nacelle, sous le ciel de votre monde (O1.122).
 
 - **Deux mots corrigés.** L’annonce de fin des travaux commence par une majuscule. Le défenseur d’un assaut lit « Vos défenseurs » et non plus « Votre groupe au sol » (O1.127).

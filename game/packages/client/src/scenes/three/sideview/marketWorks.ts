@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 import type * as T from 'three';
 import type { Counter, MarketFacts } from '../../../interior/market';
@@ -9,7 +10,7 @@ import type { Matter } from './matter';
 import { pipe } from './waterLine';
 import { barrier, floodlight, glow, lens, scaffold } from './waterWorks';
 
-/** The lamps of a site keep their light when the hall sleeps, as in the water plant. */
+/** The lamps of a site keep their light when the square sleeps, as in the water plant. */
 const NIGHT = 34;
 
 /** What tells a state at first sight, in the first view and off the ways of everybody. */
@@ -29,7 +30,7 @@ export function siteProps(k: Kit, { state, damaged }: Pick<MarketFacts, 'state' 
       for (const s of [-0.5, 0.5]) k.box('concrete', 0x8a6a45, [x + s, 0.09, z], [0.16, 0.18, 0.7]);
       arc(k, 'panel', tone.pearl, [x, 0.36, z], 0.62, 0.11, 0, Math.PI, 14); for (const a of [0.7, 1.57, 2.44]) k.rod('paint', tone.terra, [x + Math.cos(a) * 0.62 - 0.03, 0.36 + Math.sin(a) * 0.62, z], [x + Math.cos(a) * 0.62 + 0.03, 0.36 + Math.sin(a) * 0.62, z], 0.16, 0.16, 16);
     });
-    k.part('building stores', () => k.at([x + 2.6, 0, z + 1.6], 0, (a) => { pallet(a, 1.5, 1.05); for (let i = 0; i < 3; i++) for (const s of [-0.34, 0.34]) a.box('panel', i % 2 ? tone.cobalt : tone.pearl, [s, 0.3 + i * 0.3, 0], [0.62, 0.28, 0.86]); }));
+    k.part('building stores', () => k.at([x + 5.1, 0, z + 0.8], 0, (a) => { pallet(a, 1.5, 1.05); for (let i = 0; i < 3; i++) for (const s of [-0.34, 0.34]) a.box('panel', i % 2 ? tone.cobalt : tone.pearl, [s, 0.3 + i * 0.3, 0], [0.62, 0.28, 0.86]); }));
     barrier(k, x, z, hx, hz, NIGHT);
     floodlight(k, x + 1.28, z + 1.15, NIGHT);
   }

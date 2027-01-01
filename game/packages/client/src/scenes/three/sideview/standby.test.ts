@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.226 | docs/DESIGN_SYSTEM_APP.md §§14.224, 14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §§14.230, 14.237 */
@@ -11,7 +12,7 @@
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
-import { sampleFarm, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
+import { sampleFarm, sampleMarket, sampleMine, sampleProbe, sampleRoom, sampleSmelter, sampleTelescope, sampleWater } from './sampleRoom';
 import { galleriesOf, surfaceOf } from './minePlan';
 import { byDay, daylightOf, glide, lightOf, peopled, sourcesOf, standsBy, underSky } from './standby';
 
@@ -175,4 +176,14 @@ describe('a place in the open: the probe pad', () => {
     expect(underSky(at(1))).toBe(true); expect(peopled(at(1))).toBe(true); expect(peopled(at(1, { workforce: 0 }))).toBe(false);
     expect(peopled(at(1, { workforce: 0, sky: { height: 1, parts: [{ weather: 'snowfall', strength: 0.4 }] } as never }))).toBe(true);
   });
+});
+
+describe('the light over the square of the market', () => {
+  const at = (daylight: number, workforce = 100, fall: { kind: 'snow'; strength: number } | null = null) => sampleMarket(2, [], { workforce, outside: { daylight, fall } });
+  it('is the one of the hour, whoever serves, and the snow goes on when nobody does', () => {
+    for (const day of [0, 0.3, 1]) for (const crew of [100, 0]) expect(daylightOf(at(day, crew))).toBe(day);
+    expect(underSky(at(1))).toBe(true);
+    expect(peopled(at(1))).toBe(true); expect(peopled(at(1, 0))).toBe(false); expect(peopled(at(1, 0, { kind: 'snow', strength: 0.2 }))).toBe(true);
+  });
+  it('never stands by: a day without a trade is lit and staffed', () => { expect(standsBy(at(1))).toBe(false); });
 });

@@ -2207,7 +2207,7 @@ O1.58, O1.59, O1.76 and O1.78. Client only: no route, table or field is added.
 | `sidePlan.ts`, `depotPlan.ts`, `waterPlan.ts`, `homesPlan.ts`, `minePlan.ts`, `farmPlan.ts`, `smelterPlan.ts`, `crystalPlan.ts`, `fuelcellPlan.ts`, `workshopPlan.ts`, `clinicPlan.ts`, `marketPlan.ts`, `labPlan.ts`, `telescopePlan.ts`, `researchPlan.ts` | Pure places in metres for bays, shelves, berths, silos, bins, tanks, floors, seats, beds, a shaft and its galleries, lines, spires, arms, banks and a turret, with the motions of a line |
 | `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
 | `storeCrew.ts`, `portCrew.ts`, `depotCrew.ts`, `waterCrew.ts`, `homesCrew.ts`, `mineCrew.ts`, `farmCrew.ts`, `smelterCrew.ts`, `crystalCrew.ts`, `fuelcellCrew.ts`, `workshopCrew.ts`, `clinicCrew.ts`, `marketCrew.ts`, `labCrew.ts`, `telescopeCrew.ts`, `researchCrew.ts` | Pure work of each room: who does what, which machines, which loads |
-| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts`, `telescope.ts` with `telescopeShell.ts`, `telescopeMount.ts`, `telescopeTable.ts`, `telescopeDesks.ts` and `telescopeWorks.ts`, `research.ts` with `researchShell.ts`, `researchPyramid.ts`, `researchTable.ts`, `researchPosts.ts` and `researchWorks.ts` | Models of each room and the marks of its objects |
+| `store.ts`, `port.ts`, `depot.ts`, `water.ts` with `waterLine.ts` and `waterWorks.ts`, `homes.ts` with `homesShell.ts`, `homesRooms.ts` and `homesWorks.ts`, `mine.ts` with `mineLooks.ts`, `mineShell.ts`, `mineLines.ts` and `mineWorks.ts`, `farm.ts` with `farmBeds.ts`, `farmLines.ts` and `farmWorks.ts`, `smelter.ts` with `smelterShell.ts`, `smelterFurnace.ts`, `smelterLines.ts`, `smelterBurner.ts` and `smelterWorks.ts`, `extractor.ts` with `crystalLooks.ts`, `crystalLines.ts`, `crystalPosts.ts` and `crystalWorks.ts`, `fuelcell.ts` with `fuelcellLooks.ts`, `fuelcellLines.ts`, `fuelcellMoves.ts`, `fuelcellShell.ts` and `fuelcellWorks.ts`, `workshop.ts` with `workshopArm.ts`, `workshopLooks.ts`, `workshopBay.ts`, `workshopBenches.ts`, `workshopShell.ts` and `workshopWorks.ts`, `clinic.ts` with `clinicShell.ts`, `clinicFront.ts`, `clinicWard.ts` and `clinicWorks.ts`, `market.ts` with `marketShell.ts`, `marketTower.ts`, `marketCounter.ts`, `marketFloor.ts` and `marketWorks.ts`, `lab.ts` with `labShell.ts`, `labLooks.ts`, `labCore.ts`, `labLines.ts`, `labBench.ts`, `labMoves.ts` and `labWorks.ts`, `telescope.ts` with `telescopeShell.ts`, `telescopeMount.ts`, `telescopeTable.ts`, `telescopeDesks.ts` and `telescopeWorks.ts`, `research.ts` with `researchShell.ts`, `researchPyramid.ts`, `researchTable.ts`, `researchPosts.ts` and `researchWorks.ts` | Models of each room and the marks of its objects |
 | `tools.ts`, `homeTools.ts`, `mineTools.ts`, `farmTools.ts`, `crystalTools.ts` | Tools that stay at their post and are worked by hand: valve wheel, rake, lance; ladle, watering can, cup, blocks; drill; sickle; the sight of an arm |
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `gait.ts`, `limbs.ts`, `drive.ts` | Pure movement: feet that hold the ground, arms solved from the hand, wheels that follow their fixed axle (ANIMATION §18) |
@@ -5720,8 +5720,8 @@ on their pans. A clock that stops brings the goods to the pans first.
 
 **Files.** `interior/market.ts` the facts. In `scenes/three/sideview/`: `marketPlan.ts`
 the places and the way of a good, `marketCrew.ts` the work and the customers,
-`marketShell.ts` the hall and the plaza, `marketCounter.ts` the scales, the lifts, the
-goods and the columns, `marketFloor.ts` the lectern, the auction floor, the lots and the
+`marketShell.ts` and `marketTower.ts` the place (§14.236), `marketCounter.ts` the scales, the lifts, the
+goods and the columns, `marketFloor.ts` the globe, the desk in front of it, the auction floor, the lots and the
 panoramic lift, `marketWorks.ts` the lamps of a stop and the props of each state,
 `market.ts` the room, its marks and its clock.
 
@@ -5733,8 +5733,8 @@ whoever comes from a stock. A lot of the room asks for the open sales with
 `screens/openSales.test.tsx` the panel of the auctions that a lot opens.
 `marketPlan.test.ts` the places, the way of a good and the ways of people.
 `roomCheck.market.test.ts` the volumes at each level and in each state. `market.test.ts`
-the marks, the picture against the facts and the sounds. `marketSky.test.ts` the edges of
-the openings. `codex/marketInside.test.ts` the passage of the manual. `rooms.test.ts` the
+the marks, the picture against the facts and the sounds. `marketSky.test.ts` the sky, the
+land, the climb and the places of the signs. `codex/marketInside.test.ts` the passage of the manual. `rooms.test.ts` the
 budget and `roomSky.test.ts` the widest screen. `interiorPrivacy.test.ts` that the facts
 stay with the owner. `proof/marketRoom.play.ts` the visit on its own seeded worlds
 (`marketRoom.sql`).
@@ -6723,6 +6723,55 @@ the spiral, one the lift, whose cabin follows the feet of its rider (`labLift.ts
 
 **The camera.** `deep: 0`: over several floors the eye is at the middle of the view, or a
 floor would hide its own people.
+
+## 14.236 — The market stands on its square (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 | docs/ANIMATION.md §39 -->
+
+The facts, the clock of the goods and the reading of the stops are those of §14.211.
+This section gives the place.
+
+**Metres.** `UNIT = 30` in `marketPlan.ts`: one unit of `architecture/market.ts` is 30 m,
+and `tall(y)` puts a height of the model over the square. A ground arcade is then 5.7 m
+high, the globe 2.9 m wide at 5.5 m, the tower 11, 15.5 or 24.6 m. `marketPlan.test.ts`
+builds the real model and compares them.
+
+**Unfolded for the cut.** The two wings of the model make a corner round the globe. Here
+they stand on one line, one on each side of the tower, which is behind the globe: the
+order along each wing is the one of the model. The square is in front of them.
+
+**Levels.** One: ground arcades, a kiosk at each end, one glass stage on the tower, the
+globe, one counter and the samples. Two: a gallery over each arcade with its outside
+stair, a second stage, the neon lines, a second counter, the pool columns and the auction
+floor. Three: a third stage with its drum, spire, red lamp and crescent, a glazed room on
+each gallery, the leaning pylons, two ice lamps beside the globe, a third counter and the
+panoramic lift up to the gallery. The square is as long at the first two levels. What a
+level had stays where it was, and no mark on the ground announces what comes.
+
+**A stall for each counter.** `countersAt(level)` gives the middle of each. Counter, scales,
+lifts and their clock are the ones of the former room, moved as one block. A striped vault
+on brass posts covers the whole block, from the customer to the clerk behind the scales.
+
+**Where the place leaves the model.** The great scales are a rule of the game, so a vault
+is 8.6 m wide where the model has 3 m. The steps round the globe are rings in the paving,
+because people walk there. The kiosks are less deep, the roof of a gallery comes 0.8 m
+further to the front: nobody works in the rain. The outside stairs come from the artwork.
+
+**Under cover.** Everybody works under a vault, a canopy, an arcade, a gallery or in the
+tower. `roofOver(level, x, z)` gives the height that stops a drop there. The ways between
+two places cross the open square.
+
+**Up and down.** One worker climbs the spiral stair of the tower, one each outside stair.
+The panoramic lift carries goods while something is traded, and nobody.
+
+**The sky** comes from the reading of the colony, as at the telescope (§14.226):
+`MarketFacts.outside`. Sky, land and weather stay when nobody serves.
+
+**The camera.** `deep: 0`, as in the lab: the eye is at the middle of the view.
+
+**Files.** In `scenes/three/sideview/`: `marketPlan.ts` the places and the roofs,
+`marketShell.ts` the square, the arcades, the galleries and the canopies,
+`marketTower.ts` the tower, its stair and its crown.
 
 ### 14.229 The Autonomous Generic Mine (O5.51)
 

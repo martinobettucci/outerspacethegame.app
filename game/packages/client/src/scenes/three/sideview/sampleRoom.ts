@@ -319,8 +319,8 @@ export const sampleLots = {
   npc: { kind: 'npc', id: 'n1', key: 'trader', name: 'Ilan' },
 } as unknown as Record<ExchangeLot['kind'], ExchangeLot>;
 /** A market with these slots. `hulls` are docked here, own or not. `stock` is empty for a good that is not named. */
-export function sampleMarket(level: number, slots: readonly SampleSlot[], { id = 'a', active = true, workforce = 100, hulls = ['m', 's'], stock, workers = [120, 60, 60], board = true, patch = {}, unread }: {
-  id?: string; active?: boolean; workforce?: number; hulls?: readonly HullSize[]; stock?: Partial<Record<ResourceId, number>>; workers?: readonly [number, number, number]; board?: boolean; patch?: object; unread?: boolean;
+export function sampleMarket(level: number, slots: readonly SampleSlot[], { id = 'a', active = true, workforce = 100, hulls = ['m', 's'], stock, workers = [120, 60, 60], board = true, patch = {}, unread, outside }: {
+  id?: string; active?: boolean; workforce?: number; hulls?: readonly HullSize[]; stock?: Partial<Record<ResourceId, number>>; workers?: readonly [number, number, number]; board?: boolean; patch?: object; unread?: boolean; outside?: RoomState['outside'];
 } = {}): RoomPlan {
   const terms = (s: object) => ({ dailyLimitT: 100, absoluteLimitT: 0, whitelist: [], dailyT: 0, lifetimeT: 0, ...s }), crew = active ? workforce : 0;
   const raw = slots.map((s) => (!s || 'lot' in s ? null : 'x' in s ? { mode: 'amm', pool: { x: s.x, y: s.y, rx: s.rx, ry: s.ry, seededAtMs: 0 }, ...terms({}) } : { give: s.give, get: s.get, rate: 1, rateUpdatedAtMs: 0, ...terms({}) }));
@@ -333,7 +333,7 @@ export function sampleMarket(level: number, slots: readonly SampleSlot[], { id =
   const goods = slots.flatMap((s) => (s && 'give' in s ? [s.give, s.get] : []));
   const berths = hulls.map((size, index) => ({ portId: 'port', index, size, guest: { id: 'h' + index, size, visitor: index % 2 === 1 } }));
   return roomPlan({
-    building, gear: null, vehicles: null, market: board ? market : null, unread,
+    building, gear: null, vehicles: null, market: board ? market : null, unread, outside,
     craft: { docked: [], ground: [], stored: [], ports: [], plan: { berths, overflow: [] } } as unknown as RoomState['craft'],
     planet: {
       buildings: [building], population: 500,

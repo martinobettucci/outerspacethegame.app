@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
 /** What the inside of a market shows, read from what its owner already sees. */
 import {
@@ -5,6 +6,7 @@ import {
   type ExchangeBoard, type ExchangeLot, type ExchangePair, type HullSize, type People, type ResourceId,
 } from '@atg/shared';
 import type { RoomState } from './roomPlan';
+import type { TelescopeFacts } from './telescope';
 
 /** The part of the board of this world that the room reads. */
 export type MarketBoard = Pick<NonNullable<ExchangeBoard['selected']>, 'markets' | 'listings' | 'dailyMultiplier'>;
@@ -31,6 +33,8 @@ export interface MarketFacts {
   /** The counter whose lot stands under the great bell of the auction floor. */
   floor: number | null;
   customers: Customer[];
+  /** The light of the hour and what falls on the square, whoever is there. */
+  outside: TelescopeFacts['outside'];
 }
 
 const step = (level: number) => Math.min(3, Math.max(1, level)) as 1 | 2 | 3;
@@ -101,5 +105,6 @@ export function marketFacts(state: RoomState, open: boolean, crew: number, folk:
   return {
     state: now, counters: all, floor, customers: served ? customers(state, all, floor, folk) : [],
     damaged: now !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp,
+    outside: state.outside ?? { daylight: 1, fall: null },
   };
 }

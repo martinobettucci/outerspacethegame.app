@@ -15449,3 +15449,30 @@ Decisions, before any code:
   bridge. Neither picture has them. Nobody works in the rain: the rule of the game wins.
 - **A real spiral stair.** A straight flight across the core was the other choice. It would
   be wider than the core.
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 -->
+## 2026-12-31 — The market stands on its square (O1.122)
+
+**Problem.** The room of the market was a hall with a portal and a globe inside. The
+building of the map is an open square with a globe, striped awnings, two arcades and a
+tower.
+
+**Decided, in the order of the rule: rule of the game, model, picture.**
+
+- One unit of the model is 30 m, as for the lab. The arcade is then as high as a storey
+  and the globe taller than a person.
+- The two wings are unfolded on one line, one on each side of the tower. Cutting the corner
+  of the model would have hidden one wing. The artwork makes the same choice.
+- The vaults are three times as wide as those of the model. The great scales, their four
+  lifts and their pool columns are the reading of a slot, so the roof grows, not the
+  scales that shrink.
+- Two of the six stalls of the artwork are not built, nor their crystals, cloth, grain and
+  barrels: a stall is a slot of the level, and only the goods of the offers are shown.
+- The desk with screens, the tool bench and the round plate of the artwork are not built
+  either: the market has no option for them. The duty board and the level plate keep the
+  two ends of the square.
+- The outside stairs come from the artwork, one for each gallery, from the second level.
+- The panoramic lift goes up to the gallery, as the goods lift of the artwork, and no
+  longer hangs under the crescent. The crescent is at its place, on the mast.
+- Whoever only walked along the hall now has a post in the arcades, on the galleries, in
+  the tower or at the portal. The first jobs of the crew are the same, in the same order.
