@@ -1332,6 +1332,14 @@ Verbatim: « Actual Openai credit left is 7$ (seen in their console) »
 Verbatim: « Actual remaining CLAUDE api is 53$. Each renew date stays what used to be and both they
 will reset to 100$ api usage. »
 
-- Claude API: 53 $ left at this hour (our own count said 45 $), back to 100 $ on 7 January.
-- OpenAI API: 7 $ left, back to 100 $ on 6 January.
+- Claude API: 53 $ left at this hour (our own count said 45 $), back to 100 $ on 15 January (date corrected below).
+- OpenAI API: 7 $ left, back to 100 $ on 7 January (date corrected below).
 - The films may use both down to the last dollar before these dates. Development keeps its own limits.
+
+## 2027-01-02, 0 h 52 · Renewal dates of the API credits
+
+Verbatim: « Renew is 15th January for Claude, 7th for OpenAI »
+
+- Claude API: renewed on the 15th of each month. OpenAI API: on the 7th. This replaces the 7th and
+  the 6th written until now, in CLAUDE_PROJECT.md and in the two scripts that count the spending (O6.98).
+- The 53 $ of Claude must therefore last until 15 January, and the 7 $ of OpenAI until the 7th.

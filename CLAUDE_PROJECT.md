@@ -123,11 +123,11 @@ règlent les conflits et publient.
   aucune longue mission Opus au-delà de 75 % des cinq heures, aucun départ
   sur ce forfait au-delà de 90 %. Vérifier la réouverture. Comparer chaque
   semaine consommée au temps écoulé et accélérer si en retard.
-- Sonnet et Haiku par l'API ensemble : 100 $ du 7 de chaque mois au suivant et
+- Sonnet et Haiku par l'API ensemble : 100 $ du 15 de chaque mois au suivant et
   20 $ sur sept jours glissants. Au-delà, voie fermée, prendre la suivante. Conserver les protections
   de dépense du relevé (DAT §14.75). Vérifier aussi les engagements en cours
   et le coût prévu. Crédit OpenAI, images, voix et agents Codex ensemble : 35 $ du
-  26 décembre 21 h 31 au 6 janvier, puis 100 $ du 6 de chaque mois au suivant,
+  26 décembre 21 h 31 au 7 janvier, puis 100 $ du 7 de chaque mois au suivant,
   réservations comprises. Aucun dépassement du mois. 20 $ par semaine sont un
   repère conseillé, pas une limite (31 décembre 2026). Ne jamais estimer un solde manquant.
 - **Films seulement (exigence du responsable, 2 janvier 2027).** Pour l’introduction et les films des
