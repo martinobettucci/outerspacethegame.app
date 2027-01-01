@@ -4159,12 +4159,23 @@ Check the five looks at each level, the Autonomous Generic Mine and a stopped mi
 A working greenhouse and food works, seen from the side at the size of a person.
 Read it from left to right: what grows, what is cooked, what leaves.
 
+**The place (O1.122).** One stands inside the building of the map, under its great vault:
+five thick cream ribs, dark blue glass, brass bars, vents open on the ridge. The vault is
+cut above the terraces, which climb at full depth to a low wall and more glass. A low
+concrete house on the left carries a planted bed on its roof, the low rooms of the lines
+are on the right. The first view holds the terraces, the foot of a rib and the first low
+room. The camera climbs to the ridge and to the silos. The sky of the world, its hour and
+its weather, shows through the glass and past both ends. Rain, snow and dust stop on it.
+The light of the sky does not go out with the service.
+
 1. **Water and nutrients.** The mixing tanks at the left end feed the terraces
    through the pipes that run along each step. A wheel sets them.
-2. **Terraces.** Four planted steps climb to a glazed wall, each under its row
-   of grow lamps. A water boom rolls above them. The crops are those of the
-   foods of this farm: ears of grain, red fruit, trays of green culture.
-   Somebody sows on the walk beside them, somebody waters, somebody cuts.
+2. **Terraces.** Four planted steps climb to the glass, each under its row of
+   grow lamps, with a walk between two rows and yellow stairs at their right end.
+   A water boom rolls above them. Large blue-green fruit and small light green
+   fruit cover every row, as on the map. The crops between them are those of the
+   foods of this farm: ears of grain, red fruit, trays of green culture. Somebody
+   sows beside them, somebody waters, somebody cuts, somebody walks between rows.
 3. **Harvest.** A chute takes the cut heads from the steps into the washing
    drum. The green main leaves the drum and passes behind every line.
 4. **One line for each food.** Its three containers stand above its machine,
@@ -4183,9 +4194,11 @@ Read it from left to right: what grows, what is cooked, what leaves.
 The third container holds phosphor, sulfur or silicon. Carbon and water stand
 first and second at every line.
 
-**Levels.** One: the terraces and one line. Two: a wing with a second line and a
-nursery tower of young plants. Three: another wing with a third line, a second
-tower and two dosing tanks on legs. A wing comes in before dispatch. What a
+**Levels.** One: the great vault, the terraces, the bed of the roof open to the sky,
+one line. Two: a small vault closes that bed over a first wall of shelves of young
+plants, and a second line comes in. Three: a second wall of shelves, a third line and
+two silos outside, behind the low rooms, a pearl one and a dark blue one. They are the
+dosing tanks of the farm and hold no store. A line comes in before dispatch. What a
 level had stays.
 
 **States of a line.** Never by colour alone: each lamp of its mast has its own
@@ -4205,11 +4218,11 @@ height.
 
 | Farm | What is seen |
 |---|---|
-| Nothing made | Hall and grow lamps out, every machine still, the crew under the duty lamp. The lamp of the cause stays lit |
+| Nothing made | Every lamp and grow lamp out, every machine still, the crew under the duty lamp, day or night outside. The lamp of the cause stays lit. The plants are well |
 | Full store | As above, the pile of packages at each hatch is complete, an amber lamp |
 | Nobody, closed | Dark, still, silent, empty |
-| Works | Scaffold, pallets, barrier and work lamps before the last line |
-| Damage | A split water pipe, a puddle and a barrier beside the terraces while the rest runs |
+| Works | Scaffold, pallets, barrier and work lamps before the terraces, in the first view |
+| Damage | A split water pipe, a puddle and a barrier between the stairs and the desk while the rest runs at its full pace |
 | Repair | A scaffold with work lamps at the same place, the rest dark |
 
 **Words.** The heading says how many lines work and the pace of the farm. One
@@ -4223,8 +4236,8 @@ pace, the plate the level. Nothing is ordered by a click on the picture. The
 keyboard, the list and the screen reader have the same objects and names. Under
 reduced motion the picture stands and still follows the readings.
 
-**The widest screen.** The sky and the ground behind the gate and the glazed
-wall go past both edges at the smallest zoom, on a window of 1920 px and beyond.
+**The widest screen.** The sky and the ground behind the glass and the gate
+go past both edges at the smallest zoom, on a window of 1920 px and beyond.
 
 Check one, two and three foods at each level on 1440, 1152 and a phone held
 sideways, in both languages, against the tables above.
@@ -5526,6 +5539,15 @@ size of a person.**
 - The light of the sky does not go out with the service. A stopped place has its day.
 - The first view, the zoom out and the climb each have a test on eight screens.
 
+**What the farm adds** (DAT §14.234):
+
+- A vault that runs along the picture is cut from its eave down and keeps its ridge: the
+  glass above, the work below. The ribs of the middle end just under the eave.
+- Two buildings of the model that overlap on the map stand side by side here, so that
+  neither hides the other or a marker.
+- Where the picture and the outside model disagree, the model wins, and a rule of the
+  game wins over both. An object of the picture that serves nothing is not drawn.
+
 Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
@@ -5533,7 +5555,7 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 | Homes, mine, smelter, observation station, telescope | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Lab | absurd: a line in a shed | The round glazed pods around the central core, joined by bridges, the crystal lantern above. Each level opens a pod |
-| Farm | wrong place | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, tanks outside against the end wall |
+| Farm | redone, DAT §14.234 | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, silos outside against the end wall |
 | Clinic | absurd: a barn | Curved storeys around the healing garden, white walls and glass, the recovery dome beside, the analysis tower above |
 | Market | absurd: a barn | The open square: stalls and scales under their awnings around the globe, two arcades behind, the tower at the centre. The sky above |
 | Crystal extractor | wrong scale and place | The bed of living spires in the open, far taller than a person, the arms around it, washing and racks under a low canopy |

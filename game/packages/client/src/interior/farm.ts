@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 */
 import { BUILDINGS, FEED_DAYS, farmLineLimit, isFood, RECIPES, type FoodId, type ResourceId } from '@atg/shared';
 import type { FarmLineReading } from '../api';
 import { foodDemand } from '../scenes/three/architecture/buildingDrive';
 import { delivered } from '../scenes/three/crops';
 import type { RoomState, WaterState } from './roomPlan';
+import type { TelescopeFacts } from './telescope';
 
 /** The same nine states as in the water plant, read in the same order. */
 export type FarmState = WaterState;
@@ -28,12 +30,14 @@ export interface FarmFacts {
   /** Lines that this level has room for. */
   places: number;
   lines: FarmLine[];
+  /** The hour of the world and what falls from its sky: the farm stands under glass. */
+  outside: TelescopeFacts['outside'];
 }
 type Line = Pick<FarmLineReading, 'recipe' | 'on'> & Partial<FarmLineReading>;
 const goodsOf = (side: Partial<Record<ResourceId, number>>) => Object.keys(side) as ResourceId[];
 const short = (limit: string | null | undefined) => (limit?.startsWith('input:') ? (limit.slice(6) as ResourceId) : null);
 
-export function farmFacts({ building: b, planet: w, load = 0 }: RoomState, open: boolean, crew: number): FarmFacts {
+export function farmFacts({ building: b, planet: w, load = 0, outside }: RoomState, open: boolean, crew: number): FarmFacts {
   const level = Math.min(3, Math.max(1, b.level)), limit = b.limiting ?? 'ok', at = open && crew > 0;
   const lines: Line[] = b.lines?.length ? b.lines : [{ recipe: b.recipe && isFood(b.recipe) ? b.recipe : 'food_1', on: true, limiting: limit }];
   const held = (r: ResourceId) => Math.max(0, w.stock?.[r]?.amount ?? 0), free = Math.max(0, (w.storageCapT ?? 0) - (w.storageUsedT ?? 0));
@@ -65,5 +69,5 @@ export function farmFacts({ building: b, planet: w, load = 0 }: RoomState, open:
     : !open ? 'closed' : !crew ? 'unstaffed' : limit === 'retooling' ? 'refit' : b.runPct === 0 || limit === 'paused' || limit === 'stopped' ? 'paused'
     : short(limit) && !made ? 'missing' : limit === 'storage_full' ? 'full' : 'running';
   const { hp, maxHp } = b.condition ?? {};
-  return { state, pace, places: farmLineLimit(level), lines: read, damaged: state !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp };
+  return { state, pace, places: farmLineLimit(level), lines: read, outside: outside ?? { daylight: 1, fall: null }, damaged: state !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp };
 }

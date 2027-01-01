@@ -1615,7 +1615,10 @@ own passage (§10.134), which gains one sentence on its faces.
 ## 10.179 — Inside the farm (O1.59)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.201. In both languages extend the page of the
-interiors. Follow the food from the terraces to the store. Say how to tell the
+interiors. Say that one stands under the great glass vault, that the hour and the
+weather of the world show through it and that rain stays outside (DAT §14.234). Say
+what the second and the third level add outside: the vault over the bed of the roof,
+the two silos. Follow the food from the terraces to the store. Say how to tell the
 three foods apart by their machine and package, that each has its own line, and
 where its three containers stand. Explain what one line shows when it lacks
 something, is stopped or is being changed, and that the others go on. Say what a

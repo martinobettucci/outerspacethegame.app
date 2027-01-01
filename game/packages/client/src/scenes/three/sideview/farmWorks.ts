@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 import * as T from 'three';
 import type { FarmFacts, FarmLineState } from '../../../interior/farm';
@@ -49,7 +50,7 @@ export function refitSite(k: Kit, x: number, power: number) {
 }
 
 /** What tells a state at first sight. Nothing here moves, and every place is off the walks. */
-export function siteProps(k: Kit, { state, damaged }: FarmFacts, level: number, lit: boolean) {
+export function siteProps(k: Kit, { state, damaged }: FarmFacts, lit: boolean) {
   const { x, z, hx, hz } = TROUBLE, power = lit ? 7 : NIGHT;
   if (damaged || state === 'repair') {
     k.part('split pipe', () => {
@@ -59,11 +60,11 @@ export function siteProps(k: Kit, { state, damaged }: FarmFacts, level: number, 
       k.add('glass', 0x3fb4dc, new T.CylinderGeometry(0.62, 0.7, 0.012, 26).scale(1, 1, 0.62).translate(x, 0.012, z + 0.12));
     });
     barrier(k, x, z, hx, hz, power);
-    if (state === 'repair') { scaffold(k, x + 0.9, z - 2.1, 1.1, 0.9, [1.5, 3], NIGHT); floodlight(k, x - 2.5, z + 1.1, NIGHT); }
+    if (state === 'repair') { scaffold(k, x + 0.9, z - 2.1, 1.1, 0.9, [1.5, 3], NIGHT); floodlight(k, x + 1.9, z - 1.3, NIGHT); }
   }
   if (state === 'works') {
-    // The site stands before the last line, next to where a wing comes in.
-    const at = linesAt(level).at(-1)! + 5.6, front = -5.2;
+    // The site stands before the terraces, in the first view: the way there is free, nobody serves.
+    const at = 22.9, front = -5.2;
     scaffold(k, at, front, 2.7, 1, [1.9, 3.8, 5.7], NIGHT);
     floodlight(k, at - 2.4, front + 1, NIGHT); floodlight(k, at + 2.3, front + 0.8, NIGHT);
     for (const [dx, tall] of [[-1.35, 3], [0.45, 2]] as const) k.part('building stores', () => k.at([at + dx, 0, front + 2.5], 0, (a) => {

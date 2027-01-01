@@ -35,7 +35,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | served, volumes checked by day and by night at the three levels; played in both languages, wide, small and phone, filmed with its sound (2026-12-29); listening by the owner and full campaign open |
-| 5 | `farm` | Farm: planted steps, washing drum, one line for each food | O1.59 | served, **place to redo (O1.122)**, volumes checked over ten game minutes at the three levels with one, two and three foods; played in both languages, wide and phone, filmed with its sound, pictures seen (2026-12-29); listening by the owner and full campaign open |
+| 5 | `farm` | Farm: under the great glass vault of the map, planted steps with walks and stairs, bed on the roof and its small vault, two silos outside, washing drum, one line for each food, under the hour and the weather of the world (O1.122) | O1.59 | served, volumes checked over ten game minutes at the three levels, with one, two and three foods and in each state; the visits of the former place were played in both languages, wide and phone, and filmed (2026-12-29); left: the visits of this place, listening by the owner and full campaign |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium; and the Autonomous Generic Mine (O5.51), whose separator has nine solid faces, three gas lines and no worker | O1.59 | served, volumes checked over ten game minutes at the three levels in the five looks and for the empty separator; ordinary looks played wide in English and on a phone in French, pictures seen, sound levels measured in the film; visits of the autonomous mine, listening by the owner and full campaign open |
 | 7 | `smelter` | Smelter: the furnace, one casting line for each level, light or heavy steel, and the burner | O1.59 | served, volumes checked over ten game minutes at the three levels with both steels and while a stock burns; played, filmed and looked at; listening and full campaign open |
 | 8 | `refinery` | Refinery: crystal bath, twin columns and glowing bulbs, one line of trays, bench for ship accessories | O1.59 | served, **place to redo (O1.122)**, volumes checked over ten game minutes at the three levels with the four crystals; played, filmed and looked at; listening and full campaign open |
@@ -115,7 +115,7 @@ With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and 
 | `spaceport` | a flame trench | a long hull, cases | masts |
 | `warehouse` | square footings | racks, tanks | rails |
 | `residential` | square footings | cases | young trees |
-| `farm` | great steps | tanks, cases | planted steps, rails |
+| `farm` | two glass vaults on cream ribs, two silos | tanks, cases, large fruit | planted steps, rails, yellow stairs |
 | `mine` | the shaft and its first gallery | cases, a tall machine | a heap of ore, rails |
 | `mine`, gas well | buried pipes | tanks | basins |
 | `smelter` | a cellar for machines | a tall machine, cases | a heap of ore |
@@ -149,6 +149,6 @@ Three are plainer than the others. `depot`: its artwork shows a gantry and racks
 
 ## Count
 
-56 interiors: 20 served, 36 to do. 8 of the served ones have a place to redo (O1.122).
+56 interiors: 20 served, 36 to do. 7 of the served ones have a place to redo (O1.122).
 
 A unit test (`shared/src/interiors.test.ts`) compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test.

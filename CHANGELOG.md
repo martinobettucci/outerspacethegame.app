@@ -101,6 +101,9 @@
 
 ## [Non publié]
 
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 -->
+- La ferme se visite sous sa grande voûte de verre, comme sur la carte : l’équipe circule entre les gradins plantés, l’heure et la météo de votre monde se voient à travers les vitres, et chaque niveau change le bâtiment (O1.122).
+
 - **Deux mots corrigés.** L’annonce de fin des travaux commence par une majuscule. Le défenseur d’un assaut lit « Vos défenseurs » et non plus « Votre groupe au sol » (O1.127).
 - Le casino et le siège de faction ne réclament plus d’équipe : elle n’y change rien. Vous pouvez toujours y poster des habitants pour éviter le chômage (O5.48).
 

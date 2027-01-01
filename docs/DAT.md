@@ -4992,8 +4992,8 @@ travels on a belt is one closed row that enters and leaves inside a housing.
 
 **Files.** `interior/farm.ts` the facts. In `scenes/three/sideview/`:
 `farmPlan.ts` the places in metres and the pure motions, `farmCrew.ts` the work,
-`farm.ts` the hall, its marks and its clocks, `farmBeds.ts` the terraces, the
-towers and the water, `farmLines.ts` the three machines, their containers and
+`farm.ts` the place, its marks and its clocks, `farmShell.ts` its vaults, houses and
+silos (§14.234), `farmBeds.ts` the terraces, the shelves and the water, `farmLines.ts` the three machines, their containers and
 their packages, `farmWorks.ts` the props of each state and the lamps,
 `farmTools.ts` the sickle.
 
@@ -5006,7 +5006,8 @@ control. `farmPlan.test.ts` the places and the motions. `roomCheck.farm.test.ts`
 the volumes at each level with one, two and three foods, stopped, at half and at
 full pace, with stops and starts and in each state. `farm.test.ts` the marks on
 ten screens, the picture against the facts, the lamps, the sounds and the sky on
-the widest screen. `rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the
+the widest screen. `farmPlace.test.ts` and `farmSky.test.ts` the place (§14.234).
+`rooms.test.ts` the budget. `interiorPrivacy.test.ts` that the
 facts stay with the owner. `proof/farmRoom.play.ts` the visit on its own seeded
 world (`farmRoom.sql`).
 See DESIGN_SYSTEM_APP §14.201 and MANUAL_PLAN §10.179.
@@ -6793,3 +6794,65 @@ the captains already held by a meeting waiting for that world.
 crosses the attack and a garrison order in both directions on two connections.
 The blocking backend identifies the wait. No random delay decides who goes
 first. Both clock speeds use the same meeting window. No migration.
+
+## 14.234 — The farm under its glass vaults (O1.122)
+
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.201, 14.237 | docs/ANIMATION.md §37 -->
+
+Only the place of §14.196 changes. Facts, posts, lines, lamps, clocks and signs are the same.
+
+**Metres.** `UNIT = 36` in `farmPlan.ts`: one unit of the outside model is 36 m, as for a
+shipyard. `OUTSIDE` holds the numbers of the building that the artwork and
+`building-farm-*.webp` show. `farmPlan.test.ts` compares the place with them.
+
+| Part | Outside, in metres | Place |
+|---|---|---|
+| Great vault, length and radius | 22.3 · 7.7 | 22.6 · 7.9 |
+| Its ribs | 5 | 5 |
+| Small vault, radius and top | 5.8 · 12.1 | 5.5 · 11.4 |
+| Low side house, top of its roof | 5.9 | 5.5 |
+| Terraces, number and width | 4 · 13.3 | 4 · 12.6 |
+| Silos, radius | 2.5 · 1.7 | 2.5 · 1.7 |
+
+Three heights are smaller than outside, because the camera must reach everything: the ridge
+of the great vault (14.3 m instead of 20) and both silos (19.5 and 15 instead of 24 and 17).
+The terraces climb from the floor and not from a podium: a visitor stands before them.
+
+**The place, from left to right.** The low side house holds the duty board, the feed
+wheel and the mixing tanks; its roof bears the open bed, then the small vault. The great
+vault holds the terraces, their stairs, the washing drum and the control desk. The low
+rooms on the right hold the lines and dispatch. The harvest still goes from left to right.
+Level 2 adds the small vault, its first wall of shelves and a line. Level 3 adds the second
+wall, a line and the silos outside.
+
+**Shell.** `farmShell.ts` draws the floor, both houses (`lowHouse()`), both vaults and the
+silos. The front of the great vault is cut from its eave down, as in the artwork. An open
+`Pane` of `lowHouse()` is a gate: no glass, no bars.
+
+**Under the sky.** The farm joins `underSky()`, `daylightOf()` and `peopled()`. Its facts
+carry `outside`, the hour and the weather that the page already reads for a telescope.
+Neither builds anything again. `roofOver()` of `farmPlan.ts` is the glass or the roof
+that stops a drop: a cut front still counts as glass, so nothing falls on the terraces.
+
+**Walks.** Three walks run between the rows at `walkAt(i)`, 0.75 m under the rim behind
+them, joined by three equal flights of six treads at the right end (`flightAt(i)`). One
+person uses the first flight, another the third: nobody meets on a stair. When the farm
+stops, whoever is up there stays, under a small duty lamp (`WATCH`, `service.also`).
+
+**Plants.** Each row bears the fruit of the model along its front, large blue-green and
+small light green, and the crop of a food behind it. The fruit is the harvest of every
+farm. The crop alone says which foods are made.
+
+**Site.** The scaffold of an upgrade stands before the terraces, in the first view. The
+split pipe and its repair keep their place between the stairs and the desk.
+
+**What the artwork shows and the place does not.** A picking crane, its rail, a round plate
+and a shower of mist: none serves a post, a reading or the outside model. The silos stand
+behind the low rooms, against the end wall, as on the model. They are the two dosing tanks
+of the third level and promise no store.
+
+**Checks.** `farmPlace.test.ts`: the sizes against `OUTSIDE`, the cover over every round,
+the stairs, the first view, the climb and the zoom on eight screens, the hour and the
+weather that build nothing again. `farmSky.test.ts`, on the real shapes: no hole at the
+edges of five screens, no line of light through a wall or under the floor, every option
+on something drawn and in sight, rain, snow and dust outside at each level.

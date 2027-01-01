@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §17 | docs/ASSET_PIPELINE.md §10.20 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
@@ -5,11 +7,11 @@
 import { FEED_DAYS, RECIPES, roomCrewSize, type FoodId } from '@atg/shared';
 import * as T from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { FIELDS } from './farm';
-import { DESK, DRUM, linesAt, LINE, SERVICE } from './farmPlan';
+import { DESK, DRUM, linesAt, LINE, SERVICE, WATCH } from './farmPlan';
 import { PILES } from './farmLines';
 import { Kit } from './kit';
 import { hear } from './microphone';
+import { SIDE } from './openAir';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleFarm } from './sampleRoom';
@@ -75,7 +77,7 @@ describe('inside the farm', () => {
       }
     }
   });
-  it.each([1, 2, 3])('level %i: the sky and the fields go past the edges of the widest screen, from end to end', (level) => {
+  it.each([1, 2, 3])('level %i: the sky and the land go past the edges of the widest screen, from end to end', (level) => {
     const { room, start, narrow } = rooms.farm.place(level), view = new SideView(room, start, narrow), { part } = sceneOf(level, 1);
     const sky = part('Sky') as T.Mesh<T.PlaneGeometry>, reach = sky.geometry.parameters.width / 2;
     for (const [w, h, aside] of [...screens, [1010, 290, 314], [1920, 780, 0], [2400, 720, 345]] as const) for (const zoom of [view.min, view.max]) for (const end of [-1e3, 1e3]) {
@@ -83,7 +85,7 @@ describe('inside the farm', () => {
       view.zoom = zoom; view.x = end; view.settle();
       const s = view.shot(), at = (z: number) => s.half * (s.distance - z) / s.distance;
       expect(Math.abs(s.x - sky.position.x) + at(sky.position.z), `${w} × ${h}, zoom ${zoom}`).toBeLessThan(reach);
-      expect(Math.abs(s.x - room.length / 2) + at(-room.depth - 74), 'fields').toBeLessThan(room.length / 2 + FIELDS);
+      expect(Math.abs(s.x - room.length / 2) + at(-room.depth - 74), 'land').toBeLessThan(room.length / 2 + SIDE);
     }
   });
   it('grows with its level and keeps what it had', () => {
@@ -192,11 +194,13 @@ describe('the hall while the farm stands', () => {
     expect(burning(root).split(',')[0]).toBe(state);
     expect(Math.abs(service!.at.x - DESK.x)).toBeLessThan(1.5);
     const light = sourcesOf({ ...rest, shafts, service }, { hall: 0, wait: 1 });
-    expect(light.pools).toHaveLength(1);
+    // The lamp of the floor, and a small one for whoever stays on the steps and on the roof.
+    expect(light.pools).toHaveLength(1 + WATCH(2).length);
     expect(light.pools[0]!.at).toBe(service!.at);
     expect(light.openings).toEqual([]);
     const floor = people().filter((p) => p.position.y < 0.05);
-    expect(floor.length).toBeGreaterThanOrEqual(people().length - 1);
+    // One stays between the upper rows and one before the shelves, each under the small lamp there.
+    expect(floor.length).toBe(people().length - 2);
     for (const p of floor) expect(under(p)).toBeLessThan(11);
     for (let i = 0; i < 200; i++) { tick(0.1, () => true); expect([...heard!.voices, ...heard!.strikes]).toEqual([]); }
     expect(pose(root)).toEqual(before);
@@ -246,10 +250,10 @@ describe('the hall while the farm stands', () => {
     tick(0, () => true);
     expect(Math.max(...people().map(under))).toBeGreaterThan(14);
   });
-  it('grows its lamps with the hall: they go out with it, and only the cause and one service lamp stay', () => {
+  it('grows its lamps with the hall: they go out with it, and only the cause, the service lamp and the small one of the steps stay', () => {
     const lines = drawn(1, {}).split('\n'), grow = lines.filter((l) => l.startsWith('box["lamp"') && l.includes('0.025,0.2]'));
     expect(grow.length).toBe(24);
-    expect(lines.filter((l) => l.startsWith('rod["standby"'))).toHaveLength(1);
+    expect(lines.filter((l) => l.startsWith('rod["standby"'))).toHaveLength(1 + WATCH(1).length);
     // Four lamps on the desk, three on the mast of the line.
     expect(lines.filter((l) => l.startsWith('rod["beacon"'))).toHaveLength(7);
   });

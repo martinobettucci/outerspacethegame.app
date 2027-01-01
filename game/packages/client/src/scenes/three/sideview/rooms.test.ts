@@ -56,8 +56,8 @@ function full(key: RoomKey, level: number) {
   if (key === 'crystal_extractor') return sampleExtractor(level, 1, { crystal: 'crystal_nox', left: 1, stock: 900, patch: { condition: { hp: 50, maxHp: 100 } } });
   // The generic mine has every seam, twelve stores and its gas lines, and a broken prop its barrier.
   if (key === 'mine') return sampleMine(level, 1, { recipe: level > 2 ? 'generic_mine' : 'extract:uranium', left: 1, patch: { condition: { hp: 50, maxHp: 100 } } });
-  // Three foods at once, each with its machine, and a leak its barrier.
-  if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], patch: { condition: { hp: 50, maxHp: 100 } } });
+  // Three foods at once, each with its machine, rain over the glass by night, and a split pipe its barrier.
+  if (key === 'farm') return sampleFarm(level, 1, { foods: ['food_1', 'food_2', 'food_3'].slice(0, level) as ('food_1' | 'food_2' | 'food_3')[], outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every seat and bed taken, every shelf full, and a split pipe its barrier.
   if (key === 'clinic') return sampleClinic(level, 1, { days: [9, 9, 9], patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every instrument, an accessory on the bench, a storm outside, and a broken pane its barrier.
