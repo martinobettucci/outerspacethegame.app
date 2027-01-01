@@ -44,6 +44,8 @@ export function arc(k: Kit, stuff: Stuff, color: number | T.Color, r0: number, r
 /** Draws `make` at `r` metres and `deg` degrees: its front, +z, looks at the hub. */
 export const facingHub = (k: Kit, r: number, deg: number, y: number, make: (k: Kit) => void) => k.at(polar(r, deg, y), -rad(deg), make);
 
+/** How far the plinth goes into the ground. */
+const FOOTING = 0.12;
 /** The floor of the lane and the plinth over and behind it, with the opening of the stairs. Its pictures are laid on it from above. */
 export function plinth(k: Kit, level: number) {
   const { length: L, depth: D } = clinicRoom(level), hub = hubOf(level), a = hub + HOLE.from, b = hub + HOLE.to, back = LANE.back, top = 0.1;
@@ -54,7 +56,8 @@ export function plinth(k: Kit, level: number) {
       k.box('floor', 0x8c887f, [(x0 + x1) / 2, DECK - top / 2, (z0 + z1) / 2], [x1 - x0, top, z0 - z1], { bevel: 0 });
     };
     slab(0, a, LIP, back); slab(b, L, LIP, back); slab(a, b, LIP, HOLE.front); slab(a, b, HOLE.back, back);
-    k.box('concrete', 0x7b776e, [L / 2, (DECK - top) / 2, (back - D) / 2], [L, DECK - top, D + back], { bevel: 0 });
+    // It goes down into the ground: no light passes under its ends.
+    k.box('concrete', 0x7b776e, [L / 2, (DECK - top - FOOTING) / 2, (back - D) / 2], [L, DECK - top + FOOTING, D + back], { bevel: 0 });
     k.box('floor', 0x8c887f, [L / 2, DECK - top / 2, (back - D) / 2], [L, top, D + back], { bevel: 0 });
   });
   // The view must not find the light of the sky under the slab.

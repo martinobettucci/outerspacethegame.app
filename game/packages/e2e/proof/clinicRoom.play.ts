@@ -92,7 +92,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         const foot = await high();
         // The view has reached the top once a press no longer moves the picture.
         for (let i = 0, last = -Infinity; i < 40 && Math.abs(await high() - last) > 1; i++) { last = await high(); await move(up); }
-        expect(await high()).toBeGreaterThan(foot + 40);
+        // At level one the roof is close above the first view, so the way up is short.
+        expect(await high()).toBeGreaterThan(foot + 10);
         const seen = await look();
         await first();
         return seen;

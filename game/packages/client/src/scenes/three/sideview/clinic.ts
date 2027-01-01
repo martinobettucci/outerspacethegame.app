@@ -16,7 +16,7 @@ import { shelfFrames, siteProps } from './clinicWorks';
 import { crewOf } from './crew';
 import { cutFrame, markings, Plates } from './frame';
 import { Kit, settle, type V3 } from './kit';
-import { grounds, starField, tallSky, weather } from './openAir';
+import { grounds, SIDE, sideOf, starField, tallSky, weather } from './openAir';
 import { levelOf } from './sidePlan';
 import type { Building, Mark, Place, Scene, Stage } from './stage';
 import { boards } from './waterLine';
@@ -25,10 +25,10 @@ import { boards } from './waterLine';
 const BED_GLOW = 13;
 /** Seconds of one turn: of the samples, of a fan, of the small fan of the bay, of the aerial. [TUNE] */
 const TURN = { samples: 48, fan: 2, small: 1, aerial: 16 } as const;
+/** The lane under the forecourt sets the smallest zoom, so the widest screens see further to both sides than in other high places. */
+const WIDER = 30;
 /** How high the rain of the shared helper begins. */
 const FALL_TOP = 16;
-/** The clinic is higher than other places, so the widest screens see further to both sides. */
-const WIDER = 40;
 
 /** The first view holds the garden, the way in and the first storey. The view climbs to the aerial. */
 export const clinicPlace = (level: number): Place => ({ room: clinicRoom(level), start: hubOf(level), narrow: hubOf(level) + 1.5, deep: DECK });
@@ -45,9 +45,10 @@ export function* buildClinic(stage: Stage, plan: RoomPlan, root: T.Group): Build
   plinth(floor, level); root.add(m.mesh(floor, 'Deck', paint));
   yield;
   // The land and the sky are there whoever serves: they are not lamps of the building.
-  grounds(land, room, stage.climate, hub);
-  const around = m.mesh(land, 'Yard'), sky = tallSky(stage, { ...room, length: room.length + 2 * WIDER }), stars = starField(room);
-  sky.mesh.position.x -= WIDER;
+  const side = sideOf(room) + WIDER, beyond = side - SIDE;
+  grounds(land, room, stage.climate, hub, side);
+  const around = m.mesh(land, 'Yard'), sky = tallSky(stage, room, side), stars = starField({ ...room, length: room.length + 2 * beyond });
+  stars.position.x -= beyond;
   around.traverse((o) => { o.castShadow = false; });
   root.add(around, sky.mesh, stars);
   yield;

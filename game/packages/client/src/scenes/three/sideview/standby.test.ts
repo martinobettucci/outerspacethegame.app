@@ -14,6 +14,7 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §14.201 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.181 */
+import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { openRoom } from './roomCheck';
 import { rooms } from './rooms';
@@ -80,8 +81,15 @@ describe('the fade between work and rest', () => {
   });
 });
 
-describe('the real lights of a hall with doors, the farm', () => {
-  const scene = openRoom(rooms.farm.build, sampleFarm(2, 1));
+describe('the real lights of a hall with doors', () => {
+  const at3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z), white = new T.Color(0xffffff);
+  // Written out, so that it stays a hall when the buildings of the colony change.
+  const scene: Parameters<typeof sourcesOf>[0] = {
+    pools: [at3(2, 8, -3), at3(8, 8, -3), at3(14, 8, -3)], glows: [{ at: at3(5, 2, -2), color: 0xffe0b4, power: 30 }, { at: at3(11, 2, -2), color: 0xffe0b4, power: 50 }],
+    shafts: [{ at: at3(2, 8, -3), color: white, power: 1, spread: 0.5 }, { at: at3(8, 8, -3), color: white, power: 1, spread: 0.5 }],
+    openings: [{ at: at3(16, 3, -4), color: white, half: new T.Vector2(2, 2.5), way: at3(0, -0.5, 1), power: 40 }],
+    service: { at: at3(4, 4.5, -2), color: 0xffc27a, power: 60 },
+  };
   const total = (list: readonly { power: number }[]) => list.reduce((n, l) => n + l.power, 0);
   it('are those of the hall at work', () => {
     const at = sourcesOf(scene, lightOf(mood, true, 1));
