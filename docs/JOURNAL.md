@@ -15637,3 +15637,27 @@ Found on the way:
   post and the lamp of the gallery in the way of something. Each was moved; none was excused.
 - Lamps as strong as those of the former hall turned the washing white under a roof of 3 m.
   They stand further back and give half of it.
+
+
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 -->
+
+## 2027-01-01 — O1.128 · Full screen and the home screen
+
+The top page owns the request and the browser's install offer. The desktop
+frame keeps its scale across turns and fills the safe area. A shorter page
+while typing can also mean leaving full screen. The frame checks that state
+before treating a resize as the phone keyboard.
+
+Credits is the window about the game at sign-in and in Bridge settings.
+`components/About.tsx` describes buildings, units and equipment. Installation
+belongs with the game title in Credits. The four opaque icons use the existing
+mark, with more room around it for the mask. No worker or device storage is
+needed. The inventory separates local checks from browser and phone trials.
+
+The shared and client builds, client and e2e type checks, 134 configuration
+checks and 144 targeted client tests pass. Both stylesheets include the key.
+The manifest and four icons in the build match their sources byte for byte.
+The full client run reports six failures among 17,987 tests. The four files
+pass together on rerun after including the sheet in the bridge cascade,
+checking full screen support on a small tablet and allowing the two audio
+checks to start their child processes. Browser and device trials remain open.

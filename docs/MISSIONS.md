@@ -31,7 +31,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/install-fullscreen-u/` | `install-fullscreen` (O1.128, installation sur téléphone et plein écran ; textes DAT §14.240, DESIGN_SYSTEM_APP §14.244, MANUAL_PLAN §10.218) ; 45 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 27 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-trial-u/` | `intro-trial` (O1.129, essai de style des films d’ouverture : trois images, un essai animé, deux tons de voix) ; 40 min prévues, 2 Go | livré à 1 h 06, attend l’avis du responsable sur le style |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -422,6 +421,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `gm-french-one` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 177 lignes triées, une dizaine reclassées à la relecture |
 | 31/12 | `water-place` (O1.122) | Opus 5.6 | forfait Claude | 131 min | 0 $ | acceptée : 5 964 essais verts après fusion ; un geste du passage corrigé pour le grand écran ; passages en cours |
 | 31/12 | `gm-french-one2` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 30 remplacements sur 30 exacts ; quatre autres fichiers corrigés à la relecture |
+| 1/1 | `install-fullscreen` (O1.128) | Astra 6.3 | forfait Codex | 51 min | 0 $ | retouchée : un essai tournait la fenêtre en plein écran, ce que le navigateur refuse |
 
 ## Preuves du coordinateur
 

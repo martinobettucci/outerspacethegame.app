@@ -119,6 +119,9 @@
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.234 | docs/DESIGN_SYSTEM_APP.md §14.201 | docs/MANUAL_PLAN.md §10.179 -->
 - La ferme se visite sous sa grande voûte de verre, comme sur la carte : l’équipe circule entre les gradins plantés, l’heure et la météo de votre monde se voient à travers les vitres, et chaque niveau change le bâtiment (O1.122).
 
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 -->
+- Vous pouvez passer en plein écran dès la connexion ou depuis la barre du haut et ajouter le jeu à l’écran d’accueil de votre téléphone (O1.128).
+
 - La station d’eau se visite en plein air, comme sur la carte : vous êtes sous son aqueduc, l’eau court dans le canal au-dessus des arches et tombe dans les cuves rondes, et les voiles bougent au vent (O1.122).
 
 

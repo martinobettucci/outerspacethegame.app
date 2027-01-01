@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/DESIGN_SYSTEM_APP.md §14.131 */
+import { InstallKey } from '../fullScreen/ScreenKeys';
 import { thirdParty } from 'virtual:third-party';
 import { creditsLabels } from '../i18n/creditsLabels';
 import type { Language } from '../i18n/terms';
@@ -17,6 +19,7 @@ export function CreditsSheet({ lang }: { lang: Language }) {
       <section className="hw-block">
         <h3>{words.game}</h3>
         <p>{words.owner}</p>
+        <InstallKey lang={lang} />
       </section>
       <section className="hw-block">
         <h3>{words.aiHeading}</h3>

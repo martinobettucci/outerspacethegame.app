@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM_APP.md §14.241 | docs/MANUAL_PLAN.md §10.217 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/MANUAL_PLAN.md §10.214 */
@@ -654,6 +655,7 @@ Au pied du quai, à gauche, trois travées contiennent l’acier léger, l’aci
   },
 
   audio: {
+    fullScreen: 'Choisissez Plein écran à la connexion ou à côté du bouton de déconnexion. Appuyez de nouveau sur ce bouton ou sur Échap pour quitter le plein écran. Sur Android, choisissez Installer le jeu à la connexion ou dans les Crédits quand le navigateur le propose. Sur iPhone, touchez Partager puis Sur l’écran d’accueil. Ouvrez le jeu depuis son icône.',
     // @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8
     voices: 'Les voix du jeu sont produites par une intelligence artificielle, comme l’indiquent aussi les crédits des réglages de passerelle.',
     orders: 'Un refus indique ce qui bloque votre ordre. Corrigez la cause et relisez les conditions. Si la réponse se perd, l’ordre peut déjà avoir été exécuté. Vérifiez le stock, la position de la flotte ou les derniers reçus avant de le renvoyer.',

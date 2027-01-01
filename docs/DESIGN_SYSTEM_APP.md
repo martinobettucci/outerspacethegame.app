@@ -2302,9 +2302,9 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 
 ## 14.131 — Credits
 
-BACKLOG O1.79, AUDIO_PLAN §12.8. A key named Credits sits beside the CRT key on the login screen and under the language choice of Bridge settings. It opens the window of §14.95 as a native modal dialog, so that it stands above the settings cabinet. Escape, its close key and a press beside it close it, and the focus returns to the Credits key. Escape closes the credits alone: the settings stay open.
+BACKLOG O1.79, AUDIO_PLAN §12.8. A key named Credits sits in the row with the CRT and full screen keys on the login screen and under the language choice of Bridge settings. It opens the window of §14.95 as a native modal dialog, so that it stands above the settings cabinet. Escape, its close key and a press beside it close it, and the focus returns to the Credits key. Escape closes the credits alone: the settings stay open.
 
-The glass scrolls and holds, in order: the name of the game and its owner as in LICENSE; a plain notice that the voices and many pictures are made by artificial intelligence; then the fonts and the libraries of the client, each closed on its name, version and licence, and opening on the text of that licence. The words are in `i18n/creditsLabels.ts`, in English and French. The login screen speaks English, as the rest of its form does.
+The glass scrolls and holds, in order: the name of the game and its owner as in LICENSE, with the install key when offered (§14.244); a plain notice that the voices and many pictures are made by artificial intelligence; then the fonts and the libraries of the client, each closed on its name, version and licence, and opening on the text of that licence. The words are in `i18n/creditsLabels.ts`, in English and French. The login screen speaks English, as the rest of its form does.
 
 The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin, reads the package files of every runtime dependency at build time and serves it as `virtual:third-party`. The licence texts are shown word for word, as each licence asks. `thirdParty.test.ts` compares the list with the lock file and fails when a shipped package is missing.
 
@@ -5921,6 +5921,6 @@ building begins with a capital.
 - One key, at the same place for all: in the top bar beside the way out, and on the login screen. Icon alone, with its name for the pointer and the screen reader: « Full screen » / « Plein écran », then « Leave full screen » / « Quitter le plein écran ».
 - Where the browser has no full screen (iPhone), the same key opens a small sheet with two drawn steps: the Share key, then « Add to Home Screen » / « Sur l’écran d’accueil ». No other sentence than the names of the two steps and a title.
 - Opened from the home screen without a browser bar, the iPhone shows no key: there is nothing left to gain.
-- When the browser offers to install, « Install the game » / « Installer le jeu » stands on the login screen and in the About window, never in the top bar. It goes away once installed.
-- The bar never grows a second row and pushes nothing out on a phone: measured in both languages on the wide, small and phone screens. The cut-outs of the phone (`safe-area-inset`) hide no control.
+- When the browser offers to install, « Install the game » / « Installer le jeu » stands on the login screen and in Credits (§14.131), the window about the game. It never stands in the top bar. It goes away once installed.
+- The bar keeps a single row at 1440, 1152 and 862 CSS pixels. Measure it in both languages. Narrower windows can wrap as in §14.172. The cut-outs of the phone (`safe-area-inset`) hide no control.
 - The keyboard reaches the key. Escape closes the sheet, and leaves full screen as the browser does.
