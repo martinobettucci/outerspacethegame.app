@@ -1129,3 +1129,10 @@ Verbatim, before the questions: « tu attends quoi de moi. askuser »
 4. The artwork menu (O1.125). Asked: which pictures does the player see? Answer: « Tout, avec des silhouettes ».
    The accepted proposal: every picture has its place from the start; one not discovered yet is a shadow
    without a name. The player can see how many are left. The unit may now be specified.
+
+## 2027-01-01, 10 h 01 · The refused versions of the film proof, then the accepted one
+
+Verbatim: « si tu les as, envoie moi pour me faire patienter les version écartées avec les raison d'écartement. jattenderais la version finale validée par le critique pour donner mon feu vert ou mes réserves. »
+
+- The refused versions of the proof are sent with the reason of each refusal.
+- The owner gives their yes or their reservations on the version the critic has accepted, on no other (BACKLOG O1.129).
