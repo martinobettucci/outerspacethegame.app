@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
@@ -35,13 +36,13 @@ export const standsBy = (plan: RoomPlan) => (plan.site ? plan.site.stop !== null
 /** The hour of the world, for a room that lives by it. A research center keeps its own lamps at night:
  * only a part of its light comes from outside. */
 export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs ?? plan.probe)?.daylight ?? (plan.telescope ?? plan.site ?? plan.water ?? plan.clinic)?.outside.daylight
-  ?? (plan.yard ?? plan.lab ?? plan.farm)?.outside.daylight ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
+  ?? (plan.yard ?? plan.lab ?? plan.farm ?? plan.market)?.outside.daylight ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.219, 14.220, 14.226, 14.232, 14.233, 14.234, 14.235 */
 /** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
-export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe || plan.yard || plan.lab || plan.water || plan.farm || plan.clinic) || !!plan.site;
+export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe || plan.yard || plan.lab || plan.water || plan.farm || plan.clinic || plan.market) || !!plan.site;
 /** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */
-export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site ?? plan.clinic)?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather) || !!(plan.yard ?? plan.lab ?? plan.water ?? plan.farm)?.outside.fall;
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site ?? plan.clinic)?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather) || !!(plan.yard ?? plan.lab ?? plan.water ?? plan.farm ?? plan.market)?.outside.fall;
 const fallsOn = ({ rain, snow, dust, storm }: { rain: number; snow: number; dust: number; storm: number }) => rain + snow + dust + storm > 0;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */

@@ -277,7 +277,7 @@ export interface RoomState {
   sky?: { hour: number; height: number; parts?: SkyPart[] };
   /** What the galaxy chart holds, for the table of a telescope. Null until the first reading and after a failed one. */
   chart?: ChartReading | null;
-  /** The light of the hour and what falls on a telescope or a shipyard. */
+  /** The light of the hour and what falls on a place in the open. */
   outside?: TelescopeFacts['outside'];
   /** The board of the defence console, for a building that watches the sky. */
   board?: CombatBoard | null;

@@ -44,7 +44,7 @@ export const WORKSHOP_HITS = ['step', 'lift', 'case', 'coupling', 'hook', 'clip'
 /** Every short sound that the inside of a clinic makes. */
 export const CLINIC_HITS = ['step', 'tread', 'lift', 'case'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a market makes. */
-export const MARKET_HITS = ['step', 'lift', 'case', 'scale', 'rest', 'release'] as const satisfies readonly RoomHit[];
+export const MARKET_HITS = ['step', 'tread', 'lift', 'case', 'scale', 'rest', 'release'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a lab makes. */
 export const LAB_HITS = ['step', 'tread', 'lift', 'case', 'coupling', 'release', 'seal'] as const satisfies readonly RoomHit[];
 /** Every short sound that the inside of a telescope makes. */

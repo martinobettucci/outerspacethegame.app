@@ -928,10 +928,11 @@ hum of an analysis drum.
 The market sounds with its trades. `room/hoist` follows the two lifts of a counter and
 the panoramic lift, `slide` a good on its rollers, `room/rest` the good that lands on its
 pan, `room/scale` the beam and `room/release` the good that leaves. `room/talk` is a
-customer and whoever serves them, `room/step`, `room/lift` and `room/case` are the crew. A
+customer and whoever serves them, `room/step`, `room/lift` and `room/case` are the crew,
+`room/tread` their feet on the stairs of the tower and of the galleries. A
 day without a trade leaves the voices, the steps and the cases. `market.test.ts` ties each sound
 to its part, `marketRoom.play.ts` films the visit. Recordings of its own that the market
-would gain: a hall with many low voices in several rooms at once, the brass bell of the
+would gain: an open square with many low voices, its wind and its rain on cloth awnings, the brass bell of the
 auction floor, a shutter that comes down, and bags and drums set on a metal pan.
 
 The lab plays recordings that the other rooms have. `room/stir` is the reactor,

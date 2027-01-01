@@ -79,7 +79,7 @@ function full(key: RoomKey, level: number) {
   // The heavier steel has its shield, every rack is full, and a leak its barrier.
   if (key === 'smelter') return sampleSmelter(level, 1, { job: level > 1 ? 'steel_h' : 'steel_l', stock: { steel_l: 900, steel_h: 900 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every kind of counter, customers in every place, and the heaviest lot under the great bell.
-  if (key === 'market') return sampleMarket(level, level > 1 ? [{ give: 'lithium', get: 'silicon', dailyT: 60 }, { lot: sampleLots.ship, endsAt: '2030-01-01T00:00:00Z' }, { x: 'hydrogen', y: 'crystal_hot', rx: 90, ry: 60, dailyT: 40 }] : [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], { hulls: ['l', 'l', 'm', 'm', 's'], patch: { condition: { hp: 50, maxHp: 100 } } });
+  if (key === 'market') return sampleMarket(level, level > 1 ? [{ give: 'lithium', get: 'silicon', dailyT: 60 }, { lot: sampleLots.ship, endsAt: '2030-01-01T00:00:00Z' }, { x: 'hydrogen', y: 'crystal_hot', rx: 90, ry: 60, dailyT: 40 }] : [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], { hulls: ['l', 'l', 'm', 'm', 's'], patch: { condition: { hp: 50, maxHp: 100 } }, outside: { daylight: 0.1, fall: { kind: 'rain', strength: 1 } } });
   // The heaviest hull of the level about to be closed, the heaviest article, full bays, and a fallen girder its barrier.
   if (key === 'shipyard') return sampleYard(level, { hull: HEAVIEST[level - 1]!, done: 0.89, item: 'gravity_sling_enhanced', stock: { steel_l: 1e4, steel_h: 1e4, fuel_cells: 1e4 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // The heaviest article on the bench, the widest sky, rain, and a fallen petal its barrier.

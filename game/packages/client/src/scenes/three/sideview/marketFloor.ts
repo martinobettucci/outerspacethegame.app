@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §§14.222, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 | docs/ANIMATION.md §18 */
 import type { UnitKey } from '@atg/shared';
 import * as T from 'three';
@@ -7,10 +8,11 @@ import { buildGear } from '../props';
 import { buildVessel } from '../vessels';
 import { bake } from './bake';
 import { Kit, type V3 } from './kit';
+import { rail } from './labShell';
 import { lamp, stand } from './machines';
 import { BELL, smallBell } from './marketCounter';
-import { BENCH, benchesAt, COUNTER, DAIS, GLOBE, LECTERN, ROSTRUM, stands, TOWER } from './marketPlan';
-import { arc, awnings, shine, tone } from './marketShell';
+import { BENCH, benchesAt, COUNTER, DAIS, GLOBE, HOIST, LECTERN, ROSTRUM, stands, tall } from './marketPlan';
+import { awnings, shine, tone } from './marketShell';
 import type { Matter } from './matter';
 import type { Stage } from './stage';
 import { STAND_TOP } from './storeCrew';
@@ -18,7 +20,11 @@ import { STAND_TOP } from './storeCrew';
 /** Metres of one unit of the models of the game, as in the bays of the warehouse. Articles are already in metres. */
 const METRES = { unit: { s: 3.7, m: 6, l: 5.6 }, ship: { s: 2.4, m: 3.8, l: 6 } } as const;
 
-/** The mint globe of the colony with its brass continents, and the desk of whoever answers there. */
+/** Lands round the globe: angle round the axis, angle up, size as a share of the radius. */
+const COAST = [[-0.75, 0.55, 0.24], [-0.5, 0.42, 0.28], [-0.25, 0.5, 0.2], [-0.42, 0.18, 0.19], [-0.3, -0.05, 0.13], [-0.2, -0.3, 0.17], [-0.12, -0.52, 0.2], [-0.05, -0.75, 0.12], [0.42, 0.62, 0.2], [0.65, 0.48, 0.26], [0.95, 0.36, 0.24], [0.7, 0.2, 0.17], [0.9, -0.35, 0.15], [1.08, -0.45, 0.17], [0.38, -0.1, 0.07]] as const;
+const LANDS = [0, 1, 2].flatMap((i) => COAST.map(([a, b, s]) => [a + i * 2.1, i % 2 ? -b * 0.9 : b, s * (1.35 - i * 0.1)] as const));
+
+/** The foot and the ring of the globe, and the desk of whoever answers there. */
 export function lectern(k: Kit, on: number) {
   const { x, z, width: w, depth: d, top } = LECTERN, g = GLOBE;
   k.part('globe desk', () => {
@@ -26,20 +32,32 @@ export function lectern(k: Kit, on: number) {
     k.box('steel', tone.brass, [x, top - 0.03, z], [w, 0.06, d], { bevel: 0.02 }); lamp(k, 0x5fb4ff, 3 * on, [x, top - 0.1, z + d / 2 - 0.05], [w - 0.3, 0.03, 0.02]);
   });
   k.part('globe', () => {
-    for (const [r, y, h, c] of [[0.85, 0, 0.12, tone.slate], [0.72, 0.12, 0.08, tone.brass], [0.42, 0.2, 0.9, tone.carbon]] as const) k.rod('panel', c, [g.x, y, g.z], [g.x, y + h, g.z], r, r * 0.92, 36);
-    k.rod('steel', tone.brass, [g.x, 1.1, g.z], [g.x, 1.44, g.z], 0.16, 0.34, 24);
-    k.add('panel', tone.mint, new T.SphereGeometry(g.radius, 36, 24).translate(g.x, g.y - 0.08, g.z));
-    // Continents of no known world: a few low shells of brass on the front.
-    for (const [a, b, s] of [[0.2, 0.35, 0.34], [-0.55, 0.1, 0.27], [0.55, -0.3, 0.22], [-0.15, -0.45, 0.24], [-0.7, 0.6, 0.18], [0.9, 0.5, 0.2]] as const) {
-      const at = new T.Vector3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)), shell = new T.SphereGeometry(s, 14, 10).scale(1, 0.72, 0.16).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 0, 1), at));
-      k.add('steel', tone.brass, shell.translate(g.x + at.x * g.radius, g.y - 0.08 + at.y * g.radius, g.z + at.z * g.radius));
-    }
-    k.add('steel', tone.brass, new T.TorusGeometry(g.radius + 0.16, 0.028, 8, 48).rotateX(Math.PI / 2 - 0.35).translate(g.x, g.y - 0.08, g.z));
+    const { x: X, y: Y, z: Z, radius: R, ring, foot } = g;
+    // A stone foot on its step, a brass stem and a pearl plate with a line of light.
+    k.rod('concrete', 0x9b978c, [X, 0, Z], [X, 0.22, Z], foot + 0.15, foot + 0.1, 40); k.rod('concrete', 0x8b887f, [X, 0.22, Z], [X, tall(0.132), Z], foot, 0.99, 40); k.rod('steel', tone.brass, [X, tall(0.132), Z], [X, tall(0.137), Z], 1.05, 1.05, 40);
+    k.rod('steel', tone.brass, [X, tall(0.137), Z], [X, tall(0.192), Z], 0.48, 0.84, 32); k.rod('panel', tone.pearl, [X, tall(0.192), Z], [X, tall(0.204), Z], 1.08, 1.14, 40); k.rod('lamp', shine(tone.blue, 3.4 * on), [X, tall(0.204), Z], [X, tall(0.2085), Z], 0.52, 0.52, 32); k.rod('steel', tone.brass, [X, tall(0.206), Z], [X, Y - R - 0.02, Z], 0.2, 0.3, 20);
+    k.add('steel', tone.brass, new T.TorusGeometry(ring, 0.09, 10, 64).rotateX(Math.PI / 2 - 0.22).rotateZ(0.22).translate(X, Y, Z));
+    // Two arms hold the ring from the plate.
+    for (const s of [-1, 1]) k.hose('steel', tone.brass, [[X + s * 0.9, tall(0.2), Z], [X + s * 1.7, tall(0.21), Z], [X + s * 2.14, Y - 0.6, Z], [X + s * ring * Math.cos(0.22), Y + s * ring * Math.sin(0.22), Z]], 0.06, 24, 8);
   });
   for (const s of stands) k.part('stand', () => k.at([s.x, 0, s.z], 0, (a) => stand(a, STAND_TOP)));
 }
 
-/** The auction floor, from the level that opens auctions: rostrum, round dais, seats, cobalt drapes, and the great bell. */
+/** The mint ball with its brass continents, round its own middle. It turns once in `TURN` seconds while somebody serves. [TUNE] */
+export const TURN = 40;
+export function ball(k: Kit) {
+  const R = GLOBE.radius;
+  k.part('globe', () => {
+    k.add('panel', tone.mint, new T.SphereGeometry(R, 40, 24));
+    // Continents of no known world: low plates of brass that run into each other.
+    for (const [a, b, size] of LANDS) {
+      const w = size * R, out = (r: number): V3 => [Math.sin(a) * Math.cos(b) * r, Math.sin(b) * r, Math.cos(a) * Math.cos(b) * r], over = (k: number, more: number) => out(Math.sqrt(R * R - (k * w) ** 2) + more);
+      k.rod('steel', tone.brass, over(1, -0.01), over(0.7, 0.014), w, w * 0.7, 18); k.rod('steel', tone.brass, over(0.7, 0.014), over(0.2, 0.018), w * 0.7, w * 0.2, 18);
+    }
+  });
+}
+
+/** The auction floor, from the level that opens auctions: rostrum, round dais, seats and the great bell. */
 export function auctionFloor(k: Kit, sale: boolean, on: number) {
   const { x, z, radius: r, top, bell, high } = DAIS, p = ROSTRUM, wall = high - bell * 0.55;
   k.part('auction dais', () => {
@@ -61,34 +79,26 @@ export function auctionFloor(k: Kit, sale: boolean, on: number) {
   benchesAt.forEach((b, i) => k.part('seat', () => {
     k.box('cloth', [tone.cobalt, tone.terra][i % 2]!, [b.x, BENCH.height - 0.04, b.z], [0.62, 0.08, 0.5], { bevel: 0.03 }); for (const s of [-1, 1]) k.box('steel', tone.brass, [b.x + s * 0.24, (BENCH.height - 0.08) / 2, b.z], [0.05, BENCH.height - 0.08, 0.4]);
   }));
-  // Drapes on the back wall: the lot stands in front of cloth, never of pipes.
-  k.part('drapes', () => { for (let i = 0; i < 11; i++) k.rod('cloth', i % 2 ? tone.cobalt : 0x274f86, [x + (i - 5) * 0.52, 0.25, -13.1], [x + (i - 5) * 0.52, 4.7, -13.1], 0.2, 0.17, 12); k.rod('steel', tone.brass, [x - 3, 4.85, -13.1], [x + 3, 4.85, -13.1], 0.06, 0.06, 12); });
 }
 
-/** The panoramic lift of the third level: its glass shaft, its landing under the crescent, and the door behind. */
-export function tower(k: Kit, on: number, top: number) {
-  const { x, z, radius: r, landing: y } = TOWER;
+/** The panoramic lift of the third level: its glass shaft, and the short way from its cabin to the gallery. */
+export function hoist(k: Kit) {
+  const { x, z, radius: r, landing: y } = HOIST;
   k.part('panoramic lift', () => {
-    k.rod('panel', tone.slate, [x, 0, z], [x, 0.06, z], r + 0.35, r + 0.35, 48); k.rod('steel', tone.brass, [x, 0.06, z], [x, 0.1, z], r + 0.12, r + 0.12, 48);
-    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2; k.rod('steel', tone.brass, [x + Math.cos(a) * r, 0.1, z + Math.sin(a) * r], [x + Math.cos(a) * r, y + 2.7, z + Math.sin(a) * r], 0.06, 0.06, 12); }
+    k.rod('panel', tone.slate, [x, 0, z], [x, 0.06, z], r + 0.15, r + 0.15, 48); k.rod('steel', tone.brass, [x, 0.06, z], [x, 0.1, z], r + 0.08, r + 0.08, 48);
+    for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; k.rod('steel', tone.brass, [x + Math.cos(a) * r, 0.1, z + Math.sin(a) * r], [x + Math.cos(a) * r, y + 2.7, z + Math.sin(a) * r], 0.06, 0.06, 12); }
     k.add('glass', 0xdce9ef, new T.CylinderGeometry(r - 0.1, r - 0.1, y + 2.5, 40, 1, true).translate(x, 0.1 + (y + 2.5) / 2, z));
     for (const at of [2.6, y - 0.05]) k.add('steel', tone.brass, new T.TorusGeometry(r, 0.05, 8, 48).rotateX(Math.PI / 2).translate(x, at, z));
     k.rod('panel', tone.cobalt, [x, y + 2.62, z], [x, y + 2.8, z], r + 0.08, r - 0.3, 40);
   });
   k.part('lift landing', () => {
-    k.box('machine', tone.slate, [x, y - 0.09, z - r - 1.15], [2.2, 0.14, 2]); for (const s of [-1, 1]) { k.rod('steel', tone.brass, [x + s * 1.05, y + 1, z - r - 0.25], [x + s * 1.05, y + 1, z - r - 2], 0.03, 0.03, 8); for (const q of [0.3, 1.15, 1.95]) k.rod('steel', tone.brass, [x + s * 1.05, y - 0.03, z - r - q], [x + s * 1.05, y + 1, z - r - q], 0.022, 0.022, 8); }
-    k.box('panel', tone.black, [x, y + 1.15, z - r - 2.25], [1.5, 2.3, 0.12]); lamp(k, tone.ice, 3 * on, [x, y + 2.42, z - r - 2.16], [1.1, 0.09, 0.04]);
-  });
-  k.part('crescent', () => {
-    // The crescent of the roof, brought down over the shaft.
-    const at: V3 = [x, y + 3.85, z];
-    arc(k, 'steel', tone.brass, at, 0.92, 0.09, -2.5, 1.0, 22); arc(k, 'panel', tone.pearl, [x + 0.14, y + 3.93, z], 0.74, 0.05, -2.3, 0.8, 20); k.rod('steel', tone.brass, [x, y + 2.8, z], [x, y + 2.83, z], 0.2, 0.12, 16);
-    k.rod('steel', 0x2b3035, [x, y + 4.86, z], [x, top, z], 0.02, 0.02, 6);
+    const [x0, x1, z0, z1] = [18.55, 20.25, -13.81, -12.6], h = y - 0.09;
+    k.box('machine', tone.slate, [(x0 + x1) / 2, h, (z0 + z1) / 2], [x1 - x0, 0.14, z1 - z0]); rail(k, y - 0.02, [x0 + 0.05, z0 + 0.05], [x0 + 0.05, z1 - 0.05]); rail(k, y - 0.02, [x0 + 0.05, z1 - 0.05], [x1 - 0.2, z1 - 0.05]);
   });
 }
 /** The cabin, its floor at 0. */
 export function cabin(k: Kit, on: number) {
-  const r = TOWER.radius - 0.2;
+  const r = HOIST.radius - 0.2;
   k.rod('machine', tone.carbon, [0, -0.02, 0], [0, 0.06, 0], r, r, 40); k.rod('panel', tone.cobalt, [0, 2.24, 0], [0, 2.36, 0], r, r - 0.14, 40); k.rod('lamp', shine(tone.amber, 4 * on), [0, 2.215, 0], [0, 2.24, 0], r * 0.6, r * 0.6, 32);
   for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; k.rod('steel', tone.brass, [Math.cos(a) * (r - 0.06), 0.06, Math.sin(a) * (r - 0.06)], [Math.cos(a) * (r - 0.06), 2.24, Math.sin(a) * (r - 0.06)], 0.022, 0.022, 8); }
   k.add('steel', tone.brass, new T.TorusGeometry(r - 0.06, 0.025, 8, 40).rotateX(Math.PI / 2).translate(0, 1, 0));

@@ -4945,28 +4945,40 @@ above.
 
 ### 14.222 · Inside the market (O1.59)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/MANUAL_PLAN.md §10.200
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.211, 14.236 | docs/MANUAL_PLAN.md §10.200
 
-A covered trading hall in pearl, cobalt and brass, warm and busy. Read it from left to
-right, as a crew walks in from the quay.
+The building of the colony, cut open at the size of a person: a paved square under the sky
+of the world, in pearl, cobalt and brass. No hall, no wall in front. Read it from the
+middle.
 
-1. **The way in.** The black portal of the colony, with its ice lamp and its amber jambs,
-   on the round plaza.
-2. **The lectern.** The mint globe with its brass continents, where somebody answers.
-3. **The counters**, one for each slot of the level. A counter is a great pair of brass
-   scales. Behind the cobalt counter a column carries a beam and two pans, under a
-   horseshoe arch and its coloured awning. A lift at the front and one at the back bring
-   the goods to the pans and take them away.
+1. **The globe**, mint with brass continents and its ring, on its stone foot. In front of
+   it the desk where somebody answers, under a small striped awning.
+2. **The tower** behind it: the black portal of the colony with its ice lamp and its amber
+   jambs, then the glass stages, each one smaller, with their lit windows. The first view
+   shows its foot and the camera climbs to its top.
+3. **The two arcades**, one on each side: brass columns and horseshoe arches, lit windows,
+   coloured desks where the arcade keepers work, and a cobalt kiosk at each end.
+4. **The stalls**, one for each slot of the level, each under its own striped vault, in the
+   colour of the slot: terracotta, mint, ochre. A counter is a great pair of brass scales.
+   Behind the cobalt counter a column carries a beam and two pans. A lift at the front and
+   one at the back bring the goods to the pans and take them away. A smaller awning covers
+   the two stands of the samples.
+5. **The two ends**: duty board on the left, level plate on the right.
 
 **The goods.** The left pan holds what the slot takes, the right pan what it hands out,
 in the containers of the stock window and at their size. What comes in rises at the front, is
 weighed and goes down at the back. What goes out does the reverse. A slot always does
 both, so the direction of each pan tells what the market buys and what it sells.
 
-**Levels.** One: one counter. Two: a second counter, two glass columns at every counter
-for the pools, and the auction floor with its lectern, its benches and its glass bell.
-Three: a third counter and the panoramic lift under the crescent. Nothing grows, and what
-a level had stays where it was.
+**Levels.** One: one counter, a tower of one stage. Two: a second counter, two glass columns
+at every counter for the pools, the auction floor with its lectern, its benches and its
+glass bell under a cobalt canopy, a second stage, and a gallery over each arcade with its
+outside stair and its neon line. Three: a third counter, a third stage with its spire, its
+red lamp and its crescent, a glazed room on each gallery, the leaning pylons, and the
+panoramic lift up to the gallery. Nothing grows, and what a level had stays where it was.
+
+**Weather.** Rain, snow and dust fall on the square, never under a vault, an arcade or in
+the tower. Every post is under a roof. Sky and land stay when nobody serves.
 
 **Counters at first sight.** Never by colour alone.
 
@@ -4993,12 +5005,12 @@ hull and up to four for a large one, as long as there is a place to stand. No hu
 customer. The owner reads the people of no visiting crew, so the sample wears the mix of
 this world, and nothing tells from which hull somebody comes.
 
-**The hall at first sight.**
+**The square at first sight.**
 
 | State | What is seen |
 |---|---|
 | Served | Lights on, the crew at the counters, also on a day without a trade |
-| Nobody, closed, abandoned | Dark, still, silent, empty |
+| Nobody, closed, abandoned | Every lamp of the building out, still, silent, empty, under the sky of the hour |
 | Works | Scaffold, a new arch in its wrapping and a barrier, work lamps |
 | Damage | A split air pipe behind a barrier, a beacon, the rest goes on |
 | Repair | The same place with a scaffold and work lamps, the rest dark |
@@ -5013,12 +5025,13 @@ number of the crew, the plate the level. The block that holds the control unfold
 screen reader have the same objects and names. Under reduced motion the picture stands
 and still follows the readings.
 
-**The widest screen.** Sky and ground go past both edges at the smallest zoom, on a
-window of 1920 px and beyond. No slit of light shows at the edge of an opening or under
-the floor.
+**The widest screen.** Sky and land go past both edges at the smallest zoom, on a
+window of 1920 px and beyond, up to the top of the mast. No slit of light shows under the
+square.
 
 Check a counter that trades, one that is free, one at its limit and one with nothing left,
-a pool, an auction, a market without a hull on its world and a damaged one, in both
+a pool, an auction, a market without a hull on its world and a damaged one, the top of
+the tower, the square by day, by night and in the rain, in both
 languages, on a wide screen, a small one and a phone held sideways.
 
 
@@ -5588,10 +5601,9 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
 |---|---|---|
-| Homes, mine, smelter, observation station, telescope, lab, water plant, clinic | match | – |
+| Homes, mine, smelter, observation station, telescope, lab, water plant, clinic, market | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Farm | redone, DAT §14.234 | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, silos outside against the end wall |
-| Market | absurd: a barn | The open square: stalls and scales under their awnings around the globe, two arcades behind, the tower at the centre. The sky above |
 | Crystal extractor | wrong scale and place | The bed of living spires in the open, far taller than a person, the arms around it, washing and racks under a low canopy |
 | Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
 | Fuel cell plant | wrong scale and place | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |

@@ -1786,10 +1786,11 @@ because the statistics say it, and names no medicine that the reader has not met
 
 ## 10.200 — Inside the market (O1.59)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.211, 14.236 | docs/DESIGN_SYSTEM_APP.md §14.222
 
 The chapter of the buildings says, in one passage, what the inside of a market shows: the
-scales of a counter, which way a good moves when the market buys or sells it, what a
+square under the sky with its globe, its tower and its arcades, how to climb to the top,
+the stall of each slot, the scales of a counter, which way a good moves when the market buys or sells it, what a
 shutter, amber lamps and a bare pan mean, who the customers are, and which object opens
 which control.
 

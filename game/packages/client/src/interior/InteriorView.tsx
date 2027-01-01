@@ -152,8 +152,8 @@ export function InteriorView({ building, planet, craft, gear, room, site, comman
   // What the defence console already reads, for the guidance table of a station.
   const watch = useDefenseFeed<CombatBoard>(of === 'obs_station' ? '/combat' : null, 0, 4500);
   // The homes live by the hour of their world, in steps that an eye would notice.
-  // A telescope, a shipyard, a lab, a water plant, a farm and a clinic show the light of the hour and what falls.
-  const open = works || of === 'telescope' || of === 'shipyard' || of === 'lab' || building.key === 'waterworks' || of === 'farm' || of === 'clinic';
+  // A place in the open shows the light of the hour and what falls.
+  const open = works || of === 'telescope' || of === 'shipyard' || of === 'lab' || building.key === 'waterworks' || of === 'farm' || of === 'clinic' || of === 'market';
   const watched = open || of === 'residential' || of === 'obs_station' || of === 'research_center' || of === 'probe_pad';
   const readSky = () => { const now = watched ? latestSky(planet.id) : undefined; return open ? outsideStep(now) : now ? skyStep(now.hour, now.sun.height) : ''; };
   // So does what falls outside the dome of a station and the windows of a research center.
