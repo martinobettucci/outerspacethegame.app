@@ -1211,3 +1211,11 @@ Standing permission, for every mission of this project: whatever Codex produces 
 sounds, music, code) is downloaded, used and copied into the repository without asking again. It
 replaces the narrower answer of the same day on the narrator's recordings. Every Codex launch now
 carries this permission from the start.
+
+## 2027-01-01, 14 h 20 · Go for the whole introduction, first priority
+
+Verbatim: « intro is the priority, build the full intro now as everything is perfect 🙂 »
+
+Answers the question: « Est-ce que je lance la fabrication de toute l'introduction, soit 20 plans,
+avec cet audio ? » The audio of 3 min 59 s, its words and the 20 shots of INTRO_STORYBOARD §4 are
+accepted. The whole introduction is made now and goes before every other work. O1.129.
