@@ -41,9 +41,13 @@ now share a story.
 ## 2. A short history of everything that matters
 
 **The Expansion.** Long before any living memory, the first starfaring
-cultures burned outward from their cradles. They built the first
-**Stargates** — paired wormhole anchors that made two points one — and for
-an age the galaxy was small.
+cultures burned outward from their cradles. Humans gave the most dangerous journeys to
+artificial humans, **the Forged**. At the end of the longest one, the Forged
+found the first **Stargates**: paired wormhole anchors that make two points
+one. They were **switched off**. Neither humans nor Vess had built them. Some
+say a civilisation between the two did, and shut itself in. Nobody knows, and
+nobody asked why someone had put them out. They were copied, and for an age the
+galaxy was small.
 
 **The Starfall Wars.** Stargates need fuel. Fuel comes from stars. And stars,
 the Expansion learned too late, *keep no gauge*. A star harvested past its
@@ -53,9 +57,12 @@ single afternoons because a rival — or an ally, or a fool — drew one tank
 too many. The wars that followed weren't fought over territory. They were
 fought over *restraint*.
 
+**The blame.** Each people pointed at another. Nobody confessed, and nobody knows
+to this day who drew the last tank from the first star that fell.
+
 **The Scattering.** The survivors did the only rational thing: they spread
-out, went quiet, and stopped sharing star charts. Stargate networks were cut
-or tolled. The galaxy fractured into millions of pocket-civilizations, each
+out, went quiet, and stopped sharing star charts. Stargate networks were
+switched off, as others had done before, or tolled. The galaxy fractured into millions of pocket-civilizations, each
 convinced it might be the last. That is the universe you inherit: littered
 with dead gates that open onto empty coordinates, wreck fields from battles
 nobody remembers, and stars that are — maybe — one harvest away from
@@ -101,10 +108,29 @@ the same people.
 Tall, unhurried, and **always, without exception, rich**. The Vess are the
 oldest surviving culture — the only one that came through the Starfall Wars
 with its wealth intact, because the Vess never kept their wealth anywhere a
-star could burn it. They are the galaxy's memory of compound interest. A
+star could burn it. Nobody knows who they are or where they came from. They
+were met in peace and joined the young stellar society without difficulty, as if they
+had always lived there. **They showed the others how to draw fuel from the stars**, and
+every great journey was built on it. Some whisper that they are our elders from the
+future, and that the first gates belong to a people between us and them, who grew
+behind closed doors. Nothing proves it, and the Vess do not answer. A
 Vess in your market means your market matters; a Vess governor on your world
 is a statement of arrival. Nobody has ever seen a poor Vess. The Vess do not
 discuss this.
+
+**What can be seen of them.** They never finish a plate nor a cup: the last share always stays.
+Their silk is embroidered with constellations, and no astronomer has found from where that
+sky is seen. They turn their eyes away when they pass a gate, all of them, even the children.
+Their language has one word for « star » and « guest ». They sometimes know our songs and will
+not say where they learned them. Asked whether they had built the gates, they said no. Nobody
+thought of asking who had switched them off.
+
+> **Authors only, never told to the player.** The Vess may be our elders from the future. What is to
+> come is their past. They cannot warn anyone, since a star that is saved would mean that they never
+> exist, and they had to give us the fuel for the same reason. Their embroidered sky matches no
+> star of the game and can never be recognised: no comparison with the chart leads anywhere. Poor Vess were never seen because they did not make the
+> journey. No text, character or screen confirms it, and every sign keeps another
+> explanation.
 
 ---
 
@@ -116,6 +142,13 @@ vehicle than an *embodiment*. In-fiction, the personal ship's hull carries a
 quantum anchor that makes it impossible to target, board, strand, or starve:
 destroying it would require deleting you from causality, and the universe
 declines.
+
+**The awakening.** The night the gates were switched off, the last Sovereigns fled
+through them with their peoples asleep in the holds. The journey took centuries, and all of them wake in
+the same age, each above a world that will be theirs. An old Forged, who never slept,
+wakes them. Their brain cells had to be rebuilt and their memory is damaged. Any of them
+may be the one who drew once too often. The game never settles it: every clue
+keeps two readings.
 
 At awakening (game start) every Sovereign chooses their **politics** — the
 governing archetype their anchor was cut to: Militarist, Industrialist,

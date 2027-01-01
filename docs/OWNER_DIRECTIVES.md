@@ -828,3 +828,289 @@ His voice is saved twice as a private custom voice of the owner's Sound account,
 one for English and one for French, to be used again later. This is the consent
 that the tool asks for. The style of the trial is accepted and « The Silence »
 is made in full. Unit O1.129.
+
+### ≈ 3 h 27 — « The Silence » is refused: the picture and the end
+
+Verbatim: « ok, the lore is somewhat fine but in the end it doesn't engage the
+player. something like, you're one of the sovrains survivors and you have saved
+your people from the bad but did you really saved them from the worsts? Only time
+will tell... sire. And... it looks AWFUL, I mean the animated have jumping clunchy
+steps, you used out of prospective ships, you can render using 3D if you want. The
+market shows a nearly static image with a fully animated fluid 30fps person
+passing in front. So really, this is very bad looks horrible terrible ashemably
+bad. How can we fix this shit? »
+
+- The story stays. Its end speaks to the player: they are one of the surviving
+  Sovereigns, they saved their people from the bad, perhaps not from the worst.
+- The picture is refused: movement in jumping steps, ships pasted at a wrong
+  angle, one fluid passer-by before a still market. 3D rendering is allowed.
+- The film does not go into the game. The player screen waits for the new film.
+- Owed: a proposal to fix it, then a short proof before the whole film is made.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 4, BACKLOG O1.129. To do.
+
+### 3 h 32 — The opening film is made again: go, with H3
+
+Verbatim: « You may use h3 which is a better model and it should run in this
+machine »
+
+Answer to the proposal to make « The Silence » again, which said:
+
+- Movement at a steady 24 pictures a second. No drawn steps, no moving cut-out
+  over a still picture. The tube effect stays as a light layer on top.
+- Space and places in real 3D with the ships of the game, under one camera and
+  one light, with more detail for close views: gate, harvester, star, fleets,
+  dead gate, colony.
+- Shots with people as real video, the whole picture moving together: relay,
+  child, rocket crowd, market, pilot, star charts. On this machine, free. The
+  model is H3, the owner's choice, instead of Wan 2.2 which was proposed.
+- New end, same narrator: « The Silence has lasted so long that each believes
+  they are the last. So do you. You are one of the last Sovereigns. You led your
+  people out of the fire. You saved them. But did you save them from the worst?
+  Only time will tell… Sire. » The lamps of the colony come on, then the title.
+- First a test of about 20 seconds, the gate in 3D and the market as video, which
+  the owner judges moving. Nothing else is made again before that.
+- No paid service without a new agreement.
+
+Unit O1.129.
+
+### ≈ 3 h 36 — No video model: animated stills, effects, 3D models on top; Codex draws
+
+Verbatim: « Ok, dont use video model and stay on the original idea: animated stills
+with effects and overplayed 3d models »
+
+Verbatim: « Use Codex for drawing and editing, but you need to check for my quality
+checks from earlier »
+
+- This replaces the choice of H3 and every other video model. None was downloaded.
+  For the record, the licence of H3 excludes the European Union and forbids
+  showing its films there.
+- Pictures are still, drawn and edited by Codex, then animated with effects. Ships,
+  gates and machines are real 3D models laid over them.
+- The remarks of 3 h 27 become a list of checks that every shot must pass,
+  judged moving: INTRO_STORYBOARD §3.1. The coordinator checks it alone before
+  sending anything.
+- Unchanged from 3 h 32: the steady 24 pictures a second, the new end with the same
+  narrator, the proof of about 20 seconds first, no paid service.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 4. Unit O1.129.
+
+### ≈ 3 h 38 — The changes of shot are refused too, and a film critic is asked for
+
+Verbatim: « And the effects on "page change" are horribles also, the tvbeffects are
+all along not only during a slide page change.. shame on you on making such a shitty
+job, I want you to make a critic animated video reviewer with AAA still animated
+motions requirements. »
+
+- No effect on a change of shot: no band, tear, burnt edge or loss of signal. Clean
+  cuts and slow dissolves.
+- The tube look is constant and light all along. This is how the sentence is read;
+  the other reading, a tube look only on changes, is asked of the owner with the proof.
+- A film critic is made: independent from the maker, with the requirements of a major
+  studio for animated stills. Nothing goes to the owner before it accepts it. It is
+  first proved on the refused film.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 3.2. Unit O1.129.
+
+### ≈ 3 h 39 — The astronaut of shot 7 is refused
+
+Verbatim: « And the scary astraunat is du FUCKING Slop.. what in the name of god this
+shit image was approved, so boring so stupid so out of context »
+
+- The face in a helmet beside a dial leaves the film. The coordinator had approved it
+  from a still, without asking what it told.
+- In its place, still on « A star has no gauge. »: the view draws back from one
+  harvester to hundreds, all drinking from the same star.
+- No stock image becomes a check of its own: a picture belongs to this story, or it goes.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3.1, 4, shot 7. Unit O1.129.
+
+### 3 h 43 — Everything of the film is dropped, and the story is told otherwise
+
+Verbatim: « you probably missed that but I said EVERYTHING IS SHIT, you dont just drop
+that: you drop EVERYTHING and redo everything. »
+
+Verbatim, for the text: « et in joiurs ILS don't passes les chercher.. et iks les
+don't trouvés: les Vess. Et les humans qui avait confies les explorations les plus
+dangereuses aux humains artificiels, appelés Les forgés, se sont mis a vivre leurs
+civilisations. L'énergie paraissait infinie. mais infinie... elle n'était pas. (la tu
+reprends le passage des étoiles} et lors de la première civilisation anéantie on
+chercha des coupables. et bla bla tu rzccorde »
+
+- No drawing, shot, movement or sound of the first film or of its trial is used again.
+- Only the narrator remains, chosen by the owner at 1 h 56. Every line is recorded anew.
+- New story: the question, the departure, the Vess found, the Forged sent to the most
+  dangerous places and living their own civilisations, energy that seemed infinite,
+  the stars, the first civilisation wiped out, the culprits looked for, the war, the
+  Silence, then the player.
+- Read from the dictation: it is the Forged who began to live their own civilisations,
+  as GAME_BIBLE §3 already says. Told to the owner with the text.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§2, 3, 4. Unit O1.129.
+
+### ≈ 3 h 50 — The lore is deepened together, while the proof is made
+
+Verbatim: « travaille avec moi le lore suite a ses explications, ajoutons de la
+profondeur et du mystère pendant que le rendu de test tourne. tu peux me faire des
+suggestions »
+
+- A discussion: the coordinator suggests, the owner chooses. Nothing enters the Game
+  Bible, the film or the game before the owner's choice.
+- The narrator's recordings wait for the end of this discussion.
+
+Unit O1.129.
+
+### ≈ 3 h 55 — The lore of the opening: the owner's choices
+
+Verbatim: « le souverain peut-être coupable, le narrateur un vieux forgé qui nous
+réveille de notre stase: cela pourrait commencer avec l'animation des yeyux qui se
+réouvre tout flous et le liquide qui se vide et la capsule qui se ouvre, nous sommes
+accueillis par le forgé qui nous réveille une fois arrives dans notre nouvelle planète.
+Ils nous explique que le voyage a duré des siècles et que le réveille est en cours.
+notre mémoire a probablement été abimes due a la reconstructions de nos cellules
+cérébrales permanentes.. »
+
+« oui les vess personne ne sait qui sont et d'où ils viennent mais s'intégrèrent
+rapidement pacifiques a notre société nouvellement stellaire. »
+
+« oui les portes, les premières, on les a trouvée et trouvées DÉSACTIVÉES et ni les
+humains ni les vess les avaient fabriqués. et nous avons repliqueR et tout comme nos
+prédécesseurs avons finalement décidés de les éteindre.. pour notre propre bien.. ou
+mal. t'en dit quoi? d'autres réfections? »
+
+Chosen:
+- The Sovereign may be the guilty one. The game never confirms it.
+- The narrator is an old Forged who wakes the Sovereign from stasis on arrival at the
+  new planet. The film opens through the Sovereign's eyes: blur, liquid that drains,
+  capsule that opens. The journey took centuries. Memory was damaged by the rebuilding
+  of the brain cells.
+- Nobody knows who the Vess are nor where they come from. They joined the young stellar
+  society quickly and in peace.
+- The first gates were found, switched off. Neither humans nor Vess had built them. They
+  were copied, then switched off in turn, for our own good or harm.
+
+Proposed by the coordinator in answer, waiting for the owner:
+- The painted pictures are memories given back one by one: still because frozen, they
+  come alive as they return. This gives the animated stills their reason.
+- All Sovereigns fled the same afternoon, so all wake in the same age.
+- The Forged did not sleep during the journey. « Nobody asked why they had been switched
+  off. » At « Someone drew once too often »: « Do you not remember?… No. Good. »
+- The Vess counted what had been drawn from the star; they were not allowed to finish.
+- Each politics later gives back a different memory of that afternoon.
+- New text in eighteen shots, given in the conversation:
+  1 « Doucement, Sire. N'ouvrez pas encore les yeux. »
+  2 « Le voyage a duré des siècles. J'ai veillé sur vous. Je n'ai pas dormi. »
+  3 « Votre mémoire a souffert. Il a fallu reconstruire. Voici ce que j'ai pu sauver. »
+  4 « Tous les peuples qui ont levé les yeux ont posé la même question : où sont les autres ? »
+  5 « Un jour, les humains sont partis les chercher. Les voyages les plus dangereux, ils
+    nous les ont confiés. À nous, les Forgés. »
+  6 « Ils ont rencontré les Vess. Personne n'a jamais su d'où ils venaient. Ils sont entrés
+    dans nos villes en paix, comme s'ils y avaient toujours vécu. »
+  7 « Et nous, au bout du plus long voyage, nous avons trouvé les Portes. Éteintes. Ni les
+    humains ni les Vess ne les avaient bâties. »
+  8 « Nous les avons copiées. Personne n'a demandé pourquoi on les avait éteintes. »
+  9 « La galaxie devint petite. L'énergie paraissait infinie. »
+  10 « Mais infinie… elle ne l'était pas. Elle venait des étoiles. Et une étoile n'a pas
+    de jauge. »
+  11 « Quelqu'un a puisé une fois de trop. Vous ne vous rappelez pas ?… Non. Bien. »
+  12 « En une après-midi, une civilisation entière a disparu. »
+  13 « On a cherché des coupables. Les Vess avaient fait les comptes. On ne les a pas
+    laissés finir. »
+  14 « Alors ce fut la guerre. »
+  15 « À notre tour, nous avons éteint les Portes. Pour notre bien. Ou pour notre mal. »
+  16 « Vous avez tiré votre peuple du feu, Sire. Il dort encore, derrière vous. »
+  17 « Mais l'avez-vous sauvé du pire ? »
+  18 « Seul le temps le dira… Sire. »
+
+Unit O1.129. To do: the Game Bible §§2–4, the storyboard §4 and its English text, after
+the owner's answer.
+
+### ≈ 4 h — The text is good, without the ledgers of the Vess
+
+Verbatim: « good mais je ne pigé toujours pas cett3 histoire des vess qui ont tenu des
+comptes, ca na pas de sens et ca sors de nullepart »
+
+- The text in eighteen shots of the entry above is accepted, with what was proposed
+  beside it: pictures as memories given back, all Sovereigns fled the same afternoon, the
+  Forged who did not sleep, some capsules dark behind the Sovereign and never
+  mentioned, the same narrator with a slight breath of metal.
+- The ledgers of the Vess are removed everywhere. Shot 13 becomes: « On a cherché des
+  coupables. Chacun a désigné l'autre. Personne n'a avoué. »
+- Corrected by the coordinator for the story to hold: the Sovereigns fled the night the
+  gates were switched off, and not the afternoon of the first star, since they remember the
+  council and the war. All of them still wake in the same age.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§2, 4, GAME_BIBLE §§2, 3, 4. Unit O1.129.
+
+### 4 h 01 — The Vess still lack depth
+
+Verbatim: « mais il nous manque encore de la profondeur pour ces vess. »
+
+Proposed by the coordinator, waiting for the owner's choice:
+- The secret, never confirmed: the Vess come from the other side of the first gates.
+  They did not build them. They switched them off, behind them. Asked whether they had
+  built them, they answered no, which is true. Nobody asked the other question.
+- Why nobody has ever seen a poor Vess: only the rich ones came through.
+- What is seen of it: they never finish a cup nor a plate, they always leave the last
+  share; their silk carries the stars of a sky that nobody recognises; they look away when
+  they pass a gate; their word for « star » also means « guest ».
+- In the film: shot 6 shows the last mouthful left; shot 8 becomes « Nous les avons
+  copiées. On a demandé aux Vess s'ils les avaient bâties. Ils ont dit non. Personne
+  n'a pensé à demander qui les avait éteintes. »
+
+Unit O1.129.
+
+### ≈ 4 h 05 — Who the Vess may be: the owner's version
+
+Verbatim: « on les a trouves et pacifiques, intégrés a notre sociétés sans difficultés
+(on laisse planer qui sont nos aînés du futur? peut être ce sont les portes dune
+civilisation entre nous et eux qui se dont développés aux portes closes?). les vess
+nous ont montré la technologie des étoiles, comment puiser le duel, ce cazrburznt
+stellaire incroyable et puissant sur qui on a bâti l'exploration a des échelles
+inimaginables auparavant »
+
+Decided, in place of the coordinator's secret of 4 h 01 (Vess who came through the gates and
+switched them off):
+- The Vess were met, peaceful, and joined our society without difficulty.
+- Left hanging: are they our elders from the future? Do the gates belong to a
+  civilisation between us and them, which grew behind closed doors?
+- The Vess showed us the technology of the stars: how to draw the fuel on which
+  exploration was built, at a scale nobody could imagine before.
+
+Written in GAME_BIBLE §§2, 3. Proposed by the coordinator, waiting for the owner:
+- If they come from our future, they know what will happen. They cannot warn anyone: a saved
+  star would mean that they never exist. Never said, only possible.
+- They never finish a plate, they leave the last share; their silk carries a sky that nobody
+  recognises, which could be ours, much later.
+- New shot after the Vess: « Ils nous ont appris à puiser dans les étoiles. Un carburant si
+  puissant que plus rien ne semblait loin. »
+- End of the shot of the gates: « Les Vess les ont longtemps regardées. Ils n'ont rien dit. »
+- Shot of the harvesters: « Mais infinie… elle ne l'était pas. Une étoile n'a pas de jauge.
+  Les Vess ne nous l'ont dit qu'après. »
+
+Unit O1.129.
+
+### 4 h 04 — The Vess: everything is merged
+
+Verbatim: « oui merge avec tes suggestions sur les vess en plus cest trop bien »
+
+Accepted, the owner's version and all the coordinator's suggestions together:
+- The three lines of the film given in the entry above.
+- The hidden truth, known to the authors only: the Vess may come from our future and
+  cannot warn anyone, or they would never exist.
+- The last share always left; the silk with a sky nobody recognises, perhaps ours much
+  later with some stars missing; eyes turned away when passing a gate; one word for « star »
+  and « guest »; songs of ours that they know and do not explain.
+- As rumours beside it: asked whether they had built the gates they said no, and nobody
+  asked who had switched them off; nobody has ever seen a poor Vess, and some fear
+  to guess why.
+
+Specified: GAME_BIBLE §3, INTRO_STORYBOARD §4, and the signs in the game in BACKLOG O1.130.
+
+### ≈ 4 h 07 — The embroidered sky of the Vess can never be recognised
+
+Verbatim: « un ciel que personne ne pourra reconnaitre »
+
+Asked: draw it from the real stars of the game, with some missing, or as a sky that nobody
+can ever recognise. The second is chosen. The sky is invented and no comparison leads anywhere.
+It replaces « perhaps ours much later with some stars missing ». GAME_BIBLE §3, BACKLOG O1.130.
