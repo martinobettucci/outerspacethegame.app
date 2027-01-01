@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
 import { BASIC_RESOURCES, GENERIC_MINE, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -133,10 +134,10 @@ describe('what the mine reads', () => {
 
 describe('the words of the mine', () => {
   it('names what comes out and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'ore')} · 60% of full pace`);
-    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'ore')} · 60\\s%\\s?du plein rythme$`, 'u'));
-    expect(roomLine(read(separator), 'en')).toBe('12 resources · 60% of full pace');
-    expect(roomLine(read(separator), 'fr')).toMatch(/^12 ressources · 60/);
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'ore')} · 36% of full pace`);
+    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'ore')} · 36\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(read(separator), 'en')).toBe('12 resources · 36% of full pace');
+    expect(roomLine(read(separator), 'fr')).toMatch(/^12 ressources · 36/);
     expect(objectName(read().objects.find((o) => o.id === 'bulk-ore')!, 'fr')).toMatch(/30/);
   });
   it('has every state and control in both languages, one short sentence or two', () => {

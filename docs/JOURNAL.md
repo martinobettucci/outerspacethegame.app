@@ -15744,3 +15744,25 @@ Seen on the first picture of the fuel cell plant: « 62% of full pace » in the 
 the speed of the machines, which is the square root of the real output. Kept: the root, which makes a weak output visible and
 audible. Changed: the figure for the player is the real share. The panel keeps its own figure, the output that the crew allows; the title
 adds what the store, the run and the damage leave of it. All rooms with such a title are concerned, not only the plant.
+
+Read before writing, source by source:
+
+- water, mine, Autonomous Generic Mine, farm, smelter, refinery, fuel cells, crystal,
+  lab and a burning carry the root of a real share;
+- the load of a workshop is the root of its crew, not of its output. Squaring it would
+  print another wrong figure: at 30 % of the posts a level two workshop makes 52 % of
+  its chassis;
+- the shipyard, the clinic, the research center and the station already read a rate.
+
+Decided:
+
+- `shareOfSpeed` stands beside the root, in `buildingDrive.ts`. One helper writes the
+  percentage.
+- A workshop divides the chassis its crew makes in a day by the most of its level, and
+  takes the article rate of its service when only articles move.
+- Animation, sound, lamps and counts of machines keep the speed.
+- The Codex is unchanged. Its one sentence on the heading speaks of the pace of the day,
+  which stays true.
+
+The « Level » of the Industry tab counts the bonuses of the world and the title does
+not. The difference is older than this unit and is in the inconsistency report.

@@ -62,3 +62,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la collecte d’une écope est calculée au départ. Si l’étoile disparaît avant le passage du vaisseau, le carburant est tout de même recueilli.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
+
+### Le titre d’une salle et l’onglet Industrie ne comptent pas la même part
+
+- Status: open
+- Constat : le titre d’une salle compare la production du jour à celle du niveau (`signs.ts`, part arrondie, au plus 100 %). La colonne « Level » de l’onglet Industrie la compare à ce que ce monde peut en tirer, avec son gouvernement, son équipe et son poste (`serviceLevel.ts`, part arrondie vers le bas).
+- Mesure : lu dans les deux fichiers pendant O1.131. Sur un monde dont le multiplicateur vaut 1,1, un bâtiment à 46 % dans son titre est à 42 % dans l’onglet, sans essai qui les compare.
+- Issue retenue : décider quelle référence le joueur lit, puis employer la même aux deux endroits.

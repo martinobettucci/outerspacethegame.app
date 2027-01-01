@@ -4,12 +4,14 @@
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O5-45 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O5-45 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 | docs/ANIMATION.md §18 | docs/AUDIO_PLAN.md §13 */
+/** @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 /** Each title starts on its own seeded proof database with smelterRoom.sql, at
  * normal speed and with the development dial enabled. The dial of the time
  * window uses up the last carbon. The captain orders the burning on screen.
  * Every title is filmed with its sound. */
 import { roomCut } from '../tests/roomCut';
-import { resourceName } from '@atg/shared';
+import { BUILDINGS, RECIPES, resourceName } from '@atg/shared';
 import { expect as assertion, test, type Locator } from '@playwright/test';
 import { burnLabels } from '../../client/src/i18n/burnLabels';
 import { siteName } from '../../client/src/i18n/genericMine';
@@ -137,6 +139,19 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(line).toContainText(running(light));
       await expect(notes).toHaveCount(0);
       await picture('03-first-view');
+      // The title says the real share of full pace: that share of the most that
+      // level one casts in a day is what the panel says this crew casts now.
+      const share = Number((await line.innerText()).match(/(\d+)\s?%/u)![1]) / 100;
+      await unfold();
+      const now = (await openBlock(panel, 'make', pressLine)).locator('.shift-forecast tbody tr[data-made="true"] td').first();
+      await wheelTo(now);
+      const most = BUILDINGS.smelter.batchesPerDayByLevel![0] * RECIPES.steel_l.outputs.steel_l!;
+      const cast = Number((await now.innerText()).replace(/\s/g, '').replace(',', '.'));
+      // The crew is short: the furnaces cast well under the most.
+      expect(cast).toBeLessThan(most * .6);
+      // The title is rounded to a whole percent and the panel to hundredths.
+      expect(Math.abs(cast - share * most)).toBeLessThanOrEqual(most * .005 + .005);
+      await picture('03-title-and-panel');
       await fold();
       await roomCut(room, lang, picture);
       await first();

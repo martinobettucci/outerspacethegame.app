@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @verifies docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
+/** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
 import { BUILDINGS, FEED_DAYS, FOODS, farmLineLimit, RECIPES, type FoodId, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
@@ -158,8 +159,8 @@ describe('what the farm reads', () => {
 
 describe('the words of the farm', () => {
   it('counts the lines at work and gives the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe('2 lines at work · 60% of full pace');
-    expect(roomLine(read({ lines: [line('food_1'), stopped('food_2')] }), 'fr')).toMatch(/^1 ligne en service · 60\s%\s?du plein rythme$/u);
+    expect(roomLine(read(), 'en')).toBe('2 lines at work · 36% of full pace');
+    expect(roomLine(read({ lines: [line('food_1'), stopped('food_2')] }), 'fr')).toMatch(/^1 ligne en service · 36\s%\s?du plein rythme$/u);
     expect(roomLine(read({ runPct: 0 }, {}, 0), 'en')).toBe('0 lines at work · 0% of full pace');
   });
   it('names a line by the number and the food of its row, with its state', () => {
