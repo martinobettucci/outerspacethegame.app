@@ -947,3 +947,15 @@ chercha des coupables. et bla bla tu rzccorde »
   as GAME_BIBLE §3 already says. Told to the owner with the text.
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§2, 3, 4. Unit O1.129.
+
+### ≈ 3 h 50 — The lore is deepened together, while the proof is made
+
+Verbatim: « travaille avec moi le lore suite a ses explications, ajoutons de la
+profondeur et du mystère pendant que le rendu de test tourne. tu peux me faire des
+suggestions »
+
+- A discussion: the coordinator suggests, the owner chooses. Nothing enters the Game
+  Bible, the film or the game before the owner's choice.
+- The narrator's recordings wait for the end of this discussion.
+
+Unit O1.129.
