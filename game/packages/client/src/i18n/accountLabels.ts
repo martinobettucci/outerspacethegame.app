@@ -28,6 +28,7 @@ export function workMass(tons: number, lang: Language, side: 'reading' | 'price'
 /** Words of the works that take their goods as they go. */
 const en = {
   price: 'Taken while it is built',
+  tripPrice: 'Taken along the way',
   pace: { hour: (amount: string) => amount + ' an hour', day: (amount: string) => amount + ' a day' },
   free: (amount: string) => amount + ' available',
   rule: 'Nothing is paid now. If you give the works up, half of what they took comes back.',
@@ -75,6 +76,7 @@ const en = {
 };
 const fr: typeof en = {
   price: 'Pris pendant les travaux',
+  tripPrice: 'Pris en route',
   pace: { hour: (amount) => amount + ' par heure', day: (amount) => amount + ' par jour' },
   free: (amount) => amount + ' disponibles',
   rule: 'Rien n’est payé maintenant. Si vous abandonnez les travaux, la moitié de ce qu’ils ont pris revient.',

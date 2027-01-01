@@ -113,6 +113,7 @@
 
 ## [Non publié]
 
+- Le devis d’un trajet d’habitat ou d’un assemblage ne dit plus deux fois ce qui va manquer (O5.29).
 - Dans la raffinerie, suivez le remplissage des piles sous les auvents, puis levez les yeux le long de l’escalier en colimaçon jusqu’aux passerelles et à la torchère (O1.122).
 
 - L’extracteur de cristaux se visite en plein air, comme sur la carte : vous êtes au pied d’aiguilles vivantes bien plus hautes que vous, les bras les taillent au-dessus du bac de lavage, et leurs racines s’éteignent dans le sol à mesure que le gisement se vide (O1.122).

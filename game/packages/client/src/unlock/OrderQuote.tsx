@@ -4,16 +4,15 @@ import { remainingPair } from '../hooks/durations';
 import { useLanguage } from '../i18n/session';
 import { spendCopy } from './spendCopy';
 import { spendLines } from './SpendReview';
-import { ShortSoon, WorksPrice } from './WorksPrice';
+import { WorksPrice } from './WorksPrice';
 import type { WorksForecast } from './worksForecast';
 
 /** The press and the orbital desk keep their drawing, controls and approvals.
  * Their price and time still come from the same review as any other order. */
-export function OrderQuote({ works }: { works: WorksForecast }) {
+export function OrderQuote({ works, trip }: { works: WorksForecast; trip?: boolean }) {
   const lang = useLanguage(), id = useId();
   return <div className="order-quote">
     <strong>{spendCopy[lang].duration} · {remainingPair(works.totalMs, 86_400_000 / works.dayMs, lang)}</strong>
-    <WorksPrice works={works} lines={spendLines(works.cost, works.free)} lang={lang} id={id} />
-    <ShortSoon works={works} lang={lang} />
+    <WorksPrice works={works} lines={spendLines(works.cost, works.free)} lang={lang} id={id} trip={trip} />
   </div>;
 }

@@ -518,7 +518,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                     {receipt || held || (using && timeLeft === null) ? '—' : using ? remainingTime(timeLeft!, lang) : q ? remainingTime(duration, lang) : '—'}
                   </dd>
                 </dl>
-                {bill && review && <OrderQuote works={bill} />}
+                {bill && review && <OrderQuote works={bill} trip={review.kind === 'drive'} />}
                 {job && <OrderAccount work={job} owner={world} refresh={refresh ?? complete} />}
                 {live && <progress value={live.done} max={live.steps} aria-label={legends.courseProgress} />}
                 <p>

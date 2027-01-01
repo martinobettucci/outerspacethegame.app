@@ -49,15 +49,15 @@ export function takeAtPace(perDay: number, totalMs: number, dayMs: number, lang:
 
 /** The price of a construction or a level: whole, by day or hour, and against
  * what the store can give. Running short warns and never refuses. */
-export function WorksPrice({ works, lines, lang, id }: {
-  works: WorksForecast; lines: readonly MaterialLine[]; lang: Language; id: string;
+export function WorksPrice({ works, lines, lang, id, trip }: {
+  works: WorksForecast; lines: readonly MaterialLine[]; lang: Language; id: string; trip?: boolean;
 }) {
   const words = accountLabels[lang], scale = useTimeBasis();
   const time = (ms: number) => remainingPair(ms, scale, lang);
   const { stop, endMs } = works, waits = startsWaitingText(works, lang);
   return (
     <section className="unlock-block" data-wide data-part="spend" id={id}>
-      <h3><Coins size={15} aria-hidden /> {words.price}</h3>
+      <h3><Coins size={15} aria-hidden /> {trip ? words.tripPrice : words.price}</h3>
       <ul className="unlock-bill">
         {lines.map((line) => {
           const rate = takeAtPace(works.perDay[line.key] ?? 0, works.totalMs, works.dayMs, lang);
