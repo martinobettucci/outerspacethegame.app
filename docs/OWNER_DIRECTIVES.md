@@ -1277,5 +1277,5 @@ activity jobs »
   100 $ that run to 7 January. For this work only, the 20 $ over seven days does not close it.
 - Known at this hour: the film player of the introduction (O1.129, `intro-player`). The list of all
   other deliveries is checked against the code, not from memory.
-- Done at 23 h 55: the film player is merged and published, without the refused film. No other finished
+- Done at 23 h 51: the film player is merged and published, without the refused film. No other finished
   delivery was left: `intro-score` is a draft that waits for the pictures, `room-art` is already in the repository.
