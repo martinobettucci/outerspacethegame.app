@@ -7419,3 +7419,14 @@ The machines of a room turn at the square root of the real output, so that a wea
 visibly (`buildingDrive.ts`, `siteActivity.ts`). That root is made for the eye and the ear only. Every figure written for the
 player, the title of the room first, gives the real share: output delivered over the output of the level at full crew and full run.
 One function, beside the root, turns the speed of the machines back into that share, and no screen writes the speed itself.
+
+### 14.247 The time of an article, one source (O1.132)
+
+`@spec` docs/BACKLOG.md#O1-132 | docs/DAT.md §14.243
+
+`articleHours(host, article, industrial)` in `client/src/game/articleHours.ts` holds the rule written today inside the confirmation
+(`PlanetSpends.tsx`, case `fabricate`): a weapon takes the hours of its own line, `service.lineHours`, and none when the line cannot
+run; any other article takes its catalogue hours times the industrial privilege of the government, over the rate of the bench.
+`hullHours(yard, size, industrial)` does the same for a hull, from the effect of its yard.
+The cards (`GearBlock.tsx`, `YardReadout.tsx`) and the confirmation call them. No other screen divides these hours. The server keeps its own rule and
+decides (`services/gear.ts`, `fabricateGear`).
