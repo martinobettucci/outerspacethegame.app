@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
@@ -55,7 +56,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   crystal_extractor: { place: extractorPlace, build: buildExtractor, mood: { key: 2.4, keyColor: 0xf6ecdf, rim: 1.5, fill: 0.8, haze: 0.007, dust: 0.008, exposure: 1.0, low: 0x3c5468, high: 0x1c2a3a } },
   mine: { place: minePlace, build: buildMine, mood: { key: 2.5, keyColor: 0xffe0b4, rim: 1.35, fill: 0.85, haze: 0.011, dust: 0.02, exposure: 1.0, low: 0x4a4238, high: 0x2c3640 } },
   fuelcell_plant: { place: plantPlace, build: buildFuelcell, mood: { key: 2.5, keyColor: 0xeef2ff, rim: 1.5, fill: 0.8, haze: 0.012, dust: 0.01, exposure: 1.0, low: 0x34505c, high: 0x1a2a3a } },
-  refinery: { place: refineryPlace, build: buildRefinery, mood: { key: 2.45, keyColor: 0xffe8cc, rim: 1.45, fill: 0.78, haze: 0.014, dust: 0.012, exposure: 1.0, low: 0x4a4048, high: 0x262a38 } },
+  refinery: { place: refineryPlace, build: buildRefinery, mood: { key: 2.45, keyColor: 0xffe8cc, rim: 1.45, fill: 0.88, haze: 0.007, dust: 0.002, exposure: 1.0, low: 0x4a4048, high: 0x262a38 } },
   smelter: { place: smelterPlace, build: buildSmelter, mood: { key: 2.35, keyColor: 0xffdcb4, rim: 1.4, fill: 0.76, haze: 0.018, dust: 0.022, exposure: 1.0, low: 0x5a4234, high: 0x2a2f38 } },
   workshop: { place: workshopPlace, build: buildWorkshop, mood: { key: 2.4, keyColor: 0xffeed8, rim: 1.4, fill: 0.84, haze: 0.012, dust: 0.01, exposure: 1.0, low: 0x46525c, high: 0x26303c } },
   clinic: { place: clinicPlace, build: buildClinic, mood: { key: 2.5, keyColor: 0xfff0dc, rim: 1.2, fill: 0.95, haze: 0.008, dust: 0.005, exposure: 1.02, low: 0x59605c, high: 0x2c363c } },

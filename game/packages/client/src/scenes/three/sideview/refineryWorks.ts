@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 */
 import * as T from 'three';
 import type { RefineryFacts } from '../../../interior/refinery';
@@ -5,17 +6,17 @@ import type { Kit } from './kit';
 import { hue, pallet } from './machines';
 import type { Matter } from './matter';
 import { liquorOf, tone } from './refineryLooks';
-import { DESK, endOf, RACK, SILO, STORE, TROUBLE } from './refineryPlan';
+import { DESK, FILL_LINE, RACK, SILO, STORE, TROUBLE } from './refineryPlan';
 import { flangeOf, pipe } from './waterLine';
 import { barrier, floodlight, glow, lens, lineStates, scaffold, stackLens } from './waterWorks';
 
-/** The lamps of a site keep their light when the hall sleeps, as in the water plant. */
+/** The work lamps stay on at a site with the production line off. */
 const NIGHT = 34;
 
 /** What tells a state at first sight, in the first view and off the ways of the crew. */
 export function siteProps(k: Kit, { state, damaged, crystal }: RefineryFacts, lit: boolean) {
   const { x, z, hx, hz } = TROUBLE, { deep } = liquorOf(crystal);
-  if (damaged || state === 'repair') {
+  if ((damaged && state !== 'works' && state !== 'refit') || state === 'repair') {
     k.part('split pipe', () => {
       pipe(k, tone.pipe, [[x - 0.85, 0.02, z - 0.2], [x - 0.85, 0.8, z - 0.2], [x + 0.85, 0.8, z - 0.2], [x + 0.85, 0.02, z - 0.2]], 0.12);
       k.rod('paint', 0xc8381c, [x - 0.2, 0.8, z - 0.2], [x + 0.2, 0.8, z - 0.2], 0.17, 0.17, 20);
@@ -53,13 +54,13 @@ function frame(k: Kit, color: number, x: number, y: number, z: number, w: number
   for (const s of [-1, 1]) { k.box('beacon', glow(color).multiplyScalar(0.55), [x + s * (w - t) / 2, y, z], [t, h, 0.03], { bevel: 0 }); k.box('beacon', glow(color).multiplyScalar(0.55), [x, y + s * (h - t) / 2, z], [w - 2 * t, t, 0.03], { bevel: 0 }); }
 }
 /** The lenses that burn in each state. A change shows some of them and hides others. */
-export function lineLamps(m: Matter, root: T.Group, level: number) {
+export function lineLamps(m: Matter, root: T.Group) {
   const column = lineStates.map((state, i) => lens(m, root, 'Lamp ' + state, (k) => {
     stackLens(k, i, DESK);
-    if (state === 'full') frame(k, 0xffa21c, endOf(level) + STORE.dx, 2.02, STORE.z + STORE.depth / 2 + 0.03, STORE.width + 0.08, 3.96);
+    if (state === 'full') frame(k, 0xffa21c, FILL_LINE + STORE.dx, 2.02, STORE.z + STORE.depth / 2 + 0.03, STORE.width + 0.08, 3.96);
   }));
   const short = [
-    lens(m, root, 'Lamp crystal', (k) => frame(k, 0xff2f20, RACK.x, 2, RACK.z + RACK.depth / 2 + 0.03, RACK.width + 0.08, 3.96)),
+    lens(m, root, 'Lamp crystal', (k) => frame(k, 0xff2f20, RACK.x, 2, RACK.z + RACK.depth / 2 + 0.052, RACK.width + 0.08, 3.96)),
     lens(m, root, 'Lamp silicon', (k) => { const { x, z, width: w, height: h } = SILO; frame(k, 0xff2f20, x + 0.02, h * 0.51, z + w * 0.44 + 0.15, w * 0.33 + 0.42, h * 0.46 + 0.34); }),
   ];
   return ({ state, feeds }: RefineryFacts, lit: boolean) => {

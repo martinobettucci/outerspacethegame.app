@@ -1,16 +1,20 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
 import { crewShown } from '../../../interior/roomPlan';
 import { refineryShift, type WheelId } from './refineryCrew';
 import {
-  batchAt, BATH, BELT, BENCH, bulbsAt, CELL, CELL_TOP, COLUMN_A, COLUMN_B, CUP, DECK, deckEnd, endOf, gateOf, HEADS, LAP, lampsAt, LOADER, refineryRoom, seats, shelved, shownOf,
-  stationsAt, STORE, TEMPO, TOOL, toolAt, TRAY, trayAt, traysOn, TROUBLE,
+  batchAt, BATH, BELT, BENCH, BENCH_X, BULB, bulbsAt, CELL, CELL_TOP, COLUMN_A, COLUMN_B, CUP, DECK, FILL_LINE, FLARE, HEADS, LAP, lampsAt, levelBoard, LOADER, refineryRoom, seats, shelved, shownOf,
+  roofOver, stationsAt, STORE, TEMPO, TOOL, toolAt, TRAY, trayAt, traysOn, TROUBLE,
 } from './refineryPlan';
-import { Round, WALK } from './rounds';
+import { Round, type Stop, WALK } from './rounds';
+import { PERSON } from './people';
 import { refineryPlace } from './refinery';
 import { sampleRefinery } from './sampleRoom';
-import { PERSONAL } from './traffic';
+import { PERSONAL, Traffic } from './traffic';
+import { screens } from './refineryCheck';
 import { SideView } from './view';
 
 const levels = [1, 2, 3] as const;
@@ -19,15 +23,18 @@ describe('the refinery in metres', () => {
   it('has one bulb more at each level, and keeps where they were those it had', () => {
     expect(levels.map((l) => bulbsAt(l).length)).toEqual([1, 2, 3]);
     for (const l of [2, 3]) expect(bulbsAt(l).slice(0, l - 1)).toEqual(bulbsAt(l - 1));
-    for (const l of levels) { expect(bulbsAt(l).at(-1)!).toBeLessThan(stationsAt(l).fill - 1); expect(deckEnd(l)).toBeGreaterThan(bulbsAt(l).at(-1)!); }
+    for (const l of levels) {
+      expect(bulbsAt(l)[0]! - BULB.radius).toBeGreaterThan(FILL_LINE + STORE.dx + STORE.width / 2);
+      expect(levelBoard(l).x).toBeGreaterThan(bulbsAt(l).at(-1)! + BULB.radius);
+    }
   });
-  it('grows in length and height, with the same line at its end', () => {
-    levels.slice(1).forEach((l) => { expect(refineryRoom(l).length).toBeGreaterThan(refineryRoom(l - 1).length + 7); expect(refineryRoom(l).height).toBeGreaterThan(refineryRoom(l - 1).height); });
-    for (const l of levels) for (const key of ['fill', 'seal', 'test', 'racker'] as const) expect(stationsAt(l)[key] - endOf(l)).toBeCloseTo(stationsAt(1)[key] - endOf(1));
+  it('adds just the tank pitch to the apron and keeps the same working line', () => {
+    levels.slice(1).forEach((l) => expect(refineryRoom(l).length - refineryRoom(l - 1).length).toBeCloseTo(BULB.pitch));
+    for (const l of levels) expect(stationsAt(l)).toEqual(stationsAt(1));
   });
   it('sets the stations in the order the matter follows, and the trays stop under each of them', () => {
     for (const l of levels) {
-      const s = stationsAt(l), order = [LOADER.x, BATH.x, COLUMN_A.x, bulbsAt(l)[0]!, COLUMN_B.x, s.fill, s.seal, s.test, s.racker, endOf(l) + STORE.dx, endOf(l) + BENCH.dx, gateOf(l).x];
+      const s = stationsAt(l), order = [BENCH_X, LOADER.x, BATH.x, COLUMN_A.x, s.fill, s.seal, COLUMN_B.x, s.test, s.racker, FILL_LINE + STORE.dx, ...bulbsAt(l), levelBoard(l).x];
       expect([...order].sort((a, b) => a - b)).toEqual(order);
       for (const x of [s.fill, s.seal, s.test, s.racker]) expect(((x - BELT.first) / BELT.pitch) % 1, String(x)).toBeCloseTo(0);
       expect(BELT.first + traysOn(l) * BELT.pitch).toBeCloseTo(s.racker);
@@ -35,15 +42,48 @@ describe('the refinery in metres', () => {
   });
 });
 
-describe('the first view', () => {
-  it.each([[1440, 780, 345], [1152, 640, 314], [1920, 860, 345], [915, 330, 314]] as const)('shows the columns, the first bulb and the sign of a state on %i by %i, clear of the panel', (w, h, aside) => {
+describe('the first view, the climb and the wide view', () => {
+  it.each(screens)('shows both drums, the bath, the heads and the barrier clear of the panel on %i by %i', (w, h, aside) => {
     for (const level of levels) {
       const { room, start, narrow } = refineryPlace(level), view = new SideView(room, start, narrow);
       view.aside = aside; view.resize(w, h);
-      const s = view.shot(), at = (x: number, z: number) => { const k = s.distance / (s.distance - z); return w / 2 + ((x - s.x) * k * h) / s.tall; };
-      for (const [x, z] of [[COLUMN_A.x - 0.95, COLUMN_A.z], [COLUMN_B.x + 0.8, COLUMN_B.z], [bulbsAt(1)[0]!, -8.45], [TROUBLE.x - TROUBLE.hx, TROUBLE.z], [TROUBLE.x + TROUBLE.hx, TROUBLE.z]] as const) {
-        expect(at(x, z), `${x} at level ${level}`).toBeGreaterThan(0);
-        expect(at(x, z), `${x} at level ${level}`).toBeLessThan(w - aside);
+      const project = (x: number, y: number, z: number) => {
+        const s = view.shot(), k = s.distance / (s.distance - z);
+        return { x: w / 2 + (x - s.x) * k * h / s.tall, y: h / 2 - (s.eye + (y - s.eye) * k - s.middle) * h / s.tall };
+      };
+      for (const edge of [-1, 1]) for (const [x, y, z] of [
+        [COLUMN_A.x + edge * COLUMN_A.radius, 2.2, COLUMN_A.z], [COLUMN_B.x + edge * COLUMN_B.radius, 2.2, COLUMN_B.z],
+        [BATH.x + edge * BATH.width / 2, BATH.level, BATH.z + BATH.depth / 2],
+        [stationsAt(level).fill + edge * 0.6, HEADS.down, BELT.z], [TROUBLE.x + edge * TROUBLE.hx, 0.85, TROUBLE.z + TROUBLE.hz],
+      ] as const) {
+        const at = project(x, y, z);
+        expect(at.x, 'left ' + x).toBeGreaterThan(10);
+        expect(at.x, 'right ' + x).toBeLessThan(w - aside - 10);
+        expect(at.y).toBeGreaterThan(0);
+        expect(at.y).toBeLessThan(h);
+      }
+      const tips = [[COLUMN_A.x, COLUMN_A.header + 0.29, COLUMN_A.z], [COLUMN_B.x, COLUMN_B.header + 0.29, COLUMN_B.z]];
+      if (level > 2) tips.push([FLARE.x, FLARE.crown, FLARE.z], [COLUMN_A.x, COLUMN_A.beacon + 0.17, COLUMN_A.z], [COLUMN_B.x, COLUMN_B.beacon + 0.17, COLUMN_B.z]);
+      // The visit goes to the top, clears the keys beside the flare and comes down one step to show the galleries.
+      for (let i = 0; i < 4; i++) view.key('ArrowUp');
+      if (level === 3) view.key('ArrowRight');
+      view.key('ArrowDown');
+      for (const [x, y, z] of tips) {
+        const tip = project(x!, y!, z!);
+        expect(tip.x).toBeGreaterThan(15);
+        expect(tip.x).toBeLessThan(w - aside - 15);
+        expect(tip.y).toBeGreaterThan(92);
+        expect(tip.y).toBeLessThan(h);
+      }
+      for (const [x, y, z] of tips) {
+        view.home(); view.x = x!; view.settle();
+        for (let i = 0; i < 4; i++) view.key('ArrowUp');
+        const crown = project(x!, y!, z!);
+        expect(crown.y, 'climb ' + y).toBeGreaterThan(92);
+        expect(crown.y).toBeLessThan(h);
+        expect(crown.x).toBeLessThan(w - aside);
+        view.near(view.min);
+        expect(project(x!, y!, z!).y, 'wide ' + y).toBeGreaterThan(62);
       }
     }
   });
@@ -115,14 +155,38 @@ describe('the shift of the refinery', () => {
     const first = team(1, true).shift.walkers.slice(0, 6), deeds = first.flatMap((w) => w.stops.map((s) => s.deed));
     for (const deed of ['work', 'lift', 'drop', 'valve', 'read']) expect(deeds, deed).toContain(deed);
     expect(first.some((w) => w.stops[0]!.y === DECK.y)).toBe(true);
-    expect(first.some((w) => Math.abs(w.stops[1]!.x - endOf(1) - BENCH.dx) < 1)).toBe(true);
+    expect(first.some((w) => Math.abs(w.stops[1]!.x - BENCH_X) < 1)).toBe(true);
   });
+  it('shelters the bench, the filling line and every job and waiting spot at ground level', () => {
+    for (const level of levels) {
+      const roof = (x: number, z: number) => expect(roofOver(x, z, level) ?? 0, x + ', ' + z).toBeGreaterThan(2.6);
+      for (const edge of [-1, 0, 1]) roof(BENCH_X + edge * BENCH.width / 2, BENCH.z);
+      const s = stationsAt(level);
+      for (let x = s.fill - 0.7; x <= s.racker + 0.7; x += 0.2) for (const edge of [-1, 1]) roof(x, BELT.z + edge * BELT.half);
+      for (const making of [false, true]) for (const w of team(level, making).shift.walkers) {
+        for (const p of [...w.stops, ...(w.gather ?? [])]) if (!p.y) roof(p.x, p.z);
+      }
+    }
+  });
+  it.each(levels)('level %i: everyone who leaves work reaches the duty lamp within 45 seconds', (level) => {
+    for (const making of [false, true]) for (const time of [0, 7.5, 15, 22.5, 23, 31, 39, 48, 57]) {
+      const { shift } = team(level, making), traffic = new Traffic(shift, shift.walkers.length);
+      for (let t = 0; t < time; t += 2) traffic.tick(Math.min(2, time - t));
+      traffic.rest(true);
+      for (let i = 0; i < 450; i++) traffic.tick(0.1);
+      for (const p of traffic.people) if (p.gather) {
+        const to = p.gather.at(-1)!;
+        expect(p.deed).toBe('stand');
+        expect(Math.hypot(p.x - to.x, p.y - (to.y ?? 0), p.z - to.z)).toBeLessThan(0.005);
+      }
+    }
+  }, 30_000);
   it('gives each wheel to one person', () => {
     for (const level of levels) { const { shift, wheels } = team(level); expect(wheels).toHaveLength(level > 1 ? 3 : 2); for (const id of wheels as WheelId[]) expect(shift.walkers.filter((w) => w.stops.some((s) => s.uses === id)), id).toHaveLength(1); }
   });
   it('gives everybody a place of their own under a lamp of their floor, reached from where the round begins', () => {
     for (const level of levels) for (const making of [false, true]) {
-      const lamps = Object.entries(lampsAt(level)).map(([name, l]) => ({ ...l, floor: name === 'deck' || name === 'wing' ? DECK.y : 0 }));
+      const lamps = Object.values(lampsAt(level));
       const { walkers } = team(level, making).shift, places = walkers.filter((w) => w.gather).map((w) => {
         const [from, end] = [w.gather![0]!, w.gather!.at(-1)!], [start] = w.stops;
         expect([from.x, from.y, from.z]).toEqual([start!.x, start!.y, start!.z]);
@@ -133,6 +197,25 @@ describe('the shift of the refinery', () => {
       // Whoever works at the bench stays there: an order does not wait for the line.
       expect(walkers.length - places.length).toBe(making ? 1 : 0);
       places.forEach((a, i) => places.slice(i + 1).forEach((b) => { if ((a.y ?? 0) === (b.y ?? 0)) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(2 * PERSONAL); }));
+    }
+  });
+  it('keeps the paths apart regardless of where each worker starts the round', () => {
+    // Each straight leg lies in this box. A round closes, the walk to the lamp ends there.
+    const legs = (path: readonly Stop[]) => path.slice(1).map((b, i) => {
+      const a = path[i]!, span = (x: number, y: number) => [Math.min(x, y), Math.max(x, y)] as const;
+      const [bottom, top] = span(a.y ?? 0, b.y ?? 0);
+      return [span(a.x, b.x), [bottom, top + PERSON], span(a.z, b.z)] as const;
+    });
+    for (const level of levels) for (const making of [false, true]) {
+      const paths = team(level, making).shift.walkers.map(w => [...legs([...w.stops, w.stops[0]!]), ...legs(w.gather ?? [])]);
+      for (const [i, path] of paths.entries()) for (let j = i + 1; j < paths.length; j++) {
+        let nearest = Infinity;
+        for (const a of path) for (const b of paths[j]!) {
+          const gap = a.map(([lo, hi], axis) => Math.max(0, b[axis]![0] - hi, lo - b[axis]![1]));
+          nearest = Math.min(nearest, Math.hypot(...gap));
+        }
+        expect(nearest, `level ${level}, workers ${i} and ${j}`).toBeGreaterThan(PERSONAL);
+      }
     }
   });
   it('never sends anybody past the place where another one waits', () => {

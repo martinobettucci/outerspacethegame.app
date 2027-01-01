@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -157,7 +159,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       mine, 'extract:aluminium', 'deposits', 'remainingT', '321.75',
       extractor, 'crystal_extractor', 'extract:crystal_temperate', '640.5', '137.25',
       farm, 'lines', 'effBatchesPerDay', 'food_2',
-      refinery, 'cells_from_temperate', 'fabricating', 'ram_scoop',
+      refinery, 'refinery', 'cells_from_temperate', 'fabricating', 'ram_scoop',
       cells, 'fuelcell_plant', 'cells_from_nox', 'solar_sails',
       smelter, 'steel_h',
       workshop, 'harvest_rig', 'peoples', 'machining', 'overhauls', 'recycle', '417.25', '283.5',
@@ -195,13 +197,17 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
       { recipe: 'food_2', on: false, readyAt: null, effBatchesPerDay: 0, limiting: expect.any(String) },
     ] });
     // What a refinery is drawn from: its recipe and why it stands. The article on its bench comes with the items.
-    expect(detail.buildings.find((b: { id: string }) => b.id === refinery)).toMatchObject({ key: 'refinery', level: 1, recipe: 'cells_from_temperate', runPct: 0, limiting: expect.any(String) });
+    expect(detail.buildings.find((b: { id: string }) => b.id === refinery)).toMatchObject({ key: 'refinery', level: 1, recipe: 'cells_from_temperate', runPct: 0, workforce: 0, limiting: expect.any(String) });
     // The same for a fuel cell plant, which has its own bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === cells)).toMatchObject({ key: 'fuelcell_plant', level: 3, recipe: 'cells_from_nox', runPct: 0, limiting: expect.any(String) });
     // The same for a lab: its medicine, why it stands, and the article on its bench.
     expect(detail.buildings.find((b: { id: string }) => b.id === lab)).toMatchObject({ key: 'lab', level: 2, recipe: 'med_3', runPct: 0, limiting: expect.any(String) });
     const benches = own[1]!.json().fabricating;
     expect(benches).toHaveLength(8);
+    // The rack of the other producer must never supply an article to this bench.
+    expect(benches.filter((order: { hostId: string }) => order.hostId === refinery)).toEqual([
+      expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }),
+    ]);
     expect(benches).toEqual(expect.arrayContaining([
       expect.objectContaining({ itemKey: 'ram_scoop', hostId: refinery }), expect.objectContaining({ itemKey: 'solar_sails', hostId: cells }),
       expect.objectContaining({ itemKey: 'harvest_rig', hostId: workshop }), expect.objectContaining({ itemKey: 'cryo_larder', hostId: lab }), expect.objectContaining({ itemKey: 'signal_mirror', hostId: telescope }), expect.objectContaining({ itemKey: 'flare_dampers', hostId: lookout }),
@@ -277,7 +283,7 @@ it('sends the inside of a port, a private warehouse, two depots, a water plant, 
     // A captain at the quay reads the offers that are open to trade, and nothing of the store or of the crews.
     const quay = await app.inject({ method: 'GET', url: trading, headers: guest.headers });
     expect(quay.statusCode).toBe(200);
-    for (const word of ['123.5', berthed, kept, 'Quiet Berth', 'Hidden Hull', 'workforce', 'listingTerms']) expect(quay.body, word).not.toContain(word);
+    for (const word of ['123.5', berthed, kept, 'Quiet Berth', 'Hidden Hull', 'workforce', 'listingTerms', refinery, 'cells_from_temperate', 'ram_scoop']) expect(quay.body, word).not.toContain(word);
 
     for (const word of [lookout, 'obs_station', 'flare_dampers', 'groundUnits', gun]) expect(seen, word).toContain(word);
     for (const word of [center, 'research_center', 'course_optimizer']) expect(seen, word).toContain(word);

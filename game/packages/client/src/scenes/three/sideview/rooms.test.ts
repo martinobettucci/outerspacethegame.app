@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
@@ -73,7 +75,7 @@ function full(key: RoomKey, level: number) {
   // Three screws in each glass, the heaviest article on the bench, full racks, and a split pipe its barrier.
   if (key === 'lab') return sampleLab(level, 1, { recipe: 'med_3', item: 'cryo_stasis_pod_enhanced', done: 1, patch: { condition: { hp: 50, maxHp: 100 } }, stock: { water: 1e4, phosphor: 1e4, med_3: 1e6 } });
   // Four cells on each tray, an article on the bench, and a split pipe its barrier.
-  if (key === 'refinery') return sampleRefinery(level, 1, { recipe: 'cells_from_nox', item: 'heat_recycler_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
+  if (key === 'refinery') return sampleRefinery(level, 1, { recipe: 'cells_from_nox', item: 'heat_recycler_enhanced', outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } }, patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The same for a fuel cell plant, with a broken insulator.
   if (key === 'fuelcell_plant') return sampleFuelcell(level, 1, { recipe: 'cells_from_nox', item: 'solar_sails_enhanced', patch: { condition: { hp: 50, maxHp: 100 } }, stock: { crystal_nox: 1e4, silicon: 1e4, fuel_cells: 1e6 } });
   // The heavier steel has its shield, every rack is full, and a leak its barrier.

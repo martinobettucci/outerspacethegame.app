@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
@@ -5,11 +7,10 @@ import { REFINERY_RECIPES } from '../../../interior/refinery';
 import { Kit } from './kit';
 import { BELT, CELL_TOP, stationsAt, TRAY } from './refineryPlan';
 import { report, watchRoom } from './roomCheck';
-import { rooms } from './rooms';
+import { awake as build, levels, LONG } from './refineryCheck';
 import { sampleRefinery } from './sampleRoom';
 import type { Builder } from './stage';
 
-const LONG = Number(process.env.ROOM_SECONDS ?? 0), build = rooms.refinery.build, levels = [1, 2, 3] as const;
 /** The four crystals at each level, each with another thing on the bench, or nothing. */
 const items = ['ram_scoop', '', 'heat_recycler', 'ram_scoop_enhanced'];
 const cases = levels.flatMap((level) => REFINERY_RECIPES.map((recipe, i) => ({ level, recipe, item: items[(i + level) % 4]! })));
@@ -45,7 +46,7 @@ describe('refinery: nothing goes through anything, slides, jumps or appears', ()
       const now = LONG ? t % (end + 30) : t;
       if (now < turns[0]!) done = 0;
       while (done < turns.length && turns[done]! <= now) read!(done++ % 2 ? run : halt);
-      if (done === 1 && now > turns[1]! - 1) { waited++; expect(heard!.voices).toEqual([]); }
+      if (done === 1 && now >= turns[0]! + 45 && now < turns[0]! + 46) { waited++; expect(heard!.voices).toEqual([]); }
     } });
     expect(waited).toBeGreaterThan(0);
     expect(report(findings)).toEqual([]);
@@ -54,13 +55,6 @@ describe('refinery: nothing goes through anything, slides, jumps or appears', ()
   // An order at the bench does not wait for the line: its maker works while the others stand under their lamps.
   it('keeps the bench at work while the line waits', () => {
     const halt = sampleRefinery(2, 0, { item: 'heat_recycler' }), run = sampleRefinery(2, 1, { item: 'heat_recycler' });
-    expect(report(watchRoom(build, run, { seconds: 150, dt: 0.2, during: ({ read }, t) => { if (t > 6 && t < 6.3) read!(halt); if (t > 110 && t < 110.3) read!(run); } }).findings)).toEqual([]);
-  }, 180_000);
-
-  it.each([
-    ['works', { status: 'constructing', upgradeTo: 2 }], ['refit', { status: 'retooling' }], ['repair', { condition: { hp: 50, maxHp: 100, repairDueAt: 1 } }],
-    ['damaged', damage], ['no silicon', { limiting: 'input:silicon', runPct: 100 }, 0], ['full', { limiting: 'storage_full', runPct: 100 }, 0], ['abandoned', { condition: { hp: 0, maxHp: 100, abandoned: true } }],
-  ] as [string, object, number?][])('%s', (_, patch, pace = 0.6) => {
-    for (const level of [1, 3]) expect(report(watchRoom(build, sampleRefinery(level, pace, { patch }), { seconds: 24, dt: 0.15, rehearsal: 150 }).findings)).toEqual([]);
-  }, 120_000);
+    expect(report(watchRoom(build, run, { seconds: LONG || 150, dt: LONG ? 0.1 : 0.2, during: ({ read }, t) => { if (t > 6 && t < 6.3) read!(halt); if (t > 110 && t < 110.3) read!(run); } }).findings)).toEqual([]);
+  }, LONG ? 900_000 : 180_000);
 });

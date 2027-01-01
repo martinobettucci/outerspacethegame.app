@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
 <!-- @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§16–18, 28–29, 32 | docs/ANIMATION.md §31 | docs/DAT.md §14.215 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.226 | docs/MANUAL_PLAN.md §10.204 | docs/AUDIO_PLAN.md §20 -->
@@ -910,6 +911,14 @@ At level three the water visit checks the wheel, rake and jet after panning.
 The depot scene test checks the side and height of each strike at the lock,
 landing, weighing and release.
 
+On the refinery apron the fan over the cabin is at the left. The bath and
+first column feed the bubbling and rising liquid. The filling heads and press
+sound with the tray. The blue pump, tanks and exchanger fan are to the right.
+Steel treads follow the inspector on the spiral. The flare sounds at the head
+of the stack, softly on the pilot and louder during release, while the line
+turns. The independent finishing tool sounds at the bench in the cabin.
+`refineryRoom.play.ts` listens at ground level and at the top.
+
 The refinery and cell plant checks follow the fill, stack and charge on their
 own clocks. The workshop checks distinguish the bin from the shell. In each
 of these seven rooms, the scene test checks the sources and the corresponding
@@ -1277,7 +1286,7 @@ peak dBFS for singles. Times follow the drive in each view.
 | `machine/arc` | Welding arc sizzling on plate, 2 m | loop 10 s | −25 | Workshop at each lit torch along the seam, staggered by 0.35 s on plot |
 | `machine/discharge-1` | Short electrical snap between brass points, 3 m | single 0.15–0.5 s | −18 | L3 cell coil at the flash, 12 s on plot, 0.1 s into each second at successive tips in section |
 | `machine/transformer` | Low loaded vibration of a laminated steel core, 4 m | loop 10 s | −26 | L2 cell transformer at the live bus |
-| `machine/flare` | Surplus gas burning over steel stack, 6 m | loop 10 s | −25 | L3 refinery flame, pilot and surge on plot, 3–7.4 s of each 8 s in section |
+| `machine/flare` | Surplus gas burning over steel stack, 6 m | loop 10 s | −25 | L3 refinery flame. Pilot and surge on the plot and during the visit. The inspection section uses 3–7.4 s of each 8 s |
 | `machine/saw` | Diamond rim grinding crystal, 3 m | loop 10 s | −25 | Extractor at each fitted cutter only while biting, stroke above 0.86 |
 | `machine/press-1` | Hydraulic ram seating on steel, 3 m | single 0.25–0.7 s | −15 | Cell heads reach bottom at 0.8, 4.8 and 8.8 s, workshop L2 ram at 2.4 s in section |
 | `machine/shaker` | Loaded steel bed vibrating against mineral chips, 3 m | loop 10 s | −24 | Extractor bed at 0.2–15.8 s and moving L3 sorting comb |

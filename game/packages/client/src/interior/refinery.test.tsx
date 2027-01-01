@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -12,7 +14,7 @@ import { resourceName } from '../i18n/terms';
 import { contentSignature } from '../scenes/three/sideview/stage';
 import { standsBy } from '../scenes/three/sideview/standby';
 import { REFINERY_RECIPES } from './refinery';
-import { hasInterior, roomPlan, type Desk, type RoomPlan, type RoomState } from './roomPlan';
+import { hasInterior, roomPlan, type RoomPlan, type RoomState } from './roomPlan';
 import { objectName, roomLine } from './signs';
 import { showDesk } from './useInterior';
 
@@ -59,14 +61,14 @@ describe('what the refinery reads', () => {
     expect(read({}, { stock: {} }, 0).refinery!.product.share).toBe(0);
   });
   it.each([
-    ['works', 'refineryWorks', { status: 'constructing', upgradeTo: 2 }], ['works', 'refineryWorks', { status: 'demolishing' }], ['refit', 'refineryRefit', { status: 'retooling' }],
-    ['repair', 'refineryRepair', { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }], ['closed', 'closed', { condition: { hp: 5, maxHp: 9, abandoned: true } }],
+    ['works', 'refineryUpgrade', { status: 'constructing', upgradeTo: 2 }], ['works', 'refineryWorks', { status: 'constructing' }], ['works', 'refineryWorks', { status: 'demolishing' }], ['refit', 'refineryRefit', { status: 'retooling' }],
+    ['repair', 'refineryRepair', { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }], ['closed', 'refineryClosed', { status: 'disabled' }], ['closed', 'refineryAbandoned', { condition: { hp: 5, maxHp: 9, abandoned: true } }],
     ['unstaffed', 'unstaffed', { workforce: 0 }], ['unstaffed', 'unstaffed', { limiting: 'no_team' }], ['paused', 'refineryPaused', { runPct: 0 }],
-    ['paused', 'refineryPaused', { limiting: 'paused' }], ['full', 'refineryFull', { limiting: 'storage_full' }],
+    ['paused', 'refineryPaused', { limiting: 'paused' }], ['full', 'refineryStorageFull', { limiting: 'storage_full' }],
   ] as const)('is %s and says %s once for %o', (state, say, patch) => {
     const plan = read(patch, {}, 0);
     expect(plan.refinery!.state).toBe(state);
-    expect(plan.notes.filter((n) => n.say !== 'refineryDamaged')).toEqual([{ say }]);
+    expect(plan.notes).toEqual([{ say }]);
     if (['works', 'refit', 'repair', 'closed', 'unstaffed'].includes(state)) expect(plan).toMatchObject({ active: false, crew: 0, refinery: { pace: 0 } });
     else expect(plan.crew).toBe(6);
     expect(standsBy(plan)).toBe(['paused', 'full'].includes(state));
@@ -74,11 +76,12 @@ describe('what the refinery reads', () => {
   it('names what is missing, and turns on what still arrives', () => {
     const none = read({ limiting: 'input:silicon' }, { stock: { crystal_cold: flow(50) } }, 0);
     expect(none.refinery).toMatchObject({ state: 'missing', pace: 0, feeds: [{ short: false }, { short: true }] });
-    expect(none.notes).toEqual([{ say: 'refineryMissing', goods: ['silicon'] }]);
+    expect(none.notes).toEqual([{ say: 'refinerySupply', goods: ['silicon'] }]);
     expect(standsBy(none)).toBe(true);
     const slow = read({ limiting: 'input:crystal_cold' }, {}, 0.2);
     expect(slow.refinery).toMatchObject({ state: 'missing', pace: 0.2, feeds: [{ short: true }, { short: false }] });
     expect(standsBy(slow)).toBe(false);
+    expect(slow.notes).toEqual([{ say: 'refinerySupply', goods: ['crystal_cold'] }]);
   });
   it('stands still without hands, whatever the surface still asks for', () => {
     expect(read({ workforce: 0 }, {}, 1).refinery!.pace).toBe(0);
@@ -87,10 +90,28 @@ describe('what the refinery reads', () => {
     expect(read({}, {}, 7).refinery!.pace).toBe(1);
     expect(read().notes).toEqual([]);
   });
-  it('tells damage next to the state, but not twice during the repair', () => {
+  it('keeps the pace with damage and says the immediate cause of a stop once', () => {
+    const condition = { hp: 5, maxHp: 9 };
+    expect(read({ condition }, {}, 1).refinery!.pace).toBe(1);
+    expect(read({ condition, limiting: 'paused', runPct: 0 }, {}, 0).notes).toEqual([{ say: 'refineryPaused' }]);
+    expect(read({ condition, status: 'retooling' }, {}, 0).notes).toEqual([{ say: 'refineryRefit' }]);
     expect(read({ condition: { hp: 5, maxHp: 9 } })).toMatchObject({ refinery: { damaged: true, state: 'running' }, notes: [{ say: 'refineryDamaged' }] });
     expect(read({ condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }).notes).toEqual([{ say: 'refineryRepair' }]);
     expect(read({ condition: { hp: 9, maxHp: 9 } }).notes).toEqual([]);
+  });
+  it('keeps the served list, in order, and the same actions at every level and with each recipe', () => {
+    for (const level of [1, 2, 3]) for (const recipe of REFINERY_RECIPES) {
+      const stocks = [recipe.replace('cells_from_', 'crystal_'), 'silicon', 'fuel_cells']
+        .map((resource) => ['bulk-' + resource, { open: 'stock', resource }]);
+      const controls = ['shift', 'column', 'control', ...(level < 3 ? ['level'] : [])]
+        .map((desk) => ['desk-' + desk, { open: 'desk', desk }]);
+      const list = (plan: RoomPlan) => plan.objects.map(({ id, action }) => [id, action]);
+      expect(list(read({ level, recipe, status: 'retooling' }))).toEqual(stocks);
+      for (const item of [undefined, 'ram_scoop']) {
+        const plan = read({ level, recipe }, {}, 1, item ? [ticket(item)] : []);
+        expect(list(plan)).toEqual([...controls, ['bench', { open: 'desk', desk: 'bench', item }], ...stocks]);
+      }
+    }
   });
   it('opens only the controls that the panel has now', () => {
     expect(desks(read())).toEqual(['shift', 'column', 'control', 'level']);
@@ -150,10 +171,11 @@ describe('the words of the refinery', () => {
     expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'fuel_cells')} · 60\\s%\\s?du plein rythme$`, 'u'));
     expect(objectName(read().objects.find((o) => o.id === 'bulk-crystal_cold')!, 'fr')).toMatch(/50/);
   });
-  it('has every state and control in both languages, one short sentence or two', () => {
-    const states = ['refineryWorks', 'refineryRefit', 'refineryRepair', 'refineryDamaged', 'refineryPaused', 'refineryFull'] as const;
+  it('has every state and control in both languages, one short sentence', () => {
+    const states = ['refineryWorks', 'refineryUpgrade', 'refineryAbandoned', 'refineryClosed', 'refineryRefit', 'refineryRepair', 'refineryDamaged', 'refineryPaused', 'refineryStorageFull'] as const;
     for (const lang of ['en', 'fr'] as const) {
-      const t = interiorLabels[lang], said = [...states.map((s) => t[s]), t.refineryMissing('x'), t.desks.column, t.desks.bench, t.inside.refinery, t.bench(null)];
+      const t = interiorLabels[lang], said = [...states.map((s) => t[s]), t.refinerySupply('x'), t.desks.column, t.desks.bench, t.inside.refinery, t.bench(null)];
+      for (const note of [...states.map((s) => t[s]), t.refinerySupply('x'), t.unstaffed]) expect(note).toMatch(/^[^.!?]+\.$/);
       expect(new Set(said).size).toBe(said.length);
       expect(said.every((s) => s.length > 8 && s.length < 90)).toBe(true);
     }
@@ -166,15 +188,28 @@ describe('the words of the refinery', () => {
 });
 
 describe('a control of the refinery', () => {
-  it.each([['column', undefined, '[data-room-desk=recipe]'], ['control', undefined, '[data-room-desk=pace]'], ['bench', 'ram_scoop', '[data-use-target="make:ram_scoop"]'], ['bench', undefined, '[data-use-target^="make:"]']] as const)('leads from the %s (%s) to what the panel already holds', (desk, item, selector) => {
-    const key = { focus: vi.fn(), matches: () => false }, asked: string[] = [];
-    const section = { scrollIntoView: vi.fn(), matches: () => false, querySelectorAll: () => [key], closest: () => null };
-    expect(showDesk({ querySelector: (s: string) => { asked.push(s); return section; } } as unknown as HTMLElement, desk as Exclude<Desk, 'store'>, item)).toBe(true);
+  it.each([
+    ['shift', undefined, '[data-room-desk=shift]'],
+    ['column', undefined, '[data-room-desk=recipe]'],
+    ['control', undefined, '[data-room-desk=pace]'],
+    ['level', undefined, '[data-room-desk=level]:enabled'],
+    ['bench', 'ram_scoop', '[data-use-target="make:ram_scoop"]'],
+    ['bench', undefined, '[data-use-target^="make:"]'],
+  ] as const)('unfolds the panel from the %s (%s) and focuses the control without ordering', (desk, item, selector) => {
+    const key = { focus: vi.fn(), click: vi.fn(), matches: () => false };
+    const block = { open: false, parentElement: null };
+    const section = { scrollIntoView: vi.fn(), matches: () => false, querySelectorAll: () => [key], closest: () => block };
+    const panel = { querySelector: (s: string) => s === selector ? section : null } as unknown as HTMLElement;
+    expect(showDesk(panel, desk, item)).toBe(true);
+    expect(block.open).toBe(true);
     expect(key.focus).toHaveBeenCalledWith({ preventScroll: true });
-    expect(asked[0]).toBe(selector);
+    expect(key.click).not.toHaveBeenCalled();
+    expect(showDesk(null, desk, item)).toBe(false);
   });
   it('finds these marks in the panel', () => {
     const panel = ['ProductionBlock', 'TransformationBlock', 'GearBlock'].map((file) => readFileSync(new URL(`../components/panel/${file}.tsx`, import.meta.url), 'utf8')).join('');
-    for (const mark of ['data-room-desk="recipe"', 'data-room-desk="pace"', "data-use-target={'make:' + d.key}"]) expect(panel).toContain(mark);
+    for (const mark of ['data-room-desk="recipe"', 'data-room-desk="pace"', 'data-room-desk="level"', 'room="shift" fieldClass="production-workforce"', "data-use-target={'make:' + d.key}"]) expect(panel).toContain(mark);
+    const slider = readFileSync(new URL('../components/CrewSlider.tsx', import.meta.url), 'utf8');
+    expect(slider).toMatch(/data-room-desk=\{room\}>\s*<input[^>]*type="number"/);
   });
 });

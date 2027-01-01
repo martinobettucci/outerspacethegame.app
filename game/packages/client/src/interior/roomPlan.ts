@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 */
@@ -181,8 +182,8 @@ export type RoomNote =
   | { say: 'crystalWorks' | 'crystalRefit' | 'crystalRepair' | 'crystalDamaged' | 'crystalPaused' | 'crystalFull' | 'crystalDry' }
   | { say: 'farmWorks' | 'farmRefit' | 'farmRepair' | 'farmPaused' | 'farmFull' | 'farmDamaged' }
   | { say: 'farmMissing'; goods: ResourceId[] }
-  | { say: 'refineryWorks' | 'refineryRefit' | 'refineryRepair' | 'refineryPaused' | 'refineryFull' | 'refineryDamaged' }
-  | { say: 'refineryMissing'; goods: ResourceId[] }
+  | { say: 'refineryClosed' | 'refineryAbandoned' | 'refineryUpgrade' | 'refineryWorks' | 'refineryRefit' | 'refineryRepair' | 'refineryPaused' | 'refineryStorageFull' | 'refineryDamaged' | 'refineryFull' }
+  | { say: 'refinerySupply' | 'refineryMissing'; goods: ResourceId[] }
   | { say: 'cellsWorks' | 'cellsRefit' | 'cellsRepair' | 'cellsPaused' | 'cellsDamaged' }
   | { say: 'workshopWorks' | 'workshopRepair' | 'workshopDamaged' | 'workshopRoom' | 'workshopSuspended' | 'workshopQueued' | 'workshopIdle' }
   | { say: 'workshopMissing'; goods: ResourceId[] }
@@ -237,7 +238,7 @@ export interface RoomPlan {
   mine?: MineFacts;
   crystal?: CrystalFacts;
   farm?: FarmFacts;
-  refinery?: RefineryFacts;
+  refinery?: RefineryFacts & { outside: TelescopeFacts['outside'] };
   /** The fuel cell plant. */
   cells?: FuelcellFacts;
   smelter?: SmelterFacts;
@@ -546,24 +547,26 @@ function farmhouse(state: RoomState): Reading {
   return { farm, objects, notes, crew, active: open && crew > 0, folk };
 }
 
-const refineryNotes = { works: 'refineryWorks', refit: 'refineryRefit', repair: 'refineryRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'refineryPaused', full: 'refineryFull' } as const;
+const refineryNotes = { works: 'refineryWorks', refit: 'refineryRefit', repair: 'refineryRepair', closed: 'refineryClosed', unstaffed: 'unstaffed', paused: 'refineryPaused', full: 'refineryStorageFull' } as const;
 /** A crystal, silicon and fuel cells, and the bench where ship accessories are made. */
 function refine(state: RoomState): Reading {
   const { planet: w } = state, { open, crew, folk } = onDuty(state), refinery = refineryFacts(state, open, crew), { feeds, product, bench } = refinery;
   const notes: RoomNote[] = [];
-  if (refinery.state === 'missing') notes.push({ say: 'refineryMissing', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  if (refinery.state === 'missing') notes.push({ say: 'refinerySupply', goods: feeds.filter((f) => f.short).map((f) => f.resource) });
+  else if (refinery.state === 'closed' && state.building.condition?.abandoned) notes.push({ say: 'refineryAbandoned' });
+  else if (refinery.state === 'works' && state.building.upgradeTo) notes.push({ say: 'refineryUpgrade' });
   else if (refinery.state !== 'running') notes.push({ say: refineryNotes[refinery.state] });
-  if (refinery.damaged) notes.push({ say: 'refineryDamaged' });
+  if (refinery.damaged && !notes.length) notes.push({ say: 'refineryDamaged' });
   const objects = deskObjects('refinery', open).filter((o) => o.id !== 'desk-level' || canRise(state));
   // Accessories are ordered in the panel of a building in service only.
   if (open) objects.push({ id: 'bench', kind: 'bench', item: bench?.item ?? null, making: !!bench?.making, action: { open: 'desk', desk: 'bench', item: bench?.item } });
   for (const { resource } of [...feeds, product])
     objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount: Math.max(0, w.stock?.[resource]?.amount ?? 0), action: { open: 'stock', resource } });
-  return { refinery, objects, notes, crew, active: open && crew > 0, folk };
+  return { refinery: { ...refinery, outside: state.outside ?? { daylight: 1, fall: null } }, objects, notes, crew, active: open && crew > 0, folk };
 }
 
 const plantNotes = { works: 'cellsWorks', refit: 'cellsRefit', repair: 'cellsRepair', closed: 'closed', unstaffed: 'unstaffed', paused: 'cellsPaused', full: 'refineryFull' } as const;
-/** The goods of a refinery, sliced, stacked and charged. A full store and a missing good are said in the same words. */
+/** The goods of a refinery, sliced, stacked and charged. */
 function plant(state: RoomState): Reading {
   const { planet: w } = state, { open, crew, folk } = onDuty(state), cells = fuelcellFacts(state, open, crew), { feeds, product, bench } = cells;
   const notes: RoomNote[] = [];

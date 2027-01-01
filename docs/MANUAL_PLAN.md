@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
@@ -1648,21 +1649,26 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.208. Every passage that told the player to typ
 a name to confirm now says to tick the box, in both languages: the post of a
 building, the Autonomous Generic Mine and the sale of a world.
 
-## 10.184 — Inside the refinery (O1.59)
+## 10.184 — Inside the refinery (O1.59, O1.122)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206
+> @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.200, 14.238 | docs/DESIGN_SYSTEM_APP.md §14.206
 
-The chapter of the buildings says, in one passage, what the inside of a refinery
-shows: the crystal that goes down into the bath and disappears, the liquor in the
-columns and the glass bulbs, the trays that are filled, sealed and checked, and
-the rack of cells. It tells what each level adds, how to read a stop on the four
-lamps, what the bench makes, and which object opens which control. A click on the
-picture orders nothing.
+The buildings chapter follows a crystal from the cup into the bath, then a
+tray through filling, sealing and testing. From the apron the player can look
+up along the spiral stair to the galleries and flare, with the sky and weather
+of the colony in view. Explain how the cut and liquid identify the selected
+crystal. Distinguish the moving sight glasses on the tanks from the stock on
+the racks and in the silo. Show how to read the stops and barriers.
 
-The days of a full glass come from `@atg/shared`. The passage speaks of the
-crystal of the recipe and names none of the four, gives no yield for one of them,
-and never says that a world hides another. One sentence of the passage on sounds
-names those of the refinery.
+Name the controls reached from the columns and tanks, the bath and line,
+the exchangers, the stocks, the duty board, the desk, the bench in the cabin
+and the level plate. A selection places no order. An accessory in progress
+can stay in work while the line stands. The paragraph on sound identifies
+the refinery by the bubbling bath and the press sealing lids.
+
+Read the days of supply from `@atg/shared`. Leave the list of recipes, their
+yields and the worlds that can supply them to the information the player has
+already discovered.
 
 ## 10.187 — An unlock belongs to its planet (O1.118)
 
