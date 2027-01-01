@@ -28,10 +28,11 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | en cours, étape 6 : quatrième refus du critique le 1/1 à 9 h 13, une seule faute grave (bras à la lanterne monté à l’envers), 40 min prévues |
-| `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | lancé le 1/1 à 7 h 00 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | refusé par le critique à 10 h 03, un seul défaut grave (le quai devant la porte fait maquette) ; septième étape lancée à 10 h 03, 90 min prévues, 3 Go |
+| `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | livrée 9 h 51, fusionnée ; suites complètes avec O1.131 dans repo6, deux visites en cours dans repo7 |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
-| `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude | `.tmp/claude/room-pace-u/MISSION.md` | `room-pace` (O1.131, le titre de chaque salle dit la vraie production ; DAT §14.246), base b92f60ef ; 40 min prévues, 3 Go. Gemini écarté : sa lecture n’a pas trouvé la cause | lancé le 1/1 à 9 h 50 |
+| `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude | `.tmp/claude/room-pace-u/MISSION.md` | `room-pace` (O1.131, le titre de chaque salle dit la vraie production ; DAT §14.246), base b92f60ef ; 40 min prévues, 3 Go. Gemini écarté : sa lecture n’a pas trouvé la cause | livrée, fusionnée avec la fonderie dans repo6 ; suites complètes et visites en cours |
+| `launch.sh`, Sonnet, forfait | `.tmp/claude/real-hours-u/` | `real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; Gemini a échoué, DeepSeek en pause ; 25 min prévues, 2 Go, essais ciblés | lancé le 1/1 à 10 h 30 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -439,6 +440,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `gm-market-words` (O1.122) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée telle quelle |
 | 1/1 | `ds-pace-facts` (O1.131) | DeepSeek refusé, puis Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | retouchée, la racine carrée cachée derrière le chiffre trouvée par le coordinateur |
 | 1/1 | `gm-gallery-facts` (O1.125) | Gemini 3.5 Flash Lite | OpenCode | 8 min | gratuit | à refaire pour quatre chapitres sur six : « not found » sur des règles qui existent |
+| 1/1 | `gm-real-hours` (O1.132) | Gemini 3.5 Flash Lite | gratuit | 15 min | 0 $ | refaite : limite par minute atteinte avant la fin, imports utiles supprimés ; confiée à Sonnet |
+| 1/1 | `quay-hut` (O1.129) | Codex Astra | forfait | 12 min | 0 $ | acceptée, deux planches |
+| 1/1 | `quay-gear` (O1.129) | Codex Astra | forfait | 12 min | 0 $ | acceptée, trois planches |
 
 ## Preuves du coordinateur
 

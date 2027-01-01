@@ -7437,6 +7437,17 @@ The title of each room takes its figure from these sources. Nothing is computed 
 The figure is rounded to the whole percent, « less than 1% » between zero and one, and stops at 100% when a bonus takes the output
 above that of the level.
 
+### 14.247 The time of an article, one source (O1.132)
+
+`@spec` docs/BACKLOG.md#O1-132 | docs/DAT.md §14.243
+
+`articleHours(host, article, industrial)` in `client/src/game/articleHours.ts` holds the rule written today inside the confirmation
+(`PlanetSpends.tsx`, case `fabricate`): a weapon takes the hours of its own line, `service.lineHours`, and none when the line cannot
+run; any other article takes its catalogue hours times the industrial privilege of the government, over the rate of the bench.
+`hullHours(yard, size, industrial)` does the same for a hull, from the effect of its yard.
+The cards (`GearBlock.tsx`, `YardReadout.tsx`) and the confirmation call them. No other screen divides these hours. The server keeps its own rule and
+decides (`services/gear.ts`, `fabricateGear`).
+
 ### 14.243 Inside the weapon foundry (O1.59)
 
 Read only the owner's detail, shift and article list, as for the yard (§14.220).
