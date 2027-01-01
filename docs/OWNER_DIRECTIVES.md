@@ -1279,3 +1279,25 @@ activity jobs »
   other deliveries is checked against the code, not from memory.
 - Done at 23 h 51: the film player is merged and published, without the refused film. No other finished
   delivery was left: `intro-score` is a draft that waits for the pictures, `room-art` is already in the repository.
+
+## 2027-01-02, 0 h 39 · Introduction: the end of a civilisation must be shown at its true scale
+
+Verbatim: « in scene 12, where an entire civilation was wiped out... i think you underestimate what
+kind of damage an exploding supernova could do. This plan can start indeed with a city (do not
+recycle the market..) but should zoom out to show a full galaxy and a cracked floating planet and its
+moon with debris.. and the flares feeding of the supernova just exploded then zoom again enought to
+see the destroyed city, with floating partially destroyed building and torn citizens floating in space
+half frozen half torn. THIS is what AN ENTIRE CIVILATION was wiped out actually feels like. not a
+market with some shadows on a ground all buildings intact. Yes, I want this passage VERY graphic so
+this adds high dramatic to zeroing a star irresponsibly. »
+
+- The shot meant is the one of the line « In one afternoon, a whole civilisation was gone »: **shot 13**
+  of the storyboard. Its market version (v1, v2) is dropped. Shot 12, the hand on the lever, stays.
+- The order of the pictures is the owner's: a living city, never the market again; out to the cracked
+  planet, its moon, the debris, the flares of the exploded star and the full galaxy; back in to the
+  destroyed city, buildings half torn away and floating, its citizens floating in space, half
+  frozen, half torn.
+- Very graphic, on purpose: the player must feel what emptying a star does.
+- Decided by the coordinator: the shot grows from 10 to 24 seconds, the accepted recording does not
+  change and is only placed later, and the film goes from 3 min 59 s to 4 min 13 s. The dead are
+  adults. Written in INTRO_STORYBOARD §§4 and 4.1, O1.129.

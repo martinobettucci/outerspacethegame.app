@@ -199,6 +199,7 @@ A new fault found by a critic is added here the same day.
 | # | Fault met | What prevents it |
 |---|---|---|
 | R1 | The picture does not show its line | For each sentence, the thing it speaks of is the clearest thing on screen from the first word. |
+| R1b | Event shown far smaller than what is said: a civilisation ends and every building stands (owner, shot 13) | The picture has the scale and the gravity of the line. The thing destroyed is seen before, during and after, and nothing that should have been hit is intact. |
 | R2 | Event without a cause | Somebody's visible gesture comes just before it. |
 | R3 | Main gesture at the edge of the picture | The object of the sentence is near the centre, or brighter than its neighbours for a second. |
 | R4 | Event without its sound, or sound beside it | The maker lists every visible event with its picture, its sound and the measured rise: two pictures apart at most, heard under the voice. |

@@ -123,7 +123,7 @@ The coordinator watches the film after the critic has accepted it, or at the ten
 | 11 | memory | 14 | One harvester dips towards a star. The view draws back: ten ships, then hundreds, all drinking from it. It has lost a little of its light. No ship turns away. | one long 3D pull back; one roar becomes hundreds, then stops | « Mais infinie… elle ne l'était pas. Une étoile n'a pas de jauge. Les Vess ne nous l'ont dit qu'après. » | « But infinite… it was not. A star has no gauge. The Vess told us only afterwards. » |
 | 12 | memory | 9 | Seen from a ship's bridge: a hand on the harvest lever, the star filling the window. The star folds, white. The memory freezes, then fades away. | one continuous rise to white, then the picture stops being given; complete silence | « Quelqu'un a puisé une fois de trop. » | « Someone drew once too often. » |
 | 12 bis | the ship | 13 | Slow fade back to our own eyes, in the ship of shots 1 to 3. The old Forged is close to us, lit by his lamp. His worn face is warm, and it asks. Our view turns left, then right, then left: we are shaking our head, no. He lowers his eyes a little. Slow fade into the memory again. | 3D Forged and capsule, as in shot 3; the view turns like a head, with weight, never like a shaken camera; cloth, a small joint, his voice close, no music | « Vous ne vous rappelez pas ? » our head says no « Non ?… Bien. » | « Do you not remember? » our head says no « No?… Good. » |
-| 13 | memory | 10 | The market of shot 10, its lamps still on. Behind the glass roof the sky turns white. The shadows of everybody stretch along the floor, then there are only shadows. | light that grows, faces that rise, no cry; one glass that rings | « En une après-midi, une civilisation entière a disparu. » | « In one afternoon, a whole civilisation was gone. » |
+| 13 | memory | 24 | A great living city in the late afternoon. Its sky turns white. In one movement the view is torn backwards: the planet cracked open, its broken moon, a cloud of debris, the flares of the star that has just exploded, then the whole galaxy, where it is one point of light. The view falls back in, to what is left of the city: halves of buildings adrift, and its people floating between them, half frozen, half torn. Detail in §4.1. | one continuous movement out and back in, 3D planet, moon, debris and buildings; the life of the city cut short, near silence, ice and metal that creak | « En une après-midi, une civilisation entière a disparu. » | « In one afternoon, a whole civilisation was gone. » |
 | 14 | memory | 11 | A council hall cut in rock, three peoples lean over a dark star chart, hands on the edge of the table. They straighten up one after the other, arms stretched towards one another. The three sides draw apart. | slow turn around the table, lamps, cloth, hands; chairs, murmurs that grow, then none | « On a cherché des coupables. Chacun a désigné l'autre. Personne n'a avoué. » | « They looked for someone to blame. Each pointed at the other. No one confessed. » |
 | 15 | memory | 9 | Two fleets before a star that is still alive. They fire. Behind them, harvesters go on drinking. | 3D fleets, several depths, wrecks that turn; drums far away | « Alors ce fut la guerre. » | « And so there was war. » |
 | 16 | memory | 12 | The last ships leave a gate. Behind them it goes dark, ring by ring, until it looks like the first one. | all in 3D; the light leaves the hulls; switches, one after the other | « À notre tour, nous avons éteint les Portes. Pour notre bien. Ou pour notre mal. » | « In our turn, we switched off the gates. For our own good. Or for our harm. » |
@@ -136,6 +136,28 @@ with their own head. « Good » is relieved and sad at once. « Again » is the 
 it says that the player has led before, and nothing says how that ended.
 
 The film ends on the title and the key « Awaken a Sovereign ».
+
+### 4.1 Shot 13, the end of a civilisation
+
+Owner, 2027-01-02, 0 h 39. The event is shown at its true scale, and very graphic: this is what emptying
+a star does. 24 seconds, 576 pictures, one continuous movement without a cut.
+
+| Seconds | Picture |
+|---|---|
+| 0–4 | A great city nobody has seen yet, late afternoon, seen from a high terrace: towers on several depths, bridges, flying traffic, people on the near terrace living their day. Nothing of the market of shot 10 comes back. |
+| 4–6 | Light from one side of the sky, too strong. Faces turn to it. Windows burst, the sides facing it burn, the air is torn away. |
+| 6–10 | The view is pulled backwards through fire and cloud. The planet fills the picture: a third of its crust is torn open to the glowing core, cracks run on while we leave, its air trails away from the star. |
+| 10–14 | Planet, moon broken in two and a belt of debris, in front of the exploded star: a white heart, a shell of gas that grows, long flares that feed it and reach the planet. The voice begins here. |
+| 14–17 | Still backwards: the whole galaxy, its arms, its hundreds of stars, and that one point that burns. The voice ends. |
+| 17–20 | The view falls back in, the same way, to the night side of the wreck. |
+| 20–24 | The same city, dead. Halves of towers turn slowly with their floors open, a bridge that leads nowhere, frozen water, furniture, a lamp that still blinks. Between them its people adrift: frost on skin and hair, clothes and bodies torn, hands still closed on someone or something. One passes close to us, slowly. No sound but ice and metal. |
+
+- The dead are adults, humans, Vess and Forged, dressed for an ordinary day. Wounds are seen: torn
+  limbs, frozen blood in beads, broken plates. They have weight and a face. Never a pile of dummies.
+- The city before and after is the same one: two landmarks are recognised at once.
+- The star is that of shot 12. Its light gives the direction of every shadow.
+- The accepted recording is unchanged and begins at 10 s. Shots 14 to 19 begin 14 seconds later.
+
 
 ## 5. The six Sovereigns
 
@@ -254,7 +276,8 @@ places and persons, so that nothing changes design from shot to shot.
 | ship | 1, 2, 3, 12 bis, 17, 18, 19 | one set, one old Forged, our own eyes |
 | space | 8, 11, 12, 15, 16 | all in 3D with the game's ships, gates and stars |
 | peoples | 4, 5, 6, 7 | painted places and crowds in depth |
-| halls | 9, 10, 13, 14 | the accepted trial, its market emptied, the council |
+| halls | 9, 10, 14 | the accepted trial, the council |
+| nova | 13 | a city, its planet and the galaxy: no place shared with another shot |
 | sound | the whole film | one music, one ear; each team gives the list of its events |
 
 One program draws the pictures of everybody on the graphics card, with the lens, grain and tube of the
