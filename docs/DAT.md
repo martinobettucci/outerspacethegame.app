@@ -7474,3 +7474,13 @@ motions and room sounds at rest. Keep the crew under duty lamps if present.
 Only the owner can read these orders, their conditions, the stores and the
 shift. The room adds no route, field on the wire, timer on the server or sound
 asset. See DESIGN_SYSTEM_APP §14.246, ANIMATION §43 and AUDIO_PLAN §13.
+
+### 14.248 One share for the title of a room and the Industry tab (O1.133)
+
+`@spec` docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.180, 14.246
+
+`serviceLevel` (`components/serviceLevel.ts`) is the only source of the share of its level that a building gives. It counts the
+government, the crew and the post of this world, so 100 % is what the player can really reach. The title of a room reads it, with the
+same rounding, in place of the speed of its machines. That reference wins over the catalogue: the player already reads it
+in the Industry tab and can act on it. The machines, lamps and sounds keep their own load.
+A burning smelter gives the share of its burning rate in both places.
