@@ -34,8 +34,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/refinery-place-u/` | `refinery-place` (O1.122, la raffinerie en plein air sous ses colonnes ; textes DAT §14.238, ANIMATION §41) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | étape 1 (maquette grise) finie le 1/1 à 4 h 52 et relue ; étape 2 à reprendre dès l’arrivée des peintures de intro-art |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-art-u/` | `intro-art` (O1.129, peintures et retouches de l’essai sur la maquette, par profondeurs ; storyboard §3) ; 45 min prévues, 1 Go | en cours depuis le 1/1 à 4 h 45 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | étape 2 en cours depuis le 1/1 à 5 h 39 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-voice-u/` | `intro-voice` (O1.129, les 36 répliques du nouveau texte par le même narrateur, souffle de métal ; storyboard §4) ; 60 min prévues, 1 Go | livré, trois reprises (FR 7, FR 11, EN 11) attendent un accord du responsable |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -430,6 +429,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `intro-trial` (O1.129) | Astra 6.3 | forfait Codex | 24 min | 0 $ + 0,03 $ de voix | acceptée par le responsable, voix française ajoutée par l’API |
 | 1/1 | `intro-silence` (O1.129) | Astra 6.3 | forfait Codex | 97 min | 0 $ | refusée par le responsable : mouvement par à-coups, vaisseaux collés sans perspective, marché figé, fin qui ne parle pas au joueur ; voix et sons gardés |
 | 1/1 | `film-critic` (O1.129) | Opus 5.6 | forfait Claude | 32 min | 0 $ | acceptée : refuse seul le premier film, quatre reproches du responsable trouvés en entier, deux en partie ; deux exigences durcies à l’intégration |
+| 1/1 | `intro-art` (O1.129) | Astra 6.3, effort high | forfait Codex | 54 min | 0 $ | acceptée ; premières Vess refusées, reprises sur une note du coordinateur ; contours à 20 à 100 px des guides |
 
 ## Preuves du coordinateur
 
