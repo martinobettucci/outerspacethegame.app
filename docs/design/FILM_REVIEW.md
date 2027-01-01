@@ -188,6 +188,7 @@ A new fault found by a critic is added here the same day.
 | Q4 | Ships that turn back, overlap, or seem to miss their goal | One readable line of traffic, clear space between hulls on every picture, each one drawn on the plan first. |
 | Q5 | Ship that fades where it stands, or cut before it has crossed | A ship never loses opacity: it gets smaller, goes behind something, or is still there at the cut. |
 | Q6 | Great event drawn as an oval growing from nothing | Light and matter are born on the thing that makes them, uneven, with a hesitation, a burst and a settling. |
+| Q6b | Finished event that comes undone for a few pictures (hole in the closed gate, missed by two critics) | After its peak an event only settles. The thirty pictures after every peak are laid side by side and looked at one by one. |
 | Q7 | Hard shapes, straight edges or lone marks in smoke, light or water | Continuous threads and sheets, blurred by their own depth. |
 | Q8 | Light without a source, beam that stops short, same sweep three times, patch burnt to white | Each patch has its beam and its source on screen; each sweep differs; nothing above 85 % white. |
 | Q9 | Edges that crawl, saw-tooth shadows | More samples on thin and slanted edges; looked at on neighbouring pictures. |
