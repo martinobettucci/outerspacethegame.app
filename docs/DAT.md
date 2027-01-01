@@ -7038,3 +7038,18 @@ The world is prepared behind the film.
 
 **Sound.** The film follows the master fader and the mute of the console. The music and the
 ambience of the game are silent while it plays, and come back after.
+
+### 14.242 The film critic (O1.129)
+
+`@spec` docs/BACKLOG.md#O1-129 | docs/design/INTRO_STORYBOARD.md §3.2
+
+- **Measure.** `node scripts/film-review.mjs <film.mp4> <folder>` reads a film with ffmpeg and
+  writes figures and runs of neighbouring pictures: cadence by shot and by region, jumps,
+  shakes, still areas, a picture that slides as one board, changes of shot, level and
+  silences. Grain is told from movement. About 30 seconds for a film of two and a half minutes.
+- **Requirements.** `docs/design/FILM_REVIEW.md`, with its limits and its proof on the refused film.
+- **Reviewer.** `.claude/agents/film-critic.md` reads the film and its subtitles, never the maker's
+  report. One blocking or serious fault refuses the film. Scale, light, meaning and gesture are judged
+  by eye only, and the sound is measured, not heard.
+- **Tests.** `node --test tests/film-review/test-film-review.mjs`: small films made by ffmpeg, one fault each,
+  and one clean film.

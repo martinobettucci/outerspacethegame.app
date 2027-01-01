@@ -1395,6 +1395,7 @@ phases are implemented.
 ├── scripts/opencode-sandbox / tests/opencode-sandbox/  # OpenCode confined to the repository (DAT §14.74)
 ├── scripts/ventilation.mjs / tests/ventilation/  # which model to use now: plans, budget, load (DAT §14.75)
 ├── scripts/voice-batch.mjs / tests/voice-batch/  # a series of voices from a table, then the effects of each people (DAT §14.130)
+├── scripts/film-review.mjs / tests/film-review/  # measures of a film for its critic (DAT §14.242)
 ├── scripts/media-gen.mjs / tests/media-gen/  # images and voices on the API credit, 20 $ a week advised (DAT §14.105)
 ├── scripts/dashboard.mjs, dashboard.html / tests/dashboard/  # web page of the delegated agents (DAT §14.87)
 ├── scripts/mission, mission.mjs / tests/mission/  # runs a mission, resumes it after a plan limit (DAT §14.94)

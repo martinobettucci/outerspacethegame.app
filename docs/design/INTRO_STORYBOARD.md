@@ -100,6 +100,9 @@ faults with their time, their gravity and what would correct them. It has no mem
 intentions or excuses. One serious fault and the film goes back. The critic is itself proved on
 the refused film: it must find the owner's faults there without being told them.
 
+Its requirements are in [FILM_REVIEW.md](FILM_REVIEW.md), its measure is `scripts/film-review.mjs`, its role is
+`.claude/agents/film-critic.md`.
+
 The coordinator watches the film after the critic has accepted it, then sends it.
 
 ## 4. « The Silence »
