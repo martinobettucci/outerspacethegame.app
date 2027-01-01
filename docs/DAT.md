@@ -7358,7 +7358,6 @@ ambience of the game are silent while it plays, and come back after.
   by eye only, and the sound is measured, not heard.
 - **Tests.** `node --test tests/film-review/test-film-review.mjs`: small films made by ffmpeg, one fault each,
   and one clean film.
-
 ## 14.239 — At the foot of the fuel cell plant (O1.122)
 
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
@@ -7392,3 +7391,22 @@ Fixed geometry settles before the crew and moving machinery enter the scene.
 every post. Check the volumes for ten game minutes per level, crystal and state,
 including a working bench beside a stopped line. Play the six visits in §14.202
 and check privacy for the owner and another player at both clock speeds.
+
+### 14.245 The artwork gallery (O1.125)
+
+`@spec` docs/BACKLOG.md#O1-125 | docs/DESIGN_SYSTEM_APP.md §14.248 | docs/MANUAL_PLAN.md §10.222
+
+Specified 2027-01-01, not built. The owner chose: every picture has its place from the start, and one
+not discovered yet is a shadow without a name.
+
+- **Pictures.** The 128 of `docs/design/interiors/`: each building finished, and its three stages of construction.
+- **Discovery** belongs to the captain, not to a world. Owning a finished building of a kind, on any world and however it
+  was obtained, discovers its finished picture. A site of that kind reaching a stage, as the visit of a site reads it
+  (§14.227), discovers that stage. What is discovered stays, even if the building or the world is lost.
+- **The server decides.** One line per captain, building and stage (migration 176). The list gives the name and the picture of
+  what is discovered, and only an opaque place for the rest. A picture is sent by an authenticated address that refuses one not
+  discovered. A test asks for it directly, with the account of a captain who has not discovered it.
+- **Captains of today.** The migration gives the four pictures of each kind they own finished, and the stages already reached by
+  their open sites. Nothing else is known of the past, and the gallery does not pretend it is.
+- **Shadows.** A script draws them from the pictures: two dark tones, no light, no readable object. Their file name says nothing.
+- **Weight.** 41 MB in all: small tiles in the list, loaded as they come into view, the whole picture only when it is opened.

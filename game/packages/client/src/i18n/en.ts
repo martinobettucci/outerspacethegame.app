@@ -599,7 +599,7 @@ export const t = {
     farmLineRefit: 'Only this food is paused until its timer ends.',
     retoolInstant: `Forge world · instant retool. Next instant change on this world in ${INSTANT_RETOOL_WINDOW_HOURS} game hours.`,
     triadNudge:
-      'No food pair within telescope range — hubs run food/cells + water/cells + fuel/cells (hospitality triad).',
+      'No food trade within telescope range. Trading posts offer food, water and fuel in exchange for fuel cells.',
     marketBuys: 'Buys',
     marketPays: 'pays',
     marketRate: 'Rate',

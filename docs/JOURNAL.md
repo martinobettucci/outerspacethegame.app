@@ -15702,7 +15702,6 @@ adults free and show the stair inspector. The two languages use the same
 objects and lead to the same controls. The database, played visits, opening
 on the built client, recording, listening and campaign remain with the
 coordinator. The new place is delivered and the row stays served.
-
 ## 2027-01-01 — The fuel cell plant under the sky (O1.122)
 
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
@@ -15730,3 +15729,11 @@ The six visits keep the two worlds and the orders of the existing seed.
 Privacy on the database at both speeds, the visits and their pictures,
 listening to the film, opening time on the built client and the full campaign
 remain open.
+
+## 2027-01-01 — The artwork gallery (O1.125)
+
+The owner chose every picture from the start, with shadows for the ones not discovered. Decided here: the gallery
+opens from the Codex, because the bridge already has enough keys and the player looks things up there. Discovery belongs to
+the captain and stays, because losing a world must not take a collection away. The server keeps the pictures of what is not
+discovered, because hiding them only on the screen would hide nothing. No notice when a picture is discovered: the screen
+of a finished building already says enough.

@@ -2038,3 +2038,10 @@ or certificates.
 
 One short entry beside Bridge settings in both languages: where to see the films again
 (Credits), and that subtitles and sound have their keys. Nothing about what the films tell.
+
+## 10.222 — The artwork gallery (O1.125)
+
+`@spec` docs/BACKLOG.md#O1-125 | docs/DAT.md §14.245
+
+One short page on the gallery itself: finishing a building or building through a stage brings its picture to light, and it stays.
+It names no building that the player has not discovered.
