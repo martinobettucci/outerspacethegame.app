@@ -15737,3 +15737,10 @@ opens from the Codex, because the bridge already has enough keys and the player 
 the captain and stays, because losing a world must not take a collection away. The server keeps the pictures of what is not
 discovered, because hiding them only on the screen would hide nothing. No notice when a picture is discovered: the screen
 of a finished building already says enough.
+
+## 2027-01-01 — A room title said 62 % for a building making 38 % (O1.131)
+
+Seen on the first picture of the fuel cell plant: « 62% of full pace » in the title, « Output 42% » in the panel. The title printed
+the speed of the machines, which is the square root of the real output. Kept: the root, which makes a weak output visible and
+audible. Changed: the figure for the player is the real share. The panel keeps its own figure, the output that the crew allows; the title
+adds what the store, the run and the damage leave of it. All rooms with such a title are concerned, not only the plant.

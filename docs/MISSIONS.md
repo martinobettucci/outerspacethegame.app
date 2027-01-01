@@ -31,8 +31,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | en cours, étape 6 : quatrième refus du critique le 1/1 à 9 h 13, une seule faute grave (bras à la lanterne monté à l’envers), 40 min prévues |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | lancé le 1/1 à 7 h 00 |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-gallery-facts-u/MISSION.md` | `gm-gallery-facts` (O1.125, faits du code pour la galerie) ; 10 min prévues, 0,5 Go | lancé le 1/1 à 9 h 42 |
-| `scripts/opencode-sandbox`, DeepSeek V4.1 Flash, gratuit | `.tmp/claude/ds-pace-facts-u/MISSION.md` | `ds-pace-facts` (O1.122, deux pourcentages différents pour un même bâtiment) ; 10 min prévues, 0,5 Go | DeepSeek refusé à 9 h 42 (limite gratuite), passé à Gemini à la suite de gm-gallery-facts |
+| `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude | `.tmp/claude/room-pace-u/MISSION.md` | `room-pace` (O1.131, le titre de chaque salle dit la vraie production ; DAT §14.246), base 7bc5bd8c ; 40 min prévues, 3 Go. Gemini écarté : sa lecture n’a pas trouvé la cause | lancé le 1/1 à 9 h 53 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -438,6 +437,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `intro-voice` (O1.129) | Astra 6.3 élevé | forfait Codex | 38 puis 12 min | 0 $ | acceptée, trois phrases copiées après l’accord du responsable |
 | 1/1 | `fuelcell-place` (O1.122) | Astra 6.3 persistant | forfait Codex | 358 min | 0 $ | acceptée, conflits avec la raffinerie réglés à l’intégration |
 | 1/1 | `gm-market-words` (O1.122) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée telle quelle |
+| 1/1 | `ds-pace-facts` (O1.131) | DeepSeek refusé, puis Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | retouchée, la racine carrée cachée derrière le chiffre trouvée par le coordinateur |
+| 1/1 | `gm-gallery-facts` (O1.125) | Gemini 3.5 Flash Lite | OpenCode | 8 min | gratuit | à refaire pour quatre chapitres sur six : « not found » sur des règles qui existent |
 
 ## Preuves du coordinateur
 

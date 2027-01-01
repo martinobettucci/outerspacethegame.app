@@ -7410,3 +7410,12 @@ not discovered yet is a shadow without a name.
   their open sites. Nothing else is known of the past, and the gallery does not pretend it is.
 - **Shadows.** A script draws them from the pictures: two dark tones, no light, no readable object. Their file name says nothing.
 - **Weight.** 41 MB in all: small tiles in the list, loaded as they come into view, the whole picture only when it is opened.
+
+### 14.246 The pace written in the title of a room (O1.131)
+
+`@spec` docs/BACKLOG.md#O1-131 | docs/DAT.md §14.206
+
+The machines of a room turn at the square root of the real output, so that a weak output still moves
+visibly (`buildingDrive.ts`, `siteActivity.ts`). That root is made for the eye and the ear only. Every figure written for the
+player, the title of the room first, gives the real share: output delivered over the output of the level at full crew and full run.
+One function, beside the root, turns the speed of the machines back into that share, and no screen writes the speed itself.
