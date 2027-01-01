@@ -2,8 +2,8 @@
 
 `@spec` docs/BACKLOG.md#O1-129 | docs/GAME_BIBLE.md §§1–4, 9
 
-**State: accepted by the owner on 2027-01-01.** The trial of §7 comes first. The rest
-waits for the owner's yes on its style.
+**State: accepted by the owner on 2027-01-01, style and narrator included.** The narrator is
+the old operator of the English trial, in both languages. « The Silence » is being made.
 
 ## 1. What the player gets
 
@@ -15,9 +15,9 @@ waits for the owner's yes on its style.
 - The first film starts only on a press: a browser refuses sound before one.
 - One key skips the film at any time. Subtitles are always available, in English and
   French, with a voice in each language.
-- Every film can be seen again from the About window. A Sovereign who already plays
+- Every film can be seen again from Credits. A Sovereign who already plays
   finds their own there.
-- With reduced motion, the pictures stay still and the picture has no flicker.
+- With reduced motion, no film starts by itself and the tube has no flicker.
 - The film tells the world, never the game's hidden content.
 
 ## 2. The idea
@@ -48,6 +48,10 @@ text, the pictures nor the music of another game is copied.
 - 4:3 frame at the centre of the screen, with the console around it on a wide screen.
 - The three peoples, the gates, the ships and the personal ship follow the game's own models:
   they serve as references for the drawings.
+
+**Kept from the trial (2027-01-01).** The relay and the breaking star stay as they are. The
+market gets gestures, somebody passing close to the camera, and more beige plastic and tube
+screens, less of a fairy tale. The harvester before the star becomes a ship of the game.
 
 ## 4. « The Silence »
 
@@ -168,7 +172,7 @@ DESIGN_GUIDE §4.1. « Sovereign » is addressed as « vous » in French, with n
 |---|---|---|
 | 1 | three trial pictures (shots 1, 5 and 8), one moving shot with the tube effect, the voice in two tones | the trial, for a yes on the style |
 | 2 | « The Silence »: about 24 drawings, voices, sounds | the whole film |
-| 3 | the player, the login key, the subtitles, the About window | in the game |
+| 3 | the player, the login key, the subtitles, Credits | in the game |
 | 4 | the six Sovereigns: about 36 drawings, voices | each film |
 
 36 shots, about 60 drawings, 14 recordings (7 films, 2 languages). Drawings, voices and sounds go

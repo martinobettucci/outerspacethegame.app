@@ -5924,3 +5924,14 @@ building begins with a capital.
 - When the browser offers to install, « Install the game » / « Installer le jeu » stands on the login screen and in Credits (§14.131), the window about the game. It never stands in the top bar. It goes away once installed.
 - The bar keeps a single row at 1440, 1152 and 862 CSS pixels. Measure it in both languages. Narrower windows can wrap as in §14.172. The cut-outs of the phone (`safe-area-inset`) hide no control.
 - The keyboard reaches the key. Escape closes the sheet, and leaves full screen as the browser does.
+
+<!-- @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/MANUAL_PLAN.md §10.219 -->
+### 14.245 The opening films (O1.129)
+
+- The film is a 4:3 picture in the middle of a black screen, as large as the window allows, on a phone too. Nothing else is on screen while it plays, except the subtitles.
+- Three keys, drawn like those of the console: subtitles, sound, and « Skip » / « Passer ». They show at the start and at each movement of the pointer, touch or key, then go away. Escape skips. Space pauses.
+- The subtitles are on by default, two lines at most, under the picture when there is room, else over its foot.
+- The tube effect lies over the picture and follows the CRT switch of the console: lines, slight curve, glow, soft edges. No flicker with reduced motion.
+- The last picture of « The Silence » leaves the title and one key, « Awaken a Sovereign » / « Éveiller un Souverain », which opens the account form. The film of a politics ends on the first world.
+- On the login screen the key reads « The Silence » / « Le Silence » with a play sign, under the title of the game. Credits lists the films in the block about the game.
+- With reduced motion no film starts by itself: a key offers it.

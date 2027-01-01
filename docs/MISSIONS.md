@@ -31,7 +31,10 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-trial-u/` | `intro-trial` (O1.129, essai de style des films d’ouverture : trois images, un essai animé, deux tons de voix) ; 40 min prévues, 2 Go | livré à 1 h 06, attend l’avis du responsable sur le style |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-silence-u/` | `intro-silence` (O1.129, film « Le Silence » en entier, deux voix privées du narrateur ; storyboard §4) ; 120 min prévues, 3 Go | livrée à 2 h 48, reprise à 2 h 53 : dans la prise anglaise 9, « stop » s’entend « start » |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | en cours depuis le 1/1 à 2 h 00 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/refinery-place-u/` | `refinery-place` (O1.122, la raffinerie en plein air sous ses colonnes ; textes DAT §14.238, ANIMATION §41) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -422,6 +425,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `water-place` (O1.122) | Opus 5.6 | forfait Claude | 131 min | 0 $ | acceptée : 5 964 essais verts après fusion ; un geste du passage corrigé pour le grand écran ; passages en cours |
 | 31/12 | `gm-french-one2` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 30 remplacements sur 30 exacts ; quatre autres fichiers corrigés à la relecture |
 | 1/1 | `install-fullscreen` (O1.128) | Astra 6.3 | forfait Codex | 51 min | 0 $ | retouchée : un essai tournait la fenêtre en plein écran, ce que le navigateur refuse |
+| 1/1 | `intro-trial` (O1.129) | Astra 6.3 | forfait Codex | 24 min | 0 $ + 0,03 $ de voix | acceptée par le responsable, voix française ajoutée par l’API |
 
 ## Preuves du coordinateur
 
