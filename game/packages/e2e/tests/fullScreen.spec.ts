@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @verifies docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 import { expect, test } from '@playwright/test';
-import { desktopPhone, gameOf, HELD, sizeOf, turn, type Held } from '../proof/desktopMode';
+import { desktopPhone, gameOf, HELD, sizeOf, type Held } from '../proof/desktopMode';
 
 test('the public manifest and each of its icons reach the browser', async ({ request }) => {
   const response = await request.get('/manifest.webmanifest');
@@ -53,16 +53,22 @@ test.describe('a phone asking for a computer page', () => {
       expect(Math.abs(box.height - HELD[way].page.height)).toBeLessThan(1);
       await expect(address).toHaveValue('captain');
     };
+    // The browser refuses to size a window in full screen: the emulated glass turns instead.
+    const glass = await page.context().newCDPSession(page);
+    const turn = (way: Held) => glass.send('Emulation.setDeviceMetricsOverride', {
+      ...HELD[way].page, deviceScaleFactor: 2.625, mobile: false,
+      screenWidth: HELD[way].screen.width, screenHeight: HELD[way].screen.height,
+    });
     await address.tap();
     await page.keyboard.type('captain');
     await fits('sideways', false);
     await key.tap();
     await fits('sideways', true);
-    await turn(page, 'upright');
+    await turn('upright');
     await fits('upright', true);
     await key.tap();
     await fits('upright', false);
-    await turn(page, 'sideways');
+    await turn('sideways');
     await fits('sideways', false);
   });
 
