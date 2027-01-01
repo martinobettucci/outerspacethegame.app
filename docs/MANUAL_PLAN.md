@@ -2018,3 +2018,9 @@ sign-in and beside Log out. The same key or Escape leaves it. On Android the
 install key appears at sign-in and in Credits when offered. On iPhone the steps
 are Share and Add to Home Screen, then open the icon. Nothing about addresses
 or certificates.
+
+<!-- @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM_APP.md §14.245 -->
+## 10.219 — The opening films (O1.129)
+
+One short entry beside Bridge settings in both languages: where to see the films again
+(Credits), and that subtitles and sound have their keys. Nothing about what the films tell.

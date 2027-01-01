@@ -816,3 +816,15 @@ pasts of the six Sovereigns, drawings animated in the game with the tube effect
 on top. First a trial through Codex: three pictures (the relay, the market,
 Starfall), one moving shot, the voice in two tones. The owner validates the
 style, then « The Silence » is made, then the six Sovereigns. Unit O1.129.
+
+### 2027-01-01, 1 h 56 — The narrator is chosen, the film goes on
+
+Verbatim: « trial en is the voice I like, which should be booth registered as
+custom voices as we will later on reuse this narrator but for now please go
+forward »
+
+The narrator is the old operator of the English trial (`trial-en.mp4`, voice A).
+His voice is saved twice as a private custom voice of the owner's Sound account,
+one for English and one for French, to be used again later. This is the consent
+that the tool asks for. The style of the trial is accepted and « The Silence »
+is made in full. Unit O1.129.

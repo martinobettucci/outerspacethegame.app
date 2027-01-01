@@ -7012,3 +7012,29 @@ from both places. The game keeps no installation flag across page loads.
 
 **Limit.** The game on the local network is served in http. Android does not install it
 from there. A certificate trusted by the phone is a choice of the owner.
+
+<!-- @spec docs/BACKLOG.md#O1-129 | docs/design/INTRO_STORYBOARD.md | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 -->
+### 14.241 The opening films (O1.129)
+
+**Files.** `client/public/film/<film>-en.mp4` and `<film>-fr.mp4`: the same H.264 picture,
+960 × 720 at 24 images a second, with the sound of one language, ready to play while it
+loads, 14 MB at most for « The Silence ». One file for each language keeps the voice on the
+picture without any code, and a player loads only one. `<film>.webp` is the first picture.
+`client/src/film/<film>.json` holds the length and the lines: start, end, English, French.
+The pictures carry no tube effect.
+
+**Catalogue.** `client/src/film/films.ts` names seven films: `silence` and one for each
+politics of `ARCHETYPES`. A film is listed once its files are there. What is not listed
+shows no key and opens nothing.
+
+**When.** « The Silence » opens by its key on the login screen. The film of a politics
+opens once, after the account is created and before the first world. Nothing is stored:
+creating the account is what opens it, so a later login or a reload never does. Credits
+offers « The Silence », and the film of the captain's own politics once aboard.
+
+**Loading.** Nothing of a film is fetched before it is asked for. A film that does not
+load, or that the browser refuses to start, says so and lets the player go on to the game.
+The world is prepared behind the film.
+
+**Sound.** The film follows the master fader and the mute of the console. The music and the
+ambience of the game are silent while it plays, and come back after.
