@@ -1841,6 +1841,13 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   the next count sees them:
   `price_r = max(5, B × (S_r / S̄)^0.7)`, B = 40 [TUNE], S̄ = **trimmed
   supply-weighted mean** (not median) [TUNE].
+- **My own stock never counts** (owner, 2027-01-01; O1.134, not in the game
+  yet): `S_r` and `S̄` leave out everything the paying player owns at the time
+  of the count (worlds, ships, goods on the way, goods set aside), so that
+  saving is never punished. The holdings of each owner are written with the
+  count, otherwise the price would move between two counts. When others own
+  almost nothing, the price must not fall to the floor for every good [TUNE]:
+  a balance round sets the fallback before any code.
 - Cap: **10 pods/day/account**; **no pods for accounts < 45 game days** (owner,
   2026-12-25).
 - Contents: **1 NPC** (canon). Rarity: Common 62 / Uncommon 24 / Rare 10 /
