@@ -1041,3 +1041,21 @@ comptes, ca na pas de sens et ca sors de nullepart »
   council and the war. All of them still wake in the same age.
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§2, 4, GAME_BIBLE §§2, 3, 4. Unit O1.129.
+
+### 4 h 01 — The Vess still lack depth
+
+Verbatim: « mais il nous manque encore de la profondeur pour ces vess. »
+
+Proposed by the coordinator, waiting for the owner's choice:
+- The secret, never confirmed: the Vess come from the other side of the first gates.
+  They did not build them. They switched them off, behind them. Asked whether they had
+  built them, they answered no, which is true. Nobody asked the other question.
+- Why nobody has ever seen a poor Vess: only the rich ones came through.
+- What is seen of it: they never finish a cup nor a plate, they always leave the last
+  share; their silk carries the stars of a sky that nobody recognises; they look away when
+  they pass a gate; their word for « star » also means « guest ».
+- In the film: shot 6 shows the last mouthful left; shot 8 becomes « Nous les avons
+  copiées. On a demandé aux Vess s'ils les avaient bâties. Ils ont dit non. Personne
+  n'a pensé à demander qui les avait éteintes. »
+
+Unit O1.129.
