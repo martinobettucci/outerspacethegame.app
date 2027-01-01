@@ -127,8 +127,8 @@ thought of asking who had switched them off.
 
 > **Authors only, never told to the player.** The Vess may be our elders from the future. What is to
 > come is their past. They cannot warn anyone, since a star that is saved would mean that they never
-> exist, and they had to give us the fuel for the same reason. Their embroidered sky is ours, much
-> later, with some stars missing. Poor Vess were never seen because they did not make the
+> exist, and they had to give us the fuel for the same reason. Their embroidered sky matches no
+> star of the game and can never be recognised: no comparison with the chart leads anywhere. Poor Vess were never seen because they did not make the
 > journey. No text, character or screen confirms it, and every sign keeps another
 > explanation.
 

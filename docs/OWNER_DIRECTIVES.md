@@ -1106,3 +1106,11 @@ Accepted, the owner's version and all the coordinator's suggestions together:
   to guess why.
 
 Specified: GAME_BIBLE §3, INTRO_STORYBOARD §4, and the signs in the game in BACKLOG O1.130.
+
+### ≈ 4 h 07 — The embroidered sky of the Vess can never be recognised
+
+Verbatim: « un ciel que personne ne pourra reconnaitre »
+
+Asked: draw it from the real stars of the game, with some missing, or as a sky that nobody
+can ever recognise. The second is chosen. The sky is invented and no comparison leads anywhere.
+It replaces « perhaps ours much later with some stars missing ». GAME_BIBLE §3, BACKLOG O1.130.
