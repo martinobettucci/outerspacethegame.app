@@ -924,3 +924,26 @@ shit image was approved, so boring so stupid so out of context »
 - No stock image becomes a check of its own: a picture belongs to this story, or it goes.
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§3.1, 4, shot 7. Unit O1.129.
+
+### 3 h 43 — Everything of the film is dropped, and the story is told otherwise
+
+Verbatim: « you probably missed that but I said EVERYTHING IS SHIT, you dont just drop
+that: you drop EVERYTHING and redo everything. »
+
+Verbatim, for the text: « et in joiurs ILS don't passes les chercher.. et iks les
+don't trouvés: les Vess. Et les humans qui avait confies les explorations les plus
+dangereuses aux humains artificiels, appelés Les forgés, se sont mis a vivre leurs
+civilisations. L'énergie paraissait infinie. mais infinie... elle n'était pas. (la tu
+reprends le passage des étoiles} et lors de la première civilisation anéantie on
+chercha des coupables. et bla bla tu rzccorde »
+
+- No drawing, shot, movement or sound of the first film or of its trial is used again.
+- Only the narrator remains, chosen by the owner at 1 h 56. Every line is recorded anew.
+- New story: the question, the departure, the Vess found, the Forged sent to the most
+  dangerous places and living their own civilisations, energy that seemed infinite,
+  the stars, the first civilisation wiped out, the culprits looked for, the war, the
+  Silence, then the player.
+- Read from the dictation: it is the Forged who began to live their own civilisations,
+  as GAME_BIBLE §3 already says. Told to the owner with the text.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§2, 3, 4. Unit O1.129.

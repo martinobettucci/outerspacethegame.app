@@ -2,16 +2,16 @@
 
 `@spec` docs/BACKLOG.md#O1-129 | docs/GAME_BIBLE.md §§1–4, 9
 
-**State: story, style and narrator accepted by the owner on 2027-01-01.** The narrator is
-the old operator of the English trial, in both languages. The picture and the end of the first
-« The Silence » are refused (3 h 27). It is made again by the method of §3, and §3.1 says what
-each shot must pass. A proof of about 20 seconds comes first.
+**State, 2027-01-01.** The first « The Silence » is refused and dropped whole: pictures, shots,
+movements and sounds. Only the narrator remains, chosen by the owner in the English trial. §4 is the
+new text, with the story the owner dictated at 3 h 43. §3 is the method, §3.1 what each shot must
+pass. A proof of about 20 seconds comes first.
 
 ## 1. What the player gets
 
 | Film | Where | Length | Shots |
 |---|---|---|---|
-| « The Silence », the universe | a key on the login screen, before any account | about 2 min 10 | 12 |
+| « The Silence », the universe | a key on the login screen, before any account | about 2 min 45 | 17 |
 | One film per politics, six in all | right after a new Sovereign is created, before the first world is shown | about 40 s each | 4 each |
 
 - The first film starts only on a press: a browser refuses sound before one.
@@ -24,10 +24,8 @@ each shot must pass. A proof of about 20 seconds comes first.
 
 ## 2. The idea
 
-The films are the last broadcast of a relay station that nobody answers any more. An
-old operator speaks into the microphone. This is why the picture comes from a
-cathode tube and carries scratches. The six films of the Sovereigns are
-tapes from the same archive: « Tape 2, the Militarist ».
+An old man remembers, and somebody listens. He tells how three peoples found each other, had
+everything, and lost it. He seems to speak of others. At the end, he was speaking to the player.
 
 The voice is low, worn, close to the microphone, without emphasis. Long
 pauses. Music is almost absent: tube hum, a far drone, one theme on the last shot.
@@ -56,8 +54,7 @@ text, the pictures nor the music of another game is copied.
 - The three peoples, the gates, the ships and the personal ship follow the game's own models:
   they serve as references for the drawings.
 
-**Kept.** The look of the relay and of the breaking star, the narrator, the sounds. The market
-keeps its beige plastic and tube screens, less of a fairy tale.
+**Nothing is kept from the first film.** Each place is drawn anew for this story.
 
 ### 3.1 What every shot must pass
 
@@ -94,18 +91,23 @@ The coordinator watches the film after the critic has accepted it, then sends it
 
 | # | s | Picture | Movement and sound | Voice, French | Voice, English |
 |---|---|---|---|---|---|
-| 1 | 10 | A dead control room, dust, one tube that lights up. A gloved hand turns a dial. | the hand turns with the dial in one movement, the light of the tube grows on it; hum, click | « Ici le dernier relais. Si quelqu'un m'entend encore, écoutez. » | « This is the last relay. If anyone still hears me, listen. » |
-| 2 | 10 | A child on a roof among aerials, under a huge sky. | slow rise towards the sky, coat and hair in the wind, smoke, moving clouds; wind | « Tous les peuples qui ont levé les yeux ont posé la même question : où sont les autres ? » | « Every people that ever looked up asked the same question: where is everyone? » |
-| 3 | 9 | Rockets leaving a launch field at dawn, a crowd behind a fence. | 3D rockets climb over the picture, smoke unrolls, heads follow them; far rumble | « Un jour, ils sont partis les chercher. Ce fut l'Expansion. » | « One day they went to find out. It was the Expansion. » |
-| 4 | 11 | A Stargate being lit, a line of ships that shrinks into it. | all in 3D: gate, ships of the game, one camera; the light of the gate runs over the hulls; deep pulse | « Ils ont bâti les Portes. Deux points du ciel n'en faisaient plus qu'un. La galaxie devint petite. » | « They built the Stargates. Two points of the sky became one. The galaxy grew small. » |
-| 5 | 13 | A crowded market under neon: humans, Forged, tall Vess in silk. | camera along the stalls, the whole crowd alive, a 3D cargo ship passes overhead and its light sweeps the market; voices, metal | « Les humains étaient partout. Les Forgés n'obéissaient plus à personne. Les Vess, eux, comptaient. » | « Humans were everywhere. The Forged no longer obeyed anyone. And the Vess kept count. » |
-| 6 | 10 | A harvester dips towards a star, its hull glowing. | 3D ship over the star, turning as it dips, lit from below; heat haze, sparks; roar | « Mais les Portes brûlaient du carburant. Et le carburant venait des étoiles. » | « But the gates burned fuel. And the fuel came from the stars. » |
-| 7 | 9 | The view draws back from that one ship: there are ten, then hundreds, all drinking from the same star through threads of fire. The star has lost a little of its light. No ship turns away. | all in 3D, one long pull back from shot 6; the roar of one ship becomes that of hundreds, then stops | « Une étoile n'a pas de jauge. » | « A star has no gauge. » |
-| 8 | 10 | The star turns white. A ship, then nothing. | one continuous rise to white, the 3D ship loses its shape in it; complete silence | « Quelqu'un a puisé une fois de trop. » | « Someone drew once too often. » |
-| 9 | 15 | Blackened worlds, fleets facing each other in ash. | two 3D fleets, short shots that each move in full, drums far away | « Des empires entiers ont disparu en une après-midi. Les guerres qui ont suivi ne se livraient pas pour des terres. On se battait pour savoir qui s'arrêterait le premier. » | « Whole empires vanished in an afternoon. The wars that followed were not fought over land. They were fought over who would stop first. » |
-| 10 | 11 | Hands lock star charts in a chest. A gate goes dark, ring by ring. | the lid closes in one movement; the 3D gate goes dark ring by ring; switches | « Alors les survivants ont caché leurs cartes, coupé les Portes, et se sont tus. » | « So the survivors hid their charts, cut the gates, and went quiet. » |
-| 11 | 10 | The galaxy, black. A dead gate, wrecks drifting. | 3D gate and wrecks that turn slowly, very slow pull back; almost nothing | « Le Silence a duré si longtemps que chacun se croit le dernier. Vous aussi. » | « The Silence has lasted so long that each believes they are the last. So do you. » |
-| 12 | 14 | A cold colony lights one lamp, then ten. A small ship above it. On the relay's tube, one dot. | the 3D personal ship comes down towards the lamps, which light one after the other on the snow; then the tube and the title; one ping, the theme | « Vous êtes parmi les derniers Souverains. Vous avez tiré votre peuple du feu. Vous l'avez sauvé. Mais l'avez-vous sauvé du pire ? Seul le temps le dira… Sire. » | « You are one of the last Sovereigns. You led your people out of the fire. You saved them. But did you save them from the worst? Only time will tell… Sire. » |
+| 1 | 10 | A valley of listening dishes built by hand, a whole town between them, lamps lit. All the dishes turn slowly towards the same point of the night. | the dishes turn, people on the terraces look up, smoke, lamps; wind, old metal | « Tous les peuples qui ont levé les yeux ont posé la même question : où sont les autres ? » | « Every people that ever looked up asked the same question: where are the others? » |
+| 2 | 8 | The same valley at dawn. The first great ship rises from its yard above the roofs. | 3D ship; its wind bends the grass, the dishes and the clothes; a deep rumble that grows | « Et un jour, ils ont décidé d'aller les chercher. » | « And one day, they decided to go and find them. » |
+| 3 | 9 | A plain of ice under a strange sky. Two ships face to face. Very small, a few humans. Before them, very tall, in silk, the Vess come down. | 3D ships, silk and snow in the wind, a slow step forward; breath, ice | « Ils les ont trouvés. Les Vess. » | « They found them. The Vess. » |
+| 4 | 12 | A world of fire. A line of Forged climbs a slope of ash with a beacon on their shoulders. One falls. The others close the line. | walking line, embers, ash, heat; heavy steps | « Les voyages les plus dangereux, les humains les avaient confiés à des humains artificiels. On les appelait les Forgés. » | « The most dangerous journeys, the humans had given to artificial humans. They were called the Forged. » |
+| 5 | 9 | Later, the same slope. Around the beacon, a city made of ship hulls, its windows lit. Forged of all shapes in the streets. No human. | the city lights street after street, machines at work, steam; hammers that become a rhythm | « Là où personne ne revenait les chercher, les Forgés ont bâti leurs propres civilisations. » | « Where no one came back for them, the Forged built civilisations of their own. » |
+| 6 | 9 | A Stargate, immense. Ships of the three peoples go through in line. | all in 3D, one camera; the light of the gate runs over the hulls; deep pulse | « Puis vinrent les Portes. Et la galaxie devint petite. » | « Then came the Stargates. And the galaxy grew small. » |
+| 7 | 9 | A great market under a glass roof, the three peoples together, lamps in full daylight, fountains of light, nothing is ever switched off. | camera along the stalls, the whole crowd alive, a 3D cargo ship passes over the glass and its shadow sweeps the hall; voices, music far away | « L'énergie paraissait infinie. » | « Energy seemed infinite. » |
+| 8 | 8 | One harvester, alone, dips towards a star. | 3D ship lit from below, threads of fire drawn in; roar | « Mais infinie… elle ne l'était pas. » | « But infinite… it was not. » |
+| 9 | 10 | The view draws back: ten ships, then hundreds, all drinking from the same star. It has lost a little of its light. No ship turns away. | one long 3D pull back from shot 8; one roar becomes hundreds, then stops | « Elle venait des étoiles. Et une étoile n'a pas de jauge. » | « It came from the stars. And a star has no gauge. » |
+| 10 | 9 | The star folds upon itself, then white takes the whole picture. | one continuous movement; complete silence | « Quelqu'un a puisé une fois de trop. » | « Someone drew once too often. » |
+| 11 | 10 | The market of shot 7, its lamps still on. Through the glass roof the sky turns white. The shadows of everybody stretch along the floor, then there are only shadows. | light that grows, faces that rise, no cry; silence, one glass that rings | « En une après-midi, une civilisation entière a disparu. » | « In one afternoon, a whole civilisation was gone. » |
+| 12 | 15 | A council hall cut in rock. Three peoples around one dark star chart. They stand up one after the other, and the three sides draw apart. | slow turn around the table, lamps, cloth, hands; chairs, murmurs that grow | « On a cherché des coupables. Les humains ont accusé les Forgés. Les Forgés ont accusé les humains. Les Vess ont montré leurs comptes. » | « They looked for someone to blame. The humans blamed the Forged. The Forged blamed the humans. The Vess showed their ledgers. » |
+| 13 | 11 | Two fleets in front of a star that is still alive. They fire. Behind them, harvesters go on drinking. | 3D fleets, several depths, wrecks that turn; drums far away | « Chacun jurait se battre pour sauver les étoiles. Et chacun continuait d'y puiser. » | « Each swore they fought to save the stars. And each kept drawing from them. » |
+| 14 | 11 | The last ships leave a gate. Behind them it goes dark, ring by ring. | all in 3D; the light leaves the hulls; switches, one after the other | « Alors les survivants ont brûlé leurs cartes, éteint les Portes, et se sont tus. » | « So the survivors burned their charts, put out the gates, and went quiet. » |
+| 15 | 9 | The valley of shot 1, under snow. The dishes are still there. None of them turns. | snow, a loose cable, very slow pull back; almost nothing | « Le Silence a duré si longtemps que chacun se croit le dernier. » | « The Silence has lasted so long that each believes they are the last. » |
+| 16 | 13 | A small ship leads a line of worn ships away from a white star. Ahead, a cold world. | the 3D personal ship seen from behind, the convoy in its wake; the theme begins | « Vous êtes parmi les derniers Souverains. Vous avez tiré votre peuple du feu. Vous l'avez sauvé. » | « You are one of the last Sovereigns. You led your people out of the fire. You saved them. » |
+| 17 | 14 | Night on the cold world. The lamps of a new colony light one by one. Far above, in the black sky, another light answers. | lamps, breath, snow; the view rises from the lamps to the sky; the theme, then one ping | « Mais l'avez-vous sauvé du pire ? Seul le temps le dira… Sire. » | « But did you save them from the worst? Only time will tell… Sire. » |
 
 The film ends on the title and the key « Awaken a Sovereign ».
 
@@ -199,7 +201,7 @@ That is how a silence ends. »
 
 ## 6. New to the canon
 
-Accepted with the storyboard, to be written into the Game Bible: the last relay and its operator, and the past of
+Accepted with the storyboard, to be written into the Game Bible: the Forged sent first to the most dangerous worlds, the first civilisation lost and the blame that followed, and the past of
 each of the six Sovereigns. All the rest comes from the Bible, or from the privileges of
 DESIGN_GUIDE §4.1. « Sovereign » is addressed as « vous » in French, with no gender.
 
@@ -208,10 +210,10 @@ DESIGN_GUIDE §4.1. « Sovereign » is addressed as « vous » in French, with n
 | Step | Content | Owner sees |
 |---|---|---|
 | 1 | three trial pictures (shots 1, 5 and 8), one moving shot with the tube effect, the voice in two tones | the trial, for a yes on the style |
-| 2 | the proof, about 20 s: the gate (shot 4) and the market (shot 5) by the method of §3 | moving, for a yes before the rest |
+| 2 | the proof, about 20 s: the gate (shot 6) and the market (shot 7) by the method of §3 | moving, for a yes before the rest |
 | 2 bis | « The Silence » in full, each shot through §3.1 and the critic of §3.2 | the whole film |
 | 3 | the player, the login key, the subtitles, Credits | in the game |
 | 4 | the six Sovereigns: about 36 drawings, voices | each film |
 
-36 shots, 14 recordings (7 films, 2 languages). Drawings and their edits, voices and sounds go
+41 shots, 14 recordings (7 films, 2 languages). Drawings and their edits, voices and sounds go
 through the Codex plan, as the owner asked.
