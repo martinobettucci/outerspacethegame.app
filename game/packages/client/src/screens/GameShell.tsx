@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-121 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.199, 14.217 | docs/MANUAL_PLAN.md §10.195 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
 /** @spec docs/BACKLOG.md#O2-55 | docs/GAME_BOOK.md §4 | docs/DESIGN_GUIDE.md §9.2 | docs/DAT.md §14.177 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.178 | docs/MANUAL_PLAN.md §10.155 */
@@ -70,6 +71,7 @@ import {
   ChartNoAxesCombined,
 } from 'lucide-react';
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FullScreenKey } from '../fullScreen/ScreenKeys';
 import { BridgeLanguage, textFor } from '../i18n/language';
 import { radarBell } from '../i18n/radarGuide';
 import { useSkyFeed } from '../scenes/useSkyFeed';
@@ -266,6 +268,7 @@ function CrewedBridge({me}:{me:Me}) {
         <AudioControls />
         <button type="button" className="ots-open" aria-label={instrument(lang,'access')} title={instrument(lang,'access')} aria-haspopup="dialog" aria-keyshortcuts={bridgeHotkey('access')} aria-expanded={settings} onClick={()=>adjust(true)}><Settings2 size={19} aria-hidden="true"/></button>
 
+        <FullScreenKey lang={lang} />
         <button
           className="ls-ribbon__logout"
           type="button"

@@ -207,6 +207,19 @@ demonstration accounts have public passwords.
 A phone shows the whole bridge scaled to its screen. With « desktop site » chosen in
 its browser, it shows the page of a computer, at least 1440 × 800 (DAT §14.228).
 
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 -->
+Full screen is available at sign-in and beside Log out. On an iPhone the key
+shows how to add the game to the home screen. Android installation needs HTTPS
+trusted by the phone. When the browser offers installation, the key appears at
+sign-in and in Credits. The game still needs its server.
+
+From the repository root, `python3 game/packages/client/icons.py` draws the four
+opaque icons from `public/atg.svg` using the system GdkPixbuf bindings and SVG
+loader. The client build copies them and `manifest.webmanifest` from `public/`.
+The browser checks are in `tests/fullScreen.spec.ts`. For `proof/fullScreen.play.ts`
+use the `commerce` career at `TIME_SCALE=600`. The six campaign entries record
+the ribbon at 1440, 1152 and 862 CSS pixels in English and French.
+
 The launcher uses a separate database for each clock speed. For example,
 `TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
 root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.

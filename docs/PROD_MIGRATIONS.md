@@ -28,6 +28,17 @@
 > pour amener la production au niveau du code. Mis à jour dans le même
 > chunk que toute modification de schéma, service ou variable.
 
+<!-- @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 -->
+
+## O1.128 — Installation sur téléphone
+
+Servir le jeu en HTTPS avec un certificat reconnu par le téléphone pour permettre
+l’installation sur Android. En HTTP sur le réseau local, seul le plein écran est
+à essayer sur Android. Servir `/manifest.webmanifest` en `application/manifest+json`
+et les quatre icônes en `image/png`, sans renvoi vers la page du jeu.
+Autoriser le plein écran et le cadre de même origine de la version ordinateur.
+Aucune migration de données.
+
 ## Baseline de production
 
 **Le jeu n'a JAMAIS été déployé.** Il n'existe aucune base de production,

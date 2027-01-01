@@ -6460,8 +6460,10 @@ What the frame keeps:
   host that adds one must allow its own origin (`SAMEORIGIN`, `'self'`). If the
   frame cannot open the game, the page removes it and starts the game by itself.
 - **Sound.** The touch that unlocks it happens in the frame that plays it.
-- **Full screen and clipboard.** The game asks for neither. The full screen of
-  the browser changes the size only.
+- **Full screen and clipboard.** The key of §14.240 asks the top document.
+  Its safe area sets the origin and size of the frame. Entering or leaving full
+  screen changes the available space even with a field focused. The game does
+  not ask for the clipboard.
 - **Hot reload.** Each of the two pages has its own link to Vite.
 - **Turning the phone** changes the size of the frame, not its page: no reload,
   no lost entry.
@@ -6991,7 +6993,9 @@ the browser when the address is plain http: to be seen on a real phone.
 `fullscreen` with `standalone` as its fallback, no forced orientation, the colours of
 `index.html`, PNG icons of 192 and 512 px and one maskable. `index.html` adds the
 manifest, the 180 px icon of Apple and the title. The icons are drawn from `atg.svg` by
-a script kept in the repository. **No service worker**: it is not required, it would
+`game/packages/client/icons.py`. The viewport keeps the phone width of §14.228
+with `viewport-fit=contain`. The page also respects the four safe-area insets.
+**No service worker**: it is not required, it would
 keep old versions, and the game does not run without its server.
 
 **Full screen.** The key asks the page at the top, never the frame of §14.228: a frame in
@@ -6999,6 +7003,12 @@ full screen loses the size and the scale that make the computer layout. The stat
 from the document, never kept beside it, so that a swipe or Escape puts the key right.
 Without the function, or when the browser refuses, nothing breaks and the key says so.
 Nothing is stored on the device.
+
+**Install.** The top window listens before the game opens. The login screen and
+the Credits window (DESIGN_SYSTEM_APP §14.131) share its single-use
+`beforeinstallprompt` event, including inside the desktop frame. Using the offer
+consumes it. A dismissal needs another browser offer. `appinstalled` withdraws it
+from both places. The game keeps no installation flag across page loads.
 
 **Limit.** The game on the local network is served in http. Android does not install it
 from there. A certificate trusted by the phone is a choice of the owner.

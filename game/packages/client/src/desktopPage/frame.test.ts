@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
+/** @verifies docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @spec docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 */
 /** @verifies docs/BACKLOG.md#O1-126 | docs/DAT.md §14.228 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §§7, 14.239 */
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { toggleScreen } from '../fullScreen/rule';
 import { openDesktopPage } from './frame';
 import { pictureDensity, pictureShare } from './density';
 import { FRAME_ID, pageSize } from './rule';
@@ -11,7 +14,7 @@ const desk = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Ge
 
 /** The few parts of a browser page that the frame touches. */
 function phone({ agent = desk, screen = [915, 412], page = [980, 441], framed = false, href = 'http://atg.local/?a=1#here' } = {}) {
-  const root = { clientWidth: page[0]!, clientHeight: page[1]! };
+  const root = { offsetLeft: 0, offsetTop: 0, clientWidth: page[0]!, clientHeight: page[1]! };
   const children: FakeFrame[] = [];
   class FakeFrame extends EventTarget {
     id = ''; title = ''; src = '';
@@ -29,7 +32,7 @@ function phone({ agent = desk, screen = [915, 412], page = [980, 441], framed = 
     location: { href },
     scrollTo: vi.fn(),
     document: {
-      title: 'ATG', documentElement: root,
+      title: 'ATG', documentElement: root, getElementById: () => root,
       createElement: () => new FakeFrame(),
       body: { append: (frame: FakeFrame) => children.push(frame) },
     },
@@ -44,6 +47,53 @@ function phone({ agent = desk, screen = [915, 412], page = [980, 441], framed = 
 }
 
 describe('the frame of a phone in desktop mode', () => {
+  it('fills only the top page and fits the same frame through entry, a turn and exit', async () => {
+    const { view, children, resize } = phone();
+    openDesktopPage(view, () => {});
+    const frame = children[0]!, src = frame.src;
+    const inner = phone({ framed: true }).view;
+    Object.assign(inner, { top: view });
+    const wrong = vi.fn();
+    Object.assign(inner.document.documentElement, { requestFullscreen: wrong });
+    const root = view.document.documentElement;
+    Object.assign(root, { requestFullscreen: vi.fn(() => {
+      Object.assign(view.document, { fullscreenElement: root });
+      resize(980, 490);
+    }) });
+    Object.assign(view.document, { exitFullscreen: vi.fn(() => {
+      Object.assign(view.document, { fullscreenElement: null });
+      resize(980, 2058);
+    }) });
+    const fits = (width: number, height: number, scale: number) => {
+      expect(children[0]).toBe(frame);
+      expect(frame.src).toBe(src);
+      expect(frame.style).toMatchObject({ width: width + 'px', height: height + 'px', transform: 'scale(' + scale + ')' });
+    };
+    fits(1778, 800, 441 / 800);
+    await toggleScreen(inner);
+    expect(wrong).not.toHaveBeenCalled();
+    expect(root.requestFullscreen).toHaveBeenCalledOnce();
+    fits(1600, 800, 490 / 800);
+    Object.assign(view.screen, { width: 412, height: 915 });
+    resize(980, 2177);
+    fits(1440, 3199, 980 / 1440);
+    // Escape can leave full screen while typing. The smaller page is not the keyboard.
+    frame.contentDocument!.activeElement = { matches: () => true };
+    await toggleScreen(inner);
+    expect(view.document.exitFullscreen).toHaveBeenCalledOnce();
+    fits(1440, 3024, 980 / 1440);
+  });
+
+  it('fits the frame between cut-outs on the top page', () => {
+    const { view, children } = phone();
+    const area = { offsetLeft: 36, offsetTop: 8, clientWidth: 908, clientHeight: 420 };
+    Object.assign(view.document, { getElementById: () => area });
+    openDesktopPage(view, () => {});
+    expect(children[0]!.style).toMatchObject({
+      left: '36px', top: '8px', width: '1730px', height: '800px', transform: 'scale(0.525)',
+    });
+  });
+
   it('opens the same address, at the size of a computer', () => {
     const { view, children } = phone();
     expect(openDesktopPage(view, () => {})).toBe(true);
