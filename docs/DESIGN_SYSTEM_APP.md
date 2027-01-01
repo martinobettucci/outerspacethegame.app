@@ -5977,9 +5977,12 @@ contacts, following the thirds of the order (DAT §14.243). A gun sits in
 the gauge. Tilt the router towards the visitor on the dry bench below,
 with the fitter beside the tool case and the reader above it. Keep tools in
 place when empty. A queued ticket is paper, never another piece. A full
-store and a missing input have different warnings. The plate gives at
-most one short line for the work, damage or stop. Show the difference
-between a smaller shift, a waiting shift and nobody.
+store and a missing input have different warnings. The plate names only
+the piece and its stage, or says that there is no order. Damage, a stop, a
+missing input, a full article store and a short shift are full sentences
+in the notes beside it, as in every other room. The queue stays in the
+panel. Show the difference between a smaller shift, a waiting shift and
+nobody.
 
 At hand height keep separate objects for the duty board, the patterns of
 the articles on offer, works, the building posts, garrison, condition and

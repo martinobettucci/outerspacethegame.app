@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GEAR, type ItemTicket } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import { interiorLabels } from '../i18n/interiorLabels';
 import { foundryStep, patterns } from './foundry';
 import { objectName, roomLine, signText } from './signs';
 import { showDesk } from './useInterior';
@@ -72,11 +73,9 @@ describe('the condition, supplies and clock of this order', () => {
     expect(read([order()], {}, {}, gear).foundry).toMatchObject({ state: 'running', pace: 1, full: true });
     const paid = { ...gear, privateFree: 1, fabricating: [ticket] };
     expect(read([], {}, {}, paid).foundry).toMatchObject({ state: 'full', pace: 0, piece: null, waiting: true });
-    for (const lang of ['fr', 'en'] as const) {
-      const delivery = roomLine(read([], {}, {}, paid), lang);
-      expect(delivery).not.toEqual(roomLine(read([], {}, {}, gear), lang));
-      expect(roomLine(read([order()], {}, {}, paid), lang)).toContain(delivery);
-    }
+    expect(read([], {}, {}, gear).notes).toEqual([{ say: 'foundryFull' }]);
+    expect(read([], {}, {}, paid).notes).toEqual([{ say: 'foundrySpace' }]);
+    expect(read([order()], {}, {}, paid).notes).toEqual([{ say: 'foundrySpace' }]);
     expect(read([], {}, {}, { ...paid, fabricating: [{ ...ticket, hostId: 'two' }] }).foundry?.state).toBe('idle');
     expect(read([order()], {}, {}, paid).foundry?.piece?.item).toBe('weapon_l3');
   });
@@ -105,11 +104,15 @@ describe('the condition, supplies and clock of this order', () => {
     const few = read([order()], { workforce: 21, service: { ...service, present: 21, rate: 0.6, effective: 0.66 } });
     expect(normal.foundry).toMatchObject({ short: false, pace: 1 });
     expect(few.foundry).toMatchObject({ short: true, pace: 0.66 });
+    expect(normal.notes).toEqual([]);
+    expect(few.notes).toEqual([{ say: 'foundryShort' }]);
+    // The plate keeps the piece alone: a shift, a stop or damage never lengthens it.
     for (const lang of ['fr', 'en'] as const)
-      expect(roomLine(few, lang)).not.toBe(roomLine(normal, lang));
+      expect(roomLine(few, lang)).toBe(roomLine(normal, lang));
     const asleep = read([order()], { workforce: 42, service: { ...service, present: 0, standby: 42, lacks: ['water', 'fuel_cells'] } });
     expect(asleep.crew).toBe(0);
     expect(asleep.foundry).toMatchObject({ short: false, pace: 0, state: 'missing', missing: ['water', 'fuel_cells'] });
+    expect(asleep.notes).toEqual([{ say: 'foundryMissing', goods: ['water', 'fuel_cells'] }]);
     expect(roomAudible(asleep)).toBe(false);
   });
   it('measures all and only fabrication goods against the dearest order and shows even empty shelves', () => {
@@ -127,6 +130,7 @@ describe('the condition, supplies and clock of this order', () => {
   it('has a real stop, smaller shift, silent empty room and no loss of work from damage', () => {
     const condition = { hp: 28, maxHp: 120 };
     expect(read([order()], { condition }).foundry).toMatchObject({ pace: 1, damaged: true });
+    expect(read([order()], { condition }).notes).toEqual([{ say: 'foundryDamaged' }]);
     expect(read([order()], { workforce: 30 }).crew).toBe(3);
     for (const [state, patch] of [
       ['repair', { condition: { ...condition, repairDueAt: 100 } }], ['abandoned', { condition: { ...condition, abandoned: true } }],
@@ -135,6 +139,8 @@ describe('the condition, supplies and clock of this order', () => {
     ] as const) {
       const plan = read([order()], patch);
       expect(plan.foundry).toMatchObject({ state, pace: 0 });
+      const say = state === 'closed' || state === 'unstaffed' ? state : 'foundry' + state[0]!.toUpperCase() + state.slice(1);
+      expect(plan.notes.filter(n => n.say !== 'foundryDamaged')).toEqual([{ say }]);
       expect(roomAudible(plan)).toBe(false);
       if (state !== 'paused') expect(plan.crew).toBe(0);
     }
@@ -159,7 +165,8 @@ describe('the ground floor', () => {
       const names = plan.objects.map(o => objectName(o, lang));
       expect(names.every(n => n && !n.includes('undefined'))).toBe(true);
       expect(new Set(names).size).toBe(names.length);
-      expect(plan.notes).toEqual([]);
+      expect(plan.notes).toEqual([{ say: 'foundryDamaged' }]);
+      expect(roomLine(read([]), lang)).toBe(interiorLabels[lang].foundry.idle);
       const lines = [100, 400, 800].map(n => roomLine(read([order('weapon_l3', n)]), lang));
       expect(new Set(lines).size).toBe(3);
       expect(lines.every(s => !s.includes('%'))).toBe(true);

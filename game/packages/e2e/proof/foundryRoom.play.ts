@@ -38,6 +38,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const enter = button(panel, say('Go inside', 'Entrer'));
       const camera = page.locator('.room-console'), canvas = room.locator('.room-canvas canvas');
       const line = room.locator('.room-plate > div:first-of-type > p');
+      const notes = room.locator('.room-notes');
       const review = page.getByTestId('spend-review');
       const cut = (item: Pattern) => words.pattern(titleTerm(lang, item));
       const foundry = siteName(lang, { key: 'weapon_foundry', recipe: null, works: null });
@@ -56,7 +57,6 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
         await expect(button(room, words.leave)).toBeFocused();
         await expect(button(room, desks.post)).toBeAttached({ timeout: 60_000 });
         await expect(line).toHaveText(new RegExp('^' + marker(level) + ' · '));
-        await expect(room.locator('.room-notes')).toHaveCount(0);
         await expect(page.getByTestId('planet-canvas')).toBeHidden();
         await fits(room);
         await fits(line);
@@ -185,6 +185,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       // The order at home is a light weapon. The two bands are going on.
       await picture('01-colony');
       await goIn(0, 1);
+      await expect(notes).toHaveCount(0);
       await expect(line).toContainText(titleTerm(lang, 'weapon_l2'));
       await expect(line).toContainText(f.gun[1]!);
       await picture('02-first-view');
@@ -206,7 +207,7 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await expect(line).toContainText(f.gun[1]!);
       // The order stays in place. The people gather, the metal goes dark.
       await order('suspend');
-      await expect(line).toContainText(f.suspended, { timeout: 30_000 });
+      await expect(notes).toContainText(words.foundrySuspended, { timeout: 30_000 });
       await silent('14-suspended');
       await page.waitForTimeout(45_000);
       await picture('15-under-duty-lamps');
@@ -215,23 +216,22 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       await first();
       const running = await hear('16-resumed', 16_000);
       await setCrew(11);
-      await expect(line).toContainText(f.short, { timeout: 30_000 });
+      await expect(notes).toContainText(words.foundryShort, { timeout: 30_000 });
       await first();
       await picture('17-small-shift');
       await setCrew(0);
-      await expect(line).toContainText(f.unstaffed, { timeout: 30_000 });
+      await expect(notes).toContainText(words.unstaffed, { timeout: 30_000 });
       await silent('18-nobody');
       await setCrew(42);
       await expect(line).toContainText(f.gun[1]!, { timeout: 30_000 });
-      await expect(line).not.toContainText(f.short);
+      await expect(notes).toHaveCount(0);
       await goOut();
 
       // A second host is still fitting the muzzle despite the damage.
       // Its next order does not put a board on the bench.
       await goIn(1, 2);
       await expect(line).toContainText(f.gun[2]!);
-      await expect(line).toContainText(f.damaged);
-      await expect(line).toContainText(f.queue);
+      await expect(notes).toContainText(words.foundryDamaged);
       await first();
       const damaged = await hear('19-damaged-and-busy', 12_000);
       await climb('20-alignment-head');
@@ -256,15 +256,14 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
 
       // A dry rack stops only the work whose price includes heavy steel.
       await goIn(3, 1);
-      await expect(line).toContainText(f.missing);
-      await expect(line).toContainText(resourceName(lang, 'steel_h'));
+      await expect(notes).toContainText(words.foundryMissing(resourceName(lang, 'steel_h')));
       await silent('27-short-of-heavy-steel');
       await stock('steel_h', '28-bare-rack');
       await goOut();
 
       // A level is being added. The existing room stays under the scaffold.
       await goIn(4, 1);
-      await expect(line).toContainText(f.upgrade);
+      await expect(notes).toContainText(words.foundryUpgrade);
       await expect(button(room, desks.shift)).toHaveCount(0);
       await silent('29-new-level');
       await reach(desks.works, 'works', null, '30-works');

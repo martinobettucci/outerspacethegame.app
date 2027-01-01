@@ -168,17 +168,9 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.obs) return t.obsLine(routeValue(Math.round(plan.obs.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
   if (plan.probe) return plan.probe.grade ? t.probeLine(probeKind(plan.probe.grade, lang)) : t.probeEmpty;
   if (plan.foundry) {
-    const { state, piece, damaged, queue, missing, full, waiting, short } = plan.foundry, f = t.foundry;
-    const store = waiting ? f.awaitingSpace : f.full;
-    const line = state === 'running' && piece
-      ? [titleTerm(lang, piece.item), f[piece.board ? 'board' : 'gun'][piece.stage - 1]]
-      : [state === 'full' ? store : state === 'running' ? f.idle : f[state]];
-    if (state === 'missing' && missing.length) line.push(missing.map(r => resourceName(lang, r)).join(', '));
-    if (damaged) line.push(f.damaged);
-    if (short && state === 'running') line.push(f.short);
-    if (full && state !== 'full') line.push(store);
-    if (queue && state !== 'queued') line.push(f.queue);
-    return line.join(' · ');
+    // The piece and its stage. Everything that stops or slows the line is a note beside the plate.
+    const { piece } = plan.foundry, f = t.foundry;
+    return piece ? titleTerm(lang, piece.item) + ' · ' + f[piece.board ? 'board' : 'gun'][piece.stage - 1] : f.idle;
   }
   if (plan.yard) {
     // The slip and the bench are paced by the service rate, which is a share already.

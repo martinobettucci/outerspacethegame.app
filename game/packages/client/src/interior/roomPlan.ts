@@ -205,6 +205,8 @@ export type RoomNote =
   | { say: 'probeMissing'; goods: ResourceId[] }
   | { say: 'yardWorks' | 'yardRepair' | 'yardRefit' | 'yardDamaged' | 'yardPaused' | 'yardSuspended' | 'yardQueued' | 'yardDelivery' | 'yardIdle' }
   | { say: 'yardMissing'; goods: ResourceId[] }
+  | { say: 'foundryWorks' | 'foundryUpgrade' | 'foundryRepair' | 'foundryAbandoned' | 'foundryPaused' | 'foundrySuspended' | 'foundryQueued' | 'foundryDelivery' | 'foundryFull' | 'foundrySpace' | 'foundryDamaged' | 'foundryShort' }
+  | { say: 'foundryMissing'; goods: ResourceId[] }
   | { say: 'smelterMissing' | 'smelterBurnMissing'; goods: ResourceId[] }
   | { say: 'siteSuspended' | 'siteQueue' | 'siteHeld' | 'siteNobody' }
   | { say: 'siteMissing'; goods: ResourceId[] }
@@ -712,10 +714,17 @@ function preparation(state: RoomState): Reading {
   return { probe, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+/** The plate names the piece: a line without an order needs no sentence, and the article store has its own. */
+const foundryNotes = { works: 'foundryWorks', upgrade: 'foundryUpgrade', repair: 'foundryRepair', abandoned: 'foundryAbandoned', closed: 'closed', unstaffed: 'unstaffed', paused: 'foundryPaused', suspended: 'foundrySuspended', queued: 'foundryQueued', delivery: 'foundryDelivery' } as const;
 /** Only link to controls mounted by BuildingPanel and WorksBlock. */
 function castingHall(state: RoomState): Reading {
   const { building: b, planet } = state, { open, crew, folk } = onDuty(state);
-  const foundry = foundryFacts(state, open, crew);
+  const foundry = foundryFacts(state, open, crew), notes: RoomNote[] = [];
+  if (foundry.state === 'missing') notes.push({ say: 'foundryMissing', goods: foundry.missing });
+  else if (foundry.state !== 'running' && foundry.state !== 'idle' && foundry.state !== 'full') notes.push({ say: foundryNotes[foundry.state] });
+  if (foundry.damaged) notes.push({ say: 'foundryDamaged' });
+  if (foundry.short && foundry.state === 'running') notes.push({ say: 'foundryShort' });
+  if (foundry.full) notes.push({ say: foundry.waiting ? 'foundrySpace' : 'foundryFull' });
   const active = b.status === 'active';
   const works = b.works || b.status === 'constructing' || b.status === 'demolishing'
     || (!active && b.completesAt) || planet.orders?.some(o => o.subject?.hostId === b.id);
@@ -733,7 +742,7 @@ function castingHall(state: RoomState): Reading {
     objects.push({ id: 'pattern-' + item, kind: 'pattern', item, action: { open: 'desk', desk: 'bench', item } });
   for (const { resource, amount } of foundry.feeds)
     objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount, action: { open: 'stock', resource } });
-  return { foundry, objects, notes: [], crew, active: open && crew > 0, folk };
+  return { foundry, objects, notes, crew, active: open && crew > 0, folk };
 }
 
 const yardNotes = { works: 'yardWorks', repair: 'yardRepair', refit: 'yardRefit', closed: 'closed', unstaffed: 'unstaffed', paused: 'yardPaused', suspended: 'yardSuspended', queued: 'yardQueued', delivery: 'yardDelivery', idle: 'yardIdle' } as const;
