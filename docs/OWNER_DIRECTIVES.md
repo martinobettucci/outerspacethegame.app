@@ -1024,3 +1024,20 @@ Proposed by the coordinator in answer, waiting for the owner:
 
 Unit O1.129. To do: the Game Bible §§2–4, the storyboard §4 and its English text, after
 the owner's answer.
+
+### ≈ 4 h — The text is good, without the ledgers of the Vess
+
+Verbatim: « good mais je ne pigé toujours pas cett3 histoire des vess qui ont tenu des
+comptes, ca na pas de sens et ca sors de nullepart »
+
+- The text in eighteen shots of the entry above is accepted, with what was proposed
+  beside it: pictures as memories given back, all Sovereigns fled the same afternoon, the
+  Forged who did not sleep, some capsules dark behind the Sovereign and never
+  mentioned, the same narrator with a slight breath of metal.
+- The ledgers of the Vess are removed everywhere. Shot 13 becomes: « On a cherché des
+  coupables. Chacun a désigné l'autre. Personne n'a avoué. »
+- Corrected by the coordinator for the story to hold: the Sovereigns fled the night the
+  gates were switched off, and not the afternoon of the first star, since they remember the
+  council and the war. All of them still wake in the same age.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§2, 4, GAME_BIBLE §§2, 3, 4. Unit O1.129.

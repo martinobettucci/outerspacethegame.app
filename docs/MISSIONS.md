@@ -37,6 +37,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | premier temps, maquette grise, en cours depuis le 1/1 à 3 h 40 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-art-u/` | `intro-art` (O1.129, peintures et retouches de l’essai sur la maquette, par profondeurs ; storyboard §3) ; 45 min prévues, 1 Go | part quand la maquette de `intro-proof` est livrée |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/film-critic-u/` | `film-critic` (O1.129, critique de film : mesures, exigences, relecteur, éprouvé sur le film refusé ; storyboard §3.2) ; 60 min prévues, 2 Go | en cours depuis le 1/1 à 3 h 40 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-voice-u/` | `intro-voice` (O1.129, les 36 répliques du nouveau texte par le même narrateur, souffle de métal ; storyboard §4) ; 60 min prévues, 1 Go | en cours depuis le 1/1 à 4 h 05 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
