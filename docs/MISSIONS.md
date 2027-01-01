@@ -30,7 +30,6 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | livrée le 1/1 à 8 h 33, fusionnée dans repo6, contrôles et deux visites en cours |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | en cours, étape 6 : quatrième refus du critique le 1/1 à 9 h 13, une seule faute grave (bras à la lanterne monté à l’envers), 40 min prévues |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-voice-u/` | `intro-voice` (O1.129, les 36 répliques du nouveau texte par le même narrateur, souffle de métal ; storyboard §4) ; 60 min prévues, 1 Go | reprise le 1/1 à 9 h 17 : transfert des trois enregistrements autorisé par le responsable, 15 min prévues |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | lancé le 1/1 à 7 h 00 |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-market-words-u/MISSION.md` | `gm-market-words` (O1.122, phrase anglaise du marché en mots simples) ; 5 min prévues, 0,5 Go | livré à 9 h 02, relu exact, publié avec l’usine de piles |
 
@@ -435,6 +434,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `intro-art`, reprise (O1.129, cinq personnages au bras séparé) | Codex Astra 6.3, persistant | forfait Codex | 32 min | 0 $ | acceptée |
 | 1/1 | `refinery-place` (O1.122) | Codex Astra 6.3, persistant | forfait Codex | 234 min | 0 $ | acceptée sans retouche, publiée le 1/1 à 7 h ; deux visites sur six jouées |
 | 1/1 | `gm-order-quote` (O5.29) | Gemini 3.5 Flash Lite | gratuit | 4 min | 0 $ | retouchée : style encore utilisé effacé à tort, essai manquant |
+| 1/1 | `intro-voice` (O1.129) | Astra 6.3 élevé | forfait Codex | 38 puis 12 min | 0 $ | acceptée, trois phrases copiées après l’accord du responsable |
 
 ## Preuves du coordinateur
 
