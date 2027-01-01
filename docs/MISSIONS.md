@@ -32,9 +32,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/foundry-room-u/MISSION.md` | `foundry-room` (O1.59, intérieur de la fonderie d’armes ; textes DAT §14.243, DSA §14.246, MANUAL §10.220, ANIMATION §43), base 70e92a6a ; 240 min prévues, 4 Go | livrée 9 h 51, fusionnée ; suites complètes avec O1.131 dans repo6, deux visites en cours dans repo7 |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
 | `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude | `.tmp/claude/room-pace-u/MISSION.md` | `room-pace` (O1.131, le titre de chaque salle dit la vraie production ; DAT §14.246), base b92f60ef ; 40 min prévues, 3 Go. Gemini écarté : sa lecture n’a pas trouvé la cause | livrée, fusionnée avec la fonderie dans repo6 ; suites complètes et visites en cours |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite, gratuit | `.tmp/claude/gm-real-hours-u/MISSION.md` | `gm-real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; consignes dictées, 10 min prévues, 1 Go | lancé le 1/1 à 10 h 02 |
-| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/quay-hut-u/` | `quay-hut` (O1.129, deux planches peintes de la cabine du quai ; PAINT4) ; 25 min prévues, 1 Go | lancé le 1/1 à 10 h 12 |
-| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/quay-gear-u/` | `quay-gear` (O1.129, trois planches peintes : matériel, bloc d’arrimage et pont du quai ; PAINT4) ; 30 min prévues, 1 Go | lancé le 1/1 à 10 h 12 |
+| `launch.sh`, Sonnet, forfait | `.tmp/claude/real-hours-u/` | `real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; Gemini a échoué, DeepSeek en pause ; 25 min prévues, 2 Go, essais ciblés | lancé le 1/1 à 10 h 30 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -442,6 +440,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `gm-market-words` (O1.122) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée telle quelle |
 | 1/1 | `ds-pace-facts` (O1.131) | DeepSeek refusé, puis Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | retouchée, la racine carrée cachée derrière le chiffre trouvée par le coordinateur |
 | 1/1 | `gm-gallery-facts` (O1.125) | Gemini 3.5 Flash Lite | OpenCode | 8 min | gratuit | à refaire pour quatre chapitres sur six : « not found » sur des règles qui existent |
+| 1/1 | `gm-real-hours` (O1.132) | Gemini 3.5 Flash Lite | gratuit | 15 min | 0 $ | refaite : limite par minute atteinte avant la fin, imports utiles supprimés ; confiée à Sonnet |
+| 1/1 | `quay-hut` (O1.129) | Codex Astra | forfait | 12 min | 0 $ | acceptée, deux planches |
+| 1/1 | `quay-gear` (O1.129) | Codex Astra | forfait | 12 min | 0 $ | acceptée, trois planches |
 
 ## Preuves du coordinateur
 
