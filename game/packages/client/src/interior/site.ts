@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §§14.154, 14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** What the inside of a building site shows, read from what its owner already sees. */
 import { builtMs, isStanding, ROOM_CREW_STEPS, WORK_CREWS, WORKS_SHARES, type ResourceId, type WorksStage } from '@atg/shared';
@@ -58,7 +59,7 @@ export function sitePlan({ building: b, planet, outside }: Pick<RoomState, 'buil
     : lacks.length ? 'missing' : w?.state === 'waiting' ? 'queue' : posted > 0 ? null : 'nobody';
   const note: RoomNote[] = !stop ? [] : stop === 'missing' ? [{ say: 'siteMissing', goods: lacks }] : [{ say: notes[stop] }];
   return {
-    id: b.id, key: b.key, level: Math.max(1, b.level), active: true,
+    id: b.id, key: b.key, level: Math.max(1, b.level), active: true, outputShare: 0,
     crew: posted > 0 && stop !== 'held' ? Math.min(ROOM_CREW_STEPS, Math.max(1, Math.round((ROOM_CREW_STEPS * posted) / WORK_CREWS[0]))) : 0,
     folk: folkOf(planet.peoples?.counts), climate: planet.climate ?? 'temperate', objects: [], notes: note,
     site: { ...reading, stop, recipe: b.recipe ?? null, outside: outside ?? { daylight: 1, fall: null } },

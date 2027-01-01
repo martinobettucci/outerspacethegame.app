@@ -1,7 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** What the inside of a workshop shows, read from what its owner already sees. */
 import { CHASSIS_COST, FEED_DAYS, WORKSHOP_CHASSIS_PER_DAY, type ResourceId } from '@atg/shared';
-import { shareOfSpeed } from '../scenes/three/architecture/buildingDrive';
 import type { RoomState } from './roomPlan';
 
 /** In the order of the day: what is taken apart leaves before the overhauls, and the new ones come last. */
@@ -18,8 +18,6 @@ export interface WorkshopFacts {
   couches: { job: CouchJob | null; going: boolean }[];
   /** One for each bench of the level, with the article under way. */
   benches: { item: string | null; going: boolean }[];
-  /** Share of full pace that the heading prints, and not the speed of the machines (`pace`). */
-  share: number;
   /** Articles in progress here that no bench is left to show. */
   more: number;
   /** The three goods of a chassis. `share` is what is held against some days of work. */
@@ -74,12 +72,8 @@ export function workshopFacts({ building: b, planet: w, load }: RoomState, open:
     : missing.length ? 'missing' : pace > 0 ? 'running' : stop === 'room' ? 'room'
     : orders.some((o) => o.status === 'suspended') ? 'suspended' : orders.length || jobs.length ? 'queued' : 'idle';
   const { hp, maxHp } = b.condition ?? {}, held = (r: ResourceId) => Math.max(0, w.stock?.[r]?.amount ?? 0);
-  // @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246. The load of a workshop follows its crew, not its output:
-  // chassis are read against the most of their level, articles alone at the rate of the crew.
-  const output = !pace ? 0 : part(shop && jobs.some((j) => j.going) ? shop.capacity / WORKSHOP_CHASSIS_PER_DAY[level - 1]!
-    : b.service?.articleRate ?? shareOfSpeed(pace));
   return {
-    state, pace, share: output, benches, missing, couches: share(jobs, couchCount(level)), more: Math.max(0, orders.length - places),
+    state, pace, benches, missing, couches: share(jobs, couchCount(level)), more: Math.max(0, orders.length - places),
     damaged: state !== 'repair' && hp !== undefined && maxHp !== undefined && hp < maxHp,
     feeds: (Object.entries(CHASSIS_COST) as [ResourceId, number][]).map(([resource, cost]) => ({
       resource, share: part(held(resource) / (cost * WORKSHOP_CHASSIS_PER_DAY[level - 1]! * FEED_DAYS)), short: missing.includes(resource),

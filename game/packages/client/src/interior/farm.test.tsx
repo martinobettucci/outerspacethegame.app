@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @verifies docs/BACKLOG.md#O5-50 | docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/DESIGN_SYSTEM_APP.md §§14.196, 14.201 | docs/MANUAL_PLAN.md §10.179 */
 /** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
@@ -23,7 +25,7 @@ const stopped = (recipe: FoodId) => line(recipe, { on: false, effBatchesPerDay: 
 const site = { key: 'farm', id: 'field', level: 2, status: 'active', workforce: 100, workforceOptimal: 100, recipe: 'food_1', lines: [line('food_1'), line('food_2')], limiting: 'ok', runPct: 100 } as unknown as PlanetBuilding;
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 function read(patch: object = {}, world: object = {}, load = 0.6) {
-  const building = { ...site, ...patch } as PlanetBuilding;
+  const building = { ...site, effBatchesPerDay: BUILDINGS[site.key].batchesPerDayByLevel![site.level - 1]! * 0.427, ...patch } as PlanetBuilding;
   const planet = { buildings: [building], stock: { carbon: flow(20), water: flow(30), phosphor: flow(5), sulfur: flow(6), silicon: flow(7), food_1: flow(8), secret: flow(9) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
   return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load });
 }
@@ -159,9 +161,9 @@ describe('what the farm reads', () => {
 
 describe('the words of the farm', () => {
   it('counts the lines at work and gives the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe('2 lines at work · 36% of full pace');
-    expect(roomLine(read({ lines: [line('food_1'), stopped('food_2')] }), 'fr')).toMatch(/^1 ligne en service · 36\s%\s?du plein rythme$/u);
-    expect(roomLine(read({ runPct: 0 }, {}, 0), 'en')).toBe('0 lines at work · 0% of full pace');
+    expect(roomLine(read(), 'en')).toBe('2 lines at work · 42% of full pace');
+    expect(roomLine(read({ lines: [line('food_1'), stopped('food_2')] }), 'fr')).toMatch(/^1 ligne en service · 42\s%\s?du plein rythme$/u);
+    expect(roomLine(read({ runPct: 0, effBatchesPerDay: 0 }, {}, 0), 'en')).toBe('0 lines at work · 0% of full pace');
   });
   it('names a line by the number and the food of its row, with its state', () => {
     const [first] = read({ lines: [stopped('food_1'), line('food_2')] }).objects.filter((o) => o.kind === 'line');

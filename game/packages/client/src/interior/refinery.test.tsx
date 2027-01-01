@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.200 | docs/DESIGN_SYSTEM_APP.md §14.206 | docs/MANUAL_PLAN.md §10.184 */
@@ -23,7 +25,7 @@ const site = { key: 'refinery', id: 'ref', level: 1, status: 'active', workforce
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const ticket = (itemKey: string, more: object = {}) => ({ id: itemKey, itemKey, hostId: 'ref', completesAt: null, order: { status: 'running' }, ...more });
 function read(patch: object = {}, world: object = {}, load = 0.6, tickets: object[] = []) {
-  const building = { ...site, ...patch } as PlanetBuilding;
+  const building = { ...site, effBatchesPerDay: BUILDINGS[site.key].batchesPerDayByLevel![site.level - 1]! * 0.427, ...patch } as PlanetBuilding;
   const planet = { buildings: [building], stock: { crystal_cold: flow(50), crystal_nox: flow(9), silicon: flow(1e4), fuel_cells: flow(30) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
   return roomPlan({ building, planet, craft: null, gear: { items: [], capacity: 50, fabricating: tickets } as unknown as RoomState['gear'], vehicles: null, load });
 }
@@ -167,9 +169,9 @@ describe('the bench for ship accessories', () => {
 
 describe('the words of the refinery', () => {
   it('names the product and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'fuel_cells')} · 36% of full pace`);
-    expect(roomLine(read({}, {}, 0.004), 'en')).toContain('less than 1%');
-    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'fuel_cells')} · 36\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'fuel_cells')} · 42% of full pace`);
+    expect(roomLine(read({ effBatchesPerDay: 0.01 }), 'en')).toContain('less than 1%');
+    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'fuel_cells')} · 42\\s%\\s?du plein rythme$`, 'u'));
     expect(objectName(read().objects.find((o) => o.id === 'bulk-crystal_cold')!, 'fr')).toMatch(/50/);
   });
   it('has every state and control in both languages, one short sentence', () => {

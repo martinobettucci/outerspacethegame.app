@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-38 | docs/DAT.md §14.173 | docs/DESIGN_SYSTEM_APP.md §14.174 | docs/MANUAL_PLAN.md §10.152 */
@@ -22,6 +23,7 @@ import { formatPeople } from '../i18n/displayUnits';
 import { workLabels } from '../i18n/workLabels';
 import { panelWords } from '../i18n/panelBlocks';
 import '../styles/planet-panels.css';
+import { outputText } from '../i18n/output';
 import { routeValue } from '../i18n/issuedNames';
 
 const W = 300;
@@ -82,7 +84,7 @@ export function EfficiencyCurve({ u, label, record, sleeping }: { sleeping?: boo
         aria-label={
           stats
             ? stats.description
-            : label + ': ' + (sleeping ? workLabels[lang].working + ' · ' : '') + words.gaugeSaid(share(u / EFFICIENCY_MU), share(liveE))
+            : label + ': ' + (sleeping ? workLabels[lang].working + ' · ' : '') + words.gaugeSaid(share(u / EFFICIENCY_MU), outputText(lang, liveE))
         }
       >
         <defs>
@@ -262,7 +264,7 @@ export function EfficiencyCurve({ u, label, record, sleeping }: { sleeping?: boo
               ? stats.average === null
                 ? '—'
                 : stats.label
-              : share(liveE)}
+              : outputText(lang, liveE)}
           </strong>
         </span>
       </div>

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 | docs/MANUAL_PLAN.md §10.189 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -185,7 +187,7 @@ describe('the words of the workshop', () => {
     // The chassis made in a day, against the most of the level. The speed of the fixture does not count.
     const most = (level: number, share: number) => WORKSHOP_CHASSIS_PER_DAY[level - 1]! * share;
     expect(roomLine(read({ level: 3 }, { capacity: most(3, 0.6), overhauls: 2, recycle: apart(1) }, { machining: [article('harvest_rig')] }), 'en')).toBe('Recycling, overhaul, 1 article · 60% of full pace');
-    expect(roomLine(read({}, { capacity: most(1, 0.6), order: 5 }), 'fr')).toMatch(/^Assemblage · 60\s%\s?du plein rythme$/u);
+    expect(roomLine(read({}, { capacity: most(1, 0.609), order: 5 }), 'fr')).toMatch(/^Assemblage · 60\s%\s?du plein rythme$/u);
     expect(roomLine(read({}, {}, {}, 0), 'en')).toBe('0% of full pace');
     expect(roomLine(read({}, { capacity: most(1, 0.004), order: 5 }), 'en')).toContain('less than 1%');
   });

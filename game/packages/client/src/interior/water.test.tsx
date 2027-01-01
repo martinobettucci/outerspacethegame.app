@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @verifies docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
 /** @verifies docs/BACKLOG.md#O5-43 | docs/DESIGN_SYSTEM_APP.md §14.191 */
@@ -18,7 +20,7 @@ const site = { key: 'waterworks', id: 'plant', level: 1, status: 'active', workf
 const batches = (level: number) => BUILDINGS.waterworks.batchesPerDayByLevel![level - 1]!;
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 function read(patch: object = {}, world: object = {}, load = 0.6) {
-  const building = { ...site, ...patch } as PlanetBuilding;
+  const building = { ...site, effBatchesPerDay: BUILDINGS[site.key].batchesPerDayByLevel![site.level - 1]! * 0.427, ...patch } as PlanetBuilding;
   const planet = { buildings: [building], stock: { hydrogen: flow(20), oxygen: flow(10), water: flow(30), deuterium: flow(4), heavy_water: flow(5), secret: flow(9) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
   return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load });
 }
@@ -98,11 +100,11 @@ describe('what the water hall reads', () => {
 
 describe('the words of the water hall', () => {
   it('names the product and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe('Water · 36% of full pace');
-    expect(roomLine(read(), 'fr')).toMatch(/^Eau · 36\s%\s?du plein rythme$/u);
-    expect(roomLine(read({}, {}, 0.004), 'en')).toBe('Water · less than 1% of full pace');
-    expect(roomLine(read({}, {}, 0.004), 'fr')).toMatch(/^Eau · moins de 1\u202f%\sdu plein rythme$/u);
-    expect(roomLine(read({}, {}, 0), 'en')).toBe('Water · 0% of full pace');
+    expect(roomLine(read(), 'en')).toBe('Water · 42% of full pace');
+    expect(roomLine(read(), 'fr')).toMatch(/^Eau · 42\s%\s?du plein rythme$/u);
+    expect(roomLine(read({ effBatchesPerDay: 0.01 }), 'en')).toBe('Water · less than 1% of full pace');
+    expect(roomLine(read({ effBatchesPerDay: 0.01 }), 'fr')).toMatch(/^Eau · moins de 1\u202f%\sdu plein rythme$/u);
+    expect(roomLine(read({ effBatchesPerDay: 0 }), 'en')).toBe('Water · 0% of full pace');
     expect(roomLine(read({ recipe: 'heavy_water' }), 'en')).toMatch(/^Heavy water/);
     expect(objectName(read().objects.find((o) => o.id === 'bulk-water')!, 'fr')).toMatch(/Eau.*30/);
   });

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @verifies docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 | docs/MANUAL_PLAN.md §10.181 */
@@ -5,7 +7,7 @@
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
-import { BASIC_RESOURCES, GENERIC_MINE, type ResourceId } from '@atg/shared';
+import { BUILDINGS, BASIC_RESOURCES, GENERIC_MINE, type ResourceId } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { interiorLabels } from '../i18n/interiorLabels';
@@ -22,7 +24,7 @@ const separator = { level: 3, recipe: GENERIC_MINE.recipe, workforce: 0, workfor
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const bed = (resource: string, remainingT: number, initialT = 1000) => ({ resource, remainingT, initialT, ratePerDay: 0, dryAt: null });
 function read(patch: object = {}, world: object = {}, load = 0.6) {
-  const building = { ...site, ...patch } as PlanetBuilding;
+  const building = { ...site, effBatchesPerDay: BUILDINGS[site.key].batchesPerDayByLevel![site.level - 1]! * 0.427, ...patch } as PlanetBuilding;
   const planet = { buildings: [building], deposits: [bed('ore', 400), bed('gold', 90)], stock: { ore: flow(30), uranium: flow(9) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
   return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load });
 }
@@ -134,10 +136,10 @@ describe('what the mine reads', () => {
 
 describe('the words of the mine', () => {
   it('names what comes out and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'ore')} · 36% of full pace`);
-    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'ore')} · 36\\s%\\s?du plein rythme$`, 'u'));
-    expect(roomLine(read(separator), 'en')).toBe('12 resources · 36% of full pace');
-    expect(roomLine(read(separator), 'fr')).toMatch(/^12 ressources · 36/);
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'ore')} · 42% of full pace`);
+    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'ore')} · 42\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(read(separator), 'en')).toBe('12 resources · 100% of full pace');
+    expect(roomLine(read(separator), 'fr')).toMatch(/^12 ressources · 100/);
     expect(objectName(read().objects.find((o) => o.id === 'bulk-ore')!, 'fr')).toMatch(/30/);
   });
   it('has every state and control in both languages, one short sentence or two', () => {

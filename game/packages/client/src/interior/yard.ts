@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §§14.231, 14.237 */
 /** What the inside of a shipyard shows, read from what its owner already sees. */
 import { buildableSizes, HULLS, shipBuildCost, type EngineType, type HullCategory, type HullSize, type ResourceId } from '@atg/shared';
-import type { PlanetBuilding, WorkReading } from '../api';
-import { yardAt, yardOrders, type YardStop, type YardWorld } from '../scenes/three/architecture/yardOrders';
+import type { WorkReading } from '../api';
+import { yardService, type YardStop } from '../scenes/three/architecture/yardOrders';
 import type { RoomState } from './roomPlan';
 import type { TelescopeFacts } from './telescope';
 
@@ -52,12 +53,9 @@ export function bayOf(level: number, good: ResourceId): number {
 
 const said: Partial<Record<YardStop, YardState>> = { order: 'idle', suspended: 'suspended', queued: 'queued', line: 'queued', held: 'queued', delivery: 'delivery', paused: 'paused', crew: 'unstaffed' };
 
-/** Damage slows no order of the world: the room keeps the true pace, and its notes tell the damage. */
-const whole = (c: PlanetBuilding['condition']) => c && c.hp > 0 ? { ...c, hp: c.maxHp } : c;
-
 /** `open` and `crew` come from the shift that every room reads the same way. */
 export function yardFacts({ building, planet: w, load, outside }: RoomState, open: boolean, crew: number): YardFacts {
-  const b = building as PlanetBuilding, now = w.serverNowMs, first = yardOrders({ ...b, runPct: b.runPct ?? 100, condition: whole(b.condition) }, w as YardWorld), reading = now === undefined ? first : yardAt(first, now);
+  const b = building, now = w.serverNowMs, reading = yardService(b, w);
   // The surface stops at the announced time, between two readings of the world.
   const served = open && crew > 0, turns = served && load !== 0, main = turns ? clip(reading.main?.speed ?? 0) : 0, side = turns ? clip(reading.bench?.speed ?? 0) : 0;
   const mine = (w.orders ?? []).filter((o) => o.subject?.hostId === b.id && o.subject.store === 'world');

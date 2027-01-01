@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
@@ -5,7 +7,7 @@
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** @verifies docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 */
 import { readFileSync } from 'node:fs';
-import { CLIMATE_CRYSTAL, CRYSTAL_RESOURCES } from '@atg/shared';
+import { BUILDINGS, CLIMATE_CRYSTAL, CRYSTAL_RESOURCES } from '@atg/shared';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { interiorLabels } from '../i18n/interiorLabels';
@@ -20,7 +22,7 @@ const site = { key: 'crystal_extractor', id: 'gem', level: 1, status: 'active', 
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const bed = (resource: string, remainingT: number, initialT = 1000) => ({ resource, remainingT, initialT, ratePerDay: 0, dryAt: null });
 function read(patch: object = {}, world: object = {}, load = 0.6, outside?: NonNullable<RoomPlan['crystal']>['outside']) {
-  const building = { ...site, ...patch } as PlanetBuilding;
+  const building = { ...site, effBatchesPerDay: BUILDINGS[site.key].batchesPerDayByLevel![site.level - 1]! * 0.427, ...patch } as PlanetBuilding;
   const planet = { climate: 'hot', buildings: [building], deposits: [bed('crystal_hot', 400), bed('gold', 90)], stock: { crystal_hot: flow(30), uranium: flow(9) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
   return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load, outside });
 }
@@ -103,9 +105,9 @@ describe('what the crystal extractor reads', () => {
 
 describe('the words of the crystal extractor', () => {
   it('names what comes out and the pace under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'crystal_hot')} · 36% of full pace`);
-    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'crystal_hot')} · 36\\s%\\s?du plein rythme$`, 'u'));
-    expect(roomLine(read({}, {}, 0.004), 'en')).toContain('less than 1%');
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'crystal_hot')} · 42% of full pace`);
+    expect(roomLine(read(), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'crystal_hot')} · 42\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(read({ effBatchesPerDay: 0.01 }), 'en')).toContain('less than 1%');
     expect(objectName(read().objects.find((o) => o.id === 'bulk-crystal_hot')!, 'fr')).toMatch(/30/);
   });
   it('has every state and control in both languages, one short sentence', () => {

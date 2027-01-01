@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 import {
@@ -123,6 +124,14 @@ export function yardAt(reading: YardReading, now: number) {
   if (reading.next === undefined || now < reading.next) return reading;
   const current = (s?: Station) => s?.until !== undefined && now >= s.until ? { speed: 0, lock: s.lock } : s;
   return read(reading.fit, current(reading.main), current(reading.bench));
+}
+
+// Damage dims the surface machinery but does not slow an order on the server.
+export function yardService(b: PlanetBuilding, world: Partial<YardWorld>) {
+  const health = b.condition;
+  const condition = health && health.hp > 0 ? { ...health, hp: health.maxHp } : health;
+  const reading = yardOrders({ ...b, runPct: b.runPct ?? 100, condition }, { ...world, population: world.population ?? 0 });
+  return world.serverNowMs === undefined ? reading : yardAt(reading, world.serverNowMs);
 }
 
 export function yardOrders(b: PlanetBuilding, world: YardWorld): YardReading {

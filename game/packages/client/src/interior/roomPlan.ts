@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/MANUAL_PLAN.md §10.188 */
@@ -70,6 +71,7 @@ import { smelterFacts, type SmelterFacts } from './smelter';
 import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
 import { workshopFacts, type CouchJob, type WorkshopFacts } from './workshop';
 import { foundryFacts, patterns, type FoundryFacts } from './foundry';
+import { serviceLevel } from '../components/serviceLevel';
 import { yardFacts, type YardFacts } from './yard';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
@@ -88,13 +90,11 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'shipyard', 'weapon_foundry',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
-type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'effBatchesPerDay' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder' | 'completesAt'>>;
 /** The building has a finished room. */
 export const hasRoom = (key: string): key is RoomKey => roomKeys.some((k) => k === key);
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
 /** Every first building site can be visited, and every standing building that has a room. */
-export const hasInterior = (b: Pick<Site, 'key' | 'status' | 'upgradeTo'>) => !isStanding(b) || hasRoom(b.key);
+export const hasInterior = (b: Pick<PlanetBuilding, 'key' | 'status' | 'upgradeTo'>) => !isStanding(b) || hasRoom(b.key);
 
 export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' | 'recipe' | 'pace'
   | 'seam' | 'well' | 'winder' | 'flow'
@@ -234,6 +234,8 @@ export interface RoomPlan {
   key: BuildingKey;
   level: number;
   active: boolean;
+  /** Delivered share shown in Industry. Independent of the machine load. */
+  outputShare: number;
   /** People at work, before the size of the room is known. Zero when nobody serves the building. */
   crew: number;
   /** Eighths of the workers of this world: Humans, the Forged, the Vess. */
@@ -266,9 +268,9 @@ export interface RoomPlan {
   notes: RoomNote[];
 }
 export interface RoomState {
-  building: Site;
+  building: PlanetBuilding;
   planet: Pick<PlanetDetail, 'buildings' | 'vehicles'> & Partial<Pick<PlanetDetail,
-    'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
+    'governance' | 'climate' | 'peoples' | 'population' | 'tech' | 'hibernation' | 'shift' | 'stock' | 'storageUsedT' | 'storagePooledT' | 'storageCapT'
     | 'ageForecast' | 'demographics' | 'popCap' | 'survivalForecasts' | 'clockDeadlines'
     | 'deposits' | 'orders' | 'machining'
     | 'illness' | 'ledger' | 'id' | 'groundUnits' | 'probes' | 'planetEfficiency'
@@ -295,7 +297,7 @@ export interface RoomState {
 
 export const crewShown = roomCrewSize;
 /** One figure for each sixth of the full shift, at least one when served. */
-export function crewCount({ workforce, workforceOptimal, status }: Pick<Site, 'workforce' | 'workforceOptimal' | 'status'>) {
+export function crewCount({ workforce, workforceOptimal, status }: Pick<PlanetBuilding, 'workforce' | 'workforceOptimal' | 'status'>) {
   if (status !== 'active' || workforce <= 0) return 0;
   return Math.min(ROOM_CREW_STEPS, Math.max(1, Math.round((ROOM_CREW_STEPS * workforce) / Math.max(1, workforceOptimal))));
 }
@@ -803,6 +805,7 @@ export function roomPlan(state: RoomState): RoomPlan {
     key,
     level: building.level,
     ...reading,
+    outputShare: serviceLevel(building, planet).share,
     active: reading.active ?? building.status === 'active',
     crew: reading.crew ?? crewCount(building),
     folk: reading.folk ?? folkOf(planet.peoples?.counts),

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @verifies docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.199 | docs/DESIGN_SYSTEM_APP.md §14.205 | docs/MANUAL_PLAN.md §10.183 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -21,7 +23,7 @@ const steels = Object.values(RECIPES).filter((r) => (r.buildings as readonly str
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const full = { ore: flow(30), carbon: flow(20), uranium: flow(9), steel_l: flow(12), steel_h: flow(4), water: flow(50), hydrogen: flow(3), gold: flow(8) };
 function read(patch: object = {}, world: object = {}, load = 0.6) {
-  const building = { ...site, ...patch } as PlanetBuilding;
+  const building = { ...site, effBatchesPerDay: BUILDINGS[site.key].batchesPerDayByLevel![site.level - 1]! * 0.427, ...patch } as PlanetBuilding;
   const planet = { buildings: [building], stock: full, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
   return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load });
 }
@@ -127,7 +129,7 @@ describe('a smelter that burns a stock', () => {
     const lone = read({ burn: { pace: 0.5 } }, { orders: [order('gold', 'hydrogen', { subject: { name: 'gold', hostId: 'other', store: 'world' } })] });
     expect(lone.smelter).toMatchObject({ job: 'burn', feeds: [], product: null });
     expect(goods(lone)).toEqual([]);
-    expect(roomLine(lone, 'en')).toBe('Burning · 36% of full pace');
+    expect(roomLine(lone, 'en')).toBe('Burning · 50% of full pace');
   });
   it('runs at the pace that the surface shows', () => {
     const b = { ...site, burn: { pace: 0.25 } } as PlanetBuilding;
@@ -137,9 +139,9 @@ describe('a smelter that burns a stock', () => {
 
 describe('the words of the smelter', () => {
   it('names the steel or the burning, and the pace, under the title', () => {
-    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'steel_l')} · 36% of full pace`);
-    expect(roomLine(read({ recipe: 'steel_h' }), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'steel_h')} · 36\\s%\\s?du plein rythme$`, 'u'));
-    expect(roomLine(burning(), 'en')).toBe(`Burning ${resourceName('en', 'water')} · 36% of full pace`);
+    expect(roomLine(read(), 'en')).toBe(`${resourceName('en', 'steel_l')} · 42% of full pace`);
+    expect(roomLine(read({ recipe: 'steel_h' }), 'fr')).toMatch(new RegExp(`^${resourceName('fr', 'steel_h')} · 42\\s%\\s?du plein rythme$`, 'u'));
+    expect(roomLine(burning(), 'en')).toBe(`Burning ${resourceName('en', 'water')} · 60% of full pace`);
     expect(roomLine(burning(), 'fr')).toContain(resourceName('fr', 'water'));
     expect(objectName(read().objects.find((o) => o.id === 'bulk-ore')!, 'fr')).toMatch(/30/);
   });

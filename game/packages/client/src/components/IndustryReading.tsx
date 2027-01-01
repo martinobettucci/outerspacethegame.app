@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
@@ -17,7 +18,7 @@ import { siteName } from '../i18n/genericMine';
 import { ledgerLabels } from '../i18n/ledgerLabels';
 import { powerLabels } from '../i18n/powerLabels';
 import { resourceName } from '../i18n/terms';
-import { percentText } from '../i18n/tradeLabels';
+import { outputPercent, outputText } from '../i18n/output';
 import { workLabels, type Cause } from '../i18n/workLabels';
 import { censusOf } from './colonyCensus';
 import { ResourceIcon } from './InventoryVisuals';
@@ -50,8 +51,6 @@ export function givesText(b: Pick<PlanetBuilding, 'key' | 'level' | 'service'>, 
 
 const holdText = (lang: Lang, hold: Hold) =>
   hold.startsWith('input:') ? limitingText(lang, hold) : workLabels[lang].hold[hold as Cause];
-/** The same rounding as in the panel of the building: never better than it is. */
-const shown = (share: number) => Math.floor(share * 100 + 1e-6);
 
 /** The goods that one building makes or uses, in tonnes a day. */
 function goodsOf(ledger: PlanetDetail['ledger'], side: 'made' | 'used', id: string): [ResourceId, number][] {
@@ -73,9 +72,9 @@ export function IndustryReading({ planet, lang, onBuilding }: {
   ));
   const rows = planet.buildings.filter((b) => !isSite(b)).map((b) => {
     const { share, hold } = serviceLevel(b, planet, team), name = siteName(lang, b);
-    return { b, name, hold, level: shown(share) };
+    return { b, name, hold, share, level: outputPercent(share) };
   });
-  const row = ({ b, name, hold, level }: (typeof rows)[number]) => {
+  const row = ({ b, name, hold, share, level }: (typeof rows)[number]) => {
     const missing = missingInputs(b), used = goodsOf(planet.ledger, 'used', b.id), made = goodsOf(planet.ledger, 'made', b.id);
     const best = bestCrew(b, planet.population), posts = b.status === 'active' ? b.workforce : 0;
     const sleeping = posts * team.standby, now = posts * team.hands + sleeping;
@@ -108,9 +107,9 @@ export function IndustryReading({ planet, lang, onBuilding }: {
                   {sleeping > 0 && <Standby count={sleeping} whole={team.hands === 0} lang={lang} />}</>}
             </span>
           </span>
-          <span className="industry-level" data-tone={level === 0 ? 'danger' : level < 100 ? 'warning' : undefined}><small>{columns.level} </small>
+          <span className="industry-level" data-tone={!hold ? undefined : share === 0 ? 'danger' : 'warning'}><small>{columns.level} </small>
             <span className="hw-gauge" aria-hidden="true"><span style={{ width: `${level}%` }} /></span>
-            <b>{percentText(lang, level)}</b> {level < 100 && hold && (supply
+            <b data-trickle={share > 0 && share < 0.01 || undefined}>{outputText(lang, share)}</b> {level < 100 && hold && (supply
               ? <CrewSupplies lacks={team.lacks} living={living} lang={lang} /> : <span>{holdText(lang, hold)}</span>)}
           </span>
           <ChevronRight size={16} aria-hidden />

@@ -7414,28 +7414,20 @@ not discovered yet is a shadow without a name.
 
 ### 14.246 The pace written in the title of a room (O1.131)
 
-`@spec` docs/BACKLOG.md#O1-131 | docs/DAT.md §14.206
+`@spec` docs/BACKLOG.md#O1-131 | docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.206, 14.248
 
-The machines of a room turn at the square root of the real output, so that a weak output still moves
-visibly (`buildingDrive.ts`, `siteActivity.ts`). That root is made for the eye and the ear only. Every figure written for the
-player, the title of the room first, gives the real share: output delivered over the output of the level at full crew and full run.
-One function beside the root, `shareOfSpeed`, turns the speed of the machines back into that share, and no screen writes the speed itself.
+The room plan takes the share printed in the heading from the same `serviceLevel` as Industry (§14.248).
+A recipe compares the batches delivered with what the level can give on this world at full run with its best crew,
+including the government, post and team. A trace seam and the Autonomous Generic Mine have their own ceilings.
+A smelter burning a surplus gives the share of its burning rate.
 
-The title of each room takes its figure from these sources. Nothing is computed on the server for it.
+A workshop working on the Forged gives its daily chassis capacity against that of its level. When only articles
+move it gives their service rate. A shipyard gives the higher rate of the orders moving on its slip and bench.
+With neither at work each gives zero. The clinic, research center and observation station give their service coverage.
 
-- **Water plant, mine, generic mine, farm, smelter, refinery, fuel cell plant, crystal extractor, lab.** The speed of the
-  room turned back into the share: the batches that the server delivers over those of the level, or, on a burning smelter, the
-  share of its burning rate.
-- **Workshop.** Its machines follow the crew on the benches, not an output: the speed is not turned back. While a Forged is
-  built, overhauled or taken apart, the title gives the capacity of the workshop today (`peoples.workshop.capacity`) over that of
-  its level at its best crew (`WORKSHOP_CHASSIS_PER_DAY`). With articles only, it gives the article rate served with the building
-  (`service.articleRate`). With nothing moving, zero.
-- **Shipyard.** Its speed is already the rate that the server gives to the order (`service.effective`, `service.articleRate`).
-  It is written as it is.
-- **Clinic, research center, observation station.** Their `service.rate`, already real.
-
-The figure is rounded to the whole percent, « less than 1% » between zero and one, and stops at 100% when a bonus takes the output
-above that of the level.
+The title and Industry cut the share down to whole percent and write « less than 1% » for a positive share below
+one percent. The crew curve cuts down its output the same way. It measures the effect of staffing alone.
+Machine speeds, including the square root that keeps a weak output visible and audible, drive only the scene.
 
 ### 14.247 The time of an article, one source (O1.132)
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
@@ -22,11 +23,10 @@ import { resourceName, type Language } from '../i18n/terms';
 import { formatTonnes } from '../access/bridgeCopy';
 import { combatText } from '../combat/copy';
 import { titleTerm } from '../i18n/catalogue';
-import { routeValue } from '../i18n/issuedNames';
+import { outputText } from '../i18n/output';
 import { formatMetric, formatPeople } from '../i18n/displayUnits';
 import { mealWords } from '../i18n/mealWords';
 import { interiorLabels } from '../i18n/interiorLabels';
-import { shareOfSpeed } from '../scenes/three/architecture/buildingDrive';
 import { fleetLabels } from '../i18n/fleetLabels';
 import { worksLabels } from '../i18n/worksLabels';
 import type { ProbeLevel, UnitKey } from '@atg/shared';
@@ -139,33 +139,28 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.homes) {
     return t.homesLine(formatPeople(lang, plan.homes.count), plan.homes.part);
   }
-  // @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246. The share of full pace as it is printed.
-  // The pace of a room is the speed of its machines and is read back into a share first.
-  const percent = (share: number) => share > 0 && share < 0.01 ? t.tricklePace : routeValue(Math.round(share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%');
-  const paced = plan.water ?? plan.crystal ?? plan.farm ?? plan.refinery ?? plan.cells ?? plan.lab;
-  if (paced) {
-    const share = percent(shareOfSpeed(paced.pace));
-    if (plan.farm) return t.farmLine(plan.farm.lines.filter((line) => line.pace > 0).length, share);
-    return t.waterLine(resourceName(lang, plan.crystal?.resource ?? (plan.water ?? plan.refinery ?? plan.cells ?? plan.lab)!.product.resource), share);
-  }
+  const share = outputText(lang, plan.outputShare);
+  if (plan.farm) return t.farmLine(plan.farm.lines.filter((line) => line.pace > 0).length, share);
+  const product = plan.crystal?.resource ?? (plan.water ?? plan.refinery ?? plan.cells ?? plan.lab)?.product.resource;
+  if (product) return t.waterLine(resourceName(lang, product), share);
   if (plan.mine) {
-    const { pace, goods } = plan.mine, what = goods.length > 1 ? t.mineGoods(goods.length) : resourceName(lang, goods[0]!.resource);
-    return t.waterLine(what, percent(shareOfSpeed(pace)));
+    const { goods } = plan.mine, what = goods.length > 1 ? t.mineGoods(goods.length) : resourceName(lang, goods[0]!.resource);
+    return t.waterLine(what, share);
   }
   if (plan.smelter) {
-    const { pace, job, feeds } = plan.smelter, what = job !== 'burn' ? resourceName(lang, job) : t.smelterBurning(feeds[0] ? resourceName(lang, feeds[0].resource) : '');
-    return t.waterLine(what, percent(shareOfSpeed(pace)));
+    const { job, feeds } = plan.smelter, what = job !== 'burn' ? resourceName(lang, job) : t.smelterBurning(feeds[0] ? resourceName(lang, feeds[0].resource) : '');
+    return t.waterLine(what, share);
   }
   if (plan.workshop) {
-    const { share, couches, benches, more } = plan.workshop, jobs = [...new Set(couches.flatMap((c) => c.job ?? []))], made = benches.filter((b) => b.item).length + more;
-    return t.workshopLine(jobs, made, percent(share));
+    const { couches, benches, more } = plan.workshop, jobs = [...new Set(couches.flatMap((c) => c.job ?? []))], made = benches.filter((b) => b.item).length + more;
+    return t.workshopLine(jobs, made, share);
   }
   if (plan.market) return t.marketLine(plan.market.counters.filter((c) => c.kind !== 'free').length, plan.market.counters.length);
-  if (plan.clinic) return t.clinicLine(routeValue(Math.round(plan.clinic.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  if (plan.clinic) return t.clinicLine(share);
   // The figure of the panel, written the same way.
   if (plan.telescope) return plan.telescope.range > 0 ? t.telescopeLine(formatMetric(lang, plan.telescope.range, 'pc', plan.telescope.digits)) : t.telescopeDark;
-  if (plan.research) return t.researchLine(routeValue(Math.round(plan.research.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
-  if (plan.obs) return t.obsLine(routeValue(Math.round(plan.obs.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
+  if (plan.research) return t.researchLine(share);
+  if (plan.obs) return t.obsLine(share);
   if (plan.probe) return plan.probe.grade ? t.probeLine(probeKind(plan.probe.grade, lang)) : t.probeEmpty;
   if (plan.foundry) {
     // The piece and its stage. Everything that stops or slows the line is a note beside the plate.
@@ -173,9 +168,8 @@ export function roomLine(plan: RoomPlan, lang: Language) {
     return piece ? titleTerm(lang, piece.item) + ' · ' + f[piece.board ? 'board' : 'gun'][piece.stage - 1] : f.idle;
   }
   if (plan.yard) {
-    // The slip and the bench are paced by the service rate, which is a share already.
-    const { pace, hull } = plan.yard;
-    return t.yardLine(hull && hullName(hull, lang), percent(pace));
+    const { hull } = plan.yard;
+    return t.yardLine(hull && hullName(hull, lang), share);
   }
   if (plan.storage) {
     const { used, cap, free } = plan.storage;

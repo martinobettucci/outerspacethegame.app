@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
@@ -15795,3 +15796,12 @@ The six foundries of the played proof share one colony with 191 adults
 and 181 workers assigned. The played visits and pictures on three screens,
 the stereo film, listening, opening times on the built client, the
 database privacy check at both speeds and the full campaign remain open.
+
+## 2027-01-01 — One share in the room and Industry (O1.133)
+
+The same partial shift gives 38 % of the catalogue and 34 % of what a world with a 1.1 multiplier can make.
+Use the latter in both places. The room plan reads Industry's service level even when the machines stop for a picture.
+The burner has its own rate. The workshop counts chassis before articles. The shipyard follows the orders that
+actually advance. Its combined machine speed still controls the standby lamps.
+The crew dial cuts down the result of the staffing curve, including in its spoken label. A full store can stop
+deliveries while that curve still shows what the crew could make.

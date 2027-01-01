@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 .industry { container: industry / inline-size; min-width: 0; font-variant-numeric: tabular-nums }
 .industry-head, .industry-row {
@@ -41,7 +42,8 @@
 .industry-good[data-short] b { color: #ff9b84 }
 .industry-crew svg { margin-right: 2px; vertical-align: -2px; color: #a7cddc }
 .industry-level { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: baseline }
-.industry-level .hw-gauge { grid-column: 1 / -1 }
+.industry-level .hw-gauge, .industry-level > b[data-trickle] { grid-column: 1 / -1 }
+.industry-level > b[data-trickle] + span { grid-column: 1 / -1 }
 .industry-level[data-tone] > span:not(.hw-gauge) { color: var(--light-warm) }
 .industry-level[data-tone="danger"] > :is(b, span:not(.hw-gauge)) { color: #ff9b84 }
 /* Side by side on a wide window, one second line on a narrow one. */

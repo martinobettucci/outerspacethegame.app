@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-133 | docs/DAT.md §§14.246, 14.248 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 -->
@@ -113,6 +114,8 @@
 # CHANGELOG
 
 ## [Non publié]
+
+- Le titre de chaque salle et l’onglet Industrie affichent le même pourcentage de production, y compris quand une fonderie brûle un surplus (O1.133).
 
 <!-- @spec docs/BACKLOG.md#O1-131 | docs/DAT.md §14.246 -->
 - Dans une salle, le titre dit la vraie production : un bâtiment qui rend 38 % du plein rythme affiche 38 %, et plus 62 % (O1.131).
