@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 */
 import { CRYSTAL_RESOURCES, type CrystalResource, type ResourceId } from '@atg/shared';
 import * as T from 'three';
@@ -5,6 +6,9 @@ import { cuts } from '../architecture/factoryCycles';
 import type { Kit } from './kit';
 import { hue, lamp } from './machines';
 import type { Look } from './mineLooks';
+
+/** The colours of the colony model: pearl shells, brass bands, frost and slate. */
+export const tint = { pearl: 0xd5dad8, brass: 0xb08a3c, frost: 0x9db2bc, slate: 0x4a5a66, carbon: 0x2c3338, blue: 0x4aa8ff, red: 0xff3326, amber: 0xffa63a, stump: 0x6a6460 } as const;
 
 /** The four crystals, drawn with the facets, the proportions and the colours of the colony model
  * (`cuts`): told apart by their shape, never by their colour alone. */

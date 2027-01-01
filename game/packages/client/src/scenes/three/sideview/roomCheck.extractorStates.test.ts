@@ -1,9 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/ANIMATION.md §40 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/ANIMATION.md §40 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/ANIMATION.md §18 */
 import { describe, expect, it } from 'vitest';
 import { report, watchRoom } from './roomCheck';
 import { rooms } from './rooms';
 import { sampleExtractor } from './sampleRoom';
+
+type CrystalOutside = NonNullable<Parameters<typeof sampleExtractor>[2]>['outside'] | null;
 
 const LONG = Number(process.env.ROOM_SECONDS ?? 0), build = rooms.crystal_extractor.build;
 
@@ -28,7 +32,8 @@ describe('crystal extractor: its states touch nothing either', () => {
   it.each([
     ['works', { status: 'constructing', upgradeTo: 2 }], ['refit', { status: 'retooling' }], ['repair', { condition: { hp: 50, maxHp: 100, repairDueAt: 1 } }],
     ['damaged', damage], ['dry', { limiting: 'deposit_dry', runPct: 100 }, 0, 0], ['nearly empty', {}, 1, 0.02], ['full', { limiting: 'storage_full', runPct: 100 }, 0], ['abandoned', { condition: { hp: 0, maxHp: 100, abandoned: true } }],
-  ] as [string, object, number?, number?][])('%s', (_, patch, pace = 0.6, left = 0.7) => {
-    for (const [level, crystal] of [[1, 'crystal_hot'], [3, 'crystal_nox']] as const) expect(report(watchRoom(build, sampleExtractor(level, pace, { patch, crystal, left }), { seconds: 24, dt: 0.15, rehearsal: 150 }).findings)).toEqual([]);
-  }, 120_000);
+    ['rain at night', {}, 1, 1, { daylight: 0, fall: { kind: 'rain', strength: 1 } }], ['snow', {}, 1, 1, { daylight: 1, fall: { kind: 'snow', strength: 1 } }], ['less crew', {}, 0.5, 0.7, null, 40],
+  ] as [string, object, number?, number?, CrystalOutside?, number?][])('%s', (_, patch, pace = 0.6, left = 0.7, outside = null, workforce = 100) => {
+    for (const [level, crystal] of [[1, 'crystal_hot'], [2, 'crystal_cold'], [3, 'crystal_nox']] as const) expect(report(watchRoom(build, sampleExtractor(level, pace, { patch, crystal, left, workforce, outside: outside ?? undefined }), { seconds: LONG || 24, dt: LONG ? 0.1 : 0.15, rehearsal: 150 }).findings)).toEqual([]);
+  }, LONG ? 3_600_000 : 120_000);
 });

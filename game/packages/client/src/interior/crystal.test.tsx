@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
+/** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/DESIGN_SYSTEM_APP.md §14.207 | docs/MANUAL_PLAN.md §10.185 */
 /** @verifies docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -16,10 +18,10 @@ import { showDesk } from './useInterior';
 const site = { key: 'crystal_extractor', id: 'gem', level: 1, status: 'active', workforce: 100, workforceOptimal: 100, recipe: 'extract:crystal_hot', limiting: 'ok', runPct: 100 } as PlanetBuilding;
 const flow = (amount: number) => ({ amount, ratePerDay: 0 });
 const bed = (resource: string, remainingT: number, initialT = 1000) => ({ resource, remainingT, initialT, ratePerDay: 0, dryAt: null });
-function read(patch: object = {}, world: object = {}, load = 0.6) {
+function read(patch: object = {}, world: object = {}, load = 0.6, outside?: NonNullable<RoomPlan['crystal']>['outside']) {
   const building = { ...site, ...patch } as PlanetBuilding;
   const planet = { climate: 'hot', buildings: [building], deposits: [bed('crystal_hot', 400), bed('gold', 90)], stock: { crystal_hot: flow(30), uranium: flow(9) }, storageUsedT: 60, storageCapT: 100, ...world } as unknown as PlanetDetail;
-  return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load });
+  return roomPlan({ building, planet, craft: null, gear: null, vehicles: null, load, outside });
 }
 const desks = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'desk' ? o.desk : []));
 const goods = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'bulk' ? o.resource : []));
@@ -83,6 +85,12 @@ describe('what the crystal extractor reads', () => {
     for (const patch of [{ status: 'retooling' }, { status: 'constructing', upgradeTo: 2 }, { condition: { hp: 5, maxHp: 9, repairDueAt: 1 } }]) expect(desks(read(patch))).toEqual([]);
     expect(desks(read({ workforce: 0 }))).toContain('shift');
     expect(new Set(read().objects.map((o) => o.id)).size).toBe(read().objects.length);
+  });
+  it('has the light of the hour and what falls, whoever serves, and is not built again for them', () => {
+    const storm = { daylight: 0.1, fall: { kind: 'rain', strength: 1 } } as const, wet = (patch: object = {}) => read(patch, {}, 0.6, storm);
+    expect(read().crystal!.outside).toEqual({ daylight: 1, fall: null });
+    expect(wet().crystal!.outside).toEqual(storm); expect(wet({ workforce: 0 }).crystal!.outside).toEqual(storm);
+    expect(contentSignature(wet())).toBe(contentSignature(read()));
   });
   it('is built again for works, damage or a crew, never for a reading, a deposit or a stop', () => {
     const now = contentSignature(read());

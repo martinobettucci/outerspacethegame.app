@@ -4472,29 +4472,39 @@ sideways, in both languages, against the tables above.
 
 ### 14.207 · Inside the crystal extractor (O1.59)
 
-> @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.201 | docs/MANUAL_PLAN.md §10.185
+> @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.201, 14.237 | docs/MANUAL_PLAN.md §10.185
 
-A high bright hall built over a living deposit. The glowing spires and the arms
-round them are the centre of the first picture. The matter goes from left to
-right and gets cleaner, smaller and quieter on the way.
+A dark terrace in the open, at the foot of a living deposit. The spires are the
+building: the tallest stands nine, eleven, then fourteen times as high as the person
+in front of it, under the sky and the weather of the world. The visitor stands at the
+washing, with the spires and the arms over it. The matter goes from left to right and
+gets cleaner, smaller and quieter on the way.
 
-1. **Control cabin**, on the far left: pearl walls, a brass band, a glass side
-   towards the deposit, an ochre step. Its desk carries the column of lamps.
-2. **Deposit.** Rock comes up through the floor and the spires grow out of it.
-   The six-sided bed shakes round the rock on six steel feet with brass rings.
-3. **Arms**, in carbon, pearl, brass and slate. Each stands aside, comes to its
-   line, opens its red beam on one spire, closes it and leaves. Somebody aims it
-   from the floor, behind a dark visor fixed on its stand.
-4. **Chute and collector.** The pieces go round the bed to the chute and roll
-   away under pearl rails.
+1. **Deposit.** A dark mound of rock in the middle, and the spires that grow out of
+   it. The six-sided bed shakes round the rock on its dark foot, over six steel feet
+   with brass rings. A gallery at its height, with its stair, brings somebody close.
+2. **Arms** on their posts round the bed, in carbon, pearl, brass and slate, higher
+   than most spires. Each stands aside, comes to its line, opens its red beam on one
+   spire, closes it and leaves. Somebody aims it from the front, under a small roof,
+   behind a dark visor fixed on its stand.
+3. **Chute and collector.** The rim of the bed shakes the pieces round to the chute in
+   front. They roll away under pearl rails, under one long low roof.
+4. **Cut ground.** The roots of the deposit run through the rock under the bed. As
+   many of them glow as the deposit still holds.
 5. **Washer.** Grey with dust before the jets, clear after them, behind a glass.
 6. **Sorter.** Three gaps, one wider than the other: small, middle and large
    pieces drop into three closed drawers.
-7. **Check** under a lamp, on a bench, then **padded racks** and the store with
-   its glass, then the loading bay and the gate.
+7. **Control cabin** to the right of the deposit: pearl walls, a dark roof with its glass,
+   a glass side towards the bed, five wide readings. Its roof carries the column of lamps.
+8. **Check** under a lamp, on a bench, then **padded racks** and the store with
+   its glass, each line under its own low roof, then the load on its round plate at the
+   edge of the quay.
 
-Behind the line stand the cooling towers with their vanes and the glass coolant
-tanks, as on the colony.
+Behind the deposit stand the tall tower with its three lit storeys and the coolant
+tanks on the left, the low tower on the right, as on the colony.
+
+**Roofs.** They are low, dark and thin, and stand only over hands at work. None hides
+the foot of the spires from the first view. Nothing falls under them.
 
 **Every crystal at first sight**, by its shape and never by colour alone. The
 shapes are those of the colony model and of its deposit. The spires, the pieces
@@ -4511,15 +4521,16 @@ The room and the manual name only the crystal that this building draws.
 
 **The deposit is real.** The bodies of the spires stand at the share of the
 deposit that is left and keep their pointed caps. At zero only grey cut stumps
-are left in the rock. The room says no figure about it: the planet panel has it.
+are left in the rock. The roots in the cut ground go out with the same share. The place says no figure
+about it: the planet panel has it.
 
 **Levels.** Machines keep their size and what a level had stays.
 
-| Level | At the deposit | In the hall |
+| Level | At the deposit | Beside it |
 |---|---|---|
-| 1 | Five spires, one arm, a cooling tower, a coolant tank | One bay to check and shelve |
-| 2 | Nine spires, a second arm, its tower and its tank | Two bays |
-| 3 | Twelve spires, a third arm, the turning dish on its mast, an emitter on five corners of the bed | Three bays |
+| 1 | Five spires, one arm on the right, the tall tower, a coolant tank | One bay to check and shelve |
+| 2 | Nine spires, a second arm on the left, the low tower, a second tank | Two bays |
+| 3 | Twelve spires, a third arm behind, the turning dish and its red lamp over the tall tower, five violet posts round the bed | Three bays |
 
 A building carries no mounted accessory: only ships do. The parts of each level
 are what can be seen of its equipment.
@@ -4529,10 +4540,10 @@ are what can be seen of its equipment.
 | State | What is seen |
 |---|---|
 | Running | The bed shakes, arms cut, pieces roll, at the pace of the day |
-| Paused | Dark, arms aside, beams closed, a blue lamp, everybody under a duty lamp. The break of each spire keeps a faint glow, as on the colony |
-| Empty deposit | As paused, only grey stumps, a red lamp at the top of the column |
+| Paused | Lamps out, the spires lose their light, arms aside, beams closed, a blue lamp, everybody under a duty lamp, one of them up on the gallery. The sky stays. The break of each spire keeps a faint glow, as on the colony |
+| Empty deposit | As paused, only grey stumps and dark roots, a red lamp at the top of the column |
 | Full store | As paused, the glasses are full, an amber lamp on the column and on each store |
-| Ordinary mine without workers | Dark, still, silent, nobody |
+| Nobody on duty | Every lamp and window out, still, silent, nobody. Only the sky and the weather |
 | Works | The bars of the next arm on trestles behind a barrier, scaffold and work lamps at the last bay |
 | Refit | A new cutting head on trestles behind a barrier, a tool chest |
 | Damage | A broken arm guard on the floor in a pool of coolant, behind a barrier with beacons, the rest runs |
@@ -4549,8 +4560,10 @@ container its stock, the cabin and its desk the production rate, the duty board
 the number of the crew, the plate the level. Nothing is ordered by a click on
 the picture.
 
-**First view.** The deposit, its arms and the cabin. The line goes off to the
-right. What stands behind the gate goes past both edges of the widest screen.
+**First view.** The foot of the spires, an arm on its crystal, the washing and the
+cabin. The camera climbs to the point of the tallest spire and the red lamp of the
+tower. At the smallest zoom the whole deposit fits under the sky, and land and sky go
+past both edges of the widest screen.
 
 Check the four crystals at each level and a stopped extractor on 1440, 1152 and
 a phone held sideways, in both languages, against the tables above.
@@ -5547,12 +5560,11 @@ Review of the 17 rooms served on 2026-12-31, inside and outside side by side:
 
 | Room | Verdict | The place it must be |
 |---|---|---|
-| Homes, mine, smelter, observation station, telescope, lab, water plant | match | – |
+| Homes, mine, smelter, observation station, telescope, lab, water plant, crystal extractor | match | – |
 | Port, warehouse, depot, workshop | match: they are halls | – |
 | Farm | wrong place | Under the glazed vaults: ribs, glass and daylight, the planted terraces at full depth, tanks outside against the end wall |
 | Clinic | absurd: a barn | Curved storeys around the healing garden, white walls and glass, the recovery dome beside, the analysis tower above |
 | Market | absurd: a barn | The open square: stalls and scales under their awnings around the globe, two arcades behind, the tower at the centre. The sky above |
-| Crystal extractor | wrong scale and place | The bed of living spires in the open, far taller than a person, the arms around it, washing and racks under a low canopy |
 | Refinery | wrong place | Outside among the columns, walkways and spheres at full height, the control cabin and the bench under the blue roof |
 | Fuel cell plant | wrong scale and place | The leaning charging banks at full height under the sky, transformers in front, the discharge coil, the press and the saw in the square block |
 

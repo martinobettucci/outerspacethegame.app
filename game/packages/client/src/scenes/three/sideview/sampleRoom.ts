@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -211,8 +212,8 @@ export function sampleSmelter(level: number, pace: number, { id = 'a', active = 
 
 const CLIMATE_OF = { crystal_hot: 'hot', crystal_cold: 'cold', crystal_temperate: 'temperate', crystal_nox: 'poison' } as const satisfies Record<CrystalResource, string>;
 /** A crystal extractor at a pace, on the world of its crystal, its deposit down to `left`. */
-export function sampleExtractor(level: number, pace: number, { id = 'a', active = true, workforce = 100, crystal = 'crystal_cold', left = 0.7, stock = 300, patch = {}, planet = {} }: {
-  id?: string; active?: boolean; workforce?: number; crystal?: CrystalResource; left?: number; stock?: number; patch?: object; planet?: object;
+export function sampleExtractor(level: number, pace: number, { id = 'a', active = true, workforce = 100, crystal = 'crystal_cold', left = 0.7, stock = 300, outside, patch = {}, planet = {} }: {
+  id?: string; active?: boolean; workforce?: number; crystal?: CrystalResource; left?: number; stock?: number; outside?: RoomState['outside']; patch?: object; planet?: object;
 } = {}): RoomPlan {
   const building = {
     id, key: 'crystal_extractor', level, status: active ? 'active' : 'disabled', upgradeTo: null, workforce: active ? workforce : 0, workforceOptimal: 100,
@@ -220,7 +221,7 @@ export function sampleExtractor(level: number, pace: number, { id = 'a', active 
   } as RoomState['building'];
   const workers = (actives: number) => ({ children: 0, actives, seniors: 0 });
   return roomPlan({
-    building, craft: null, gear: null, vehicles: null, load: pace,
+    building, craft: null, gear: null, vehicles: null, load: pace, outside,
     planet: {
       climate: CLIMATE_OF[crystal], buildings: [building], stock: { [crystal]: { amount: stock, ratePerDay: 0 } }, storageCapT: 1000, storageUsedT: 500, storagePooledT: 0,
       deposits: [{ resource: crystal, remainingT: 5000 * left, initialT: 5000, ratePerDay: 10, dryAt: null }],

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §§14.207, 14.237 | docs/MANUAL_PLAN.md §10.185 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/MANUAL_PLAN.md §10.158 -->
 
 <!-- @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 -->
@@ -105,6 +106,7 @@
 
 ## [Non publié]
 
+- L’extracteur de cristaux se visite en plein air, comme sur la carte : vous êtes au pied d’aiguilles vivantes bien plus hautes que vous, les bras les taillent au-dessus du bac de lavage, et leurs racines s’éteignent dans le sol à mesure que le gisement se vide (O1.122).
 - La station d’eau se visite en plein air, comme sur la carte : vous êtes sous son aqueduc, l’eau court dans le canal au-dessus des arches et tombe dans les cuves rondes, et les voiles bougent au vent (O1.122).
 
 - L’intérieur du laboratoire est maintenant le laboratoire lui-même, ouvert en coupe : le noyau avec son escalier et son ascenseur, trois nacelles de verre reliées par des passerelles et, plus haut, la lanterne et son cristal. Chaque ligne travaille dans sa nacelle, sous le ciel de votre monde (O1.122).
