@@ -1143,3 +1143,13 @@ Verbatim: « montre moi déjà les autres version refusés avec les défauts con
 
 Versions 2 to 5 were sent at 10 h 01. Versions 6, 7 and 8 go now, each with its film and a picture of its faults. The rule of 10 h 01
 holds: the yes or the reservations of the owner wait for the version that the critic accepts (O1.129).
+
+## 2027-01-01, 12 h 09 · The lessons of the trial go into the final film
+
+Verbatim: « mais tout ca cest pour l'essaie, une fois validé ce niveau d'exigence
+sera persisté dans la vidéo finale et on auras pas besoin de autant de boucles car
+on enverras les exigences déjà connues et les défauts déjà rencontrés, right? »
+
+Yes. Every requirement and every fault met in the trial is written in
+`docs/design/FILM_REVIEW.md` and given to each mission of the final film before it
+starts. The maker checks the list first, the critic after. O1.129, in progress.
