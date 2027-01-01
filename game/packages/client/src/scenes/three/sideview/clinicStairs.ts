@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §§14.212, 14.237 | docs/ANIMATION.md §38 */
 /** How people go up in the clinic: two flights of steps, and the lift behind the storeys. */
 import * as T from 'three';
@@ -9,7 +10,7 @@ import { hue, lamp, shadeless } from './machines';
 import type { Matter } from './matter';
 
 /** Steps on two stringers, from the middle of the lowest edge towards +z, with a rail on each side. */
-function steps(k: Kit, { count: n, run, rise, half }: { count: number; run: number; rise: number; half: number }, on: number) {
+export function steps(k: Kit, { count: n, run, rise, half }: { count: number; run: number; rise: number; half: number }, on: number) {
   const a = Math.atan2(rise, run), long = Math.hypot(n * run, n * rise), post = [...new Set([0, 1, 2, 3, 4].map((i) => Math.round((i * (n - 1)) / 4)))];
   k.part('flight', () => {
     for (let i = 0; i < n; i++) { k.box('concrete', i % 2 ? tone.floor : tone.warm, [0, (i + 1) * rise - 0.02, (i + 0.5) * run], [half * 2, 0.04, run], { bevel: 0.008 }); k.box('steel', tone.brass, [0, (i + 1) * rise - 0.012, i * run + 0.004], [half * 2 - 0.02, 0.022, 0.012], { bevel: 0 }); }

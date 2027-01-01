@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @verifies docs/BACKLOG.md#O1-122 | docs/DAT.md §14.233 | docs/DESIGN_SYSTEM_APP.md §§14.181, 14.237 | docs/ANIMATION.md §36 */
@@ -33,7 +35,7 @@ import type { ShipView } from '../../../api';
 import { roomPlan, type RoomKey, type RoomState } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
 import { budget, rooms } from './rooms';
-import { HEAVIEST, sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleLots, sampleMarket, sampleMine, sampleObs, sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop, sampleYard, sampleResearch, sampleProbe } from './sampleRoom';
+import { HEAVIEST, sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleLots, sampleMarket, sampleMine, sampleObs, sampleRefinery, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop, sampleYard, sampleResearch, sampleProbe, sampleFoundry } from './sampleRoom';
 
 const asked = new Set<string>();
 vi.mock('../decodedPicture', () => ({
@@ -82,6 +84,11 @@ function full(key: RoomKey, level: number) {
   if (key === 'smelter') return sampleSmelter(level, 1, { job: level > 1 ? 'steel_h' : 'steel_l', stock: { steel_l: 900, steel_h: 900 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // Every kind of counter, customers in every place, and the heaviest lot under the great bell.
   if (key === 'market') return sampleMarket(level, level > 1 ? [{ give: 'lithium', get: 'silicon', dailyT: 60 }, { lot: sampleLots.ship, endsAt: '2030-01-01T00:00:00Z' }, { x: 'hydrogen', y: 'crystal_hot', rx: 90, ry: 60, dailyT: 40 }] : [{ give: 'food_2', get: 'crystal_hot', dailyT: 60 }], { hulls: ['l', 'l', 'm', 'm', 's'], patch: { condition: { hp: 50, maxHp: 100 } }, outside: { daylight: 0.1, fall: { kind: 'rain', strength: 1 } } });
+  // The heavy barrel, damaged cladding, a queue, full racks and rain at night.
+  if (key === 'weapon_foundry') return sampleFoundry(level, {
+    queue: true, full: true, outside: { daylight: 0, fall: { kind: 'rain', strength: 1 } },
+    patch: { condition: { hp: 87, maxHp: 100 } }, stock: { steel_l: 1e4, steel_h: 1e4, fuel_cells: 1e4, silicon: 1e4 },
+  });
   // The heaviest hull of the level about to be closed, the heaviest article, full bays, and a fallen girder its barrier.
   if (key === 'shipyard') return sampleYard(level, { hull: HEAVIEST[level - 1]!, done: 0.89, item: 'gravity_sling_enhanced', stock: { steel_l: 1e4, steel_h: 1e4, fuel_cells: 1e4 }, patch: { condition: { hp: 50, maxHp: 100 } } });
   // The heaviest article on the bench, the widest sky, rain, and a fallen petal its barrier.

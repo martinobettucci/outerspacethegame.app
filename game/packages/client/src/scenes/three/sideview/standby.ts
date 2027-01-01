@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.235 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.236 | docs/DESIGN_SYSTEM_APP.md §14.237 */
@@ -28,7 +29,7 @@ import type { Mood, Scene } from './stage';
  * nature has none. Each industry room adds its own facts here. */
 export const paceOf = (plan: RoomPlan): number | undefined => plan.water?.pace
   ?? plan.mine?.pace ?? plan.crystal?.pace ?? plan.farm?.pace ?? plan.refinery?.pace ?? plan.cells?.pace ?? plan.smelter?.pace ?? plan.workshop?.pace
-  ?? plan.lab?.pace ?? plan.probe?.pace ?? plan.yard?.pace;
+  ?? plan.lab?.pace ?? plan.probe?.pace ?? plan.yard?.pace ?? plan.foundry?.pace;
 
 /** The crew is there and the line makes nothing: the room goes dark and its
  * people wait. The pace alone decides, so the lamps never go out over a
@@ -38,13 +39,13 @@ export const standsBy = (plan: RoomPlan) => (plan.site ? plan.site.stop !== null
 /** The hour of the world, for a room that lives by it. A research center keeps its own lamps at night:
  * only a part of its light comes from outside. */
 export const daylightOf = (plan: RoomPlan): number | undefined => (plan.homes ?? plan.obs ?? plan.probe)?.daylight ?? (plan.telescope ?? plan.site ?? plan.water ?? plan.clinic ?? plan.crystal ?? plan.refinery)?.outside.daylight
-  ?? (plan.yard ?? plan.lab ?? plan.farm ?? plan.market)?.outside.daylight ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
+  ?? (plan.foundry ?? plan.yard ?? plan.lab ?? plan.farm ?? plan.market)?.outside.daylight ?? (plan.research && 0.4 + 0.6 * plan.research.daylight);
 
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §§14.219, 14.220, 14.226, 14.232, 14.233, 14.234, 14.235 */
 /** A place in the open: its sun and its moon are not lamps of the building. They stay when service stops. */
-export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe || plan.yard || plan.lab || plan.water || plan.farm || plan.clinic || plan.market || plan.crystal || plan.refinery) || !!plan.site;
+export const underSky = (plan: RoomPlan) => !!(plan.telescope || plan.probe || plan.yard || plan.foundry || plan.lab || plan.water || plan.farm || plan.clinic || plan.market || plan.crystal || plan.refinery) || !!plan.site;
 /** Somebody is there to move, at work or at home, or something falls from the sky: the picture goes on. */
-export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site ?? plan.clinic)?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather) || !!(plan.yard ?? plan.lab ?? plan.water ?? plan.farm ?? plan.market ?? plan.crystal ?? plan.refinery)?.outside.fall;
+export const peopled = (plan: RoomPlan) => plan.crew > 0 || !!plan.homes?.residents.length || !!(plan.telescope ?? plan.site ?? plan.clinic)?.outside.fall || !!plan.probe && fallsOn(plan.probe.weather) || !!(plan.foundry ?? plan.yard ?? plan.lab ?? plan.water ?? plan.farm ?? plan.market ?? plan.crystal ?? plan.refinery)?.outside.fall;
 const fallsOn = ({ rain, snow, dust, storm }: { rain: number; snow: number; dust: number; storm: number }) => rain + snow + dust + storm > 0;
 
 /** Share of the way done in a second, for the machines, the lights and their sound. */

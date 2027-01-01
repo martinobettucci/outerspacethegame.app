@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
@@ -15702,3 +15703,31 @@ adults free and show the stair inspector. The two languages use the same
 objects and lead to the same controls. The database, played visits, opening
 on the built client, recording, listening and campaign remain with the
 coordinator. The new place is delivered and the row stays served.
+
+## 2027-01-01 — The casting floor of the weapon foundry (O1.59)
+
+Row 22 follows the building on the map. Its travelling gauge measures the
+single barrel on this line. The three stages belong to the same piece.
+A router uses the sheltered bench on that line. The glazed tower carries
+an alignment head. No launcher, spare gun or pilot flame stands in for an order.
+The military clock sets the duration when the line accepts an order.
+The piece shows paid work and the shelves show the owner's stock.
+The grade of an upgrade does not set the level of the building. A paid
+article frees the line while it waits for space in the private store.
+The inventory and DAT §14.243 record the boundary of the change.
+
+Each of the 213 ten-minute cases begins with 1.5 s at 30 Hz. The
+checks cover all three levels, including restarts and clearance over
+the bands of the heavy gun. Separate tests check the rain over the
+bench, the widest view, both languages and the list without graphics.
+The trial caught a loss of balance on resumption at 86 s. The last
+steps towards a duty lamp are shorter. The whole room with a heavy gun,
+damage, rain and every shelf full reaches 174 parts and 352,216 triangles.
+
+The unit suites pass with 3,502 shared, 4,349 server and 18,497 client
+tests. Nine batches cover all 836 client files once. The configuration
+checks include the terrain, studies, prices, crew and order queue.
+The six foundries of the played proof share one colony with 191 adults
+and 181 workers assigned. The played visits and pictures on three screens,
+the stereo film, listening, opening times on the built client, the
+database privacy check at both speeds and the full campaign remain open.

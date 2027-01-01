@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.220 | docs/DESIGN_SYSTEM_APP.md §14.231 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 */
@@ -114,6 +115,10 @@ const places: Record<Exclude<Desk, 'store'>, string> = {
   engine: '[data-use-target="recipe"]',
   // The orders of a yard, with the hulls under way.
   slip: '[data-use-target="hull"]',
+  works: '[data-block=works]',
+  post: '[data-block=post]',
+  garrison: '[data-block=garrison]',
+  integrity: '[data-block=integrity]',
 };
 /** Unfolds the block that holds these controls, brings it under the eyes and
  * gives the keyboard to its first control. `item` tells one line of a farm, or one accessory, from the others. */
@@ -122,6 +127,15 @@ export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>
   if (!section) return false;
   unfold(section);
   section.scrollIntoView({ block: 'start', behavior: 'instant' });
-  firstControl(section)?.focus({ preventScroll: true });
+  // A vacant post can have a folded list. Aim for its disclosure instead
+  // of a hidden appointment button. A read-only block keeps its summary.
+  const target = desk === 'post' ? section.querySelector<HTMLElement>('.building-post details > summary')
+    : desk === 'bench' && item && section.matches('article') ? section.querySelector<HTMLElement>('[data-study]:not(:disabled), [data-use-key]:not(:disabled)')
+    : null;
+  const control = target ?? firstControl(section) ?? section.closest('details')?.querySelector<HTMLElement>('summary');
+  // A long account on a short screen can leave the key below the fold.
+  if (control && control !== section && (target || ['post', 'works', 'garrison', 'integrity'].includes(desk)))
+    control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  control?.focus({ preventScroll: true });
   return true;
 }

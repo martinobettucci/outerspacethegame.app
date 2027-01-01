@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
@@ -77,6 +79,7 @@ export function sampleRoom(key: RoomKey, level: number, fill: number, { id = 'a'
   if (key === 'research_center') return sampleResearch(level, { id, active, workforce, item: fill ? 'survey_suite' : '' });
   if (key === 'probe_pad') return sampleProbe(level, { id, active, workforce, stock: { ore: 4000 * fill, silicon: 3000 * fill }, ships: fill ? [1, 2] : [] });
   if (key === 'obs_station') return sampleObs(level, { id, active, workforce, ships: Math.round(4 * fill) });
+  if (key === 'weapon_foundry') return sampleFoundry(level, { id, active, workforce, item: fill ? 'weapon_l3' : null });
   if (key === 'shipyard') return sampleYard(level, { id, active, workforce, ...(fill ? { hull: HEAVIEST[Math.min(3, level) - 1]!, done: 0.6 } : { hull: null }) });
   if (key === 'residential') return sampleHomes(level, 'evening', { id, workforce: active ? workforce : 0, food: fill, water: fill });
   const vehicles: FreightVehicle[] = [], stored: ShipView[] = [];
@@ -494,4 +497,28 @@ export function sampleYard(level: number, { id = 'a', active = true, workforce =
       peoples: { counts: { human: folk([70, 110, 40]), forged: folk([0, 90, 0]), vess: folk([20, 60, 12]) }, forged: { awake: 90, standby: 0 } }, ...planet,
     } as unknown as RoomState['planet'],
   }) as RoomPlan & { yard: YardFacts };
+}
+
+/** One order on the single line. This goes through the same admission to
+ * the room and the same clock as the reading of a world. */
+export function sampleFoundry(level: number, { id = 'a', active = true, workforce = 100, item = 'weapon_l3', done = 0.8,
+  rate = workforce / 100, status = 'running', waitingFor = [], stock = {}, outside, patch = {}, planet = {}, full = false, queue = false }: {
+  id?: string; active?: boolean; workforce?: number; item?: string | null; done?: number; rate?: number; status?: string;
+  waitingFor?: ResourceId[]; stock?: Partial<Record<ResourceId, number>>; outside?: RoomState['outside']; patch?: object;
+  planet?: object; full?: boolean; queue?: boolean;
+} = {}) {
+  const people = active ? workforce : 0;
+  const building = { id, key: 'weapon_foundry', level, status: active ? 'active' : 'disabled', upgradeTo: null,
+    workforce: people, workforceOptimal: 100, runPct: 100, condition: { hp: 100, maxHp: 100 },
+    service: { rate, effective: rate, present: people, needed: 100, standby: 0, lacks: [] }, ...patch } as unknown as RoomState['building'];
+  const order = { id: 'tool', kind: 'item', subject: { name: item, hostId: id, store: 'world' }, state: status, waitingFor,
+    stop: null, asOf: new Date(0).toISOString(), doneMs: done * 1e9, totalMs: 1e9 };
+  const orders = item ? [order] : [];
+  if (queue) orders.push({ ...order, id: 'next', state: 'waiting', doneMs: 0 });
+  const held = { steel_l: 52, steel_h: 70, fuel_cells: 22, silicon: 10, ...stock };
+  return roomPlan({ building, craft: null, gear: { privateFree: full ? 0 : 1, items: [], capacity: 1, fabricating: [] }, vehicles: null, outside,
+    planet: { id: 'forge', buildings: [building], population: 800, serverNowMs: 0, orders, machining: [],
+      stock: Object.fromEntries(Object.entries(held).map(([r, amount]) => [r, { amount, ratePerDay: 0 }])),
+      peoples: { counts: { human: folk([70, 110, 40]), forged: folk([0, 90, 0]), vess: folk([20, 60, 12]) }, forged: { awake: 90, standby: 0 } }, ...planet,
+    } as unknown as RoomState['planet'] });
 }

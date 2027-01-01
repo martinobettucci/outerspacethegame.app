@@ -1,13 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 */
 /** Every room of the list, with its own builder, through the real stage: its crew leaves, comes
  * back and its level rises. The card only takes notes, so no picture is judged here. */
 import * as T from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { motionPreference, setMotion } from '../../../access/motionSignal';
 import type { RoomKey, RoomPlan } from '../../../interior/roomPlan';
 import { rooms } from './rooms';
 import {
-  sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs, sampleProbe, sampleYard,
+  sampleClinic, sampleExtractor, sampleFarm, sampleFuelcell, sampleHomes, sampleLab, sampleMarket, sampleMine, sampleObs, sampleProbe, sampleYard, sampleFoundry,
   sampleRefinery, sampleResearch, sampleRoom, sampleSmelter, sampleTelescope, sampleWater, sampleWorkshop,
 } from './sampleRoom';
 import { openStage, type RoomStage } from './stage';
@@ -79,6 +82,7 @@ const plans: Record<RoomKey, (level: number, served: boolean) => RoomPlan> = {
   lab: (level, served) => sampleLab(level, 1, crewed(served)),
   telescope: (level, served) => sampleTelescope(level, nobody(served)),
   probe_pad: (level, served) => sampleProbe(level, nobody(served)),
+  weapon_foundry: (level, served) => sampleFoundry(level, crewed(served)),
   shipyard: (level, served) => sampleYard(level, nobody(served)),
   obs_station: (level, served) => sampleObs(level, nobody(served)),
   research_center: (level, served) => sampleResearch(level, nobody(served)),
@@ -124,3 +128,48 @@ describe.each(Object.keys(rooms) as RoomKey[])('the %s', (key) => {
     expect(built.filter((g) => !freed.has(g))).toHaveLength(0);
   }, 120_000);
 });
+
+it('can read a new order, a stop and a delivery without moving the foundry or replacing its canvas', async () => {
+  const prior = motionPreference();
+  setMotion('reduce');
+  card.pictures.length = 0;
+  let canvases = 0;
+  const lost: unknown[] = [], sound: number[] = [];
+  const mount = { clientWidth: 601, clientHeight: 330, append: () => { canvases++; } } as unknown as HTMLElement;
+  const stage = openStage(mount, sampleFoundry(2, { item: null }), {
+    select: () => undefined, hover: () => undefined, view: () => undefined, corner: () => 0,
+    lost: cause => { lost.push(cause); },
+    hear: ({ voices, strikes }) => sound.push(voices.length + strikes.length),
+  }, 'full');
+  try {
+    await stage.ready;
+    const named = (name: string) => stage.scene.getObjectByName(name);
+    const change = async (plan: RoomPlan) => {
+      const was = named('Casting hall');
+      stage.reconcile(plan);
+      while (named('Casting hall') === was && !lost.length) await turn();
+      expect(lost).toEqual([]);
+    };
+    expect(named('Gun')).toBeUndefined();
+    await change(sampleFoundry(2));
+    expect(named('Gun')).toBeDefined();
+    stage.key('Home');
+    const gun = stage.view.x, hoist = named('Hoist')!;
+    expect(named('Pour')!.visible).toBe(true);
+    stage.reconcile(sampleFoundry(2, { status: 'suspended' }));
+    expect(named('Hoist')).toBe(hoist);
+    expect(named('Pour')!.visible).toBe(false);
+    await change(sampleFoundry(2, { item: 'salvo_router' }));
+    expect(named('Gun')).toBeUndefined();
+    expect(named('Routing board')).toBeDefined();
+    stage.key('Home');
+    expect(stage.view.x).toBeGreaterThan(gun);
+    await change(sampleFoundry(2, { item: 'salvo_router', done: 1 }));
+    expect(named('Routing board')).toBeUndefined();
+    expect(named('Hearth')!.visible).toBe(false);
+    expect(canvases).toBe(1);
+    expect(card.pictures.every(p => p.length === 1)).toBe(true);
+    expect(sound.length).toBeGreaterThanOrEqual(4);
+    expect(sound.some(Boolean)).toBe(false);
+  } finally { stage.dispose(); setMotion(prior); }
+}, 120_000);

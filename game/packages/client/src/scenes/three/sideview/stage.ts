@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
@@ -142,9 +143,14 @@ export const contentSignature = (plan: RoomPlan) =>
     // A research center: its service, the progress of its article and the sky move in place. The lamps outside change at dusk.
     plan.research && { state: plan.research.state === 'short' ? 'running' : plan.research.state, damaged: plan.research.damaged, item: plan.research.bench?.item, dark: plan.research.daylight < DARK },
     // A probe pad: the starts, the stocks, the pace, the stop of the crew and the sky move in place. Another kind stands otherwise in the cradle.
-    plan.probe && { state: ['works', 'repair', 'closed', 'unstaffed'].includes(plan.probe.state) ? plan.probe.state : 'running', damaged: plan.probe.damaged, grade: plan.probe.grade, craft: plan.probe.craft, item: plan.probe.bench?.item, making: plan.probe.bench?.making, dark: plan.probe.daylight < DARK }, plan.yard], (key, value) =>
+    plan.probe && { state: ['works', 'repair', 'closed', 'unstaffed'].includes(plan.probe.state) ? plan.probe.state : 'running', damaged: plan.probe.damaged, grade: plan.probe.grade, craft: plan.probe.craft, item: plan.probe.bench?.item, making: plan.probe.bench?.making, dark: plan.probe.daylight < DARK }, plan.yard,
+    // The switches and the stock move where they stand. Only a different
+    // assembly, or work on the building itself, changes the geometry.
+    plan.foundry && { piece: plan.foundry.piece, damaged: plan.foundry.damaged,
+      closed: plan.active ? null : plan.foundry.state }], (key, value) =>
     key === 'action'
     // Homes: the stores, the light and the counts of the signs move in place.
+    || (plan.foundry && key === 'amount')
     || (plan.homes && ['amount', 'count', 'food', 'water', 'short'].includes(key)) || (plan.storage && key === 'amount') || (plan.water && ['amount', 'share', 'pace', 'short', 'outside'].includes(key))
     || ((plan.mine || plan.crystal) && ['amount', 'share', 'left', 'pace', 'outside'].includes(key))
     || ((plan.farm || plan.refinery) && key === 'outside') || ((plan.farm || plan.refinery || plan.smelter || plan.cells) && ['amount', 'share', 'pace', 'short'].includes(key)) ? undefined
@@ -718,7 +724,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   function change(next: RoomPlan, state: string, group: T.Group, built: Scene) {
     const kind = roomOf(next), { length, height } = kind.place.room, relit = next.active !== on, moved = !next.site !== !shown.site, before = root;
     // A site grows with its crane, from one stage to the next.
-    const resized = moved || next.level !== shown.level || length !== room.length || height !== room.height;
+    const resized = moved || next.level !== shown.level || length !== room.length || height !== room.height
+      || kind.place.start !== start || kind.place.narrow !== narrow || kind.place.deep !== deep;
     coming = null;
     root = group; made = built; shown = next; signature = state;
     release(before);

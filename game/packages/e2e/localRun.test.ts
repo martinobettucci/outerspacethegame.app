@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @verifies docs/BACKLOG.md#O1-128 | docs/DAT.md §§14.228, 14.240 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.239, 14.244 | docs/MANUAL_PLAN.md §10.218 */
 /** @verifies docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
@@ -62,9 +64,12 @@ import './civicCampaign.test.ts';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { localRun } from './localRun.ts';
+import { rollStarterPlanet } from '../server/src/gen/rolls.ts';
 import { dirname, resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import {
+  constructionPace, constructionTerms, efficiency, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL, jobsOptimal, newWork, serveWorks, type ResourceId,
+  assignableAdults, effectiveMask, governanceMultiplier, governancePrivileges, STABLE_PYRAMID, TECH_NODES, type TechNodeKey,
   BUILDINGS, buildableSizes, crewNeeded, GEAR, HULLS, planetTechAvailability, SHIP_BUILD_HOURS, shipBuildCost, STARTER_POP, toGrams, WORKFORCE_ASSIGNABLE_SHARE,
 } from '@atg/shared';
 
@@ -351,6 +356,77 @@ it('starts each visit of the building sites on its own seeded worlds at the ordi
   assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
     ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
 });
+it('opens each foundry visit at normal speed on its own populated colony', () => {
+  const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
+  const entry = book.played['foundryRoom.play.ts'];
+  assert.deepEqual(entry?.prepare, { database: 'migrated', seed: true });
+  assert.equal(entry.timeScale, 1);
+  assert.deepEqual(entry.sql, ['proof/foundryRoom.sql']);
+  assert.deepEqual(entry.views.map((v: { grep: string }) => v.grep).sort(),
+    ['phone en', 'phone fr', 'small en', 'small fr', 'wide en', 'wide fr']);
+});
+
+it('keeps the ground and all seven deposits of the foundry draw together', () => {
+  const sql = readFileSync(new URL('./proof/foundryRoom.sql', import.meta.url), 'utf8');
+  const roll = rollStarterPlanet(sql.match(/SET seed='([^']+)'/)![1]!);
+  const deposits = [...sql.matchAll(/\('([a-z0-9_]+)', (\d+)\)/g)].map(([, resource, tonnes]) => ({ resource, initialT: Number(tonnes) }));
+  assert.deepEqual(deposits, roll.deposits);
+  assert.ok(sql.includes(`size='${roll.size}', climate='${roll.climate}', quality='${roll.quality}', tiles=${roll.tiles}`));
+});
+
+it('gives the foundries a real draw, prices, hours and one seated piece per occupied line', () => {
+  const sql = readFileSync(new URL('./proof/foundryRoom.sql', import.meta.url), 'utf8');
+  const dna = planetTechAvailability(sql.match(/SET seed='([^']+)'/)![1]!);
+  assert.equal(dna.maxLevel.get('weapon_foundry'), 3);
+  const unlocks = [...sql.match(/unnest\(ARRAY\[([^\]]+)\]/)![1]!.matchAll(/'(\w+)'/g)].map(m => m[1] as TechNodeKey);
+  const policy = ['militarist'] as const;
+  assert.ok(sql.includes("SET politics='militarist'"));
+  const allowed = effectiveMask(policy);
+  assert.ok(unlocks.includes('gear_salvo_router') && unlocks.includes('warehouse'));
+  for (const key of unlocks) {
+    assert.ok(dna.available.has(key) && allowed.has(key), key);
+    for (const study of TECH_NODES[key].prerequisites) assert.ok(unlocks.includes(study), study);
+  }
+  assert.equal(governancePrivileges([...policy]).militaryInterval, 1);
+  // A single personal craft is at the quay. No governor is installed.
+  assert.ok(sql.includes("CASE home.size WHEN 'l' THEN 0.5 ELSE 1 END"));
+  for (const size of ['s', 'm', 'l'] as const)
+    assert.equal(governanceMultiplier({ size, installedTiers: [], personalShipParked: true }).g, size === 'l' ? 0.5 : 1);
+  const stock = Object.fromEntries([...sql.matchAll(/\('([a-z0-9_]+)',(\d+)\)/g)].map(m => [m[1], Number(m[2])]));
+  const sites = [...sql.matchAll(/\((\d),(\d),(\d+),\s*(\d+),\s*(\d+),(?:'(\w+)'|NULL),\s*(?:'([^']+)'::jsonb|NULL),([\d.]+)\)/g)];
+  assert.deepEqual(sites.map(m => Number(m[1])), [0, 1, 2, 3, 5]);
+  const warehouse = Number(sql.match(/'warehouse',1,6,'active',(\d+)/)![1]);
+  // Match the rounded age groups at spawn and the limit on changing
+  // shifts. Nobody is on the suspended level works or asleep.
+  const adults = STARTER_POP - Math.round(STARTER_POP * STABLE_PYRAMID.children)
+    - Math.round(STARTER_POP * STABLE_PYRAMID.seniors);
+  assert.ok(sites.reduce((n, m) => n + Number(m[3]), warehouse) <= assignableAdults(adults, adults, 0));
+  const jobs = sites.flatMap(([, plot, tier, people, optimal, hours, item, price, share]) => {
+    const level = Number(tier) as 1 | 2 | 3;
+    assert.equal(Number(optimal), jobsOptimal('weapon_foundry', level, STARTER_POP));
+    assert.equal(Number(hours), ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL[level - 1]);
+    if (!item) return [];
+    const recipe = GEAR[item]!;
+    assert.equal(recipe.fabricator, 'weapon_foundry');
+    assert.ok((recipe.fabricatorMinLevel ?? 1) <= level);
+    assert.deepEqual(JSON.parse(price!), toGrams(recipe.fabricationCost));
+    const total = Math.round(Number(hours) * 3_600_000 / efficiency(Number(people) / Number(optimal)));
+    const work = newWork(recipe.fabricationCost, total, plot);
+    return [{ ...work, line: plot!, doneMs: Math.round(total * Number(share)) }];
+  });
+  const queued = GEAR.salvo_router!.fabricationCost;
+  assert.ok(sql.includes(JSON.stringify(toGrams(queued)) + "',total,stamp,stamp,stamp"));
+  jobs.push({ ...newWork(queued, jobs[1]!.totalMs, 'next'), line: '1' });
+  assert.ok(sql.includes(JSON.stringify(toGrams(BUILDINGS.weapon_foundry.levelUpCost[0]!))));
+  const day = 86_400_000, terms = constructionTerms(1, 0, 0, STARTER_POP, []);
+  const rise = constructionPace(2, terms, 0, day, 'weapon_foundry');
+  assert.ok(sql.includes('"upgradeTo":2,"worksMs":' + rise.totalMs));
+  const result = serveWorks(jobs, { stock: stock as Partial<Record<ResourceId, number>>, base: {}, kept: {} }, day);
+  assert.deepEqual(result.works.map(w => w.state), ['running', 'running', 'running', 'waiting', 'waiting']);
+  assert.deepEqual(result.works[3]!.waitingFor, ['steel_h']);
+  assert.deepEqual(result.works[4]!.waitingFor, []);
+});
+
 it('starts each visit of the shipyards on its own seeded worlds at the ordinary clock', () => {
   const book = JSON.parse(readFileSync(new URL('./campaign.json', import.meta.url), 'utf8'));
   const entry = book.played['shipyardRoom.play.ts'];

@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 -->
 <!-- @spec docs/BACKLOG.md#O4-24 | docs/COMBAT.md §29.5 | docs/DAT.md §14.222 | docs/SCHEMA.md §172 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.233 | docs/MANUAL_PLAN.md §10.211 -->
@@ -758,6 +759,21 @@ Ilmar. The film with its sound is in `probe-room/`. It climbs along the tower to
 against the table of DESIGN_SYSTEM_APP §14.230 and beside the pad on the colony. A pause, repair, rain and storm are not in this visit:
 `probe.test.ts` and `probe.test.tsx` prove them.
 
+For the inside of the weapon foundry (O1.59, row 22), use the campaign
+entry for `proof/foundryRoom.play.ts` at `TIME_SCALE=1`. Each title starts on
+a fresh seeded local proof database with `proof/foundryRoom.sql`. Six
+foundries share one private store. Follow a light weapon, the next order
+behind a damaged line, a router on the bench, the wait for heavy steel,
+a suspended level change and the first order on an empty skid. Try the
+number field, pause and resume, inspect all four stocks and climb to the
+mast. Review the pictures and stereo film in `foundry-room/` against
+DESIGN_SYSTEM_APP §14.246. Measure cold and warm visits on each screen.
+
+For the ten-minute checks without a browser, from `game/` run
+`ROOM_SECONDS=600 pnpm --filter @atg/client exec vitest run --minWorkers=1 --maxWorkers=4 roomCheck.foundry`.
+The four files include each product, the three stages, real stops and the
+return of the shift. The owner-only reading is in the server integration
+file `test/integration/interiorPrivacy.test.ts` at both clock speeds.
 
 For the last worker (O5.38), use the same local setup with
 `game/packages/e2e/proof/noCrew.sql` alone. Each title of `noCrew.play.ts`

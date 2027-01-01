@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.232 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.196 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
@@ -46,7 +47,7 @@ export function rests(stops: readonly Stop[]) {
 
 /** The people and the machines of one room, drawn where the traffic puts them.
  * The picture never shows more people than the staff allows. */
-export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number, folk: readonly [number, number, number], vehicle: (id: string) => Vehicle, chorus: Chorus, tools: ReadonlyMap<string, Tool> = new Map(), roles?: readonly Role[]) {
+export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number, folk: readonly [number, number, number], vehicle: (id: string) => Vehicle, chorus: Chorus, tools: ReadonlyMap<string, Tool> = new Map(), roles?: readonly (Role | undefined)[]) {
   const { matter: m, wardrobe } = stage, traffic = yield* Traffic.open(shift, hands), who = faces(folk), others: ((t: number, dt: number) => void)[] = [];
   const box = () => { const k = new Kit(); k.box('paint', 0x8c6a34, [0, 0, 0], [CASE.x, CASE.y, CASE.z], { bevel: 0.025 }); for (const x of [-0.17, 0.17]) k.box('paint', 0x2a2a2a, [x, 0, 0], [0.04, CASE.y + 0.012, CASE.z + 0.012], { bevel: 0 }); return m.mesh(k, 'Small case'); };
   const slate = () => { const k = new Kit(); k.box('shade', 0x1c2126, [0, 0, 0], [0.24, 0.02, 0.32]); lamp(k, 0x8fe6ff, 1.2, [0, 0.013, 0], [0.2, 0.005, 0.27]); return shadeless(m.mesh(k, 'Slate')); };
@@ -82,7 +83,7 @@ export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number
     if (w.talk && !s.away && (Math.sin(t * 0.42 + w.talk.seed) > 0) === !!w.talk.side) chorus.voice({ id: id + '.talk', clip: 'room/talk', at: at(s.deed === 'sit' ? 1.2 : 1.6), power: 0.4, rate: w.talk.side ? 0.93 : 1.05 });
     if (s.beat.moving) { chorus.passes(id + '.hands', 0, 1); return; }
     // The keys of a desk. At home flat hands lie on a counter or a bed.
-    if (stop.touch?.flat && !stop.touch.quiet && !roles && s.since > 0.6 && s.since < (stop.rest ?? 0) - 0.8) chorus.voice({ id: id + '.keys', clip: 'room/keys', at: at(1.02), power: 0.35 });
+    if (stop.touch?.flat && !stop.touch.quiet && !roles?.[i] && s.since > 0.6 && s.since < (stop.rest ?? 0) - 0.8) chorus.voice({ id: id + '.keys', clip: 'room/keys', at: at(1.02), power: 0.35 });
     const mark = stop.deed === 'lift' ? LIFT.up : stop.deed === 'drop' ? DROP.set : 0;
     if (mark && chorus.passes(id + '.hands', s.since / mark, 1)) chorus.strike(stop.deed === 'lift' ? 'lift' : 'case', at(1));
   }

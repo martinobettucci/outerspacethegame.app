@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-91 | docs/BACKLOG.md#O1-94 | docs/MOVEMENTS.md §§24–27 | docs/ANIMATION.md §30 | docs/DAT.md §14.210 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.144, 14.221 | docs/MANUAL_PLAN.md §10.199 | docs/AUDIO_PLAN.md §19 */
 import { GEAR, HULLS } from '@atg/shared';
 import { paint as p, type Atelier, type XYZ } from '../atelier';
@@ -129,16 +130,18 @@ export function unit(a: Atelier, [x, y, z]: XYZ, part: Extract<Workpiece, {kind:
 
 /** A routing board has two connector banks. The upgrades have a heavy
  * sleeve and the number of stiffening collars of their respective grade. */
-export function weapon(a: Atelier, [x, y, z]: XYZ, key: string, close: boolean) {
+export function weapon(a: { [K in 'box' | 'beam' | 'drum']: (...args: Parameters<Atelier[K]>) => void },
+  [x, y, z]: XYZ, key: string, close: boolean, stage: 1 | 2 | 3 = 3) {
   const grade = GEAR[key]!.level;
   if (!grade) {
     a.box(p.carbon,[x,y+.011,z],[.39,.022,.175]);
     a.box(p.mint,[x,y+.028,z],[.373,.012,.16]);
+    if (stage === 1) return;
     for (const s of both) {
       a.box(p.slate,[x+s*.147,y+.051,z],[.049,.034,.144]);
-      for (let i = -2; i <= 2; i++)
+      if (stage === 3) for (let i = -2; i <= 2; i++)
         a.box(p.brass,[x+s*.177,y+.052,z+i*.027],[.038,.017,.013]);
-      if (close) for (const d of [-.048,-.023,.023,.048])
+      if (close && stage === 3) for (const d of [-.048,-.023,.023,.048])
         a.box(p.amber,[x+s*.09,y+.034,z+d],[.065,.003,.006]);
     }
     a.box(p.joint,[x,y+.051,z],[.116,.034,.104]);
@@ -152,12 +155,14 @@ export function weapon(a: Atelier, [x, y, z]: XYZ, key: string, close: boolean) 
   const h = y + r + .017;
   a.beam(p.frost,[x-.225,h,z],[x-.125,h,z],r,r*.91,false,16);
   a.drum(p.carbon,[x+.0125,h,z],r-.01,.275,r-.01,16,lengthwise);
+  if (stage === 1) return;
   for (let i = 0; i < grade; i++) {
     const u = x-.095+i*.075;
     a.drum(p.brass,[u,y+r+.017,z],r,.025,r,16,lengthwise);
     if (close) for (const s of both)
       a.box(p.ochre,[u,y+r+.017,z+s*r],[.02,.024,.01]);
   }
+  if (stage === 2) return;
   a.beam(p.steel,[x+.15,h,z],[x+.225,h,z],r*.91,r*.8,false,16);
   a.drum(p.joint,[x+.227,h,z],r*.65,.004,r*.65,16,lengthwise);
 }

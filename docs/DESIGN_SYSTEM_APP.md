@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
@@ -2037,7 +2038,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
-- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, probe pad, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. A building at its first works has the key too, whatever its type: it opens the site (§14.238). A standing building without an interior has no key and no sentence.
+- **Way in (O1.59).** A standing depot, warehouse, water plant, mine, farm, refinery, smelter, crystal extractor, fuel cell plant, workshop, clinic, market, lab, telescope, observation station, research center, probe pad, shipyard, weapon foundry, residential building or spaceport has the same « Go inside » key and help mark at the head of its panel, even when service stops. A building at its first works has the key too, whatever its type: it opens the site (§14.238). A standing building without an interior has no key and no sentence.
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them. On a low screen they fold to one bar while the panel is open (§14.202).
 - **Daylight.** The outside shows through open doors, windows and open sides. The cut is solid under the floor, along the beams and at the wall corners, even at the ends of the slide (DAT §14.206).
 - **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
@@ -5942,3 +5943,32 @@ building begins with a capital.
 - The last picture of « The Silence » leaves the title and one key, « Awaken a Sovereign » / « Éveiller un Souverain », which opens the account form. The film of a politics ends on the first world.
 - On the login screen the key reads « The Silence » / « Le Silence » with a play sign, under the title of the game. Credits lists the films in the block about the game.
 - With reduced motion no film starts by itself: a key offers it.
+
+### 14.246 The weapon foundry (O1.59)
+
+Look across the lower crew deck and the edge of the casting floor. Open on
+the hot channel, the loaded skid and the shift when a gun is under way. In
+the open yard the truss spans the travelling gauge. Behind it are three
+saw teeth, pearl piers, dark vents and amber roof lights. At the far end
+stands the banded furnace with its tall capped stack. The next level adds
+the glazed tower and its blue alignment head. The last adds the second
+stack, shields, coolant pipe, mast and extractor. Climb to the real summit.
+The yard sees the world's hour and weather. The lower deck is dry.
+
+Show a single piece, first its body, then its fittings, then its end or
+contacts, following the thirds of the order (DAT §14.243). A gun sits in
+the gauge. Tilt the router towards the visitor on the dry bench below,
+with the fitter beside the tool case and the reader above it. Keep tools in
+place when empty. A queued ticket is paper, never another piece. A full
+store and a missing input have different warnings. The plate gives at
+most one short line for the work, damage or stop. Show the difference
+between a smaller shift, a waiting shift and nobody.
+
+At hand height keep separate objects for the duty board, the patterns of
+the articles on offer, works, the building posts, garrison, condition and
+level whenever the corresponding panel controls exist. A pattern opens
+its own row, the board selects the crew number, the plate the level.
+Unfold the block first. A shelf opens stock inspection and has no fixed
+label. Keep descriptions and demolition in the panel. Nothing in the
+room submits an order. Apply §§14.115, 14.196, 14.237 to signs, the backup
+list, reduced motion, the camera and the cut below the floor.

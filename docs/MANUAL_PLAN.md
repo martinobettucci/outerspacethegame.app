@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/SCHEMA.md §173 | docs/BALANCE_LOG.md Round 92 -->
@@ -921,7 +922,7 @@ is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacue
 
 ## 10.94 — Inside the buildings (O1.58, O1.59, O1.76, O1.78)
 
-The buildings chapter says, in both languages, how to go inside, what appears while the room opens and that one can go back meanwhile, how to pull back to see the floor and roof together in the side view, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. It names the rooms that open and the line shown while an interior is missing. In the depot it explains the shared stock, the sight glasses, free room and market pools, how to inspect a product and where the scale, crew and level controls lead. Its last sentences say what the ear learns: the building hums while it is served, softer when it is damaged and not at all without a crew, and a hull or a crane is heard from its own place. Steps sound different on concrete and steel. Carts, loads, keys and murmurs follow the work in the room and use the Machines setting. In both languages, describe what the player hears as the cage doors slide, jars turn, lids close, steam rises, crystal falls, banks charge and a workshop plate meets a shell or a bin.
+The buildings chapter says, in both languages, how to go inside, what appears while the room opens and that one can go back meanwhile, how to pull back to see the floor and roof together in the side view, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. It names the rooms that open. In the depot it explains the shared stock, the sight glasses, free room and market pools, how to inspect a product and where the scale, crew and level controls lead. Its last sentences say what the ear learns: the building hums while it is served, softer when it is damaged and not at all without a crew, and a hull or a crane is heard from its own place. Steps sound different on concrete and steel. Carts, loads, keys and murmurs follow the work in the room and use the Machines setting. In both languages, describe what the player hears as the cage doors slide, jars turn, lids close, steam rises, crystal falls, banks charge and a workshop plate meets a shell or a bin.
 
 ## 10.95 — Waits and failures (O1.66)
 
@@ -2035,3 +2036,12 @@ or certificates.
 
 One short entry beside Bridge settings in both languages: where to see the films again
 (Credits), and that subtitles and sound have their keys. Nothing about what the films tell.
+
+## 10.220 — Inside the weapon foundry (O1.59)
+
+In the buildings chapter, in both languages, show how to read the piece
+on the skid or on the bench, what an empty seat and a waiting order look
+like and where the completed piece goes. Lead from the patterns, shift
+board, shelves, works and level plate to the same controls as the panel.
+Describe the sound of the travelling gauge. Give no costs, hidden studies,
+future unlocks or clocks. See DESIGN_SYSTEM_APP §14.246 and AUDIO_PLAN §13.

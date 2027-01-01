@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.237 | docs/DESIGN_SYSTEM_APP.md §14.237 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
@@ -43,10 +44,11 @@ import { buildStore, storePlace } from './store';
 import { buildTelescope, telescopePlace } from './telescope';
 import { buildWater, waterPlace } from './water';
 import { buildWorkshop, workshopPlace } from './workshop';
+import { buildFoundry, foundryPlace } from './foundry';
 import { buildYard, yardPlace } from './yard';
 
 /** O1.59 adds one line here for each further building. */
-export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Builder; mood: Mood }> = {
+export const rooms: Record<RoomKey, { place: (level: number, plan?: RoomPlan) => Place; build: Builder; mood: Mood }> = {
   depot: { place: depotPlace, build: buildDepot, mood: { key: 2.65, keyColor: 0xffe5bf, rim: 1.25, fill: 0.78, haze: 0.017, dust: 0.018, exposure: 1.0, low: 0x365364, high: 0x182b32 } },
   waterworks: { place: waterPlace, build: buildWater, mood: { key: 2.6, keyColor: 0xfff0d8, rim: 1.4, fill: 0.8, haze: 0.008, dust: 0.008, exposure: 1.0, low: 0x3a6472, high: 0x1a3038 } },
   residential: { place: homesPlace, build: buildHomes, mood: { key: 2.3, keyColor: 0xffecd2, rim: 1.1, fill: 0.95, haze: 0.008, dust: 0.01, exposure: 1.0, low: 0x5a5648, high: 0x3a4a56 } },
@@ -66,6 +68,7 @@ export const rooms: Record<RoomKey, { place: (level: number) => Place; build: Bu
   obs_station: { place: obsPlace, build: buildObs, mood: { key: 2.4, keyColor: 0xf4eee2, rim: 1.4, fill: 0.92, haze: 0.007, dust: 0.006, exposure: 1.0, low: 0x46545e, high: 0x26323e } },
   research_center: { place: researchPlace, build: buildResearch, mood: { key: 2.2, keyColor: 0xffeed6, rim: 1.5, fill: 0.88, haze: 0.009, dust: 0.007, exposure: 1.0, low: 0x4c4a48, high: 0x26303e } },
   probe_pad: { place: probePlace, build: buildProbe, mood: { key: 2.45, keyColor: 0xf6ead8, rim: 1.45, fill: 0.88, haze: 0.008, dust: 0.01, exposure: 1.0, low: 0x44525c, high: 0x243240 } },
+  weapon_foundry: { place: foundryPlace, build: buildFoundry, mood: { key: 2.45, keyColor: 0xffe6c4, rim: 1.55, fill: 0.86, haze: 0.006, dust: 0.003, exposure: 1, low: 0x594744, high: 0x293345 } },
   shipyard: { place: yardPlace, build: buildYard, mood: { key: 2.3, keyColor: 0xffe6c4, rim: 1.5, fill: 0.8, haze: 0.008, dust: 0.008, exposure: 1.0, low: 0x46525c, high: 0x222e3c } },
 };
 
@@ -76,7 +79,7 @@ export interface Kind { place: Place; build: Builder; mood: Mood }
 export function roomOf(plan: RoomPlan): Kind {
   if (plan.site) return { place: sitePlace(plan.key, plan.level, plan.site), build: buildSite, mood: siteMood };
   const { place, build, mood } = rooms[plan.key as RoomKey];
-  return { place: place(plan.level), build, mood };
+  return { place: place(plan.level, plan), build, mood };
 }
 
 /** What a full room may weigh, at its highest level. `rooms.test.ts` weighs each room of the list.

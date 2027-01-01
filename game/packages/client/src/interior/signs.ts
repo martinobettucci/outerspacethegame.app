@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.218 | docs/DESIGN_SYSTEM_APP.md §14.229 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.219 | docs/DESIGN_SYSTEM_APP.md §14.230 */
@@ -79,6 +80,8 @@ export function objectName(o: RoomObject, lang: Language): string {
     }
     case 'free':
       return t.freeLine;
+    case 'pattern':
+      return t.pattern(titleTerm(lang, o.item));
     case 'bench':
       return t.bench(o.item && titleTerm(lang, o.item), o.making);
     case 'couch':
@@ -120,7 +123,7 @@ export function signText(o: RoomObject, lang: Language): string | null {
   if (o.kind === 'arrivals') return o.waiting.length ? String(o.waiting.length) : null;
   if (o.kind === 'line' || o.kind === 'counter') return String(o.n);
   return o.kind === 'desk' || o.kind === 'free' || o.kind === 'bench' || o.kind === 'couch' || o.kind === 'workbench' || o.kind === 'care' || o.kind === 'table' || o.kind === 'guidance'
-    || o.kind === 'cradle' || o.kind === 'starts' || o.kind === 'probe' || o.kind === 'rack' || o.kind === 'study' || o.kind === 'slip' ? '' : null;
+    || o.kind === 'cradle' || o.kind === 'starts' || o.kind === 'probe' || o.kind === 'rack' || o.kind === 'study' || o.kind === 'slip' || o.kind === 'pattern' ? '' : null;
 }
 
 /** One line under the name of the room. */
@@ -162,6 +165,19 @@ export function roomLine(plan: RoomPlan, lang: Language) {
   if (plan.research) return t.researchLine(routeValue(Math.round(plan.research.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
   if (plan.obs) return t.obsLine(routeValue(Math.round(plan.obs.share * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));
   if (plan.probe) return plan.probe.grade ? t.probeLine(probeKind(plan.probe.grade, lang)) : t.probeEmpty;
+  if (plan.foundry) {
+    const { state, piece, damaged, queue, missing, full, waiting, short } = plan.foundry, f = t.foundry;
+    const store = waiting ? f.awaitingSpace : f.full;
+    const line = state === 'running' && piece
+      ? [titleTerm(lang, piece.item), f[piece.board ? 'board' : 'gun'][piece.stage - 1]]
+      : [state === 'full' ? store : state === 'running' ? f.idle : f[state]];
+    if (state === 'missing' && missing.length) line.push(missing.map(r => resourceName(lang, r)).join(', '));
+    if (damaged) line.push(f.damaged);
+    if (short && state === 'running') line.push(f.short);
+    if (full && state !== 'full') line.push(store);
+    if (queue && state !== 'queued') line.push(f.queue);
+    return line.join(' · ');
+  }
   if (plan.yard) {
     const { pace, hull } = plan.yard;
     return t.yardLine(hull && hullName(hull, lang), pace > 0 && pace < 0.01 ? t.tricklePace : routeValue(Math.round(pace * 100), lang) + (lang === 'fr' ? '\u202f%' : '%'));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.203 | docs/DESIGN_SYSTEM_APP.md §14.211 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.187 | docs/ANIMATION.md §18 */
 /** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.181 | docs/ANIMATION.md §18 */
@@ -184,14 +185,14 @@ function face(o: Outfit, f: Features) {
 export interface Outfit { people: People; suit: number; vest: number; trousers: number; hat: number | null; skin: number; hair: number; /** Which of the four painted faces. */ look: number; dress?: Dress; age?: Age }
 /** Clothes of a trade with its harness, clothes of the home, or those with an apron and a cap over them.
  * `frame`: the bare chassis of a Forged at rest, before its shell. */
-export type Dress = 'trade' | 'home' | 'apron' | 'frame';
+export type Dress = 'trade' | 'home' | 'apron' | 'frame' | 'heat';
 export type Age = 'children' | 'actives' | 'seniors';
 /** Who somebody is, when the room says so itself. */
 export interface Role { people: People; age: Age; dress: Dress; /** Picks the face and the clothes. */ seed: number }
 const boot = 0x1b1a1a, strap = 0x24262a, band = 0xd9dccf;
 function body(o: Outfit) {
   const parts: T.BufferGeometry[] = [];
-  const slim = o.people === 'vess' ? 0.88 : o.people === 'forged' ? 1.06 : 1, home = !!o.dress && o.dress !== 'trade', sole = o.dress === 'frame' ? 0x33383d : shoe;
+  const slim = o.people === 'vess' ? 0.88 : o.people === 'forged' ? 1.06 : 1, home = !!o.dress && o.dress !== 'trade' && o.dress !== 'heat', sole = o.dress === 'frame' ? 0x33383d : shoe;
   const glove = o.people === 'forged' ? 0x3a3f45 : home ? o.skin : 0x4b3a2a;
   /** At home: a shirt under an open jacket, or an apron over it. No belt, no harness. */
   const dressed: Tint = (x, y, z) => {
@@ -287,7 +288,13 @@ function body(o: Outfit) {
     for (const e of [-1, 1]) for (const [y, l] of [[1.72, 0.17], [1.67, 0.12]] as const)
       parts.push(solid(new T.ConeGeometry(0.035, l, 4).scale(0.35, 1, 1), 3, o.hair, [e * 0.088, y, -0.07], [-1.75, 0, e * -0.35]));
   }
-  if (home && o.dress === 'apron') {
+  if (o.dress === 'heat') {
+    // Aluminised hood, brass visor in its gasket and a neck guard.
+    parts.push(solid(new T.SphereGeometry(1, 16, 10).scale(0.134, 0.161, 0.14), 3, o.suit, [0, 1.68, 0]));
+    parts.push(solid(new T.BoxGeometry(0.222, 0.122, 0.065), 3, 0x242932, [0, 1.66, 0.113]));
+    parts.push(solid(new T.BoxGeometry(0.186, 0.085, 0.012), 3, 0xc98d36, [0, 1.665, 0.149]));
+    parts.push(solid(new T.CylinderGeometry(0.11, 0.159, 0.13, 16), 3, o.vest, [0, 1.54, 0]));
+  } else if (home && o.dress === 'apron') {
     parts.push(solid(new T.CylinderGeometry(0.098, 0.088, 0.055, 18).scale(1, 1, 1.2), 3, 0xf1ece0, [0, 1.772, -0.004]));
     parts.push(solid(new T.SphereGeometry(1, 16, 8).scale(0.108, 0.034, 0.128), 3, 0xf1ece0, [0, 1.803, -0.006]));
   } else if (home) {
@@ -329,6 +336,8 @@ export const outfit = (who: People, i: number, role?: Role): Outfit => {
   const p = people[who], pick = <X>(a: X[], k: number) => a[k % a.length]!;
   if (role && role.dress !== 'trade') {
     const look = pick(role.age === 'seniors' ? OLD : YOUNG, i), [suit, vest, trousers] = pick(wear[who], i + (i >> 2)), old = role.age === 'seniors' && who === 'human';
+    if (role.dress === 'heat') return { people: who, suit: 0xe9e9dc, vest: 0xbac6ce, trousers: 0xb7bdc3, hat: null,
+      skin: pick(p.skins, look), hair: pick(p.hairs, look), look, dress: 'heat', age: role.age };
     if (role.dress === 'frame') return { people: who, suit: 0x4a5057, vest: 0x5a6168, trousers: 0x454b52, hat: null, skin: pick(p.skins, look), hair: pick(p.hairs, look), look, dress: 'frame', age: role.age };
     return { people: who, suit: role.dress === 'apron' ? 0x5c7480 : suit, vest: role.dress === 'apron' ? 0xeee6d2 : vest, trousers, hat: null, skin: pick(p.skins, look), hair: old ? pick(GREY, i) : pick(p.hairs, look), look, dress: role.dress, age: role.age };
   }
@@ -589,7 +598,7 @@ export class Wardrobe {
     if (role) {
       const p = new Person(g, this.cloth(who), i, tallOf(role), role.age === 'children' ? 1.24 : 1);
       // Nobody carries a pack at home: the check of the volumes leaves it out.
-      p.root.userData.bare = true;
+      p.root.userData.bare = role.dress !== 'heat';
       return p;
     }
     return new Person(g, this.cloth(who), i, who === 'vess' ? 1.04 : who === 'forged' ? 1.03 : 0.95 + ((i * 7) % 5) * 0.022);

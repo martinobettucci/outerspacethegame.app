@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O1-92 | docs/MOVEMENTS.md §§H01–H13 | docs/ANIMATION.md §32 | docs/DAT.md §14.221 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.144, 14.190, 14.232 | docs/MANUAL_PLAN.md §10.210 | docs/AUDIO_PLAN.md §21 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.211 | docs/DESIGN_SYSTEM_APP.md §14.222 -->
@@ -839,6 +840,7 @@ it into what the player hears. All of it is machine sound: it follows the
 | Refinery | The bath bubbles, liquor rises, cells fill and lids close | `room/bath`, `room/liquor`, `room/fill`, `room/seal` |
 | Fuel cell plant | The blade spins, plates land, contacts close, banks charge, bells seat and the coil releases | `saw`, `room/plate`, `room/contact`, `room/charge`, `room/bell`, `room/coil` |
 | Workshop | The wrist and hood travel, the hood closes, a plate clips onto the shell or lands in the bin | `room/servo`, `room/hood`, `room/clip`, `room/bin` |
+| Weapon foundry | The hoist carries the gauge over the skid while the tap runs. The router uses the bench below. Each pair of shutters shares a voice. The alignment head and the extractor are heard only where fitted. All rest with the shift. | `room/rail`, `cable`, `sampler`, `pour`, `room/finish`, `vent`, `wheel`, `fan`, `room/keys`, steps and treads |
 | Workshop, refinery and cell plant | A tool works on an article | `room/finish` |
 | Valve wheel, rake, lance | The wheel turns, the rake is drawn, the jet is open | `machine/wheel`, `machine/rake`, `machine/jet` (§16) |
 | Forklift, cart | They roll. Faster is louder and higher | `room/forklift`, `room/cart` |

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 | docs/DESIGN_SYSTEM_APP.md §14.240 | docs/MANUAL_PLAN.md §10.215 */
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 | docs/DESIGN_SYSTEM_APP.md §14.238 */
@@ -67,6 +68,7 @@ import { researchFacts, type ResearchFacts } from './research';
 import { smelterFacts, type SmelterFacts } from './smelter';
 import { telescopeFacts, type ChartReading, type TelescopeFacts } from './telescope';
 import { workshopFacts, type CouchJob, type WorkshopFacts } from './workshop';
+import { foundryFacts, patterns, type FoundryFacts } from './foundry';
 import { yardFacts, type YardFacts } from './yard';
 
 const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential',
@@ -82,11 +84,11 @@ const roomKeys = ['spaceport', 'warehouse', 'depot', 'waterworks', 'residential'
   'obs_station',
   'research_center',
   'probe_pad',
-  'shipyard',
+  'shipyard', 'weapon_foundry',
 ] as const;
 export type RoomKey = (typeof roomKeys)[number];
 type Site = Pick<PlanetBuilding, 'id' | 'key' | 'level' | 'status' | 'upgradeTo' | 'workforce' | 'workforceOptimal' | 'service' | 'condition' | 'works'>
-  & Partial<Pick<PlanetBuilding, 'recipe' | 'effBatchesPerDay' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder'>>;
+  & Partial<Pick<PlanetBuilding, 'recipe' | 'effBatchesPerDay' | 'limiting' | 'runPct' | 'lines' | 'burn' | 'marketSlots' | 'holder' | 'completesAt'>>;
 /** The building has a finished room. */
 export const hasRoom = (key: string): key is RoomKey => roomKeys.some((k) => k === key);
 /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227 */
@@ -104,7 +106,8 @@ export type Desk = 'landing' | 'press' | 'shift' | 'store' | 'scale' | 'level' |
   | 'forged' | 'recycle'
   | 'slot' | 'pool'
   | 'probes'
-  | 'engine' | 'slip';
+  | 'engine' | 'slip'
+  | 'works' | 'post' | 'garrison' | 'integrity';
 /** What the selection of an object opens. Every one of these already exists. */
 export type Action =
   | { open: 'ship'; ship: ShipView }
@@ -124,6 +127,7 @@ export type Action =
 export type Content =
   | { kind: 'berth'; n: number; size: HullSize; hull: null | { size: HullSize; ship: ShipView | null } }
   | { kind: 'desk'; desk: Desk }
+  | { kind: 'pattern'; item: string }
   | { kind: 'bulk'; resource: ResourceId; amount: number }
   | { kind: 'bank'; size: HullSize | 'items'; stored: number; capacity: number }
   | { kind: 'vehicle'; size: HullSize; ship?: ShipView; unit?: { key: UnitKey; level: number; id: string }; covered?: true }
@@ -253,6 +257,7 @@ export interface RoomPlan {
   /** @spec docs/BACKLOG.md#O1-123 | docs/DAT.md §14.227. The first works of any building. */
   site?: SiteFacts;
   yard?: YardFacts;
+  foundry?: FoundryFacts;
   objects: RoomObject[];
   notes: RoomNote[];
 }
@@ -265,7 +270,7 @@ export interface RoomState {
     | 'illness' | 'ledger' | 'id' | 'groundUnits' | 'probes' | 'planetEfficiency'
     | 'natalEngine' | 'planetEfficiency' | 'serverNowMs'>>;
   craft: ColonyCraft | null;
-  gear: { items: { itemKey: string; count: number }[]; capacity: number; fabricating: ItemTicket[] } | null;
+  gear: { items: { itemKey: string; count: number }[]; capacity: number; privateFree?: number; fabricating: ItemTicket[] } | null;
   /** Vehicles of the reserve. Null until the first reading. */
   vehicles: readonly FreightVehicle[] | null;
   /** The board of this world. Null until the first reading. */
@@ -323,6 +328,7 @@ const desksOf: Record<RoomKey, readonly Desk[]> = { spaceport: ['landing', 'pres
   research_center: ['shift', 'level'],
   probe_pad: ['shift', 'level'],
   shipyard: ['shift', 'engine', 'level'],
+  weapon_foundry: ['shift', 'post', 'works', 'garrison', 'integrity', 'level'],
 };
 /** Printing and staffing stop with the service, like their sections of the panel. */
 const deskObjects = (key: RoomKey, active: boolean): RoomObject[] =>
@@ -701,6 +707,30 @@ function preparation(state: RoomState): Reading {
   return { probe, objects, notes, crew, active: open && crew > 0, folk };
 }
 
+/** Only link to controls mounted by BuildingPanel and WorksBlock. */
+function castingHall(state: RoomState): Reading {
+  const { building: b, planet } = state, { open, crew, folk } = onDuty(state);
+  const foundry = foundryFacts(state, open, crew);
+  const active = b.status === 'active';
+  const works = b.works || b.status === 'constructing' || b.status === 'demolishing'
+    || (!active && b.completesAt) || planet.orders?.some(o => o.subject?.hostId === b.id);
+  const objects = deskObjects('weapon_foundry', true).filter(o => {
+    if (o.kind !== 'desk') return false;
+    switch (o.desk) {
+      case 'works': return !!works;
+      case 'level': return open && canRise(state);
+      case 'integrity': return !!b.condition;
+      case 'shift': return active;
+      default: return true;
+    }
+  });
+  if (active) for (const { key: item } of patterns)
+    objects.push({ id: 'pattern-' + item, kind: 'pattern', item, action: { open: 'desk', desk: 'bench', item } });
+  for (const { resource, amount } of foundry.feeds)
+    objects.push({ id: 'bulk-' + resource, kind: 'bulk', resource, amount, action: { open: 'stock', resource } });
+  return { foundry, objects, notes: [], crew, active: open && crew > 0, folk };
+}
+
 const yardNotes = { works: 'yardWorks', repair: 'yardRepair', refit: 'yardRefit', closed: 'closed', unstaffed: 'unstaffed', paused: 'yardPaused', suspended: 'yardSuspended', queued: 'yardQueued', delivery: 'yardDelivery', idle: 'yardIdle' } as const;
 /** The slip with the hull of the order, the goods of a hull, the engine that the yard is set to and the bench of the accessories. */
 function yardSlip(state: RoomState): Reading {
@@ -733,7 +763,7 @@ function studyHall(state: RoomState): Reading {
   return { research, objects, notes, crew, active: open && crew > 0, folk };
 }
 
-type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research' | 'probe' | 'yard'>>;
+type Reading = Pick<RoomPlan, 'objects' | 'notes' | 'storage'> & Partial<Pick<RoomPlan, 'active' | 'crew' | 'folk' | 'water' | 'homes' | 'mine' | 'crystal' | 'farm' | 'refinery' | 'smelter' | 'cells' | 'workshop' | 'clinic' | 'market' | 'lab' | 'telescope' | 'obs' | 'research' | 'probe' | 'yard' | 'foundry'>>;
 const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: port, warehouse, depot, waterworks, residential,
   mine, farm: farmhouse,
   refinery: refine, smelter,
@@ -748,6 +778,7 @@ const readings: Record<RoomKey, (state: RoomState) => Reading> = { spaceport: po
   research_center: studyHall,
   probe_pad: preparation,
   shipyard: yardSlip,
+  weapon_foundry: castingHall,
 };
 export function roomPlan(state: RoomState): RoomPlan {
   const { building, planet } = state,

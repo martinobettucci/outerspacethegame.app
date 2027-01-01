@@ -1,3 +1,4 @@
+<!-- @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.243 | docs/DESIGN_SYSTEM_APP.md §§14.115, 14.237, 14.246 | docs/ANIMATION.md §43 | docs/MANUAL_PLAN.md §10.220 | docs/AUDIO_PLAN.md §13 -->
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.238 | docs/DESIGN_SYSTEM_APP.md §§14.206, 14.237 | docs/ANIMATION.md §41 | docs/MANUAL_PLAN.md §10.184 -->
 <!-- @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §§14.134, 14.231 -->
 <!-- @spec docs/BACKLOG.md#O1-59 | docs/BACKLOG.md#O1-114 | docs/DAT.md §14.223 | docs/DESIGN_SYSTEM_APP.md §14.234 -->
@@ -7352,3 +7353,30 @@ ambience of the game are silent while it plays, and come back after.
   by eye only, and the sound is measured, not heard.
 - **Tests.** `node --test tests/film-review/test-film-review.mjs`: small films made by ffmpeg, one fault each,
   and one clean film.
+
+### 14.243 Inside the weapon foundry (O1.59)
+
+Read only the owner's detail, shift and article list, as for the yard (§14.220).
+Match an item order by host and world store, check its fabricator and minimum
+level in GEAR and use the same choice of order as the map. Count its machining
+summary only in the absence of the order. The chosen **id** carries the progress,
+even with two orders for the same article. Use the work clock up to its stop,
+limit or end, or completed steps on the short reading. Advance the picture
+only at a change of stage or stop. No local clock advances a suspended order.
+
+The foundry has one line. Both weapon grades and the salvo router can be made
+from the first level, subject to the study and admission checks of the panel.
+The level changes the duration set on admission by the military clock. Use
+the order's actual duration, never the generic item hours. Goods are paid
+by the work order. A thin shelf alone does not stop a paid step. Shelves show
+stock against the greatest fabrication cost for that good at this level.
+A full private store can prevent another order. A paid article waiting for
+storage has left its seat and does not occupy another working line. Delivery
+goes to the world's private article store. The room writes nothing.
+
+Use the shift and the real stop of this host. Positive damage has no multiplier
+on work. Keep the sky and weather independent of service. Turn off work lights,
+motions and room sounds at rest. Keep the crew under duty lamps if present.
+Only the owner can read these orders, their conditions, the stores and the
+shift. The room adds no route, field on the wire, timer on the server or sound
+asset. See DESIGN_SYSTEM_APP §14.246, ANIMATION §43 and AUDIO_PLAN §13.
