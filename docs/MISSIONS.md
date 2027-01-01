@@ -27,14 +27,11 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, outil d’images du forfait Codex | `.tmp/claude/room-art-u/MISSION.md` | `room-art` (O1.124, 128 images : intérieur de chaque bâtiment, fini et à ses trois étapes de chantier) ; 180 min prévues, 1 Go | en cours par l’API depuis le 31/12 à 12:33, conduite par le coordinateur ; le forfait Codex prend la suite si une place s’ouvre |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/farm-place-u/` | `farm-place` (O1.122, la ferme sous ses voûtes vitrées ; textes DAT §14.234, ANIMATION §37) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 22 h 27 |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | livrée à 4 h 05, même contenu que la copie de publication ; attend la ferme pour paraître avec elle |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/farm-place-u/` | `farm-place` (O1.122, la ferme sous ses voûtes vitrées ; textes DAT §14.234, ANIMATION §37) ; 110 min prévues, 3 Go | livré : code publié le 1/1 à 6 h 25, rapport final en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/refinery-place-u/` | `refinery-place` (O1.122, la raffinerie en plein air sous ses colonnes ; textes DAT §14.238, ANIMATION §41) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
-| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | étape 2 en cours depuis le 1/1 à 5 h 39 |
+| `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : scène 3D et caméra, puis peintures reprojetées, rendu ; storyboard §§3, 3.1) ; 150 min prévues en deux temps, 3 Go | livré à 6 h 26, au critique et à l’écoute |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-voice-u/` | `intro-voice` (O1.129, les 36 répliques du nouveau texte par le même narrateur, souffle de métal ; storyboard §4) ; 60 min prévues, 1 Go | livré, trois reprises (FR 7, FR 11, EN 11) attendent un accord du responsable |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -430,6 +427,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 1/1 | `intro-silence` (O1.129) | Astra 6.3 | forfait Codex | 97 min | 0 $ | refusée par le responsable : mouvement par à-coups, vaisseaux collés sans perspective, marché figé, fin qui ne parle pas au joueur ; voix et sons gardés |
 | 1/1 | `film-critic` (O1.129) | Opus 5.6 | forfait Claude | 32 min | 0 $ | acceptée : refuse seul le premier film, quatre reproches du responsable trouvés en entier, deux en partie ; deux exigences durcies à l’intégration |
 | 1/1 | `intro-art` (O1.129) | Astra 6.3, effort high | forfait Codex | 54 min | 0 $ | acceptée ; premières Vess refusées, reprises sur une note du coordinateur ; contours à 20 à 100 px des guides |
+| 1/1 | `clinic-place` (O1.122) | Opus 5.6, effort high | forfait Claude | 166 min | 0 $ | acceptée, publiée le 1/1 à 6 h 25 ; deux visites sur six jouées |
+| 1/1 | `market-place` (O1.122) | Opus 5.6, effort high | forfait Claude | 280 min | 0 $ | acceptée, publiée le 1/1 à 6 h 25 ; deux visites sur six jouées |
+| 1/1 | `extractor-place` (O1.122) | Opus 5.6, effort high | forfait Claude | 174 min | 0 $ | acceptée, publiée le 1/1 à 6 h 25 ; deux visites sur six jouées |
 
 ## Preuves du coordinateur
 
