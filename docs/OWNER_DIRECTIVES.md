@@ -895,7 +895,7 @@ checks from earlier »
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 4. Unit O1.129.
 
-### ≈ 3 h 50 — The changes of shot are refused too, and a film critic is asked for
+### ≈ 3 h 38 — The changes of shot are refused too, and a film critic is asked for
 
 Verbatim: « And the effects on "page change" are horribles also, the tvbeffects are
 all along not only during a slide page change.. shame on you on making such a shitty
@@ -912,7 +912,7 @@ motions requirements. »
 
 Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 3.2. Unit O1.129.
 
-### ≈ 4 h 05 — The astronaut of shot 7 is refused
+### ≈ 3 h 39 — The astronaut of shot 7 is refused
 
 Verbatim: « And the scary astraunat is du FUCKING Slop.. what in the name of god this
 shit image was approved, so boring so stupid so out of context »
