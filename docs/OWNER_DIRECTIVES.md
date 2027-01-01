@@ -1219,3 +1219,16 @@ Verbatim: « intro is the priority, build the full intro now as everything is pe
 Answers the question: « Est-ce que je lance la fabrication de toute l'introduction, soit 20 plans,
 avec cet audio ? » The audio of 3 min 59 s, its words and the 20 shots of INTRO_STORYBOARD §4 are
 accepted. The whole introduction is made now and goes before every other work. O1.129.
+
+## 2027-01-01, 15 h 01 · Four answers: narrator, music, what follows, price of pods
+
+The owner asked for the pending questions (« Askuser ») and answered:
+
+- **Narrator.** « Yes, keep him (Recommended) ». The old Forged shown in four expressions (worn ivory
+  plates, amber eyes, red cloth, lantern) is the narrator's face. O1.129.
+- **Music.** « Keep it almost absent (Recommended) ». Music stays almost absent until the last part,
+  where a single theme begins, so that the voice and the silence after the star keep their weight. O1.129.
+- **After the introduction.** « The six Sovereign films (Recommended) »: one film of about 40 s for
+  each type of Sovereign, shown before the first world, before the missing interiors. O1.129.
+- **Pods.** « No, ignore my own stock (Recommended) »: the goods a player already owns never make
+  their recruitment pods dearer. O1.113.
