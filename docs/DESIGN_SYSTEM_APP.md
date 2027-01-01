@@ -5942,3 +5942,15 @@ building begins with a capital.
 - The last picture of « The Silence » leaves the title and one key, « Awaken a Sovereign » / « Éveiller un Souverain », which opens the account form. The film of a politics ends on the first world.
 - On the login screen the key reads « The Silence » / « Le Silence » with a play sign, under the title of the game. Credits lists the films in the block about the game.
 - With reduced motion no film starts by itself: a key offers it.
+
+### 14.248 The artwork gallery (O1.125)
+
+`@spec` docs/BACKLOG.md#O1-125 | docs/DAT.md §14.245
+
+- It opens from the Codex, where a player already goes to look things up. No key is added to the bridge.
+- One row per building: the finished picture large, its three stages small beside it. A discovered one is in colour with the name of
+  the building; the others are shadows, in the same place and the same frame, with nothing written on them.
+- The number discovered out of the whole is written once, in the heading. No other count, no bar, no notice when one is discovered.
+- A picture opens whole on a dark ground, with the name and the stage, the keys to the next discovered one, and Escape to come back.
+  A shadow does not open. A screen reader hears « not discovered yet ».
+- Phone held sideways: one row fills the height, the finger slides from row to row. No text over a picture.
