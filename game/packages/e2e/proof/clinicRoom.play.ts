@@ -86,6 +86,8 @@ for (const [size, options] of VIEWS) for (const lang of LANGUAGES) {
       const toTheWard = () => toTheSide(left, /(^|\D)0\s*%/), toTheEnd = () => toTheSide(right, /100\s*%/);
       /** From the garden up to the highest roof, a look there, then the first view again. */
       const climb = async <T>(look: () => Promise<T>) => {
+        // On a wide screen the whole height is in view already, and the two keys stay off.
+        if (await button(camera, up).isDisabled()) return look();
         const sign = button(room, duty), high = () => sign.evaluate(el => parseFloat(el.style.top));
         const foot = await high();
         // The view has reached the top once a press no longer moves the picture.
