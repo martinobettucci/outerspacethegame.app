@@ -1318,3 +1318,11 @@ for development. »
   close the paid routes of development.
 - Unchanged for both: every expense is recorded and told, the cheapest model that does the work well,
   the places per tool, the memory of the machine, no mission reads a key.
+
+## 2027-01-02, 0 h 48 · OpenAI credit really left: 7 $
+
+Verbatim: « Actual Openai credit left is 7$ (seen in their console) »
+
+- Our own count said 1.09 $. The console is right. These 7 $ go to the paintings of the films, shot 13
+  first (the city, its ruin and its dead), then the whole poses missing in the other shots. No Codex
+  agent runs on them: one would use them up in an hour. The development of the game does not touch them.
