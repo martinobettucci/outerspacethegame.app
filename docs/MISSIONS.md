@@ -31,10 +31,10 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/clinic-place-u/` | `clinic-place` (O1.122, la clinique autour de son dôme ; textes DAT §14.235, ANIMATION §38) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 10 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/market-place-u/` | `market-place` (O1.122, le marché sur sa place autour du globe ; textes DAT §14.236, ANIMATION §39) ; 110 min prévues, 3 Go | en cours depuis le 31/12 à 23 h 25 |
 | `scripts/mission`, `claude -p`, Opus 5.6, forfait Claude | `.tmp/claude/extractor-place-u/` | `extractor-place` (O1.122, l’extracteur de cristaux sous ses flèches vivantes ; textes DAT §14.237, ANIMATION §40) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 0 h 11 |
-| `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-silence-u/` | `intro-silence` (O1.129, film « Le Silence » en entier, deux voix privées du narrateur ; storyboard §4) ; 120 min prévues, 3 Go | livrée à 3 h 06, image refusée par le responsable à 3 h 27 : à refaire autrement |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/refinery-place-u/` | `refinery-place` (O1.122, la raffinerie en plein air sous ses colonnes ; textes DAT §14.238, ANIMATION §41) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
 | `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/fuelcell-place-u/` | `fuelcell-place` (O1.122, l’usine de piles sous ses trois grandes cellules ; textes DAT §14.239, ANIMATION §42) ; 150 min prévues, 3 Go | en cours depuis le 1/1 à 2 h 36 |
+| `scripts/mission`, `codex exec`, Astra 6.3, effort persistent, forfait Codex | `.tmp/claude/intro-proof-u/` | `intro-proof` (O1.129, essai de 20 s : la Porte et le marché, images fixes animées et modèles 3D du jeu ; storyboard §§3, 3.1) ; 120 min prévues, 3 Go | en cours depuis le 1/1 à 3 h 50 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -426,6 +426,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 31/12 | `gm-french-one2` (O1.57) | Gemini Flash Lite | gratuit | 2 min | 0 $ | acceptée : 30 remplacements sur 30 exacts ; quatre autres fichiers corrigés à la relecture |
 | 1/1 | `install-fullscreen` (O1.128) | Astra 6.3 | forfait Codex | 51 min | 0 $ | retouchée : un essai tournait la fenêtre en plein écran, ce que le navigateur refuse |
 | 1/1 | `intro-trial` (O1.129) | Astra 6.3 | forfait Codex | 24 min | 0 $ + 0,03 $ de voix | acceptée par le responsable, voix française ajoutée par l’API |
+| 1/1 | `intro-silence` (O1.129) | Astra 6.3 | forfait Codex | 97 min | 0 $ | refusée par le responsable : mouvement par à-coups, vaisseaux collés sans perspective, marché figé, fin qui ne parle pas au joueur ; voix et sons gardés |
 
 ## Preuves du coordinateur
 

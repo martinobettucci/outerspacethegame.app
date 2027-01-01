@@ -873,3 +873,24 @@ Answer to the proposal to make « The Silence » again, which said:
 - No paid service without a new agreement.
 
 Unit O1.129.
+
+### ≈ 3 h 36 — No video model: animated stills, effects, 3D models on top; Codex draws
+
+Verbatim: « Ok, dont use video model and stay on the original idea: animated stills
+with effects and overplayed 3d models »
+
+Verbatim: « Use Codex for drawing and editing, but you need to check for my quality
+checks from earlier »
+
+- This replaces the choice of H3 and every other video model. None was downloaded.
+  For the record, the licence of H3 excludes the European Union and forbids
+  showing its films there.
+- Pictures are still, drawn and edited by Codex, then animated with effects. Ships,
+  gates and machines are real 3D models laid over them.
+- The remarks of 3 h 27 become a list of ten checks that every shot must pass,
+  judged moving: INTRO_STORYBOARD §3.1. The coordinator checks it alone before
+  sending anything.
+- Unchanged from 3 h 32: the steady 24 pictures a second, the new end with the same
+  narrator, the proof of about 20 seconds first, no paid service.
+
+Specified: `docs/design/INTRO_STORYBOARD.md` §§3, 3.1, 4. Unit O1.129.
