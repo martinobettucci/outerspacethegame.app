@@ -959,3 +959,68 @@ suggestions »
 - The narrator's recordings wait for the end of this discussion.
 
 Unit O1.129.
+
+### ≈ 3 h 55 — The lore of the opening: the owner's choices
+
+Verbatim: « le souverain peut-être coupable, le narrateur un vieux forgé qui nous
+réveille de notre stase: cela pourrait commencer avec l'animation des yeyux qui se
+réouvre tout flous et le liquide qui se vide et la capsule qui se ouvre, nous sommes
+accueillis par le forgé qui nous réveille une fois arrives dans notre nouvelle planète.
+Ils nous explique que le voyage a duré des siècles et que le réveille est en cours.
+notre mémoire a probablement été abimes due a la reconstructions de nos cellules
+cérébrales permanentes.. »
+
+« oui les vess personne ne sait qui sont et d'où ils viennent mais s'intégrèrent
+rapidement pacifiques a notre société nouvellement stellaire. »
+
+« oui les portes, les premières, on les a trouvée et trouvées DÉSACTIVÉES et ni les
+humains ni les vess les avaient fabriqués. et nous avons repliqueR et tout comme nos
+prédécesseurs avons finalement décidés de les éteindre.. pour notre propre bien.. ou
+mal. t'en dit quoi? d'autres réfections? »
+
+Chosen:
+- The Sovereign may be the guilty one. The game never confirms it.
+- The narrator is an old Forged who wakes the Sovereign from stasis on arrival at the
+  new planet. The film opens through the Sovereign's eyes: blur, liquid that drains,
+  capsule that opens. The journey took centuries. Memory was damaged by the rebuilding
+  of the brain cells.
+- Nobody knows who the Vess are nor where they come from. They joined the young stellar
+  society quickly and in peace.
+- The first gates were found, switched off. Neither humans nor Vess had built them. They
+  were copied, then switched off in turn, for our own good or harm.
+
+Proposed by the coordinator in answer, waiting for the owner:
+- The painted pictures are memories given back one by one: still because frozen, they
+  come alive as they return. This gives the animated stills their reason.
+- All Sovereigns fled the same afternoon, so all wake in the same age.
+- The Forged did not sleep during the journey. « Nobody asked why they had been switched
+  off. » At « Someone drew once too often »: « Do you not remember?… No. Good. »
+- The Vess counted what had been drawn from the star; they were not allowed to finish.
+- Each politics later gives back a different memory of that afternoon.
+- New text in eighteen shots, given in the conversation:
+  1 « Doucement, Sire. N'ouvrez pas encore les yeux. »
+  2 « Le voyage a duré des siècles. J'ai veillé sur vous. Je n'ai pas dormi. »
+  3 « Votre mémoire a souffert. Il a fallu reconstruire. Voici ce que j'ai pu sauver. »
+  4 « Tous les peuples qui ont levé les yeux ont posé la même question : où sont les autres ? »
+  5 « Un jour, les humains sont partis les chercher. Les voyages les plus dangereux, ils
+    nous les ont confiés. À nous, les Forgés. »
+  6 « Ils ont rencontré les Vess. Personne n'a jamais su d'où ils venaient. Ils sont entrés
+    dans nos villes en paix, comme s'ils y avaient toujours vécu. »
+  7 « Et nous, au bout du plus long voyage, nous avons trouvé les Portes. Éteintes. Ni les
+    humains ni les Vess ne les avaient bâties. »
+  8 « Nous les avons copiées. Personne n'a demandé pourquoi on les avait éteintes. »
+  9 « La galaxie devint petite. L'énergie paraissait infinie. »
+  10 « Mais infinie… elle ne l'était pas. Elle venait des étoiles. Et une étoile n'a pas
+    de jauge. »
+  11 « Quelqu'un a puisé une fois de trop. Vous ne vous rappelez pas ?… Non. Bien. »
+  12 « En une après-midi, une civilisation entière a disparu. »
+  13 « On a cherché des coupables. Les Vess avaient fait les comptes. On ne les a pas
+    laissés finir. »
+  14 « Alors ce fut la guerre. »
+  15 « À notre tour, nous avons éteint les Portes. Pour notre bien. Ou pour notre mal. »
+  16 « Vous avez tiré votre peuple du feu, Sire. Il dort encore, derrière vous. »
+  17 « Mais l'avez-vous sauvé du pire ? »
+  18 « Seul le temps le dira… Sire. »
+
+Unit O1.129. To do: the Game Bible §§2–4, the storyboard §4 and its English text, after
+the owner's answer.
