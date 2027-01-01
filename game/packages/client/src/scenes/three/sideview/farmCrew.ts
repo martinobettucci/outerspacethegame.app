@@ -37,7 +37,7 @@ export function farmShift(level: number, seed: string, lines: readonly LinePlace
       walkers.push({ site: true, stops: [{ x: x + 2.1, z: -5.45, deed: 'weld', face: BACK, rest: 1e5, exact: true }] }, { site: true, slate: true, stops: [{ x: x + 4.35, z: -5.3, deed: 'read', face: BACK + 0.5, rest: 1e5 }] });
       return;
     }
-    if (lines[i] === 'free') { inspect(x + 2.6, x + 6.2, -5.6, true); return; }
+    if (lines[i] === 'free') { inspect(x + 2.6, x + 6.2, -5.6); return; }
     // Both hands on the edge of the belt, where the packages go by.
     const pack = (dx: number, rest: number): Stop[] => facing({ x: x + LINE.packer + dx, z: belt.z + belt.wide / 2 + 0.08 + 0.45, deed: 'work', face: BACK, rest, exact: true, touch: { y: belt.y + 0.05, z: 0.5, wide: 0.24, flat: true, quiet: true } });
     const board = (dx: number, rest: number): Stop[] => facing({ x: x + console.x + dx, z: console.z + 0.62, deed: 'work', face: BACK, rest, exact: true, touch: { y: 1.02, z: 0.45, wide: 0.16, flat: true } });
@@ -52,7 +52,7 @@ export function farmShift(level: number, seed: string, lines: readonly LinePlace
     const at = (z: number, h: number, face: number): Stop => ({ x: f.x, z, y: h, face, rest: 1.1, pace: 0.6 }), first: Stop = { x: f.x, z: f.z, y: low, ...step }, last: Stop = { x: f.x, z: f.z - f.count * f.run, y, ...step }, on: Stop = { x: TERRACE.to - 0.7, z: w.z - 0.02, y };
     // They stand for a moment at each end of a flight and turn there: the corner is a sharp one.
     const foot = f.z + 0.34, top = last.z - 0.5;
-    return [at(foot, low, BACK), first, last, at(top, y, -RIGHT), on, ...stops.map((s) => ({ ...s, y })), on, at(top, y, 0), last, first, at(foot, low, -RIGHT)];
+    return [{ ...at(foot, low, BACK), exact: true }, first, last, at(top, y, -RIGHT), on, ...stops.map((s) => ({ ...s, y })), on, at(top, y, 0), last, first, at(foot, low, -RIGHT)];
   };
   walkers.push({ stops: tasks([desk(-0.45, 20), desk(0.45, 16), [read(DESK.x, -4.25, 9)]], roll, 9) });
   const cook = cooksAt(lines);
@@ -72,8 +72,9 @@ export function farmShift(level: number, seed: string, lines: readonly LinePlace
   walkers.push({ stops: tasks([tool(VALVES.post, 'feed valve', 'valve', 19), [read(VALVES.post.x + 0.6, -4.9, 8, BACK + 0.5)], tool(VALVES.post, 'feed valve', 'valve', 13)], roll, 7), late: 4 });
   serve(0);
   walkers.push({ stairs: flightAt(0), stops: [...tool(SICKLE_POST, 'sickle', 'hose', 27), read(SICKLE_POST.x - 0.7, -4.9, 7, BACK + 0.3), ...tool(SICKLE_POST, 'sickle', 'hose', 20),
-    // Then up between the first two rows, to see which fruit is ready.
-    ...climb(0, [read(20.6, walkAt(0).z - 0.02, 12), { x: 16.9, z: walkAt(0).z - 0.02, deed: 'signal', face: 0.3, rest: 6 }, read(18.2, walkAt(0).z - 0.02, 9, 0)])], late: 5 });
+    // Then up between the first two rows, to see which fruit is ready. By the free way and not
+    // along the first step: whoever makes room for the harvest case there would walk into it.
+    { x: 22.2, z: AISLES[0] }, { x: 25.4, z: AISLES[0] }, { x: 26.1, z: -4.5 }, ...climb(0, [read(20.6, walkAt(0).z - 0.02, 12), { x: 16.9, z: walkAt(0).z - 0.02, deed: 'signal', face: 0.3, rest: 6 }, read(18.2, walkAt(0).z - 0.02, 9, 0)]), { x: 26.1, z: -4.5 }, { x: 25.4, z: AISLES[0] }, { x: 22.2, z: AISLES[0] }], late: 5 });
   walkers.push({ stops: tasks([[{ x: gate - 1.4, z: -6.2, deed: 'signal', face: BACK, rest: 6 }], [read(gate + 1.5, -6.3, 12)], [{ x: gate, z: -5.6, deed: 'signal', face: BACK - 0.2, rest: 5 }], [read(gate - 2.0, -5.5, 9)]], roll), late: late() });
   walkers.push({ stops: tasks([[read(2.4, -1.2, 5)], [read(L * 0.4, -1.2, 7)], [read(L * 0.62, -1.2, 5, BACK + 0.2)], [read(L - 2, -1.2, 6)]], roll), slate: true, late: late() });
   // Somebody lives between the upper rows: from the second walk to the third and back.
@@ -88,16 +89,20 @@ export function farmShift(level: number, seed: string, lines: readonly LinePlace
     inspect(x - 0.7, x + 1, UPSTAIRS.z, false, UPSTAIRS.y);
   }
   // They stay for good: the free way passes clear of them, and nobody works behind them.
-  talk(29, -4.95);
+  talk(13.3, -4.95);
   inspect(2.7, 4.2, -4.7, true);
-  for (let w = 1; w < n; w++) { const from = at[w]! + (cook === w ? 8.1 : 0.2); inspect(from, from + 1.4, -4.8, true); }
-  if (n > 1) talk(8.9, -4.95);
+  // Beside the cook, past the fitters, or before the machine: a step away from the next one who looks on.
+  // No slate in their hands: they follow each other to the service lamp, and it would touch the one ahead.
+  for (let w = 1; w < n; w++) { const from = at[w]! + (cook === w ? 8.1 : lines[w] === 'refit' ? 6 : 0.2); inspect(from, from + 1.4, -4.8); }
+  if (n > 1) talk(8.7, -7.1);
   if (n > 2) talk(9.2, -9.2);
   const block = (x: number, z: number, hx: number, hz: number): Block => ({ x, z, hx, hz });
   const blocks: Block[] = [
     { ...ROSTER, hx: 0.62, hz: 0.4 }, { ...board, hx: 0.62, hz: 0.4 }, block(VALVES.x, VALVES.z, 0.95, 0.5), block(VALVES.post.x - 0.46, VALVES.post.z, 0.34, 0.34),
     ...STANDS.map((p) => ({ ...p, hx: 0.28, hz: 0.2 })), block(DESK.x, DESK.z, 1.2, 0.46), { ...SERVICE.post, hx: 0.2, hz: 0.2 },
     block(SICKLE_POST.x, SICKLE_POST.z - 0.72, 0.2, 0.2),
+    // The front of the first step: whoever makes room for somebody stays clear of it.
+    block((TERRACE.from + TERRACE.to) / 2, TERRACE.near - 0.15, (TERRACE.to - TERRACE.from) / 2, 0.2),
     // The two front pillars of the great vault, clear of a slate held by whoever goes by.
     ...[HALL.from + HALL.rib / 2, HALL.to - HALL.rib / 2].map((x) => block(x, HALL.z + HALL.radius, 0.36, 0.42)),
     ...at.flatMap((x, i) => (lines[i] === 'line' ? [block(x + LINE.console.x, LINE.console.z, 0.42, 0.24), block(x + LINE.mast.x, LINE.mast.z, 0.16, 0.16)]
@@ -106,10 +111,11 @@ export function farmShift(level: number, seed: string, lines: readonly LinePlace
     ...(trouble ? [block(TROUBLE.x, TROUBLE.z, TROUBLE.hx + 0.1, TROUBLE.hz + 0.1)] : []),
   ];
   // A loose row on each side of the way, under the service lamp, so that nobody has to pass between two
-  // others. The front one stands on the lane that the tug has left for one of its ends.
+  // others. The front one stands on the lane that the tug has left for one of its ends. The back one
+  // leaves the way of the harvest case and the way out of each post free.
   const { x: mid } = SERVICE.lamp, spot = (x: number, z: number, to: number) => ({ x: +x.toFixed(2), z, face: Math.atan2(mid - x, to - z) }), off = (p: { x: number }) => Math.abs(p.x - mid);
-  const places = [...Array.from({ length: 14 }, (_, i) => spot(mid - 9.5 + i * 1.16, -2.8, -0.6)), ...[-8.1, -6.8, -5.55, -4.3, -3.05, -1.9, 1.75].map((d) => spot(mid + d, -5.1, -1))].sort((p, q) => off(p) - off(q));
-  places.push(spot(mid - 1.4, -1.3, 0));
+  const places = [...Array.from({ length: 14 }, (_, i) => spot(mid - 9.5 + i * 1.16, -2.8, -0.6)), ...[-9.5, -5.95, -2.54, -1.4, 2.2].map((d) => spot(mid + d, -5.1, -1))].sort((p, q) => off(p) - off(q));
+  places.push(spot(mid - 1.4, -1.3, 0), spot(mid + 1.4, -1.3, 0));
   return {
     drivers: [{ id: 'cart', late: 6, body: { half: 0.76, front: 2.5, back: 0.85 }, way: new Way({ x: TUG.from, z: TUG.z, yaw: RIGHT }, [{ rest: 9, tag: 'load' }, { go: tugWay(level) }, { rest: 11, tag: 'load' }, { go: -tugWay(level) }], 1.9, 0.7) }],
     walkers, blocks, floors: [0, UPSTAIRS.y], wait: { ways: AISLES, places },

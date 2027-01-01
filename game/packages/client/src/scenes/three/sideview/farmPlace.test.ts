@@ -6,7 +6,7 @@ import { crewShown } from '../../../interior/roomPlan';
 import { farmPlace } from './farm';
 import { farmShift, type LinePlace } from './farmCrew';
 import {
-  archAt, BED, BOOM, farmRoom, FLIGHT, flightAt, gateOf, HALL, linesAt, OUTSIDE, roofOver, rowAt, SIDE_HOUSE, SILOS, SMALL, TERRACE, TOWER, towersAt, tugWay, TUG, UNIT, UPSTAIRS, walkAt, WATCH, worksHouse,
+  archAt, BED, BOOM, DESK, farmRoom, FLIGHT, flightAt, gateOf, HALL, linesAt, OUTSIDE, roofOver, rowAt, SICKLE_POST, SIDE_HOUSE, SILOS, SMALL, STANDS, TERRACE, TOWER, towersAt, tugWay, TUG, UNIT, UPSTAIRS, walkAt, WATCH, worksHouse,
 } from './farmPlan';
 import { Round, WALK } from './rounds';
 import { sampleFarm } from './sampleRoom';
@@ -103,6 +103,16 @@ const opened = (level: number, w: number, h: number, aside: number) => { const {
 const TITLE = 92, front = HALL.z + HALL.radius;
 const screens = [[1920, 1080, 345], [1920, 860, 345], [1440, 780, 345], [1152, 640, 314], [1024, 1366, 314], [915, 330, 314], [838, 610, 0], [390, 700, 0]] as const;
 const wide = screens.filter(([w, h]) => w / h > 1.5);
+
+describe('the places under the duty lamp', () => {
+  it.each(levels)('level %i: enough of them, and none that shuts in whoever works at a stand', (level) => {
+    const places = farmShift(level, 'a', linesAt(level).map(() => 'line' as const), false).wait!.places, hands = crewShown(6, level);
+    // The driver stays on the cart, and whoever is on the steps or on the roof stays there.
+    expect(places.length).toBeGreaterThanOrEqual(hands - 1 - WATCH(level).length);
+    // A stand, and the turn of whoever carries a case to the next one.
+    for (const s of [...STANDS, { x: STANDS[0].x + 0.7 }, { x: STANDS[1].x - 0.7 }, SICKLE_POST, DESK]) for (const q of places) if (q.z < -4) expect(Math.abs(q.x - s.x), `${q.x} before ${s.x}`).toBeGreaterThan(0.75);
+  });
+});
 
 describe('the camera of the farm', () => {
   it.each(screens)('opens before the terraces on %i by %i: each row is in the picture, a person as tall as elsewhere', (w, h, aside) => {

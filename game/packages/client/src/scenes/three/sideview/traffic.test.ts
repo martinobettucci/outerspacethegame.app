@@ -173,8 +173,8 @@ describe('a crew that waits for its line', () => {
       for (let t = 0; t < 40; t += DT) { yard.tick(DT); yard.people.forEach((p, i) => { if (left[i]! < 0 && p.away) { left[i] = t; expect(['carry', 'hold', 'lift', 'drop']).not.toContain(p.deed); } }); }
       expect(Math.min(...left)).toBeGreaterThanOrEqual(0);
       expect(Math.max(...left)).toBeLessThan(25);
-      // The rake, the reader and both pairs who talk stay along the canal, and whoever has just climbed.
-      { const up = yard.people.filter((p) => p.y > 0.3).length; expect(up).toBeGreaterThanOrEqual(6); expect(up).toBeLessThanOrEqual(7); }
+      // Only the rake is worked up there.
+      expect(yard.people.filter((p) => p.y > 0.3)).toHaveLength(1);
     }
   });
   it('comes back to the moment of the round that it left', () => {
@@ -311,7 +311,7 @@ describe('rounds', () => {
 
 describe('the crew of a farm', () => {
   const farms = ([[1, ['line']], [1, ['refit']], [2, ['line', 'line']], [2, ['line', 'refit']], [2, ['line', 'free']], [3, ['line', 'line', 'line']], [3, ['refit', 'line', 'refit']], [3, ['line', 'free', 'free']]] as [number, LinePlace[]][])
-    .flatMap(([level, lines]) => ['a', 'b'].map((seed) => [level, seed, lines] as const));
+    .flatMap(([level, lines]) => (level > 2 && lines[1] !== 'free' ? ['a', 'b', 'c', 'h'] : ['a', 'b']).map((seed) => [level, seed, lines] as const));
   it.each(farms)('level %i, building %s, places %j: everybody keeps their task without a collision', (level, seed, lines) => {
     const hands = crewShown(6, level), { contacts, longest, travelled, yard } = watch(farmShift(level, seed, lines, seed === 'b'), hands, 12);
     expect(yard.people.length + yard.machines.length).toBe(hands);
