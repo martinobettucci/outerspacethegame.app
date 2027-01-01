@@ -30,10 +30,10 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `scripts/mission`, `codex exec`, Astra 6.3, effort high, forfait Codex | `.tmp/claude/intro-player-u/` | `intro-player` (O1.129, lecteur des films dans le jeu ; textes DAT §14.241, DESIGN_SYSTEM_APP §14.245, MANUAL_PLAN §10.219) ; 60 min prévues, 4 Go | livrée à 3 h 01, attend le nouveau film |
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | livré le 1/1 à 13 h 20, à intégrer |
 | `launch.sh`, Opus 5.6 élevé, forfait Claude | `.tmp/claude/intro-ship-u/MISSION.md` | `intro-ship` (O1.129, plans 1, 2, 3, 12 bis, 17, 18, 19) | en cours |
-| `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-space-u/MISSION.md` | `intro-space` (O1.129, plans 8, 11, 12, 15, 16) | en cours |
-| `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-peoples-u/MISSION.md` | `intro-peoples` (O1.129, plans 4, 5, 6, 7) | en cours |
+| `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-space-u/MISSION.md` | `intro-space` (O1.129, plans 8, 11, 12, 15, 16) | en cours ; gris 08, 11, 12 et 16 acceptés avec remarques, 15 à refaire |
+| `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-peoples-u/MISSION.md` | `intro-peoples` (O1.129, plans 4, 5, 6, 7) | en cours ; gris 04, 05 et 06 acceptés avec remarques, 07 à refaire |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-halls-u/MISSION.md` | `intro-halls` (O1.129, plans 9, 10, 13, 14) | en cours |
-| `launchcx.sh`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/intro-score-u/MISSION.md` | `intro-score` (O1.129, musique, lieux et bruits du film) | en cours |
+| `launchcx.sh`, Astra 6.3 élevé, forfait Codex | `.tmp/claude/intro-score-u/MISSION.md` | `intro-score` (O1.129, musique, lieux et bruits du film) | maquette sonore livrée le 1/1 à 14 h 48, gardée ; reprise avec les vraies images (mêmes session et dossier) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
