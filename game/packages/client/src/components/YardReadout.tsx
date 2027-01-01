@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3 | docs/DESIGN_SYSTEM_APP.md §14.104 */
@@ -59,12 +60,15 @@ export function YardReadout({
   category,
   size,
   engine,
+  hours,
 }: {
   world?: LaunchWorld;
   category: HullCategory;
   size: HullSize;
   /** The engine this yard fits today. Unknown until the world is read. */
   engine?: EngineType;
+  /** The time on this yard. The catalogue hours where no yard is read. */
+  hours?: number;
 }) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
@@ -73,6 +77,7 @@ export function YardReadout({
   const hull = HULLS[(category + '_' + size) as keyof typeof HULLS];
   const carrier = isCrusader(category, size);
   const estimate = world && carrier ? launchEstimate(world) : undefined;
+  const lay = hours ?? SHIP_BUILD_HOURS[size];
   return (
     <section className="yard-scope" aria-label={legends.launchEstimate}>
       <div>
@@ -86,7 +91,8 @@ export function YardReadout({
           <strong>{carrier ? 'Crusader' : term(lang, category) + ' ' + size.toUpperCase()}</strong>
           <span>
             {/* The hull article above gives the hold and the speed. */}
-            {MIN_CREW[size]} {MIN_CREW[size] === 1 ? legends.crewInlineOne : legends.crewInline} {SHIP_BUILD_HOURS[size]} {legends.hBase}
+            {MIN_CREW[size]} {MIN_CREW[size] === 1 ? legends.crewInlineOne : legends.crewInline}
+            {lay > 0 && Number.isFinite(lay) && ` · ${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(lay)} h`}
           </span>
         </div>
       </div>

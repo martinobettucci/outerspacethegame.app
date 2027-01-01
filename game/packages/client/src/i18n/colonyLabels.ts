@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.218 | docs/MANUAL_PLAN.md §10.196 */
+/** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
@@ -65,7 +66,6 @@ const en = {
   eachSidePaysItsLocal: 'Each side pays its local share on acceptance.',
   dormant: '· dormant',
   freightArticle: 'freight',
-  baseHours: 'h base',
   holdExtension: (factor: number) => `Cargo hulls only. Base hold ×${factor} before netting.`,
   colonyProgramRequired: 'Colony program required',
   fabricate: 'Fabricate',
@@ -229,11 +229,10 @@ const en = {
   disassembleSelectedItem: 'Disassemble selected item',
   selectAnItemCellIts: 'Select an item cell. Its legal actions will appear here.',
   launchEstimate: 'Launch estimate',
-  crewInline: 'crew ·',
-  crewInlineOne: 'crew ·',
+  crewInline: 'crew',
+  crewInlineOne: 'crew',
   slots: 'slots',
   pcDay: 'pc/day ·',
-  hBase: 'h base',
   atLaunch: 'At launch ·',
   ofResidentsBoardUpTo: '% of residents board, up to',
   atTodaySCensus: ". At today's census,",
@@ -355,7 +354,6 @@ const fr: typeof en = {
   eachSidePaysItsLocal: 'Chaque partie paie sa part locale à l’acceptation.',
   dormant: '· en veille',
   freightArticle: 'fret',
-  baseHours: 'h de base',
   holdExtension: (factor: number) => `Coques cargo seulement. Soute d’origine ×${factor} avant le filet.`,
   colonyProgramRequired: 'Programme colonial requis',
   fabricate: 'Fabriquer',
@@ -525,11 +523,10 @@ const fr: typeof en = {
   disassembleSelectedItem: 'Démonter l’objet sélectionné',
   selectAnItemCellIts: 'Choisissez une case d’objet pour voir les actions disponibles.',
   launchEstimate: 'Estimation au lancement',
-  crewInline: 'membres d’équipage ·',
-  crewInlineOne: 'membre d’équipage ·',
+  crewInline: 'membres d’équipage',
+  crewInlineOne: 'membre d’équipage',
   slots: 'emplacements',
   pcDay: 'pc/jour ·',
-  hBase: 'h de base',
   atLaunch: 'Au lancement ·',
   ofResidentsBoardUpTo: '\u00a0% des habitants embarquent, dans la limite de',
   atTodaySCensus: '. D’après le recensement actuel,',

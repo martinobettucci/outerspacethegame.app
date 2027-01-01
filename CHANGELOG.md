@@ -122,6 +122,8 @@
 
 - Entrez dans l’arsenal pour suivre le montage du canon sous le portique ou celui du répartiteur de salve à l’établi (O1.59).
 
+<!-- @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 -->
+- La fiche d’un article et celle d’une coque écrivent le temps qu’il faut sur ce site, le même que la vérification qui suit, au lieu de la durée de base (O1.132).
 
 <!-- @spec docs/BACKLOG.md#O1-122 | docs/DAT.md §14.239 | docs/DESIGN_SYSTEM_APP.md §§14.210, 14.237 | docs/ANIMATION.md §42 -->
 - Dans l’usine de piles, levez les yeux pour suivre la lumière de votre cristal le long des trois grandes cellules inclinées, sous le ciel de votre monde (O1.122).

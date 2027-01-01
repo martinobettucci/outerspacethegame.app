@@ -15805,3 +15805,13 @@ The burner has its own rate. The workshop counts chassis before articles. The sh
 actually advance. Its combined machine speed still controls the standby lamps.
 The crew dial cuts down the result of the staffing curve, including in its spoken label. A full store can stop
 deliveries while that curve still shows what the crew could make.
+
+## 2027-01-01 — A card tells the time of its confirmation (O1.132)
+
+Seen with the weapon foundry: a card of Gear fabrication wrote « 24 h base » and the confirmation that followed wrote another
+time. The rule of the confirmation moved to one file, `client/src/game/articleHours.ts`, which the cards now read too. Decided:
+a card writes game hours alone, « N h », with one decimal at most; the confirmation keeps the pair of game and real time. A
+figure that is not finite is not written: a yard or a bench with nobody would read « ∞ h », and the panel already says why it
+stands. The separator before the time of a hull left the two crew words for the screen, so that no dot is left at the end of a
+line. A card refused for its level or the DNA keeps its time, because the figure is finite and the rule asked for is one
+for all cards. The server did not change.

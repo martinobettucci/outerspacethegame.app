@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** The hull that this yard lays next, and those on the slip. */
 import { useEffect, useState } from 'react';
 import { Anchor, Ship } from 'lucide-react';
 import {
-  beyondWorld, buildableSizes, HULLS, shipBuildCost, yardExitOf,
+  beyondWorld, buildableSizes, governancePrivileges, HULLS, shipBuildCost, yardExitOf,
   type EngineType, type HullCategory, type HullSize, type HullTicket,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
+import { hullHours } from '../../game/articleHours';
 import { term } from '../../i18n/catalogue';
 import { colonyLabels } from '../../i18n/colonyLabels';
 import { textFor } from '../../i18n/language';
@@ -24,6 +26,7 @@ export function HullBlock({ building, world, launchWorld, yardEngine, maxLevelBy
   shipBuilds?: HullTicket[]; hullAsked?: PanelProps['hullAsked']; lang: Language; onBuildShip: NonNullable<PanelProps['onBuildShip']>;
 }) {
   const words = textFor(lang).planet, legends = colonyLabels[lang];
+  const industrial = governancePrivileges(world?.tech.governingArchetypes ?? []).industrialDuration;
   const [yardCategory, setYardCategory] = useState<HullCategory>('cargo');
   const [yardSize, setYardSize] = useState<HullSize>('s');
   const [yardName, setYardName] = useState('');
@@ -106,7 +109,8 @@ export function HullBlock({ building, world, launchWorld, yardEngine, maxLevelBy
       </div>
       <About kind="hull" itemKey={`${yardCategory}_${yardSize}`} />
 
-      <YardReadout world={launchWorld} category={yardCategory} size={yardSize} engine={yardEngine}/>
+      <YardReadout world={launchWorld} category={yardCategory} size={yardSize} engine={yardEngine}
+        hours={hullHours(building, yardSize, industrial)}/>
       <ResourceCost
         cost={shipBuildCost(
           HULLS[

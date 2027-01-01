@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** What this building makes for ships and stores, with the plan press of a port. */
 import type { ReactNode } from 'react';
 import { LockOpen, Wrench } from 'lucide-react';
-import { beyondWorld, GEAR, technologySubject, UPGRADE_EFFECTS, type TechNodeKey } from '@atg/shared';
+import { beyondWorld, GEAR, governancePrivileges, technologySubject, UPGRADE_EFFECTS, type TechNodeKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../api';
+import { articleHours } from '../../game/articleHours';
 import { levelMark, term } from '../../i18n/catalogue';
 import { colonyLabels } from '../../i18n/colonyLabels';
 import { textFor } from '../../i18n/language';
@@ -28,6 +30,8 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
   onFabricate: (itemKey: string) => void; onStudy?: (node: TechNodeKey) => void;
 }) {
   const words = textFor(lang).planet, legends = colonyLabels[lang];
+  const industrial = governancePrivileges(world?.tech.governingArchetypes ?? []).industrialDuration;
+  const tenths = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
   const recipes = madeHere(building)
     .map((d) => ({ d, study: studyOf(world, d.key) }))
     // What this world will never learn closes the catalogue.
@@ -92,6 +96,9 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
               + (maxLevelBySeed < required ? '. ' + beyondWorld[lang] : '')
             : limit === 'colony' ? legends.colonyProgramRequired : null;
           const label = term(lang, d.key);
+          // The time of the confirmation. A stopped site gives none: its reason is said elsewhere.
+          const hours = articleHours(building, d, industrial);
+          const time = hours !== undefined && hours > 0 && Number.isFinite(hours) ? ` · ${tenths.format(hours)} h` : '';
           return (
             <article key={d.key} className="cmd-fabrication-recipe" data-use-target={'make:' + d.key}>
               <img
@@ -106,7 +113,7 @@ export function GearBlock({ building, world, colony, printDesk, gearInventory, m
               <div className="cmd-fabrication-recipe__copy">
                 <strong>{label}</strong>
                 <ListAbout kind="gear" itemKey={d.key} />
-                <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)} · {d.fabricationHours} {legends.baseHours}{d.dormant ? ` ${legends.dormant}` : ''}{d.fabricatorMinLevel && !study ? ` · ${term(lang, d.fabricator)} ${levelMark(lang, d.fabricatorMinLevel)}` : ''}</small>
+                <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)}{time}{d.dormant ? ` ${legends.dormant}` : ''}{d.fabricatorMinLevel && !study ? ` · ${term(lang, d.fabricator)} ${levelMark(lang, d.fabricatorMinLevel)}` : ''}</small>
                 {d.slot === 'cargo' && d.kind === 'upgrade' && <span>{legends.holdExtension(UPGRADE_EFFECTS.cargo.containersMult[d.level! - 1]!)}</span>}
                 <ResourceCost cost={colonizer && colony ? colony.cost : d.fabricationCost} size={22} />
                 {study?.learnable && <span className="cmd-gear-study" id={d.key + '-study'}>{words.gearStudy}</span>}

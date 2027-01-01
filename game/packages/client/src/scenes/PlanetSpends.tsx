@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
+/** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @spec docs/BACKLOG.md#O5-46 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.194 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.198 | docs/MANUAL_PLAN.md §10.176 */
 /** @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_GUIDE.md §6.4 | docs/DAT.md §14.183 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.183 | docs/MANUAL_PLAN.md §10.160 */
 /** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
@@ -25,7 +26,7 @@ import {
   ARTIFICIAL_LAND, BUILDINGS, isArtificialPlot, landUpkeep,
   COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
   GEAR, governancePrivileges, HULLS, recipeEngine, refusals,
-  resolveCost, SHIP_BUILD_HOURS, shipBuildCost, gateBuildHours, STARGATE_COST,
+  resolveCost, shipBuildCost, gateBuildHours, STARGATE_COST,
   STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
   type ResourceId, type WorkLevel,
 } from '@atg/shared';
@@ -41,6 +42,7 @@ import { resourceName, type Language } from '../i18n/terms';
 import { About, AboutSection, planSaid, SchemaNote } from '../components/About';
 import { landLabels } from '../i18n/landLabels';
 import { foreignCap, printedKey } from '../plans/schemaHere';
+import { articleHours, hullHours } from '../game/articleHours';
 import { mineWords, siteName } from '../i18n/genericMine';
 import { GenericMineReview } from '../unlock/GenericMineReview';
 import { LevelUpReview } from '../unlock/LevelUpReview';
@@ -399,9 +401,7 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
       const host = planet.buildings.find((b) => b.id === asked.hostId);
       const cost = asked.itemKey === COLONIZER_ITEM_KEY && planet.colony ? planet.colony.cost
         : def.design ? resolveCost(def.fabricationCost, planet.climate) : def.fabricationCost;
-      const hours = def.fabricator === 'weapon_foundry'
-        ? host?.service?.lineHours
-        : def.fabricationHours * industrial / (host?.service?.articleRate ?? host?.service?.rate ?? 1);
+      const hours = articleHours(host, def, industrial);
       const stopped = def.fabricator === 'weapon_foundry' && !hours && (host?.runPct === 0 ? refusals.notices.raiseFoundryProductionRate
         : refusals.notices.militaristGovernmentRequiredWeaponProduction);
       return (
@@ -438,7 +438,7 @@ export function PlanetSpends({ planet, asked, scale, close, accepted }: {
       const yard = planet.buildings.find((b) => b.id === input.yardId);
       if (!yard) return null;
       const hull = HULLS[`${input.category}_${input.size}`];
-      const hours = SHIP_BUILD_HOURS[input.size] * industrial / (yard.service?.effective ?? 1);
+      const hours = hullHours(yard, input.size, industrial);
       const name = input.name.trim() || term(lang, input.category) + ' ' + input.size.toUpperCase();
       return (
         <SpendReview {...common} {...spend(shipBuildCost(hull, yard.level as 1 | 2 | 3), hours, workshopLine(planet))}

@@ -7433,12 +7433,15 @@ Machine speeds, including the square root that keeps a weak output visible and a
 
 `@spec` docs/BACKLOG.md#O1-132 | docs/DAT.md §14.243
 
-`articleHours(host, article, industrial)` in `client/src/game/articleHours.ts` holds the rule written today inside the confirmation
-(`PlanetSpends.tsx`, case `fabricate`): a weapon takes the hours of its own line, `service.lineHours`, and none when the line cannot
-run; any other article takes its catalogue hours times the industrial privilege of the government, over the rate of the bench.
-`hullHours(yard, size, industrial)` does the same for a hull, from the effect of its yard.
-The cards (`GearBlock.tsx`, `YardReadout.tsx`) and the confirmation call them. No other screen divides these hours. The server keeps its own rule and
-decides (`services/gear.ts`, `fabricateGear`).
+`articleHours(host, article, industrial)` in `client/src/game/articleHours.ts` gives the game hours of an article on one
+site: a weapon takes the hours of its own line, `service.lineHours`, and none when the line cannot run; any other article
+takes its catalogue hours times the industrial privilege of the government, over the rate of the bench. `hullHours(yard,
+size, industrial)` does the same for a hull, from the effect of its yard. The card of an article (`GearBlock.tsx`), the
+choice of a hull (`HullBlock.tsx`, which hands the figure to `YardReadout.tsx`) and the confirmation (`PlanetSpends.tsx`)
+call them. A card writes the figure in game hours, with one decimal at most in the number format of the language. It writes
+none when there is no figure or when the figure is not finite (a site with nobody at work). A card that the site refuses for
+its level or its DNA keeps its time. The printing press of a spaceport applies the same two factors itself
+(`SpaceportPress.tsx`). The server keeps its own rule and decides (`services/gear.ts`, `fabricateGear`).
 
 ### 14.243 Inside the weapon foundry (O1.59)
 

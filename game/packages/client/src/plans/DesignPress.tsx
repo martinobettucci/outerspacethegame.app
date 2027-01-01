@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-132 | docs/DAT.md §14.247 */
 /** @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.202 | docs/MANUAL_PLAN.md §10.180 */
 /** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 | docs/MANUAL_PLAN.md §10.174 */
 /** @spec docs/BACKLOG.md#O1-112 | docs/DESIGN_SYSTEM_APP.md §14.199 */
@@ -24,7 +25,7 @@ export interface PressDesign {
   readonly label: string;
   readonly image: string;
   readonly materials: readonly PressMaterial[];
-  /** Base game hours, before any world or crew modifier. */
+  /** Game hours on this site, its government and its speed counted. */
   readonly hours: number;
 }
 
@@ -124,7 +125,7 @@ const COPY: Readonly<Record<PressLocale, PressCopy>> = {
     empty: 'Aucun plan ne peut être imprimé ici pour le moment.',
     unavailable: 'Le plan choisi est indisponible pour le moment. Choisissez-en un autre.',
     preview: (label) => `Aperçu du bâtiment\u00a0: ${label}`,
-    time: 'Durée de base',
+    time: 'Durée de fabrication',
     hour: 'heure de jeu',
     hours: 'heures de jeu',
     recipe: 'Recette pour un plan',
