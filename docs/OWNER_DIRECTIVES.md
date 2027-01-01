@@ -1199,3 +1199,15 @@ saves them on this machine? Answer: « Yes, all lines of these films (Recommende
 proposal covers the new lines of shots 12, 12 bis, 17 and 19, their retakes, and the narrator's
 later lines for the introduction and the six Sovereign films. The links stay on this machine, are
 never written in a file and never shared. O1.129.
+
+## 2027-01-01, 13 h 57 · Everything Codex produces may be saved and used
+
+Verbatim: « Tu vas pas me demander la permission à chaque fois d'enregistrer un fichier. Sinon, tu me
+fais à chaque fois payer double, espèce de routine. Donc, tout ce qui sort de Codex, tu as le droit de
+le télécharger, l'utiliser, le copier dans les repos, etc. C'est évident, quoi. Pourquoi je te donne
+une tâche pour que tu n'aies pas le droit de la sauvegarder »
+
+Standing permission, for every mission of this project: whatever Codex produces (images, voices,
+sounds, music, code) is downloaded, used and copied into the repository without asking again. It
+replaces the narrower answer of the same day on the narrator's recordings. Every Codex launch now
+carries this permission from the start.
