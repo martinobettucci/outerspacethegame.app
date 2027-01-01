@@ -45,7 +45,7 @@ export function FilmProvider({ children }: { children: ReactNode }) {
   }
   return <ProgrammeContext.Provider value={{ showing: !!sheet, politics: me?.player.politics, show, registered }}>
     {children}
-    {current && sheet && <FilmPlayer {...current} title={title(current.id, current.lang)}
+    {current && sheet && <FilmPlayer key={current.id} {...current} title={title(current.id, current.lang)}
       sheet={sheet} close={() => show(undefined)} />}
   </ProgrammeContext.Provider>;
 }

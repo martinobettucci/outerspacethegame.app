@@ -15690,6 +15690,8 @@ the tube. The technical tests use a generated clip even on an empty catalogue.
 The player enters the game before its film (owner, 23 h 13: finished work first).
 The refused first film is not in it. With an empty catalogue the sign-in screen,
 Credits and the Codex show no key and no line about films.
+An independent review found one fault: a registration reply arriving during another
+film kept the state of that film, even its failure. Each film now has its own player.
 
 ## 2027-01-01 — The refinery under its own sky (O1.122)
 

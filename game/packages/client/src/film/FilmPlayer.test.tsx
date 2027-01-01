@@ -8,7 +8,7 @@ import { AppStateProvider, useAppState } from '../state';
 import { LoginScreen } from '../screens/LoginScreen';
 import { mountScreen, type Found, type LiveScreen } from '../testkit/liveScreen';
 import { films } from './films';
-import { FilmHelp, FilmProvider } from './FilmProvider';
+import { FilmHelp, FilmProvider, useFilms } from './FilmProvider';
 import { filmLabels } from '../i18n/filmLabels';
 import { CreditsKey } from '../credits/CreditsKey';
 
@@ -26,9 +26,15 @@ function Stations() {
   return me ? <><span>{view.kind}</span><CreditsKey lang="fr" /></> : <LoginScreen />;
 }
 
+/** The reply of a registration can arrive while another film is on screen. */
+function Reply() {
+  const { registered } = useFilms();
+  return <button onClick={() => registered('industrialist', 'home')}>Reply</button>;
+}
+
 async function start(strict = false) {
   const content = <AppStateProvider><AudioProvider><FilmProvider>
-    <Stations />
+    <Stations /><Reply />
     <FilmHelp lang="en" /><FilmHelp lang="fr" />
   </FilmProvider></AudioProvider></AppStateProvider>;
   screen = await mountScreen(strict ? <StrictMode>{content}</StrictMode> : content, ({ path }) => {
@@ -205,4 +211,15 @@ it('does not advertise a film belonging to someone else in Credits or the manual
   await press('Crédits');
   expect(screen.all('.film-key')).toHaveLength(0);
   expect(screen.all('p').some(p => p.textContent === filmLabels.fr.manual)).toBe(false);
+});
+
+it('starts the politics film afresh when the reply arrives during a failed film', async () => {
+  await start();
+  await press('The Silence');
+  await event(video(), 'error');
+  expect(screen.find('alert').textContent).toBe('Film unavailable.');
+  await press('Reply');
+  expect(screen.all('alert')).toHaveLength(0);
+  expect(video().getAttribute('src')).toBe('/film/industrialist-en.mp4');
+  expect(play).toHaveBeenCalledTimes(2);
 });
