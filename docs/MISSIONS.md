@@ -33,7 +33,9 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 | `launchcx.sh`, `codex exec`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/solar-room-u/MISSION.md` | `solar-room` (O1.59, au pied du champ solaire ; textes DAT §14.244, DSA §14.247, MANUAL §10.221, ANIMATION §44), base cd45297a ; 300 min prévues, 4 Go | lancé le 1/1 à 9 h 41 |
 | `launch.sh`, `claude -p`, Sonnet 5.6, forfait Claude | `.tmp/claude/room-pace-u/MISSION.md` | `room-pace` (O1.131, le titre de chaque salle dit la vraie production ; DAT §14.246), base b92f60ef ; 40 min prévues, 3 Go. Gemini écarté : sa lecture n’a pas trouvé la cause | livrée, fusionnée avec la fonderie dans repo6 ; suites complètes et visites en cours |
 | `launch.sh`, Sonnet, forfait | `.tmp/claude/real-hours-u/` | `real-hours` (O1.132, la fiche d’un article et d’une coque dit le vrai temps ; DAT §14.247) ; Gemini a échoué, DeepSeek en pause ; 25 min prévues, 2 Go, essais ciblés | lancé le 1/1 à 10 h 30 |
-| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/one-share-u/` | `one-share` (O1.133, le titre d’une salle et l’onglet Industrie disent la même part ; DAT §14.248) ; 30 min prévues, 2 Go, essais ciblés | lancé le 1/1 à 10 h 39 |
+| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/one-share-u/` | `one-share` (O1.133, le titre d’une salle et l’onglet Industrie disent la même part ; DAT §14.248) ; 30 min prévues, 2 Go, essais ciblés | livré à 10 h 50 ; à relire et à fusionner après la publication de l’arsenal |
+| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/quay-people-a-u/` | `quay-people-a` (O1.129, planches peintes 22-friend, 23-marshal, 26-carrier ; PAINT5) ; 25 min prévues, 1 Go | lancé le 1/1 à 10 h 51 |
+| `launchcx.sh`, Codex Astra, forfait | `.tmp/claude/quay-people-b-u/` | `quay-people-b` (O1.129, planches peintes 24-rail, 25-desk, 27-keeper ; PAINT5) ; 25 min prévues, 1 Go | lancé le 1/1 à 10 h 51 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
