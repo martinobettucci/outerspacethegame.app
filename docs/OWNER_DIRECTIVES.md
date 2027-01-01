@@ -1264,3 +1264,16 @@ Seen on the first version of shot 2 of the introduction, where the old Forged pu
 glass: with his right palm towards us, the thumb must be on the side of his face. Corrected at its
 cause, the shared model, and every hand of every shot is checked for its side. The check joins
 `docs/design/FILM_REVIEW.md` §8, which every team and every critic reads. O1.129.
+
+## 2027-01-01, 23 h 13 · Merge every finished game job first, with the Claude API
+
+Verbatim: « use the Claude api if there are left, to integrate all finished jobs for the game,
+there is at least one pending. the work on the intros can continue after you merged all suspended
+activity jobs »
+
+- Every finished or suspended game job is merged and published before the introduction goes on.
+  The film teams already at work are not stopped; no new film work starts until the merging is done.
+- The Claude API may be used for this merging while its month has credit left: 53.86 $ spent of the
+  100 $ that run to 7 January. For this work only, the 20 $ over seven days does not close it.
+- Known at this hour: the film player of the introduction (O1.129, `intro-player`). The list of all
+  other deliveries is checked against the code, not from memory.
