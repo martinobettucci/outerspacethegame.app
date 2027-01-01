@@ -1089,3 +1089,20 @@ Written in GAME_BIBLE §§2, 3. Proposed by the coordinator, waiting for the own
   Les Vess ne nous l'ont dit qu'après. »
 
 Unit O1.129.
+
+### 4 h 04 — The Vess: everything is merged
+
+Verbatim: « oui merge avec tes suggestions sur les vess en plus cest trop bien »
+
+Accepted, the owner's version and all the coordinator's suggestions together:
+- The three lines of the film given in the entry above.
+- The hidden truth, known to the authors only: the Vess may come from our future and
+  cannot warn anyone, or they would never exist.
+- The last share always left; the silk with a sky nobody recognises, perhaps ours much
+  later with some stars missing; eyes turned away when passing a gate; one word for « star »
+  and « guest »; songs of ours that they know and do not explain.
+- As rumours beside it: asked whether they had built the gates they said no, and nobody
+  asked who had switched them off; nobody has ever seen a poor Vess, and some fear
+  to guess why.
+
+Specified: GAME_BIBLE §3, INTRO_STORYBOARD §4, and the signs in the game in BACKLOG O1.130.

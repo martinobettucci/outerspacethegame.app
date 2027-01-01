@@ -118,6 +118,20 @@ Vess in your market means your market matters; a Vess governor on your world
 is a statement of arrival. Nobody has ever seen a poor Vess. The Vess do not
 discuss this.
 
+**What can be seen of them.** They never finish a plate nor a cup: the last share always stays.
+Their silk is embroidered with constellations, and no astronomer has found from where that
+sky is seen. They turn their eyes away when they pass a gate, all of them, even the children.
+Their language has one word for « star » and « guest ». They sometimes know our songs and will
+not say where they learned them. Asked whether they had built the gates, they said no. Nobody
+thought of asking who had switched them off.
+
+> **Authors only, never told to the player.** The Vess may be our elders from the future. What is to
+> come is their past. They cannot warn anyone, since a star that is saved would mean that they never
+> exist, and they had to give us the fuel for the same reason. Their embroidered sky is ours, much
+> later, with some stars missing. Poor Vess were never seen because they did not make the
+> journey. No text, character or screen confirms it, and every sign keeps another
+> explanation.
+
 ---
 
 ## 4. The Sovereign and the personal ship
