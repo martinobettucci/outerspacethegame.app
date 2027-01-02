@@ -1,0 +1,217 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+/** @spec docs/BACKLOG.md#O1-106 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.139 */
+.about {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.about p {
+  margin: 0;
+}
+.about-changes {
+  font: 650 11px/1.3 var(--font-mono);
+  color: var(--light-blue);
+}
+.about-line {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.about-levels-box {
+  container-type: inline-size;
+  min-width: 0;
+}
+.about-levels {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.about-levels :is(th, td) {
+  padding: 4px 6px;
+  border-bottom: 1px solid #7fa6b52e;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.about-levels thead th {
+  font: 650 11px/1.3 var(--font-mono);
+  color: #b9cdd4;
+}
+.about-levels thead th:first-child {
+  width: 40%;
+}
+.about-levels tbody th {
+  font-weight: 500;
+  color: #b9cdd4;
+}
+.about-levels td {
+  font: 650 13px/1.4 var(--font-mono);
+}
+.about-levels td[data-same] {
+  text-align: center;
+}
+/* In a narrow box, a phone or the technology file, the name of a line stands
+ * above its three figures. Nothing scrolls sideways. */
+@container (max-width: 420px) {
+  .about-levels,
+  .about-levels thead,
+  .about-levels tbody {
+    display: block;
+  }
+  .about-levels tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid #7fa6b52e;
+  }
+  .about-levels :is(th, td) {
+    border: 0;
+  }
+  .about-levels thead th:first-child {
+    display: none;
+  }
+  .about-levels tbody th,
+  .about-levels td[data-same] {
+    grid-column: 1 / -1;
+  }
+  .about-levels tbody th {
+    padding-bottom: 0;
+  }
+  .about-levels td[data-same] {
+    text-align: left;
+  }
+}
+.about-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+.about-figures dt {
+  font-size: 12px;
+  color: #b9cdd4;
+}
+.about-figures dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-weight: 650;
+}
+.about-figures dd small {
+  font-weight: 500;
+  color: #b9cdd4;
+}
+.purpose-line {
+  display: block;
+  font: 500 12px/1.4 var(--font-body);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  color: #b9cdd4;
+}
+.list-about {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+}
+.about-more summary {
+  cursor: pointer;
+  display: list-item;
+  min-height: 24px;
+  align-content: center;
+  font: 650 11px/1.6 var(--font-mono);
+  color: var(--light-blue);
+}
+@media (pointer: coarse) {
+  .about-more summary {
+    min-height: 44px;
+  }
+}
+.about-more > .about {
+  padding-block: 4px;
+}
+/* A construction card has a fixed height and width. */
+.planet-scene .ls-card-dock[data-fan='true'] {
+  --card-width: 320px;
+}
+.planet-scene .ls-card-body {
+  gap: 4px;
+  padding: 0;
+}
+.ls-card-body .purpose-line {
+  line-height: 1.25;
+}
+
+/* @spec docs/BACKLOG.md#O1-114 | docs/DESIGN_SYSTEM_APP.md §14.234 — the title,
+   the price and the limit stay whole above the key; the description gives way. */
+.planet-scene .ls-card-dock[data-fan] .ls-card-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 1px;
+  min-height: 0;
+  overflow: hidden;
+}
+.planet-scene .ls-card-body .ls-card-title {
+  gap: 1px;
+}
+.planet-scene .ls-card-body .project-due {
+  gap: 0;
+  padding: 2px 6px;
+}
+/* Three costs, or the bill of a research: the portrait gives up some width. */
+.planet-scene .ls-card-dock[data-fan] .ls-construction-card:has(.ls-cost-chip ~ .ls-cost-chip ~ .ls-cost-chip, .project-due) {
+  grid-template-columns: 90px minmax(0, 1fr);
+}
+.planet-scene .ls-card-body > :not(.ls-card-purpose) {
+  flex: none;
+}
+/* Three lines of 15 px at most, and only whole ones. */
+.planet-scene .ls-card-purpose {
+  flex: 1 1 0;
+  max-height: 45px;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  container-name: card-purpose;
+}
+.ls-card-purpose .purpose-line {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@container card-purpose (max-height: 44.9px) {
+  .ls-card-purpose .purpose-line {
+    -webkit-line-clamp: 2;
+  }
+}
+@container card-purpose (max-height: 29.9px) {
+  .ls-card-purpose .purpose-line {
+    -webkit-line-clamp: 1;
+  }
+}
+@container card-purpose (max-height: 14.9px) {
+  .ls-card-purpose .purpose-line {
+    display: none;
+  }
+}
+.planet-scene .ls-card-costs {
+  gap: 2px 4px;
+}
+.planet-scene .ls-card-costs .ls-cost-chip {
+  min-height: 0;
+  padding-block: 1px;
+}
+.planet-scene .ls-card-costs .ls-card-single {
+  flex-basis: 100%;
+}
+
+/* @spec docs/BACKLOG.md#O5-40 | docs/DESIGN_SYSTEM_APP.md §14.183 */
+.schema-note {
+  padding-block-start: 6px;
+}

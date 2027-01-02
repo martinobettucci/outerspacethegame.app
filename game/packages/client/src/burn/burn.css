@@ -1,0 +1,60 @@
+/* @spec docs/BACKLOG.md#O5-45 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.194 | docs/MANUAL_PLAN.md §10.172 */
+.burn-block { display: grid; min-width: 0; }
+/* A last resort: quieter than « Can be spent », and never a call to action. */
+.burn-block .sample-key.burn-key {
+  min-height: 44px;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  border: 1px solid var(--stroke-strong);
+}
+.burn-block .sample-key.burn-key:disabled { border-style: dashed; }
+.burn-key small { display: block; font-size: 12px; }
+.burn-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.burn-choices .ls-button { min-height: 44px; white-space: normal; }
+.burn-choices .ls-button[aria-pressed='true'],
+.burn-amount .ls-button[aria-pressed='true'] { outline: 2px solid var(--light-warm); outline-offset: -2px; }
+.burn-choices small { font: 500 12px/1.4 var(--font-mono); color: var(--text-secondary); }
+.burn-amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5em auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.burn-amount input { min-width: 0; min-height: 44px; }
+.burn-amount input[type='number'] {
+  width: 100%;
+  padding: var(--space-2);
+  color: var(--text-primary);
+  background: var(--surface-input);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 4px;
+  box-shadow: var(--well);
+  font: 650 16px/1.2 var(--font-mono);
+}
+.burn-amount input:focus-visible { outline: 2px solid var(--light-warm); outline-offset: 2px; }
+.burn-amount .ls-button { min-height: 44px; }
+.burn-warning { margin: 0; color: var(--warning-400); }
+.burn-account { display: grid; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.burn-account p { margin: 0; }
+.burn-account__state { display: flex; gap: var(--space-2); align-items: flex-start; }
+.burn-account__state > svg { flex: none; margin-top: 2px; }
+.burn-account__state > span { display: grid; min-width: 0; }
+.burn-account__state small { font-size: 12px; color: var(--text-secondary); }
+.burn-account[data-state='short'] .burn-account__state,
+.burn-account li[data-short] strong { color: var(--warning-400); }
+.burn-account ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.burn-account li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 3px var(--space-2); }
+.burn-account li strong { font: 650 12px/1.4 var(--font-mono); text-align: right; }
+.burn-account li progress { grid-column: 2 / -1; width: 100%; height: 6px; }
+@container (max-width: 340px) {
+  .burn-account li { grid-template-columns: 22px minmax(0, 1fr); }
+  .burn-account li strong { grid-column: 2; text-align: left; }
+}
+/* The confirmation destroys goods: it carries the danger colour. */
+.unlock-review:has([data-part='burn']) .unlock-confirm[data-ready] {
+  background: var(--danger-700);
+  color: var(--text-primary);
+  box-shadow: var(--raised);
+}
+.unlock-review:has([data-part='burn']) .unlock-confirm { white-space: normal; overflow-wrap: anywhere; }

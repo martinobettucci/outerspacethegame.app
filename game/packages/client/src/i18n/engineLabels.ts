@@ -1,0 +1,36 @@
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §5 */
+const en = {
+  comparison: 'Engine comparison for this hull',
+  engine: 'Engine',
+  speed: 'Speed',
+  burn: 'Burn',
+  wear: 'Wear',
+  wearScope: 'near stars',
+  fitted: 'fitted by this yard',
+  chosen: 'selected',
+  perDay: 'pc/day',
+  perPc: 'u/pc',
+  scope: 'Empty hull, before upgrades. The wear figure applies in flight through a star’s field without the matching shield.',
+  effect: 'Engine effect',
+  effectSpeed: 'speed',
+  effectBurn: 'burn',
+  effectWear: 'star wear in flight',
+};
+const fr: typeof en = {
+  comparison: 'Comparaison des moteurs pour cette coque',
+  engine: 'Moteur',
+  speed: 'Vitesse',
+  burn: 'Conso.',
+  wear: 'Usure',
+  wearScope: 'stellaire',
+  fitted: 'monté par ce chantier',
+  chosen: 'sélectionné',
+  perDay: 'pc/jour',
+  perPc: 'u/pc',
+  scope: 'Coque vide, avant améliorations. Cette usure s’applique en vol dans le champ d’une étoile, sans le bouclier adapté.',
+  effect: 'Effet du moteur',
+  effectSpeed: 'vitesse',
+  effectBurn: 'consommation',
+  effectWear: 'usure stellaire en vol',
+};
+export const engineLabels = { en, fr };

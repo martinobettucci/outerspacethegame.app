@@ -1,0 +1,76 @@
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 | docs/DESIGN_SYSTEM.md §7/9 */
+.motion-hold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 3px 4px 3px 10px;
+  border-left: 3px solid var(--light-warm, #ffd18b);
+  border-radius: 4px;
+  background: var(--smoke, #061519);
+  box-shadow: var(--well, inset 0 0 0 1px #000a);
+  text-align: left;
+  pointer-events: auto;
+}
+.motion-hold p {
+  flex: 1 1 12ch;
+  max-width: 34ch;
+  margin: 0;
+  color: var(--light-warm, #ffd18b);
+  font: 500 12px/1.3 var(--font-mono, monospace);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.motion-hold button.motion-hold-key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 40px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cap, #1c2b36);
+  box-shadow: var(--raised, 0 0 0 1px #030709);
+  color: #ecf7ff;
+  font: 600 12px/1.2 var(--font-mono, monospace);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.motion-hold button.motion-hold-key:hover {
+  color: var(--light-warm, #ffd18b);
+}
+.motion-hold button.motion-hold-key:active {
+  transform: translateY(1px);
+}
+.motion-hold button.motion-hold-key:focus-visible,
+.motion-hold-done:focus-visible {
+  outline: 2px solid var(--accent-400, #e1d446);
+  outline-offset: 2px;
+}
+.motion-hold button.motion-hold-key svg {
+  display: block;
+  flex: none;
+}
+.motion-hold-done {
+  margin: 0;
+  color: var(--light-blue, #95efe2);
+  font: 500 12px/1.3 var(--font-mono, monospace);
+}
+@media (pointer: coarse) {
+  .motion-hold button.motion-hold-key {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .motion-hold,
+  .motion-hold button.motion-hold-key {
+    border: 1px solid ButtonText;
+  }
+}

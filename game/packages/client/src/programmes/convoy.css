@@ -1,0 +1,354 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+.convoy-desk {
+  --cd-navy: #14243a;
+  --cd-navy-deep: #0d1828;
+  --cd-edge: #314862;
+  --cd-control-edge: #6b839f;
+  --cd-ink: #e3e9ef;
+  --cd-ink-soft: #b3c0ce;
+  --cd-brass: #d9bb7c;
+  --cd-smoke: #0a1513;
+  --cd-phosphor: #aee3c0;
+  --cd-alarm: #ffab93;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 490px;
+  padding: 14px;
+  border: 1px solid var(--cd-edge);
+  border-radius: 6px;
+  background: var(--cd-navy);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 8%),
+    inset 0 -2px 0 rgb(0 0 0 / 30%);
+  color: var(--cd-ink);
+  color-scheme: dark;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.convoy-desk *,
+.convoy-desk *::before {
+  box-sizing: border-box;
+}
+
+.convoy-desk :is(h2, p, ol, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+.convoy-desk fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+.convoy-desk .cd-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cd-edge);
+}
+
+.convoy-desk h2 {
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.convoy-desk :is(h2, legend, .cd-field > label:not(.cd-switch)) {
+  color: var(--cd-brass);
+  font-weight: 600;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 65%);
+}
+
+.convoy-desk .cd-ship {
+  grid-column: 1 / -1;
+  color: var(--cd-ink-soft);
+}
+.convoy-desk .cd-ship strong {
+  color: var(--cd-ink);
+}
+
+.convoy-desk .cd-state {
+  font-size: 13px;
+}
+.convoy-desk .cd-state::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border: 1px solid #05090f;
+  border-radius: 50%;
+  background: #6a7683;
+}
+.convoy-desk .cd-state[data-state='ready']::before {
+  background: #7fdc9f;
+  box-shadow: 0 0 5px rgb(127 220 159 / 55%);
+}
+.convoy-desk .cd-state[data-state='busy']::before {
+  background: #e8c469;
+  box-shadow: 0 0 5px rgb(232 196 105 / 55%);
+}
+.convoy-desk .cd-state[data-state='changed']::before {
+  background: #ff8a6b;
+  box-shadow: 0 0 5px rgb(255 138 107 / 55%);
+}
+
+.convoy-desk .cd-controls {
+  display: grid;
+  gap: 16px;
+  padding: 14px 0;
+}
+.convoy-desk .cd-group {
+  display: grid;
+  gap: 8px;
+}
+.convoy-desk legend {
+  margin-bottom: 6px;
+}
+
+.convoy-desk .cd-keys {
+  display: grid;
+  gap: 6px;
+}
+.convoy-desk .cd-keys[data-columns='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.convoy-desk .cd-keys[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.convoy-desk .cd-key {
+  position: relative;
+  display: grid;
+}
+.convoy-desk .cd-key input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.convoy-desk :is(.cd-key-face, .cd-button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--cd-control-edge);
+  border-radius: 4px;
+  background: var(--cd-navy-deep);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 45%);
+  color: var(--cd-ink);
+  font: inherit;
+  line-height: 1.2;
+  text-align: center;
+}
+.convoy-desk .cd-key-face {
+  padding-inline: 6px;
+}
+.convoy-desk svg {
+  flex: none;
+}
+
+.convoy-desk .cd-key input:checked + .cd-key-face {
+  border-color: var(--cd-brass);
+  background: #26374a;
+  color: #f4dfb2;
+  box-shadow: inset 0 -2px 0 var(--cd-brass);
+}
+
+.convoy-desk .cd-button {
+  cursor: pointer;
+}
+.convoy-desk :is(.cd-button, .cd-key input + .cd-key-face):hover {
+  background: #1d3049;
+}
+.convoy-desk .cd-button:active {
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 65%);
+}
+.convoy-desk .cd-button:is(:disabled, [aria-disabled='true']),
+.convoy-desk .cd-controls:disabled :is(.cd-button, .cd-key-face, input, select, .cd-switch) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.convoy-desk .cd-controls:disabled .cd-key input {
+  opacity: 0;
+}
+
+.convoy-desk .cd-primary {
+  border-color: var(--cd-brass);
+  background: #38423f;
+  color: #f8e6bd;
+  font-weight: 600;
+}
+.convoy-desk .cd-primary:hover {
+  background: #455049;
+}
+
+.convoy-desk .cd-field {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+.convoy-desk .cd-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.convoy-desk .cd-adder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.convoy-desk :is(select, input[type='text']) {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--cd-control-edge);
+  border-radius: 3px;
+  background: var(--cd-smoke);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 60%);
+  color: var(--cd-phosphor);
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.convoy-desk option {
+  background: var(--cd-smoke);
+  color: var(--cd-phosphor);
+}
+.convoy-desk [aria-invalid='true'] {
+  border-color: var(--cd-alarm);
+}
+
+.convoy-desk .cd-switch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.convoy-desk .cd-switch input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cd-brass);
+}
+
+.convoy-desk .cd-route {
+  display: grid;
+  list-style: none;
+  border-top: 1px solid var(--cd-edge);
+}
+.convoy-desk .cd-route li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 6px 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--cd-edge);
+}
+.convoy-desk .cd-place {
+  color: var(--cd-brass);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.convoy-desk .cd-stop {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.convoy-desk .cd-tools {
+  display: flex;
+  gap: 4px;
+}
+.convoy-desk .cd-icon {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+}
+.convoy-desk .cd-stale {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 6px;
+}
+.convoy-desk .cd-accept {
+  justify-self: start;
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.convoy-desk .cd-leg {
+  color: var(--cd-phosphor);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.convoy-desk .cd-note {
+  color: var(--cd-ink-soft);
+  font-size: 13px;
+}
+.convoy-desk .cd-error {
+  color: var(--cd-alarm);
+  font-size: 13px;
+}
+.convoy-desk .cd-readback {
+  padding: 10px;
+  border: 1px solid var(--cd-edge);
+  border-radius: 3px;
+  background: var(--cd-smoke);
+  color: var(--cd-phosphor);
+}
+
+.convoy-desk .cd-footer {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cd-edge);
+}
+.convoy-desk .cd-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.convoy-desk .cd-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.convoy-desk :is(button, select, input, .cd-group):focus-visible,
+.convoy-desk .cd-key input:focus-visible + .cd-key-face {
+  outline: 2px solid #ffe2a0;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .convoy-desk .cd-key input:checked + .cd-key-face {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  .convoy-desk .cd-key input:focus-visible + .cd-key-face {
+    outline: 3px solid CanvasText;
+    outline-offset: 2px;
+  }
+  .convoy-desk .cd-state::before {
+    forced-color-adjust: none;
+  }
+}

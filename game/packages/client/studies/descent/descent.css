@@ -1,0 +1,605 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
+:root {
+  color-scheme: dark;
+  --cyan: #83eee1;
+  --amber: #ffd187;
+  --jet: 'JetBrains Mono', monospace;
+  --black: #061016;
+  --cut: inset 0 1px 1px #ffffff36, inset 0 -2px 2px #000b, 0 1px 2px #000;
+}
+body {
+  background:
+    radial-gradient(ellipse at 38% 18%, #20323b 0, transparent 58%),
+    repeating-linear-gradient(45deg, #060c13, #060c13 3px, #070e15 3px, #070e15 6px) !important;
+  color: #d9ecee;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+*,
+*::after,
+*::before {
+  box-sizing: border-box;
+}
+.ds-frame {
+  margin: auto;
+  max-width: 1730px;
+  padding: clamp(7px, 1vw, 18px);
+}
+.ds-frame :where(button) {
+  font: inherit;
+  color: #c3d6dd;
+  cursor: pointer;
+  background: linear-gradient(#26323b, #121e26 32%, #101924 67%, #1b252c);
+  border: 1px solid #020609;
+  border-radius: 4px;
+  box-shadow: var(--cut);
+  min-height: 34px;
+  padding: 6px 9px;
+}
+.ds-frame :where(button)[aria-pressed='true']:not([class*='sd-']) {
+  color: var(--cyan);
+  text-shadow: 0 0 7px #58f3d982;
+  background: linear-gradient(#011012, #0a2424);
+  box-shadow:
+    inset 0 2px 4px #000,
+    0 1px 0 #ffffff31;
+  border-color: #487b79;
+}
+.ds-frame button:active {
+  transform: translateY(1px);
+}
+.ds-frame button:not(:disabled, [aria-disabled='true']):hover {
+  color: white;
+  filter: brightness(1.3);
+}
+.ds-frame :is(button, input, canvas):focus-visible {
+  outline: 2px solid #fff3ac;
+  outline-offset: 1px;
+  z-index: 5;
+}
+.ds-frame button:disabled,
+.ds-frame button[aria-disabled='true'] {
+  cursor: default;
+  filter: saturate(0.25);
+  opacity: 0.59;
+}
+.ds-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 51px;
+  padding: 0 6px 11px;
+}
+.ds-head small,
+.ds-dev,
+.ds-tabrow,
+.ds-mode {
+  font: 500 11px/1.25 var(--jet);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.ds-head small {
+  color: #8fbbbe;
+}
+.ds-wings {
+  color: #aecac9;
+}
+.ds-head h1 {
+  font:
+    700 clamp(16px, 1.42vw, 24px) / 1.3 Orbitron,
+    system-ui;
+  margin: 0;
+  color: #e3eeee;
+}
+.ds-dev {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+  color: var(--amber);
+  border: 1px solid #594d38;
+  border-radius: 4px;
+  padding: 7px 10px;
+  background: #1a170f;
+}
+.ds-lang {
+  font: 12px var(--jet);
+  min-width: 45px;
+}
+.ds-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 30vw, 465px);
+  gap: 10px;
+  align-items: start;
+}
+.ds-deck,
+.ds-switches,
+.ds-log,
+.ds-mission {
+  min-width: 0;
+  background:
+    linear-gradient(112deg, #bbd3d90f, transparent 53%, #0002),
+    repeating-linear-gradient(176deg, #36404919 0 1px, transparent 1px 3px), #101a23;
+  border: 1px solid #40505a;
+  box-shadow:
+    inset 0 1px 1px #fff3,
+    inset 0 -4px 9px #0007,
+    0 3px 8px #0009;
+  border-radius: 7px;
+  padding: 8px;
+}
+.ds-monitor {
+  height: clamp(338px, calc(100dvh - 376px), 840px);
+  position: relative;
+  background: radial-gradient(#17262e, #000b14);
+  box-shadow:
+    0 1px 2px #bdebf93d,
+    0 0 0 2px #000a;
+  border-radius: 5px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ds-monitor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(#0000 0 2px, #00000014 2px 3px);
+  box-shadow:
+    inset 0 0 38px #0007,
+    inset 0 0 5px #000e;
+  z-index: 0;
+}
+.ds-monitor canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.ds-monitor canvas:active {
+  cursor: grabbing;
+}
+.ds-monitor canvas:focus-visible {
+  outline-offset: -3px;
+}
+.ds-station,
+.ds-chapter,
+.ds-optics {
+  position: absolute;
+  background: linear-gradient(#09131aec, #020b10e8);
+  padding: 6px 9px;
+  border: 1px solid #9accd45c;
+  border-radius: 4px;
+  color: #dcffff;
+  font: 500 12px var(--jet);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  z-index: 1;
+}
+.ds-station,
+.ds-chapter {
+  top: 12px;
+  pointer-events: none;
+}
+.ds-station {
+  left: 12px;
+}
+.ds-chapter {
+  right: 12px;
+  color: var(--amber);
+}
+.ds-lamp {
+  width: 7px;
+  height: 7px;
+  background: #607879;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px #c0ffff9e;
+}
+.ds-lamp[data-active='true'] {
+  background: #afffea;
+  box-shadow: 0 0 6px 1px #36ffc4;
+}
+.ds-optics {
+  right: 9px;
+  bottom: 9px;
+  padding: 3px;
+  gap: 2px;
+}
+.ds-optics button {
+  min-width: 30px;
+  min-height: 31px;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+}
+.ds-fallback {
+  height: 100%;
+  padding: 14% 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  color: var(--cyan);
+  font: 500 14px/1.5 var(--jet);
+}
+.ds-dispatch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  background: linear-gradient(110deg, #101d23, #040c12);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 2px 5px #000d,
+    0 1px #ffffff2c;
+  padding: 8px 13px;
+  margin: 6px 0;
+  font: 500 13px/1.45 var(--jet);
+  color: #e4fffa;
+}
+.ds-dispatch[data-alert='true'] {
+  color: var(--amber);
+  background: linear-gradient(116deg, #141c22, #1a1209);
+}
+.ds-hull {
+  display: grid;
+  gap: 3px;
+  color: #a8bfc2;
+  font-size: 12px;
+  flex-shrink: 0;
+  border-right: 1px solid #445458;
+  padding-right: 14px;
+}
+.ds-hull strong {
+  color: var(--cyan);
+  font-size: 14px;
+}
+.ds-hull meter {
+  width: 100%;
+  height: 9px;
+  display: block;
+}
+.ds-hull meter::-webkit-meter-bar {
+  background: #1b3035;
+  border: 0;
+  border-radius: 1px;
+}
+.ds-hull meter::-webkit-meter-optimum-value {
+  background: #7deed1;
+}
+.ds-hull[data-low='true'] strong {
+  color: #ff9979;
+}
+.ds-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0 8px;
+  font: 12px var(--jet);
+  flex-wrap: wrap;
+}
+.ds-controls button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-height: 37px;
+}
+.ds-controls .ds-roll {
+  min-width: 99px;
+  color: var(--cyan);
+}
+.ds-controls input {
+  height: 28px;
+  min-width: 65px;
+  flex: 1;
+  cursor: pointer;
+  accent-color: var(--amber);
+  margin: 0 5px;
+}
+.ds-deck .approach-selector {
+  max-width: none;
+}
+.ds-note,
+.ds-frame footer {
+  margin: 8px 0 1px;
+  text-align: center;
+  color: #a6bbc5;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ds-frame footer {
+  text-align: left;
+  margin: 11px 6px 3px;
+}
+.ds-rack {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.ds-switches {
+  display: grid;
+  gap: 4px;
+}
+.ds-mode,
+.ds-tabrow {
+  display: flex;
+  gap: 3px;
+}
+.ds-mode button,
+.ds-tabrow button {
+  flex: 1;
+  letter-spacing: inherit;
+  text-transform: uppercase;
+  font: inherit;
+  min-height: 35px;
+}
+.ds-switches p,
+.ds-mission p {
+  margin: 4px 6px 6px;
+  color: #c5d6db;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ds-switches button[role='switch'] {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 11px;
+  padding: 6px 12px;
+}
+.ds-switches span {
+  display: grid;
+  gap: 1px;
+}
+.ds-switches b {
+  color: #dfedef;
+  font: 600 14px system-ui;
+}
+.ds-switches small {
+  font-size: 12px;
+  color: #aec4c9;
+}
+.ds-switches i {
+  width: 40px;
+  height: 20px;
+  flex-shrink: 0;
+  border: 1px solid #49545c;
+  border-radius: 5px;
+  background: #03090b;
+  margin-left: auto;
+  position: relative;
+  box-shadow:
+    inset 0 2px 2px #000,
+    0 1px 0 #fff2;
+}
+.ds-switches i::before {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 18px;
+  height: 22px;
+  left: 0;
+  top: -2px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, #0004 3px 4px),
+    linear-gradient(#bdc7c9, #738089 51%, #3a4850 69%, #28363a);
+  box-shadow: 0 2px 2px #000;
+  transition: transform 0.17s;
+}
+.ds-switches [aria-checked='true'] i::before {
+  transform: translateX(20px);
+}
+.ds-switches [aria-checked='true'] i {
+  background: #256059;
+  box-shadow:
+    inset 0 2px 6px #000,
+    0 0 9px #54e6cf47;
+}
+.ds-switches [aria-checked='true'] svg {
+  color: var(--cyan);
+}
+.ds-mission,
+.ds-log {
+  font: 500 13px/1.35 var(--jet);
+  background: #081217;
+}
+.ds-mission {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 12px;
+}
+.ds-mission p {
+  margin: 5px 0;
+  font-family: system-ui;
+}
+.ds-mission strong,
+.ds-log strong {
+  color: var(--cyan);
+}
+.ds-mission span {
+  color: var(--amber);
+}
+.ds-log {
+  padding: 11px 15px;
+}
+.ds-log ol {
+  list-style-type: decimal-leading-zero;
+  margin: 8px 0 0;
+  padding-left: 28px;
+}
+.ds-log li {
+  border-top: 1px solid #96b5bc29;
+  padding: 7px 0;
+  line-height: 1.4;
+}
+.ds-log li::marker {
+  font-size: 11px;
+  color: #8da6b6;
+}
+.ds-log li small {
+  display: block;
+  color: var(--amber);
+  margin-bottom: 3px;
+}
+.ds-frame[data-fixed='true'] *,
+.ds-frame[data-fixed='true'] *::before,
+.ds-frame[data-fixed='true'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (min-width: 940px) and (max-height: 790px) {
+  .ds-frame {
+    padding: 7px;
+  }
+  .ds-head {
+    min-height: 48px;
+    padding-bottom: 7px;
+  }
+  .ds-head h1 {
+    font-size: 16px;
+  }
+  .ds-deck {
+    padding: 6px;
+  }
+  .ds-monitor {
+    height: clamp(306px, calc(100dvh - 351px), 470px);
+  }
+  .ds-switches button[role='switch'] {
+    padding-block: 5px;
+  }
+  .ds-rack {
+    gap: 6px;
+  }
+  .ds-note {
+    margin-top: 5px;
+  }
+  .ds-frame footer {
+    margin: 7px 3px 0;
+  }
+}
+@media (max-width: 939px) {
+  .ds-columns {
+    grid-template-columns: 1fr;
+  }
+  .ds-monitor {
+    height: clamp(250px, 52vw, 520px);
+  }
+  .ds-dev {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .ds-rack {
+    max-width: 100%;
+  }
+  .ds-rack .threat-bands {
+    max-width: none;
+  }
+}
+@media (max-width: 635px) {
+  .ds-head {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ds-head h1 {
+    font-size: 14px;
+  }
+  .ds-head small {
+    font-size: 9px;
+  }
+  .ds-wings {
+    display: none;
+  }
+  .ds-dev {
+    font-size: 9px;
+    border: none;
+    padding: 4px;
+    order: 4;
+    flex-basis: 100%;
+  }
+  .ds-lang {
+    margin-left: auto;
+  }
+  .ds-optics {
+    padding: 2px;
+    gap: 1px;
+    right: 5px;
+    bottom: 5px;
+  }
+  .ds-dispatch {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+    padding: 8px;
+  }
+  .ds-hull {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    border: none;
+  }
+  .ds-hull meter {
+    flex: 1;
+  }
+  .ds-station,
+  .ds-chapter {
+    font-size: 10px;
+    padding: 5px;
+    top: 6px;
+  }
+  .ds-station {
+    left: 5px;
+  }
+  .ds-chapter {
+    right: 5px;
+  }
+  .ds-controls input {
+    order: 6;
+    flex-basis: 60%;
+  }
+  .ds-controls span {
+    order: 7;
+  }
+  .ds-controls button {
+    padding-inline: 7px;
+  }
+  .ds-controls .ds-roll {
+    min-width: 82px;
+  }
+  .ds-switches {
+    padding: 5px;
+  }
+  .ds-tabrow,
+  .ds-mode {
+    letter-spacing: 0;
+  }
+}
+
+.ds-reach {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 10px 11px;
+  color: #b9d1da;
+  background: #091116;
+  border: 1px solid #26424a;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.ds-reach svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--amber);
+}
+.ds-reach b {
+  display: block;
+  color: var(--amber);
+  font: 500 13px var(--jet);
+  margin-bottom: 5px;
+}

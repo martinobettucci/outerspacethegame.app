@@ -1,0 +1,67 @@
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+.people-flow, .people-flow ol { margin: 0; padding: 0; list-style: none }
+.people-flow {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  color: #c0d2d8;
+  font: 13px/1.3 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+.people-flow > li { display: grid; gap: 5px; min-width: 0 }
+.people-flow :is(b, strong) { color: #eef5f3; font: 650 14px/1.25 var(--font-mono); white-space: nowrap }
+.people-flow > [data-people] { --folk: #4f8fe8 }
+.people-flow > [data-people="vess"] { --folk: #2fa37a }
+.people-flow > [data-people="forged"] { --folk: #d9772f }
+.people-flow__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: #eef5f3 }
+.people-flow__head > span { display: inline-flex; align-items: center; gap: 6px }
+.people-flow__head svg { color: var(--folk) }
+.people-flow__mark { color: #cfe0e2; font-size: 12px }
+.people-flow__mark[data-tone="warning"], .people-flow__mark[data-tone="warning"] svg { color: #ffbe60 }
+.people-flow__head button { min-height: 32px; padding-block: 3px }
+.people-flow__line { display: flex; align-items: stretch; gap: 6px }
+/* The count sizes the box. The floor keeps its words legible. */
+.people-flow__box {
+  flex: calc(var(--share) * 100 + 0.01) 1 0;
+  min-width: 78px;
+  display: grid;
+  align-content: center;
+  padding: 6px 9px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--folk) 44%, #0c1926);
+}
+.people-flow__box[data-age="children"] { background: color-mix(in srgb, var(--folk) 34%, #0c1926) }
+.people-flow__box[data-age="seniors"] { background: color-mix(in srgb, var(--folk) 22%, #0c1926) }
+.people-flow__box span { font-size: 12px; color: #dcebed }
+.people-flow__pass { flex: none; display: grid; align-content: center; gap: 3px }
+.people-flow__pass > span {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
+}
+.people-flow__pass svg { color: var(--folk) }
+.people-flow__pass b { font-size: 13px }
+.people-flow__pass small { grid-column: 1 / -1; font-size: 12px; text-align: center; white-space: nowrap }
+/* A narrow window reads the same line from top to bottom. */
+@container (max-width: 620px) {
+  .people-flow__line:has(.people-flow__pass) { flex-direction: column; gap: 3px }
+  .people-flow__line:has(.people-flow__pass) .people-flow__box {
+    --fill: color-mix(in srgb, var(--folk) 44%, #0c1926);
+    flex: none;
+    background: linear-gradient(90deg, var(--fill) calc(var(--share) * 100%), #0c192680 0);
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .people-flow__line:has(.people-flow__pass) .people-flow__pass { padding-left: 8px; justify-content: start; grid-auto-flow: column; gap: 16px }
+  .people-flow__pass > span { grid-template-columns: auto auto auto; justify-content: start }
+  .people-flow__pass small { grid-column: auto }
+  .people-flow__pass svg { transform: rotate(90deg) }
+}
+@container (max-width: 300px) {
+  .people-flow__box { min-width: max-content; padding: 5px 6px }
+}

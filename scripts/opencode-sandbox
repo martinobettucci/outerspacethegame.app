@@ -1,0 +1,162 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-88 | docs/AUTOMATION.md | docs/DAT.md §14.74, §14.87
+# @spec docs/BACKLOG.md#O6-87 | docs/DAT.md §14.87
+# Lance OpenCode confiné au dépôt local.
+# Usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>
+#
+# Lecture seule : les éléments du dépôt suivis par Git. Écriture : le seul
+# dossier de mission, sous .tmp/claude/. Le reste du compte n'est pas monté.
+# Le réseau reste ouvert : le modèle est distant.
+set -euo pipefail
+
+fail() { printf '[opencode-sandbox] %s\n' "$*" >&2; exit 2; }
+
+[ $# -eq 3 ] || fail "usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+[ -d "$1" ] || fail "dossier de mission absent : $1"
+work="$(cd "$1" && pwd -P)"
+case "$work" in
+  "$root"/.tmp/claude/?*) ;;
+  *) fail "le dossier de mission doit être sous .tmp/claude/ du dépôt" ;;
+esac
+case "$2" in
+  opencode/deepseek-v4.1-flash-free | anthropic/claude-sonnet-5-6#medium | anthropic/claude-haiku-5-5 | lelabs/qwen3.6:35b | gemini/gemini-3.5-flash-lite | gemini/gemini-4-hydrogen | openai/gpt-6.3-astra#medium) ;;
+  *) fail "modèle non prévu par CLAUDE_PROJECT.md : $2" ;;
+esac
+# L'issue vient du lanceur, jamais du fichier laissé dans le dossier modifiable.
+began=$EPOCHREALTIME model=$2 outcome='' child='' log='' base=''
+record() {
+  node -e '
+    const fs = require("node:fs");
+    const [dir, model, began, result, outcome] = process.argv.slice(1);
+    const pid = process.ppid;
+    const start = Number(fs.readFileSync(`/proc/${pid}/stat`, "utf8").split(") ").pop().split(" ")[19]);
+    const state = { tool: "opencode", model, runner: { pid, start }, started: Math.floor(began * 1000), state: "cours" };
+    if (result !== undefined) Object.assign(state, { state: "terminee", ended: Date.now(), code: Number(result), outcome });
+    const temp = `${dir}/.mission-${require("node:crypto").randomUUID()}`;
+    fs.writeFileSync(temp, JSON.stringify(state) + "\n", { flag: "wx", mode: 0o600 });
+    fs.renameSync(temp, `${dir}/mission.json`);
+  ' "$work" "$model" "$began" "$@"
+}
+# La mission peut écrire les réglages Git de sa copie : Git ne la lit que dans le confinement.
+copy_git() { timeout 60 bwrap "${args[@]}" --setenv GIT_OPTIONAL_LOCKS 0 --setenv GIT_CEILING_DIRECTORIES "$work" git -C "$work/repo" -c core.fsmonitor=false "$@" </dev/null; }
+# Sans copie du code, la mission ne fait que lire.
+verdict() {
+  local count
+  if [[ -z $base ]]; then outcome=réussie
+  elif ! count=$({ copy_git diff --name-only --no-renames -z "$base" -- && copy_git ls-files -z --others --exclude-standard; } | sort -zu | tr -dc '\0' | wc -c); then
+    outcome='fichiers modifiés inconnus'
+    printf '[opencode-sandbox] fichiers modifiés inconnus : la copie repo/ est illisible\n' >&2
+  else
+    if ((count > 0)); then outcome=réussie; else outcome='aucun fichier modifié'; fi
+    if ((count == 1)); then printf '[opencode-sandbox] 1 fichier modifié dans repo/\n' >&2
+    else printf '[opencode-sandbox] %s fichiers modifiés dans repo/\n' "$count" >&2; fi
+  fi
+}
+finish() {
+  local rc=$? signal=''
+  trap - EXIT
+  trap '' TERM INT HUP
+  if [[ -n ${log:-} ]]; then rm -f "$log"; fi
+  case $rc in
+    129|130|131|137|141|143) signal=$(kill -l "$rc") ;;
+  esac
+  if [[ -n $signal ]]; then outcome="arrêtée par le signal SIG$signal"
+  elif [[ -z $outcome ]]; then
+    case $rc in
+      0) verdict ;;
+      75) outcome='limite atteinte' ;;
+      *) outcome="échec, code $rc" ;;
+    esac
+  fi
+  record "$rc" "$outcome"
+  if [[ -n $signal ]]; then trap - "$signal"; kill -s "$signal" "$$"; fi
+  exit "$rc"
+}
+interrupt() {
+  trap '' TERM INT HUP
+  if [[ -n $child ]]; then kill -s "$1" "$child" 2>/dev/null || :; wait "$child" || :; fi
+  exit "$2"
+}
+record
+trap finish EXIT
+trap 'interrupt TERM 143' TERM
+trap 'interrupt INT 130' INT
+trap 'interrupt HUP 129' HUP
+command -v bwrap >/dev/null 2>&1 || fail "bwrap est nécessaire"
+engine="$(readlink -f "$(command -v opencode)")" || fail "opencode introuvable"
+node="$(dirname "$(readlink -f "$(command -v node)")")"
+
+args=(
+  --die-with-parent --new-session --unshare-pid --unshare-ipc --unshare-uts
+  --ro-bind /usr /usr --ro-bind /etc /etc
+  --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64
+  --ro-bind-try /run/systemd/resolve /run/systemd/resolve
+  --proc /proc --dev /dev --tmpfs /tmp --tmpfs /home
+  --ro-bind "$engine" "$HOME/.opencode/bin/opencode"
+  --ro-bind "${node%/bin}" "${node%/bin}"
+)
+# État et identifiants d'OpenCode, seule partie du compte qui lui est rendue.
+for part in .local/share/opencode .local/state/opencode .cache/opencode .config/opencode; do
+  mkdir -p "$HOME/$part"
+  args+=(--bind "$HOME/$part" "$HOME/$part")
+done
+# Liste d'autorisation, prise de Git : ce qui n'est pas suivi n'est pas monté.
+# `assets` et les dossiers de réglages des agents restent dehors.
+while IFS= read -r item; do
+  args+=(--ro-bind-try "$root/$item" "$root/$item")
+done < <(git -C "$root" ls-files -- docs scripts tests tools game '*.md' \
+  | awk -F/ '$1=="game"{print (NF>4)?$1"/"$2"/"$3"/"$4:$0; next} /^(assets|\.)/{next} {print (NF>1)?$1"/"$2:$0}' | sort -u)
+args+=(--ro-bind "$root/.git" "$root/.git" --bind "$work" "$work"
+  --ro-bind "$work/mission.json" "$work/mission.json" --chdir "$work")
+
+# Un tableau de bord en panne ne retient pas une mission.
+node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[opencode-sandbox] départ sans tableau de bord\n' >&2
+
+args+=(--clearenv --setenv HOME "$HOME" --setenv USER "${USER:-dev}" --setenv LANG C.UTF-8
+  --setenv PATH "$HOME/.opencode/bin:$node:/usr/bin:/bin")
+run=("$HOME/.opencode/bin/opencode" run --standalone --auto -m "$2")
+if [[ -e $work/repo/.git ]]; then base=$(copy_git rev-parse HEAD) || base=illisible; fi
+case "$2" in
+  opencode/deepseek-* | gemini/*) ;;
+  *) env --default-signal=INT,QUIT bwrap "${args[@]}" "${run[@]}" "$3" </dev/null &
+     child=$!; wait "$child"; exit 0 ;;
+esac
+
+# Modèles gratuits : après une coupure, la même session reprend.
+# Un refus de DeepSeek même avec le code 0 rend la place immédiatement.
+# Gemini s'arrête au quota par minute, et Google dit combien attendre : dix
+# reprises au plus. Le quota du jour arrête la mission.
+log="$(mktemp)"
+session="ses_$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')" say="$3"
+for turn in {0..10}; do
+  code=0
+  exec {output}> >(tee "$log")
+  logger=$!
+  bwrap "${args[@]}" "${run[@]}" --session "$session" "$say" </dev/null >&"$output" 2>&1 &
+  child=$!
+  exec {output}>&-
+  wait "$child" || code=$?
+  child=''
+  wait "$logger"
+  # La fin seule fait foi : la mission peut citer un refus dans son travail.
+  last="$(tail -n 8 "$log")"
+  if [[ $2 == opencode/* ]]; then
+    if [[ $last == *'Free usage limit reached'* ]]; then
+      touch "$root/.tmp/claude/.deepseek-refus" || printf 'Refus à signaler au coordinateur\n' >&2
+      printf '[opencode-sandbox] limite gratuite atteinte, passer immédiatement à la voie suivante\n' >&2
+      exit 75
+    fi
+    if [ "$code" -eq 0 ]; then touch "$root/.tmp/claude/.deepseek-succes"; fi
+    exit "$code"
+  fi
+  [ "$code" -ne 0 ] || exit 0
+  case "$last" in *'per day'*) outcome='quota du jour atteint'; printf '[opencode-sandbox] quota du jour atteint pour %s\n' "$2" >&2; exit "$code" ;; esac
+  wait="$(sed -n 's/.*Please retry in \([0-9]*\)[.0-9]*s\..*/\1/p' <<<"$last" | tail -n 1)"
+  [ -n "$wait" ] || exit "$code"
+  if ((wait > 120 || turn >= 10)); then outcome='quota par minute atteint'; exit "$code"; fi
+  printf '[opencode-sandbox] quota par minute atteint, reprise dans %s s\n' "$((wait + 1))" >&2
+  sleep "$((wait + 1))" &
+  child=$!; wait "$child"; child=''
+  say="Le quota par minute t'a interrompu. Reprends la mission où elle en était et termine-la."
+done

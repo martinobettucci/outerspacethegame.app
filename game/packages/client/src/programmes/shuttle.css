@@ -1,0 +1,401 @@
+/* @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
+/* Shuttle order: a compact dark panel, 275 to 560px wide. All rules are scoped. */
+
+.haul-programme {
+  --haul-navy: #0d1626;
+  --haul-well: #08101c;
+  --haul-steel: #22324a;
+  --haul-edge: #5c7391;
+  --haul-text: #d3dee9;
+  --haul-muted: #9fb0c2;
+  --haul-film: #06201f;
+  --haul-phosphor: #86dccd;
+  --haul-brass: #dcbc6c;
+  --haul-brass-low: #b08a42;
+  --haul-ink: #181205;
+  --haul-amber: #f2b552;
+  --haul-red: #ffa592;
+
+  container: haul-programme / inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 560px;
+  padding: 12px;
+  border: 1px solid var(--haul-edge);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #16243a 0, var(--haul-navy) 56px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5);
+  color: var(--haul-text);
+  color-scheme: dark;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.haul-programme *,
+.haul-programme *::before,
+.haul-programme *::after {
+  box-sizing: border-box;
+}
+
+.haul-programme :is(h3, h4, h5, p, ul, dl, dd, fieldset) {
+  margin: 0;
+  padding: 0;
+}
+
+.haul-programme :is(button, input, select) {
+  font: inherit;
+}
+
+.haul-programme :is(button, input, select, summary, h4):focus-visible {
+  outline: 2px solid var(--haul-phosphor);
+  outline-offset: 2px;
+}
+
+/* Header */
+
+.haul-programme .haul-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--haul-steel);
+}
+
+.haul-programme h3 {
+  color: var(--haul-brass);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.haul-programme .haul-close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--haul-edge);
+  border-radius: 3px;
+  background: var(--haul-steel);
+  color: var(--haul-text);
+  cursor: pointer;
+}
+
+/* Form */
+
+.haul-programme .haul-form,
+.haul-programme .haul-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.haul-programme .haul-origin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.haul-programme .haul-origin span {
+  color: var(--haul-muted);
+}
+
+.haul-programme .haul-origin strong {
+  min-width: 0;
+  color: var(--haul-phosphor);
+  font-weight: 600;
+}
+
+.haul-programme .haul-origin svg {
+  flex: none;
+  color: var(--haul-muted);
+}
+
+.haul-programme .haul-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.haul-programme .haul-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.haul-programme fieldset {
+  min-width: 0;
+  padding-top: 8px;
+  border: 0;
+  border-top: 1px solid var(--haul-steel);
+}
+
+.haul-programme legend {
+  padding: 0 8px 0 0;
+  color: var(--haul-brass);
+  font-weight: 600;
+}
+
+.haul-programme .haul-entry {
+  min-width: 0;
+}
+
+.haul-programme .haul-entry label {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.haul-programme .haul-entry :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 8px;
+  border: 1px solid var(--haul-edge);
+  border-radius: 2px;
+  background-color: var(--haul-well);
+  color: var(--haul-phosphor);
+  font-variant-numeric: tabular-nums;
+}
+
+.haul-programme .haul-entry [aria-invalid='true'] {
+  border-color: var(--haul-red);
+}
+
+.haul-programme .haul-hint,
+.haul-programme .haul-next {
+  color: var(--haul-muted);
+  font-size: 13px;
+}
+
+.haul-programme .haul-entry .haul-hint,
+.haul-programme .haul-problem {
+  margin-top: 3px;
+}
+
+.haul-programme .haul-problem {
+  color: var(--haul-red);
+  font-size: 13px;
+}
+
+.haul-programme .haul-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.haul-programme .haul-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--haul-brass);
+}
+
+.haul-programme .haul-option label {
+  flex: 1;
+  padding: 5px 0;
+  cursor: pointer;
+}
+
+.haul-programme .haul-option + .haul-hint + .haul-entry {
+  margin-top: 10px;
+}
+
+/* Help */
+
+.haul-programme .haul-help summary {
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--haul-phosphor);
+  cursor: pointer;
+}
+
+.haul-programme .haul-help ul {
+  display: grid;
+  gap: 4px;
+  padding: 4px 0 0 18px;
+  color: var(--haul-muted);
+  font-size: 13px;
+}
+
+/* Cautions: small, amber, never blocking */
+
+.haul-programme .haul-cautions {
+  display: grid;
+  gap: 4px;
+  color: var(--haul-amber);
+  font-size: 13px;
+  list-style: none;
+}
+
+.haul-programme .haul-cautions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.haul-programme .haul-cautions span {
+  min-width: 0;
+}
+
+.haul-programme .haul-cautions svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Review: worn turquoise phosphor behind glass */
+
+.haul-programme h4 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.haul-programme h5 {
+  margin-bottom: 4px;
+  color: var(--haul-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.haul-programme .haul-film {
+  padding: 6px 10px;
+  border: 1px solid #2d5f5b;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(180deg, rgb(134 220 205 / 0.035) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 40%, #0b2e2b 0, var(--haul-film) 75%);
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 0.55);
+  color: var(--haul-phosphor);
+  font-variant-numeric: tabular-nums;
+}
+
+.haul-programme .haul-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 10px;
+  padding: 5px 0;
+}
+
+.haul-programme .haul-fact + .haul-fact {
+  border-top: 1px solid rgb(134 220 205 / 0.14);
+}
+
+.haul-programme .haul-fact dt {
+  color: #9dbdb8;
+}
+
+.haul-programme .haul-fact dd {
+  font-weight: 600;
+}
+
+.haul-programme .haul-forecast {
+  min-width: 0;
+}
+
+/* Actions */
+
+.haul-programme .haul-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.haul-programme .haul-next {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.haul-programme :is(.haul-brass, .haul-steel) {
+  min-width: 92px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 3px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.haul-programme .haul-brass {
+  border: 1px solid #6d5220;
+  background: linear-gradient(180deg, var(--haul-brass), var(--haul-brass-low));
+  box-shadow: inset 0 1px 0 rgb(255 244 208 / 0.6);
+  color: var(--haul-ink);
+}
+
+.haul-programme .haul-steel {
+  border: 1px solid var(--haul-edge);
+  background: var(--haul-steel);
+  color: var(--haul-text);
+}
+
+.haul-programme .haul-brass:hover {
+  background: linear-gradient(180deg, #e8cc84, #bd974d);
+}
+
+.haul-programme :is(.haul-steel, .haul-close):hover {
+  background: #2d4160;
+}
+
+.haul-programme :is(.haul-brass, .haul-steel):active {
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.4);
+}
+
+.haul-programme :is(.haul-brass, .haul-steel):is(:disabled, [aria-disabled='true']) {
+  border-color: #3b4d66;
+  background: #18243a;
+  box-shadow: none;
+  color: #92a2b5;
+  cursor: not-allowed;
+}
+
+/* Messages */
+
+.haul-programme .haul-status p {
+  margin-top: 10px;
+  color: var(--haul-amber);
+  font-size: 13px;
+}
+
+.haul-programme .haul-error {
+  margin-top: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--haul-red);
+  border-radius: 2px;
+  color: var(--haul-red);
+}
+
+@container haul-programme (min-width: 400px) {
+  .haul-programme .haul-route {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .haul-programme .haul-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .haul-programme .haul-entry :is(input, select),
+  .haul-programme .haul-option,
+  .haul-programme .haul-help summary,
+  .haul-programme :is(.haul-brass, .haul-steel) {
+    min-height: 44px;
+  }
+
+  /* Smaller text makes iOS zoom into the field. */
+  .haul-programme .haul-entry :is(input, select) {
+    font-size: 16px;
+  }
+}

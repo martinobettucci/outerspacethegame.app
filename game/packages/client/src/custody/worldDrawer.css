@@ -1,0 +1,310 @@
+/* @spec docs/BACKLOG.md#O5-24 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 */
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+.winter-desk {
+  display: grid;
+  grid-template-columns: minmax(285px, 0.87fr) minmax(415px, 1.13fr);
+  gap: 10px;
+  padding: 8px 8px 14px;
+  max-width: 1370px;
+  margin: auto;
+  color: #c8e1e9;
+  font:
+    500 14px/1.5 Inter,
+    sans-serif;
+  --signal: #86ead3;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.winter-lines {
+  margin: clamp(10px, 2.1vh, 28px) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  color: #aecbd5;
+  gap: 5px;
+  font:
+    500 0.85rem/1.4 'JetBrains Mono',
+    monospace;
+}
+.winter-lines div {
+  padding: 0.6rem 0.7rem;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.winter-lines dd {
+  color: var(--signal);
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.winter-lines div:last-child dd {
+  color: #97efdb;
+}
+.winter-lines dd::before {
+  content: '';
+  display: inline-block;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  border-radius: 50%;
+  width: 0.46em;
+  height: 0.46em;
+  margin: 0 0.45rem 0.07rem 0;
+}
+@media (max-height: 760px) {
+  .winter-lines {
+    font-size: 12px;
+    margin-top: 10px;
+  }
+  .winter-lines div {
+    padding: 6px;
+  }
+}
+.winter-desk[data-mode='packing'] {
+  --signal: #ffd390;
+}
+.winter-desk[data-mode='sealed'] {
+  --signal: #a2d8ff;
+}
+.winter-projection,
+.winter-ops {
+  border: 1px solid #456274;
+  border-radius: 7px;
+  box-shadow: var(--raised);
+  background: var(--bezel);
+  min-width: 0;
+  overflow: hidden;
+}
+.winter-projection {
+  display: flex;
+  flex-direction: column;
+  background:
+    linear-gradient(135deg, #10242e95, #0309108c),
+    url('/generated/veil.webp') 44% 50% / cover;
+}
+.winter-band,
+.winter-identity,
+.winter-folio,
+.winter-band > span,
+.winter-console,
+.winter-seal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.winter-band,
+.winter-identity,
+.winter-folio {
+  justify-content: space-between;
+}
+.winter-band {
+  background: var(--smoke);
+  border-bottom: 1px solid #314d59;
+  padding: 10px 12px;
+  box-shadow: var(--well);
+  color: var(--signal);
+  font:
+    600 0.85rem/1.25 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+  flex-wrap: wrap;
+}
+.winter-band b {
+  color: #adcad5;
+  font-size: 0.81rem;
+}
+.winter-band i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  border: 1px solid #d6ffe9;
+  background: var(--signal);
+  box-shadow: 0 0 7px var(--signal);
+}
+.winter-orbit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 242px;
+  flex: 1;
+}
+.winter-orbit canvas,
+.winter-still {
+  width: min(100%, clamp(245px, 50vh, 535px));
+  aspect-ratio: 1/1;
+  cursor: grab;
+  touch-action: none;
+  outline-offset: -3px;
+}
+.winter-orbit canvas:active {
+  cursor: grabbing;
+}
+.winter-orbit canvas:focus-visible {
+  outline: 2px solid #fdcd82;
+}
+.winter-orbit span {
+  position: absolute;
+  bottom: 0;
+  background: #030d16d9;
+  color: #b1ccdb;
+  font:
+    500 12px/1.5 'JetBrains Mono',
+    monospace;
+  padding: 1px 8px;
+  text-align: center;
+  pointer-events: none;
+}
+.winter-still {
+  position: relative;
+  border: 1px solid #6c919a;
+  border-radius: 5px;
+  cursor: default;
+  width: calc(100% - 24px);
+  aspect-ratio: 1.65;
+  background-color: #101f2a;
+  background-position: center center;
+  background-size: cover;
+  box-shadow:
+    inset 0 0 24px #02100f,
+    0 1px 3px #7398af42;
+  overflow: hidden;
+}
+.winter-still::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  opacity: 0.64;
+  border: 1px solid #91cff25c;
+  background:
+    linear-gradient(#e9ffff 0 0) center / 1px 23px no-repeat,
+    linear-gradient(#e9ffff 0 0) center / 23px 1px no-repeat,
+    repeating-linear-gradient(transparent 0 2px, #000b14 2px 3px);
+}
+.winter-still b {
+  position: absolute;
+  left: 16px;
+  bottom: 17px;
+  color: #b9ffef;
+  background: #001b2add;
+  font:
+    500 13px/1.5 'JetBrains Mono',
+    monospace;
+  padding: 2px 6px;
+}
+.winter-folio,
+.winter-identity {
+  padding: 8px 14px;
+  background: #061418ee;
+}
+.winter-identity {
+  color: var(--signal);
+  border-top: 1px solid #365461;
+  margin-top: 8px;
+}
+.winter-identity h2 {
+  margin: 0;
+  color: #e3f6f7;
+  font:
+    600 clamp(18px, 1.6vw, 27px) / 1.2 Orbitron,
+    Inter,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.winter-folio {
+  padding-top: 0;
+  color: #bed8e2;
+  flex-wrap: wrap;
+}
+.winter-main {
+  padding: clamp(10px, 1.3vw, 20px);
+}
+.winter-main p {
+  margin: 0 0 12px;
+}
+.winter-main .winter-risk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #281f16bb;
+  color: #ffda99;
+  border-left: 3px solid #bc8834;
+}
+.winter-maker {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding-inline-start: 18px;
+}
+.winter-risk svg {
+  flex-shrink: 0;
+}
+.winter-progress {
+  padding: 8px 12px 1px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  margin-bottom: 10px;
+  border-radius: 4px;
+}
+.winter-progress b {
+  color: var(--signal);
+  font-family: 'JetBrains Mono', monospace;
+}
+.winter-progress progress {
+  display: block;
+  width: 100%;
+  margin: 5px 0 8px;
+  height: 10px;
+  accent-color: var(--signal);
+}
+.winter-console {
+  gap: clamp(9px, 1.2vw, 20px);
+  padding-top: 14px;
+  border-top: 1px solid #2f4d56;
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.winter-console aside {
+  flex: 1 1 160px;
+  min-width: 133px;
+}
+.winter-console aside b {
+  color: var(--signal);
+}
+.winter-console aside p {
+  font-size: 13px;
+  margin: 8px 0 0;
+  color: #b0cad6;
+}
+.winter-console .safe-hinge {
+  flex: 0 1 246px;
+  min-width: 176px;
+}
+.winter-seal {
+  flex-direction: column;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: #ffc86d;
+  padding: 18px 10px;
+  font:
+    500 13px/1.7 'JetBrains Mono',
+    monospace;
+}
+@media (max-width: 930px) {
+  .winter-desk {
+    grid-template-columns: 1fr;
+  }
+  .winter-orbit canvas {
+    width: min(100%, 315px);
+  }
+}
+@media (max-width: 510px) {
+  .winter-console {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .winter-desk {
+    padding-inline: 1px;
+  }
+}

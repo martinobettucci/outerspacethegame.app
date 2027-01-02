@@ -1,0 +1,6 @@
+/* @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_SYSTEM.md §3/9 | docs/DESIGN_SYSTEM_APP.md §14.148 */
+.trip-fuel{display:grid;gap:3px;margin:0;font:12px/1.35 var(--font-body);color:#c5d8e3}
+.trip-fuel>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.trip-fuel dt{min-width:0;overflow-wrap:anywhere}
+.trip-fuel dd{margin:0;flex:none;font:500 12px var(--font-mono);color:#d9eef4;font-variant-numeric:tabular-nums}
+.trip-fuel [data-low] :is(dt,dd){color:#ffcb83}

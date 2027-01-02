@@ -1,0 +1,109 @@
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+html {
+  background: #08131c;
+  color: #c7e1ef;
+  font:
+    15px/1.35 system-ui,
+    sans-serif;
+  --font-mono: ui-monospace, monospace;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    linear-gradient(130deg, #08141ff7, #0d2532ef),
+    url('/generated/bridge-enamel.webp') center/460px;
+}
+.yard-room {
+  width: min(1450px, 94vw);
+  margin: auto;
+  padding: 21px 0;
+}
+.yard-room > header,
+.yard-room > section,
+.yard-room label,
+.yard-room > header button,
+.yard-room > div > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.yard-room h1,
+.yard-room p {
+  margin: 0;
+}
+.yard-room h1 {
+  font-size: 23px;
+}
+.yard-room p {
+  color: #a7c7d7;
+}
+.yard-room > header > svg {
+  color: #ffce90;
+}
+.yard-room > header > button {
+  margin-left: auto;
+}
+.yard-room > section {
+  padding: 18px 0;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.yard-room label {
+  font-weight: 550;
+  font-size: 14px;
+}
+.yard-room button,
+.yard-room select {
+  font: inherit;
+  text-align: left;
+  background: linear-gradient(#1b3847, #102330);
+  color: #e0f6ff;
+  border: 1px solid #456677;
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 7px 12px;
+  box-shadow:
+    inset 0 1px #90b4c239,
+    inset 0 -3px 4px #01060e7d;
+  cursor: pointer;
+}
+.yard-room select option {
+  background: #0d222e;
+}
+.yard-room > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(288px, 1fr));
+  gap: 10px;
+}
+.yard-room > div > button {
+  padding: 5px 13px 5px 6px;
+  gap: 12px;
+}
+.yard-room > div > button:focus-visible,
+.yard-room > div > button:hover {
+  outline: 2px solid #ffc783;
+  border-color: #ffc783;
+}
+.yard-room > div > button img {
+  width: 93px;
+  height: 80px;
+  object-fit: contain;
+  flex: none;
+  background: #07131dcc;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 3px 7px #020508,
+    0 1px #587485;
+}
+.yard-room > div > button small {
+  display: block;
+  color: #89e1d8;
+  margin-top: 3px;
+}
+.yard-room > div > button strong {
+  overflow-wrap: anywhere;
+}
+.yard-room > header button {
+  gap: 4px;
+}

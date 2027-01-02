@@ -1,0 +1,7 @@
+<!-- @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <path d="M50 4 88 89 50 68 12 89Z" fill="#ffcc76"/>
+  <path d="M50 24 61 66 50 59 39 66Z" fill="#101620"/>
+  <ellipse cx="50" cy="56" rx="50" ry="12" transform="rotate(-23 50 56)" stroke="#fff1d2" stroke-width="3"/>
+  <path d="m74 15 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#f3f5ff"/>
+</svg>

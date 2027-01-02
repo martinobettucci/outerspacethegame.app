@@ -1,0 +1,67 @@
+/** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O2-54 | docs/DESIGN_GUIDE.md §§4.2, 4.4, 6.0 | docs/DAT.md §14.159 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.146, 14.163 | docs/MANUAL_PLAN.md §10.140 */
+/* @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §§14.95, 14.146 */
+.trade-school{min-width:0;overflow-wrap:anywhere}
+.trade-school .trade-school__idle{color:var(--light-warm)}
+.trade-map{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;justify-content:center}
+.trade-map__glass{flex:999 1 340px;max-width:640px;min-width:0;padding:8px 6px;border-radius:6px;background:var(--lines),var(--smoke);box-shadow:var(--well)}
+.trade-map__stage{position:relative;user-select:none;-webkit-user-select:none}
+.trade-map__stage svg{display:block;overflow:visible}
+.trade-map__groove{stroke:#02090f;stroke-width:8;stroke-linecap:round}
+.trade-map__rung{stroke:#8fb4c4;stroke-width:1;opacity:.6}
+.trade-map__today{fill:#95efe240;stroke:var(--light-blue);stroke-width:1.5;stroke-linejoin:round}
+.trade-map__today-point{fill:var(--light-blue)}
+.trade-map__mark{stroke:#eef5f3;stroke-width:3;stroke-linecap:round}
+.trade-map__wanted{fill:none;stroke:var(--light-warm);stroke-width:2.5;stroke-linejoin:round}
+.trade-map__hub{fill:#24333c;stroke:#8fb4c4}
+.trade-map__corner{position:absolute;display:grid;justify-items:center;text-align:center;pointer-events:none;font:12px/1.18 var(--font-body);color:#c0d2d8}
+.trade-map__corner strong{font-size:13px;color:#eef5f3;overflow-wrap:normal}
+.trade-map__corner[data-tight] strong{font-size:12px;letter-spacing:-.02em}
+.trade-map__corner b{font:700 22px/1.15 var(--font-mono);color:var(--light-blue)}
+.trade-map__corner b[data-fine]{font-size:16px}
+.trade-map__corner .trade-map__gain{color:var(--light-blue);font-weight:700}
+.trade-map__future{margin-top:3px;color:var(--light-warm)}
+.trade-map__future>span{display:block}
+.trade-map__handle{position:absolute;display:grid;place-items:center;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;touch-action:none;cursor:grab}
+.trade-map__handle>span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--cap);box-shadow:var(--raised),0 0 0 2px var(--light-warm),0 2px 5px #000a;color:#fff1d4}
+/* At the centre the handles share one hub: no single icon stands for all of them. */
+.trade-map__handle[data-home]>span{width:16px;height:16px}
+.trade-map__handle[data-home] svg{visibility:hidden}
+/* The ring of the focused handle is the one of the window; here it only comes to the front. */
+.trade-map__handle:focus-visible{z-index:1}
+.trade-map__handle[data-home]:focus-visible>span{width:24px;height:24px}
+.trade-map__handle[data-home]:focus-visible svg{visibility:visible}
+.trade-map__side{display:grid;flex:1 1 230px;max-width:30rem;gap:8px;min-width:0}
+.trade-map__side p{margin:0}
+.trade-map__legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:12px;color:#c0d2d8}
+.trade-map__legend li{display:inline-flex;align-items:center;gap:6px}
+.trade-map__legend li::before{content:"";width:14px;height:10px;border-radius:2px}
+.trade-map__legend li[data-key=today]::before{background:#95efe266;border:1px solid var(--light-blue)}
+.trade-map__legend li[data-key=wanted]::before{border:2px solid var(--light-warm);height:8px}
+.trade-map__legend li[data-key=mark]::before{width:14px;height:3px;background:#eef5f3}
+.trade-map__status{min-height:1.4em;font-size:13px;color:var(--light-warm)}
+.trade-map__side .hw-key{width:100%}
+.trade-map__send{flex-direction:column;gap:2px}
+.trade-map__send span{font:500 12px/1.35 var(--font-body)}
+.trade-map__send:not([aria-disabled=true]){background:linear-gradient(#ffdda1,#e8a65a);color:#302216}
+.trade-map__side .hw-key[aria-disabled=true]{opacity:.6;cursor:default}
+.trade-map__rows{margin:0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
+
+.trade-review{display:grid;min-width:0;gap:6px;padding:10px 12px;border-radius:6px;background:var(--lines),var(--smoke);box-shadow:var(--well);color:#c0d2d8;font:13px/1.35 var(--font-body)}
+.trade-review__title{font-weight:700;color:#eef5f3}
+.trade-review__state{color:var(--light-blue);font-size:15px;font-weight:700}
+.trade-review__state[data-wait]{color:var(--light-warm)}
+.trade-review__state span{display:block;font-size:13px}
+/* @spec docs/BACKLOG.md#O2-56 | docs/DESIGN_SYSTEM_APP.md §14.213 */
+.trade-review__class{display:grid;gap:4px}
+.trade-review__class progress{appearance:none;width:100%;height:8px;border:0;border-radius:2px;overflow:hidden;background:#8fb4c447}
+.trade-review__class progress::-webkit-progress-bar{background:transparent}
+.trade-review__class progress::-webkit-progress-value{background:var(--light-blue)}
+.trade-review__class progress::-moz-progress-bar{background:var(--light-blue)}
+@media (forced-colors:active){.trade-review__class progress{border:1px solid CanvasText}}
+.trade-review__goods{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
+.trade-review__goods>div{flex:1 1 11rem;min-width:0;border-top:1px solid #8fb4c447;padding-top:5px}
+.trade-review__goods dt{display:flex;align-items:center;gap:6px;color:#eef5f3}
+.trade-review__goods dd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin:0;font-size:12px}
+.trade-review__goods strong{color:var(--light-blue);font-family:var(--font-mono)}

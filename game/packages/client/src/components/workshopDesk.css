@@ -1,0 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-110 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.196 */
+/* @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_SYSTEM_APP.md §§14.112, 14.193 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+.workshop-desk { display: grid; gap: 8px }
+.workshop-desk p { margin: 0 }
+.workshop-desk__order { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px }
+.workshop-desk__hold { display: flex; align-items: center; gap: 7px }
+.workshop-desk__hold svg { flex: none; color: var(--light-warm) }
+/* A long price takes the line under its name in a narrow panel. */
+.workshop-desk .ls-factor-list > div { flex-wrap: wrap; gap: 2px 12px }
+.workshop-desk dt { white-space: nowrap }
+.workshop-desk dd { flex: 1 1 auto }

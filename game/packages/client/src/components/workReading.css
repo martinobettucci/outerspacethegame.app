@@ -1,0 +1,84 @@
+/** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
+/** @spec docs/BACKLOG.md#O1-108 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+.adults-bar { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; font: 13px/1.3 var(--font-body); font-variant-numeric: tabular-nums }
+.adults-bar > li {
+  flex: calc(var(--share) * 100 + 0.01) 1 0;
+  min-width: 96px;
+  display: grid;
+  align-content: center;
+  padding: 7px 10px;
+  --fill: #1f5a63;
+  background: var(--fill);
+  color: #e4f0f0;
+}
+.adults-bar > li:first-child { border-radius: 5px 0 0 5px }
+.adults-bar > li:last-child { border-radius: 0 5px 5px 0 }
+.adults-bar > li[data-part='standby'] { --fill: repeating-linear-gradient(135deg, #1f5a63 0 6px, #17434a 6px 12px) }
+.adults-bar > li[data-part='works'] { --fill: #35508a }
+.adults-bar > li[data-part='free'] { --fill: #24333c; box-shadow: inset 0 0 0 1px #7fa6b560 }
+.adults-bar > li[data-part='training'] { --fill: #4b3f78 }
+.adults-bar > li[data-tone='warning'] { box-shadow: inset 0 0 0 2px #ffbe60 }
+.adults-bar small { font-size: 12px; color: #ffcf8a }
+.adults-bar > li:has(small) { min-width: 150px }
+.adults-bar b { font: 650 16px/1.2 var(--font-mono); color: #fff }
+@media (max-width: 620px) {
+  .adults-bar { display: grid }
+  .adults-bar > li:is(:first-child, :last-child, li) {
+    border-radius: 4px;
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+    background: linear-gradient(90deg, var(--fill) calc(var(--share) * 100%), #0c192680 0);
+  }
+}
+.work-heading { margin: 6px 0 0; font: 650 13px/1.3 var(--font-body); color: var(--light-blue) }
+.work-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.employers { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; font: 13px/1.3 var(--font-body); color: #dce8ec }
+.employers > li { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px }
+.employers__track { display: block; min-width: 0 }
+.employers__bar { display: flex; gap: 2px; width: calc(var(--length) * 100%); min-width: min-content }
+.employers__bar > span {
+  position: relative;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 7px;
+  --folk: #4f8fe8;
+  background: color-mix(in srgb, var(--folk) 44%, #0c1926);
+}
+.employers__bar > [data-people="vess"] { --folk: #2fa37a }
+.employers__bar > [data-people="forged"] { --folk: #d9772f }
+.employers__bar > span:first-child { border-radius: 4px 0 0 4px }
+.employers__bar > span:last-child { border-radius: 0 4px 4px 0 }
+.employers__bar > span:only-child { border-radius: 4px }
+.employers__bar svg { flex: none; color: color-mix(in srgb, var(--folk) 60%, #fff) }
+.employers__bar b { font: 650 13px/1.2 var(--font-mono); color: #fff; font-variant-numeric: tabular-nums }
+.employers__bar > [data-people="forged"]:has([data-standby]) { isolation: isolate; overflow: hidden }
+.employers__bar [data-standby] {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  min-width: 3px;
+  background: repeating-linear-gradient(135deg, #1f5a63 0 5px, #102d38 5px 10px);
+}
+/* The columns of the forecast, here by people instead of by age. */
+.work-ahead .ages-plot { margin-bottom: 46px }
+.work-ahead .ages-bar { height: calc(var(--at) * 100%) }
+.work-ahead :is(.ages-bar, .ages-key) [data-folk] { background: var(--folk) }
+.work-ahead .ages-date small { display: block; white-space: normal; font: 600 12px/1.3 var(--font-body); color: #b9cfd4 }
+.work-ahead .ages-date small[data-tone="warning"] { color: var(--light-warm) }
+.work-ahead .ages-date small[data-tone="danger"] { color: #ff9b84 }
+.work-ahead .ages-key b { margin-left: 4px; font: 650 13px/1.2 var(--font-mono); color: #eef5f3 }
+.ages-plot > .work-line { position: absolute; inset-inline: 0; bottom: calc(var(--at) * 100%); z-index: 1; border-top: 2px dashed #eef5f3; pointer-events: none }
+.ages-key > li > .work-line { width: 20px; height: 0; border: 0; border-top: 2px dashed #eef5f3; border-radius: 0; margin-right: 4px }
+.ages-plot > .work-line[data-line="best"], .ages-key > li > .work-line[data-line="best"] { border-top: 2px solid #ffbe60 }
+@media (max-width: 620px) {
+  .adults-bar small { grid-column: 2 }
+  .adults-bar > li[data-part='standby'] { --fill: #17434a }
+  .work-ahead .ages-plot { margin-bottom: 60px }
+  .employers > li { grid-template-columns: minmax(0, 1fr); gap: 2px }
+}

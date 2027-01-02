@@ -1,0 +1,17 @@
+/* @spec docs/BACKLOG.md#O2-43 | docs/DESIGN_SYSTEM.md §§6.13/6.16 | docs/DESIGN_SYSTEM_APP.md §14.101 */
+.orbit-company{margin:8px 0;padding:8px 10px;border-radius:5px;background:var(--smoke);text-align:left}
+.orbit-company h3{margin:0 0 2px;font:500 14px var(--font-display);overflow-wrap:anywhere}
+.orbit-company p{margin:5px 0;font-size:12px;line-height:1.45}
+.orbit-company ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px}
+.orbit-company li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 9px;border-radius:4px;box-shadow:var(--well)}
+.orbit-company li>div{display:grid;gap:2px;min-width:0;font-size:12px;line-height:1.35}
+.orbit-company li strong{font-size:13px;overflow-wrap:anywhere}
+.orbit-company li[data-leaves=true] .orbit-company__state{color:var(--light-blue)}
+.orbit-company li[data-leaves=false] .orbit-company__state{color:var(--light-warm)}
+.orbit-company__state{display:flex;align-items:center;gap:5px}
+.orbit-company [data-alert]{color:#ffb779;text-shadow:var(--phosphor-amber)}
+.orbit-company .orbit-company__count{color:var(--light-blue)}
+.orbit-company li button{flex:none;min-height:44px;min-width:92px;padding:6px 10px;border:0;border-radius:4px;background:var(--cap);box-shadow:var(--raised);color:#e4f3fc;font:500 13px var(--font-body);cursor:pointer}
+.orbit-company li button:hover{color:var(--light-warm)}
+.orbit-company li button[aria-pressed=true]{box-shadow:var(--well),0 0 0 1px var(--light-warm);color:var(--light-warm)}
+.orbit-company li button[aria-disabled=true]{opacity:.55;cursor:progress}

@@ -1,0 +1,347 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/* @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/* Bridge teletype: amber and teal keycaps on painted metal. Everything is under cmd-band. */
+
+.cmd-band {
+  --cmd-band-ground: var(--bezel);
+  --cmd-band-panel: rgb(4 12 16 / 46%);
+  --cmd-band-line: #344a52;
+  --cmd-band-control: #758f96;
+  --cmd-band-amber: #ffc46f;
+  --cmd-band-teal: var(--light-blue);
+  --cmd-band-text: #e6edf5;
+  --cmd-band-muted: #a3b5c8;
+
+  container: cmd-band / inline-size;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  border: 1px solid var(--cmd-band-line);
+  border-radius: 6px;
+  background: var(--cmd-band-ground);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 6px 18px rgb(0 0 0 / 0.4);
+  color: var(--cmd-band-text);
+  color-scheme: dark;
+  font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.cmd-band *,
+.cmd-band *::before,
+.cmd-band *::after {
+  box-sizing: border-box;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.cmd-band__head {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--cmd-band-line);
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px), var(--cmd-band-panel);
+}
+
+.cmd-band__lamp {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: var(--cmd-band-amber);
+  box-shadow: 0 0 6px rgb(255 184 77 / 0.6);
+}
+
+.cmd-band__heading {
+  margin: 0;
+  color: var(--cmd-band-amber);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cmd-band__subheading {
+  margin: 0;
+  color: var(--cmd-band-muted);
+  font-size: 0.75rem;
+}
+
+/* Search ------------------------------------------------------------------ */
+
+.cmd-band__search {
+  padding: 0.625rem 0.75rem;
+}
+
+.cmd-band__label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--cmd-band-teal);
+  font-size: 0.75rem;
+}
+
+.cmd-band__field {
+  position: relative;
+}
+
+.cmd-band__input {
+  display: block;
+  width: 100%;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.375rem 2.75rem 0.375rem 0.625rem;
+  border: 1px solid var(--cmd-band-control);
+  border-radius: 3px;
+  background: var(--smoke);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.6);
+  caret-color: var(--cmd-band-amber);
+  color: var(--cmd-band-text);
+  font: inherit;
+  /* Below 16px, iOS zooms the page when the field takes the focus. */
+  font-size: max(1rem, 16px);
+}
+
+.cmd-band__input::placeholder {
+  color: #8ba0b6;
+  opacity: 1;
+}
+
+.cmd-band__input:focus-visible,
+.cmd-band__clear:focus-visible {
+  outline: 2px solid var(--cmd-band-teal);
+  outline-offset: 1px;
+}
+
+.cmd-band__clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--cmd-band-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.25rem;
+}
+
+.cmd-band__clear:hover {
+  color: var(--cmd-band-amber);
+}
+
+/* List -------------------------------------------------------------------- */
+
+.cmd-band__list {
+  max-height: min(22rem, 55vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--cmd-band-line);
+  list-style: none;
+}
+
+.cmd-band__option {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  align-items: start;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid transparent;
+  cursor: pointer;
+}
+
+.cmd-band__option + .cmd-band__option {
+  border-top: 1px solid rgb(82 112 120 / 0.4);
+}
+
+.cmd-band__option[aria-selected='true'] {
+  border-inline-start-color: var(--cmd-band-amber);
+}
+
+.cmd-band__option:hover {
+  background: var(--cmd-band-panel);
+}
+
+.cmd-band__option[data-cursor] {
+  outline: 2px solid var(--cmd-band-teal);
+  outline-offset: -2px;
+  background: var(--smoke);
+}
+
+.cmd-band__option[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.cmd-band__caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.cmd-band__cap {
+  min-width: 1.75rem;
+  max-width: 100%;
+  padding: 0.125rem 0.375rem;
+  border: 1px solid #03101a;
+  border-radius: 3px;
+  background: linear-gradient(#1c4a55, #123640);
+  /* Lit top edge, thick lower edge. */
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -2px 0 rgb(0 0 0 / 0.4),
+    0 0 0 1px rgb(90 214 200 / 0.3);
+  color: var(--cmd-band-amber);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+  /* Engraved legend. */
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.75);
+}
+
+.cmd-band__option[aria-disabled='true'] .cmd-band__cap {
+  border: 1px dashed var(--cmd-band-control);
+  background: none;
+  box-shadow: none;
+  color: var(--cmd-band-muted);
+  text-shadow: none;
+}
+
+.cmd-band__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cmd-band__title {
+  font-weight: 700;
+}
+
+.cmd-band__option[aria-disabled='true'] .cmd-band__title {
+  color: var(--cmd-band-muted);
+  font-weight: 400;
+}
+
+.cmd-band__hint {
+  color: var(--cmd-band-muted);
+  font-size: 0.8125rem;
+}
+
+.cmd-band__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.cmd-band__tag {
+  padding: 0 0.375rem;
+  border: 1px solid var(--cmd-band-control);
+  border-radius: 2px;
+  color: var(--cmd-band-muted);
+  font-size: 0.75rem;
+}
+
+.cmd-band__tag--current {
+  border-color: var(--cmd-band-amber);
+  color: var(--cmd-band-amber);
+}
+
+.cmd-band__empty {
+  margin: 0;
+  padding: 1.5rem 0.75rem;
+  border-top: 1px solid var(--cmd-band-line);
+  color: var(--cmd-band-muted);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+.cmd-band__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--cmd-band-line);
+  background: var(--cmd-band-panel);
+  font-size: 0.75rem;
+}
+
+.cmd-band__status,
+.cmd-band__help {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cmd-band__status {
+  color: var(--cmd-band-teal);
+}
+
+.cmd-band__help {
+  color: var(--cmd-band-muted);
+}
+
+/* Adaptations ------------------------------------------------------------- */
+
+@container cmd-band (max-width: 300px) {
+  .cmd-band__option {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .cmd-band__input,
+  .cmd-band__option {
+    min-height: 2.75rem;
+  }
+
+  .cmd-band__clear {
+    width: 2.75rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .cmd-band__cap {
+    border-color: ButtonText;
+  }
+
+  .cmd-band__option[data-cursor] {
+    outline-color: Highlight;
+  }
+
+  /* A transparent border becomes visible here: keep it for the current row. */
+  .cmd-band__option {
+    border-inline-start-color: Canvas;
+  }
+
+  .cmd-band__option[aria-selected='true'] {
+    border-inline-start-color: Highlight;
+  }
+
+  .cmd-band__option[aria-disabled='true'],
+  .cmd-band__option[aria-disabled='true'] .cmd-band__title,
+  .cmd-band__option[aria-disabled='true'] .cmd-band__cap {
+    color: GrayText;
+  }
+}

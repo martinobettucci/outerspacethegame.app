@@ -1,0 +1,72 @@
+/** @spec docs/BACKLOG.md#O6-90 | docs/DAT.md §14.171 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.172 | docs/MANUAL_PLAN.md §10.150 */
+/* @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 */
+.ledger-head,.ledger-row{
+  display:grid;grid-template-columns:minmax(190px,1.7fr) repeat(4,minmax(84px,1fr)) 18px;align-items:center;gap:12px;
+}
+.ledger-head{padding:0 10px;font:600 12px/1.3 var(--font-mono);color:#b4cbd2}
+.ledger-head span:not(:first-child){text-align:right}
+.ledger-rows,.ledger-still,.ledger-side ul{margin:0;padding:0;list-style:none}
+.ledger-rows{display:grid;gap:4px}
+.ledger-rows>li{border-radius:5px;box-shadow:inset 0 0 0 1px #7fa6b52e}
+.ledger-row{
+  width:100%;min-height:44px;padding:5px 10px;border:0;border-radius:5px;
+  background:linear-gradient(#1c323d80,#0d202a80);color:#e4edf2;font:500 14px/1.25 var(--font-body);text-align:left;cursor:pointer;
+}
+.ledger-row:hover{background:linear-gradient(#26424f99,#132c3899)}
+.ledger-row[aria-expanded=true]{box-shadow:inset 3px 0 var(--light-warm)}
+.ledger-row>svg{color:#a7cddc;transition:transform .18s ease-out}
+.ledger-row[aria-expanded=true]>svg{transform:rotate(180deg);color:var(--light-warm)}
+.ledger-name{display:flex;align-items:center;gap:10px;min-width:0}
+.ledger-name>span:last-child{min-width:0;overflow-wrap:anywhere}
+.ledger-name small{display:block;font-size:12px;color:var(--light-warm)}
+.ledger-figure{text-align:right}
+.ledger-figure b{font:600 13px/1.3 var(--font-mono);white-space:nowrap}
+/* The column titles stand once above the rows; each figure keeps its own name for a screen reader. */
+.ledger-figure small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ledger-row{position:relative}
+.ledger-figure[data-tone=danger] b{color:#ffb29c}
+.ledger-figure[data-tone=success] b{color:var(--light-blue)}
+.ledger-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;padding:8px 12px 12px 14px}
+.ledger-side{min-width:0}
+.ledger-side--daily{grid-column:1/-1;padding-top:8px;border-top:1px dashed #7fa6b54d}
+.ledger-side h5{display:flex;justify-content:space-between;gap:10px;margin:0;padding:3px 0;font:650 12px/1.4 var(--font-mono);color:var(--light-blue)}
+.ledger-side--daily h5{color:var(--light-warm)}
+.ledger-side p{margin:0;padding:5px 0;font-size:13px;color:#b9cfd4}
+.ledger-side li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:9px;padding:6px 0;border-top:1px solid #7fa6b526;font-size:13px;line-height:1.35;color:#dce8ec}
+.ledger-side li>svg{margin-top:1px;color:#a7cddc}
+.ledger-side li strong{font:600 13px/1.35 var(--font-mono);white-space:nowrap;color:#eef5f3}
+.ledger-source{display:block;overflow-wrap:anywhere}
+.ledger-source::first-letter{text-transform:uppercase}
+.ledger-side li small{display:block;font-size:12px;color:var(--light-warm)}
+.ledger-still{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 18px}
+.ledger-still li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;min-height:32px;border-bottom:1px solid #7fa6b526;font-size:13px;color:#dce8ec}
+.ledger-still strong{font:600 13px/1.3 var(--font-mono)}
+.ledger-still [data-empty] :is(strong,span){color:#a9bfc7}
+.sample-panel .ledger-breakdown{grid-template-columns:minmax(0,1fr);padding:0}
+/* The same store opens on a broad desk and in the narrow side of a ship. */
+.resource-ledger { container: ledger / inline-size; min-width: 0; }
+@container ledger (max-width: 650px) {
+  .ledger-head { display: none; }
+  .ledger-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; padding: 8px 10px; }
+  .ledger-name { grid-area: 1 / 1 / 2 / -1; padding-inline-end: 24px; }
+  .ledger-row > svg { grid-area: 1 / -2 / 2 / -1; justify-self: end; }
+  .ledger-figure { text-align: left; min-width: 0; }
+  .ledger-figure small {
+    position: static; width: auto; height: auto; clip-path: none; display: block;
+    overflow: visible; white-space: normal; font-size: 11px; color: #b4cbd2;
+  }
+  .ledger-figure b { white-space: normal; overflow-wrap: anywhere; }
+  .ledger-breakdown { grid-template-columns: minmax(0, 1fr); padding: 8px 10px; }
+  .ledger-still { grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); gap: 2px 12px; }
+  .ledger-still li > span { min-width: 0; overflow-wrap: anywhere; }
+}
+@container ledger (max-width: 420px) {
+  .ledger-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger-side li[data-source=works] { grid-template-columns: auto minmax(0, 1fr); }
+  .ledger-side li[data-source=works] strong { grid-column: 2; white-space: normal; }
+}
+@container ledger (max-width: 210px) {
+  .ledger-row { grid-template-columns: minmax(0, 1fr); }
+}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:root[data-motion='reduce'] .ledger-row>svg{transition:none}

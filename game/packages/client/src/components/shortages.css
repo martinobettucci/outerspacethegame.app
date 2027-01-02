@@ -1,0 +1,59 @@
+/** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
+/** @spec docs/BACKLOG.md#O1-107 | docs/BACKLOG.md#O5-39 | docs/DAT.md §14.180 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.190 | docs/MANUAL_PLAN.md §10.168 */
+.shortages { container-type: inline-size; display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font: 500 13px/1.35 var(--font-body); color: #cfe0e2 }
+.shortages > li {
+  --lamp: #ffbe60;
+  display: grid;
+  grid-template-columns: 22px 128px minmax(200px, 5fr) minmax(0, 6fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: #33231066;
+  box-shadow: inset 3px 0 var(--lamp), inset 0 0 0 1px #7fa6b52e;
+}
+.shortages > li[data-tone='danger'] { --lamp: #ff8868; background: #3a171366 }
+.shortages > li > svg { justify-self: center }
+.shortages strong { font: 650 14px/1.3 var(--font-body); color: #eef5f3 }
+.shortages svg { color: var(--lamp) }
+.shortages__time { font-family: var(--font-mono); color: #ffe2bd }
+.shortages__time svg { vertical-align: -2px }
+@media (max-height: 600px) {
+  .shortages > li { padding-block: 3px }
+}
+
+/* The ingredient belongs to its supply, including on a narrow panel. */
+.shortages > li:has(.supply-cause) { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr) }
+.shortages > li:has(.supply-cause) .shortages__who { grid-column: 2 / -1; grid-row: 2 }
+.shortages > li .supply-cause { grid-column: 4; grid-row: 1 }
+.supply-cause {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 5px 9px;
+  background: #102b38;
+  border: 1px solid #6dadc6;
+  border-radius: 5px;
+  color: #d7f5ff;
+  font: 600 13px/1.35 var(--font-body);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  text-align: left;
+}
+.supply-cause:hover { background: #194156 }
+.supply-cause:focus-visible { outline: 2px solid #b5eaff; outline-offset: 2px }
+.supply-cause .cmd-resource-icon { flex: none }
+.home-warning .supply-cause { margin-block: 3px; vertical-align: middle }
+.home-warning > div { min-width: 0; overflow-wrap: anywhere }
+/* The orbital panel can be narrow even on a wide bridge. */
+@container (max-width: 560px) {
+  .shortages > li,
+  .shortages > li:has(.supply-cause) { grid-template-columns: 22px minmax(0, 1fr) }
+  .shortages > li > :is(.shortages__time, .shortages__who) { grid-column: 2 }
+  .shortages > li:has(.supply-cause) .shortages__who { grid-row: auto }
+  .shortages > li .supply-cause { grid-column: 2; grid-row: auto }
+}

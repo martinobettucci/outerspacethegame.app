@@ -1,0 +1,121 @@
+/* @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+.atg-roster .fleet-watch-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: 4px;
+  align-items: stretch;
+}
+.fleet-watch-search button {
+  color: var(--light-warm);
+  border: 0;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  font-size: 21px;
+  border-radius: 4px;
+}
+.fleet-watch-search button:active {
+  box-shadow: var(--well);
+}
+.atg-roster .fleet-watch-search input {
+  min-height: 36px;
+  font-size: 13px;
+  padding: 0 10px;
+}
+.fleet-watch-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.atg-roster #fleet-watch-guide {
+  display: block;
+  color: #a6cec9;
+  font: 10px/1.35 var(--font-mono);
+  padding: 6px 0;
+}
+.atg-roster .fleet-choice .watch-location {
+  display: block;
+  color: var(--light-blue);
+  font-size: 11px;
+  margin: 3px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atg-roster .atg-fleet-list {
+  min-height: 82px;
+  scroll-padding-block: 3px;
+}
+.atg-fleet .fleet-watch-line:not(:empty) {
+  --supply-details-bottom: calc(100% + 3px);
+  --supply-details-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 0;
+  color: #c5e0dc;
+  font: 11px/1.2 var(--font-mono);
+}
+.fleet-watch-line .watch-supplies {
+  flex: 1;
+  min-width: 260px;
+  max-width: 600px;
+}
+.watch-supplies > span {
+  display: block;
+  letter-spacing: 0.045em;
+  color: var(--light-blue);
+  margin: 0 0 3px 3px;
+}
+.fleet-watch-line .fleet-orders {
+  flex: 0 1 43%;
+  min-width: 270px;
+  max-width: 460px;
+  margin-left: auto;
+}
+.atg-fleet .atg-vessel {
+  grid-template-rows: auto minmax(185px, 1fr) auto;
+}
+.atg-fleet .atg-fleet-details {
+  position: relative;
+  z-index: 2;
+}
+.atg-fleet .atg-roster {
+  min-height: 0;
+  overflow: auto;
+}
+.fleet-watch-line .supply-strip__details {
+  max-height: min(350px, 38vh);
+  overflow-y: auto;
+  text-shadow: none;
+}
+.atg-fleet .atg-fleet-heading .atg-signal-position {
+  overflow-wrap: anywhere;
+  max-width: 44%;
+}
+@media (max-height: 780px) {
+  .atg-fleet .atg-roster {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .atg-fleet .atg-fleet-details {
+    padding: 7px 10px;
+  }
+  .atg-fleet .atg-fleet-heading {
+    padding-top: 10px;
+  }
+  .atg-fleet .atg-fleet-heading h2 {
+    margin-top: 3px;
+    font-size: 22px;
+  }
+  .atg-roster .fleet-choice {
+    padding-block: 5px;
+  }
+}
+@media (max-width: 1020px) {
+  .atg-fleet .fleet-watch-line:not(:empty) {
+    flex-wrap: wrap;
+  }
+  .fleet-watch-line .fleet-orders {
+    flex: 1;
+    max-width: none;
+  }
+}

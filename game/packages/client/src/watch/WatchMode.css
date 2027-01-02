@@ -1,0 +1,169 @@
+/* @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/* Every selector starts with .fathom-watch-mode; nothing leaks out.
+   Two-class selectors also win over app-wide `button` and `button:hover` rules. */
+
+.fathom-watch-mode {
+  --fwm-steel-high: #223247;
+  --fwm-steel-low: #162232;
+  --fwm-well: #0a131e;
+  --fwm-edge: #050a11;
+  --fwm-bevel-light: #41566e;
+  --fwm-bevel-dark: #0d1622;
+  --fwm-text: #c3d0dd;
+  --fwm-muted: #9aabbd;
+  --fwm-cyan: #6be4ec;
+  --fwm-amber: #ffb938;
+  --fwm-amber-quiet: #c9a25c;
+  --fwm-focus: #f4f8fb;
+
+  container-type: inline-size;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  min-width: 198px;
+  max-width: 330px;
+  /* Two rows of at most 32px, gap included. */
+  height: 64px;
+}
+
+.fathom-watch-mode .fathom-watch-mode__key {
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--fwm-edge);
+  border-radius: 3px;
+  background: linear-gradient(var(--fwm-steel-high), var(--fwm-steel-low));
+  box-shadow:
+    inset 0 1px 0 var(--fwm-bevel-light),
+    inset 0 -1px 0 var(--fwm-bevel-dark);
+  color: var(--fwm-text);
+  font: 600 11px/1 system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: start;
+  text-shadow: none;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* Indicator bar: a flat strip, not a glow. */
+.fathom-watch-mode .fathom-watch-mode__key::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 3px;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--fwm-bevel-light);
+}
+
+.fathom-watch-mode .fathom-watch-mode__label {
+  min-width: 0;
+  overflow: hidden;
+  /* Room for accents and descenders inside the clipped box. */
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fathom-watch-mode .fathom-watch-mode__count {
+  flex: none;
+  color: var(--fwm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fathom-watch-mode .fathom-watch-mode__key[data-mode="alerts"] .fathom-watch-mode__count {
+  color: var(--fwm-amber);
+}
+
+.fathom-watch-mode
+  .fathom-watch-mode__key[data-mode="alerts"][data-empty="true"]
+  .fathom-watch-mode__count {
+  color: var(--fwm-amber-quiet);
+}
+
+@media (hover: hover) {
+  .fathom-watch-mode .fathom-watch-mode__key:hover {
+    border-color: var(--fwm-bevel-light);
+  }
+}
+
+/* Engaged key: the bevel inverts and the key sits lower in its well. */
+.fathom-watch-mode .fathom-watch-mode__key:active,
+.fathom-watch-mode .fathom-watch-mode__key[aria-checked="true"] {
+  padding-top: 1px;
+  background: var(--fwm-well);
+  box-shadow:
+    inset 0 2px 2px var(--fwm-edge),
+    inset 0 -1px 0 var(--fwm-bevel-light);
+}
+
+.fathom-watch-mode .fathom-watch-mode__key[aria-checked="true"] {
+  color: var(--fwm-cyan);
+}
+
+.fathom-watch-mode .fathom-watch-mode__key[aria-checked="true"]::before {
+  background: var(--fwm-cyan);
+}
+
+/* Drawn inside the key so that no parent can clip it. */
+.fathom-watch-mode .fathom-watch-mode__key:focus {
+  outline: none;
+}
+
+.fathom-watch-mode .fathom-watch-mode__key:focus-visible {
+  outline: 2px solid var(--fwm-focus);
+  outline-offset: -2px;
+}
+
+@container (min-width: 240px) {
+  .fathom-watch-mode .fathom-watch-mode__key {
+    padding-inline: 13px 9px;
+    font-size: 12px;
+  }
+
+  .fathom-watch-mode .fathom-watch-mode__key::before {
+    left: 5px;
+  }
+}
+
+@media (forced-colors: active) {
+  .fathom-watch-mode .fathom-watch-mode__key[aria-checked="true"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .fathom-watch-mode .fathom-watch-mode__key[aria-checked="true"]::before {
+    background: HighlightText;
+  }
+
+  .fathom-watch-mode
+    .fathom-watch-mode__key[data-mode][data-empty][aria-checked="true"]
+    .fathom-watch-mode__count {
+    color: HighlightText;
+  }
+
+  .fathom-watch-mode .fathom-watch-mode__key:focus-visible {
+    outline-color: ButtonText;
+  }
+
+  .fathom-watch-mode .fathom-watch-mode__key[aria-checked="true"]:focus-visible {
+    outline-color: HighlightText;
+    outline-offset: -4px;
+  }
+}

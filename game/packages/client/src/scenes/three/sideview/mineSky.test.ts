@@ -1,0 +1,43 @@
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.206 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** @verifies docs/BACKLOG.md#O1-59 | docs/DAT.md §14.197 | docs/DESIGN_SYSTEM_APP.md §14.203 */
+/** Rock joints seen at a slant. Full-screen coverage is in roomSky.test.ts. */
+import * as T from 'three';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SHAFT, surfaceOf } from './minePlan';
+import { rooms } from './rooms';
+import { sampleMine } from './sampleRoom';
+import { SideView } from './view';
+
+vi.mock('../decodedPicture', () => ({ loadPicture: () => new Promise(() => undefined), readyForCard: () => new Promise(() => undefined), closePicture: () => undefined }));
+beforeAll(() => {
+  const pen = new Proxy({}, { get: (_, name) => (name === 'measureText' ? (s: string) => ({ width: s.length * 40 }) : () => ({ addColorStop: () => undefined })), set: () => true });
+  vi.stubGlobal('document', { createElement: () => ({ width: 1, height: 1, getContext: () => pen }), createElementNS: () => ({ addEventListener: () => undefined }) });
+});
+afterAll(() => { vi.unstubAllGlobals(); });
+
+async function shapes(level: number) {
+  const [{ Matter }, { whole }, { Wardrobe }] = await Promise.all([import('./matter'), import('./pace'), import('./people')]);
+  const matter = new Matter(), root = new T.Group(), plan = { ...sampleMine(level, 1, { workforce: 0 }), climate: 'temperate' as const };
+  whole(rooms.mine.build({ matter, library: { finish() {} } as never, wardrobe: new Wardrobe(matter), climate: plan.climate, evening: false }, plan, root));
+  root.updateMatrixWorld(true);
+  return root;
+}
+describe('Rock joints seen at a slant.', () => {
+  it.each([1, 2, 3])('level %i: leave no slit between two walls of rock, from any side', async (level) => {
+    const root = await shapes(level), { room, start, narrow, deep } = rooms.mine.place(level), view = new SideView(room, start, narrow, deep), S = surfaceOf(level), ray = new T.Raycaster(), slits: string[] = [];
+    const rockOnly = root.children.filter((o) => ['Rock', 'Galleries'].includes(o.name));
+    view.resize(1440, 780);
+    // A slit is a centimetre or two wide: the sweep goes by one and a half, along the joints of the walls.
+    for (const x of [2, start, 30]) for (const joint of [SHAFT.from, SHAFT.to, room.length]) for (let y = 0.8; y < S - 0.6; y += 2.2) {
+      view.x = x; view.lift = 0.5; view.settle();
+      const s = view.shot(), from = new T.Vector3(s.x, s.eye, s.distance);
+      for (let at = joint - 0.45; at < joint + 0.45; at += 0.015) {
+        ray.set(from, new T.Vector3(at, y, SHAFT.back).sub(from).normalize());
+        if (!ray.intersectObjects(rockOnly, true).length) slits.push(`from ${s.x.toFixed(0)}: ${at.toFixed(2)} ${y.toFixed(1)}`);
+      }
+    }
+    expect(slits.slice(0, 12)).toEqual([]);
+  }, 60_000);
+});

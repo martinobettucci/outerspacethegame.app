@@ -1,0 +1,50 @@
+/** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.159 */
+.building-post, .building-post__person {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  color: #d3e2ed;
+  font: 13px/1.4 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.building-post {
+  background: var(--smoke);
+  box-shadow: var(--well);
+  margin: 0;
+  padding: 10px;
+  border-radius: 4px;
+}
+.building-post h4, .building-post__person strong {
+  margin: 0;
+  color: var(--light-warm);
+  font: 600 14px/1.35 var(--font-body);
+}
+.building-post__person { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.building-post__person > span:last-child { display: grid; min-width: 0; gap: 2px; }
+.building-post__person b { color: #b9ffef; font: 600 13px/1.4 var(--font-mono); }
+.building-post__choice, .building-post summary {
+  box-sizing: border-box;
+  width: 100%;
+  border: none;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  padding: 10px;
+  min-height: 44px;
+  font: 600 13px/1.4 var(--font-body);
+  color: var(--light-blue);
+  text-align: left;
+  cursor: pointer;
+}
+.building-post summary { line-height: 24px; }
+.building-post__choice { display: grid; gap: 4px; margin-top: 6px; white-space: normal; }
+.building-post__choice > span:last-child { justify-self: end; color: var(--light-blue); }
+.building-post :is(button, summary):focus-visible {
+  outline: 2px solid #ffc965;
+  outline-offset: 2px;
+}
+.unlock-block .building-post__warning { color: #ffcd8b; }
+.room-notes:has(.building-post__person) { pointer-events: none; }
+.room-notes:has(.building-post__person) button { pointer-events: auto; }
+.room-notes .building-post__person { padding: 8px 10px; background: var(--smoke); box-shadow: var(--well); border-radius: 4px; }

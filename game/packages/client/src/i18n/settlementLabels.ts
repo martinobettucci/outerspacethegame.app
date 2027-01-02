@@ -1,0 +1,38 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
+const en = {
+  dome: 'Settlement dome',
+  ruin: 'Derelict dome',
+  mark: (world: string, people: string) => `Settlement of ${world}: ${people} residents`,
+  ruinMark: (world: string) => `Derelict dome on ${world}`,
+  residents: 'Residents',
+  affairs: 'Affairs of the world',
+  desks: { population: 'Population', supplies: 'Supplies', government: 'Government', statistics: 'Statistics' },
+  asleep: 'The residents sleep under seal. Nothing is asked of them.',
+  ruinNote: 'People lived under this dome. They are gone, and nobody runs this world.',
+  close: 'Close the settlement card',
+  look: 'Look at the ruins',
+  surface: 'Surface survey',
+  chart: 'Galaxy chart',
+  reading: 'Reading the surface…',
+  lost: 'Your instruments no longer show ruins on this world.',
+  layout: 'Estimated layout: your survey counts the buildings, not their places.',
+};
+const fr: typeof en = {
+  dome: 'Dôme de la colonie',
+  ruin: 'Dôme en ruine',
+  mark: (world, people) => `Colonie de ${world} : ${people} habitants`,
+  ruinMark: (world) => `Dôme en ruine sur ${world}`,
+  residents: 'Habitants',
+  affairs: 'Affaires du monde',
+  desks: { population: 'Population', supplies: 'Réserves', government: 'Gouvernement', statistics: 'Statistiques' },
+  asleep: 'Les habitants dorment sous scellé. Rien ne leur est demandé.',
+  ruinNote: 'Des gens ont vécu sous ce dôme. Ils sont partis et plus personne ne gère ce monde.',
+  close: 'Fermer la fiche de la colonie',
+  look: 'Voir les ruines',
+  surface: 'Relevé de surface',
+  chart: 'Carte galactique',
+  reading: 'Lecture de la surface…',
+  lost: 'Vos instruments ne montrent plus de ruines sur ce monde.',
+  layout: 'Disposition estimée : votre relevé compte les bâtiments, pas leurs places.',
+};
+export const settlementLabels = { en, fr };

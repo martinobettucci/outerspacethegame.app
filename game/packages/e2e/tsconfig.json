@@ -1,0 +1,23 @@
+// @spec docs/BACKLOG.md#O6-23 | docs/DAT.md §14.92 | CLAUDE.md §15
+// Playwright runs these files through its own loader, so nothing is emitted. The
+// check covers every campaign, proof and helper, with the source they import.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true
+  },
+  "include": ["*.ts", "tests/**/*.ts", "proof/**/*.ts"]
+}

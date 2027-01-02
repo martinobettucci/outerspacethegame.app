@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#P0-runclaude | docs/DAT.md#run-claude
+# Lance `claude remote-control` dans le dossier courant et le relance après un OOM.
+# Usage : runClaude [options de claude remote-control]
+set -uo pipefail
+
+delay="${RUN_CLAUDE_DELAY:-5}"
+max_quick_crashes=5
+quick_seconds=60
+
+log() { printf '[runClaude] %s\n' "$*" >&2; }
+
+if ! command -v claude >/dev/null 2>&1; then
+  log "claude introuvable dans le PATH."
+  exit 127
+fi
+
+isolated=true
+if ! command -v systemd-run >/dev/null 2>&1 || ! systemctl --user show-environment >/dev/null 2>&1; then
+  isolated=false
+  log "systemd utilisateur absent : sans isolation, un OOM peut aussi tuer ce lanceur."
+fi
+
+# Options que Claude refuse de combiner avec --continue.
+can_continue=true
+for arg in "$@"; do
+  case "$arg" in
+    -c|--continue|--session-id|--session-id=*|--spawn|--spawn=*|--capacity|--capacity=*|--create-session-in-dir|--no-create-session-in-dir)
+      can_continue=false ;;
+  esac
+done
+
+tty_state="$(stty -g 2>/dev/null)" || tty_state=""
+stopped=false
+trap 'stopped=true' INT TERM HUP
+
+attempt=0
+unit=""
+run_claude() {
+  attempt=$((attempt + 1))
+  if [[ "$isolated" == true ]]; then
+    # Un scope par essai. OOMPolicy=continue : seul le processus fautif est tué.
+    unit="run-claude-$$-$attempt.scope"
+    systemd-run --user --scope --quiet --collect --unit="$unit" \
+      -p OOMPolicy=continue -- claude remote-control "$@"
+  else
+    claude remote-control "$@"
+  fi
+}
+
+# Les processus orphelins gardent la mémoire qui a causé l'OOM.
+kill_leftovers() {
+  [[ "$isolated" == true ]] || return 0
+  systemctl --user kill --signal=SIGKILL "$unit" >/dev/null 2>&1
+  systemctl --user stop "$unit" >/dev/null 2>&1
+}
+
+quick_crashes=0
+resume=()
+while true; do
+  started=$SECONDS
+  run_claude "$@" "${resume[@]}"
+  code=$?
+  [[ "$stopped" == false ]] || exit "$code"
+
+  # SIGKILL = tueur OOM ; ILL, TRAP, ABRT, BUS, SEGV = allocation refusée ou plantage.
+  case "$code" in
+    137|132|133|134|135|139) ;;
+    1)
+      if ((${#resume[@]})); then
+        log "Session précédente non reprise : nouveau démarrage."
+        resume=()
+        continue
+      fi
+      exit 1 ;;
+    *) exit "$code" ;;
+  esac
+
+  kill_leftovers
+  [[ -z "$tty_state" ]] || stty "$tty_state" 2>/dev/null
+
+  if ((SECONDS - started < quick_seconds)); then
+    quick_crashes=$((quick_crashes + 1))
+  else
+    quick_crashes=1
+  fi
+  if ((quick_crashes >= max_quick_crashes)); then
+    log "$max_quick_crashes plantages rapides de suite : arrêt (code $code)."
+    exit "$code"
+  fi
+
+  log "Claude tué (code $code, OOM probable). Relance dans ${delay} s, Ctrl+C pour arrêter."
+  sleep "$delay"
+  [[ "$stopped" == false ]] || exit 130
+  [[ "$can_continue" == false ]] || resume=(--continue)
+done

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
+# Lance un agent délégué dans le dossier de sa mission, tableau de bord ouvert.
+# Une mission `claude -p` coupée par la limite du forfait reprend seule.
+# Usage : scripts/mission <dossier de mission> <commande…>
+#         scripts/mission --follow <dossier de mission>   # prochain événement
+#         scripts/mission --stop <dossier de mission>     # arrêt, sans reprise
+# Exemple : scripts/mission .tmp/claude/essai-u claude -p --model … "<mission>" > .tmp/claude/essai-u/run.log 2>&1
+set -euo pipefail
+fail() { printf '[mission] %s\n' "$*" >&2; exit 2; }
+usage='usage : scripts/mission <dossier de mission> <commande…> | --follow <dossier> | --stop <dossier>'
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+mode=''
+case "${1:-}" in
+  --follow | --stop) mode="$1"; shift; [ $# -eq 1 ] || fail "$usage" ;;
+  *) [ $# -ge 2 ] || fail "$usage" ;;
+esac
+[ -d "$1" ] || fail "dossier de mission absent : $1"
+work="$(cd "$1" && pwd -P)"
+case "$work" in "$root"/.tmp/claude/?*) ;; *) fail "le dossier de mission doit être sous .tmp/claude/ du dépôt" ;; esac
+shift
+[ -z "$mode" ] || exec node "$root/scripts/mission.mjs" "$mode" "$work"
+# Un tableau de bord en panne ne retient pas une mission.
+node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[mission] départ sans tableau de bord\n' >&2
+if node "$root/scripts/mission.mjs" --resumable "$@"; then
+  exec node "$root/scripts/mission.mjs" --start "$work" "$@"
+fi
+cd "$work"
+exec "$@" </dev/null

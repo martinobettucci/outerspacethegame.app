@@ -1,0 +1,55 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
+.shift-forecast {
+  display: grid;
+  gap: 6px;
+  margin-block: 6px;
+  font-size: 13px;
+  text-align: left;
+}
+.shift-forecast p {
+  margin: 0;
+  line-height: 1.45;
+}
+.shift-forecast__title {
+  font: 650 11px/1.3 var(--font-mono);
+  color: var(--light-blue);
+}
+.shift-forecast table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.shift-forecast th,
+.shift-forecast td {
+  padding: 2px 0 2px 6px;
+  text-align: right;
+  vertical-align: top;
+  /* The panel is narrow: words and figures stay whole. */
+  overflow-wrap: normal;
+}
+.shift-forecast td {
+  white-space: nowrap;
+}
+.shift-forecast tr > :first-child {
+  padding-left: 0;
+  text-align: left;
+  font-weight: 650;
+}
+.shift-forecast thead th {
+  font-size: 10px;
+  font-weight: 500;
+  color: #b9cdd4;
+  border-bottom: 1px solid rgb(185 205 212 / 25%);
+}
+.shift-forecast th small {
+  display: block;
+  font-weight: 500;
+  color: #b9cdd4;
+}
+.shift-forecast__limit {
+  color: var(--accent-400);
+}
+.shift-forecast__training,
+.shift-forecast__why {
+  color: #b9cdd4;
+}
