@@ -117,6 +117,7 @@
 ## [Non publié]
 
 <!-- @spec docs/BACKLOG.md#O1-129 | docs/DAT.md §14.241 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.245 | docs/MANUAL_PLAN.md §10.219 -->
+- Atelier (O1.134, première partie) : le serveur donne la date du prochain compte du jour et le nombre de Forgés qu’il construira. Une règle partagée calcule ce que l’équipe change : réparation des coques, travail sur les Forgés, vitesse des articles. L’écran suit.
 - Outillage (O6.98) : `scripts/media-gen.mjs --film` laisse passer les images et les voix des films d'ouverture quand la bourse est épuisée, en les comptant toujours. Crédits comptés du 15 au 15 pour Claude et du 7 au 7 pour OpenAI.
 - Le lecteur des films d’introduction est dans le jeu : sous-titres, son, pause et passage au doigt, à la souris ou au clavier. Sa touche apparaît à l’arrivée du premier film (O1.129).
 
