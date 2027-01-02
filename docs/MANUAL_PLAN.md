@@ -2066,3 +2066,12 @@ follow the cables to the racks and reach Power or the level from the ground.
 Describe the guard by the break and the stand for an order in progress.
 Explain what the sound and the moving light tell the visitor when the table
 lies flat. Keep the figures and the daylight rule in §10.125.1.
+
+## 10.223 — What the workshop is doing (O1.134)
+
+Buildings chapter, note of the workshop, both languages. Say that the board
+lists what is under way; that hulls are repaired continuously and together;
+that Forged are settled once a day, recycling first, then overhauls, then new
+ones; that the bar of the Forged is therefore the day going by. Say what the
+crew changes, and that Forged slow down past the best crew while repairs and
+articles do not. Figures read from `@atg/shared`.

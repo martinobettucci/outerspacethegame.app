@@ -7526,3 +7526,37 @@ of the widest view, the common opening and drawing limits and the owner's
 privacy at both clock speeds. The visits spread the levels across worlds,
 one field per world. They cover both languages on the three screens and
 include a film with spatial sound.
+
+### 14.249 What the workshop is doing (O1.134)
+
+Three clocks run in a workshop, and the board must not mix them.
+
+- **Hulls.** Own docked hulls are repaired continuously, all at once, each at
+  `repairHpPerDay × service rate`. Bar: hull points over full. End: points
+  missing over the net rate of the hull. Steel comes from the store. A visitor
+  orders its repair at the port and is not listed here.
+- **Forged.** Recycling, then overhauls, then building share one capacity and
+  are settled once a game day, by `pop_daily`. Nothing is half done between
+  two counts: the bar is the part of the day already gone, and the number is
+  what this count will settle (`workshopToday`).
+- **Articles.** They are works with their own reading (`orders`,
+  `gearInventory.fabricating`), continuous and paid as they go.
+
+**Server.** `peoples.workshop` gains `built`, the Forged that the next count
+will build, and `countAt`, the date of the pending `pop_daily` of that world
+(null when none). Both come from what is already computed or queued: no new
+rule, no migration. A sealed world gives null.
+
+**Client.** One pure function, `workshopBoard(world, hulls, now, scale)`, gives
+the rows in the order above. Each row has a kind, a name, a share from 0 to 1,
+a count, an end and a wait. The end of a standing order is the count at which
+it runs out at the pace of the next one; with no share of the day left, it
+gives no end and says what is ahead of it. Without a workshop at work the
+board gives one reason and no row.
+
+**Crew.** `workshopPaces(level, workforce, optimal, population, hands)` gives
+the three effects from the rules of `@atg/shared`: share of a hull repaired a
+day, Forged handled a day, speed of an article. It is read twice, with the
+crew in place and with the one tried on the slider. The Forged follow the
+curve of an industry and lose pace past the best crew; the two others are
+capped. The preview must show that difference rather than hide it.

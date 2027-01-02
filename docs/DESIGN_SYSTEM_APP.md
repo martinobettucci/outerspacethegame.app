@@ -6040,3 +6040,24 @@ Even in the first view a break shows on the plant. Guards and tools distinguish
 a repair from an extension and a held job from a running one. A closed or
 abandoned field keeps its real sky and goes dark. The first works have the
 ordinary site and no markers. Works on the standing mast keep its current level.
+
+### 14.249 The workshop shows its work (O1.134)
+
+- **Board first.** An active workshop opens with « In progress », above the
+  crew. One line for each activity: icon, name, bar, what is left, end. Hull
+  lines carry the name of the ship. Nothing to do is one short line.
+- **Order.** Hulls, recycling, overhauls, building, articles. The order says
+  who is served first; no sentence explains it.
+- **Waiting.** A stopped line keeps its place, its bar stops and its end is
+  replaced by the missing good or the missing room.
+- **Crew.** The block « Service crew » shows three figures under the slider:
+  hull repair a day, Forged a day, article speed. Moving the slider writes the
+  new figure beside the present one, with an arrow. Colour never stands alone.
+- **Once.** What the board shows leaves the other blocks. « Forged workshop »
+  keeps the two prices and the two orders. It loses the explanation in
+  sentences, the work of the day, what is left to build or recycle, the share
+  of the overhauls, the staffing line and the waiting line. « Gear
+  fabrication » loses the tiles of articles in progress of a workshop.
+- **Small screens.** Name and end on one line, bar below. Targets of 44 px.
+  The bar has a text value for screen readers. Under reduced motion it jumps
+  from one reading to the next.
