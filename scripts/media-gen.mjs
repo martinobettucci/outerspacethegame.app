@@ -3,6 +3,7 @@
 // Images et voix par le crédit API d'OpenAI. Seule limite : la bourse OpenAI, partagée avec les agents
 // Codex (openai-purse.mjs). 20 $ sur sept jours glissants sont un repère : dit, jamais refusé.
 // Un appel compte sept jours à partir de sa réservation. Le registre garde tout. Node seul.
+// Un appel du film (« --film ») ne connaît que le refus du service.
 // Usage : node scripts/media-gen.mjs status
 //         node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size S] [--quality Q] [--transparent] [--ref image]…
 //         node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice V] [--instructions-file F]
@@ -29,15 +30,15 @@ const SIZES = ['1024x1024', '1536x1024', '1024x1536'];
 const OUTPUT_TOKENS = { low: [824, 664], medium: [1449, 1132], high: [1756, 1372], xhigh: [3122, 2459], max: [7024, 5488] };
 
 const USAGE = `Usage : node scripts/media-gen.mjs status
-        node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size ${SIZES.join('|')}] [--quality ${Object.keys(OUTPUT_TOKENS).join('|')}] [--transparent] [--ref image]
-        node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice cedar] [--instructions-file F]`;
+        node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size ${SIZES.join('|')}] [--quality ${Object.keys(OUTPUT_TOKENS).join('|')}] [--transparent] [--ref image] [--film]
+        node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice cedar] [--instructions-file F] [--film]`;
 /** Date d'un appel, telle que le script l'écrit : ISO 8601 en temps universel. */
 const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 /** Options admises par commande, avec leur nombre maximal. 0 : un drapeau sans valeur. */
 const OPTIONS = {
   status: {},
-  image: { 'prompt-file': 1, out: 1, mission: 1, size: 1, quality: 1, transparent: 0, ref: 4 },
-  voice: { 'text-file': 1, out: 1, mission: 1, voice: 1, 'instructions-file': 1 },
+  image: { 'prompt-file': 1, out: 1, mission: 1, size: 1, quality: 1, transparent: 0, ref: 4, film: 0 },
+  voice: { 'text-file': 1, out: 1, mission: 1, voice: 1, 'instructions-file': 1, film: 0 },
 };
 
 const fail = (message) => { throw new Error(message); };
@@ -143,7 +144,7 @@ function reserve(home, call, outside, result) {
     const { spent, reserved, calls } = readLedger(join(home, 'ledger.jsonl'), now);
     if (outside instanceof Error) fail(`Bourse OpenAI fermée : ${outside.message}. Aucune requête envoyée.`);
     const purse = balance(now, calls, outside);
-    if (purse.spent + call.microUsd > purse.limit) {
+    if (!call.film && purse.spent + call.microUsd > purse.limit) {
       result.purse = true;
       fail(`Bourse OpenAI de ${dollars(purse.limit)} jusqu'au ${until(purse.to)} : dépensé ou réservé ${dollars(purse.spent)}, cet appel ${dollars(call.microUsd)}. Aucune requête envoyée.`);
     }
@@ -329,7 +330,7 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn,
   const key = readKey(home);
   // Lu avant le verrou : lire OpenCode est long, et le verrou ne protège que le registre.
   const outside = await readOutside({ env, home, now: Date.now() }).catch((error) => error);
-  const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd }, outside, result);
+  const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd, ...(given.film && { film: true }) }, outside, result);
   result.id = id;
   if (result.advice) warn(result.advice);
   const kept = `La réservation de ${dollars(job.microUsd)} reste comptée. Voir « status » avant de relancer.`;

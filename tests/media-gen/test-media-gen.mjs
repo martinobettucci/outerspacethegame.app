@@ -213,6 +213,32 @@ test('bourse : aucune variable ni option ne la change', async () => {
   assert.equal(b.requests.length, 0);
 });
 
+test('film : la bourse ne refuse pas, et tout reste compté', async () => {
+  const b = await bench();
+  openai(b, purseLimit());
+  const r1 = await b.image('a.png');
+  assert.equal(r1.code, 1);
+  assert.match(r1.stderr, /Bourse OpenAI de .* Aucune requête envoyée/);
+  assert.equal(b.requests.length, 0);
+
+  const r2 = await b.image('b.png', '--film');
+  assert.equal(r2.code, 0, r2.all);
+  assert.equal(b.requests.length, 1);
+  const entry = b.lines().find((l) => l.type === 'reserve');
+  assert.deepEqual([entry.film, entry.microUsd], [true, BOOKED]);
+
+  const r3 = await b.image('c.png');
+  assert.equal(r3.code, 1);
+  assert.match(r3.stderr, /Bourse OpenAI de .* Aucune requête envoyée/);
+  assert.equal(b.requests.length, 1);
+
+  writeFileSync(b.stats, 'panne');
+  const r4 = await b.image('d.png', '--film');
+  assert.equal(r4.code, 1);
+  assert.match(r4.stderr, /Bourse OpenAI fermée : compte OpenCode illisible/);
+  assert.equal(b.requests.length, 1);
+});
+
 test('lancements simultanés sur le dernier crédit de la bourse : un seul passe, même au-delà du repère', async () => {
   const b = await bench((res) => setTimeout(() => image()(res), 400));
   // Un long registre : la lecture dure assez pour que, sans verrou, plusieurs lancements se croisent.

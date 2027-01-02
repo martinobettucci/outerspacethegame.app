@@ -18,7 +18,7 @@ const make = (claude = {}, rest = {}) => decide({
 const has = (list, text) => list.some((l) => l.includes(text));
 const ORDER = 'À LANCER MAINTENANT par l\'API (OpenCode)';
 
-test('Claude API : 7 à minuit à Paris, huit dates et retour prudent après le nouvel an', async (t) => {
+test('Claude API : 15 à minuit à Paris, huit dates et retour prudent après le nouvel an', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'api-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'opencode'), `#!/bin/bash
@@ -35,28 +35,28 @@ echo '{"range":{"from":0},"models":[{"model":{"providerID":"anthropic"},"cost":'
     return readApi(Date.parse(iso), { PATH: dir, WEEK });
   };
   const calls = () => readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').map(Number).sort((a, b) => a - b);
-  const before = await read('2027-01-06T22:59:59Z');
-  assert.equal(before.monthReturn, Date.parse('2027-01-06T23:00Z'));
+  const before = await read('2027-01-14T22:59:59Z');
+  assert.equal(before.monthReturn, Date.parse('2027-01-14T23:00Z'));
   assert.deepEqual(calls(), [8, 31]);
-  const after = await read('2027-01-06T23:00Z');
+  const after = await read('2027-01-14T23:00Z');
   assert.deepEqual(calls(), [1, 8]);
   assert.deepEqual([after.spent, after.spentWeek], [12, 19.99]);
   assert(has(make({ used5h: 91 }, after).allowed, ORDER));
-  const summer = await read('2027-06-06T22:00Z');
-  assert.equal(summer.monthReturn, Date.parse('2027-07-06T22:00Z'));
+  const summer = await read('2027-06-14T22:00Z');
+  assert.equal(summer.monthReturn, Date.parse('2027-07-14T22:00Z'));
   assert.deepEqual(calls(), [1, 8]);
   const protection = { ...after, spent: 80 };
-  assert.match(apiReason(protection), /Sonnet fermé.*7 février/);
+  assert.match(apiReason(protection), /Sonnet fermé.*15 février/);
   assert.equal(ways(protection).api, 'serre');
   for (const amount of ['20', '20.01']) {
     const api = await read('2026-12-30T12:00Z', amount);
-    assert.deepEqual(calls(), [5, 6, 7, 8, 24]);
+    assert.deepEqual(calls(), [5, 6, 7, 8, 16]);
     assert.equal(api.weekReturn, Date.parse('2027-01-01T23:00Z'));
     const result = make({ used5h: 91 }, api);
     assert(!has(result.allowed, ORDER));
     assert(has(result.refused, 'sept jours atteinte ; retour le 2 janvier au plus tôt'));
     for (const spent of [95, 95.01, 100, 100.01]) {
-      assert.match(apiReason({ ...api, spent }), /mensuel.*sept jours.*7 janvier/);
+      assert.match(apiReason({ ...api, spent }), /mensuel.*sept jours.*15 janvier/);
       assert(!has(make({ used5h: 91 }, { ...api, spent }).allowed, ORDER));
     }
   }

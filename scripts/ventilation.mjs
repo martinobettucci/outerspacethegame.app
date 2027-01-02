@@ -21,7 +21,7 @@ const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
 export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5,
-  budgetMonth: 100, budgetDay: 7, budgetWeek: 20, budgetHaikuOnly: 80, budgetStop: 95,
+  budgetMonth: 100, budgetDay: 15, budgetWeek: 20, budgetHaikuOnly: 80, budgetStop: 95,
   codexApi: 85, geminiFailures: 2,
   agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1,
 };

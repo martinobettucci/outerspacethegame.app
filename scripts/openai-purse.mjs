@@ -6,14 +6,14 @@ import { join } from 'node:path';
 import { codexCredit } from './codex-credit.mjs';
 
 /** Montants en dollars. `since` : 26 décembre 2026, 21 h 31 à Paris. Sous `agentMinimum`, aucun agent ne part. */
-export const PURSE = { zone: 'Europe/Paris', since: Date.parse('2026-12-26T21:31:00+01:00'), firstLimit: 35, limit: 100, day: 6, agentMinimum: 10 };
+export const PURSE = { zone: 'Europe/Paris', since: Date.parse('2026-12-26T21:31:00+01:00'), firstLimit: 35, limit: 100, day: 7, agentMinimum: 10 };
 export const CODEX_MODEL = 'openai/gpt-6.3-astra#medium';
 const DAY = 24 * 3_600_000;
 
 const wall = new Intl.DateTimeFormat('en-US', { timeZone: PURSE.zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
 const paris = (at) => Object.fromEntries(wall.formatToParts(at).map((p) => [p.type, Number(p.value)]));
 
-/** Minuit à Paris. `month` part de zéro et peut déborder. Le changement d'heure ne tombe jamais le 6. */
+/** Minuit à Paris. `month` part de zéro et peut déborder. Le changement d'heure ne tombe jamais le 7. */
 function midnight(year, month, day) {
   const utc = Date.UTC(year, month, day), p = paris(utc);
   return 2 * utc - Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);

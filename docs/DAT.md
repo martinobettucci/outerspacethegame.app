@@ -1699,7 +1699,7 @@ Run only one heavy test campaign at a time.
   closes. Above 75% of the five hours, avoid long Opus jobs. Compare usage
   with elapsed time. Existing spending controls allow Sonnet below $80 spent
   and stop API launches at $95 to protect the $100 cap. They never authorize
-  Haiku on their own. The $100 run from the 7th of each month to the next
+  Haiku on their own. The $100 run from the 15th of each month to the next
   (Paris). O6.86: $20 over any seven days in a row apply too. At either limit
   the way closes, running missions finish, and the reading says when enough
   credit is back. OpenCode counts whole days, so the reading takes eight dates
@@ -1709,7 +1709,7 @@ Run only one heavy test campaign at a time.
   use this credit too, for hard independent work: above 85% of the Codex plan
   used, they start through `scripts/opencode-sandbox` and take an OpenCode slot.
 - One purse holds images, voices and Codex agents (O6.84): 35 $ from
-  2026-12-26 21:31 (Paris) to 6 January 2027, then 100 $ from each 6th to the
+  2026-12-26 21:31 (Paris) to 7 January 2027, then 100 $ from each 7th to the
   next. Only spending after the start of the period counts. The 20 $ over
   seven days of §14.105 are advice and close nothing. No Codex agent starts below 10 $ left,
   the cost of one long mission: 7.76 $ measured on O6.80. The count adds the
@@ -2492,8 +2492,9 @@ call leaves.
 | `… voice --text-file F --out O --mission M` | One voice. Options: `--voice` (default cedar), `--instructions-file F`. |
 
 - **Files outside the repository.** `~/.config/atg-media/openai.key` and `ledger.jsonl`, both readable by the user alone, and `lock.db`, an empty SQLite file used as the lock: the system frees it when its holder dies. Node 22.13 or later is needed for it. Never delete the ledger: the total would start again from zero. The script refuses a key file that others can read. It never prints the key and erases anything that looks like one from an error.
-- **Limit.** The purse of §14.75, and nothing else. No variable or option changes it. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when the spending and the reservations of the period, the Codex agents included, plus this cost pass the purse. After the answer, the real cost replaces the reservation. The ledger is never cut.
+- **Limit.** The purse of §14.75, and nothing else. No variable or option changes it, `--film` below apart. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when the spending and the reservations of the period, the Codex agents included, plus this cost pass the purse. After the answer, the real cost replaces the reservation. The ledger is never cut.
 - **Advice.** 20 $ over any seven days in a row, written as the constant `ADVICE` in the script. When spent plus reserved plus this cost passes it, the script says so once and the call leaves. A call counts from the date of its reservation and leaves the seven days a week later. `status` gives the spending of the seven days and of all time.
+- **Films.** `--film` marks a picture or a voice of an opening film (owner, 2027-01-02). The purse never refuses it: only the service does, when no credit is left. It is reserved, counted and told like any other call, so it can close the purse for everything else. An account that cannot be read still closes it. Never used for the game or its tools.
 - **Cost of an image.** Prices per million tokens: text in 5 $, image in 8 $, image out 30 $. The reservation takes the published output tokens of the size and quality, one token per byte of prompt, and 0.10 $ per reference. The real cost comes from `usage` in the answer. Without `usage`, the reservation stays. A bill higher than the reservation is written as it is, so the total can pass the purse by the excess of the last calls. Measured on 2026-12-26 at medium quality: 0.034 $ for 1536x1024, 0.056 $ for 1024x1024 with one reference of 1536x1024, which costs about 0.012 $.
 - **Cost of a voice.** The service returns no consumption. The reservation is the cost: 0.0001 $ per character of text, about twice the real price of slow speech, plus 0.000001 $ per byte of instructions, and at least 0.001 $. 4,096 characters at most for each of the two.
 - **Failures.** A refusal (4xx) frees the reservation. A server error, a cut or a delay of five minutes keeps it, because the call may have been billed. The script never tries again by itself.
