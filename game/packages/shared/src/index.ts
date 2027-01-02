@@ -108,6 +108,7 @@ export * from './mixedTeams.js';
 export * from './serviceCrew.js';
 export * from './production.js';
 export * from './shiftRule.js';
+export * from './workshopPaces.js';
 export * from './populationDay.js';
 export * from './supplyRules.js';
 export * from './supplyOutlook.js';

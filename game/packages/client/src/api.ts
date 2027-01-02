@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-134 | docs/DAT.md §14.249 */
 /** @spec docs/BACKLOG.md#O4-27 | docs/COMBAT.md §32 | docs/DAT.md §14.224 | docs/DESIGN_SYSTEM_APP.md §14.235 | docs/MANUAL_PLAN.md §10.212 */
 /** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.236 | docs/MANUAL_PLAN.md §10.213 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.227 | docs/MANUAL_PLAN.md §10.205 */
@@ -426,6 +427,8 @@ export interface PlanetDetail extends StorageReading {
     trades?: import('@atg/shared').Trades;
     school?: import('@atg/shared').SchoolReading;
     workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew;
+      /** Forged that the next daily count builds, and its date. */
+      built?: number; countAt?: string | null;
       /** The Forged still to recycle, those that leave at the next daily count
        * and the posts held on this world. */
       recycle: { order: number; today: { worn: number; inService: number }; posts: number } };

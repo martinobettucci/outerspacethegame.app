@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-134 | docs/DAT.md §14.249 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
 /** @spec docs/BACKLOG.md#O2-57 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §§3.2-v2, 4.4 | docs/DAT.md §14.205 */
 /** @spec docs/BACKLOG.md#O5-44 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.191 | docs/SCHEMA.md §167 */
@@ -48,6 +49,8 @@ export interface ColonyPeoples {
   next: { supply: ColonySupply; at: string; now: boolean; cause?: SupplyDate } | null;
   /** `overhauls` is the work of the day that the worn chassis take, in the unit of `capacity`. */
   workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew;
+    /** Forged that the next daily count builds, and its date: null while the world sleeps. */
+    built: number; countAt: string | null;
     /** The recycling order, who it takes today and the whole posts of the world (DAT §14.191). */
     recycle: { order: number; today: { worn: number; inService: number }; posts: number } };
 }
@@ -85,7 +88,7 @@ const posts = (snap: ProductionSnapshot) => (snap.shift?.assigned ?? 0)
 
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
   popCap: number, nowMs: number, school = schoolReading(snap, nowMs),
-  outlook?: SupplyOutlook): ColonyPeoples {
+  outlook?: SupplyOutlook, countAt: string | null = null): ColonyPeoples {
   const { rates, residents } = snap;
   const needs = rates.popNeeds;
   const counts = wholeCensus(residents);
@@ -125,7 +128,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     table: { served: rates.popConsumption.meals, eaten: rates.eaten },
     needs,
     next: first ? { supply: first.supply, ...date(first.atMs, first.cause) } : null,
-    workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
+    workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold, built: shop.built, countAt,
       crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands),
       recycle: { order: snap.chassisRecycle, posts: posts(snap),
         today: { worn: shop.recycled?.worn ?? 0, inService: shop.recycled?.inService ?? 0 } } },

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-134 | docs/DAT.md §14.249 */
 /** @spec docs/BACKLOG.md#O5-51 | docs/DAT.md §14.229 */
 /** @spec docs/BACKLOG.md#O3-18 | docs/EXCHANGE.md §14 | docs/DAT.md §14.225 | docs/SCHEMA.md §174 | docs/BALANCE_LOG.md Round 93 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
@@ -648,6 +649,11 @@ export async function planetDetail(
     demographics.birthsPerDay = demographics.births.human + demographics.births.vess;
     const power = powerSummary(privatePower({ ...body, artificial: snap.artificial }, snap, nowMs, config));
     const rescue = await rescueState(client, body, snap.residents, body.last_rescue, wallAt(nowMs), !!seal);
+    const count = snap.sealedMs != null ? undefined : (await client.query<{ due_at: Date }>(
+      `SELECT due_at FROM events WHERE processed_at IS NULL AND kind = 'pop_daily'
+         AND lower(payload->>'bodyId') = lower($1) ORDER BY due_at LIMIT 1`,
+      [bodyId],
+    )).rows[0];
     const detail:PlanetDetail={
       ...(rescue && { rescue }),
       serverNowMs: nowMs,
@@ -681,7 +687,7 @@ export async function planetDetail(
         actives: tradeSeats(snap.pyramid.actives),
         seniors: tradeSeats(snap.pyramid.seniors),
       },
-      peoples: colonyPeoples(snap, survival, cap, nowMs, school, outlook),
+      peoples: colonyPeoples(snap, survival, cap, nowMs, school, outlook, count?.due_at.toISOString() ?? null),
       table: { ...worldTable(snap.rates), training: schoolUse(snap, school) },
       clockDeadlines: snap.clockDeadlines,
       popCap: cap,

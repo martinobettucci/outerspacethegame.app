@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-134 | docs/DAT.md §14.249 */
 /** @spec docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @verifies docs/BACKLOG.md#O2-60 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.217 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.228 | docs/MANUAL_PLAN.md §10.206 */
 /** @spec docs/BACKLOG.md#O2-59 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.216 */
@@ -298,6 +299,13 @@ describe('workshop, teams and silicon', () => {
     await orderChassis(pool, playerId, home, 5);
     const at = Date.now();
     await rebase(home, at);
+    // The board announces what the next count will build, and when (O1.134).
+    const due = async () => (await pool.query(
+      `SELECT due_at FROM events WHERE processed_at IS NULL AND kind='pop_daily' AND payload->>'bodyId'=$1`, [home])).rows;
+    const queued = await due();
+    expect(queued).toHaveLength(1);
+    expect((await planetDetail(pool, playerId, home, at)).peoples.workshop)
+      .toMatchObject({ built: 1, overhauls: 3, countAt: queued[0].due_at.toISOString() });
     const cells = await tons(home, 'fuel_cells');
     await run1('pop_daily', { bodyId: home }, at + DAY);
     // Three were worn after a day of service: 120 kg of steel for them. The rest builds one.
