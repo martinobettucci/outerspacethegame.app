@@ -1343,3 +1343,13 @@ Verbatim: « Renew is 15th January for Claude, 7th for OpenAI »
 - Claude API: renewed on the 15th of each month. OpenAI API: on the 7th. This replaces the 7th and
   the 6th written until now, in CLAUDE_PROJECT.md and in the two scripts that count the spending (O6.98).
 - The 53 $ of Claude must therefore last until 15 January, and the 7 $ of OpenAI until the 7th.
+
+## 2027-01-02, 20 h 05 · The workshop is obscure: nothing shows what it is doing
+
+Verbatim: « The workshop mechanics are obscure, you know this repairs hulls and it can overhaul forged
+or recycle or build them. There is basically nothing showing the current activity, the progress of the
+activity, the effects of the assigned crew... »
+
+- Unit O1.134. The workshop must show, at a glance: what it is doing now (hulls, overhaul, recycling,
+  building, articles), how far each job is, when it ends, and what the assigned crew changes.
+- Rule of 2026-12-28, 22 h 36 applies: each fact once, a drawing or a figure rather than a sentence.
