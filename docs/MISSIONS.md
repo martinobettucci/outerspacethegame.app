@@ -26,7 +26,7 @@ Pause du 30/12 levée par le responsable le 31/12 à 11 h 05. O3.18 attend son a
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `launch.sh`, Opus 5.6 élevé, forfait Claude | `.tmp/claude/intro-ship-u/MISSION.md` | `intro-ship` (O1.129, plans 1, 2, 3, 12 bis, 17, 18, 19) | en pause le 2/1 à 8 h 48, forfait Claude à 97 % ; plans 1, 2, 3, 12 bis, 17, 18 et 19 acceptés ; finitions à reprendre après le 4 janvier 16 h (`REPRISE.md`) |
+| `launch.sh`, Opus 5.6 élevé, forfait Claude | `.tmp/claude/intro-ship-u/MISSION.md` | `intro-ship` (O1.129, plans 1, 2, 3, 12 bis, 17, 18, 19) | en pause le 2/1 à 8 h 48, forfait Claude à 97 % ; plans 1, 2, 3, 12 bis, 17, 18 et 19 acceptés ; finitions à reprendre après le 4 janvier 16 h (`REPRISE.md`) ; leurs six films sont dessinés d’avance par le studio local, sans coût : 03 v5 fait, 02 v5, 19 v3, 18 v3, 12 bis v4 et 17 v8 demandés le 2/1 à 12 h 15, à regarder puis à juger |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-space-u/MISSION.md` | `intro-space` (O1.129, plans 8, 11, 12, 15, 16) | arrêtée le 2/1 à 0 h 28, forfait Codex épuisé jusqu’au 8 janvier ; suite reprise par `intro-relay` |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-peoples-u/MISSION.md` | `intro-peoples` (O1.129, plans 4, 5, 6, 7) | arrêtée le 2/1 à 0 h 28, forfait Codex épuisé jusqu’au 8 janvier ; suite reprise par `intro-relay` |
 | `launchcx.sh`, Astra 6.3 persistant, forfait Codex | `.tmp/claude/intro-halls-u/MISSION.md` | `intro-halls` (O1.129, plans 9, 10, 13, 14) | arrêtée le 2/1 à 0 h 28, forfait Codex épuisé jusqu’au 8 janvier ; suite reprise par `intro-relay` |
